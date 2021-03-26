@@ -2,24 +2,27 @@
 <!-- eslint-disable -->
   <div class="dashboard-layout">
 		<div class="widget"
-			v-for="c in widgets"
-			v-if="!c.available"
-			:key="c.id"
-			:style="{ top: (c.y * v) + '%', left: (c.x * h) + '%', width: (c.w * h) + '%', height: (c.h * v) + '%'}"
+			v-for="widget in widgets"
+			v-if="!widget.available"
+			:key="widget.id"
+			:style="{ top: (widget.y * v) + '%', left: (widget.x * h) + '%', width: (widget.w * h) + '%', height: (widget.h * v) + '%'}"
     >
-			<component :is="c.comp" :meta="c" :data="data[c.id]"/>
+			<component :is="widget.type" :data="widget"/>
 		</div>
 	</div>
 </template>
 
 <script>
 /* eslint-disable */
-import DummyWidget from './widgets/DummyWidget.vue'
+import TextWidget from './widgets/Text.vue';
+import ClockWidget from './widgets/Clock.vue';
+
 export default {
   name: 'DashboardLayout',
-  props: [ 'layout', 'widgets', 'data' ],
+  props: [ 'layout', 'widgets' ],
   components: {
-    DummyWidget
+    TextWidget,
+	  ClockWidget,
   },
 	data() {
 		return {

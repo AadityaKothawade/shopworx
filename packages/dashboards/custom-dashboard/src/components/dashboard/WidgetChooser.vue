@@ -1,23 +1,21 @@
 <template>
-  <div class="widget-chooser">
     <div class="inner">
       <template v-for="(widget, index) in widgets">
         <div
           class="widget-outer"
           v-if="widget.available"
-          :key="widget.id"
+          :key="index"
         >
           <div
             class="widget"
             :class="{ dragging: dragging.active && index === dragging.index }"
             @mousedown.left.prevent.stop="mousedown(index, $event)"
           >
-            {{ widget.text }}
+            {{ widget.title }}
           </div>
         </div>
       </template>
     </div>
-  </div>
 </template>
 
 <script>
@@ -106,7 +104,7 @@ export default {
 
   .inner {
     position: absolute;
-    top: 0;
+    top: 50px;
     left: 0;
     right: 0;
     bottom: 0;

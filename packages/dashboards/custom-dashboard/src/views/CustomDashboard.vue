@@ -7,13 +7,15 @@
       style="height: calc(100vh - 64px);"
       ref="container"
       :class="theme.isDark ? '' : 'grey lighten-5'"
-      class="d-flex scaleable-wrapper"
+      class="d-flex"
       v-resize="onResize"
     >
       <div class="custom-dashboard" :class="{ dragging: dragging.active }">
-        <div :style="`height: ${height}px; width: ${width}px;`">
-          <div
-            class="very-specific-design" ref="wrapper"
+        <div
+          :style="`height: ${height}px; width: ${width}px;`"
+          style="margin: 0 auto;"
+        >
+          <div ref="wrapper"
             style="height: 100%; width: 100%;"
           >
             <dashboard-creator-layout
@@ -25,9 +27,64 @@
             />
           </div>
         </div>
-        <widget-chooser :widgets="widgets" :dragging="dragging" />
+        <div class="widget-chooser">
+          <v-dialog
+            v-model="dialog"
+            width="500"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                color="primary"
+                block
+              >
+              Add widget
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-title>
+                <span class="headline">Widget</span>
+              </v-card-title>
+
+              <v-card-text>
+                <v-select
+                  :items="['Text', 'Clock']"
+                  label="Widget type"
+                  required
+                  v-model="newWidget.type"
+                  @change="onTypeSelect"
+                ></v-select>
+                <v-text-field
+                  v-model="newWidget.title"
+                  label="Title*"
+                  required
+                ></v-text-field>
+              </v-card-text>
+
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn
+                  color="blue darken-1"
+                  text
+                  @click="closeForm"
+                >
+                  Close
+                </v-btn>
+                <v-btn
+                  color="blue darken-1"
+                  text
+                  @click="addWidget"
+                >
+                  Add
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-dialog>
+          <widget-chooser :widgets="widgets" :dragging="dragging" />
+        </div>
       </div>
-      <!-- <dashboard-layout :layout="layout" :widgets="widgets" :data="data" /> -->
+      <!-- <dashboard-layout :layout="layout" :widgets="widgets"/> -->
     </v-container>
   </div>
 </template>
@@ -40,158 +97,82 @@ import DashboardLayout from "../components/dashboard/DashboardLayout.vue";
 
 export default {
   name: "CustomDashboard",
+
   components: {
     WidgetChooser,
     DashboardCreatorLayout,
     DashboardLayout,
   },
+
   inject: ["theme"],
+
   data() {
     return {
       width: 100,
       height: 100,
-      stopHeight: false,
+      ratio: 16/9,
+      dialog: false,
       dragging: {
+        index: 0,
         active: false,
         cancelled: false,
-        index: 0,
       },
       layout: {
         cols: 12,
         rows: 12,
       },
-      widgets: [
-        {
-          id: 1,
-          x: 0,
-          y: 0,
-          w: 2,
-          h: 2,
-          text: "Widget 1",
-          available: false,
-          comp: "dummy-widget",
-        },
-        {
-          id: 2,
-          x: 3,
-          y: 3,
-          w: 2,
-          h: 2,
-          text: "Widget 2",
-          available: false,
-          comp: "dummy-widget",
-        },
-        {
-          id: 3,
-          x: 6,
-          y: 5,
-          w: 2,
-          h: 2,
-          text: "Widget 3",
-          available: false,
-          comp: "dummy-widget",
-        },
-        {
-          id: 4,
-          x: 1,
-          y: 4,
-          w: 2,
-          h: 2,
-          text: "Widget 4",
-          available: true,
-          comp: "dummy-widget",
-        },
-      ],
-      data: {
-				1: { content: 'some text' },
-				2: { content: 'some text 2' },
-				3: { content: 'some text 3' },
-				4: { content: 'some text 4' }
-			}
+      newWidget: {
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        title: "",
+        available: true,
+        type: "",
+      },
+      widgets: [],
     };
   },
+
   computed: {
     shopworxLogo() {
       return this.$vuetify.theme.dark ? "shopworx-dark" : "shopworx-light";
     },
   },
-  methods: {
-    onResize() {
-      // aspectRatio = width / height
-      // widthT = heightT * aspectRatio
-      // heightT = widthT / aspectRatio
-      // if (
-      //   window.innerHeight < window.screen.height
-      //   && window.innerWidth == window.screen.width
-      //   ) {
-      //     var width = window.innerHeight * (16/9);
-      //     this.width = width - 100;
-      //     var height = width / (16/9)
-      //     this.height = height - 100;
-      // } else {
-      //   var height = window.innerWidth / (16/9)
-      //   this.height = height - 40;
-      //   var width = height * (16/9);
-      //   this.width = width - 40;
-      //   // console.log(height);
-      // }
-        if (window.innerWidth / (16/9) < (window.innerHeight - 48)) {
-          var height = window.innerWidth / (16/9)
-          var width = height * (16/9);
-          this.height = height - 40;
-          this.width = width - 40;
-        } else {
-          var width = window.innerHeight * (16/9);
-          this.width = width - 90;
-          var height = width / (16/9)
-          this.height = height - 90;
-        }
 
-/////////////////////////////////////////////////////////////
-      // if (window.innerWidth > window.innerHeight) {
-      //   var width = window.innerHeight * (16/9);
-      //   this.width = width - 90;
-      //   var height = width / (16/9)
-      //   this.height = height - 90;
-      //   console.log(width);
-      // } else {
-      //   var height = window.innerWidth / (16/9)
-      //   this.height = height - 40;
-      //   var width = height * (16/9);
-      //   this.width = width - 40;
-      //   // console.log(height);
-      // }
-      // console.log(ratio);
-      // console.log("height:" + window.innerHeight);
-      // console.log("Width:" + window.innerWidth);
-      // if (wrapper.clientHeight >= window.innerHeight - 90) {
-      //   var h = (wrapper.clientHeight - window.innerHeight + 200) / wrapper.clientHeight * 100;
-      //   this.width = 100 - h;
-      // }
-      // if (wrapper.clientWidth >= window.innerWidth) {
-      //   var w = (wrapper.clientWidth - window.innerWidth) / wrapper.clientHeight * 100;
-      //   this.height = 100 - w;
-      // }
-///////////////////////////////////////////
-// if (
-      //   window.innerHeight < window.screen.height
-      //   && window.innerWidth == window.screen.width
-      //   ) {
-      //     var width = window.innerHeight * (16/9);
-      //     this.width = width - 100;
-      //     var height = width / (16/9)
-      //     this.height = height - 100;
-      // } else {
-      //   var height = window.innerWidth / (16/9)
-      //   this.height = height - 40;
-      //   var width = height * (16/9);
-      //   this.width = width - 40;
-      //   // console.log(height);
-      // }
+  methods: {
+    addWidget() {
+      const widget = {...this.newWidget};
+      widget.type = `${widget.type.toLowerCase()} widget`.replace(/ /g,"-");
+      this.widgets.push(widget);
+      this.dialog = false;
+    },
+    closeForm() {
+      this.dialog = false;
+    },
+    onTypeSelect(e) {
+      this.newWidget.title = e;
+    },
+    onResize() {
+      const winHeight = window.innerHeight;
+      const winWidth =  window.innerWidth;
+
+      if (winWidth / this.ratio < (winHeight - 40)) {
+        var height = winWidth / this.ratio;
+        var width = (height) * this.ratio;
+        this.height = height - 40;
+        this.width = width - 40;
+      } else {
+        var width = winHeight * this.ratio;
+        this.width = width - 90;
+        var height = width / this.ratio;
+        this.height = height - 90;
+      }
     }
   },
 };
 </script>
+
 <style lang="scss">
 .custom-dashboard {
 	flex: 1 1 auto;
@@ -201,22 +182,4 @@ export default {
 		cursor: move;
 	}
 }
-// .very-specific-design {
-//   padding: 50px;
-//   text-align: center;
-//   background: white;
-//   position: relative;
-//   left: 50%;
-//   top: 50%;
-//   transform: translate(-50%, -50%);
-//   transform-origin: center center;
-// }
-
-// .scaleable-wrapper {
-//   padding: 20px;
-//   resize: both;
-//   position: relative;
-//   background: #666;
-//   height: 400px;
-// }
 </style>

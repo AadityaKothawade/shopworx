@@ -5,7 +5,7 @@
     @mousedown.left.prevent.stop="mousedown('drag', $event)"
   >
     <div class="content" ref="content">
-      {{ widget.text }}
+      {{ widget.title }}
     </div>
     <div
       class="close"
