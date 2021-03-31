@@ -4,42 +4,45 @@
     <portal to="dashboard-title"> Custom dashbaord </portal>
     <v-container
       fluid
-      style="height: calc(100vh - 64px);"
-      ref="container"
-      :class="theme.isDark ? '' : 'grey lighten-5'"
       class="d-flex"
+      ref="container"
       v-resize="onResize"
+      style="height: calc(100vh - 64px);"
+      :class="theme.isDark ? '' : 'grey lighten-5'"
     >
-      <div class="custom-dashboard" :class="{ dragging: dragging.active }">
+      <div class="custom-dashboard" :class="{ dragging: dragging.active }" v-if="!showlayout">
         <div
-          :style="`height: ${height}px; width: ${width}px;`"
           style="margin: 0 auto;"
+          :style="`height: ${height}px; width: ${width}px;`"
         >
-          <div ref="wrapper"
+          <div
+            ref="wrapper"
             style="height: 100%; width: 100%;"
           >
             <dashboard-creator-layout
               ref="layout"
               :layout="layout"
+              @edit="editWidget"
               :widgets="widgets"
               :dragging="dragging"
-              style="border: 1px solid; height: 100%;"
+              style="border: 1px solid #bbb; height: 100%;"
             />
           </div>
         </div>
+
         <div class="widget-chooser">
           <v-dialog
-            v-model="dialog"
             width="500"
+            v-model="dialog"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
                 block
+                v-on="on"
+                v-bind="attrs"
+                color="primary"
               >
-              Add widget
+              Add new widget
               </v-btn>
             </template>
             <v-card>
@@ -49,32 +52,49 @@
 
               <v-card-text>
                 <v-select
-                  :items="['Text', 'Clock']"
+                  item-text="name"
+                  item-value="value"
+                  v-model="selected"
                   label="Widget type"
-                  required
-                  v-model="newWidget.type"
+                  :items="widgetTypes"
                   @change="onTypeSelect"
+                  return-object
+                  required
                 ></v-select>
                 <v-text-field
+                  label="Title"
                   v-model="newWidget.title"
-                  label="Title*"
                   required
+                ></v-text-field>
+                <v-text-field
+                  label="Message"
+                  v-model="newWidget.message"
+                  v-if="selected.value === 'text-widget'"
                 ></v-text-field>
               </v-card-text>
 
               <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn
-                  color="blue darken-1"
                   text
                   @click="closeForm"
+                  color="blue darken-1"
                 >
                   Close
                 </v-btn>
                 <v-btn
+                  text
+                  @click="updateWidget"
                   color="blue darken-1"
+                  v-if="newWidget.edit"
+                >
+                  Update
+                </v-btn>
+                <v-btn
                   text
                   @click="addWidget"
+                  color="blue darken-1"
+                  v-else
                 >
                   Add
                 </v-btn>
@@ -82,9 +102,13 @@
             </v-card>
           </v-dialog>
           <widget-chooser :widgets="widgets" :dragging="dragging" />
+          <button @click="showLayout">show</button>
         </div>
       </div>
-      <!-- <dashboard-layout :layout="layout" :widgets="widgets"/> -->
+      <template v-else>
+        <button @click="showLayout">exit</button>
+        <dashboard-layout :layout="layout" :widgets="widgets" />
+      </template>
     </v-container>
   </div>
 </template>
@@ -92,16 +116,16 @@
 <script>
 /* eslint-disable */
 import WidgetChooser from "../components/dashboard/WidgetChooser.vue";
-import DashboardCreatorLayout from "../components/dashboard/DashboardCreatorLayout.vue";
 import DashboardLayout from "../components/dashboard/DashboardLayout.vue";
+import DashboardCreatorLayout from "../components/dashboard/DashboardCreatorLayout.vue";
 
 export default {
   name: "CustomDashboard",
 
   components: {
     WidgetChooser,
-    DashboardCreatorLayout,
     DashboardLayout,
+    DashboardCreatorLayout,
   },
 
   inject: ["theme"],
@@ -110,8 +134,11 @@ export default {
     return {
       width: 100,
       height: 100,
+      widgets: [],
+      selected: {},
       ratio: 16/9,
       dialog: false,
+      showlayout: false,
       dragging: {
         index: 0,
         active: false,
@@ -126,11 +153,21 @@ export default {
         y: 0,
         w: 1,
         h: 1,
+        type: "",
         title: "",
         available: true,
-        type: "",
       },
-      widgets: [],
+      widgetTypes: [
+        {
+          name: 'Text',
+          value: 'text-widget'
+        },
+        {
+          name: 'Clock',
+          value: 'clock-widget',
+        },
+      ],
+      indexOfEditing: null,
     };
   },
 
@@ -141,32 +178,86 @@ export default {
   },
 
   methods: {
+    showLayout() {
+      this.showlayout = !this.showlayout;
+    },
+
     addWidget() {
       const widget = {...this.newWidget};
-      widget.type = `${widget.type.toLowerCase()} widget`.replace(/ /g,"-");
+      widget.type = widget.type;
       this.widgets.push(widget);
       this.dialog = false;
+      this.newWidget = {
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        type: "",
+        title: "",
+        available: true,
+      };
     },
+
+    editWidget(value) {
+      this.indexOfEditing = this.widgets.indexOf(value);
+      const widget = {...value};
+      widget.edit = true;
+      this.newWidget = widget;
+      this.selected = widget.type;
+      this.dialog = true;
+    },
+
+    updateWidget() {
+      delete this.newWidget.edit;
+      this.$set(this.widgets, this.indexOfEditing, this.newWidget);
+      this.dialog = false;
+      this.newWidget = {
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        type: "",
+        title: "",
+        available: true,
+      };
+    },
+
+    onTypeSelect() {
+      if (this.newWidget.edit) {
+        this.$set(this.newWidget, 'type', this.selected);
+      } else {
+        this.$set(this.newWidget, 'type', this.selected);
+        this.$set(this.newWidget, 'title', this.selected.name);
+      }
+    },
+
     closeForm() {
       this.dialog = false;
+      this.newWidget = {
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        title: "",
+        available: true,
+        type: "",
+      };
     },
-    onTypeSelect(e) {
-      this.newWidget.title = e;
-    },
+
     onResize() {
       const winHeight = window.innerHeight;
       const winWidth =  window.innerWidth;
 
       if (winWidth / this.ratio < (winHeight - 40)) {
-        var height = winWidth / this.ratio;
-        var width = (height) * this.ratio;
-        this.height = height - 40;
-        this.width = width - 40;
+        var height = (winWidth / this.ratio) - 60;
+        var width = height * this.ratio;
+        this.height = height;
+        this.width = width;
       } else {
-        var width = winHeight * this.ratio;
-        this.width = width - 90;
+        var width = (winHeight * this.ratio) - 180;
         var height = width / this.ratio;
-        this.height = height - 90;
+        this.width = width;
+        this.height = height;
       }
     }
   },

@@ -5,13 +5,35 @@
     @mousedown.left.prevent.stop="mousedown('drag', $event)"
   >
     <div class="content" ref="content">
-      {{ widget.title }}
+      <component :is="widget.type.value" :data="widget"/>
     </div>
     <div
       class="close"
-      @click.prevent.stop="close"
       @mousedown.prevent.stop
-    ></div>
+    >
+    <v-menu offset-x>
+      <template v-slot:activator="{ on, attrs }">
+        <v-btn
+          dark
+          icon
+          v-bind="attrs"
+          v-on="on"
+        >
+          <v-icon color="#333333">mdi-dots-vertical</v-icon>
+        </v-btn>
+      </template>
+      <v-list class="widget-menu">
+        <v-list-item class="item" @click="edit">
+          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-pencil</v-icon>
+            Edit
+        </v-list-item>
+        <v-list-item  class="item" @click.prevent.stop="close">
+          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-close</v-icon>
+            Remove
+        </v-list-item>
+      </v-list>
+    </v-menu>
+    </div>
     <div
       class="resize-handle"
       @mousedown.left.prevent.stop="mousedown('resize', $event)"
@@ -21,9 +43,17 @@
 
 <script>
 /* eslint-disable */
+import TextWidget from './widgets/Text.vue';
+import ClockWidget from './widgets/Clock.vue';
+
 export default {
   name: "widget",
   props: ["layout", "widget", "units"],
+
+  components: {
+    TextWidget,
+    ClockWidget,
+  },
 
   computed: {
     style() {
@@ -62,68 +92,48 @@ export default {
     close() {
       this.widget.available = true;
     },
+
+    edit() {
+      this.$emit('edit', this.widget);
+    }
   },
 };
 </script>
 
-
 <style lang="scss">
+.widget-menu {
+  padding: 0;
+  .item {
+    min-height: 0;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 6px 5px;
+    &:hover {
+      background: #ccc;
+    }
+  }
+}
+
 .dashboar-creator-layout {
   .widget {
     padding: 5px;
     position: absolute;
     z-index: 2;
-
-    .content,
-    .close {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    border-radius: 8px;
 
     .content {
       height: 100%;
-      border: 1px solid #ccc;
-      background: #f4f4f4;
     }
 
     .close {
-      position: absolute;
-      right: 5px;
       top: 5px;
+      right: 5px;
       width: 23px;
       height: 23px;
-      background: #fff;
-      border: 1px solid #ccc;
-      border-bottom-left-radius: 5px;
-
-      &::before,
-      &::after {
-        content: "";
-        position: absolute;
-        height: 2px;
-        top: 50%;
-        left: 2px;
-        right: 2px;
-        margin-top: -1px;
-        background: #ccc;
-      }
-      &::before {
-        transform: rotate(45deg);
-      }
-      &::after {
-        transform: rotate(-45deg);
-      }
-
-      &:hover {
-        background-color: rgba(128, 128, 128, 0.1);
-
-        &::before,
-        &::after {
-          background: #999;
-        }
-      }
+      display: flex;
+      position: absolute;
+      text-align: center;
+      justify-content: center;
     }
 
     .resize-handle {

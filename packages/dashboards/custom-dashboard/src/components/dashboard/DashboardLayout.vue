@@ -1,13 +1,13 @@
 <template>
 <!-- eslint-disable -->
-  <div class="dashboard-layout">
+  <div class="dashboard-layout" style="padding: 15px;">
 		<div class="widget"
 			v-for="widget in widgets"
 			v-if="!widget.available"
 			:key="widget.id"
 			:style="{ top: (widget.y * v) + '%', left: (widget.x * h) + '%', width: (widget.w * h) + '%', height: (widget.h * v) + '%'}"
     >
-			<component :is="widget.type" :data="widget"/>
+			<component :is="widget.type.value" :data="widget"/>
 		</div>
 	</div>
 </template>
@@ -27,24 +27,24 @@ export default {
 	data() {
 		return {
 			v: 0,
-			h: 0
+			h: 0,
 		}
 	},
 	watch: {
 		'layout.cols'() {
-			this.calc()
+			this.calc();
 		},
 		'layout.rows'() {
-			this.calc()
+			this.calc();
 		}
 	},
 	created() {
-		this.calc()
+		this.calc();
 	},
 	methods: {
 		calc() {
-			this.v = 100 / this.layout.rows
-			this.h = 100 / this.layout.cols
+			this.v = 100 / this.layout.rows;
+			this.h = 100 / this.layout.cols;
 		},
 	}
 };

@@ -25,6 +25,7 @@
         @resize="resizeStart"
         @drag="positionStart"
         v-if="!widget.available"
+        @edit="edit"
       />
     </template>
     <div
@@ -113,6 +114,9 @@ export default {
   },
 
   methods: {
+    edit(value) {
+      this.$emit('edit', value);
+    },
     calc() {
       this.units.v = 100 / this.layout.rows;
       this.units.h = 100 / this.layout.cols;
