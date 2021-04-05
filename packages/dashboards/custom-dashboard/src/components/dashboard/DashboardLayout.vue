@@ -7,7 +7,7 @@
 			:key="widget.id"
 			:style="{ top: (widget.y * v) + '%', left: (widget.x * h) + '%', width: (widget.w * h) + '%', height: (widget.h * v) + '%'}"
     >
-			<component :is="widget.type.value" :data="widget"/>
+			<component :is="widget.type.value" :data="widget" :scale="scale" />
 		</div>
 	</div>
 </template>
@@ -16,13 +16,15 @@
 /* eslint-disable */
 import TextWidget from './widgets/Text.vue';
 import ClockWidget from './widgets/Clock.vue';
+import DashboardFooterWidget from './widgets/DashboardFooter.vue';
 
 export default {
   name: 'DashboardLayout',
-  props: [ 'layout', 'widgets' ],
+  props: [ 'layout', 'widgets', 'scale' ],
   components: {
     TextWidget,
 	  ClockWidget,
+    DashboardFooterWidget,
   },
 	data() {
 		return {

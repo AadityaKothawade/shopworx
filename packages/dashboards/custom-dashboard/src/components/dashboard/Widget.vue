@@ -5,7 +5,7 @@
     @mousedown.left.prevent.stop="mousedown('drag', $event)"
   >
     <div class="content" ref="content">
-      <component :is="widget.type.value" :data="widget"/>
+      <component :is="component" :data="widget" :scale="scale" />
     </div>
     <div
       class="close"
@@ -27,7 +27,15 @@
           <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-pencil</v-icon>
             Edit
         </v-list-item>
-        <v-list-item  class="item" @click.prevent.stop="close">
+        <v-list-item
+          class="item" @click="duplicate"
+          v-if="widget.type.value !== 'dashboard-footer-widget'"
+        >
+          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-content-copy</v-icon>
+            Make a copy
+        </v-list-item>
+
+        <v-list-item  class="item" @click="remove">
           <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-close</v-icon>
             Remove
         </v-list-item>
@@ -45,14 +53,16 @@
 /* eslint-disable */
 import TextWidget from './widgets/Text.vue';
 import ClockWidget from './widgets/Clock.vue';
+import DashboardFooterWidget from './widgets/DashboardFooter.vue';
 
 export default {
   name: "widget",
-  props: ["layout", "widget", "units"],
+  props: ["layout", "widget", "units", 'scale'],
 
   components: {
     TextWidget,
     ClockWidget,
+    DashboardFooterWidget,
   },
 
   computed: {
@@ -64,6 +74,9 @@ export default {
         height: this.widget.h * this.units.v + "%",
       };
     },
+    component() {
+      return this.widget.type.value
+    }
   },
 
   methods: {
@@ -89,12 +102,16 @@ export default {
       });
     },
 
-    close() {
+    remove() {
       this.widget.available = true;
     },
 
     edit() {
       this.$emit('edit', this.widget);
+    },
+
+    duplicate() {
+      this.$emit('duplicate', this.widget);
     }
   },
 };
@@ -102,7 +119,7 @@ export default {
 
 <style lang="scss">
 .widget-menu {
-  padding: 0;
+  padding: .2rem;
   .item {
     min-height: 0;
     cursor: pointer;

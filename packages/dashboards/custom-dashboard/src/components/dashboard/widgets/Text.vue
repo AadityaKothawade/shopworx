@@ -1,10 +1,10 @@
 <template>
-  <div class="clock">
-    <h1 style="font-size: 1vw;">
+  <div class="text-widget">
+    <h1 :style="`font-size: calc(${scale} * 1rem);`">
       {{ data.title }}
     </h1>
-    <div style="font-size: 1.5vw">
-      {{ data.message }}
+    <div :style="`font-size: calc(${scale} * 1.5rem);`">
+      {{ data.config.message }}
     </div>
   </div>
 </template>
@@ -13,14 +13,14 @@
 /* eslint-disable */
 export default {
   name: 'text-widget',
-  props: ['data'],
+  props: ['data', 'scale'],
 };
 </script>
 <style>
 .text-widget {
   width: 100%;
   height: 100%;
-  padding: 5px;
+  padding:10px;
   overflow: hidden;
   background: #fff;
   border-radius: .5rem;

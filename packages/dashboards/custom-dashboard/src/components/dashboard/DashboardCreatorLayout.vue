@@ -18,14 +18,16 @@
     </template>
     <template v-for="widget in widgets">
       <widget
+        :scale="scale"
         :units="units"
         :layout="layout"
         :key="widget.id"
         :widget="widget"
+        @edit="edit"
         @resize="resizeStart"
         @drag="positionStart"
+        @duplicate="duplicate"
         v-if="!widget.available"
-        @edit="edit"
       />
     </template>
     <div
@@ -43,7 +45,7 @@ import Widget from "./Widget.vue";
 export default {
   name: "dashboard-creator-layout",
   components: { Widget },
-  props: ["layout", "widgets", "dragging"],
+  props: ["layout", "widgets", "dragging", 'scale'],
 
   data() {
     return {
@@ -61,6 +63,7 @@ export default {
         v: 0,
         h: 0,
       },
+      editmode: false,
     };
   },
 
@@ -116,6 +119,9 @@ export default {
   methods: {
     edit(value) {
       this.$emit('edit', value);
+    },
+    duplicate(value) {
+      this.$emit('duplicate', value);
     },
     calc() {
       this.units.v = 100 / this.layout.rows;
@@ -355,10 +361,12 @@ export default {
 
 <style lang="scss">
 .dashboar-creator-layout {
-  flex: 1 1 auto;
-  position: relative;
   margin: 0;
+  height: 100%;
+  flex: 1 1 auto;
   overflow: hidden;
+  position: relative;
+  border: 1px solid #ddd;
 
   &,
   * {
@@ -371,7 +379,6 @@ export default {
     border-style: solid;
     border-color: #eee;
     border-width: 0 1px 1px 0;
-    color: #ddd;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -388,7 +395,7 @@ export default {
   .placeholder {
     position: absolute;
     z-index: 3;
-    border: 1px solid #ddd;
+    border: 1px solid #eee;
     background-color: rgba(160, 160, 160, 0.1);
     transition: background-color 0.6s;
 
