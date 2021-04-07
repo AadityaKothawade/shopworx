@@ -20,6 +20,11 @@ const routes = [
     ],
   },
   {
+    path: '/new-dashboard',
+    name: 'newDashboard',
+    component: () => import(/* webpackChunkName: "new-dashboard" */ '@/components/NewDashboard.vue'),
+  },
+  {
     path: '/d',
     name: 'dashboard',
     component: () => import(/* webpackChunkName: "dashboard" */ '@/views/Dashboard.vue'),
