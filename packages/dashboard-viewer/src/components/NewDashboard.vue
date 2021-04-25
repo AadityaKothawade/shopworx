@@ -21,9 +21,90 @@
             : 'title pl-0'
         "
       >
-        New dashboard
+        {{ dashboardTitle ? dashboardTitle : 'Untitled' }}
       </v-toolbar-title>
       <v-spacer></v-spacer>
+      <v-dialog width="500" v-model="roleform" v-if="widgetLength > 1 && editmode">
+        <template v-slot:activator="{ on, attrs }">
+          <v-btn
+            small
+            outlined
+            v-on="on"
+            v-bind="attrs"
+            color="primary"
+            class="text-none mr-2"
+          >
+            <v-icon left>mdi-content-save</v-icon>
+            Save
+          </v-btn>
+        </template>
+        <v-card>
+          <v-card-title>
+            <span class="headline">Dashboard information</span>
+          </v-card-title>
+          <v-card-text class="pb-0">
+            <v-text-field
+              label="Dashboard title"
+              v-model="dashboardTitle"
+              required
+            ></v-text-field>
+          </v-card-text>
+
+          <v-card-text class="pb-0">
+            <v-radio-group
+              v-model="saveFor"
+              row
+            >
+              <v-radio
+                label="Save for all"
+                value="all"
+              ></v-radio>
+              <v-radio
+                label="Save for specific roles"
+                value="specific"
+              ></v-radio>
+            </v-radio-group>
+          </v-card-text>
+          <v-card-text class="pb-0" v-if="saveFor === 'specific'">
+            <h3>Select roles</h3>
+            <template v-for="role in roles" >
+              <v-checkbox
+                v-model="selectedRoles"
+                :key="role.id"
+                :label="role.roleDescription"
+                :value="role.roleId"
+                hide-details
+              ></v-checkbox>
+            </template>
+          </v-card-text>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn
+              text
+              @click="roleform = false"
+              color="blue darken-1"
+            >
+              Cancel
+            </v-btn>
+            <v-btn
+              text
+              color="blue darken-1"
+              v-if="newWidget.edit"
+            >
+              Update
+            </v-btn>
+            <v-btn
+              text
+              color="blue darken-1"
+              @click="saveDashboard"
+              v-else
+            >
+              Save
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
       <v-btn
         small
         outlined
@@ -77,7 +158,7 @@
         style="padding: 0px"
         id="dashboard-container"
         :class="theme.isDark ? '' : 'grey lighten-5'"
-        :style="`height: calc(100vh - ${isFullscreen ? 0 : 64}px);`"
+        :style="`${isMobile ? '' : `height: calc(100vh - ${isFullscreen ? 0 : 64}px`});`"
       >
         <div
           class="custom-dashboard"
@@ -132,10 +213,10 @@
                   ></v-text-field>
 
                   <template
-                    v-if="Object.keys(selected).length !== 0 && !isFooterWidget"
+                    v-if="Object.keys(selected).length !== 0"
                   >
                     <component
-                      :is="`${selected.value}-options`"
+                      :is="widgetOptions"
                       :key="selected.value"
                       :data="newWidget.config"
                       @getData="setConfigData"
@@ -186,34 +267,32 @@
 
 <script>
 /* eslint-disable */
-import { mapMutations, mapGetters, mapState } from "vuex";
-import WidgetChooser from "@/components/new-dashboard/WidgetChooser.vue";
-import DashboardLayout from "@/components/new-dashboard/DashboardLayout.vue";
-import DashboardCreatorLayout from "@/components/new-dashboard/DashboardCreatorLayout.vue";
-// options
-import TextWidgetOptions from "@/components/new-dashboard/options/TextWidgetOptions.vue";
-import ClockWidgetOptions from "@/components/new-dashboard/options/ClockWidgetOptions.vue";
+import { mapMutations, mapGetters, mapState, mapActions } from 'vuex';
+import WidgetChooser from '@/components/new-dashboard/WidgetChooser.vue';
+import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
+import DashboardCreatorLayout from '@/components/new-dashboard/DashboardCreatorLayout.vue';
 
 export default {
-  name: "NewDashboard",
+  name: 'NewDashboard',
 
   components: {
     WidgetChooser,
     DashboardLayout,
-    TextWidgetOptions,
-    ClockWidgetOptions,
     DashboardCreatorLayout,
   },
 
-  inject: ["theme"],
+  inject: ['theme'],
 
   data() {
     return {
+      selectedRoles: [],
       scale: 0,
       width: 100,
       height: 100,
       selected: {},
+      saveFor: 'all',
       dialog: false,
+      roleform: false,
       ratio: 16 / 9,
       editmode: true,
       indexOfEditing: null,
@@ -232,44 +311,54 @@ export default {
         y: 0,
         w: 1,
         h: 1,
-        type: "",
-        title: "",
+        type: '',
+        title: '',
         config: {},
         available: true,
       },
+      dashboardTitle: '',
       widgets: [
         {
           x: 0,
           y: 14,
           w: 12,
           h: 2,
-          config: {},
+          config: {
+            showShift: true,
+            showDate: false,
+            showTime: false,
+          },
           available: false,
-          title: "New dashboard",
+          title: 'New dashboard',
           type: {
-            name: "New dashboard",
-            value: "dashboard-footer-widget",
+            name: 'Footer',
+            value: 'footer-widget',
           },
         },
       ],
       widgetTypes: [
         {
-          name: "Text",
-          value: "text-widget",
+          name: 'Text',
+          value: 'text-widget',
         },
         {
-          name: "Clock",
-          value: "clock-widget",
+          name: 'Clock',
+          value: 'clock-widget',
+        },
+        {
+          name: 'Production',
+          value: 'production-widget',
         },
       ],
     };
   },
 
   computed: {
-    ...mapGetters("helper", ["isTV"]),
-    ...mapState("helper", ["isFullscreen"]),
+    ...mapGetters('helper', ['isTV']),
+    ...mapState('helper', ['isFullscreen']),
+    ...mapState('user', ['mySolutions', 'roles']),
     shopworxLogo() {
-      return this.$vuetify.theme.dark ? "shopworx-dark" : "shopworx-light";
+      return this.$vuetify.theme.dark ? 'shopworx-dark' : 'shopworx-light';
     },
     widgetLength() {
       return this.widgets.filter((widget) => widget.available === false).length;
@@ -277,6 +366,17 @@ export default {
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
+    widgetOptions() {
+      if (this.selected.name) {
+        return () => import('@/components/new-dashboard/options/' + this.selected.name + 'WidgetOptions.vue');
+      }
+    }
+  },
+  async created() {
+    if (!this.mySolutions.length) {
+      await this.getMySolutions();
+    }
+    await this.getUserRoles();
   },
 
   watch: {
@@ -286,7 +386,47 @@ export default {
   },
 
   methods: {
-    ...mapMutations("helper", ['setIsFullscreen']),
+    ...mapMutations('helper', ['setIsFullscreen']),
+    ...mapActions('dashboard', ['createNewDashboard']),
+    ...mapActions('user', ['getMySolutions', 'getUserRoles']),
+
+    async saveDashboard() {
+      const schema = { title: this.dashboardTitle, widgets: this.widgets };
+      let moduleId = '';
+      let roleIds = this.roles.map((role) => role.roleId);
+
+      this.mySolutions.forEach(function (sol) {
+        moduleId = sol.modules.find(({moduleName}) => moduleName === 'dashboards').id;
+      });
+
+      if (this.saveFor === 'specific') {
+        roleIds = this.selectedRoles;
+      }
+
+      const dashboardPayload = {
+        webAppName: this.toCamelCase(this.dashboardTitle),
+        webAppDescription: this.dashboardTitle,
+        iconURL: '$customDashboard',
+        webAppLink: '/dashboards/#/custom/' + this.toKebabCase(this.dashboardTitle),
+        defaultSchema: JSON.stringify(schema),
+        moduleId: moduleId,
+      };
+
+      const response = await this.createNewDashboard({ dashboardPayload, roleIds });
+      if (response) {
+        this.roleform = false;
+      }
+      console.log(response);
+    },
+
+    toCamelCase(str) {
+      return str.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
+    },
+
+    toKebabCase(str) {
+      return str.split(/[_\s]/).join("-").toLowerCase();
+    },
+
     setConfigData(data) {
       this.newWidget.config = data;
     },
@@ -312,8 +452,8 @@ export default {
         y: 0,
         w: 1,
         h: 1,
-        type: "",
-        title: "",
+        type: '',
+        title: '',
         config: {},
         available: true,
       };
@@ -322,7 +462,7 @@ export default {
 
     editWidget(value) {
       this.indexOfEditing = this.widgets.indexOf(value);
-      if (value.type.value === "dashboard-footer-widget") {
+      if (value.type.value === 'footer-widget') {
         this.isFooterWidget = true;
       } else {
         this.isFooterWidget = false;
@@ -360,11 +500,11 @@ export default {
 
     onTypeSelect() {
       if (this.newWidget.edit) {
-        this.$set(this.newWidget, "type", this.selected);
-        this.$set(this.newWidget, "config", {});
+        this.$set(this.newWidget, 'type', this.selected);
+        this.$set(this.newWidget, 'config', {});
       } else {
-        this.$set(this.newWidget, "type", this.selected);
-        this.$set(this.newWidget, "title", this.selected.name);
+        this.$set(this.newWidget, 'type', this.selected);
+        this.$set(this.newWidget, 'title', this.selected.name);
       }
     },
 

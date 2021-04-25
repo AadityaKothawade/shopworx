@@ -27,6 +27,7 @@
         @resize="resizeStart"
         @drag="positionStart"
         @duplicate="duplicate"
+        :render="placeholder.hidden"
         v-if="!widget.available"
       />
     </template>

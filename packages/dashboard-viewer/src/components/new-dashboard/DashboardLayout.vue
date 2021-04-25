@@ -1,11 +1,16 @@
 <template>
-  <div v-if="isMobile">
+  <div v-if="isMobile" style="width: 100%;">
     <div class="dashboard-layout pa-5" style="width: 100%;">
       <div
         v-for="(widget, index) in activeWidgets"
         :key="index"
       >
-        <component :is="widget.type.value" :data="widget" :scale="scale" />
+        <dash-widget
+          :widget="widget"
+          :scale="1"
+          class="mb-4"
+          v-if="widget.type.value !== 'footer-widget'"
+        />
       </div>
     </div>
   </div>
@@ -17,7 +22,7 @@
         :key="index"
         :style="style(widget)"
       >
-        <component :is="widget.type.value" :data="widget" :scale="scale" />
+        <dash-widget :widget="widget" :scale="scale" />
       </div>
     </div>
   </div>
@@ -25,18 +30,14 @@
 
 <script>
 /* eslint-disable */
-import TextWidget from './widgets/Text.vue';
-import ClockWidget from './widgets/Clock.vue';
-import DashboardFooterWidget from './widgets/DashboardFooter.vue';
+import DashWidget from './DashWidget.vue'
 
 export default {
   name: 'DashboardLayout',
   props: ['layout', 'widgets', 'scale', 'height', 'width'],
 
   components: {
-    TextWidget,
-    ClockWidget,
-    DashboardFooterWidget,
+    DashWidget,
   },
 
   data() {

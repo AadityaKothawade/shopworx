@@ -6,7 +6,7 @@
           class="delete"
           :class="{ hidden: dragging.active && index === dragging.index }"
           @click="showDialog(index, widget.title)"
-          v-if="widget.type.value !== 'dashboard-footer-widget'"
+          v-if="widget.type.value !== 'footer-widget'"
           title="delete"
         >
           <v-icon small> mdi-delete-outline </v-icon>

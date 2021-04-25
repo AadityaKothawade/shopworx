@@ -5,7 +5,7 @@
     @mousedown.left.prevent.stop="mousedown('drag', $event)"
   >
     <div class="content" ref="content">
-      <component :is="component" :data="widget" :scale="scale" />
+      <component :is="component" :data="widget" :scale="scale" :render="render"/>
     </div>
     <div
       class="close"
@@ -29,7 +29,7 @@
         </v-list-item>
         <v-list-item
           class="item" @click="duplicate"
-          v-if="widget.type.value !== 'dashboard-footer-widget'"
+          v-if="widget.type.value !== 'footer-widget'"
         >
           <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-content-copy</v-icon>
             Make a copy
@@ -51,31 +51,24 @@
 
 <script>
 /* eslint-disable */
-import TextWidget from './widgets/Text.vue';
-import ClockWidget from './widgets/Clock.vue';
-import DashboardFooterWidget from './widgets/DashboardFooter.vue';
-
 export default {
-  name: "widget",
-  props: ["layout", "widget", "units", 'scale'],
-
-  components: {
-    TextWidget,
-    ClockWidget,
-    DashboardFooterWidget,
-  },
+  name: 'widget',
+  props: ['layout', 'widget', 'units', 'scale', 'render'],
 
   computed: {
     style() {
       return {
-        top: this.widget.y * this.units.v + "%",
-        left: this.widget.x * this.units.h + "%",
-        width: this.widget.w * this.units.h + "%",
-        height: this.widget.h * this.units.v + "%",
+        top: this.widget.y * this.units.v + '%',
+        left: this.widget.x * this.units.h + '%',
+        width: this.widget.w * this.units.h + '%',
+        height: this.widget.h * this.units.v + '%',
       };
     },
     component() {
-      return this.widget.type.value
+      const string = this.widget.type.value.replace('-widget', '');
+      const widgetName = string[0].toUpperCase() + string.slice(1);
+
+      return () => import('@/components/new-dashboard/widgets/' + widgetName + '.vue');
     }
   },
 
@@ -89,15 +82,15 @@ export default {
         event: e,
         initialPos: {
           left:
-            parseFloat(outer.getPropertyValue("left")) +
-            parseFloat(outer.getPropertyValue("padding-left")) +
-            parseFloat(outer.getPropertyValue("border-left-width")),
+            parseFloat(outer.getPropertyValue('left')) +
+            parseFloat(outer.getPropertyValue('padding-left')) +
+            parseFloat(outer.getPropertyValue('border-left-width')),
           top:
-            parseFloat(outer.getPropertyValue("top")) +
-            parseFloat(outer.getPropertyValue("padding-top")) +
-            parseFloat(outer.getPropertyValue("border-top-width")),
-          width: parseFloat(inner.getPropertyValue("width")),
-          height: parseFloat(inner.getPropertyValue("height")),
+            parseFloat(outer.getPropertyValue('top')) +
+            parseFloat(outer.getPropertyValue('padding-top')) +
+            parseFloat(outer.getPropertyValue('border-top-width')),
+          width: parseFloat(inner.getPropertyValue('width')),
+          height: parseFloat(inner.getPropertyValue('height')),
         },
       });
     },

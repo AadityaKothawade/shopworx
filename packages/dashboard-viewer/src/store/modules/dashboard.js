@@ -1,4 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
+import SiteService from '@shopworx/services/api/site.service';
+import UserService from '@shopworx/services/api/user.service';
 
 const ELEMENTS = {
   DEVICES: 'devices',
@@ -86,6 +88,32 @@ export default ({
         { root: true },
       );
       return updated;
+    },
+
+    createNewDashboard: async ({ dispatch }, { dashboardPayload, roleIds }) => {
+      try {
+        const { data } = await SiteService.addWebapp(dashboardPayload);
+        if (data && data.created) {
+          return dispatch('createDashboardAccesss', { dashboardId: data.webAppId, roleIds });
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+    createDashboardAccesss: async (_, { dashboardId, roleIds }) => {
+      const createAccess = roleIds.map(async (roleId) => {
+        const { data } = await UserService.createWebAppAccess({
+          roleId,
+          webAppIds: [dashboardId],
+        });
+        if (data && data.created) {
+          return true;
+        }
+        return false;
+      });
+      const results = await Promise.all(createAccess);
+      return results.every((res) => res === true);
     },
   },
 });
