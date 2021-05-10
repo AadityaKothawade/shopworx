@@ -1,7 +1,7 @@
 <template>
   <v-card>
     <v-card-title primary-title>
-      Shift OEE
+      {{ $t('shiftOee') }}
     </v-card-title>
     <v-card-text class="text-center" v-if="thisShiftSummary && previousShiftSummary">
       <v-progress-circular
@@ -28,7 +28,7 @@
         </div>
       </v-progress-circular>
       <div class="headline mt-2">
-        OEE
+        {{ $t('oee') }}
       </div>
       <v-tabs
         grow
@@ -39,7 +39,7 @@
         icons-and-text
       >
         <v-tab class="text-none">
-          Availability
+          {{ $t('availability') }}
           <span class="headline font-weight-medium">
             {{ thisShiftAText }}
             <v-icon :color="getColor(aDiff)" class="mt-1">
@@ -54,7 +54,7 @@
           </span>
         </v-tab>
         <v-tab class="text-none">
-          Performance
+          {{ $t('performance') }}
           <span class="headline font-weight-medium">
             {{ thisShiftPText }}
             <v-icon :color="getColor(pDiff)" class="mt-1">
@@ -69,7 +69,7 @@
           </span>
         </v-tab>
         <v-tab class="text-none">
-          Quality
+          {{ $t('quality') }}
           <span class="headline font-weight-medium">
             {{ thisShiftQText }}
             <v-icon :color="getColor(qDiff)" class="mt-1">
@@ -127,7 +127,7 @@
         </v-col>
       </v-row>
     </v-card-text>
-    <v-card-text v-else>
+    <v-card-text v-else-if="loading">
       <v-container fill-height>
         <v-row
           align="center"
@@ -143,7 +143,28 @@
           </v-col>
           <v-col cols="12" align="center">
             <span class="headline">
-              Fetching shift summary...
+              {{ $t('fetchingOee') }}
+            </span>
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-card-text>
+    <v-card-text v-else>
+      <v-container fill-height>
+        <v-row
+          align="center"
+          justify="center"
+          :no-gutters="$vuetify.breakpoint.smAndDown"
+        >
+          <v-col cols="5" align="center">
+            <v-img
+              :src="require(`@shopworx/assets/illustrations/${notFoundIllustration}.svg`)"
+              contain
+            />
+          </v-col>
+          <v-col cols="12" align="center">
+            <span class="headline">
+              {{ $t('noRecordsOee') }}
             </span>
           </v-col>
         </v-row>
@@ -179,6 +200,7 @@ export default {
   computed: {
     ...mapState('helper', ['isDark']),
     ...mapState('userDashboard', [
+      'loading',
       'thisShiftSummary',
       'previousShiftSummary',
       'downtimeByMachine',
@@ -188,29 +210,34 @@ export default {
       'rejectionByMachine',
       'rejectionByReason',
     ]),
+    notFoundIllustration() {
+      return this.$vuetify.theme.dark
+        ? 'not-found-dark'
+        : 'not-found-light';
+    },
     thisShiftA() {
       return (this.thisShiftSummary && this.thisShiftSummary.a) || 0;
     },
     thisShiftAText() {
-      return `${this.roundOff(this.thisShiftA).toFixed(1)}%`;
+      return `${this.roundOff(this.thisShiftA)}%`;
     },
     thisShiftP() {
       return (this.thisShiftSummary && this.thisShiftSummary.p) || 0;
     },
     thisShiftPText() {
-      return `${this.roundOff(this.thisShiftP).toFixed(1)}%`;
+      return `${this.roundOff(this.thisShiftP)}%`;
     },
     thisShiftQ() {
       return (this.thisShiftSummary && this.thisShiftSummary.q) || 0;
     },
     thisShiftQText() {
-      return `${this.roundOff(this.thisShiftQ).toFixed(1)}%`;
+      return `${this.roundOff(this.thisShiftQ)}%`;
     },
     thisShiftOee() {
       return (this.thisShiftSummary && this.thisShiftSummary.oee) || 0;
     },
     thisShiftOeeText() {
-      return `${this.roundOff(this.thisShiftOee).toFixed(1)}%`;
+      return `${this.roundOff(this.thisShiftOee)}%`;
     },
     previousShiftA() {
       return (this.previousShiftSummary && this.previousShiftSummary.a) || 0;
@@ -228,25 +255,25 @@ export default {
       return this.thisShiftA - this.previousShiftA;
     },
     aDiffText() {
-      return `${this.roundOff(Math.abs(this.aDiff)).toFixed(2)}%`;
+      return `${this.roundOff(Math.abs(this.aDiff))}%`;
     },
     pDiff() {
       return this.thisShiftP - this.previousShiftP;
     },
     pDiffText() {
-      return `${this.roundOff(Math.abs(this.pDiff)).toFixed(2)}%`;
+      return `${this.roundOff(Math.abs(this.pDiff))}%`;
     },
     qDiff() {
       return this.thisShiftQ - this.previousShiftQ;
     },
     qDiffText() {
-      return `${this.roundOff(Math.abs(this.qDiff)).toFixed(2)}%`;
+      return `${this.roundOff(Math.abs(this.qDiff))}%`;
     },
     oeeDiff() {
       return this.thisShiftOee - this.previousShiftOee;
     },
     oeeDiffText() {
-      return `${this.roundOff(Math.abs(this.oeeDiff)).toFixed(2)}%`;
+      return `${this.roundOff(Math.abs(this.oeeDiff))}%`;
     },
   },
   methods: {
@@ -274,9 +301,10 @@ export default {
       }
       return icon;
     },
-    setColors(options) {
+    setOptions(options) {
       const opt = { ...options };
       opt.title.style = {};
+      opt.title.text = this.$t(`${options.title.text}`);
       opt.title.style.color = this.isDark ? '#FFFFFF' : '#333333';
       opt.yAxis = options.yAxis.map((axis) => {
         const labels = {
@@ -298,30 +326,30 @@ export default {
   },
   watch: {
     downtimeByMachine(val) {
-      this.downtimeByMachineOptions = this.setColors(val);
+      this.downtimeByMachineOptions = this.setOptions(val);
     },
     downtimeByReason(val) {
-      this.downtimeByReasonOptions = this.setColors(val);
+      this.downtimeByReasonOptions = this.setOptions(val);
     },
     productionByMachine(val) {
-      this.productionByMachineOptions = this.setColors(val);
+      this.productionByMachineOptions = this.setOptions(val);
     },
     targetByMachine(val) {
-      this.targetByMachineOptions = this.setColors(val);
+      this.targetByMachineOptions = this.setOptions(val);
     },
     rejectionByMachine(val) {
-      this.rejectionByMachineOptions = this.setColors(val);
+      this.rejectionByMachineOptions = this.setOptions(val);
     },
     rejectionByReason(val) {
-      this.rejectionByReasonOptions = this.setColors(val);
+      this.rejectionByReasonOptions = this.setOptions(val);
     },
     isDark() {
-      this.downtimeByMachineOptions = this.setColors(this.downtimeByMachine);
-      this.downtimeByReasonOptions = this.setColors(this.downtimeByReason);
-      this.productionByMachineOptions = this.setColors(this.productionByMachine);
-      this.targetByMachineOptions = this.setColors(this.targetByMachine);
-      this.rejectionByMachineOptions = this.setColors(this.rejectionByMachine);
-      this.rejectionByReasonOptions = this.setColors(this.rejectionByReason);
+      this.downtimeByMachineOptions = this.setOptions(this.downtimeByMachine);
+      this.downtimeByReasonOptions = this.setOptions(this.downtimeByReason);
+      this.productionByMachineOptions = this.setOptions(this.productionByMachine);
+      this.targetByMachineOptions = this.setOptions(this.targetByMachine);
+      this.rejectionByMachineOptions = this.setOptions(this.rejectionByMachine);
+      this.rejectionByReasonOptions = this.setOptions(this.rejectionByReason);
     },
   },
 };

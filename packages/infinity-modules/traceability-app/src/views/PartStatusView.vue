@@ -14,8 +14,9 @@
           rowGroupPanelShow="always"
           :gridOptions="gridOptionsPart"
           :enableRangeSelection="true"
-          class="ag-theme-balham mt-2"
+          :class="`${agGridTheme} mt-2`"
           :defaultColDef="defaultColDefPart"
+          :localeText="agGridLocaleText"
           style="width: 100%; height: 350px;"
           @sort-changed="onStateChange"
           @filter-changed="onStateChange"
@@ -36,9 +37,15 @@
 </template>
 
 <script>
-import { mapActions, mapState, mapMutations } from 'vuex';
+import {
+  mapActions,
+  mapState,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
 import 'ag-grid-community/dist/styles/ag-grid.css';
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
 import { AgGridVue } from 'ag-grid-vue';
 
 export default {
@@ -73,7 +80,7 @@ export default {
         {
           headerName: this.$t('Main Id'),
           field: 'mainid',
-          rowGroup: true,
+          // rowGroup: true,
           resizable: true,
         },
         {
@@ -93,7 +100,7 @@ export default {
         },
         {
           headerName: this.$t('Sub station'),
-          field: 'substationid',
+          field: 'substationname',
           resizable: true,
         },
         {
@@ -127,6 +134,7 @@ export default {
     },
   },
   computed: {
+    ...mapGetters('helper', ['agGridLocaleText', 'agGridTheme']),
     dateRangeText() {
       return this.dates.join(' to ');
     },
@@ -142,7 +150,7 @@ export default {
       'trecibilityState']),
   },
   async created() {
-    await this.fetchRecords();
+    // await this.fetchRecords();
   },
   beforeMount() {
     this.componentList = null;
@@ -194,12 +202,15 @@ export default {
         this.gridColumnApi.setColumnGroupState(state2.groupState);
         this.gridApi.setSortModel(state2.sortState);
         this.gridApi.setFilterModel(state2.filterState);
+      } else {
+        // this.resetState();
       }
     },
     async fetchRecords() {
       const records = await this.getRecords({
         elementName: 'businesshours',
       });
+      // console.log(records);
       const subline = this.subLineList;
       const firstSubline = subline[0].id;
       const time = records[0].starttime;
@@ -207,6 +218,7 @@ export default {
       const day = new Date();
       const now = day.setHours(splitTime);
       const toDate = new Date().getTime();
+      // pagenumber=1&pagesize=20
       await this.getPartStatus(`?datefrom=${now}&dateto=${toDate}&sublineid="${firstSubline}"&sortquery=modifiedtimestamp==-1`);
       this.gridApi = this.gridOptionsPart.api;
       this.gridApi.expandAll();
@@ -216,6 +228,12 @@ export default {
       const groupState = this.gridColumnApi.getColumnGroupState();
       const sortState = this.gridApi.getSortModel();
       const filterState = this.gridApi.getFilterModel();
+      /* console.log('***********************');
+      console.log('colState: ', colState);
+      console.log('groupState: ', groupState);
+      console.log('sortState: ', sortState);
+      console.log('filterState: ', filterState);
+      console.log('***********************'); */
       const state = {
         colState,
         groupState,
@@ -233,6 +251,7 @@ export default {
           end = temp;
           this.dates = [start, end];
         }
+        // this.setDateRange([start, end]);
       }
       this.$refs.menu.save(this.dates);
     },
@@ -255,6 +274,10 @@ export default {
         param += `completedproductid=="${this.trecibilityState.searchMainID}"%26%26`;
         cFlag = 1;
       }
+      // if (this.trecibilityState.selectedSubStation) {
+      //   param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
+      //   cFlag = 4;
+      // }
       if (this.trecibilityState.selectedSubLine) {
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"%26%26`;
         cFlag = 2;
@@ -265,6 +288,7 @@ export default {
       if (toDate) {
         param += `modifiedtimestamp<=timestamp('${toDate}')))&`;
       }
+      // param += 'pagenumber=1&pagesize=20';
       param += 'sortquery=modifiedtimestamp==-1';
       await this.getPartStatus(param);
       this.gridApi = this.gridOptionsPart.api;
@@ -335,6 +359,7 @@ export default {
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
         cFlag = 4;
       }
+      // console.log(this.selectedSubLine);
       if (this.trecibilityState.selectedSubLine) {
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"&`;
         cFlag = 2;
@@ -345,6 +370,7 @@ export default {
       if (toDate) {
         param += `dateto=${toDate}`;
       }
+      // param += 'pagenumber=1&pagesize=20';
       await this.getComponentList(param);
       if (cFlag === 1) {
         this.setAlert({
@@ -377,6 +403,20 @@ export default {
           message: 'GET_RECORDS',
         });
       }
+    },
+    async exportGridCSV() {
+      const name = 'partstatus_data';
+      const params = {
+        fileName: `${name}-${new Date().toLocaleString()}`,
+      };
+      await this.gridApi.exportDataAsCsv(params);
+    },
+    exportGridExcel() {
+      const name = 'partstatus_data';
+      const params = {
+        fileName: `${name}-${new Date().toLocaleString()}`,
+      };
+      this.gridApi.exportDataAsExcel(params);
     },
   },
 };

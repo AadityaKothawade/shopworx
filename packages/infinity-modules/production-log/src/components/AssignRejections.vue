@@ -19,7 +19,8 @@
     </template>
     <v-card>
       <v-card-title primary-title>
-        Rejection - {{ production.shift }} | {{ production.machinename }} |
+        {{ $t('production.rejectionTitle') }}
+        - {{ production.shift }} | {{ production.machinename }} |
         {{ production.partname }}
         <v-spacer></v-spacer>
         <v-btn
@@ -33,7 +34,7 @@
       <v-card-text class="ma-0 pa-0">
         <template v-if="loading">
           <div class="text-center my-4">
-            Loading...
+            {{ $t('helper.loading') }}
           </div>
         </template>
         <v-expansion-panels
@@ -63,7 +64,7 @@
               <v-row no-gutters class="text-center">
                 <v-col cols="4">
                   <div class="body-2">
-                    Produced
+                    {{ $t('production.produced') }}
                   </div>
                   <div class="text-uppercase title font-weight-regular mb-2 info--text">
                     {{ data.produced }}
@@ -71,7 +72,7 @@
                 </v-col>
                 <v-col cols="4">
                   <div class="body-2">
-                    Accepted
+                    {{ $t('production.accepted') }}
                   </div>
                   <div class="text-uppercase title font-weight-regular mb-2 success--text">
                     {{ data.accepted }}
@@ -79,7 +80,7 @@
                 </v-col>
                 <v-col cols="4">
                   <div class="body-2">
-                    Rejected
+                    {{ $t('production.rejected') }}
                   </div>
                   <div class="text-uppercase title font-weight-regular mb-2 error--text">
                     {{ parseInt(data.rejected, 10) }}
@@ -124,8 +125,8 @@
                           dense
                           outlined
                           type="number"
-                          suffix="pcs"
-                          label="Quantity"
+                          :suffix="$t('production.pieces')"
+                          :label="$t('production.quantity')"
                           :disabled="saving"
                           hide-details="auto"
                           v-model="data.newRejection.qty"
@@ -143,7 +144,7 @@
                           outlined
                           dense
                           return-object
-                          label="Reason"
+                          :label="$t('production.reason')"
                           :disabled="saving"
                           hide-details="auto"
                           item-text="reasonname"
@@ -181,7 +182,7 @@
                         outlined
                         hide-details
                         :disabled="saving"
-                        label="Remarks (Optional)"
+                        :label="$t('production.remarksOptional')"
                         v-model="data.newRejection.remark"
                       ></v-textarea>
                     </v-col>
@@ -195,7 +196,7 @@
                         :loading="saving"
                         class="text-none"
                       >
-                        Add rejection
+                        {{ $t('production.addRejection') }}
                       </v-btn>
                     </v-col>
                   </v-row>
@@ -233,10 +234,10 @@ export default {
     return {
       hourlyData: [],
       headers: [
-        { text: 'Qty', value: 'quantity' },
-        { text: 'Reason', value: 'reasonname' },
-        { text: 'Remark', value: 'remark' },
-        { text: 'Modified at', value: 'modifiedtimestamp' },
+        { text: this.$t('production.qty'), value: 'quantity' },
+        { text: this.$t('production.reason'), value: 'reasonname' },
+        { text: this.$t('production.remark'), value: 'remark' },
+        { text: this.$t('production.modifiedAt'), value: 'modifiedtimestamp' },
         { text: '', value: 'action', sortable: false },
       ],
       saving: false,
@@ -308,7 +309,9 @@ export default {
         this.updateHourlyStats(payload, qty, data, id);
         this.updateShiftStats(qty);
         this.$nextTick(() => {
-          this.$refs.form[0].reset();
+          this.$refs.form.forEach((f) => {
+            f.reset();
+          });
         });
       }
       this.saving = false;
@@ -323,7 +326,7 @@ export default {
       const { rejections, rejected, produced } = this.hourlyData[index];
       const newRejectionValue = parseInt(rejected, 10) + parseInt(qty, 10);
       const rejectionsArray = [
-        { ...payload, _id: id, modifiedtimestamp: 'now' },
+        { ...payload, _id: id, modifiedtimestamp: this.$t('production.now') },
         ...rejections,
       ];
       const newData = {
@@ -373,7 +376,7 @@ export default {
         const updatedIndex = rejections.findIndex((s) => s._id === id);
         this.$set(rejections, updatedIndex, {
           ...rejections[updatedIndex],
-          modifiedtimestamp: 'now',
+          modifiedtimestamp: this.$t('production.now'),
           ...payload,
         });
         const hIndex = this.hourlyData.findIndex((d) => d.hour === hour);

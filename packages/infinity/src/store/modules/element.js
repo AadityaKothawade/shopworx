@@ -26,10 +26,26 @@ export default ({
       return false;
     },
 
-    getRecordsByTags: async (_, { payload }) => {
+    getRecordsByTags: async (_, { elementName, queryParam, request }) => {
       try {
-        const { data } = await ElementService.getRecordsByTags(payload);
+        const { data } = await ElementService.getRecordsByTags(
+          elementName,
+          queryParam,
+          request,
+        );
         if (data && data.results) {
+          return data;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    postStreamRecords: async (_, { payload }) => {
+      try {
+        const { data } = await ElementService.postStreamRecords(payload);
+        if (data) {
           return data;
         }
       } catch (e) {
@@ -365,6 +381,30 @@ export default ({
     getTrainingLogsRecords: async (_, { jobId }) => {
       try {
         const { data } = await ElementService.getTrainingLogsRecords(jobId);
+        if (data) {
+          return data;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    postMmsStartModelTraining: async (_, { payload }) => {
+      try {
+        const { data } = await ElementService.postMmsStartModelTraining(payload);
+        if (data) {
+          return data;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    postMmsTestModel: async (_, { payload, queryParam }) => {
+      try {
+        const { data } = await ElementService.postMmsTestModel(payload, queryParam);
         if (data) {
           return data;
         }

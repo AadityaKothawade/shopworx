@@ -255,6 +255,7 @@ export default {
       dialog: false,
       allowedCheckBox: false,
       testModelId: '',
+      testModelName: '',
       testMainId: '',
       options: {
         descending: true,
@@ -337,6 +338,7 @@ export default {
     ...mapMutations('modelManagement', ['setFetchingMaster', 'setShowModelUI', 'setSelectedModelObject']),
     testModelClick(item) {
       this.testModelId = item.modelid;
+      this.testModelName = item.name;
       this.dialog = true;
     },
     async trainModelClick(item) {
@@ -346,10 +348,10 @@ export default {
     },
     async testModel() {
       const object = {
-        url: `http://${this.subLineInfo[0].ipaddress}:5000/executemodel?modelid=${this.testModelId}`,
-        payload: {
-          mainid: this.testMainId,
-        },
+        modelid: this.testModelId,
+        modelname: this.testModelName,
+        mainid: this.testMainId,
+        edgeipaddress: this.subLineInfo[0].ipaddress,
       };
       const data = await this.sendTestModel(object);
       if (data) {

@@ -3,6 +3,106 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.2.12](https://bitbucket.org/entrib/shopworx/compare/v4.2.11...v4.2.12) (2021-04-27)
+
+
+### Bug Fixes
+
+* **connection-status:** updated connection status polling time to 5 sec ([1b90961](https://bitbucket.org/entrib/shopworx/commits/1b909615064c1d6d63e5b36e4052771c8ef268bd))
+
+
+
+
+
+## [4.2.11](https://bitbucket.org/entrib/shopworx/compare/v4.2.10...v4.2.11) (2021-04-20)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** fixed dashboard data display on tv ([c628ccc](https://bitbucket.org/entrib/shopworx/commits/c628ccc717400e1f32c469b1f4f237c37ef90703))
+* **parameter-configuration:** RA-I500 ([2c7915c](https://bitbucket.org/entrib/shopworx/commits/2c7915c339dc8799b09cf8a7a18711f2d881287c))
+* **parameter-configuration:** RA-I530, RA-I568 ([6aaa17c](https://bitbucket.org/entrib/shopworx/commits/6aaa17c5d9cae269c5c4f39fe483b485e996eb5b))
+* **parameter-configuration:** RA-I570 ([54664fd](https://bitbucket.org/entrib/shopworx/commits/54664fd91346f12d7e92ed17ee0b8b5e9da3d09d))
+
+
+### Features
+
+* **dashboard-viewer:** displayed device id with tv name ([abaa84a](https://bitbucket.org/entrib/shopworx/commits/abaa84ac9f70583897569cb044a57aad618206b9))
+* **report-viewer:** added otion to show/hide chart ([4d6d239](https://bitbucket.org/entrib/shopworx/commits/4d6d23933728d6c0b2c8220608569483f9ead241))
+* **report-viewer:** added shopworx theme to the chart ([076d658](https://bitbucket.org/entrib/shopworx/commits/076d6580f4ce57438a48735145812406f2ca7e77))
+
+
+
+
+
+## [4.2.10](https://bitbucket.org/entrib/shopworx/compare/v4.2.9...v4.2.10) (2021-04-14)
+
+
+### Bug Fixes
+
+* **data-visualizer:** added date range validation to filters ([f19ffc5](https://bitbucket.org/entrib/shopworx/commits/f19ffc59a089a0814308a65da5309f0a939ea39b))
+* **data-visualizer:** fixed email validations and log table height width ([ab37c33](https://bitbucket.org/entrib/shopworx/commits/ab37c33e93831839e63c781581b63e2d8bfc0977))
+* **ml-management:** RA-I549 cant delete mandetory tags whle creating new dialog as well as in input parameter from configuration dialog of model ([caa58c9](https://bitbucket.org/entrib/shopworx/commits/caa58c9fba044cb2c05f4cca09af45d602e8c1f9))
+* **ml-management:** RA-I554 | alert for mandatory date & time fields while creating new Training ([849af26](https://bitbucket.org/entrib/shopworx/commits/849af26168971b42f8f1879c9082fdacfa5352fb))
+* **parameter-configuration:** RA-I408 ([857b43c](https://bitbucket.org/entrib/shopworx/commits/857b43ca59f07070c9a0b3229ac5b2e7ae7d2cec))
+* **parameter-configuration:** RA-I556 ([a732f67](https://bitbucket.org/entrib/shopworx/commits/a732f673d1da5d6630cc165738c9cceaf45ca2d0))
+* **parameter-configuration:** RA-I556 ([d9178cb](https://bitbucket.org/entrib/shopworx/commits/d9178cb928c8fffe5b68ea328d72dbd859ffdcf9))
+* **report-viewer:** fixed pivot mode state on report run ([c057fe0](https://bitbucket.org/entrib/shopworx/commits/c057fe0781c0c7ef1418c378e58eb0d32ef35c9b))
+
+
+### Features
+
+* **ag-grid:** added dark mode and multi lingual support ([432f396](https://bitbucket.org/entrib/shopworx/commits/432f396123d1fff775a2010bc9b4c72cb6bc2267))
+* **data-visualizer:** added server side pagination to export logs ([48d4c28](https://bitbucket.org/entrib/shopworx/commits/48d4c28e25e90f83762b1be81b2a3258262d38c1))
+* **ml-management:** RA-I549 show the element selected on create training dialog open ([46ceb6d](https://bitbucket.org/entrib/shopworx/commits/46ceb6d241dd322654192003e7d14a64528fcd3e))
+* **parameter-configuration:** RA-I408 | changes required by Lukas with one new point ([cecbf24](https://bitbucket.org/entrib/shopworx/commits/cecbf24929488d459f89dbd73197915fbf4e32c8))
+* **parameter-configuration:** RA-I556 ([ee3e85d](https://bitbucket.org/entrib/shopworx/commits/ee3e85da5da605614e7cccde177c9afb7e7377be))
+* **report-viewer:** added aggregation support to charts ([cc2a83b](https://bitbucket.org/entrib/shopworx/commits/cc2a83b36ffe4e5cde397984c52a4e64b6e9578c))
+* **report-viewer:** integrate charts with the grid ([8eee74a](https://bitbucket.org/entrib/shopworx/commits/8eee74a2f99a3f84e091959f7ee5281dfb0ada8a))
+
+
+
+
+
+## [4.2.9](https://bitbucket.org/entrib/shopworx/compare/v4.2.8...v4.2.9) (2021-04-06)
+
+
+### Bug Fixes
+
+* **data-visualizer:** added data fetch query ([9c16dd6](https://bitbucket.org/entrib/shopworx/commits/9c16dd692056c78329825d9ce44c0c704dbdad9e))
+* **data-visualizer:** added download link to the export log ([37be1c4](https://bitbucket.org/entrib/shopworx/commits/37be1c4ccfc4862f2259da12d590bfc9b7c9029a))
+* **data-visualizer:** fetch default parameters from the server ([63a691e](https://bitbucket.org/entrib/shopworx/commits/63a691e9c9d197791e311dc966ecd9eb83b32ff2))
+* **data-visualizer:** remove sort and filter ([e5335e3](https://bitbucket.org/entrib/shopworx/commits/e5335e301460fe628eaf54b7ec38631e31083c6b))
+* **origin:** fixed object parameter for shift oee report ([1207910](https://bitbucket.org/entrib/shopworx/commits/1207910b941a64fcce2cb35a3364619b98f1f8d5))
+* **origin:** fixed payload (vm) for shift oee report ([ddff4a4](https://bitbucket.org/entrib/shopworx/commits/ddff4a43852220bddf98aee6bca8f9ee5bb903cb))
+
+
+### Features
+
+* **data-visualizer:** added auto page size ([75b3b33](https://bitbucket.org/entrib/shopworx/commits/75b3b3332b6aa84b04c9c52206feafb38ab26a68))
+* **data-visualizer:** added data export dialog ([dc8de14](https://bitbucket.org/entrib/shopworx/commits/dc8de146c2509a73ae1fb308c209190c09c776d4))
+* **data-visualizer:** added date query in the export logs ([304b4bd](https://bitbucket.org/entrib/shopworx/commits/304b4bda22d857fe88d43c8fbee0a3685db5ad15))
+* **data-visualizer:** added server side pagination ([50881a3](https://bitbucket.org/entrib/shopworx/commits/50881a311bd90534a71b0c22e3ff16491175a191))
+* **data-visualizer:** auto fetch export logs every 2 minutes ([e21e8c3](https://bitbucket.org/entrib/shopworx/commits/e21e8c3931248f1315e593d088ae840d58978cc3))
+* **data-visualizer:** integrated grid visualizations ([83b6211](https://bitbucket.org/entrib/shopworx/commits/83b6211db842467ee816f8815261650007c8624a))
+
+
+
+
+
+## [4.2.8](https://bitbucket.org/entrib/shopworx/compare/v4.2.7...v4.2.8) (2021-03-30)
+
+
+### Bug Fixes
+
+* **production-log:** fixed form reset after rejection entry ([2f9fbb5](https://bitbucket.org/entrib/shopworx/commits/2f9fbb5c484fe7ecf9f655a87ab0dc4bd7170f05))
+* **user-dashboard:** display oee values to 2 decimal places ([25ecde2](https://bitbucket.org/entrib/shopworx/commits/25ecde2c3351de246b18d3c2685a4d393b766684))
+* **user-dashboard:** show blank state for oee widget if no data ([a4ec2c4](https://bitbucket.org/entrib/shopworx/commits/a4ec2c4a68213cb041d41b259c408e6764e88bac))
+
+
+
+
+
 ## [4.2.7](https://bitbucket.org/entrib/shopworx/compare/v4.2.6...v4.2.7) (2021-03-23)
 
 

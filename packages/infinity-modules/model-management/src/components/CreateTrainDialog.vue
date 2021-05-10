@@ -30,6 +30,7 @@
         >
           <training-data
             @on-cancel="onCancel"
+            :dialog="dialog"
           />
         </v-window-item>
       </v-window>
@@ -80,7 +81,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'TRAINING_IN_PROGRESS',
+          message: 'TRAINING_IS_COMPLETED',
         });
       } else {
         this.dialog = true;
