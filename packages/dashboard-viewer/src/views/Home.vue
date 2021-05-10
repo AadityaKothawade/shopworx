@@ -21,14 +21,6 @@
       <v-spacer></v-spacer>
       <v-btn
         class="text-none mr-2"
-        exact
-        color="primary"
-        :to="{ name: 'newDashboard' }"
-      >
-        Create new dashboard
-      </v-btn>
-      <v-btn
-        class="text-none mr-2"
         v-for="link in links"
         :key="link.to"
         exact

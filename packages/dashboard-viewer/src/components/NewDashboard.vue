@@ -39,6 +39,11 @@
           </v-btn>
         </template>
         <v-card>
+          <v-form
+            ref="form"
+            v-model="valid"
+            lazy-validation
+          >
           <v-card-title>
             <span class="headline">Dashboard information</span>
           </v-card-title>
@@ -46,6 +51,7 @@
             <v-text-field
               label="Dashboard title"
               v-model="dashboardTitle"
+              :rules="titleValidationRules"
               required
             ></v-text-field>
           </v-card-text>
@@ -88,21 +94,15 @@
               Cancel
             </v-btn>
             <v-btn
-              text
-              color="blue darken-1"
-              v-if="newWidget.edit"
-            >
-              Update
-            </v-btn>
-            <v-btn
-              text
-              color="blue darken-1"
+              color="primary"
               @click="saveDashboard"
-              v-else
+              :loading="saving"
+              :disabled="!valid"
             >
               Save
             </v-btn>
           </v-card-actions>
+          </v-form>
         </v-card>
       </v-dialog>
       <v-btn
@@ -266,8 +266,12 @@
 </template>
 
 <script>
-/* eslint-disable */
-import { mapMutations, mapGetters, mapState, mapActions } from 'vuex';
+import {
+  mapMutations,
+  mapGetters,
+  mapState,
+  mapActions,
+} from 'vuex';
 import WidgetChooser from '@/components/new-dashboard/WidgetChooser.vue';
 import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
 import DashboardCreatorLayout from '@/components/new-dashboard/DashboardCreatorLayout.vue';
@@ -286,6 +290,8 @@ export default {
   data() {
     return {
       selectedRoles: [],
+      valid: true,
+      saving: false,
       scale: 0,
       width: 100,
       height: 100,
@@ -350,6 +356,7 @@ export default {
           value: 'production-widget',
         },
       ],
+      titlesForValidation: [],
     };
   },
 
@@ -357,6 +364,7 @@ export default {
     ...mapGetters('helper', ['isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['mySolutions', 'roles']),
+
     shopworxLogo() {
       return this.$vuetify.theme.dark ? 'shopworx-dark' : 'shopworx-light';
     },
@@ -368,15 +376,26 @@ export default {
     },
     widgetOptions() {
       if (this.selected.name) {
+        // eslint-disable-next-line
         return () => import('@/components/new-dashboard/options/' + this.selected.name + 'WidgetOptions.vue');
       }
-    }
+      return '';
+    },
+    titleValidationRules() {
+      return [
+        // eslint-disable-next-line
+        v => !!v || 'Title is required',
+        // eslint-disable-next-line
+        v => !this.titlesForValidation.includes(this.toKebabCase(v)) || 'Dashboard title already exists.',
+      ];
+    },
   },
   async created() {
     if (!this.mySolutions.length) {
       await this.getMySolutions();
     }
     await this.getUserRoles();
+    this.setTitlesForValidation();
   },
 
   watch: {
@@ -386,17 +405,18 @@ export default {
   },
 
   methods: {
-    ...mapMutations('helper', ['setIsFullscreen']),
+    ...mapMutations('helper', ['setIsFullscreen', 'setAlert']),
     ...mapActions('dashboard', ['createNewDashboard']),
     ...mapActions('user', ['getMySolutions', 'getUserRoles']),
 
     async saveDashboard() {
+      this.saving = true;
       const schema = { title: this.dashboardTitle, widgets: this.widgets };
       let moduleId = '';
       let roleIds = this.roles.map((role) => role.roleId);
 
-      this.mySolutions.forEach(function (sol) {
-        moduleId = sol.modules.find(({moduleName}) => moduleName === 'dashboards').id;
+      this.mySolutions.forEach((sol) => {
+        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
       });
 
       if (this.saveFor === 'specific') {
@@ -407,16 +427,22 @@ export default {
         webAppName: this.toCamelCase(this.dashboardTitle),
         webAppDescription: this.dashboardTitle,
         iconURL: '$customDashboard',
-        webAppLink: '/dashboards/#/custom/' + this.toKebabCase(this.dashboardTitle),
+        webAppLink: `/dashboards/#/custom/${this.toKebabCase(this.dashboardTitle)}`,
         defaultSchema: JSON.stringify(schema),
-        moduleId: moduleId,
+        moduleId,
       };
 
       const response = await this.createNewDashboard({ dashboardPayload, roleIds });
+      this.saving = false;
       if (response) {
-        this.roleform = false;
+        this.$router.push({ name: 'home' });
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'DASHBOARD_CREATED',
+        });
       }
-      console.log(response);
+      this.roleform = false;
     },
 
     toCamelCase(str) {
@@ -424,7 +450,7 @@ export default {
     },
 
     toKebabCase(str) {
-      return str.split(/[_\s]/).join("-").toLowerCase();
+      return str.split(/[_\s]/).join('-').toLowerCase();
     },
 
     setConfigData(data) {
@@ -484,15 +510,15 @@ export default {
         y: 0,
         w: 1,
         h: 1,
-        type: "",
-        title: "",
+        type: '',
+        title: '',
         available: true,
       };
       this.selected = {};
     },
 
     duplicate(value) {
-      let widget = { ...value };
+      const widget = { ...value };
       widget.available = true;
       widget.title = `Copy of ${widget.title}`;
       this.widgets.push(widget);
@@ -516,8 +542,8 @@ export default {
         y: 0,
         w: 1,
         h: 1,
-        type: "",
-        title: "",
+        type: '',
+        title: '',
         config: {},
         available: true,
       };
@@ -533,13 +559,13 @@ export default {
       const winWidth = window.innerWidth - (this.editmode ? 200 : 0);
 
       if (winWidth / this.ratio < winHeight - 40) {
-        var height = winWidth / this.ratio - 45;
-        var width = height * this.ratio;
+        const height = winWidth / this.ratio - 45;
+        const width = height * this.ratio;
         this.width = width;
         this.height = height;
       } else {
-        var width = winHeight * this.ratio - (this.isFullscreen ? 0 : 150);
-        var height = width / this.ratio;
+        const width = winHeight * this.ratio - (this.isFullscreen ? 0 : 150);
+        const height = width / this.ratio;
         this.width = width;
         this.height = height;
       }
@@ -547,6 +573,23 @@ export default {
       this.$nextTick(() => {
         this.scale = this.width / 1100;
       });
+    },
+    setTitlesForValidation() {
+      let details = [];
+
+      this.mySolutions.forEach((sol) => {
+        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+      });
+
+      // eslint-disable-next-line
+      const titles = details.map(a => this.toKebabCase(a.webAppDescription));
+      const index = titles.indexOf(this.toKebabCase(this.dashboardTitle));
+
+      if (index > -1) {
+        titles.splice(index, 1);
+      }
+
+      this.titlesForValidation = titles;
     },
 
     previewDashboard() {
