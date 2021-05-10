@@ -20,9 +20,19 @@ const routes = [
     ],
   },
   {
-    path: '/new-dashboard',
+    path: '/custom/create',
     name: 'newDashboard',
     component: () => import(/* webpackChunkName: "new-dashboard" */ '@/components/NewDashboard.vue'),
+  },
+  {
+    path: '/custom/:id',
+    name: 'customDashboard',
+    component: () => import(/* webpackChunkName: "custom-dashboard" */ '@/views/CustomDashboard.vue'),
+  },
+  {
+    path: '/custom/:id/edit',
+    name: 'editDashboard',
+    component: () => import(/* webpackChunkName: "edit-dashboard" */ '@/views/EditDashboard.vue'),
   },
   {
     path: '/d',

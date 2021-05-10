@@ -154,6 +154,7 @@ export default ({
                   icon: detail.iconURL,
                   to: detail.webAppLink,
                   title: detail.webAppName,
+                  description: detail.webAppDescription,
                 });
               });
             }

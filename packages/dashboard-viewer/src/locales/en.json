@@ -79,5 +79,14 @@
     "liveShopfloor": "Live Shopfloor",
     "utilityDashboard": "Utility",
     "processDashboard": "Live Process"
+  },
+  "snackbar": {
+    "close": "Close",
+    "redirectToLogin": "Redirecting in {time}"
+  },
+  "success": {
+    "DASHBOARD_UPDATED": "Dashboard Updated!",
+    "DASHBOARD_CREATED": "Dashboard created!",
+    "DASHBOARD_DELETED": "Dashboard deleted!"
   }
 }

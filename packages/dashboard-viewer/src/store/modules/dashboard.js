@@ -94,14 +94,15 @@ export default ({
       try {
         const { data } = await SiteService.addWebapp(dashboardPayload);
         if (data && data.created) {
-          return dispatch('createDashboardAccesss', { dashboardId: data.webAppId, roleIds });
+          return dispatch('createDashboardAccess', { dashboardId: data.webAppId, roleIds });
         }
       } catch (e) {
         return false;
       }
       return false;
     },
-    createDashboardAccesss: async (_, { dashboardId, roleIds }) => {
+
+    createDashboardAccess: async (_, { dashboardId, roleIds }) => {
       const createAccess = roleIds.map(async (roleId) => {
         const { data } = await UserService.createWebAppAccess({
           roleId,
@@ -114,6 +115,57 @@ export default ({
       });
       const results = await Promise.all(createAccess);
       return results.every((res) => res === true);
+    },
+
+    getDashboard: async (_, webAppId) => {
+      try {
+        const { data } = await SiteService.getWebAppById(webAppId);
+        if (data && data.results) {
+          return data.results;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    updateDashboard: async (_, { dashboardPayload, webAppId }) => {
+      try {
+        const { data } = await SiteService.updateWebapp(dashboardPayload, webAppId);
+        if (data) {
+          return data;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    deleteDashboard: async (_, webAppId) => {
+      try {
+        const { data } = await SiteService.deleteWebApp(webAppId);
+        if (data && data.deleted) {
+          return data.deleted; // remove this line after server fix.
+          // TODO: delete webapp access requires server fix.
+          // return dispatch('deleteWebAppAccess', webAppId);
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    deleteWebAppAccess: async (_, webAppId) => {
+      try {
+        console.log(webAppId);
+        const { data } = await SiteService.deleteWebAppAccess(webAppId);
+        if (data && data.deleted) {
+          return data.deleted;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
     },
   },
 });
