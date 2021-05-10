@@ -37,6 +37,7 @@
     "@shopworx/spc": "^4.2.7",
     "@shopworx/traceability-app": "^4.2.7",
     "@shopworx/user-dashboard": "^4.2.7",
+    "@shopworx/ui-components": "^4.2.7",
     "ag-grid-community": "^25.0.1",
     "ag-grid-enterprise": "^25.0.1",
     "ag-grid-vue": "^25.0.0",
