@@ -177,6 +177,7 @@
                 :dragging="dragging"
                 @edit="editWidget"
                 @duplicate="duplicate"
+                :theme="theme"
               />
             </div>
           </div>
@@ -248,6 +249,7 @@
               :widgets="widgets"
               :dragging="dragging"
               @delete-widget="deleteWidget"
+              :theme="theme"
             />
           </div>
         </div>
@@ -258,6 +260,7 @@
             :height="height"
             :layout="layout"
             :widgets="widgets"
+            :theme="theme"
           />
         </template>
       </v-container>

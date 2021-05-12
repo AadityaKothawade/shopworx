@@ -13,7 +13,11 @@
         </button>
         <div
           class="widget"
-          :class="{ dragging: dragging.active && index === dragging.index }"
+          :class="{
+            dragging: dragging.active && index === dragging.index,
+            dark: theme.isDark,
+            lite : !theme.isDark
+            }"
           @mousedown.left.prevent.stop="mousedown(index, $event)"
         >
           {{ widget.title }}
@@ -48,7 +52,7 @@
 /* eslint-disable */
 export default {
   name: 'widget-chooser',
-  props: ['widgets', 'dragging'],
+  props: ['widgets', 'dragging', 'theme'],
   data() {
     return {
       dialog: false,
@@ -175,12 +179,14 @@ export default {
 
   .widget {
     padding: 15px 10px;
-    border: 1px solid #ccc;
-    background: #fff;
     text-align: center;
     text-overflow: ellipsis;
     overflow: hidden;
     position: relative;
+    box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
 
     &.dragging {
       pointer-events: none;

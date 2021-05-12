@@ -6,9 +6,9 @@
         :key="index"
       >
         <dash-widget
-          :widget="widget"
           :scale="1"
           class="mb-4"
+          :widget="widget"
           v-if="widget.type.value !== 'footer-widget'"
         />
       </div>
@@ -18,11 +18,11 @@
     <div class="dashboard-layout pa-5">
       <div
         class="widget"
-        v-for="(widget, index) in activeWidgets"
         :key="index"
         :style="style(widget)"
+        v-for="(widget, index) in activeWidgets"
       >
-        <dash-widget :widget="widget" :scale="scale" />
+        <dash-widget :widget="widget" :scale="scale" :theme="theme" />
       </div>
     </div>
   </div>
@@ -34,7 +34,7 @@ import DashWidget from './DashWidget.vue'
 
 export default {
   name: 'DashboardLayout',
-  props: ['layout', 'widgets', 'scale', 'height', 'width'],
+  props: ['layout', 'widgets', 'scale', 'height', 'width', 'theme'],
 
   components: {
     DashWidget,

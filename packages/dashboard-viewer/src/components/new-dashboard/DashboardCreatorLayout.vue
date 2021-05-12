@@ -28,6 +28,7 @@
         @drag="positionStart"
         @duplicate="duplicate"
         :render="placeholder.hidden"
+        :theme="theme"
         v-if="!widget.available"
       />
     </template>
@@ -46,7 +47,7 @@ import Widget from './Widget.vue';
 export default {
   name: 'dashboard-creator-layout',
   components: { Widget },
-  props: ['layout', 'widgets', 'dragging', 'scale'],
+  props: ['layout', 'widgets', 'dragging', 'scale', 'theme'],
 
   data() {
     return {

@@ -1,5 +1,5 @@
 <template>
-  <div class="production">
+  <div>
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
       {{ data.title }}
     </h1>
@@ -13,6 +13,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
 /* eslint-disable */
 export default {
   name: 'production-widget',
@@ -26,10 +27,18 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'SWX - 1'
+          text: 'SWX - 1',
+          style: {
+            color: '#fff',
+          },
         },
         xAxis: {
-          categories: ['01/04/2021', '02/04/2021', '03/04/2021', '04/04/2021'],
+          categories: [
+            '01/04/2021',
+            '02/04/2021',
+            '03/04/2021',
+            '04/04/2021',
+          ],
           title: {
             text: '',
           },
@@ -39,11 +48,19 @@ export default {
             },
           },
         },
-         yAxis: {
+        yAxis: {
           allowDecimals: false,
           title: {
-            text: ''
-          }
+            text: '',
+            style: {
+              color: '',
+            },
+          },
+          labels: {
+            style: {
+              color: '',
+            },
+          },
         },
         legend: {
           itemStyle: {
@@ -79,10 +96,10 @@ export default {
     },
     isMobile() {
       this.createUUID();
-      console.log('sdf');
     },
   },
   computed: {
+    ...mapState('helper', ['isDark']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
@@ -90,6 +107,7 @@ export default {
   mounted() {
     this.$set(this.options.chart, 'type', this.data.config.chartType.value);
     this.checkData = JSON.stringify({...this.data});
+    this.options = this.setOptions(this.options);
   },
   methods: {
     createUUID() {
@@ -101,24 +119,16 @@ export default {
       });
       this.uuid =  uuid;
       this.checkData = JSON.stringify({...this.data});
-    }
+    },
+
+    setOptions(options) {
+      const opt = { ...options };
+      opt.title.style.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.yAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.legend.itemStyle.color = this.isDark ? '#FFFFFF' : '#333333';
+      return opt;
+    },
   }
 };
 </script>
-<style lang="scss">
-.production {
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  overflow: hidden;
-  background: #fff;
-  border-radius: .5rem;
-  box-shadow:
-    0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%),
-    0px 1px 5px 0px rgb(0 0 0 / 12%);
-  span {
-    font-size: 1.5vw;
-  }
-}
-</style>

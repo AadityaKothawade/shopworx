@@ -146,7 +146,7 @@ export default {
   name: 'DashboardList',
   data() {
     return {
-      tab: null,
+      tab: 1,
       search: '',
       dashId: null,
       fetchingDashboards: false,

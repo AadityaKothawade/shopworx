@@ -73,6 +73,7 @@
           :height="height"
           :layout="layout"
           :widgets="widgets"
+          :theme="theme"
         />
       </v-container>
     </v-main>
@@ -118,7 +119,7 @@ export default {
 
   computed: {
     ...mapGetters('helper', ['isTV']),
-    ...mapState('helper', ['isFullscreen']),
+    ...mapState('helper', ['isDark', 'isFullscreen']),
     ...mapState('user', ['mySolutions', 'roles']),
     shopworxLogo() {
       return this.$vuetify.theme.dark ? 'shopworx-dark' : 'shopworx-light';
