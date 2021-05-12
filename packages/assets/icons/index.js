@@ -26,6 +26,7 @@ export default {
     utilityDashboard: 'mdi-flash-outline',
     customDashboard: 'mdi-monitor-dashboard',
     processDashboard: 'mdi-gauge',
+    poProductionDashboard: 'mdi-view-dashboard-outline',
     productionLog: 'mdi-circle-edit-outline',
     downtimeLog: 'mdi-timeline-clock-outline',
     production: 'mdi-cogs',

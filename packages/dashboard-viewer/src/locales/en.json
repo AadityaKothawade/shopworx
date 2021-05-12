@@ -78,7 +78,9 @@
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
     "utilityDashboard": "Utility",
-    "processDashboard": "Live Process"
+    "processDashboard": "Live Process",
+    "poProductionDashboard": "Overall Production Information",
+    "poPredictionDashboard": "Overall Prediction Information"
   },
   "snackbar": {
     "close": "Close",

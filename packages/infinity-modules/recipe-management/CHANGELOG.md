@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+# [4.3.0](https://bitbucket.org/entrib/shopworx/compare/v4.2.12...v4.3.0) (2021-05-10)
+
+
+### Bug Fixes
+
+* **recipe-management:** Line MES | Recipe Management | Unable to filter according to Station Name | RA-I140 ([3a2e4d4](https://bitbucket.org/entrib/shopworx/commits/3a2e4d415bdbb0f6b8ffd3a6f7f7906a83418d53))
+* **recipe-management:** RA-I473 | Input for Station name is taking wrong ([b349772](https://bitbucket.org/entrib/shopworx/commits/b349772c058f5ccf43f8591c471a0bef3757e72b))
+* **recipe-management:** RA-I474 | Need to change spelling in error message ([57d6719](https://bitbucket.org/entrib/shopworx/commits/57d671955ff36e18c6e3ea76d74ec425ad49b98a))
+* **recipe-management:** RA-I527 ([5ad0ddd](https://bitbucket.org/entrib/shopworx/commits/5ad0dddad1365f8d5a61dec396b995af5e811811))
+* **recipe-management:** RA-I527 show plcrecipename and plc recipeversion ([790698d](https://bitbucket.org/entrib/shopworx/commits/790698daea00aea1fd34ed6fc44fec595bb43f26))
+* **recipe-management:** RA-I528 | interlock to check that weather it is running order or not. ([a0809b0](https://bitbucket.org/entrib/shopworx/commits/a0809b0c54fa6c8c1c4c37453d51f276653b79da))
+* **recipe-management:** RA-I528 updare version number and recipenumber ([41c2297](https://bitbucket.org/entrib/shopworx/commits/41c22976092748daa4c4a82e8771ea47af098080))
+* **recipe-management:** RA-I547 ([2b2c331](https://bitbucket.org/entrib/shopworx/commits/2b2c331229972952dc3d1e2272e3384d65086584))
+
+
+### Features
+
+* merge 'bugfix/line-mes-reopened-by-qa':entrib/shopworx into bugfix/line-mes-reopened-by-qa ([be6328a](https://bitbucket.org/entrib/shopworx/commits/be6328a6210ca1c02a75b0efb525e3392f55463d))
+* **recipe-management:** chinease translation with calibration category ([cdb9bb0](https://bitbucket.org/entrib/shopworx/commits/cdb9bb0da0a6cc38dd0b76f9702291e45e7aabf8))
+* **recipe-management:** RA-I527 ([2b6a227](https://bitbucket.org/entrib/shopworx/commits/2b6a227672f87dffd15d688385edcb64203d0b96))
+* **recipe-management:** RA-I527 ([3b0c66a](https://bitbucket.org/entrib/shopworx/commits/3b0c66a70a4afb5610857278a96bbb35781dc728))
+* **recipe-management:** RA-I528 update the recipe details with version number ([959c971](https://bitbucket.org/entrib/shopworx/commits/959c971f5ac08cc88106cfe1252c7019e6e53585))
+* **recipy-management:** remove validation for recipe name, able to add same recipy name foe different substation ([8a9b50e](https://bitbucket.org/entrib/shopworx/commits/8a9b50e1a42d7332e87d016b38e2021ed7387296))
+
+
+
+
+
 ## [4.2.12](https://bitbucket.org/entrib/shopworx/compare/v4.2.11...v4.2.12) (2021-04-27)
 
 **Note:** Version bump only for package @shopworx/recipe-management

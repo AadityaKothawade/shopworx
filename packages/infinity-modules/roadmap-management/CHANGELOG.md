@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
+
+
+### Bug Fixes
+
+* **roadmap-management:** RA-I170 | User is able to add same named multiple  roadmap records on single click by click on submit button more than one time ([0fec4b6](https://bitbucket.org/entrib/shopworx/commits/0fec4b6852191c49992702cd6aa701e7f17fb1d3))
+* **roadmap-management:** RA-I173 | Roadmap Management | Roadmap name should have limit for entering name | in Edit Roadmap dialog ([c40a655](https://bitbucket.org/entrib/shopworx/commits/c40a655d7544b4b60a6abaf4e6a724696763e509))
+* **roadmap-management:** RA-I175 | Roadmap Management | Refresh button function is not proper. ([b7b30a9](https://bitbucket.org/entrib/shopworx/commits/b7b30a9a99ed0e74f762abd71ca46cbde2a5ad05))
+* **roadmap-management:** RA-I185 | roadmap name field accepting blank spaces and special characters ([876f1bc](https://bitbucket.org/entrib/shopworx/commits/876f1bc9e9b4fb52c66040cd5aaabf1c6f3075c2))
+* **roadmap-management:** RA-I502 | validation for not allowed negative number in pre-substation befor text field ([acd5cbe](https://bitbucket.org/entrib/shopworx/commits/acd5cbe79fc7f88ade0d61e2b6f8c40407f856df))
+
+
+
+
+
+# [4.3.0](https://bitbucket.org/entrib/shopworx/compare/v4.2.12...v4.3.0) (2021-05-10)
+
+
+### Bug Fixes
+
+* **roadmap-management:** RA-I188 | Roadmap name should be unique ([1d01bc2](https://bitbucket.org/entrib/shopworx/commits/1d01bc2cef333168d6e5e8f63d3f6ebc09e4f142))
+
+
+### Features
+
+* **tracibility-app:** RA-I524 pre-final ([66d7259](https://bitbucket.org/entrib/shopworx/commits/66d7259af16aad3b00e5fd14af3965dad9ba7ce0))
+
+
+
+
+
 ## [4.2.12](https://bitbucket.org/entrib/shopworx/compare/v4.2.11...v4.2.12) (2021-04-27)
 
 **Note:** Version bump only for package @shopworx/roadmap-management
