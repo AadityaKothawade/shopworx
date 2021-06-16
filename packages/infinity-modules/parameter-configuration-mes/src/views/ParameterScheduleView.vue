@@ -93,7 +93,6 @@
               Import
             </v-btn>
             <input
-              multiple
               type="file"
               accept=".csv"
               ref="uploader"
