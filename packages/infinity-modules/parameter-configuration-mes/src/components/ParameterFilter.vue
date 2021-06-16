@@ -210,7 +210,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('parameterConfigurationMes', ['filter', 'parameterList', 'lineList', 'sublineList', 'stationList', 'substationList', 'lineValue', 'sublineValue', 'stationValue', 'substationValue', 'directionList', 'categoryList', 'datatypeList', 'selectedParameterName', 'selectedParameterDirection', 'selectedParameterCategory', 'selectedParameterDatatype']),
+    ...mapState('parameterConfigurationMes', ['filter', 'parameterList', 'lineList', 'sublineList', 'stationList', 'substationList', 'lineValue', 'sublineValue', 'stationValue', 'substationValue', 'directionList', 'categoryList', 'datatypeList', 'selectedParameterName', 'selectedParameterDirection', 'selectedParameterCategory', 'selectedParameterDatatype', 'protocol']),
     showFilter: {
       get() {
         return this.filter;
@@ -301,7 +301,7 @@ export default {
     ...mapMutations('parameterConfigurationMes', ['setFilter', 'toggleFilter', 'setApply', 'setLineValue', 'setSublineValue', 'setStationValue', 'setSubstationValue', 'setSelectedParameterName', 'setSelectedParameterDirection', 'setSelectedParameterCategory', 'setSselectedParameterDatatype']),
     ...mapActions('parameterConfigurationMes', ['getParameterListRecords', 'getSublineList', 'getStationList', 'getSubstationList']),
     async btnApply() {
-      let query = '?query=';
+      let query = `?query=protocol=="${this.protocol}"`;
       if (this.selectedParameterName) {
         query += `name=="${this.selectedParameterName}"%26%26`;
       }
