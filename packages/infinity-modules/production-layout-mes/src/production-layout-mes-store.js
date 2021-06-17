@@ -331,8 +331,7 @@ export default ({
       );
       return created;
     },
-    createSubline: async ({ dispatch, commit }, payload) => {
-      let list = [];
+    createSubline: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
@@ -343,12 +342,11 @@ export default ({
       );
       if (created) {
         const query = `?query=lineid==${payload.lineid}`;
-        dispatch('getSublines', query);
+       await dispatch('getSublines', query);
       }
       return created;
     },
-    createStation: async ({ dispatch, commit }, payload) => {
-      let list = [];
+    createStation: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
@@ -358,7 +356,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getStations');
+       await dispatch('getStations');
       }
       return created;
     },
