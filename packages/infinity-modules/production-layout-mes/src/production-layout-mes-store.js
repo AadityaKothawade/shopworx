@@ -459,7 +459,7 @@ export default ({
       }
       return created;
     },
-    updateSubstation: async ({ dispatch, commit }, payload) => {
+    updateSubstation: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/updateRecordByQuery',
         {
@@ -470,7 +470,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getSubStations');
+       await dispatch('getSubStations');
       }
       return created;
     },

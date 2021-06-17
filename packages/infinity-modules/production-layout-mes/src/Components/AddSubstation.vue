@@ -84,6 +84,7 @@
         <v-btn color="primary"
         class="text-none"
         :disabled="!valid"
+        :loading="saving"
          @click="saveSubstation">Save</v-btn>
     </v-card-actions>
     </v-card>
@@ -108,6 +109,7 @@ export default {
       valid: true,
       name: '',
       numbers: '',
+      saving: false,
       configRules: [
         (v) => !!v || 'Configuration is required.',
         (v) => this.isValidJsonString(v) || 'Input valid JSON configuration.',
@@ -301,6 +303,7 @@ export default {
               }
               this.$refs.form.reset();
             }
+            this.saving = false;
             this.dialog = false;
           } else {
             this.setAlert({
