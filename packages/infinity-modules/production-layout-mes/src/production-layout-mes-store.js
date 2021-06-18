@@ -400,7 +400,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getLines');
+        await dispatch('getLines');
       }
       return created;
     },
