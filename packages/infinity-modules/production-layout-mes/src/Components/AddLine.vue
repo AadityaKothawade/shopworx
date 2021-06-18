@@ -86,6 +86,7 @@ export default {
       ipaddr: '',
       hostname: '',
       valid: true,
+      saving: false,
       rule: {
         id: [(v) => (v && v.length) > 0 || 'id required',
           (v) => !this.lineIds.includes(v.toLowerCase().split(' ').join('')) || 'line id is not available',
