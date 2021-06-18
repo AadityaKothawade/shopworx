@@ -2,7 +2,7 @@
   <v-container fluid>
     <v-row justify="center">
       <v-col cols="12" xl="10">
-        <portal to="app-header">{{ $t('productionLayout') }}</portal>
+        <portal to="app-header">{{ $t('productionLayoutMes') }}</portal>
         <v-row>
           <!-- {{lines}} -->
           <v-col cols="2" md="2" lg="2">

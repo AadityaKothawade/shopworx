@@ -119,7 +119,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'PROCESS_CREATED',
+          message: 'LINE_CREATED',
         });
         this.dialog = false;
         this.assetId = this.getAssetId;
