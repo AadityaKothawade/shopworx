@@ -546,6 +546,10 @@ export default ({
       return true;
     },
     getOrderListRecords: async ({ dispatch, commit }, query) => {
+      /**
+       * Limiting "partstatus" and "ordercount" element query by 7 days from current time.
+       */
+      const dateFrom = new Date().getTime() - (7 * 24 * 3600000);
       const orders = await dispatch(
         'element/getRecords',
         {
@@ -556,14 +560,17 @@ export default ({
       );
       const partStatus = await dispatch(
         'element/getRecords',
-        { elementName: 'partstatus' },
+        {
+          elementName: 'partstatus',
+          query: `?datefrom=${dateFrom}`,
+        },
         { root: true },
       );
       const orderCount = await dispatch(
         'element/getRecords',
         {
           elementName: 'ordercount',
-          query: '',
+          query: `?datefrom=${dateFrom}`,
         },
         { root: true },
       );

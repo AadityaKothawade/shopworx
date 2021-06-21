@@ -331,6 +331,7 @@ export default ({
         const elem = elements.find((e) => e.element.elementName === element);
         if (elem) {
           ({ tags } = elem);
+          tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
         }
       }
       return tags;

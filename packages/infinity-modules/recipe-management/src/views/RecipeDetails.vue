@@ -22,7 +22,8 @@
             <v-btn small color="primary" outlined class="text-none ml-2"
               :disabled="!selectedList.length"
               @click="exportData">
-              {{ $t('Export') }}
+              <v-icon small left>mdi-download</v-icon>
+              {{ $t('Export CSV') }}
             </v-btn>
             <v-btn
               small
@@ -32,7 +33,8 @@
               :disabled="!selectedList.length"
               @click="importData"
             >
-              Import
+              <v-icon small left>mdi-upload</v-icon>
+              {{ $t('Import CSV') }}
             </v-btn>
             <input
               multiple
