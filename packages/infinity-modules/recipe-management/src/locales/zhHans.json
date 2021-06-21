@@ -82,5 +82,7 @@
   "Recipe Parameters": "配方参数",
   "deviceParameters": "设备参数",
   "Upload to PLC": "上传",
-  "Download from PLC": "下载"
+  "Download from PLC": "下载",
+  "Export CSV" : "导出为 CSV",
+  "Import CSV" : "从 CSV 导入"
 }
