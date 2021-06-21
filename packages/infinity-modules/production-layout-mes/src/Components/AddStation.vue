@@ -189,6 +189,13 @@ export default {
           type: 'error',
           message: 'Number Required',
         });
+      } else if (this.newStation.manufacturingdate && !this.newStation.usagestartdate) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'SELECT_TO_DATE',
+        });
+        this.validTodate = false;
       } else {
         this.$refs.form.validate();
         const stationNameFlag = this.stations
