@@ -70,7 +70,12 @@
         hint="Hint: 127.168.1.1"
         v-model="newStation.plcipaddress"  dense></v-text-field>
         <v-text-field label="Usg Start Date *" type="date"
-         v-model="newStation.usagestartdate"   dense></v-text-field>
+         v-model="newStation.usagestartdate"
+           :disabled="usgDateDisabled"
+            return-object
+            @input="comapareDates"
+            dense>
+          </v-text-field>
       </v-col>
       </v-row>
     </v-card-text>
@@ -78,7 +83,7 @@
         <v-spacer></v-spacer>
         <v-btn color="primary"
         class="text-none"
-        :disabled="btnDisable"
+        :disabled="btnDisable || !validTodate"
         @click="saveStation">Save</v-btn>
     </v-card-actions>
     </v-card>
@@ -101,6 +106,8 @@ export default {
       newStation: {},
       btnDisable: false,
       valid: true,
+      usgDateDisabled: true,
+      validTodate: true,
       name: '',
       numbers: '',
       plcipaddress: '',
@@ -117,12 +124,40 @@ export default {
   created() {
     this.newStation = { ...this.station };
   },
+  watch: {
+    newStation: {
+      handler(val) {
+        if (val.manufacturingdate === undefined || !val.manufacturingdate) {
+          this.usgDateDisabled = true;
+        } else {
+          this.usgDateDisabled = false;
+        }
+      },
+      deep: true,
+    },
+  },
   computed: {
     ...mapState('productionLayoutMes', ['stations', 'subStationsForIP']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionLayoutMes', ['updateStation', 'updateIpAddressForParameters']),
+    async comapareDates(item) {
+      const fromdate = this.newStation.manufacturingdate;
+      const todate = item;
+      const from = new Date(fromdate);
+      const to = new Date(todate);
+      if (to < from) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'GREATER_DATE',
+        });
+        this.validTodate = false;
+      } else {
+        this.validTodate = true;
+      }
+    },
     async nameValid() {
       if (this.newStation.name === '' || this.newStation.name.length > 15) {
         this.btnDisable = true;
@@ -160,35 +195,44 @@ export default {
       }
     },
     async saveStation() {
-      this.saving = true;
-      let created = false;
-      const payload = {
-        query: `?query=id=="${this.station.id}"`,
-        payload: this.newStation,
-        stationid: this.station.stationid,
-      };
-      created = this.updateStation(payload);
-      if (created) {
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'SUBSTATION_UPDATED',
-        });
-        this.dialog = false;
-        const ipaddress = this.newStation.plcipaddress;
-        const object = {
-          query: `?query=stationid=="${this.station.id}"`,
-          payload: {
-            plcaddress: ipaddress,
-          },
-        };
-        await this.updateIpAddressForParameters(object);
-      } else {
+      if (this.newStation.manufacturingdate && !this.newStation.usagestartdate) {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'ERROR_UPDATING_SUBSTATION',
+          message: 'SELECT_TO_DATE',
         });
+        this.validTodate = false;
+      } else {
+        this.saving = true;
+        let created = false;
+        const payload = {
+          query: `?query=id=="${this.station.id}"`,
+          payload: this.newStation,
+          stationid: this.station.stationid,
+        };
+        created = this.updateStation(payload);
+        if (created) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'SUBSTATION_UPDATED',
+          });
+          this.dialog = false;
+          const ipaddress = this.newStation.plcipaddress;
+          const object = {
+            query: `?query=stationid=="${this.station.id}"`,
+            payload: {
+              plcaddress: ipaddress,
+            },
+          };
+          await this.updateIpAddressForParameters(object);
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_UPDATING_SUBSTATION',
+          });
+        }
       }
       this.saving = false;
     },

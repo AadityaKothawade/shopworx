@@ -173,16 +173,14 @@ export default {
          && !this.selectedSubstation && !this.selectedProcess) {
         const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
         await this.getSublines(querySubline);
+        this.toggleFilter();
       } else if (this.selectedSubLine && this.selectedStation
          && !this.selectedSubstation && !this.selectedProcess) {
         const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
         await this.getSublines(querySubline);
         const querystation = `?query=sublineid=="${this.selectedSubLine.id}"%26%26id=="${this.selectedStation}"`;
         await this.getStations(querystation);
-        const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation.id}"`;
-        await this.getSubStations(querySubstation);
-        const queryProcess = `?query=substationid=="${this.selectedSubstation.id}"`;
-        await this.getProcesses(queryProcess);
+        this.toggleFilter();
       } else if (this.selectedSubLine && this.selectedStation
          && this.selectedSubstation && !this.selectedProcess) {
         const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
@@ -191,8 +189,7 @@ export default {
         await this.getStations(querystation);
         const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation.id}"`;
         await this.getSubStations(querySubstation);
-        const queryProcess = `?query=substationid=="${this.selectedSubstation.id}`;
-        await this.getProcesses(queryProcess);
+        this.toggleFilter();
       } else if (this.selectedSubLine && this.selectedStation
          && this.selectedSubstation && this.selectedProcess) {
         const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
@@ -203,6 +200,7 @@ export default {
         await this.getSubStations(querySubstation);
         const queryProcess = `?query=substationid=="${this.selectedSubstation.id}"%26%26id=="${this.selectedProcess}"`;
         await this.getProcesses(queryProcess);
+        this.toggleFilter();
       } else {
         this.setAlert({
           show: true,

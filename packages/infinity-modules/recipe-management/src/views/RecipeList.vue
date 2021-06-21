@@ -8,70 +8,55 @@
           class="stick"
           :color="$vuetify.theme.dark ? '#121212': ''"
         >
-        <div v-if="filterLine.name != null">
-          <span :style="{ cursor: 'pointer'}" @click="toggleFilter">
-          {{ $t('displayTags.lineName') }}</span>
-        <v-btn small color="info" outlined class="text-none ml-1" @click="fnLineModel">
-            <v-icon small left
-            >mdi-close</v-icon>
-            {{filterLine.name}}
-          </v-btn>
-        </div>
         <div v-if="filterSubLine.name != null" class="text-none ml-2">
           <v-btn text
-          v-if="chipforSubline"
          >
          {{ $t('displayTags.sublineName') }}
          </v-btn>
           <v-chip
-            v-if="chipforSubline"
             class="ma-2"
-            close
-            close-icon="mdi-close"
             color="info"
             label
             outlined
-            @click:close="(chipforSubline = false); btnReset();"
            >
            {{filterSubLine.name}}
+           <v-icon small right
+             @click="sublineClose"
+           >mdi-close</v-icon>
          </v-chip>
         </div>
         <div v-if="filterStation.name != null" class="text-none ml-2">
           <v-btn text
-          v-if="chipforStation"
          >
            {{ $t('displayTags.stationName') }}
          </v-btn>
           <v-chip
-            v-if="chipforStation"
             class="ma-2"
-            close
-            close-icon="mdi-close"
             color="info"
             label
             outlined
-            @click:close="(chipforStation = false); btnReset();"
            >
            {{filterStation.name}}
+           <v-icon small right
+             @click="stationClose"
+           >mdi-close</v-icon>
          </v-chip>
         </div>
         <div v-if="filterRecipe.recipename != null" class="text-none ml-2">
           <v-btn text
-          v-if="chipforRecipe"
          >
            {{ $t('displayTags.recipeName') }}
          </v-btn>
           <v-chip
-            v-if="chipforRecipe"
             class="ma-2"
-            close
-            close-icon="mdi-close"
             color="info"
             label
             outlined
-            @click:close="(chipforRecipe = false); btnReset();"
            >
            {{filterRecipe.recipename}}
+           <v-icon small right
+             @click="recipeClose"
+           >mdi-close</v-icon>
          </v-chip>
         </div>
         <v-spacer></v-spacer>
@@ -275,9 +260,6 @@ export default {
           value: 'actions',
         },
       ],
-      chipforSubline: true,
-      chipforStation: true,
-      chipforRecipe: true,
       visible: false,
       dialog: false,
       dialogDup: false,
@@ -314,17 +296,6 @@ export default {
     await this.getRecipeListRecords('');
     this.myloadingVariable = false;
   },
-  async mounted() {
-    // this.$root.$on('filteredSubline', (data) => {
-    //   this.sublines = data;
-    // });
-    // this.$root.$on('filteredStation', (data) => {
-    //   this.stations = data;
-    // });
-    // this.$root.$on('filteredRecipe', (data) => {
-    //   this.recipesfilter = data;
-    // });
-  },
   watch: {
     filterSubLine: {
       handler(val) {
@@ -345,22 +316,8 @@ export default {
       deep: true,
     },
   },
-  updated() {
-    this.$root.$on('closeThechips', (data) => {
-      const success = data;
-      if (success) {
-        this.chipforSubline = false;
-        this.chipforStation = false;
-        this.chipforRecipe = false;
-      }
-    });
-  },
   async beforeDestroy() {
     await this.btnReset();
-    this.chipforSubline = false;
-    this.chipforStation = false;
-    this.chipforRecipe = false;
-    this.closeThechips = false;
   },
   computed: {
     ...mapState('recipeManagement', ['recipeList', 'stationList',
@@ -422,10 +379,10 @@ export default {
       if (this.recipesfilter && !this.sublines && !this.stations) {
         param += `?query=recipenumber=="${this.recipesfilter.recipenumber || null}"`;
       }
-      if (this.sublines && this.stations) {
+      if (this.sublines && this.stations && !this.recipesfilter) {
         param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"`;
       }
-      if (this.stations && this.recipesfilter) {
+      if (this.stations && this.recipesfilter && this.sublines) {
         param += `?query=stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
       }
       if (this.sublines && this.stations && this.recipesfilter) {
@@ -663,17 +620,50 @@ export default {
     //     }
     //   }
     // },
-    async btnReset() {
-      this.myloadingVariable = true;
-      await this.getRecipeListRecords('');
-      this.myloadingVariable = false;
-      // this.setRecipeList(this.filterBList);
+    sublineClose() {
       this.sublines = '';
       this.stations = '';
       this.recipesfilter = '';
       this.setFilterSubLine('');
       this.setFilterStation('');
       this.setFilterRecipe('');
+      this.btnReset();
+    },
+    stationClose() {
+      this.stations = '';
+      this.recipesfilter = '';
+      this.setFilterStation('');
+      this.setFilterRecipe('');
+      this.btnReset();
+    },
+    recipeClose() {
+      this.recipesfilter = '';
+      this.setFilterRecipe('');
+      this.btnReset();
+    },
+    async btnReset() {
+      this.myloadingVariable = true;
+      let param = '';
+      if (this.sublines && !this.stations && !this.recipesfilter) {
+        param += `?query=sublineid=="${this.sublines.id || null}"`;
+      }
+      if (this.stations && !this.sublines && !this.recipesfilter) {
+        param += `?query=stationid=="${this.stations.id || null}"`;
+      }
+      if (this.recipesfilter && !this.sublines && !this.stations) {
+        param += `?query=recipenumber=="${this.recipesfilter.recipenumber || null}"`;
+      }
+      if (this.sublines && this.stations) {
+        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"`;
+      }
+      if (this.stations && this.recipesfilter) {
+        param += `?query=stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
+      }
+      if (this.sublines && this.stations && this.recipesfilter) {
+        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
+      }
+      await this.getRecipeListRecords(param);
+      this.myloadingVariable = false;
     },
   },
 };

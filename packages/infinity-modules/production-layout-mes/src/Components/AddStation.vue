@@ -51,7 +51,7 @@
               <v-text-field label="Expected CT Sec" type="number"
                 hint="For example, 45"
                 v-model="newStation.expectedcycletime" ></v-text-field>
-              <v-text-field label="Manufacturing Date" type="date"
+              <v-text-field label="Manufacturing Date *" type="date"
               hint="select Date"
               v-model="newStation.manufacturingdate" ></v-text-field>
             </v-col>
@@ -101,7 +101,8 @@
         <!-- <v-btn color="blue darken-1" text @click="dialog = false">Close</v-btn> -->
         <v-btn color="primary"
         class="text-none"
-        :disabled="!valid || validTodate"
+        :disabled="!valid || !validTodate"
+        :loading="saving"
          @click="saveStation">Save</v-btn>
     </v-card-actions>
     </v-card>
@@ -114,6 +115,7 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 export default {
   data() {
     return {
+      stationNew: {},
       usgDateDisabled: true,
       newStation: {},
       assetId: null,
@@ -125,6 +127,7 @@ export default {
       name: '',
       numbers: '',
       plcipaddress: '',
+      saving: false,
       numberRules: [(v) => (v && v.length) > 0 || 'number required',
         (v) => (v && v.length <= 10) || 'Number must be less than 10 characters'],
       endpointUrlRules: [(v) => /^\S+$/.test(v) || 'Space not allowed'],
@@ -174,9 +177,9 @@ export default {
           type: 'error',
           message: 'GREATER_DATE',
         });
-        this.validTodate = true;
-      } else {
         this.validTodate = false;
+      } else {
+        this.validTodate = true;
       }
     },
     async saveStation() {
@@ -186,6 +189,13 @@ export default {
           type: 'error',
           message: 'Number Required',
         });
+      } else if (this.newStation.manufacturingdate && !this.newStation.usagestartdate) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'SELECT_TO_DATE',
+        });
+        this.validTodate = false;
       } else {
         this.$refs.form.validate();
         const stationNameFlag = this.stations
@@ -210,14 +220,14 @@ export default {
           this.saving = true;
           const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
           this.assetId = getAssetId;
-          this.newStation = {
+          this.stationNew = {
             ...this.newStation,
             lineid: this.lineid,
             sublineid: this.selectedSubLine.id,
             assetid: this.assetId,
           };
           let created = false;
-          const payload = this.newStation;
+          const payload = this.stationNew;
           created = this.createStation(payload);
           if (created) {
             this.setAlert({
@@ -225,10 +235,13 @@ export default {
               type: 'success',
               message: 'STATION_CREATED, Now Next you can Add SUBSTATION',
             });
+            this.saving = false;
             this.dialog = false;
             this.assetId = this.getAssetId;
+            this.stationNew = {};
+            this.selectedSubLine = null;
             this.newStation = {};
-            this.$refs.form.reset();
+            this.$refs.form.resetValidation();
           } else {
             this.setAlert({
               show: true,

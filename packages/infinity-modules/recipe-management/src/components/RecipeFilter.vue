@@ -106,19 +106,16 @@ export default {
     onChangeLine() {
     },
     async onChangeSubLine(val) {
-      this.setFilterSubLine('');
       const query = `?query=sublineid=="${val.id}"`;
       await this.getStations(query);
       this.setFilterSubLine(this.sublines);
     },
     async onChangeStation(val) {
-      this.setFilterStation('');
       const query = `?query=stationid=="${val.id}"`;
       await this.getRecipeNameByStation(query);
       this.setFilterStation(this.stations);
     },
     onChangeRecipe() {
-      this.setFilterRecipe('');
       this.setFilterRecipe(this.recipes);
     },
     async btnApply() {
@@ -164,6 +161,7 @@ export default {
       this.recipes = '';
       this.setFilterSubLine(this.sublines);
       this.setFilterStation(this.stations);
+      this.setFilterRecipe(this.recipes);
       this.toggleFilter();
     },
   },
