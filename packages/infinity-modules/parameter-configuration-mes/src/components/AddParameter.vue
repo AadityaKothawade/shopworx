@@ -318,6 +318,10 @@ export default {
           name: 'ABPLC',
           id: 'ABPLC',
         },
+        {
+          name: 'OPCUA',
+          id: 'OPCUA',
+        },
       ],
     };
   },
