@@ -123,6 +123,10 @@ export default {
   },
   created() {
     this.newStation = { ...this.station };
+    if (this.newStation.usagestartdate) {
+      this.newStation.usagestartdate = this.newStation.usagestartdate
+        .split(':')[0].split('-').reverse().join('-');
+    }
   },
   watch: {
     newStation: {

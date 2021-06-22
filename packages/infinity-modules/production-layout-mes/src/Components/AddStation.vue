@@ -227,8 +227,12 @@ export default {
             assetid: this.assetId,
           };
           let created = false;
+          if (this.stationNew.usagestartdate) {
+            this.stationNew.usagestartdate = `${this.stationNew.usagestartdate.split('-')
+              .reverse().join('-')}:00:00:00`;
+          }
           const payload = this.stationNew;
-          created = this.createStation(payload);
+          created = await this.createStation(payload);
           if (created) {
             this.setAlert({
               show: true,

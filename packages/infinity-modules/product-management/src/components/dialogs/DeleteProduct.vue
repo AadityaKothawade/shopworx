@@ -83,7 +83,6 @@ export default {
           type: 'success',
           message: 'PRODUCT_DELETED',
         });
-        this.getProductListRecords('');
         this.dialog = false;
         this.products = {};
       } else {

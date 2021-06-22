@@ -151,7 +151,7 @@ export default {
           };
           let created = false;
           const payload = this.sublineNew;
-          created = this.createSubline(payload);
+          created = await this.createSubline(payload);
           if (created) {
             this.setAlert({
               show: true,
