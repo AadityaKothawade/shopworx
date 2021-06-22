@@ -1,0 +1,303 @@
+import {
+  set, toggle, reactiveSetArray, reactiveRemoveArray,
+} from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+
+export default ({
+  namespaced: true,
+  state: {
+    drawer: false,
+    assets: [],
+    machines: [],
+    planningList: [],
+    loading: false,
+    error: false,
+    planningCount: 0,
+    toggleSelection: false,
+    lastRefreshedAt: null,
+    selectedPlan: [],
+  },
+  mutations: {
+    setToggleSelection: set('toggleSelection'),
+    setDrawer: set('drawer'),
+    toggleDrawer: toggle('drawer'),
+    setAssets: set('assets'),
+    setMachines: set('machines'),
+    setLoading: set('loading'),
+    setError: set('error'),
+    setPlanningCount: set('planningCount'),
+    setPlanningList: set('planningList'),
+    setPlan: reactiveSetArray('planningList'),
+    setPlanView: reactiveSetArray('selectedPlan'),
+    removePlan: reactiveRemoveArray('planningList'),
+    setLastRefreshedAt: set('lastRefreshedAt'),
+    setSelectedPlan: set('selectedPlan'),
+  },
+  actions: {
+    fetchAssets: async ({ commit, dispatch }) => {
+      const assets = await dispatch(
+        'industry/getAssets',
+        null,
+        { root: true },
+      );
+      if (assets && assets.length) {
+        commit('setAssets', assets);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchPlanningList: async ({ commit, dispatch }) => {
+      commit('setLoading', true);
+      commit('setPlanningList', []);
+      commit('setError', false);
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'maintenanceplan',
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        const plans = data.results;
+        commit('setPlanningList', plans);
+        commit('setPlanningCount', data.totalCount);
+        commit('setError', false);
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB'));
+      } else {
+        commit('setPlanningList', []);
+        commit('setPlanningCount', 0);
+        commit('setError', true);
+      }
+      commit('setLoading', false);
+    },
+
+    fetchPlan: async ({ commit, dispatch }, planId) => {
+      commit('setSelectedPlan', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'maintenanceplan',
+          query: `?query=planid=="${planId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSelectedPlan', records);
+        return true;
+      }
+      commit('setSelectedPlan', []);
+      return false;
+    },
+
+    createPlans: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'maintenanceplan',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
+    updatePlanByPlanId: async ({
+      state,
+      commit,
+      dispatch,
+    }, { planId, payload, listType }) => {
+      const updated = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'maintenanceplan',
+          queryParam: `?query=planid=="${planId}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (listType === 'all') {
+        const { planningList } = state;
+        for (let i = 0; i < planningList.length; i += 1) {
+          if (planningList[i].planid === planId) {
+            commit('setPlan', {
+              index: i,
+              payload: {
+                ...planningList[i],
+                ...payload,
+              },
+            });
+          }
+        }
+      } else {
+        const { selectedPlan } = state;
+        for (let i = 0; i < selectedPlan.length; i += 1) {
+          if (selectedPlan[i].planid === planId) {
+            commit('setPlanView', {
+              index: i,
+              payload: {
+                ...selectedPlan[i],
+                ...payload,
+              },
+            });
+          }
+        }
+      }
+      if (updated) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'PLAN_UPDATED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'PLAN_UPDATED',
+        }, {
+          root: true,
+        });
+      }
+    },
+
+    deletePlanByPlanId: async ({
+      state,
+      commit,
+      dispatch,
+    }, { planId, listType }) => {
+      const deleted = await dispatch(
+        'element/deleteRecordByQuery',
+        {
+          elementName: 'maintenanceplan',
+          queryParam: `?query=planid=="${planId}"`,
+        },
+        { root: true },
+      );
+      if (listType === 'all') {
+        const { planningList } = state;
+        for (let i = 0; i < planningList.length; i += 1) {
+          if (planningList[i].planid === planId) {
+            commit('removePlan', {
+              index: i,
+            });
+          }
+        }
+      }
+      if (deleted) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'PLAN_DELETED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'PLAN_DELETED',
+        }, {
+          root: true,
+        });
+      }
+      return deleted;
+    },
+
+    updatePlanById: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'maintenanceplan',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      return updated;
+    },
+
+    deletePlanById: async ({ dispatch }, id) => {
+      const deleted = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: 'maintenanceplan',
+          id,
+        },
+        { root: true },
+      );
+      return deleted;
+    },
+  },
+  getters: {
+    selectedAsset: ({ assets }) => (assetId) => {
+      let asset = null;
+      if (assets && assets.length && assetId) {
+        asset = assets.find((a) => a.id === assetId);
+        if (asset) {
+          asset = asset.assetName;
+        }
+      }
+      return asset;
+    },
+
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          name: machinename,
+          value: machinename,
+        }));
+      }
+      return machineList;
+    },
+
+    planStatus: () => (status) => {
+      let result = { text: '', color: '' };
+      if (status === 'enable') {
+        result = { text: 'active', color: 'success' };
+      } else if (status === 'unable') {
+        result = { text: 'inactive', color: 'error' };
+      }
+      return result;
+    },
+
+    planning: (
+      { planningList },
+      { isCalendarView },
+      rootState,
+      rootGetters,
+    ) => {
+      let planning = null;
+      if (planningList && planningList.length) {
+        const [group] = rootGetters['webApp/group'];
+        planning = rootGetters['webApp/filteredRecords'](planningList);
+        if (!isCalendarView) {
+          planning = rootGetters['webApp/sortedRecords'](planning);
+          planning = sortArray(planning, group);
+          planning = rootGetters['webApp/groupedRecords'](planning);
+        }
+      }
+      if (!planning || !Object.keys(planning).length) {
+        planning = null;
+      }
+      return planning;
+    },
+  },
+});
