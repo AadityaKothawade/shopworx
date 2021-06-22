@@ -227,21 +227,51 @@ export default {
       'getSubStations']),
     ...mapMutations('helper', ['setAlert']),
     async handleLineClick(item) {
-      const sublines = this.subLineList.filter((o) => o.lineid === Number(item.id));
       this.input.sublinename = '';
       this.input.stationname = '';
       this.input.substationname = '';
-      this.setInStateSubline(sublines);
+      if (item && item.id) {
+        const query = `?query=lineid==${item.id}`;
+        const sublines = await this.getSubLines(query);
+        if (sublines && sublines.length) {
+          this.setInStateSubline(sublines);
+        } else {
+          this.setInStateSubline([]);
+        }
+      } else {
+        this.setInStateSubline([]);
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
     },
     async handleSubLineClick(item) {
-      const stations = this.stationList.filter((o) => o.sublineid === item.id);
       this.input.stationname = '';
       this.input.substationname = '';
-      this.setInStateStation(stations);
+      if (item && item.id) {
+        const query = `?query=sublineid=="${item.id}"`;
+        const stations = await this.getStations(query);
+        if (stations && stations.length) {
+          this.setInStateStation(stations);
+        } else {
+          this.setInStateStation([]);
+        }
+      } else {
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
     },
     async handleStationClick(item) {
-      const substations = this.subStationList.filter((o) => o.stationid === item.id);
-      this.setInStateSubStation(substations);
+      if (item && item.id) {
+        const query = `?query=stationid=="${item.id}"`;
+        const substations = await this.getSubStations(query);
+        if (substations && substations.length) {
+          this.setInStateSubStation(substations);
+        } else {
+          this.setInStateSubStation([]);
+        }
+      } else {
+        this.setInStateSubStation([]);
+      }
     },
     // ...mapMutations('recipeManagement', ['toggleFilter', 'setFilterLine']),
     async saveRecipe() {
