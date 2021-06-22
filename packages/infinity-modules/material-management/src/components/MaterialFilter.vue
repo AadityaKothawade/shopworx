@@ -101,7 +101,7 @@
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
-            :items="filterdMateriallCat"
+            :items="filteredMaterialCat"
             outlined
             dense
             hide-details
@@ -112,7 +112,7 @@
             item-value="id"
             clearable
             return-object
-            @change="filteredMaterialType"
+            @change="changeFilteredMaterialType"
           >
           <template v-slot:item="{ item }">
             <v-list-item-content>
@@ -123,7 +123,7 @@
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
-            :items="filterdMaterialType"
+            :items="filteredMaterialType"
             outlined
             dense
             hide-details
@@ -152,6 +152,8 @@
             label="Manufacturer"
             item-text="manufacturer"
             clearable
+            return-object
+            @change="setManufacturerValue"
           >
           <template v-slot:item="{ item }">
             <v-list-item-content>
@@ -199,7 +201,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('materialManagement', ['filter', 'materialList', 'lineList', 'sublineList', 'categoryList', 'filteredMaterialNum', 'filterdMateriallCat', 'filterdMaterialType', 'filteredManufacture']),
+    ...mapState('materialManagement', ['filter', 'materialList', 'lineList', 'sublineList', 'categoryList', 'filteredMaterialNum', 'filteredMaterialCat', 'filteredMaterialType', 'filteredManufacture']),
     showFilter: {
       get() {
         return this.filter;
@@ -210,7 +212,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('materialManagement', ['setFilter', 'toggleFilter', 'setFilterMaterialNum', 'setFilterMaterialCat', 'setFilterMaterialType', 'setFilterMaterialMft']),
+    ...mapMutations('materialManagement', ['setFilter', 'toggleFilter', 'setFilterMaterialNum', 'setFilterMaterialCat', 'setFilterMaterialType', 'setFilterMaterialMft', 'setFilterMaterialName']),
     ...mapActions('materialManagement', ['getMaterialListRecords', 'getSublineList']),
     btnApply() {
       let query = '?query=';
@@ -245,19 +247,26 @@ export default {
     },
     async getFilteredNum(item) {
       const materialNum = this.materialList.filter((o) => o.id === item.id);
+      this.setFilterMaterialName(item);
       this.setFilterMaterialNum(materialNum);
     },
     async filteredMaterialCategory(item) {
       const materialCategory = this.categoryList.filter((o) => o.id === item.materialcategory);
+      this.setFilterMaterialNum(item);
       this.setFilterMaterialCat(materialCategory);
     },
-    async filteredMaterialType(item) {
+    async changeFilteredMaterialType(item) {
       const materialType = this.materialList.filter((o) => o.materialcategory === item.id);
+      this.setFilterMaterialCat(item);
       this.setFilterMaterialType(materialType);
     },
     async filteredMaterialManufacturer(item) {
       const materialMft = this.materialList.filter((o) => o.manufacturer === item.manufacturer);
+      this.setFilterMaterialType(item);
       this.setFilterMaterialMft(materialMft);
+    },
+    async setManufacturerValue(item) {
+      this.setFilterMaterialMft(item);
     },
   },
 };

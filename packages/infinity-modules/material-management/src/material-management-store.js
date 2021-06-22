@@ -18,9 +18,10 @@ export default ({
     sublineValue: '',
     materialListChoice: [],
     filteredMaterialNum: [],
-    filterdMateriallCat: [],
-    filterdMaterialType: [],
+    filteredMaterialCat: [],
+    filteredMaterialType: [],
     filteredManufacture: [],
+    filteredMaterialName: [],
   },
   mutations: {
     setSublines: set('sublines'),
@@ -38,9 +39,10 @@ export default ({
     setSublineValue: set('sublineValue'),
     setMaterialListChoice: set('materialListChoice'),
     setFilterMaterialNum: set('filteredMaterialNum'),
-    setFilterMaterialCat: set('filterdMateriallCat'),
-    setFilterMaterialType: set('filterdMaterialType'),
+    setFilterMaterialCat: set('filteredMaterialCat'),
+    setFilterMaterialType: set('filteredMaterialType'),
     setFilterMaterialMft: set('filteredManufacture'),
+    setFilterMaterialName: set('filteredMaterialName'),
   },
   actions: {
     getSublines: async ({ dispatch, commit }, query) => {
