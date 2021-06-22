@@ -314,7 +314,7 @@ export default {
       this.fromdate = formatDate(new Date(from), 'yyyy-MM-dd\'T\'HH:mm');
       this.todate = formatDate(new Date(to), 'yyyy-MM-dd\'T\'HH:mm');
       this.myProgressVariable = false;
-      if (!records) {
+      if (!records.length) {
         this.setAlert({
           show: true,
           type: 'success',
