@@ -48,7 +48,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenancePlanning', ['machines', 'solutions']),
+    ...mapState('maintenancePlanning', ['machines', 'solutions', 'crons']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
@@ -56,11 +56,13 @@ export default {
   async created() {
     const machinesNotAvailable = this.machines.length === 0;
     const solutionsNotAvailable = this.solutions.length === 0;
-    if (machinesNotAvailable || solutionsNotAvailable) {
+    const cronsNotAvailable = this.crons.length === 0;
+    if (machinesNotAvailable || solutionsNotAvailable || cronsNotAvailable) {
       this.loading = true;
       await Promise.all([
         this.fetchMachines(),
         this.fetchSolutions(),
+        this.fetchCrons(),
       ]);
       this.loading = false;
     }
@@ -69,6 +71,7 @@ export default {
     ...mapActions('maintenancePlanning', [
       'fetchMachines',
       'fetchSolutions',
+      'fetchCrons',
     ]),
     goBack() {
       this.$router.push({ name: 'maintenancePlan' });

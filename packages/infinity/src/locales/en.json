@@ -170,7 +170,11 @@
     "downtimeReason": "Reason",
     "downtimeStart": "Start time",
     "downtimeEnd": "End time",
-    "modelName": "Model name"
+    "modelName": "Model name",
+    "planname": "Plan name",
+    "solutionname": "Checklist name",
+    "maintenancecount": "Production count",
+    "maintenancecron": "Repeat rule"
   },
   "snackbar": {
     "close": "Close",

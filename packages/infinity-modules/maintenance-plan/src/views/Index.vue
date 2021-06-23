@@ -37,6 +37,7 @@ export default {
     await Promise.all([
       this.fetchMachines(),
       this.fetchSolutions(),
+      this.fetchCrons(),
       this.fetchAssets(),
     ]);
     this.loading = false;
@@ -47,6 +48,7 @@ export default {
     ...mapActions('maintenancePlanning', [
       'fetchMachines',
       'fetchSolutions',
+      'fetchCrons',
       'fetchAssets',
     ]),
   },

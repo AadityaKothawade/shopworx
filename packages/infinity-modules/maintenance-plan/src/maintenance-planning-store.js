@@ -10,6 +10,7 @@ export default ({
     assets: [],
     machines: [],
     solutions: [],
+    crons: [],
     planningList: [],
     loading: false,
     error: false,
@@ -25,6 +26,7 @@ export default ({
     setAssets: set('assets'),
     setMachines: set('machines'),
     setSolutions: set('solutions'),
+    setCrons: set('crons'),
     setLoading: set('loading'),
     setError: set('error'),
     setPlanningCount: set('planningCount'),
@@ -79,6 +81,21 @@ export default ({
       return false;
     },
 
+    fetchCrons: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cron',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCrons', records);
+        return true;
+      }
+      return false;
+    },
+
     fetchPlanningList: async ({ commit, dispatch }) => {
       commit('setLoading', true);
       commit('setPlanningList', []);
@@ -122,9 +139,9 @@ export default ({
       return false;
     },
 
-    createPlans: async ({ dispatch }, payload) => {
+    createPlan: async ({ dispatch }, payload) => {
       const created = await dispatch(
-        'element/postBulkRecords',
+        'element/postRecord',
         {
           elementName: 'maintenanceplan',
           payload,
@@ -277,9 +294,17 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+        machineList = sortArray(machines, 'machinename').map(({
+          machinename,
+          assetid,
+          id,
+          machinecode,
+        }) => ({
           name: machinename,
           value: machinename,
+          assetid,
+          id,
+          machinecode,
         }));
       }
       return machineList;
@@ -288,12 +313,28 @@ export default ({
     solutionList: ({ solutions }) => {
       let solutionList = [];
       if (solutions && solutions.length) {
-        solutionList = sortArray(solutions, 'name').map(({ name }) => ({
+        solutionList = sortArray(solutions, 'name').map(({
           name,
-          value: name,
+          id,
+          type,
+        }) => ({
+          name,
+          id,
+          type,
         }));
       }
       return solutionList;
+    },
+
+    cronList: ({ crons }) => {
+      let cronList = [];
+      if (crons && crons.length) {
+        cronList = sortArray(crons, 'name').map(({ name, cron }) => ({
+          name,
+          cron,
+        }));
+      }
+      return cronList;
     },
 
     planStatus: () => (status) => {
