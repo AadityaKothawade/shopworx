@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **recipe-management:** RA-I612 | Reset functionality not working properly when we filter recipe ([20d60a5](https://bitbucket.org/entrib/shopworx/commits/20d60a5ace5b770d9fa0a08ae87dfee238741392))
+
+
+
+
+
 ## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
 
 
