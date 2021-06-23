@@ -364,7 +364,6 @@ export default {
     };
   },
   async mounted() {
-    await this.getRecipeListRecords(`?query=recipenumber=="${this.$route.params.id}"&sortquery=sequence==1`);
     this.line = this.recipeList[0].linename;
     this.subline = this.recipeList[0].sublinename;
     this.substationname = this.recipeList[0].substationname;
@@ -457,9 +456,17 @@ export default {
       if (object && object.list && object.list.length) {
         const recipeDetailsCreated = await this.createRecipeDetails(object);
         if (recipeDetailsCreated) {
-          this.selectedList = await this.getRecipeDetailListRecords(
-            `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}%26%26(parametercategory=="35"%7C%7Cparametercategory=="7")&sortquery=sequence==1`,
+          const allRecipe = await this.getRecipeDetailListRecords(
+            `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}&sortquery=sequence==1`,
           );
+          this.totalRecipeDetails = allRecipe;
+          const recipeParam = this.totalRecipeDetails
+            .filter((f) => f.parametercategory === '35' || f.parametercategory === '7');
+          this.first = recipeParam;
+          const deviceParam = this.totalRecipeDetails
+            .filter((f) => f.parametercategory === '58');
+          this.second = deviceParam;
+          this.selectedList = recipeParam;
         }
       }
     }
