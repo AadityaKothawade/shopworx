@@ -178,6 +178,9 @@ export default {
       this.filteredBOM = '';
       this.filteredRoadmap = '';
       this.filteredProduct = '';
+      this.setSelectedBOM(null);
+      this.setSelectedRoadmap(null);
+      this.setSelectedProduct(null);
       this.toggleFilter();
     },
   },

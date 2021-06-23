@@ -8,16 +8,6 @@
           class="stick"
           :color="$vuetify.theme.dark ? '#121212': ''"
         >
-          <v-btn small color="primary" class="text-none" @click="setAddPlanDialog(true)">
-            <v-icon small left>mdi-plus</v-icon>
-            {{ $t('Add order') }}
-          </v-btn>
-          <v-btn small color="primary" outlined class="text-none ml-2"
-            @click="updateRange({ start, end })"
-          >
-            <v-icon small left>mdi-refresh</v-icon>
-            {{ $t('Refresh') }}
-          </v-btn>
           <v-spacer></v-spacer>
           <v-btn small outlined class="text-none" @click="setToday">
             {{ $t('Today') }}
@@ -52,6 +42,16 @@
             </v-list>
           </v-menu>
           <v-spacer></v-spacer>
+           <v-btn small color="primary" class="text-none" @click="setAddPlanDialog(true)">
+            <v-icon small left>mdi-plus</v-icon>
+            {{ $t('Add order') }}
+          </v-btn>
+          <v-btn small color="primary" outlined class="text-none ml-2"
+            @click="updateRange({ start, end })"
+          >
+            <v-icon small left>mdi-refresh</v-icon>
+            {{ $t('Refresh') }}
+          </v-btn>
           <!-- <v-btn small color="primary" outlined class="text-none" @click="filterClick">
             <v-icon small left>mdi-filter-variant</v-icon>
             {{ $t('Filters') }}

@@ -97,5 +97,7 @@
   "Recipe Parameters": "Recipe Parameters",
   "deviceParameters": "Device Parameters",
   "Upload to PLC": "Upload to PLC",
-  "Download from PLC": "Download from PLC"
+  "Download from PLC": "Download from PLC",
+  "Export CSV" : "Export to CSV",
+  "Import CSV" : "Import from CSV"
 }

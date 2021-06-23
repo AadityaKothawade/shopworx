@@ -137,7 +137,7 @@ export default {
           };
           let created = false;
           const payload = this.newProcess;
-          created = this.createProcess(payload);
+          created = await this.createProcess(payload);
           if (created) {
             this.setAlert({
               show: true,

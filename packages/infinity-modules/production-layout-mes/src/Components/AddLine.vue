@@ -31,23 +31,26 @@
     </v-card-title>
     <v-card-text>
           <v-row>
+            {{lines}}
             <v-col cols="12" md="12">
               <v-text-field label="Line ID"
                 v-model="id"
                 type="number"
+                :rules="rule.id"
+                :counter="4"
                 required>
                 </v-text-field>
               <v-text-field label="Line Name"
-              :counter="15"
-              :rules="LineNameRule"
-              v-model="name" required>
+              v-model="name"
+              :rules="rule.lineNameRule"
+              :counter="15" required>
               </v-text-field>
               <v-text-field label="Line Description"
               v-model="description" required>
               </v-text-field>
               <v-text-field label="IP Address"
               v-model="ipaddr"
-              :rules ="plcRules"
+              :rules ="rule.plcRules"
               required>
               </v-text-field>
               <v-text-field label="Host Name"
@@ -61,6 +64,7 @@
         <v-btn color="primary"
         class="text-none"
         :disabled="!valid"
+        :loading="saving"
          @click="saveLine">Save</v-btn>
     </v-card-actions>
     </v-card>
@@ -73,68 +77,85 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 export default {
   data() {
     return {
-      id: null,
+      id: '',
       assetId: null,
       getAssetId: '',
       dialog: false,
-      name: null,
-      description: null,
-      ipaddr: null,
-      hostname: null,
+      name: '',
+      description: '',
+      ipaddr: '',
+      hostname: '',
       valid: true,
-      LineNameRule: [(v) => !!v || 'Name required',
-        (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
-        (v) => /^\S+$/.test(v) || 'Space not allowed'],
-      plcRules: [(v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format'],
+      saving: false,
+      rule: {
+        id: [(v) => (v && v.length) > 0 || 'id required',
+          (v) => !this.lineIds.includes(v.toLowerCase().split(' ').join('')) || 'line id is not available',
+          (v) => /^[0-9]{1,4}$/.test(v) || 'allowed upto 4 digit id only'],
+        lineNameRule: [(v) => !!v || 'Name required',
+          (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
+          (v) => !this.names.includes(v.toLowerCase().split(' ').join('')) || 'line name is not available',
+          (v) => /^\S+$/.test(v) || 'Space not allowed'],
+        plcRules: [(v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format'],
+      },
     };
   },
   props: {
   },
   created() {
     this.getAssets();
+    this.getLines();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['selectedLine', 'substationsbylines', 'processes', 'addProcessDialog', 'subStations', 'assets']),
+    ...mapState('productionLayoutMes', ['selectedLine', 'substationsbylines', 'processes', 'addProcessDialog', 'subStations', 'assets', 'lines']),
+    names() {
+      return this.lines.map((s) => s.name.toLowerCase().split(' ').join(''));
+    },
+    lineIds() {
+      return this.lines.map((s) => s.id.toLowerCase().split(' ').join(''));
+    },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionLayoutMes',
-      ['createSubline', 'getAllSublines', 'createLine', 'getSubStationbyline', 'getAssets']),
+      ['createSubline', 'getAllSublines', 'createLine', 'getSubStationbyline', 'getAssets', 'getLines ']),
     async saveLine() {
-      this.saving = true;
-      const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-      this.assetId = getAssetId;
-      this.newProcess = {
-        id: this.id,
-        name: this.name,
-        description: this.description,
-        ipaddr: this.ipaddr,
-        hostname: this.hostname,
-        assetid: this.assetId,
-      };
-      let created = false;
-      const payload = this.newProcess;
-      created = this.createLine(payload);
-      if (created) {
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'PROCESS_CREATED',
-        });
-        this.dialog = false;
-        this.assetId = this.getAssetId;
-        this.id = null;
-        this.name = null;
-        this.description = null;
-        this.$refs.form.reset();
-      } else {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'ERROR_PROCESS_STATION',
-        });
+      this.$refs.form.validate();
+      if (this.$refs.form.validate()) {
+        this.saving = true;
+        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
+        this.assetId = getAssetId;
+        this.newProcess = {
+          id: this.id,
+          name: this.name,
+          description: this.description,
+          ipaddr: this.ipaddr,
+          hostname: this.hostname,
+          assetid: this.assetId,
+        };
+        let created = false;
+        const payload = this.newProcess;
+        created = this.createLine(payload);
+        if (created) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'LINE_CREATED',
+          });
+          this.dialog = false;
+          this.assetId = this.getAssetId;
+          this.id = null;
+          this.name = null;
+          this.description = null;
+          this.$refs.form.resetValidation();
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_PROCESS_STATION',
+          });
+        }
+        this.saving = false;
       }
-      this.saving = false;
     },
     async dialogReset() {
       this.$refs.form.reset();
