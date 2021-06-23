@@ -1,0 +1,395 @@
+import {
+  set, toggle, reactiveSetArray, reactiveRemoveArray,
+} from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+
+export default ({
+  namespaced: true,
+  state: {
+    partMatrixElement: null,
+    unavailableAssets: [],
+    taskMaster: null,
+    partMatrixMaster: [],
+    calendarRef: null,
+    calendarFocus: '',
+    today: new Date().toISOString().substr(0, 10),
+    masterData: [],
+    drawer: false,
+    onboarded: true,
+    view: 'default',
+    assets: [],
+    machines: [],
+    parts: [],
+    taskList: [],
+    reorderTaskList: [],
+    loading: false,
+    error: false,
+    taskCount: 0,
+    toggleSelection: false,
+    lastRefreshedAt: null,
+    lastRefreshedReorder: null,
+    selectedTask: [],
+  },
+  mutations: {
+    setPartMatrixElement: set('partMatrixElement'),
+    setUnavailableAssets: set('unavailableAssets'),
+    setTaskMaster: set('taskMaster'),
+    setPartMatrixMaster: set('partMatrixMaster'),
+    setCalendarRef: set('calendarRef'),
+    setCalendarFocus: set('calendarFocus'),
+    setMasterData: set('masterData'),
+    setToggleSelection: set('toggleSelection'),
+    setDrawer: set('drawer'),
+    toggleDrawer: toggle('drawer'),
+    setOnboarded: set('onboarded'),
+    setView: set('view'),
+    setAssets: set('assets'),
+    setMachines: set('machines'),
+    setParts: set('parts'),
+    setLoading: set('loading'),
+    setError: set('error'),
+    setTaskCount: set('taskCount'),
+    setTaskList: set('taskList'),
+    setTask: reactiveSetArray('taskList'),
+    setNotStartedTask: reactiveSetArray('reorderTaskList'),
+    setTaskView: reactiveSetArray('selectedTask'),
+    removeTask: reactiveRemoveArray('taskList'),
+    removeNotStartedTask: reactiveRemoveArray('reorderTaskList'),
+    setReorderTaskList: set('reorderTaskList'),
+    setLastRefreshedAt: set('lastRefreshedAt'),
+    setLastRefreshedReorder: set('lastRefreshedReorder'),
+    setSelectedTask: set('selectedTask'),
+  },
+  actions: {
+    fetchAssets: async ({ commit, dispatch }) => {
+      const assets = await dispatch(
+        'industry/getAssets',
+        null,
+        { root: true },
+      );
+      if (assets && assets.length) {
+        commit('setAssets', assets);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchParts: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setParts', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchTaskList: async ({
+      commit, dispatch, getters, rootGetters,
+    }) => {
+      const filters = rootGetters['webApp/filters'];
+      let [min, max] = filters.date.value;
+      [min, max] = getters.getDateRange([min, max]);
+      commit('setLoading', true);
+      commit('setTaskList', []);
+      commit('setError', false);
+      const completedTasks = `(actualstarttime<${max}%26%26actualendtime>=${min})`;
+      const inProgressTasks = `(status=="in progress"%26%26actualstarttime<${max})`;
+      const newTasks = `(status=="new"%26%26planstarttime>=${min}%26%26planstarttime<${max})`;
+      const or = '%7C%7C';
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'task',
+          query: `?query=${completedTasks}${or}${inProgressTasks}${or}${newTasks}`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        const tasks = data.results.map((task) => {
+          const equipmentname = task.moldname || task.toolname;
+          return {
+            ...task,
+            equipmentname,
+          };
+        });
+        commit('setTaskList', tasks);
+        commit('setTaskCount', data.totalCount);
+        commit('setError', false);
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB'));
+      } else {
+        commit('setTaskList', []);
+        commit('setTaskCount', 0);
+        commit('setError', true);
+      }
+      commit('setLoading', false);
+    },
+
+    fetchTask: async ({ commit, dispatch }, taskId) => {
+      commit('setSelectedTask', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'task',
+          query: `?query=id=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSelectedTask', records);
+        return true;
+      }
+      commit('setSelectedTask', []);
+      return false;
+    },
+
+    createTasks: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'task',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
+    updateTaskByTaskId: async ({
+      state,
+      commit,
+      dispatch,
+    }, { taskId, payload, listType }) => {
+      const updated = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'task',
+          queryParam: `?query=id=="${taskId}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (listType === 'all') {
+        const { taskList } = state;
+        for (let i = 0; i < taskList.length; i += 1) {
+          if (taskList[i].id === taskId) {
+            commit('setTask', {
+              index: i,
+              payload: {
+                ...taskList[i],
+                ...payload,
+              },
+            });
+          }
+        }
+      } else {
+        const { selectedTask } = state;
+        for (let i = 0; i < selectedTask.length; i += 1) {
+          if (selectedTask[i].id === taskId) {
+            commit('setTaskView', {
+              index: i,
+              payload: {
+                ...selectedTask[i],
+                ...payload,
+              },
+            });
+          }
+        }
+      }
+      if (updated) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'PLAN_UPDATED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'PLAN_UPDATED',
+        }, {
+          root: true,
+        });
+      }
+    },
+
+    deleteTaskByTaskId: async ({
+      state,
+      commit,
+      dispatch,
+    }, { taskId, listType }) => {
+      const deleted = await dispatch(
+        'element/deleteRecordByQuery',
+        {
+          elementName: 'task',
+          queryParam: `?query=id=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (listType === 'all') {
+        const { taskList } = state;
+        for (let i = 0; i < taskList.length; i += 1) {
+          if (taskList[i].id === taskId) {
+            commit('removeTask', {
+              index: i,
+            });
+          }
+        }
+      }
+      if (deleted) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'PLAN_DELETED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'PLAN_DELETED',
+        }, {
+          root: true,
+        });
+      }
+      return deleted;
+    },
+
+    updateTaskById: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'task',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      return updated;
+    },
+
+    deleteTaskById: async ({ dispatch }, id) => {
+      const deleted = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: 'task',
+          id,
+        },
+        { root: true },
+      );
+      return deleted;
+    },
+  },
+  getters: {
+    isCalendarView: ({ view }) => view !== 'default',
+
+    selectedAsset: ({ assets }) => (assetId) => {
+      let asset = null;
+      if (assets && assets.length && assetId) {
+        asset = assets.find((a) => a.id === assetId);
+        if (asset) {
+          asset = asset.assetName;
+        }
+      }
+      return asset;
+    },
+
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          name: machinename,
+          value: machinename,
+        }));
+      }
+      return machineList;
+    },
+
+    partList: ({ parts }) => {
+      let partList = [];
+      if (parts && parts.length) {
+        partList = sortArray(parts, 'partname').map(({ partname }) => ({
+          name: partname,
+          value: partname,
+        }));
+      }
+      return partList;
+    },
+
+    taskStatus: () => (status) => {
+      let result = { text: 'notStarted', color: 'info' };
+      if (status === 'in progress') {
+        result = { text: 'inProgress', color: 'success' };
+      } else if (status === 'completed') {
+        result = { text: 'complete', color: 'accent' };
+      } else if (status === 'assigned') {
+        result = { text: 'assigned', color: 'warning' };
+      }
+      return result;
+    },
+
+    getDateRange: () => ([start, end]) => {
+      const [sYear, sMonth, sDay] = start.split('-');
+      const [eYear, eMonth, eDay] = end.split('-');
+      const startDate = new Date(
+        sYear,
+        parseInt(sMonth, 10) - 1,
+        sDay,
+      );
+      const endDate = new Date(
+        eYear,
+        parseInt(eMonth, 10) - 1,
+        parseInt(eDay, 10) + 1,
+      );
+      return [
+        startDate.getTime(),
+        endDate.getTime(),
+      ];
+    },
+
+    task: (
+      { taskList },
+      { isCalendarView },
+      rootState,
+      rootGetters,
+    ) => {
+      let task = null;
+      if (taskList && taskList.length) {
+        const [group] = rootGetters['webApp/group'];
+        task = rootGetters['webApp/filteredRecords'](taskList);
+        if (!isCalendarView) {
+          task = rootGetters['webApp/sortedRecords'](task);
+          task = sortArray(task, group);
+          task = rootGetters['webApp/groupedRecords'](task);
+        }
+      }
+      if (!task || !Object.keys(task).length) {
+        task = null;
+      }
+      return task;
+    },
+  },
+});
