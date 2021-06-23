@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **production-layout:** RA-I106 |  Production Layout | Usg StartDate calendar should have date enabled after Manul Date ([c66609f](https://bitbucket.org/entrib/shopworx/commits/c66609f31a2ab4f54749dd0431e41f0b59bd8039))
+* **production-layout:** RA-I106: Production Layout | Usg StartDate calendar should have date enabled after Manul Date ([9242a1d](https://bitbucket.org/entrib/shopworx/commits/9242a1d0c45fa973a2d3928957f2028f21ece0a4))
+* **production-layout:** RA-I110 | User is able to add Line with blank details (Blank Line name) ([841951c](https://bitbucket.org/entrib/shopworx/commits/841951c08689bde85638c3d5c093e90ad58918e9))
+* **production-layout:** RA-I638 | Production layout | Filter is not working as expected ([2ae37c7](https://bitbucket.org/entrib/shopworx/commits/2ae37c74d20ce4dac569e92a7b4a10bdd4c539e6))
+* **production-layout:** RA-I640 | Production layout | User is not able to assign initial substation for mentioned scenario ([e38e0c5](https://bitbucket.org/entrib/shopworx/commits/e38e0c5f833a68cf12773aa6283e1a63a7b0346e))
+* **production-layout:** RA-I650 | Production layout | User not able to add subline and station for mentioned scenario ([31a2fa9](https://bitbucket.org/entrib/shopworx/commits/31a2fa9159452a203d0c9c44c818c5507a25f527))
+
+
+
+
+
 ## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
 
 
