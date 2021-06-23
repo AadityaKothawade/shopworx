@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **locale:** fixed confirmation box locale ([505552f](https://bitbucket.org/entrib/shopworx/commits/505552fbb77c397d741d4b2a8acb12fee141950c))
+
+
+### Features
+
+* **production-planning:** enabled asset configuration for plan start/stop ([4377061](https://bitbucket.org/entrib/shopworx/commits/43770617accd5a0bbbf463712ecb281db3408911))
+
+
+
+
+
 ## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
 
 

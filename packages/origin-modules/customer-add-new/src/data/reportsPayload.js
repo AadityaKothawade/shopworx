@@ -3017,7 +3017,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyanalysis" Description="Hourly Analysis" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="standardtime" Field="sctm_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyanalysis" Description="Hourly Analysis" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="standardtime" Field="sctm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Analysis",#*
       *#"aggFunc" : "sum",#*
@@ -3029,6 +3029,8 @@ export default [
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
+        *#{"name": "target", "type": "Long", "description": "Target"},#*
+        *#{"name": "perf", "type": "Long", "description": "Perfromance(%)"},#*
         *#{"name": "rejectionpercent", "type": "Long", "description": "Rejection(%)"},#*
         *#{"name": "runtime", "type": "Long", "description": "Runtime(mins)"},#*
         *#{"name": "delaytime", "type": "Long", "description": "Delay time(mins)"},#*
@@ -3049,7 +3051,11 @@ export default [
           *##set($totaldowntime = 0)#*
           *##set($standardtime = 0)#*
           *##set($rejected = 0)#*
+          *##set($cavity = 1)#*
+          *##set($stdcycletime = 0)#*
+          *##set($target = 0)#*
           *##set($rejectionpercent = 0)#*
+          *##set($perf = 0)#*
           *##set($year = $cycle.get("_id").year)#*
           *##set($month = $cycle.get("_id").month)#*
           *##set($day = $cycle.get("_id").day)#*
@@ -3060,6 +3066,14 @@ export default [
           *##set($machinename = $cycle.get("_id").machinename)#*
           *##set($produced = $cycle.get("actualquantity"))#*
           *##set($runtime = $cycle.get("runtime"))#*
+          *##set($cavity = $cycle.get("cavity"))#*
+          *##set($stdcycletime = $cycle.get("stdcycletime"))#*
+          *##set($target = $math.div($runtime, $stdcycletime))#*
+          *##set($target = $math.mul($target, $cavity))#*
+          *##set($target = $math.floor($target))#*
+          *##set($perf = $math.div($produced, $target))#*
+          *##set($perf = $math.mul($perf, 100))#*
+          *##set($perf = $math.roundTo(2, $perf))#*
           *##set($standardtime = $cycle.get("standardtime"))#*
           *##set($delaytime = $math.sub($runtime, $standardtime))#*
           *##if($delaytime < 0)#* 
@@ -3098,6 +3112,8 @@ export default [
             *#"planid": $planid,#*
             *#"partname": $partname,#*
             *#"produced": $produced,#*
+            *#"target": $target,#*
+            *#"perf": $perf,#*
             *#"rejectionpercent": $rejectionpercent,#*
             *#"runtime": $runtime,#*
             *#"delaytime": $delaytime,#*

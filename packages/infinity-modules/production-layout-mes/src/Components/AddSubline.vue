@@ -55,6 +55,7 @@
         <v-btn color="primary"
         class="text-none"
         :disabled="!valid"
+        :loading="saving"
          @click="saveSubline">Save</v-btn>
     </v-card-actions>
     </v-card>
@@ -68,18 +69,20 @@ export default {
   data() {
     return {
       newSubLine: {},
+      sublineNew: {},
       assetId: null,
       default: false,
       dialog: false,
       valid: true,
       name: '',
       numbers: '',
+      saving: false,
       numberRules: [(v) => (v && v.length) > 0 || 'number required',
         (v) => (v && v.length <= 10) || 'Number must be less than 10 characters'],
       nameRules: [(v) => !!v || 'Name required',
         (v) => (v && v.length <= 15) || 'Name must be less than 10 characters',
         (v) => /^\S+$/.test(v) || 'Space not allowed'],
-      plcRules: [(v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format'],
+      plcRules: [(v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format, enter valid IP address'],
       checked: false,
     };
   },
@@ -93,7 +96,7 @@ export default {
     this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['sublines', 'addSublineDialog', 'assets']),
+    ...mapState('productionLayoutMes', ['sublines', 'assets']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -140,15 +143,15 @@ export default {
           this.saving = true;
           const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
           this.assetId = getAssetId;
-          this.newSubLine = {
+          this.sublineNew = {
             ...this.newSubLine,
             lineid: this.lineid,
             assetid: this.assetId,
             ismainline: this.checked,
           };
           let created = false;
-          const payload = this.newSubLine;
-          created = this.createSubline(payload);
+          const payload = this.sublineNew;
+          created = await this.createSubline(payload);
           if (created) {
             this.setAlert({
               show: true,
@@ -157,8 +160,9 @@ export default {
             });
             this.dialog = false;
             this.assetId = this.getAssetId;
+            this.sublineNew = {};
             this.newSubLine = {};
-            this.$refs.form.reset();
+            this.$refs.form.resetValidation();
           } else {
             this.setAlert({
               show: true,

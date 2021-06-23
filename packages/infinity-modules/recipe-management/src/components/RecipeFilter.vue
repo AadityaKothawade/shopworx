@@ -106,50 +106,39 @@ export default {
     onChangeLine() {
     },
     async onChangeSubLine(val) {
-      this.setFilterSubLine('');
       const query = `?query=sublineid=="${val.id}"`;
       await this.getStations(query);
       this.setFilterSubLine(this.sublines);
     },
     async onChangeStation(val) {
-      this.setFilterStation('');
       const query = `?query=stationid=="${val.id}"`;
       await this.getRecipeNameByStation(query);
       this.setFilterStation(this.stations);
     },
     onChangeRecipe() {
-      this.setFilterRecipe('');
       this.setFilterRecipe(this.recipes);
     },
     async btnApply() {
       let query = '?query=';
-      if (this.sublines != null && this.stations === null && this.recipes === null) {
+      if (this.sublines && this.sublines.id) {
         this.setFilterSubLine(this.sublines);
         query += `sublineid=="${this.sublines.id}"`;
       }
-      if (this.stations != null && this.sublines === null && this.recipes === null) {
+      if (this.stations && this.stations.id) {
         this.setFilterStation(this.stations);
-        query += `stationid=="${this.stations.id}"`;
+        if (query === '?query=') {
+          query += `stationid=="${this.stations.id}"`;
+        } else {
+          query += `%26%26stationid=="${this.stations.id}"`;
+        }
       }
-      if (this.recipes != null && this.sublines === null && this.stations === null) {
+      if (this.recipes && this.recipes.recipenumber) {
         this.setFilterRecipe(this.recipes);
-        query += `recipenumber=="${this.recipes.recipenumber}"`;
-      }
-      if (this.sublines != null && this.stations != null && this.recipes === null) {
-        this.setFilterSubLine(this.sublines);
-        this.setFilterStation(this.stations);
-        query += `sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"`;
-      }
-      if (this.stations != null && this.recipes != null && this.sublines === null) {
-        this.setFilterStation(this.stations);
-        this.setFilterRecipe(this.recipes);
-        query += `stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipes.recipenumber}"`;
-      }
-      if (this.sublines != null && this.stations != null && this.recipes != null) {
-        this.setFilterSubLine(this.sublines);
-        this.setFilterStation(this.stations);
-        this.setFilterRecipe(this.recipes);
-        query += `sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipes.recipenumber}"`;
+        if (query === '?query=') {
+          query += `recipenumber=="${this.recipes.recipenumber}"`;
+        } else {
+          query += `%26%26recipenumber=="${this.recipes.recipenumber}"`;
+        }
       }
       await this.getRecipeListRecords(query);
       this.toggleFilter();
@@ -164,6 +153,7 @@ export default {
       this.recipes = '';
       this.setFilterSubLine(this.sublines);
       this.setFilterStation(this.stations);
+      this.setFilterRecipe(this.recipes);
       this.toggleFilter();
     },
   },
