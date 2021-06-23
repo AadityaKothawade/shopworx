@@ -2,7 +2,7 @@
   <v-container fluid>
     <v-row justify="center">
       <v-col cols="12" xl="10">
-        <portal to="app-header">{{ $t('productionLayout') }}</portal>
+        <portal to="app-header">{{ $t('productionLayoutMes') }}</portal>
         <v-row>
           <!-- {{lines}} -->
           <v-col cols="2" md="2" lg="2">
@@ -73,6 +73,11 @@
             <ProductionFilter />
           </v-col>
         </v-row>
+        <v-progress-linear
+            :indeterminate="productionProgressVariable"
+            v-if="productionProgressVariable"
+            class="mt-1">
+        </v-progress-linear>
            <v-row class="mb-6" v-if="selectedLine"
            no-gutters>
                 <v-col>
@@ -248,6 +253,7 @@ export default {
       hasError: 4,
       oldVal: null,
       saveEnabled: false,
+      productionProgressVariable: false,
       headersProductionLayout: [
         {
           text: 'Subline',
@@ -342,6 +348,7 @@ export default {
       this.selectedStation = station;
     },
     async onLineChange() {
+      this.productionProgressVariable = true;
       this.oldVal = { ...this.selectedLine };
       this.setSublines([]);
       this.setStations([]);
@@ -352,6 +359,7 @@ export default {
       await this.getSubStations('');
       await this.getProcesses('');
       this.setSelectedLine(this.selectedLine);
+      this.productionProgressVariable = false;
     },
   },
 };

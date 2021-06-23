@@ -76,6 +76,7 @@
           color="primary"
           class="text-none"
           :disabled="btnDisable"
+          :loading="saving"
           @click="saveSubstation"
         >
           Save
@@ -113,6 +114,7 @@ export default {
       valid: true,
       name: '',
       numbers: '',
+      saving: false,
       configRules: [
         (v) => !!v || 'Configuration is required.',
         (v) => this.isValidJsonString(v) || 'Input valid JSON configuration.',
@@ -206,7 +208,6 @@ export default {
           });
         } else {
           this.initialStationDisable = false;
-          this.saving = true;
         }
       } else {
         this.setAlert({
@@ -239,7 +240,6 @@ export default {
           });
         } else {
           this.finalStationDisable = false;
-          this.saving = true;
         }
       } else {
         this.setAlert({
@@ -264,7 +264,6 @@ export default {
           });
         } else {
           this.btnDisable = false;
-          this.saving = true;
         }
       }
     },
@@ -283,7 +282,6 @@ export default {
           });
         } else {
           this.btnDisable = false;
-          this.saving = true;
         }
       }
     },
@@ -316,6 +314,7 @@ export default {
         });
         this.finalStationDisable = false;
         this.btnDisable = false;
+        this.saving = false;
         this.dialog = false;
       } else {
         this.setAlert({

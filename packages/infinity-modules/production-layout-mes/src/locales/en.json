@@ -1,5 +1,5 @@
 {
-  "productionLayout": "Production Layout",
+  "productionLayoutMes": "Production Layout",
   "error": {  
     "ALREADY_EXSIST": "Name already exists",
     "ALREADY_EXSIST_NO": "Number already exists",
@@ -7,7 +7,8 @@
     "ALREADY_EXSIST_FINAL_SUBSTATION": "Final Sub Station Already Assigned",    
     "Number Required": "Number Field Should Not be Empty",
     "ERROR_CREATING_SUBLINE": "Error in Creating SUBLINE",
-    "GREATER_DATE": "Select Greater Date from Manufacturing Date"
+    "GREATER_DATE": "Select Greater Date from Manufacturing Date",
+    "SELECT_TO_DATE": "{to date} can not be left empty"
   },
   "success": {
     "No_CHANGE_EXSIST_NO": "Again Saved with Existing Number",
@@ -18,7 +19,7 @@
     "STATION_CREATED": "STATION CREATED, Now Next you can Add SUBSTATION",
     "SUBLINE_CREATED": "SUBLINE CREATED",
     "SUB-STATION_CREATED": "SUB-STATION CREATED",
-    "PROCESS_CREATED": "Line CREATED",
+    "LINE_CREATED": "LINE CREATED",
     "SUBLINE_DELETED": "SUBLINE DELETED",
     "STATION_DELETED": "STATION DELETED",
     "SUBSTATION_DELETED": "SUB-STATION DELETED",

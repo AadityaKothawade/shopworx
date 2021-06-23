@@ -163,7 +163,11 @@
     "downtimeReason": "原因",
     "downtimeStart": "开始时间",
     "downtimeEnd": "结束时间",
-    "modelName": "Model name"
+    "modelName": "型号名称",
+    "planname": "计划名称",
+    "solutionname": "清单",
+    "maintenancecount": "生产计数",
+    "maintenancecron": "重复规则"
   },
   "snackbar": {
     "close": "关闭",

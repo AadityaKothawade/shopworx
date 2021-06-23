@@ -362,7 +362,7 @@ export default ({
       }
       return created;
     },
-    updateRecipe: async ({ dispatch }, payload) => {
+    updateRecipe: async ({ dispatch, state }, payload) => {
       const created = await dispatch(
         'element/updateRecordByQuery',
         {
@@ -373,7 +373,33 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getRecipeListRecords');
+        const { filterSubLine, filterStation, filterRecipe } = state;
+        let param = '';
+        if (filterSubLine && filterSubLine.id && !filterStation.id && !filterRecipe.recipenumber) {
+          param += `?query=sublineid=="${filterSubLine.id}"`;
+        }
+        if (filterStation && filterStation.id && !filterSubLine.id && !filterRecipe.recipenumber) {
+          param += `?query=stationid=="${filterStation.id}"`;
+        }
+        if (filterRecipe && filterRecipe.recipenumber && !filterStation.id && !filterSubLine.id) {
+          param += `?query=recipenumber=="${filterRecipe.recipenumber}"`;
+        }
+        if (filterSubLine && filterSubLine.id && filterStation && filterStation.id
+           && !filterRecipe.recipenumber) {
+          param += `?query=sublineid=="${filterSubLine.id}"%26%26stationid=="${filterStation.id}"`;
+        }
+        if (filterStation && filterStation.id && filterRecipe && filterRecipe.recipenumber
+            && !filterSubLine.id) {
+          param += `?query=stationid=="${filterStation.id}"%26%26recipenumber=="${filterRecipe.recipenumber}"`;
+        }
+        if (filterSubLine && filterSubLine.id && filterStation
+            && filterStation.id && filterRecipe && filterRecipe.recipenumber) {
+          param += `?query=sublineid=="${filterSubLine.id}"%26%26stationid=="${filterStation.id}"%26%26recipenumber=="${filterRecipe.recipenumber}"`;
+        }
+        if (!filterSubLine.id && !filterStation.id && filterRecipe.recipenumber) {
+          param = '';
+        }
+        await dispatch('getRecipeListRecords', param);
         return true;
       }
       return created;

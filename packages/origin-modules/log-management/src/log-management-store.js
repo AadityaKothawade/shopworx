@@ -65,7 +65,7 @@ export default ({
         { root: true },
       );
       commit('setLogs', logList);
-      return true;
+      return logList;
     },
     getSwxLogCodes: async ({ dispatch, commit }) => {
       const codeList = await dispatch(

@@ -40,7 +40,7 @@ export default {
     async deletePlan() {
       if (await this.$root.$confirm.open(
         this.$t('planning.confirmDeleteTitle'),
-        this.$t('planning.confirmDeleteSubtitle', { id: this.planid }),
+        this.$t('planning.confirmDeleteSubtitle', { id: this.planId }),
       )) {
         const deleted = await this.deletePlanByPlanId({
           planId: this.planId,

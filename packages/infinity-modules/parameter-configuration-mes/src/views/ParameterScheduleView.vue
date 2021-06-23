@@ -93,7 +93,6 @@
               Import
             </v-btn>
             <input
-              multiple
               type="file"
               accept=".csv"
               ref="uploader"
@@ -804,7 +803,7 @@ export default {
         if (this.sublineValue && this.sublineValue !== '') {
           query = `?query=lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26protocol=="${this.protocol}"`;
         }
-        if (this.sublineValue && this.sublineValue !== '') {
+        if (this.stationValue && this.stationValue !== '') {
           query = `?query=lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26protocol=="${this.protocol}"`;
         }
         query += '&sortquery=sequence==1';
@@ -824,6 +823,21 @@ export default {
           query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26substationid=="${this.substationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
           await this.getParameterListRecords(query);
           this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue && this.stationValue
+           && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && !this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
         } else {
           this.myLoadingVariable = true;
           await this.getParameterListRecords(`?query=protocol=="${val}"&sortquery=sequence==1&pagenumber=1&pagesize=10`);
@@ -835,6 +849,21 @@ export default {
         let query = '?query=';
         if (this.lineValue && this.sublineValue && this.stationValue && this.substationValue) {
           query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26substationid=="${this.substationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue && this.stationValue
+           && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && !this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26protocol=="${val}"&sortquery=sequence==1`;
           await this.getParameterListRecords(query);
           this.myLoadingVariable = false;
         } else {
@@ -850,6 +879,21 @@ export default {
           query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26substationid=="${this.substationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
           await this.getParameterListRecords(query);
           this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue && this.stationValue
+           && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && !this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
         } else {
           this.myLoadingVariable = true;
           await this.getParameterListRecords(`?query=protocol=="${val}"&sortquery=sequence==1&pagenumber=1&pagesize=10`);
@@ -861,6 +905,21 @@ export default {
         let query = '?query=';
         if (this.lineValue && this.sublineValue && this.stationValue && this.substationValue) {
           query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26substationid=="${this.substationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue && this.stationValue
+           && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26stationid=="${this.stationValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26sublineid=="${this.sublineValue}"%26%26protocol=="${val}"&sortquery=sequence==1`;
+          await this.getParameterListRecords(query);
+          this.myLoadingVariable = false;
+        } else if (this.lineValue && !this.sublineValue
+           && !this.stationValue && !this.substationValue) {
+          query += `lineid==${this.lineValue}%26%26protocol=="${val}"&sortquery=sequence==1`;
           await this.getParameterListRecords(query);
           this.myLoadingVariable = false;
         } else {
