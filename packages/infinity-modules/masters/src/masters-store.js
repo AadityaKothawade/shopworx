@@ -199,7 +199,7 @@ export default ({
           const { tags } = elem;
           const asts = tags.map((tag) => tag.assetId);
           const uniqueAssets = [...new Set(asts)];
-          if (uniqueAssets && uniqueAssets.length > 1) {
+          if (uniqueAssets && uniqueAssets.length) {
             result = assets.filter((asset) => uniqueAssets.includes(asset.id));
           }
         }
