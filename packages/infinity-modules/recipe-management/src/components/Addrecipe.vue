@@ -137,7 +137,12 @@
         <v-btn
           color="primary"
           class="text-none"
-          :disabled="!valid"
+          :disabled="!valid
+          || !recipe.recipename
+          || !input.substationname
+          || !input.stationname
+          || !input.sublinename
+          || !input.linename"
           @click="saveRecipe"
           :loading="creating"
         >
