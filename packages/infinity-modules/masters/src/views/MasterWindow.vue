@@ -198,7 +198,7 @@ export default {
     async deleteEntry() {
       if (await this.$root.$confirm.open(
         'Delete record(s)',
-        'Are you you want to delete?',
+        'Are you sure you want to delete?',
       )) {
         if (this.base.gridApi.getSelectedRows()) {
           const selectedRow = this.base.gridApi.getSelectedRows();
