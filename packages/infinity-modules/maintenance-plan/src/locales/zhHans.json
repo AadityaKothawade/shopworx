@@ -40,6 +40,7 @@
     "edit": "编辑{id}",
     "duplicate": "重复{id}",
     "exit": "出口",
+    "save": "保存",
     "saveAddNew": "保存并添加新",
     "saveExit": "保存和退出",
     "editButton": "编辑",
@@ -49,6 +50,18 @@
     "planName": "维护计划名称",
     "solution": "清单名称",
     "count": "生产计数",
-    "cron": "重复规则"
+    "cron": "重复规则",
+    "sparepartList": "备件清单",
+    "machinePosition": "机器位置",
+    "sparepartName": "零部件",
+    "lowerLimit": "降低",
+    "upperLimit": "上",
+    "addSparepart": "添新",
+    "deleteSparepart": "删除备件",
+    "editSparepart": "编辑备件",
+    "addSparepartTitle": "添加备件",
+    "required": "必需的",
+    "confirmDeletePartTitle": "删除备件",
+    "confirmDeletePartSubtitle": "您确定要删除{name}吗？"
   }
 }

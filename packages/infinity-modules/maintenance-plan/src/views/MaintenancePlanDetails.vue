@@ -4,7 +4,12 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ id }}</span>
+      <span
+        v-if="selectedPlan && selectedPlan.length"
+        class="text-truncate"
+      >
+        {{ id }}
+      </span>
       <details-toolbar
         v-if="selectedPlan && selectedPlan.length"
         :plan="selectedPlan[0]"

@@ -71,6 +71,7 @@
     "PLAN_IMPORTED": "Plans imported!",
     "PLAN_UPDATED": "Plan updated!",
     "PLAN_DELETED": "Plan deleted!",
+    "DELETED": "Deleted!",
     "ASSET_UPDATE": "Asset updated!",
     "CREATED_RECORD": "Record added successfully!",
     "DELETE_RECORD": "Record deleted successfully!",

@@ -40,6 +40,7 @@
     "edit": "Edit {id}",
     "duplicate": "Duplicate {id}",
     "exit": "Exit",
+    "save": "Save",
     "saveAddNew": "Save & Add new",
     "saveExit": "Save & Exit",
     "editButton": "Edit",
@@ -49,6 +50,18 @@
     "planName": "Maintenance plan name",
     "solution": "Checklist name",
     "count": "Production count",
-    "cron": "Repeat rule"
+    "cron": "Repeat rule",
+    "sparepartList": "Spare part list",
+    "machinePosition": "Machine location",
+    "sparepartName": "Spare part",
+    "lowerLimit": "Lower",
+    "upperLimit": "Upper",
+    "addSparepart": "Add new",
+    "deleteSparepart": "Delete spare part",
+    "editSparepart": "Edit spare part",
+    "addSparepartTitle": "Add spare part",
+    "required": "Required",
+    "confirmDeletePartTitle": "Delete spare part",
+    "confirmDeletePartSubtitle": "Are you sure you want to delete {name}?"
   }
 }

@@ -18,6 +18,7 @@ export default ({
     toggleSelection: false,
     lastRefreshedAt: null,
     selectedPlan: [],
+    spareparts: [],
   },
   mutations: {
     setToggleSelection: set('toggleSelection'),
@@ -27,13 +28,16 @@ export default ({
     setMachines: set('machines'),
     setSolutions: set('solutions'),
     setCrons: set('crons'),
+    setSpareparts: set('spareparts'),
     setLoading: set('loading'),
     setError: set('error'),
     setPlanningCount: set('planningCount'),
     setPlanningList: set('planningList'),
     setPlan: reactiveSetArray('planningList'),
+    setSparepart: reactiveSetArray('spareparts'),
     setPlanView: reactiveSetArray('selectedPlan'),
     removePlan: reactiveRemoveArray('planningList'),
+    removeSparepart: reactiveRemoveArray('spareparts'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setSelectedPlan: set('selectedPlan'),
   },
@@ -137,6 +141,149 @@ export default ({
       }
       commit('setSelectedPlan', []);
       return false;
+    },
+
+    fetchMachineSpareParts: async ({ dispatch }, machineId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sparepartbindmachineposition',
+          query: `?query=machineid=="${machineId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const parts = sortArray(records, 'sparepartname');
+        return parts;
+      }
+      return [];
+    },
+
+    fetchSpareParts: async ({ commit, dispatch }, planId) => {
+      commit('setSpareparts', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sparepartsinplanning',
+          query: `?query=planid=="${planId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSpareparts', records);
+        return true;
+      }
+      commit('setSpareparts', []);
+      return false;
+    },
+
+    deleteSparepartById: async ({
+      state,
+      commit,
+      dispatch,
+    }, id) => {
+      const deleted = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: 'sparepartsinplanning',
+          id,
+        },
+        { root: true },
+      );
+      if (deleted) {
+        const { spareparts } = state;
+        for (let i = 0; i < spareparts.length; i += 1) {
+          // eslint-disable-next-line no-underscore-dangle
+          if (spareparts[i]._id === id) {
+            commit('removeSparepart', {
+              index: i,
+            });
+          }
+        }
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'DELETED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'DELETED',
+        }, {
+          root: true,
+        });
+      }
+      return deleted;
+    },
+
+    updateSparepartById: async ({
+      state,
+      commit,
+      dispatch,
+    }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'sparepartsinplanning',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        const { spareparts } = state;
+        for (let i = 0; i < spareparts.length; i += 1) {
+          // eslint-disable-next-line no-underscore-dangle
+          if (spareparts[i]._id === id) {
+            commit('setSparepart', {
+              index: i,
+              payload: {
+                ...spareparts[i],
+                ...payload,
+              },
+            });
+          }
+        }
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'UPDATED',
+        }, {
+          root: true,
+        });
+        return true;
+      }
+      commit('helper/setAlert', {
+        show: true,
+        type: 'error',
+        message: 'UPDATED',
+      }, {
+        root: true,
+      });
+      return false;
+    },
+
+    addSparepart: async ({ state, commit, dispatch }, payload) => {
+      const added = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'sparepartsinplanning',
+          payload,
+        },
+        { root: true },
+      );
+      if (added) {
+        const { spareparts } = state;
+        const item = { ...payload, _id: added.id };
+        commit('setSpareparts', [
+          item,
+          ...spareparts,
+        ]);
+      }
+      return added;
     },
 
     createPlan: async ({ dispatch }, payload) => {
