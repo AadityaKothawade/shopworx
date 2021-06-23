@@ -1,93 +1,60 @@
 <template>
   <v-card
-    flat
-    :class="isDark ? 'secondary' : 'primary'"
-    dark
+    outlined
     rounded="lg"
   >
-    <v-card-title primary-title>
-      {{ planName }}
-      <v-spacer></v-spacer>
-      <v-chip
-        label
-        :color="getPlanStatus(status).color"
-      >
-        {{ $t(`maintenancePlan.${getPlanStatus(status).text}`) }}
-      </v-chip>
+    <v-card-title>
+      <span class="title">
+        {{ $t('maintenancePlan.recentTasks') }}
+      </span>
+      &nbsp;&nbsp;
+      <span class="caption" v-if="size">
+        ({{ $t('maintenancePlan.taskCount', { size: this.size, total: this.totalCount }) }})
+      </span>
     </v-card-title>
     <v-card-text>
-      <v-row>
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.machine') }}
+      <v-data-table
+        :items="items"
+        :headers="headers"
+        hide-default-footer
+        disable-pagination
+        item-key="_id"
+        :loading="loading"
+      >
+        <!-- eslint-disable-next-line -->
+        <template #item.status="{ item }">
+          <v-chip
+            label
+            :color="getTaskStatus(item.status).color"
+          >
+            {{ $t(`maintenancePlan.${getTaskStatus(item.status).text}`) }}
+          </v-chip>
+        </template>
+        <!-- eslint-disable-next-line -->
+        <template #item.operators="{ item }">
+          <div v-for="(op, n) in item.operators" :key="n">
+            {{ op }}
           </div>
-          <div class="title white--text">
-            {{ machine }}
-          </div>
-        </v-col>
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.type') }}
-          </div>
-          <div class="title warning--text">
-            {{ type }}
-          </div>
-        </v-col>
-      </v-row>
-      <v-row class="mt-2">
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.createdAt') }}
-          </div>
-          <div class="title white--text">
-            {{ createdAt }}
-          </div>
-        </v-col>
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.createdBy') }}
-          </div>
-          <div class="title white--text">
-            {{ createdBy }}
-          </div>
-        </v-col>
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.lastTriggered') }}
-          </div>
-          <div class="title white--text">
-            {{ lastTriggered }}
-          </div>
-        </v-col>
-      </v-row>
-      <v-row class="mt-2">
-        <v-col cols="4">
-          <div>
-            {{ $t('maintenancePlan.checklist') }}
-          </div>
-          <div class="title white--text">
-            {{ checklist }}
-          </div>
-        </v-col>
-        <v-col cols="8" v-if="isTBM">
-          <div>
-            {{ $t('maintenancePlan.cron') }}
-          </div>
-          <div class="white--text">
-            <span class="title">{{ cronName }}</span>
-            &nbsp;&nbsp;
-            <span class="caption">[{{ cron }}]</span>
-          </div>
-        </v-col>
-        <v-col cols="8" v-else-if="isCBM">
-          <div>
-            {{ $t('maintenancePlan.count') }}
-          </div>
-          <div class="title white--text">
-            {{ count }}
-          </div>
-        </v-col>
-      </v-row>
+        </template>
+        <!-- eslint-disable-next-line -->
+        <template #item.tasktrigger="{ item }">
+          {{ getFormattedDate(item.tasktrigger) }}
+        </template>
+        <!-- eslint-disable-next-line -->
+        <template #item.acturalstarttime="{ item }">
+          {{ getFormattedDate(item.acturalstarttime) }}
+        </template>
+        <!-- eslint-disable-next-line -->
+        <template #item.acturalendtime="{ item }">
+          {{ getFormattedDate(item.acturalendtime) }}
+        </template>
+        <!-- eslint-disable-next-line -->
+        <template #item.action="{ item }">
+          <a @click="goToTask(item.id)" class="text-decoration-underline">
+            {{ $t(`maintenancePlan.moreDetails`) }}
+          </a>
+        </template>
+      </v-data-table>
     </v-card-text>
   </v-card>
 </template>
@@ -96,6 +63,7 @@
 import {
   mapState,
   mapGetters,
+  mapActions,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 
@@ -105,71 +73,63 @@ export default {
   data() {
     return {
       loading: false,
-      standardMatrix: null,
+      headers: [
+        { text: this.$t('maintenancePlan.status'), value: 'status' },
+        { text: this.$t('maintenancePlan.lastTrigger'), value: 'tasktrigger' },
+        { text: this.$t('maintenancePlan.operators'), value: 'operators' },
+        { text: this.$t('maintenancePlan.taskStartTime'), value: 'acturalstarttime' },
+        { text: this.$t('maintenancePlan.taskEndTime'), value: 'acturalendtime' },
+        { text: '', value: 'action', sortable: false },
+      ],
+      items: [],
+      size: 0,
+      totalCount: 0,
     };
+  },
+  async created() {
+    this.loading = true;
+    const data = await this.fetchRecentTasks(this.plan.planid);
+    if (data && data.results) {
+      const taskData = await Promise.all(data.results.map(async (t) => {
+        const taskOperators = await this.fetchTaskOperators(t.id);
+        return {
+          ...t,
+          operators: taskOperators.map((o) => o.operatorid),
+        };
+      }));
+      this.items = taskData;
+      this.totalCount = data.totalCount;
+      this.size = data.results.length;
+    }
+    this.loading = false;
   },
   computed: {
     ...mapState('maintenancePlanning', ['selectedPlan']),
-    ...mapGetters('maintenancePlanning', ['planStatus']),
+    ...mapGetters('maintenancePlanning', ['taskStatus']),
     ...mapGetters('helper', ['locale']),
     plan() {
       return this.selectedPlan[0];
     },
-    isTBM() {
-      return this.plan.type === 'TBM';
-    },
-    isCBM() {
-      return this.plan.type === 'CBM';
-    },
-    isDark() {
-      return this.theme.isDark;
-    },
-    status() {
-      return this.plan.status;
-    },
-    planName() {
-      return this.plan.name;
-    },
-    machine() {
-      return this.plan.machinename;
-    },
-    type() {
-      return this.plan.type;
-    },
-    checklist() {
-      return this.plan.solutionname;
-    },
-    count() {
-      return this.plan.duration;
-    },
-    cronName() {
-      return this.plan.cronname;
-    },
-    cron() {
-      return this.plan.cron;
-    },
-    createdAt() {
-      return this.getFormattedDate(this.plan.createdtime);
-    },
-    createdBy() {
-      return this.plan.createdby;
-    },
-    lastTriggered() {
-      return this.plan.lasttrigger
-        ? this.getFormattedDate(this.plan.lasttrigger)
-        : '-';
-    },
   },
   methods: {
-    getPlanStatus(status) {
-      return this.planStatus(status);
+    ...mapActions('maintenancePlanning', ['fetchRecentTasks', 'fetchTaskOperators']),
+    getTaskStatus(status) {
+      return this.taskStatus(status);
     },
     getFormattedDate(datetime) {
-      return formatDate(
-        new Date(datetime),
-        'MMM d, HH:mm',
-        { locale: this.locale },
-      );
+      if (datetime) {
+        return formatDate(
+          new Date(datetime),
+          'MMM d, HH:mm',
+          { locale: this.locale },
+        );
+      }
+      return '-';
+    },
+    goToTask(taskId) {
+      this.$router.push({
+        path: `/maintenance-task/task/${taskId}`,
+      });
     },
   },
 };

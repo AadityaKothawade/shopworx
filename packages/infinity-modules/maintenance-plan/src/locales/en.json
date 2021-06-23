@@ -62,6 +62,17 @@
     "addSparepartTitle": "Add spare part",
     "required": "Required",
     "confirmDeletePartTitle": "Delete spare part",
-    "confirmDeletePartSubtitle": "Are you sure you want to delete {name}?"
+    "confirmDeletePartSubtitle": "Are you sure you want to delete {name}?",
+    "inProgress": "In progress",
+    "notStarted": "New",
+    "assigned": "Assigned",
+    "complete": "Complete",
+    "recentTasks": "Recent maintenance tasks",
+    "taskCount": "Showing latest {size} of {total}",
+    "lastTrigger": "Scheduled start",
+    "operators": "Operators",
+    "taskStartTime": "Started at",
+    "taskEndTime": "Ended at",
+    "moreDetails": "More details"
   }
 }

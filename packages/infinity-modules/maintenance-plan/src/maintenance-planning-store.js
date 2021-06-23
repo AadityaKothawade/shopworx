@@ -159,6 +159,36 @@ export default ({
       return [];
     },
 
+    fetchRecentTasks: async ({ dispatch }, planId) => {
+      const records = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'task',
+          query: `?query=planid=="${planId}"&pagenumber=1&pagesize=10&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchTaskOperators: async ({ dispatch }, taskId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'taskoperator',
+          query: `?query=taskid=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchSpareParts: async ({ commit, dispatch }, planId) => {
       commit('setSpareparts', []);
       const records = await dispatch(
@@ -490,6 +520,18 @@ export default ({
         result = { text: 'active', color: 'success' };
       } else if (status === 'unable') {
         result = { text: 'inactive', color: 'error' };
+      }
+      return result;
+    },
+
+    taskStatus: () => (status) => {
+      let result = { text: 'notStarted', color: 'info' };
+      if (status === 'in progress') {
+        result = { text: 'inProgress', color: 'success' };
+      } else if (status === 'completed') {
+        result = { text: 'complete', color: 'accent' };
+      } else if (status === 'assigned') {
+        result = { text: 'assigned', color: 'warning' };
       }
       return result;
     },

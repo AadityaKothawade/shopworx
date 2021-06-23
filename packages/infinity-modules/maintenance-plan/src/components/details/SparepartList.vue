@@ -18,6 +18,7 @@
         disable-pagination
         :items="spareparts"
         hide-default-footer
+        height="220"
       >
         <!-- eslint-disable-next-line -->
         <template #item.sparepartname="{ item }">
