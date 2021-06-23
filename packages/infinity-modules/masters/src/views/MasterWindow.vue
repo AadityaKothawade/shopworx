@@ -151,7 +151,13 @@ export default {
       return this.$route.params.id;
     },
     assetId() {
-      return this.showTabs(this.id) ? this.getAssets(this.id)[this.tab].id : 0;
+      if (this.showTabs(this.id)) {
+        return this.getAssets(this.id)[this.tab].id;
+      }
+      if (this.getAssets(this.id).length === 1) {
+        return this.getAssets(this.id)[0].id;
+      }
+      return 0;
     },
     tags() {
       return this.getTags(this.id, this.assetId);
