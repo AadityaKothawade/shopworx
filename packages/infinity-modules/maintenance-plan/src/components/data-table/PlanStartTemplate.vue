@@ -21,7 +21,7 @@ export default {
     date() {
       return formatDate(
         new Date(this.datetime),
-        'MMM d, HH:mm',
+        'd MMM yyyy, HH:mm',
         { locale: this.locale },
       );
     },

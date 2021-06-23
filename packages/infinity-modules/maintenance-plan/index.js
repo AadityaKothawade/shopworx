@@ -1,4 +1,3 @@
-import 'ag-grid-enterprise';
 import routes from './src/maintenance-planning-routes';
 import store from './src/maintenance-planning-store';
 

@@ -1,12 +1,12 @@
 <template>
   <span class="ml-4">
-    <star-plan
+    <toggle-plan
       :listType="listType"
-      :starred="starred"
+      :enabled="enabled"
       :planId="planId"
       small
     />
-    <v-tooltip bottom>
+    <!-- <v-tooltip bottom>
       <template #activator="{ on, attrs }">
         <v-btn
           icon
@@ -14,7 +14,6 @@
           v-bind="attrs"
           small
           class="ml-2"
-          v-if="inProgress || notStarted"
           @click="$router.push({
             name: 'editMaintenancePlan',
             params: { id: planId },
@@ -42,15 +41,8 @@
         </v-btn>
       </template>
       {{ $t('maintenancePlan.duplicatePlan') }}
-    </v-tooltip>
-    <abort-plan
-      v-if="inProgress"
-      :listType="listType"
-      :planId="planId"
-      small
-    />
+    </v-tooltip> -->
     <delete-plan
-      v-else-if="notStarted"
       :listType="listType"
       :planId="planId"
       small
@@ -59,8 +51,7 @@
 </template>
 
 <script>
-import StarPlan from '../actions/StarPlan.vue';
-import AbortPlan from '../actions/AbortPlan.vue';
+import TogglePlan from '../actions/TogglePlan.vue';
 import DeletePlan from '../actions/DeletePlan.vue';
 
 export default {
@@ -76,22 +67,15 @@ export default {
     },
   },
   components: {
-    StarPlan,
-    AbortPlan,
+    TogglePlan,
     DeletePlan,
   },
   computed: {
     planId() {
       return this.plan.planid;
     },
-    inProgress() {
-      return this.plan.status === 'inProgress';
-    },
-    notStarted() {
-      return this.plan.status === 'notStarted';
-    },
-    starred() {
-      return this.plan.starred;
+    enabled() {
+      return this.plan.status === 'enable';
     },
   },
 };

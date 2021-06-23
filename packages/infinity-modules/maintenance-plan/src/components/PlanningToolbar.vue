@@ -66,9 +66,11 @@ export default {
     showBadge() {
       const isMachineFilter = this.filters.machinename
         && !this.filters.machinename.value.includes('All');
+      const isTypeFilter = this.filters.type
+        && !this.filters.type.value.includes('All');
       const isStatusFilter = this.filters.status
         && this.filters.status.value.length !== 2;
-      return isMachineFilter || isStatusFilter;
+      return isMachineFilter || isTypeFilter || isStatusFilter;
     },
   },
   methods: {

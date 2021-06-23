@@ -1,6 +1,6 @@
 <template>
   <a @click="goToPlan" class="text-decoration-underline">
-    {{ plan.name }}
+    {{ planName }}
   </a>
 </template>
 
@@ -8,8 +8,12 @@
 export default {
   name: 'PlanIdTemplate',
   props: {
-    plan: {
-      type: Object,
+    planid: {
+      type: String,
+      required: true,
+    },
+    planName: {
+      type: String,
       required: true,
     },
   },
@@ -17,7 +21,7 @@ export default {
     goToPlan() {
       this.$router.push({
         name: 'maintenancePlanDetails',
-        params: { id: this.plan.planid },
+        params: { id: this.planid },
       });
     },
   },

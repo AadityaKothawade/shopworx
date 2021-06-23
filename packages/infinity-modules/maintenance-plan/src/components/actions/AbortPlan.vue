@@ -40,7 +40,7 @@ export default {
     async updatePlan() {
       if (await this.$root.$confirm.open(
         this.$t('maintenancePlan.confirmAbortTitle'),
-        this.$t('maintenancePlan.confirmAbortSubtitle', { id: this.planid }),
+        this.$t('maintenancePlan.confirmAbortSubtitle', { id: this.planId }),
       )) {
         await this.updatePlanByPlanId({
           planId: this.planId,

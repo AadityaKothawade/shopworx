@@ -36,6 +36,7 @@ export default {
     }
     await Promise.all([
       this.fetchMachines(),
+      this.fetchSolutions(),
       this.fetchAssets(),
     ]);
     this.loading = false;
@@ -45,6 +46,7 @@ export default {
     ...mapActions('webApp', ['getAppSchema']),
     ...mapActions('maintenancePlanning', [
       'fetchMachines',
+      'fetchSolutions',
       'fetchAssets',
     ]),
   },

@@ -6,18 +6,18 @@
         v-on="on"
         :small="small"
         v-bind="attrs"
-        color="warning"
+        :color="enabled ? 'warning' : 'success'"
         @click="toggleStar"
       >
-        <v-icon v-if="starred">mdi-star</v-icon>
-        <v-icon v-else>mdi-star-outline</v-icon>
+        <v-icon v-if="enabled">mdi-sync-off</v-icon>
+        <v-icon v-else>mdi-sync</v-icon>
       </v-btn>
     </template>
-    <span v-if="starred">
-      {{ $t('maintenancePlan.unmarkAsStar') }}
+    <span v-if="enabled">
+      {{ $t('maintenancePlan.disable') }}
     </span>
     <span v-else>
-      {{ $t('maintenancePlan.markAsStar') }}
+      {{ $t('maintenancePlan.enable') }}
     </span>
   </v-tooltip>
 </template>
@@ -26,13 +26,13 @@
 import { mapActions } from 'vuex';
 
 export default {
-  name: 'StarPlan',
+  name: 'TogglePlan',
   props: {
     planId: {
       type: String,
       required: true,
     },
-    starred: {
+    enabled: {
       type: Boolean,
       default: false,
     },
@@ -48,9 +48,10 @@ export default {
   methods: {
     ...mapActions('maintenancePlanning', ['updatePlanByPlanId']),
     async toggleStar() {
+      const status = this.enabled ? 'unable' : 'enable';
       await this.updatePlanByPlanId({
         planId: this.planId,
-        payload: { starred: !this.starred },
+        payload: { status },
         listType: this.listType,
       });
     },

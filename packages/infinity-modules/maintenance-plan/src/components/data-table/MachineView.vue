@@ -12,16 +12,30 @@
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.planid="{ item }">
-      <plan-id-template :plan="item" />
+      <plan-id-template
+        :planid="item.planid"
+        :planName="item.name"
+      />
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.actualstart="{ item }">
-      <span v-if="item.actualstart">
-        <plan-start-template :datetime="item.actualstart" />
+    <template #item.createdtime="{ item }">
+      <plan-start-template :datetime="item.createdtime" />
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.rule="{ item }">
+      <span v-if="item.cronname">
+        {{ item.cronname }}
       </span>
-      <span v-else>
-        <plan-start-template :datetime="item.scheduledstart" />
+      <span v-if="item.duration">
+        {{ item.duration }}
       </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.lasttrigger="{ item }">
+      <plan-start-template
+        :datetime="item.lasttrigger"
+        v-if="item.lasttrigger"
+      />
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.action="{ item }">
@@ -54,19 +68,21 @@ export default {
     return {
       headers: [
         { text: '', value: 'status' },
-        { text: this.$t('maintenancePlan.plan'), value: 'planid' },
         {
-          text: this.$t('maintenancePlan.part'),
-          value: 'partname',
-          width: '20%',
+          text: this.$t('maintenancePlan.plan'),
+          value: 'planid',
+          width: '15%',
         },
+        { text: this.$t('maintenancePlan.type'), value: 'type' },
         {
-          text: this.$t('maintenancePlan.equipment'),
-          value: 'equipmentname',
-          width: '20%',
+          text: this.$t('maintenancePlan.rule'),
+          value: 'rule',
+          width: '10%',
         },
-        { text: this.$t('maintenancePlan.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('maintenancePlan.planStart'), value: 'actualstart' },
+        { text: this.$t('maintenancePlan.checklist'), value: 'solutionname' },
+        { text: this.$t('maintenancePlan.lastTriggered'), value: 'lasttrigger' },
+        { text: this.$t('maintenancePlan.createdAt'), value: 'createdtime' },
+        { text: this.$t('maintenancePlan.createdBy'), value: 'createdby' },
         {
           text: this.$t('maintenancePlan.action'),
           value: 'action',

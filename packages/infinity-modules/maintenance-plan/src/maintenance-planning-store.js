@@ -9,6 +9,7 @@ export default ({
     drawer: false,
     assets: [],
     machines: [],
+    solutions: [],
     planningList: [],
     loading: false,
     error: false,
@@ -23,6 +24,7 @@ export default ({
     toggleDrawer: toggle('drawer'),
     setAssets: set('assets'),
     setMachines: set('machines'),
+    setSolutions: set('solutions'),
     setLoading: set('loading'),
     setError: set('error'),
     setPlanningCount: set('planningCount'),
@@ -57,6 +59,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchSolutions: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'solution',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSolutions', records);
         return true;
       }
       return false;
@@ -266,6 +283,17 @@ export default ({
         }));
       }
       return machineList;
+    },
+
+    solutionList: ({ solutions }) => {
+      let solutionList = [];
+      if (solutions && solutions.length) {
+        solutionList = sortArray(solutions, 'name').map(({ name }) => ({
+          name,
+          value: name,
+        }));
+      }
+      return solutionList;
     },
 
     planStatus: () => (status) => {
