@@ -15,6 +15,7 @@
     "@shopworx/live-shopfloor": "^4.3.6",
     "@shopworx/machine-dashboard": "^4.3.6",
     "@shopworx/po-production-dashboard": "^4.3.6",
+    "@shopworx/rst-process-dashboard": "^4.3.6",
     "@shopworx/services": "^4.3.6",
     "highcharts": "^8.2.2",
     "highcharts-vue": "^1.3.5",
