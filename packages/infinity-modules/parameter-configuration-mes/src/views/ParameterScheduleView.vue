@@ -195,7 +195,8 @@
           :dummyNames="dummyNames"
           :dummyParamsDb="dummyParamsDb"
           :dummyCombo="dummyCombo"
-          :duplicateCombination="duplicateCombination"/>
+          :duplicateCombination="duplicateCombination"
+          :validParamName="validParamName"/>
       </v-col>
       <v-col cols="12" md="12"> </v-col>
     </v-row>
@@ -569,6 +570,7 @@ export default {
       height: window.innerHeight,
       openDialog: false,
       responce: [],
+      validParamName: [],
       optionalRes: [],
       resLen: [],
       paramLength: [],
@@ -689,6 +691,7 @@ export default {
         this.dummyCombo = [];
         this.duplicateCombination = [];
         this.importArray = [];
+        this.validParamName = [];
       }
     });
     this.$root.$on('getListofParams', (data) => {
@@ -1650,6 +1653,10 @@ export default {
       }
       const dataList = data.concat(this.parameterList);
       const importedDataList = data;
+      // const headerCount = importedDataList.map((c) => Object.keys(c));
+      // const checkSnapHeader = headerCount[1]
+      //   .filter((n) => n !== 'isbigendian' && n !== 'assetid');
+      // console.log(checkSnapHeader);
       const floatOrDoubles = dataList.filter((fd) => fd.maxdecimal === '' || fd.maxdecimal === undefined);
       floatOrDoubles.forEach((md) => {
         if (md.datatype === '9' || md.datatype === '10' || Number(md.datatype) === 9 || Number(md.datatype) === 10) {
@@ -1668,6 +1675,17 @@ export default {
             duplicateParamsDB.push(pf);
           }
         });
+      });
+      const nameRegex = [];
+      importedDataList.forEach((pn, index) => {
+        const nameTemp = pn.name;
+        const re = /^[a-zA-Z0-9-_]+$/;
+        // const neRegex = /^(?![0-9._])(?!.*[0-9._]$)(?!.*\d_)(?!.*_\d)[a-zA-Z0-9_]+$/;
+        console.log(index);
+        if (re.test(nameTemp)) {
+          // nameRegex.push({ row: index + 2, name: pn.name });
+          this.validParamName = nameRegex;
+        }
       });
       // validations for required fields
       const res = [];
@@ -1699,55 +1717,66 @@ export default {
         const isBooleanList = dataList.filter((dataItem) => dataItem.datatype === 12 || dataItem.datatype === '12');
         const noBooleanList = dataList.filter((dataItem) => !(dataItem.datatype === 12 || dataItem.datatype === '12'));
         if (isBooleanList.length) {
-          if (this.parameterList.length > 0) {
-            Object.values(data).forEach((m) => {
-              this.importArray.push(m);
-            });
-            this.parameterList.forEach((l) => {
-              this.importArray.forEach((d) => {
-                if (l.bitnumber === Number(d.bitnumber) && l.dbaddress === Number(d.dbaddress)
-                  && l.datatype === Number(d.datatype)
-                  && l.startaddress === Number(d.startaddress)) {
-                  this.duplicateCombination.push(d.name);
-                }
+          if (this.selectedProtocol === 'SNAP7') {
+            if (this.parameterList.length > 0) {
+              Object.values(data).forEach((m) => {
+                this.importArray.push(m);
               });
-            });
-            if (this.duplicateCombination.length > 0) {
+              this.parameterList.forEach((l) => {
+                this.importArray.forEach((d) => {
+                  if (l.bitnumber === Number(d.bitnumber) && l.dbaddress === Number(d.dbaddress)
+                    && l.datatype === Number(d.datatype)
+                    && l.startaddress === Number(d.startaddress)) {
+                    this.duplicateCombination.push(d.name);
+                  }
+                });
+              });
+              if (this.duplicateCombination.length > 0) {
+                this.validateFlag = false;
+                this.savingImport = false;
+                this.$root.$emit('parameterCreation', true);
+              }
+            }
+          }
+          if (this.selectedProtocol === 'SNAP7') {
+            const combination = importedDataList.map((item, index) => (
+              {
+                dbaddress: item.dbaddress,
+                startaddress: item.startaddress,
+                bitnumber: item.bitnumber,
+                datatype: item.datatype,
+                index,
+              }
+            ));
+            const dummyCombination = combination.filter((v, i, a) => a.findIndex((t) => (t.bitnumber
+              === v.bitnumber && t.dbaddress === v.dbaddress
+                && t.startaddress === v.startaddress && t.datatype === v.datatype)) !== i);
+            if (dummyCombination.length > 0 && this.flagSnap7) {
               this.validateFlag = false;
               this.savingImport = false;
-              this.$root.$emit('parameterCreation', true);
+              // this.setAlert({
+              //   show: true,
+              //   type: 'error',
+              //   message: 'DUPLICATE_COMBINATION',
+              // });
+              dataList.push(this.emptyDataList);
+              document.getElementById('uploadFiles').value = null;
+            }
+            if (dummyCombination.length > 0) {
+              const combo = [];
+              dummyCombination.forEach((p) => {
+                combo.push(` (Duplicate combination) row : ${p.index * 2} `);
+                this.dummyCombo = combo;
+                this.$root.$emit('parameterCreation', true);
+              });
             }
           }
-          const combination = importedDataList.map((item, index) => (
-            {
-              dbaddress: item.dbaddress,
-              startaddress: item.startaddress,
-              bitnumber: item.bitnumber,
-              datatype: item.datatype,
-              index,
-            }
-          ));
-          const dummyCombination = combination.filter((v, i, a) => a.findIndex((t) => (t.bitnumber
-             === v.bitnumber && t.dbaddress === v.dbaddress
-              && t.startaddress === v.startaddress && t.datatype === v.datatype)) !== i);
-          if (dummyCombination.length > 0) {
+          if (nameRegex.length > 0) {
             this.validateFlag = false;
             this.savingImport = false;
-            // this.setAlert({
-            //   show: true,
-            //   type: 'error',
-            //   message: 'DUPLICATE_COMBINATION',
-            // });
             dataList.push(this.emptyDataList);
             document.getElementById('uploadFiles').value = null;
-          }
-          if (dummyCombination.length > 0) {
-            const combo = [];
-            dummyCombination.forEach((p) => {
-              combo.push(` (Duplicate combination) row : ${p.index + 2} `);
-              this.dummyCombo = combo;
-              this.$root.$emit('parameterCreation', true);
-            });
+            this.$root.$emit('parameterCreation', true);
           }
           if (duplicateNames.length > 0) {
             this.validateFlag = false;

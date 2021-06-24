@@ -246,6 +246,7 @@ export default {
         name: [
           (v) => !!v || 'Parameter Name is required',
           (v) => (v && v.length <= 20) || 'Parameter Name must be less than 20 characters',
+          (v) => /^[a-zA-Z0-9-_]+$/.test(v) || 'not allowed',
         ],
         // description: [
         //   (v) => !!v || 'Parameter Description is required',
