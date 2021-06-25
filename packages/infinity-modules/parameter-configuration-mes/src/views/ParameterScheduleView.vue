@@ -558,7 +558,7 @@ export default {
         { text: 'Node ID', value: 'nodeid' },
         { text: 'Data type', value: 'datatype' },
         { text: 'Size', value: 'size', width: 80 },
-        { text: 'Start Address', value: 'startaddress', width: 140 },
+        // { text: 'Start Address', value: 'startaddress', width: 140 },
         { text: 'Boolean Bit', value: 'bitnumber', width: 120 },
         { text: 'Monitor', value: 'monitorvalue', width: 130 },
         { text: 'Status', value: 'status', width: 130 },
@@ -592,42 +592,50 @@ export default {
         tagName: 'name',
         tagDescription: 'Parameter Name',
         required: true,
+        opcuaRequired: true,
         emgTagType: 'string',
       }, {
         tagName: 'description',
         tagDescription: 'Parameter Description',
         required: false,
+        opcuaRequired: false,
         emgTagType: 'string',
       }, {
         tagName: 'chinesedescription',
         tagDescription: 'Chinese Description',
         required: false,
+        opcuaRequired: false,
         emgTagType: 'string',
       }, {
         tagName: 'sequence',
         tagDescription: 'Sequence',
         required: false,
+        opcuaRequired: false,
         emgTagType: 'string',
       }, {
         tagName: 'protocol',
         tagDescription: 'Protcol Name',
         required: true,
+        opcuaRequired: true,
         emgTagType: 'string',
       }, {
         tagName: 'datatype',
         tagDescription: 'Datatype',
         required: true,
+        opcuaRequired: true,
         emgTagType: 'int',
       }, {
         tagName: 'bitnumber',
         tagDescription: 'BitnNumber',
-        required: true,
+        required: false,
         emgTagType: 'int',
+        booleanBitValidation: true,
       }, {
         tagName: 'dbaddress',
         tagDescription: 'DB Address',
-        required: true,
+        required: false,
         emgTagType: 'int',
+        booleanBitValidation: true,
       }, {
         tagName: 'size',
         tagDescription: 'Size',
@@ -637,16 +645,20 @@ export default {
         tagName: 'multiplicationfactor',
         tagDescription: 'Mutiplication Factor',
         required: true,
+        opcuaRequired: true,
         emgTagType: 'int',
       }, {
         tagName: 'parameterunit',
         tagDescription: 'Parameter Unit',
         required: false,
+        opcuaRequired: false,
+        booleanBitValidation: false,
         emgTagType: 'int',
       }, {
         tagName: 'parametercategory',
         tagDescription: 'Parameter Category',
         required: true,
+        opcuaRequired: true,
         emgTagType: 'int',
       }, {
         tagName: 'paid',
@@ -656,13 +668,19 @@ export default {
       }, {
         tagName: 'startaddress',
         tagDescription: 'Start Address',
-        required: true,
+        required: false,
         emgTagType: 'int',
+        booleanBitValidation: true,
       }, {
         tagName: 'maxdecimal',
         tagDescription: 'Max Decimal',
         required: false,
         emgTagType: 'int',
+      }, {
+        tagName: 'nodeid',
+        tagDescription: 'Node Id',
+        opcuaRequired: true,
+        emgTagType: 'string',
       }],
     };
   },
@@ -1653,10 +1671,23 @@ export default {
       }
       const dataList = data.concat(this.parameterList);
       const importedDataList = data;
-      // const headerCount = importedDataList.map((c) => Object.keys(c));
-      // const checkSnapHeader = headerCount[1]
-      //   .filter((n) => n !== 'isbigendian' && n !== 'assetid');
-      // console.log(checkSnapHeader);
+      const checkProtocol = [];
+      importedDataList.forEach((pr) => {
+        if (pr.protocol !== this.selectedProtocol) {
+          checkProtocol.push(pr.protocol);
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Found more than:${checkProtocol.length - 1} another protocol mismatched with selected`,
+          });
+        }
+      });
+      if (checkProtocol.length > 0) {
+        document.getElementById('uploadFiles').value = null;
+        this.validateFlag = false;
+        this.savingImport = false;
+        return;
+      }
       const floatOrDoubles = dataList.filter((fd) => fd.maxdecimal === '' || fd.maxdecimal === undefined);
       floatOrDoubles.forEach((md) => {
         if (md.datatype === '9' || md.datatype === '10' || Number(md.datatype) === 9 || Number(md.datatype) === 10) {
@@ -1687,32 +1718,80 @@ export default {
           this.validParamName = nameRegex;
         }
       });
-      // validations for required fields
-      const res = [];
-      importedDataList.forEach((d, r) => {
-        this.masterTags.forEach((t) => {
-          if (t.required) {
-            const val = d[t.tagName];
-            if (val === null || val === '' || val === undefined) {
-              res.push({ row: r + 2, tag: t.tagDescription });
-              this.responce = res;
+      // validations for required fields for the Snap7, Melsec, Abplc
+      if (this.selectedProtocol !== 'OPCUA') {
+        const res = [];
+        importedDataList.forEach((d, r) => {
+          this.masterTags.forEach((t) => {
+            if (t.required) {
+              const val = d[t.tagName];
+              if (val === null || val === '' || val === undefined) {
+                res.push({ row: r + 2, tag: t.tagDescription });
+                this.responce = res;
+              }
             }
-          }
+          });
         });
-      });
-      // validation for optional fields
-      const resopt = [];
-      importedDataList.forEach((d, r) => {
-        this.masterTags.forEach((op) => {
-          if (!op.required) {
-            const val = d[op.tagName];
-            if (val === null || val === '' || val === undefined) {
-              resopt.push({ row: r + 2, tag: op.tagDescription });
-              this.optionalRes = resopt;
+      }
+      // validation for optional fields for the Snap7, Melsec, Abplc
+      if (this.selectedProtocol !== 'OPCUA') {
+        const resopt = [];
+        importedDataList.forEach((d, r) => {
+          this.masterTags.forEach((op) => {
+            if (!op.required) {
+              const val = d[op.tagName];
+              if (val === null || val === '' || val === undefined) {
+                resopt.push({ row: r + 2, tag: op.tagDescription });
+                this.optionalRes = resopt;
+              }
             }
-          }
+          });
         });
-      });
+      }
+      // Boolean Bit validation include snap7, melsec, abplc
+      if (this.selectedProtocol !== 'OPCUA') {
+        const bitCombo = [];
+        importedDataList.forEach((d, r) => {
+          this.masterTags.forEach((t) => {
+            if (t.booleanBitValidation) {
+              const val = d[t.tagName];
+              if (val === null || val === '' || val === undefined) {
+                bitCombo.push({ row: r + 2, tag: t.tagDescription });
+                this.responce = bitCombo;
+              }
+            }
+          });
+        });
+      }
+      // validation for required fields OPCUA protocol
+      if (this.selectedProtocol === 'OPCUA') {
+        const requiredField = [];
+        importedDataList.forEach((d, r) => {
+          this.masterTags.forEach((t) => {
+            if (t.opcuaRequired) {
+              const val = d[t.tagName];
+              if (val === null || val === '' || val === undefined) {
+                requiredField.push({ row: r + 2, tag: t.tagDescription });
+                this.responce = requiredField;
+              }
+            }
+          });
+        });
+        // validation for optional fields OPCUA protocol
+        const optionalOpcua = [];
+        importedDataList.forEach((d, r) => {
+          this.masterTags.forEach((opc) => {
+            debugger;
+            if (!opc.opcuaRequired && !opc.booleanBitValidation) {
+              const val = d[opc.tagName];
+              if (val === null || val === '' || val === undefined) {
+                optionalOpcua.push({ row: r + 2, tag: opc.tagDescription });
+                this.optionalRes = optionalOpcua;
+              }
+            }
+          });
+        });
+      }
       if (nameList) {
         const isBooleanList = dataList.filter((dataItem) => dataItem.datatype === 12 || dataItem.datatype === '12');
         const noBooleanList = dataList.filter((dataItem) => !(dataItem.datatype === 12 || dataItem.datatype === '12'));
