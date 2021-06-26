@@ -15,7 +15,7 @@ export default {
   name: 'PressureWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['pressureSeries']),
+    ...mapState('rstProcessDashboard', ['pressureSeries', 'newPressureData']),
   },
   mounted() {
   },
@@ -25,6 +25,7 @@ export default {
       handler() {
         const { chart } = this.$refs.pressureChart;
         const [pressure] = chart.series;
+        pressure.setData([]);
         if (this.pressureSeries && this.pressureSeries.length) {
           this.pressureSeries.forEach((data) => {
             const {
@@ -34,12 +35,21 @@ export default {
             pressure.addPoint([time, value], true, false);
           });
         }
-        // const {
-        //   x,
-        //   p,
-        // } = val;
-        // const shift = chart.series[0].data.length > 20;
-        // temprature.addPoint([x, p], true, shift);
+      },
+    },
+    newPressureData: {
+      deep: true,
+      handler(val) {
+        if (val && val.length) {
+          const { chart } = this.$refs.pressureChart;
+          const [pressure] = chart.series;
+          const {
+            time,
+            value,
+          } = val[0];
+          const shift = chart.series[0].data.length > 100;
+          pressure.addPoint([time, value], true, shift);
+        }
       },
     },
   },

@@ -15,12 +15,11 @@ export default {
   name: 'speedWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['speedSeries']),
+    ...mapState('rstProcessDashboard', ['speedSeries', 'newSpeedData']),
   },
   mounted() {
   },
   beforeDestroy() {
-    clearInterval(this.interval);
   },
   watch: {
     speedSeries: {
@@ -28,6 +27,7 @@ export default {
       handler() {
         const { chart } = this.$refs.speedChart;
         const [speed] = chart.series;
+        speed.setData([]);
         if (this.speedSeries && this.speedSeries.length) {
           this.speedSeries.forEach((data) => {
             const {
@@ -37,18 +37,26 @@ export default {
             speed.addPoint([time, value], true, false);
           });
         }
-        // const {
-        //   x,
-        //   p,
-        // } = val;
-        // const shift = chart.series[0].data.length > 20;
-        // speed.addPoint([x, p], true, shift);
+      },
+    },
+    newSpeedData: {
+      deep: true,
+      handler(val) {
+        if (val && val.length) {
+          const { chart } = this.$refs.speedChart;
+          const [speed] = chart.series;
+          const {
+            time,
+            value,
+          } = val[0];
+          const shift = chart.series[0].data.length > 100;
+          speed.addPoint([time, value], true, shift);
+        }
       },
     },
   },
   data() {
     return {
-      interval: null,
       options: {
         chart: {
           height: 250,

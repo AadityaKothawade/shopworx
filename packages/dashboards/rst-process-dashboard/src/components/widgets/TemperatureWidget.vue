@@ -15,12 +15,11 @@ export default {
   name: 'TemperatureWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['temperatureSeries']),
+    ...mapState('rstProcessDashboard', ['temperatureSeries', 'newTemperatureData']),
   },
   mounted() {
   },
   beforeDestroy() {
-    clearInterval(this.interval);
   },
   watch: {
     temperatureSeries: {
@@ -28,6 +27,7 @@ export default {
       handler() {
         const { chart } = this.$refs.temperatureChart;
         const [temprature] = chart.series;
+        temprature.setData([]);
         if (this.temperatureSeries && this.temperatureSeries.length) {
           this.temperatureSeries.forEach((data) => {
             const {
@@ -37,18 +37,26 @@ export default {
             temprature.addPoint([time, value], true, false);
           });
         }
-        // const {
-        //   x,
-        //   p,
-        // } = val;
-        // const shift = chart.series[0].data.length > 20;
-        // temprature.addPoint([x, p], true, shift);
+      },
+    },
+    newTemperatureData: {
+      deep: true,
+      handler(val) {
+        if (val && val.length) {
+          const { chart } = this.$refs.temperatureChart;
+          const [temprature] = chart.series;
+          const {
+            time,
+            value,
+          } = val[0];
+          const shift = chart.series[0].data.length > 100;
+          temprature.addPoint([time, value], true, shift);
+        }
       },
     },
   },
   data() {
     return {
-      interval: null,
       options: {
         chart: {
           height: 250,

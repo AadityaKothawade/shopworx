@@ -22,20 +22,17 @@ export default {
     return {
       isFullScreen: false,
       loading: false,
+      sseClient: null,
     };
   },
   computed: {
-    ...mapState('rstProcessDashboard', ['selectedTime']),
+    ...mapState('rstProcessDashboard', ['selectedTime', 'selectedSSESubstation']),
     id() {
       return this.$route.params.id;
     },
   },
   async created() {
     this.loading = true;
-    // await Promise.all([
-    //   this.getAppSchema(),
-    //   this.getShifts(),
-    // ]);
     setInterval(async () => {
       await this.getServerTime();
     }, 60000);
@@ -44,43 +41,86 @@ export default {
     this.loading = false;
   },
   beforeMount() {
-    // this.startStream();
-    // this.listenStream();
+    this.sseInit();
   },
   beforeDestroy() {
-    // this.closeStream();
+    this.setSelectedSSESubstation('');
+    if (this.sseClient) {
+      this.sseClient.close();
+    }
   },
   watch: {
-    // selectedTime() {
-    //   this.listenStream();
-    // },
+    async selectedSSESubstation() {
+      this.loading = true;
+      if (this.sseClient) {
+        this.sseClient.close();
+      }
+      this.sseInit();
+      this.loading = false;
+    },
   },
   methods: {
-    ...mapMutations('rstProcessDashboard', ['setAssetData']),
-    // ...mapActions('webApp', ['getAppSchema']),
+    ...mapMutations('rstProcessDashboard', [
+      'setNewTemperatureData',
+      'setNewPressureData',
+      'setNewSpeedData',
+      'setRotation',
+    ]),
     ...mapActions('rstProcessDashboard', ['getSubstations', 'getServerTime']),
-    startStream() {
-      this.evtSource = new EventSource('/sse/asm');
-    },
-    listenStream() {
-      this.evtSource.addEventListener(this.getTimeGranularity(), (evt) => {
-        let eventData = JSON.parse(JSON.parse(evt.data));
-        eventData = { ...eventData, key: `${eventData.machinename}__${eventData.partname}` };
-        this.setAssetData(eventData);
+    sseInit() {
+      this.sseClient = new EventSource('/sse/process');
+      this.readyState = this.sseClient.readyState;
+      this.sseClient.onopen = () => {
+        if (this.timeout != null) {
+          clearTimeout(this.timeout);
+        }
+      };
+      // this.sseClient.addEventListener('substation-258', (e) => {
+      this.sseClient.addEventListener(this.selectedSSESubstation, (e) => {
+        this.readyState = e.target.readyState;
+        const eventData = JSON.parse(JSON.parse(e.data));
+        this.setEventData(eventData);
       });
+      this.sseClient.onerror = (event) => {
+        this.readyState = event.target.readyState;
+        this.sseClient.close();
+        this.reconnectSse();
+      };
     },
-    closeStream() {
-      this.evtSource.close();
-    },
-    getTimeGranularity() {
-      switch (this.selectedTime) {
-        case 0:
-          return 'hourly';
-        case 1:
-          return 'shift';
-        default:
-          return 'hourly';
+    reconnectSse() {
+      let sseOK = false;
+      if (this.sseClient === null) {
+        sseOK = false;
+      } else {
+        sseOK = (this.sseClient.readyState !== EventSource.CLOSED);
       }
+      this.readyState = this.sseClient.readyState;
+      if (!sseOK) {
+        this.sseInit();
+      }
+    },
+    async setEventData(data) {
+      const newTemperatureData = [];
+      const newPressureData = [];
+      const newSpeedData = [];
+      const rotation = +data.trigop105workstage;
+      const time = data.createdTimestamp.substring(11, 19);
+      newTemperatureData.push({
+        time,
+        value: +data.trigop105tankmatch,
+      });
+      newPressureData.push({
+        time,
+        value: +data.trigop105tankheat,
+      });
+      newSpeedData.push({
+        time,
+        value: +data.trigop105tankretract,
+      });
+      this.setNewTemperatureData(newTemperatureData);
+      this.setNewPressureData(newPressureData);
+      this.setNewSpeedData(newSpeedData);
+      this.setRotation(rotation);
     },
     preview() {
       const doc = window.document;

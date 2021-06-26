@@ -6,12 +6,17 @@ export default ({
   namespaced: true,
   state: {
     substations: [],
+    selectedSubstation: null,
+    selectedSSESubstation: null,
     currentShift: null,
     currentTime: null,
     temperatureSeries: [],
     pressureSeries: [],
     speedSeries: [],
     rotation: 0,
+    newTemperatureData: [],
+    newPressureData: [],
+    newSpeedData: [],
   },
   mutations: {
     setSubstations: set('substations'),
@@ -21,6 +26,11 @@ export default ({
     setPressureSeries: set('pressureSeries'),
     setSpeedSeries: set('speedSeries'),
     setRotation: set('rotation'),
+    setNewTemperatureData: set('newTemperatureData'),
+    setNewPressureData: set('newPressureData'),
+    setNewSpeedData: set('newSpeedData'),
+    setSelectedSubstation: set('selectedSubstation'),
+    setSelectedSSESubstation: set('selectedSSESubstation'),
   },
   actions: {
     getSubstations: async ({ commit, dispatch }) => {
@@ -29,18 +39,27 @@ export default ({
         { elementName: 'substation' },
         { root: true },
       );
-      if (records) {
+      if (records && records.length) {
         let substations = sortArray(records, 'id');
-        if (substations.length) {
-          substations = substations.map((ss) => `process_${ss.id}`);
-        }
+        substations = substations.map((ss) => `process_${ss.id}`);
         commit('setSubstations', substations);
-        dispatch('getInitialData', 'process_substation-258');
+        commit('setSelectedSubstation', substations[0]);
+        commit('setSelectedSSESubstation', substations[0].split('_')[1]);
+        // dispatch('getInitialData', 'process_substation-258');
+        dispatch('getInitialData', substations[0]);
         return true;
       }
       return false;
     },
     getInitialData: async ({ commit, dispatch }, sunstationID) => {
+      commit('setTemperatureSeries', []);
+      commit('setPressureSeries', []);
+      commit('setSpeedSeries', []);
+      commit('setRotation', 0);
+
+      commit('setNewTemperatureData', []);
+      commit('setNewPressureData', []);
+      commit('setNewSpeedData', []);
       const records = await dispatch(
         'element/getRecords',
         {
