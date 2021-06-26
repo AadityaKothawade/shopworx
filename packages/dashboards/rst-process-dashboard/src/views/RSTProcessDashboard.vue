@@ -19,6 +19,13 @@
         <v-card flat class="transparent" >
           <v-card-text class="text-center">
             <v-row align="center" no-gutters>
+              <v-col md="9" xl="9">
+              </v-col>
+              <v-col md="3" xl="3">
+                <substation-selection></substation-selection>
+              </v-col>
+            </v-row>
+            <v-row align="center" no-gutters>
               <v-col md="6" xl="6">
                 <gauge-widget></gauge-widget>
               </v-col>
@@ -66,21 +73,21 @@
 
 <script>
 import { mapMutations, mapState, mapGetters } from 'vuex';
-// import DashboardToolbarExtension from '../components/dashboard/DashboardToolbarExtension.vue';
 import { formatDate } from '@shopworx/services/util/date.service';
 import TemperatureWidget from '../components/widgets/TemperatureWidget.vue';
 import PressureWidget from '../components/widgets/PressureWidget.vue';
 import SpeedWidget from '../components/widgets/SpeedWidget.vue';
 import GaugeWidget from '../components/widgets/GaugeWidget.vue';
+import SubstationSelection from '../components/widgets/SubstationSelection.vue';
 
 export default {
   name: 'rstProcessDashboard',
   components: {
-    // DashboardToolbarExtension,
     TemperatureWidget,
     GaugeWidget,
     PressureWidget,
     SpeedWidget,
+    SubstationSelection,
   },
   inject: ['theme'],
   data() {
