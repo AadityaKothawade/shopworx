@@ -1785,7 +1785,6 @@ export default {
         const optionalOpcua = [];
         importedDataList.forEach((d, r) => {
           this.masterTags.forEach((opc) => {
-            debugger;
             if (!opc.opcuaRequired && !opc.booleanBitValidation) {
               const val = d[opc.tagName];
               if (val === null || val === '' || val === undefined) {
