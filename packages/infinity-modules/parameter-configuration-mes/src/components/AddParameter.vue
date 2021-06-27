@@ -437,6 +437,10 @@ export default {
           plcaddress: this.stationList.filter((item) => item.id === this.station)[0].plcipaddress,
           booleanbit: parameterObj.booleanbit || '',
         };
+        if (this.protocol === 'OPCUA') {
+          payload.endpointurl = this.stationList
+            .filter((item) => item.id === this.station)[0].endpointurl;
+        }
         if (parameterObj.datatype && (parameterObj.datatype.name === 'Boolean' || parameterObj.datatype.name === 'String')) {
           payload.size = parameterObj.size;
         }

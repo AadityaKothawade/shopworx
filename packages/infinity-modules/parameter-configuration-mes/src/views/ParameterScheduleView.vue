@@ -557,7 +557,7 @@ export default {
         { text: 'Category', value: 'parametercategory' },
         { text: 'Node ID', value: 'nodeid' },
         { text: 'Data type', value: 'datatype' },
-        { text: 'Size', value: 'size', width: 80 },
+        // { text: 'Size', value: 'size', width: 80 },
         // { text: 'Start Address', value: 'startaddress', width: 140 },
         { text: 'Boolean Bit', value: 'bitnumber', width: 120 },
         { text: 'Monitor', value: 'monitorvalue', width: 130 },
@@ -1355,12 +1355,12 @@ export default {
           'protocol',
           'datatype',
           'bitnumber',
-          'startaddress',
-          'size',
+          // 'startaddress',
+          // 'size',
           'multiplicationfactor',
           'parameterunit',
           'parametercategory',
-          'plcaddress',
+          // 'plcaddress',
           'paid',
           'nodeid',
         ];
@@ -1489,12 +1489,12 @@ export default {
           'protocol',
           'datatype',
           'bitnumber',
-          'startaddress',
-          'size',
+          // 'startaddress',
+          // 'size',
           'multiplicationfactor',
           'parameterunit',
           'parametercategory',
-          'plcaddress',
+          // 'plcaddress',
           'paid',
           'nodeid',
         ];
@@ -1506,12 +1506,12 @@ export default {
           'OPCUA',
           2,
           1,
-          1002,
-          1001,
+          // 1002,
+          // 1001,
           1,
           1,
           '35',
-          '127.0.0.1',
+          // '127.0.0.1',
           1,
           'ns=4;s=GVL_LinMesOPC.g_Beckhoff.Handshake.xPLCLive',
         ];
@@ -1537,7 +1537,7 @@ export default {
           'description-text',
           '描述文字',
           1,
-          'OPCUA',
+          'MELSEC',
           2,
           1,
           1002,
@@ -1637,6 +1637,10 @@ export default {
           if (this.stationList.length > 0) {
             item.plcaddress = this.stationList
               .filter((station) => this.stationValue === station.id)[0].plcipaddress;
+          }
+          if (this.stationList.length && this.selectedProtocol === 'OPCUA') {
+            item.endpointurl = this.stationList
+              .filter((station) => this.stationValue === station.id)[0].endpointurl;
           }
           if (this.datatypeList.length > 0) {
             item.isbigendian = this.datatypeList
