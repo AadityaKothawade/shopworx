@@ -88,12 +88,12 @@
           <div v-for="(data, n) in dummyNames" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="validParamName.length > 0">
+      <v-expansion-panel v-if="validBitNumber.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.INVALID_PARAMETER_NAME_FOUND', validParamName.length) }}
+          {{ $t('error.INVALID_BIT_NUMBER_FOUND', validBitNumber.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in validParamName" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in validBitNumber" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
       <v-expansion-panel v-if="dummyParamsDb.length > 0">
@@ -185,7 +185,7 @@ export default {
       type: Array,
       default: () => [],
     },
-    validParamName: {
+    validBitNumber: {
       type: Array,
       default: () => [],
     },
@@ -213,7 +213,7 @@ export default {
         }
       },
     },
-    validParamName: {
+    validBitNumber: {
       handler(val) {
         if (val.length > 0) {
           this.yesBtnDisable = true;
@@ -295,7 +295,7 @@ export default {
     this.dummyCombo = [];
     this.dummyParamsDb = [];
     this.duplicateCombination = [];
-    this.validParamName = [];
+    this.validBitNumber = [];
   },
   mounted() {
     this.$root.$on('parameterCreation', (data) => {
@@ -324,7 +324,7 @@ export default {
     this.dummyParamsDb = [];
     this.dummyCombo = [];
     this.duplicateCombination = [];
-    this.validParamName = [];
+    this.validBitNumber = [];
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -368,7 +368,7 @@ export default {
       this.dummyParamsDb = [];
       this.dummyCombo = [];
       this.duplicateCombination = [];
-      this.validParamName = [];
+      this.validBitNumber = [];
       this.$root.$emit('clearResponce', true);
     },
   },
