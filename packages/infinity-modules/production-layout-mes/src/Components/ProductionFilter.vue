@@ -214,6 +214,7 @@ export default {
       this.selectedSubLine = '';
       this.selectedStation = '';
       this.selectedSubstation = '';
+      this.selectedProcess = '';
       await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
       await this.getStations('');
       await this.getSubStations('');
