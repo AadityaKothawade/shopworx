@@ -280,6 +280,7 @@ export default {
         booleanbit: [
           (v) => !!v || 'Boolean Bit is required',
           (v) => v > 0 || 'Size is greater than zero',
+          (v) => /^[0-7]{1}$/.test(v) || 'Bitnumber must be in between 0 -7(single digit)',
         ],
         isconversion: [
           (v) => !!v || 'Is Conversion is required',

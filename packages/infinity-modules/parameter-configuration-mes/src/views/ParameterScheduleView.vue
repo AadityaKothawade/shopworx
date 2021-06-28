@@ -196,7 +196,7 @@
           :dummyParamsDb="dummyParamsDb"
           :dummyCombo="dummyCombo"
           :duplicateCombination="duplicateCombination"
-          :validParamName="validParamName"/>
+          :validBitNumber="validBitNumber"/>
       </v-col>
       <v-col cols="12" md="12"> </v-col>
     </v-row>
@@ -570,7 +570,7 @@ export default {
       height: window.innerHeight,
       openDialog: false,
       responce: [],
-      validParamName: [],
+      validBitNumber: [],
       optionalRes: [],
       resLen: [],
       paramLength: [],
@@ -623,59 +623,59 @@ export default {
         tagDescription: 'Datatype',
         required: true,
         opcuaRequired: true,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'bitnumber',
         tagDescription: 'BitnNumber',
         required: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
         booleanBitValidation: true,
       }, {
         tagName: 'dbaddress',
         tagDescription: 'DB Address',
         required: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
         booleanBitValidation: true,
       }, {
         tagName: 'size',
         tagDescription: 'Size',
         required: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'multiplicationfactor',
         tagDescription: 'Mutiplication Factor',
         required: true,
         opcuaRequired: true,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'parameterunit',
         tagDescription: 'Parameter Unit',
         required: false,
         opcuaRequired: false,
         booleanBitValidation: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'parametercategory',
         tagDescription: 'Parameter Category',
         required: true,
         opcuaRequired: true,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'paid',
         tagDescription: 'Paid',
         required: true,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'startaddress',
         tagDescription: 'Start Address',
         required: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
         booleanBitValidation: true,
       }, {
         tagName: 'maxdecimal',
         tagDescription: 'Max Decimal',
         required: false,
-        emgTagType: 'int',
+        emgTagType: 'number',
       }, {
         tagName: 'nodeid',
         tagDescription: 'Node Id',
@@ -709,7 +709,7 @@ export default {
         this.dummyCombo = [];
         this.duplicateCombination = [];
         this.importArray = [];
-        this.validParamName = [];
+        this.validBitNumber = [];
       }
     });
     this.$root.$on('getListofParams', (data) => {
@@ -1711,15 +1711,15 @@ export default {
           }
         });
       });
-      const nameRegex = [];
+      // validation for Bit number
+      const bitNumberCheck = [];
       importedDataList.forEach((pn, index) => {
-        const nameTemp = pn.name;
-        const re = /^[a-zA-Z0-9-_]+$/;
-        // const neRegex = /^(?![0-9._])(?!.*[0-9._]$)(?!.*\d_)(?!.*_\d)[a-zA-Z0-9_]+$/;
+        const nameTemp = pn.bitnumber;
+        const re = /^[0-7]{1}$/;
         console.log(index);
-        if (re.test(nameTemp)) {
-          // nameRegex.push({ row: index + 2, name: pn.name });
-          this.validParamName = nameRegex;
+        if (!re.test(nameTemp)) {
+          bitNumberCheck.push({ row: index + 2, BitNumber: pn.bitnumber });
+          this.validBitNumber = bitNumberCheck;
         }
       });
       // validations for required fields for the Snap7, Melsec, Abplc
@@ -1742,7 +1742,7 @@ export default {
         const resopt = [];
         importedDataList.forEach((d, r) => {
           this.masterTags.forEach((op) => {
-            if (!op.required) {
+            if (!op.required && !op.opcuaRequired) {
               const val = d[op.tagName];
               if (val === null || val === '' || val === undefined) {
                 resopt.push({ row: r + 2, tag: op.tagDescription });
@@ -1853,7 +1853,7 @@ export default {
               });
             }
           }
-          if (nameRegex.length > 0) {
+          if (this.validBitNumber.length > 0) {
             this.validateFlag = false;
             this.savingImport = false;
             dataList.push(this.emptyDataList);
