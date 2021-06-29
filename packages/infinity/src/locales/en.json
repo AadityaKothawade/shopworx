@@ -71,6 +71,7 @@
     "PLAN_IMPORTED": "Plans imported!",
     "PLAN_UPDATED": "Plan updated!",
     "PLAN_DELETED": "Plan deleted!",
+    "DELETED": "Deleted!",
     "ASSET_UPDATE": "Asset updated!",
     "CREATED_RECORD": "Record added successfully!",
     "DELETE_RECORD": "Record deleted successfully!",
@@ -170,7 +171,11 @@
     "downtimeReason": "Reason",
     "downtimeStart": "Start time",
     "downtimeEnd": "End time",
-    "modelName": "Model name"
+    "modelName": "Model name",
+    "planname": "Plan name",
+    "solutionname": "Checklist name",
+    "maintenancecount": "Production count",
+    "maintenancecron": "Repeat rule"
   },
   "snackbar": {
     "close": "Close",
@@ -322,7 +327,8 @@
     "andon": "Andon",
     "calibrationApp": "Calibration",
     "poProductionDashboard": "Overall Production Information",
-    "poPredictionDashboard": "Overall Prediction Information"
+    "poPredictionDashboard": "Overall Prediction Information",
+    "rstProcessDashboard": "Process Dashboard"
   },
   "account": {
     "account": "Account",

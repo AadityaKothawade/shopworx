@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **parameter-configuration:** RA-I499 | Parameter Configuration | Data is not displaying according to selection of protocol ([4c914ff](https://bitbucket.org/entrib/shopworx/commits/4c914ff1e98731ce07ae9b9cc21b0e6a5950a2b9))
+
+
+
+
+
 ## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
 
 

@@ -3,58 +3,9 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
-
-
-
-
-
-## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
-
-
-
-
-
-## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
-
-
-
-
-
-## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
-
-
-
-
-
-## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
 
 
 ### Bug Fixes
 
-* **maintenance:** remove default pagination of 10 from list view ([7c2c138](https://bitbucket.org/entrib/shopworx/commits/7c2c138cdb099fcc161d3041690dbb1818d8226e))
-* **maintenance-details:** fixed detail view layout ([52cd3bc](https://bitbucket.org/entrib/shopworx/commits/52cd3bca068bfd50306ca006d7cdd1b7e5fa5df7))
-
-
-
-
-
-## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
-
-
-
-
-
-# [4.3.0](https://bitbucket.org/entrib/shopworx/compare/v4.2.12...v4.3.0) (2021-05-10)
-
-**Note:** Version bump only for package @shopworx/maintenance-plan
+* **maintenance-plan:** fixed add maintenance plan ([c86102d](https://bitbucket.org/entrib/shopworx/commits/c86102d8295e3928e39ba775c4482cb7ca47f2da))
