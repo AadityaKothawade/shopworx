@@ -144,6 +144,15 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+              v-if="protocol === 'OPCUA'"
+              :disabled="saving"
+              label="Node ID*"
+              prepend-icon="mdi-tray-plus"
+              v-model="parameterObj.nodeid"
+              :rules="rules.nodeid"
+              type="string"
+          ></v-text-field>
           <!-- <v-autocomplete
             clearable
             label="Is Conversion"
@@ -239,6 +248,7 @@ export default {
         // currentvalue: null,
         parameterunit: null,
         paid: null,
+        nodeid: null,
       },
       valid: true,
       isSaveValid: false,
@@ -301,6 +311,9 @@ export default {
         ],
         paid: [
           (v) => !!v || 'PAID is required',
+        ],
+        nodeid: [
+          (v) => !!v || 'Node ID is required',
         ],
       },
       boolList: [
