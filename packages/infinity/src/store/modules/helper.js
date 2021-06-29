@@ -83,6 +83,11 @@ export default ({
   getters: {
     isWebView: ({ userAgent }) => userAgent.includes('wv'),
 
+    isIos: ({ userAgent }) => {
+      const ids = ['iPhone', 'iPad'];
+      return ids.find((id) => userAgent.includes(id));
+    },
+
     agGridLocaleText: () => {
       const { locale } = i18n;
       switch (locale) {
