@@ -1,10 +1,10 @@
 <template>
   <v-container fluid>
     <v-row>
-      <v-col cols="12" xl="6">
+      <v-col cols="12" lg="6">
         <plan-info />
       </v-col>
-      <v-col cols="12" xl="6">
+      <v-col cols="12" lg="6">
         <sparepart-list />
       </v-col>
       <v-col cols="12">

@@ -64,7 +64,12 @@ export default {
         { text: this.$t('maintenancePlan.machinePosition'), value: 'machinepositionname' },
         { text: this.$t('maintenancePlan.lowerLimit'), value: 'lower' },
         { text: this.$t('maintenancePlan.upperLimit'), value: 'upper' },
-        { text: this.$t('maintenancePlan.action'), value: 'action', sortable: false },
+        {
+          text: this.$t('maintenancePlan.action'),
+          value: 'action',
+          sortable: false,
+          width: '20%',
+        },
       ],
     };
   },

@@ -33,7 +33,7 @@
         <!-- eslint-disable-next-line -->
         <template #item.operators="{ item }">
           <div v-for="(op, n) in item.operators" :key="n">
-            {{ op }}
+            {{ op.operatorname }}
           </div>
         </template>
         <!-- eslint-disable-next-line -->
@@ -94,7 +94,10 @@ export default {
         const taskOperators = await this.fetchTaskOperators(t.id);
         return {
           ...t,
-          operators: taskOperators.map((o) => o.operatorid),
+          operators: taskOperators.map(({ operatorid }) => {
+            const operator = this.operators.find((o) => o.id === operatorid);
+            return operator;
+          }),
         };
       }));
       this.items = taskData;
@@ -104,7 +107,7 @@ export default {
     this.loading = false;
   },
   computed: {
-    ...mapState('maintenancePlanning', ['selectedPlan']),
+    ...mapState('maintenancePlanning', ['selectedPlan', 'operators']),
     ...mapGetters('maintenancePlanning', ['taskStatus']),
     ...mapGetters('helper', ['locale']),
     plan() {

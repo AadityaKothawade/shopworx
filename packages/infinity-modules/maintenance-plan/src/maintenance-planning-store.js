@@ -11,6 +11,7 @@ export default ({
     machines: [],
     solutions: [],
     crons: [],
+    operators: [],
     planningList: [],
     loading: false,
     error: false,
@@ -28,6 +29,7 @@ export default ({
     setMachines: set('machines'),
     setSolutions: set('solutions'),
     setCrons: set('crons'),
+    setOperators: set('operators'),
     setSpareparts: set('spareparts'),
     setLoading: set('loading'),
     setError: set('error'),
@@ -95,6 +97,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setCrons', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchOperators: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'operator',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setOperators', records);
         return true;
       }
       return false;
