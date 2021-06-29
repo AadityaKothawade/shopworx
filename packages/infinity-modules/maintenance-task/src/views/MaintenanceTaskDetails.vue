@@ -5,10 +5,6 @@
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
       <span>{{ id }}</span>
-      <details-toolbar
-        v-if="selectedTask && selectedTask.length"
-        :task="selectedTask[0]"
-      />
     </portal>
     <v-container fill-height v-if="loading">
       <v-row
@@ -42,14 +38,12 @@
 import { mapState, mapActions } from 'vuex';
 import TaskNotFound from '../components/TaskNotFound.vue';
 import TaskDetails from '../components/TaskDetails.vue';
-import DetailsToolbar from '../components/details/DetailsToolbar.vue';
 
 export default {
   name: 'MaintenanceTaskDetails',
   components: {
     TaskNotFound,
     TaskDetails,
-    DetailsToolbar,
   },
   data() {
     return {

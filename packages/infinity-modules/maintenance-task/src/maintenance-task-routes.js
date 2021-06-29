@@ -22,18 +22,6 @@ const routes = [
         component: () => import(/* webpackChunkName: "maintenance-task" */ './views/MaintenanceTaskDetails.vue'),
         props: true,
       },
-      {
-        path: 'task/:id/edit',
-        name: 'editMaintenanceTask',
-        component: () => import(/* webpackChunkName: "maintenance-task" */ './views/EditMaintenanceTask.vue'),
-        props: true,
-      },
-      {
-        path: 'task/:id/duplicate',
-        name: 'duplicateMaintenanceTask',
-        component: () => import(/* webpackChunkName: "maintenance-task" */ './views/DuplicateMaintenanceTask.vue'),
-        props: true,
-      },
     ],
   },
 ];

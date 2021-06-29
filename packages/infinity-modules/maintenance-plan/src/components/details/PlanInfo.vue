@@ -126,7 +126,6 @@ export default {
   },
   async created() {
     this.adherenceInfo = await this.fetchPlanAdherence(this.plan.planid);
-    console.log(this.adherenceInfo);
   },
   computed: {
     ...mapState('maintenancePlanning', ['selectedPlan']),

@@ -40,10 +40,6 @@ export default {
     ]);
     this.loading = false;
   },
-  beforeDestroy() {
-    this.sseClient.close();
-    clearTimeout(this.timeout);
-  },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapActions('maintenanceTask', [

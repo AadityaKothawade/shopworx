@@ -11,16 +11,32 @@
       <task-status-template :status="item.status" />
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.id="{ item }">
-      <task-id-template :id="item.id" />
+    <template #item.planname="{ item }">
+      <task-id-template :plan="item" />
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.dueOn="{ item }">
-      <task-start-template :datetime="item.planstarttime" />
+    <template #item.tasktrigger="{ item }">
+      <task-start-template :datetime="item.tasktrigger" />
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.action="{ item }">
-      <task-actions-template :task="item" />
+    <template #item.acturalstarttime="{ item }">
+      <task-start-template
+        v-if="item.acturalstarttime"
+        :datetime="item.acturalstarttime"
+      />
+      <span v-else>
+        -
+      </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.acturalendtime="{ item }">
+      <task-start-template
+        v-if="item.acturalendtime"
+        :datetime="item.acturalstarttime"
+      />
+      <span v-else>
+        -
+      </span>
     </template>
   </v-data-table>
 </template>
@@ -29,7 +45,6 @@
 import TaskStatusTemplate from './TaskStatusTemplate.vue';
 import TaskIdTemplate from './TaskIdTemplate.vue';
 import TaskStartTemplate from './TaskStartTemplate.vue';
-import TaskActionsTemplate from './TaskActionsTemplate.vue';
 
 export default {
   name: 'MachineView',
@@ -37,7 +52,6 @@ export default {
     TaskStatusTemplate,
     TaskIdTemplate,
     TaskStartTemplate,
-    TaskActionsTemplate,
   },
   props: {
     items: {
@@ -49,20 +63,16 @@ export default {
     return {
       headers: [
         { text: '', value: 'status' },
-        { text: this.$t('maintenanceTask.task'), value: 'id' },
         {
           text: this.$t('maintenanceTask.plan'),
           value: 'planname',
           width: '30%',
         },
         { text: this.$t('maintenanceTask.type'), value: 'type' },
-        { text: this.$t('maintenanceTask.dueOn'), value: 'dueOn' },
-        {
-          text: this.$t('maintenanceTask.action'),
-          value: 'action',
-          sortable: false,
-          width: '15%',
-        },
+        { text: this.$t('maintenancePlan.checklist'), value: 'solutionname' },
+        { text: this.$t('maintenancePlan.lastTrigger'), value: 'tasktrigger' },
+        { text: this.$t('maintenanceTask.taskStartTime'), value: 'acturalstarttime' },
+        { text: this.$t('maintenanceTask.taskEndTime'), value: 'acturalendtime' },
       ],
     };
   },
