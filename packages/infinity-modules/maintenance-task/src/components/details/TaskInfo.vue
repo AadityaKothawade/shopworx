@@ -43,16 +43,6 @@
         </v-col>
       </v-row>
       <v-row class="mt-2">
-        <v-col cols="12" sm="8">
-          <div>
-            {{ $t('maintenanceTask.checklist') }}
-          </div>
-          <div class="title white--text">
-            {{ checklist }}
-          </div>
-        </v-col>
-      </v-row>
-      <v-row class="mt-2">
         <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenanceTask.taskStartTime') }}
@@ -67,6 +57,16 @@
           </div>
           <div class="title white--text">
             {{ actualEnd }}
+          </div>
+        </v-col>
+      </v-row>
+      <v-row class="mt-2">
+        <v-col cols="12" sm="8">
+          <div>
+            {{ $t('maintenanceTask.checklist') }}
+          </div>
+          <div class="title white--text">
+            {{ checklist }}
           </div>
         </v-col>
       </v-row>

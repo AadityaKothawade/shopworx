@@ -15,12 +15,8 @@
       <task-id-template :plan="item" />
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.tasktrigger="{ item }">
-      <task-start-template
-        v-if="item.tasktrigger"
-        :datetime="item.tasktrigger"
-      />
-      <task-start-template v-else :datetime="item.planstarttime" />
+    <template #item.planstarttime="{ item }">
+      <task-start-template :datetime="item.planstarttime" />
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.acturalstarttime="{ item }">
@@ -73,8 +69,8 @@ export default {
           width: '30%',
         },
         { text: this.$t('maintenanceTask.type'), value: 'type' },
-        { text: this.$t('maintenancePlan.checklist'), value: 'solutionname' },
-        { text: this.$t('maintenancePlan.lastTrigger'), value: 'tasktrigger' },
+        { text: this.$t('maintenanceTask.checklist'), value: 'solutionname' },
+        { text: this.$t('maintenanceTask.planstarttime'), value: 'planstarttime' },
         { text: this.$t('maintenanceTask.taskStartTime'), value: 'acturalstarttime' },
         { text: this.$t('maintenanceTask.taskEndTime'), value: 'acturalendtime' },
       ],

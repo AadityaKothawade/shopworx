@@ -20,7 +20,7 @@
     "machine": "Machine",
     "type": "Type",
     "plan": "Plan",
-    "lastTrigger": "Scheduled start",
+    "planstarttime": "Scheduled for",
     "taskStartTime": "Started at",
     "taskEndTime": "Ended at",
     "status": "Status",
@@ -42,6 +42,15 @@
     "goBack": "Go back",
     "taskType": "Maintenance type",
     "taskName": "Maintenance task name",
-    "solution": "Checklist name"
+    "solution": "Checklist name",
+    "checklist": "Checklist",
+    "createdAt": "Created at",
+    "taskSchedule": "Task planned time",
+    "taskScheduledStart": "Scheduled start",
+    "taskScheduledEnd": "Scheduled end",
+    "save": "Save",
+    "validationDateBefore": "Selected date should be before {date}",
+    "validationDateAfter": "Selected date should be after {date}",
+    "operatorList": "Assign operators"
   }
 }

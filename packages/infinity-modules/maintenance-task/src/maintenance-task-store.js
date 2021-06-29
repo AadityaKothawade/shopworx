@@ -1,47 +1,32 @@
 import {
-  set, toggle, reactiveSetArray, reactiveRemoveArray,
+  set, toggle, reactiveSetArray,
 } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
   state: {
-    partMatrixElement: null,
-    unavailableAssets: [],
-    taskMaster: null,
-    partMatrixMaster: [],
     calendarRef: null,
     calendarFocus: '',
     today: new Date().toISOString().substr(0, 10),
-    masterData: [],
     drawer: false,
-    onboarded: true,
     view: 'default',
     assets: [],
     machines: [],
     solutions: [],
     taskList: [],
-    reorderTaskList: [],
     loading: false,
     error: false,
     taskCount: 0,
-    toggleSelection: false,
     lastRefreshedAt: null,
-    lastRefreshedReorder: null,
     selectedTask: [],
+    operators: [],
   },
   mutations: {
-    setPartMatrixElement: set('partMatrixElement'),
-    setUnavailableAssets: set('unavailableAssets'),
-    setTaskMaster: set('taskMaster'),
-    setPartMatrixMaster: set('partMatrixMaster'),
     setCalendarRef: set('calendarRef'),
     setCalendarFocus: set('calendarFocus'),
-    setMasterData: set('masterData'),
-    setToggleSelection: set('toggleSelection'),
     setDrawer: set('drawer'),
     toggleDrawer: toggle('drawer'),
-    setOnboarded: set('onboarded'),
     setView: set('view'),
     setAssets: set('assets'),
     setMachines: set('machines'),
@@ -51,14 +36,10 @@ export default ({
     setTaskCount: set('taskCount'),
     setTaskList: set('taskList'),
     setTask: reactiveSetArray('taskList'),
-    setNotStartedTask: reactiveSetArray('reorderTaskList'),
     setTaskView: reactiveSetArray('selectedTask'),
-    removeTask: reactiveRemoveArray('taskList'),
-    removeNotStartedTask: reactiveRemoveArray('reorderTaskList'),
-    setReorderTaskList: set('reorderTaskList'),
     setLastRefreshedAt: set('lastRefreshedAt'),
-    setLastRefreshedReorder: set('lastRefreshedReorder'),
     setSelectedTask: set('selectedTask'),
+    setOperators: set('operators'),
   },
   actions: {
     fetchAssets: async ({ commit, dispatch }) => {
@@ -99,6 +80,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setSolutions', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchOperators: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'operator',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setOperators', records);
         return true;
       }
       return false;
@@ -220,7 +216,7 @@ export default ({
         commit('helper/setAlert', {
           show: true,
           type: 'success',
-          message: 'PLAN_UPDATED',
+          message: 'TASK_UPDATED',
         }, {
           root: true,
         });
@@ -228,7 +224,7 @@ export default ({
         commit('helper/setAlert', {
           show: true,
           type: 'error',
-          message: 'PLAN_UPDATED',
+          message: 'TASK_UPDATED',
         }, {
           root: true,
         });
@@ -302,6 +298,21 @@ export default ({
       );
       return deleted;
     },
+
+    fetchTaskOperators: async ({ dispatch }, taskId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'taskoperator',
+          query: `?query=taskid=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
   },
   getters: {
     isCalendarView: ({ view }) => view !== 'default',
@@ -350,6 +361,22 @@ export default ({
         }));
       }
       return solutionList;
+    },
+
+    operatorList: ({ operators }) => {
+      let operatorList = [];
+      if (operators && operators.length) {
+        operatorList = sortArray(operators, 'operatorname').map(({
+          operatorname,
+          id,
+          operatorcode,
+        }) => ({
+          operatorid: id,
+          operatorname,
+          operatorcode,
+        }));
+      }
+      return operatorList;
     },
 
     taskStatus: () => (status) => {
