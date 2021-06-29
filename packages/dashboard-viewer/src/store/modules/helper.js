@@ -1,3 +1,4 @@
+import AuthService from '@shopworx/services/api/auth.service';
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
@@ -37,6 +38,7 @@ export default ({
     dashboardLoading: false,
     configDrawer: false,
     showHeaderButtons: true,
+    isConnected: true,
   },
   mutations: {
     setAlert: set('alert'),
@@ -48,6 +50,23 @@ export default ({
     toggleConfigDrawer: toggle('configDrawer'),
     setDashboardLoading: toggle('dashboardLoading'),
     setShowHeaderButtons: set('showHeaderButtons'),
+    setIsConnected: set('isConnected'),
+  },
+  actions: {
+    getServerTime: async ({ commit, rootState }) => {
+      const { sessionId } = rootState.auth;
+      try {
+        const { data } = await AuthService.getServerTime(sessionId);
+        if (data && data.results) {
+          return true;
+        }
+      } catch (e) {
+        commit('setIsConnected', false);
+        return false;
+      }
+      commit('setIsConnected', false);
+      return false;
+    },
   },
   getters: {
     isAndroid: ({ userAgent }) => userAgent.includes('wv'),
