@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Features
+
+* **origin-reports:** updated hourly analysis report payload ([4c3a7be](https://bitbucket.org/entrib/shopworx/commits/4c3a7be8b65c74a734ef4b08b6f08c1797b4dcf8))
+
+
+
+
+
 ## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
 
 
