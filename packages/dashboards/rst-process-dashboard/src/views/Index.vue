@@ -103,19 +103,19 @@ export default {
       const newTemperatureData = [];
       const newPressureData = [];
       const newSpeedData = [];
-      const rotation = +data.trigop105workstage;
+      const rotation = +data.rpm;
       const time = data.createdTimestamp.substring(11, 19);
       newTemperatureData.push({
         time,
-        value: +data.trigop105tankmatch,
+        value: +data.temperature,
       });
       newPressureData.push({
         time,
-        value: +data.trigop105tankheat,
+        value: +data.pressure,
       });
       newSpeedData.push({
         time,
-        value: +data.trigop105tankretract,
+        value: +data.rpm,
       });
       this.setNewTemperatureData(newTemperatureData);
       this.setNewPressureData(newPressureData);

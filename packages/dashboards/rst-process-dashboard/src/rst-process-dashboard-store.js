@@ -72,20 +72,20 @@ export default ({
         const temperatureSeries = [];
         const pressureSeries = [];
         const speedSeries = [];
-        const rotation = +records[0].trigop105workstage;
+        const rotation = +records[0].rpm;
         records.forEach((row) => {
           const time = row.createdTimestamp.substring(11, 19);
           temperatureSeries.unshift({
             time,
-            value: +row.trigop105tankmatch,
+            value: +row.temperature,
           });
           pressureSeries.unshift({
             time,
-            value: +row.trigop105tankheat,
+            value: +row.pressure,
           });
           speedSeries.unshift({
             time,
-            value: +row.trigop105tankretract,
+            value: +row.rpm,
           });
         });
         commit('setTemperatureSeries', temperatureSeries);
