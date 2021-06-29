@@ -171,6 +171,18 @@ export default ({
       return created;
     },
 
+    createTaskOperators: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'taskoperator',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
     updateTaskByTaskId: async ({
       state,
       commit,
@@ -271,6 +283,18 @@ export default ({
           root: true,
         });
       }
+      return deleted;
+    },
+
+    deleteTaskOperators: async ({ dispatch }, { taskId }) => {
+      const deleted = await dispatch(
+        'element/deleteRecordByQuery',
+        {
+          elementName: 'taskoperator',
+          queryParam: `?query=taskid=="${taskId}"`,
+        },
+        { root: true },
+      );
       return deleted;
     },
 

@@ -72,6 +72,7 @@ import {
   mapState,
   mapActions,
   mapGetters,
+  mapMutations,
 } from 'vuex';
 
 export default {
@@ -108,7 +109,15 @@ export default {
     },
   },
   methods: {
-    ...mapActions('maintenanceTask', ['fetchOperators', 'fetchTaskOperators']),
+    ...mapMutations('helper', [
+      'setAlert',
+    ]),
+    ...mapActions('maintenanceTask', [
+      'fetchOperators',
+      'fetchTaskOperators',
+      'createTaskOperators',
+      'deleteTaskOperators',
+    ]),
     remove(item) {
       const index = this.taskOperators.findIndex((o) => o.operatorid === item.operatorid);
       if (index >= 0) {
@@ -117,7 +126,34 @@ export default {
     },
     async updateTaskOperators() {
       this.saving = true;
-      console.log(this.taskOperators);
+      const payload = this.taskOperators.map(({ operatorid }) => ({
+        assetid: 0,
+        operatorid,
+        taskid: this.task.id,
+        planname: this.task.planname,
+        planid: this.task.planid,
+        operatorname: this.operatorList.find((o) => o.operatorid === operatorid).operatorname,
+      }));
+      const deleted = await this.deleteTaskOperators({
+        taskId: this.task.id,
+      });
+      let created = true;
+      if (deleted && payload && payload.length) {
+        created = await this.createTaskOperators(payload);
+      }
+      if (deleted && created) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'TASK_UPDATED',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'TASK_UPDATED',
+        });
+      }
       this.saving = false;
     },
   },
