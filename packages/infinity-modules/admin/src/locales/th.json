@@ -1,3 +1,66 @@
 {
-  "admin": "Admin"
+  "adminTitle": "แอดมินคอนโซล",
+  "admin": {
+    "save": "บันทึก",
+    "refresh": "รีเฟรช",
+    "general": "ทั่วไป",
+    "management": "การจัดการการเข้าถึง",
+    "calendar": "ปฏิทิน",
+    "billing": "แผนและการวางบิล",
+    "account": {
+      "title": "บัญชีผู้ใช้"
+    },
+    "alerts": {
+      "title": "การแจ้งเตือน"
+    },
+    "userRoles": {
+      "title": "บทบาทของผู้ใช้",
+      "createNew": "สร้างบทบาทผู้ใช้ใหม่",
+      "role": "บทบาทผู้ใช้",
+      "isAdminCheck": "ผู้ใช้งานคือแอดมินหรือไม่?",
+      "roleAccess": "กำหนดการเข้าถึง",
+      "exit": "ออก",
+      "create": "สร้าง",
+      "adminRoles": "บทบาทของแอดมิน",
+      "otherRoles": "บทบาทอื่นๆ",
+      "update": "อัพเดทสิทธิ์",
+      "name": "ชื่อ",
+      "isAdmin": "ใช่แอดมินหรือไม่?",
+      "roleRequired": "จำเป็นต้องได้สิทธิ์",
+      "roleInvalid": "บทบาทต้องไม่มีตัวอักษรพิเศษ ยกเว้น - และ _",
+      "roleExists": "บทบาทนี้ได้สร้างไว้แล้ว"
+
+    },
+    "users": {
+      "title": "ผู้ใช้",
+      "invite": "อินไวท์",
+      "inviteUsers": "อินไวท์ผู้ใช้",
+      "pendingInvites": "รอการอินไวท์",
+      "filterTitle": "กรองผู้ใช้งานตามชื่อ",
+      "emailPhone": "อีเมลหรือโทรศัพท์",
+      "name": "ชื่อ",
+      "role": "ตำแหน่ง",
+      "actions": "สิ่งที่ทำได้",
+      "resend": "ส่งใหม่",
+      "roleRequired": "จำเป็นต้องได้สิทธิ์"
+    },
+    "fiscalYearStart": {
+      "title": "เริ่มต้นปีปฏิทิน"
+    },
+    "workingDays": {
+      "title": "วันทำงาน"
+    },
+    "shiftHours": {
+      "title": "ชั่วโมงกะ"
+    },
+    "holidays": {
+      "title": "วันหยุด"
+    },
+    "planDetails": {
+      "title": "แผนละเอียด"
+    },
+    "assets": {
+      "title": "อุปกรณ์ตามแบบ"
+    }
+  }
 }
