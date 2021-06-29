@@ -81,6 +81,7 @@
     "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
     "poProductionDashboard": "Overall Production Information",
-    "poPredictionDashboard": "Overall Prediction Information"
+    "poPredictionDashboard": "Overall Prediction Information",
+    "rstProcessDashboard": "Process Dashboard"
   }
 }
