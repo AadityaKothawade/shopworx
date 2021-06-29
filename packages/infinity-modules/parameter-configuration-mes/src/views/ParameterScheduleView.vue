@@ -1704,8 +1704,10 @@ export default {
       const duplicateNames = nameList.map((item) => item)
         .filter((value, index, self) => self.indexOf(value) !== index);
       const duplicateParamsDB = [];
+      const paramListbySubstation = this.parameterList
+        .filter((sub) => sub.substationid === this.substationValue);
       nameList.forEach((pf) => {
-        this.parameterList.forEach((pd) => {
+        paramListbySubstation.forEach((pd) => {
           if (pf.toLowerCase().split(' ').join('') === pd.name.toLowerCase().split(' ').join('')) {
             duplicateParamsDB.push(pf);
           }
