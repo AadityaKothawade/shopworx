@@ -22,7 +22,7 @@
     "type": "Type",
     "checklist": "Checklist",
     "lastTriggered": "Last scheduled on",
-    "rule": "Rule",
+    "rule": "Repeat rule/Production count",
     "name": "Plan name",
     "createdAt": "Plan created on",
     "createdBy": "Plan created by",

@@ -3,7 +3,6 @@
     flat
     :class="isDark ? 'secondary' : 'primary'"
     dark
-    height="300px"
     rounded="lg"
   >
     <v-card-title primary-title>
