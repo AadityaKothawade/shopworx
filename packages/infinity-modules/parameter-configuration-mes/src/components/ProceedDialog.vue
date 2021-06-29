@@ -88,6 +88,14 @@
           <div v-for="(data, n) in dummyNames" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
+      <v-expansion-panel v-if="validBitNumber.length > 0">
+        <v-expansion-panel-header class="pa-0 ma-0 error--text">
+          {{ $t('error.INVALID_BIT_NUMBER_FOUND', validBitNumber.length) }}
+          </v-expansion-panel-header>
+        <v-expansion-panel-content>
+          <div v-for="(data, n) in validBitNumber" :key="n">{{ data }}</div>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
       <v-expansion-panel v-if="dummyParamsDb.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
           {{ $t('error.DUPLICATE_PARAMETER_FOUND_DB', dummyParamsDb.length) }}
@@ -177,6 +185,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    validBitNumber: {
+      type: Array,
+      default: () => [],
+    },
     dummyParamsDb: {
       type: Array,
       default: () => [],
@@ -193,6 +205,15 @@ export default {
       },
     },
     dupDbAddress: {
+      handler(val) {
+        if (val.length > 0) {
+          this.yesBtnDisable = true;
+        } else {
+          this.yesBtnDisable = false;
+        }
+      },
+    },
+    validBitNumber: {
       handler(val) {
         if (val.length > 0) {
           this.yesBtnDisable = true;
@@ -274,6 +295,7 @@ export default {
     this.dummyCombo = [];
     this.dummyParamsDb = [];
     this.duplicateCombination = [];
+    this.validBitNumber = [];
   },
   mounted() {
     this.$root.$on('parameterCreation', (data) => {
@@ -302,6 +324,7 @@ export default {
     this.dummyParamsDb = [];
     this.dummyCombo = [];
     this.duplicateCombination = [];
+    this.validBitNumber = [];
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -345,6 +368,7 @@ export default {
       this.dummyParamsDb = [];
       this.dummyCombo = [];
       this.duplicateCombination = [];
+      this.validBitNumber = [];
       this.$root.$emit('clearResponce', true);
     },
   },

@@ -246,6 +246,7 @@ export default {
         name: [
           (v) => !!v || 'Parameter Name is required',
           (v) => (v && v.length <= 20) || 'Parameter Name must be less than 20 characters',
+          (v) => /^[a-zA-Z0-9-_]+$/.test(v) || 'not allowed',
         ],
         // description: [
         //   (v) => !!v || 'Parameter Description is required',
@@ -279,6 +280,7 @@ export default {
         booleanbit: [
           (v) => !!v || 'Boolean Bit is required',
           (v) => v > 0 || 'Size is greater than zero',
+          (v) => /^[0-7]{1}$/.test(v) || 'Bitnumber must be in between 0 -7(single digit)',
         ],
         isconversion: [
           (v) => !!v || 'Is Conversion is required',
@@ -436,6 +438,10 @@ export default {
           plcaddress: this.stationList.filter((item) => item.id === this.station)[0].plcipaddress,
           booleanbit: parameterObj.booleanbit || '',
         };
+        if (this.protocol === 'OPCUA') {
+          payload.endpointurl = this.stationList
+            .filter((item) => item.id === this.station)[0].endpointurl;
+        }
         if (parameterObj.datatype && (parameterObj.datatype.name === 'Boolean' || parameterObj.datatype.name === 'String')) {
           payload.size = parameterObj.size;
         }
