@@ -6,7 +6,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ machine }}
+      {{ taskName }}
       <v-spacer></v-spacer>
       <v-chip
         label
@@ -16,119 +16,60 @@
       </v-chip>
     </v-card-title>
     <v-card-text>
-      <div>
-        {{ $t('maintenanceTask.equipment') }}
-      </div>
-      <div class="title white--text">
-        {{ equipment }}
-      </div>
-      <template v-if="status === 'notStarted'">
-        <div class="mt-4">
-        {{ $t('maintenanceTask.scheduledStart') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('maintenanceTask.scheduledEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledend }}
-        </div>
-      </template>
-      <template v-else-if="status === 'inProgress'">
-        <div class="mt-4">
-        {{ $t('maintenanceTask.actualStart') }}
-        </div>
-        <div class="title white--text">
-          {{ actualstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('maintenanceTask.scheduledEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledend }}
-        </div>
-      </template>
-      <template v-else>
-        <div class="mt-4">
-        {{ $t('maintenanceTask.actualStart') }}
-        </div>
-        <div class="title white--text">
-          {{ actualstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('maintenanceTask.actualEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ actualend }}
-        </div>
-      </template>
-      <v-row class="mt-4">
-        <v-col cols="4" class="py-0">
+      <v-row>
+        <v-col cols="12" sm="4">
           <div>
-        {{ $t('maintenanceTask.taskCt') }}
+            {{ $t('maintenanceTask.machine') }}
           </div>
           <div class="title white--text">
-            {{ taskCt }} {{ $t('maintenanceTask.secs') }}
+            {{ machine }}
           </div>
         </v-col>
-        <v-col cols="4" class="py-0">
+        <v-col cols="12" sm="4">
           <div>
-        {{ $t('maintenanceTask.standardCt') }}
+            {{ $t('maintenanceTask.type') }}
           </div>
-          <div class="title white--text">
-            {{ standardCt }} {{ $t('maintenanceTask.secs') }}
+          <div class="title warning--text">
+            {{ type }}
           </div>
         </v-col>
-        <v-col cols="4" class="py-0">
+        <v-col cols="12" sm="4">
           <div>
-        {{ $t('maintenanceTask.averageCt') }}
+            {{ $t('maintenanceTask.createdAt') }}
           </div>
           <div class="title white--text">
-            {{ averageCt }} {{ $t('maintenanceTask.secs') }}
-          </div>
-        </v-col>
-        <v-col cols="4">
-          <div>
-        {{ $t('maintenanceTask.runtime') }}
-          </div>
-          <div class="title white--text">
-            {{ runtime }}
-          </div>
-        </v-col>
-        <v-col cols="4" v-if="isPress">
-          <div>
-        {{ $t('maintenanceTask.strokes') }}
-          </div>
-          <div class="title white--text">
-            {{ strokes }}
+            {{ createdAt }}
           </div>
         </v-col>
       </v-row>
-      <div v-for="(p, n) in selectedTask" :key="n" class="mt-4">
-        <div>
-          {{ $t('maintenanceTask.cavity') }}
-          <span class="title white--text">{{ p.activecavity}}</span>/{{p.cavity }}
-        </div>
-        <v-progress-linear
-          :height="25"
-          class="mt-1"
-          :color="isDark ? 'primary' : 'secondary'"
-          :value="(p.actualquantity / p.tasknedquantity) * 100"
-        >
-          <div
-            class="d-inline-block text-truncate font-weight-medium mr-auto ml-2"
-            style="max-width: 65%"
-            :title="p.partname"
-          >
-            {{ p.partname }}
+      <v-row class="mt-2">
+        <v-col cols="12" sm="8">
+          <div>
+            {{ $t('maintenanceTask.checklist') }}
           </div>
-          <span class="float-right font-weight-medium mr-2">
-            {{ p.actualquantity || 0 }}/{{ p.tasknedquantity }}
-          </span>
-        </v-progress-linear>
-      </div>
+          <div class="title white--text">
+            {{ checklist }}
+          </div>
+        </v-col>
+      </v-row>
+      <v-row class="mt-2">
+        <v-col cols="12" sm="4">
+          <div>
+            {{ $t('maintenanceTask.taskStartTime') }}
+          </div>
+          <div class="title white--text">
+            {{ actualStart }}
+          </div>
+        </v-col>
+        <v-col cols="12" sm="4">
+          <div>
+            {{ $t('maintenanceTask.taskEndTime') }}
+          </div>
+          <div class="title white--text">
+            {{ actualEnd }}
+          </div>
+        </v-col>
+      </v-row>
     </v-card-text>
   </v-card>
 </template>
@@ -136,112 +77,72 @@
 <script>
 import {
   mapState,
-  mapActions,
   mapGetters,
-  mapMutations,
+  mapActions,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
-  name: 'RejectionPareto',
+  name: 'TaskInfo',
   inject: ['theme'],
   data() {
     return {
-      loading: false,
-      standardMatrix: null,
+      adherenceInfo: null,
     };
   },
   computed: {
     ...mapState('maintenanceTask', ['selectedTask']),
-    ...mapGetters('maintenanceTask', ['selectedAsset', 'taskStatus']),
+    ...mapGetters('maintenanceTask', ['taskStatus']),
     ...mapGetters('helper', ['locale']),
-    isPress() {
-      let result = false;
-      if (this.selectedTask[0] && this.selectedTask[0].assetid) {
-        result = this.selectedAsset(this.selectedTask[0].assetid) === 'press';
-      }
-      return result;
+    task() {
+      return this.selectedTask[0];
     },
     isDark() {
       return this.theme.isDark;
     },
     status() {
-      return this.selectedTask[0].status;
+      return this.task.status;
     },
-    part() {
-      return this.selectedTask[0].partname;
+    taskName() {
+      return this.task.planname;
     },
     machine() {
-      return this.selectedTask[0].machinename;
+      return this.task.machinename;
     },
-    scheduledstart() {
-      return this.getFormattedDate(this.selectedTask[0].scheduledstart);
+    type() {
+      return this.task.type;
     },
-    scheduledend() {
-      return this.getFormattedDate(this.selectedTask[0].scheduledend);
+    checklist() {
+      return this.task.solutionname;
     },
-    actualstart() {
-      return this.getFormattedDate(this.selectedTask[0].actualstart);
+    count() {
+      return this.task.duration;
     },
-    actualend() {
-      return this.getFormattedDate(this.selectedTask[0].actualend);
+    cronName() {
+      return this.task.cronname;
     },
-    equipment() {
-      return this.selectedTask[0].moldname || this.selectedTask[0].toolname;
+    cron() {
+      return this.task.cron;
     },
-    standardCt() {
-      return this.standardMatrix
-        ? this.standardMatrix.stdcycletime
-        : 0;
+    createdAt() {
+      return this.getFormattedDate(this.task.createdtime);
     },
-    taskCt() {
-      return this.selectedTask[0].stdcycletime;
+    createdBy() {
+      return this.task.createdby;
     },
-    strokes() {
-      return this.selectedTask[0].strokes;
+    actualStart() {
+      return this.task.acturalstarttime
+        ? this.getFormattedDate(this.task.acturalstarttime)
+        : '-';
     },
-    averageCt() {
-      return this.selectedTask[0].averagecycletime || 0;
+    actualEnd() {
+      return this.task.acturalendtime
+        ? this.getFormattedDate(this.task.acturalendtime)
+        : '-';
     },
-    runtime() {
-      const { runtime } = this.selectedTask[0];
-      if (runtime) {
-        const d = Number(runtime / 1000);
-        const h = Math.floor(d / 3600);
-        const m = Math.floor((d % 3600) / 60);
-        const s = Math.floor((d % 3600) % 60);
-        return `${h}:${m}:${s}`;
-      }
-      return '00:00:00';
-    },
-  },
-  async created() {
-    this.loading = true;
-    const partMatrixList = await this.fetchPartMatrix({ partname: this.part });
-    this.standardMatrix = partMatrixList.find((matrix) => (
-      matrix.partname === this.part
-      && matrix.machinename === this.machine
-      && (matrix.equipmentname === this.equipment)
-    ));
-    if (this.status !== 'notStarted') {
-      const reportData = await this.getReportData('tasksummary');
-      for (let i = 0; i < this.selectedTask.length; i += 1) {
-        for (let j = 0; j < reportData.length; j += 1) {
-          if (this.selectedTask[i].partname === reportData[j].partname) {
-            const payload = {
-              ...this.selectedTask[i],
-              ...reportData[j],
-            };
-            this.setTaskView({ index: i, payload });
-          }
-        }
-      }
-    }
-    this.loading = false;
   },
   methods: {
-    ...mapMutations('maintenanceTask', ['setTaskView']),
-    ...mapActions('maintenanceTask', ['getReportData', 'fetchPartMatrix']),
+    ...mapActions('maintenanceTask', ['fetchTaskAdherence']),
     getTaskStatus(status) {
       return this.taskStatus(status);
     },

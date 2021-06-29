@@ -17,7 +17,7 @@
     </v-card-title>
     <v-card-text>
       <v-row>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.machine') }}
           </div>
@@ -25,7 +25,7 @@
             {{ machine }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.type') }}
           </div>
@@ -35,7 +35,7 @@
         </v-col>
       </v-row>
       <v-row class="mt-2">
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.createdAt') }}
           </div>
@@ -43,7 +43,7 @@
             {{ createdAt }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.createdBy') }}
           </div>
@@ -51,7 +51,7 @@
             {{ createdBy }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.lastTriggered') }}
           </div>
@@ -61,7 +61,7 @@
         </v-col>
       </v-row>
       <v-row class="mt-2">
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.checklist') }}
           </div>
