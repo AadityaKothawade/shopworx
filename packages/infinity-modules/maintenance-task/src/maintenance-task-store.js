@@ -19,7 +19,7 @@ export default ({
     view: 'default',
     assets: [],
     machines: [],
-    parts: [],
+    solutions: [],
     taskList: [],
     reorderTaskList: [],
     loading: false,
@@ -45,7 +45,7 @@ export default ({
     setView: set('view'),
     setAssets: set('assets'),
     setMachines: set('machines'),
-    setParts: set('parts'),
+    setSolutions: set('solutions'),
     setLoading: set('loading'),
     setError: set('error'),
     setTaskCount: set('taskCount'),
@@ -89,16 +89,16 @@ export default ({
       return false;
     },
 
-    fetchParts: async ({ commit, dispatch }) => {
+    fetchSolutions: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'part',
+          elementName: 'solution',
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setParts', records);
+        commit('setSolutions', records);
         return true;
       }
       return false;
@@ -113,9 +113,9 @@ export default ({
       commit('setLoading', true);
       commit('setTaskList', []);
       commit('setError', false);
-      const completedTasks = `(actualstarttime<${max}%26%26actualendtime>=${min})`;
-      const inProgressTasks = `(status=="in progress"%26%26actualstarttime<${max})`;
-      const newTasks = `(status=="new"%26%26planstarttime>=${min}%26%26planstarttime<${max})`;
+      const completedTasks = `(acturalstarttime<${max}%26%26acturalendtime>=${min})`;
+      const inProgressTasks = `(status=="in progress"%26%26acturalstarttime<${max})`;
+      const newTasks = `(status=="new"%7C%7Cstatus=="assigned"%26%26planstarttime>=${min}%26%26planstarttime<${max})`;
       const or = '%7C%7C';
       const data = await dispatch(
         'element/getRecordsWithCount',
@@ -163,9 +163,9 @@ export default ({
       return false;
     },
 
-    createTasks: async ({ dispatch }, payload) => {
+    createTask: async ({ dispatch }, payload) => {
       const created = await dispatch(
-        'element/postBulkRecords',
+        'element/postRecord',
         {
           elementName: 'task',
           payload,
@@ -320,23 +320,36 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+        machineList = sortArray(machines, 'machinename').map(({
+          machinename,
+          assetid,
+          id,
+          machinecode,
+        }) => ({
           name: machinename,
           value: machinename,
+          assetid,
+          id,
+          machinecode,
         }));
       }
       return machineList;
     },
 
-    partList: ({ parts }) => {
-      let partList = [];
-      if (parts && parts.length) {
-        partList = sortArray(parts, 'partname').map(({ partname }) => ({
-          name: partname,
-          value: partname,
+    solutionList: ({ solutions }) => {
+      let solutionList = [];
+      if (solutions && solutions.length) {
+        solutionList = sortArray(solutions, 'name').map(({
+          name,
+          id,
+          type,
+        }) => ({
+          name,
+          id,
+          type,
         }));
       }
-      return partList;
+      return solutionList;
     },
 
     taskStatus: () => (status) => {

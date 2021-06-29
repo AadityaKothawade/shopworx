@@ -16,7 +16,11 @@
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.tasktrigger="{ item }">
-      <task-start-template :datetime="item.tasktrigger" />
+      <task-start-template
+        v-if="item.tasktrigger"
+        :datetime="item.tasktrigger"
+      />
+      <task-start-template v-else :datetime="item.planstarttime" />
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.acturalstarttime="{ item }">

@@ -110,15 +110,19 @@ export default {
     setEvents(tasks) {
       if (tasks) {
         const events = tasks.map((task) => {
-          let s = this.formatDate(task.actualstarttime);
-          let e = this.formatDate(task.actualendtime);
+          let s = 0;
+          let e = 0;
           const name = task.id;
           const color = this.getTaskColor(task.status);
-          if (task.status === 'new') {
+          if (task.status === 'new' || task.status === 'assigned') {
             s = this.formatDate(task.planstarttime);
             e = this.formatDate(task.planendtime);
           } else if (task.status === 'in progress') {
+            s = this.formatDate(task.acturalstarttime);
             e = this.formatDate(task.planendtime);
+          } else if (task.status === 'complete') {
+            s = this.formatDate(task.acturalstarttime);
+            e = this.formatDate(task.acturalendtime);
           }
           return {
             ...task,

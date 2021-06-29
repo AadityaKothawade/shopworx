@@ -5,16 +5,6 @@
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
       <span>{{ $t('maintenanceTask.addTask') }}</span>
-      <v-btn
-        small
-        outlined
-        color="primary"
-        @click="goToImport"
-        v-if="!isMobile"
-        class="text-none ml-2"
-      >
-        {{ $t('maintenanceTask.importTask') }}
-      </v-btn>
     </portal>
     <v-container fill-height v-if="loading">
       <v-row
@@ -58,40 +48,30 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenanceTask', ['machines', 'parts', 'partMatrixElement']),
+    ...mapState('maintenanceTask', ['machines', 'solutions']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
   },
   async created() {
     const machinesNotAvailable = this.machines.length === 0;
-    const partsNotAvailable = this.parts.length === 0;
-    if (machinesNotAvailable || partsNotAvailable) {
+    const solutionsNotAvailable = this.solutions.length === 0;
+    if (machinesNotAvailable || solutionsNotAvailable) {
       this.loading = true;
-      if (!this.partMatrixElement) {
-        await this.getPartMatrixElement();
-      }
       await Promise.all([
         this.fetchMachines(),
-        this.fetchParts(),
+        this.fetchSolutions(),
       ]);
       this.loading = false;
     }
   },
   methods: {
     ...mapActions('maintenanceTask', [
-      'getPartMatrixElement',
       'fetchMachines',
-      'fetchParts',
+      'fetchSolutions',
     ]),
     goBack() {
       this.$router.push({ name: 'maintenanceTask' });
-    },
-    goToImport() {
-      this.$router.push({
-        name: 'maintenanceTaskSettings',
-        params: { id: 'import' },
-      });
     },
   },
 };

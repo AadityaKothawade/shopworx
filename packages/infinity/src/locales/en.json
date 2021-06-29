@@ -68,6 +68,7 @@
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
     "PLAN_CREATED": "Plan created!",
+    "TASK_CREATED": "Task created!",
     "PLAN_IMPORTED": "Plans imported!",
     "PLAN_UPDATED": "Plan updated!",
     "PLAN_DELETED": "Plan deleted!",
@@ -110,6 +111,7 @@
     "MISSING_BUSINESS_HOUR": "Hours should be provisioned in sequence. Please verify your data.",
     "INVALID_HOURS_SUM": "Total sum of your provisioned hours should be 24. Please verify your data.",
     "ERROR_CREATING_PLAN": "Error while creating plan, please retry.",
+    "ERROR_CREATING_TASK": "Error while creating task, please retry.",
     "PLAN_UPDATED": "Error while updating the plan, please refresh and retry.",
     "PLAN_DELETED": "Error while deleting the plan, please refresh and retry.",
     "ASSET_UPDATE": "Error while updating the asset config. Please retry.",
@@ -162,6 +164,7 @@
     "delaytime": "Delay time",
     "familyactivecavity": "Active cavity",
     "scheduledstart": "Scheduled start",
+    "scheduledend": "Scheduled end",
     "rejectedQuantity": "Quantity",
     "rejectionReason": "Reason",
     "reworkQuantity": "Quantity",
@@ -175,7 +178,8 @@
     "planname": "Plan name",
     "solutionname": "Checklist name",
     "maintenancecount": "Production count",
-    "maintenancecron": "Repeat rule"
+    "maintenancecron": "Repeat rule",
+    "taskname": "Task name"
   },
   "snackbar": {
     "close": "Close",
