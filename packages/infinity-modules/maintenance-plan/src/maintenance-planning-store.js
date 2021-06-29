@@ -174,6 +174,34 @@ export default ({
       return [];
     },
 
+    fetchPlanAdherence: async ({ dispatch }, planId) => {
+      const allPlans = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'task',
+          query: `?query=planid=="${planId}"&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      const completedPlans = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'task',
+          query: `?query=planid=="${planId}"%26%26status=="completed"&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      const records = await Promise.all([allPlans, completedPlans]);
+      const total = (records[0] && records[0].totalCount) || 0;
+      const completed = (records[1] && records[1].totalCount) || 0;
+      const adherence = parseFloat((completed / total) * 100).toFixed(2);
+      return {
+        total,
+        completed,
+        adherence,
+      };
+    },
+
     fetchTaskOperators: async ({ dispatch }, taskId) => {
       const records = await dispatch(
         'element/getRecords',

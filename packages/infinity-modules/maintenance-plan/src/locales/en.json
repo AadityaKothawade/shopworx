@@ -73,6 +73,7 @@
     "operators": "Operators",
     "taskStartTime": "Started at",
     "taskEndTime": "Ended at",
-    "moreDetails": "More details"
+    "moreDetails": "More details",
+    "adherence": "Plan adherence"
   }
 }
