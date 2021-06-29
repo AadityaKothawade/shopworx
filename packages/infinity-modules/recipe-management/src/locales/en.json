@@ -50,7 +50,7 @@
     "RECIPE_CREATED": "Recipe created!",
     "RECIPE_UPDATED": "Recipe updated!",
     "RECIPE_RECORD_DELETED": "Recipe Record DELETED.",
-    "VERSIONNUM_UPDATED": "Respective recipie's version nummber updated!"
+    "VERSIONNUM_UPDATED": "Respective recipie's version number updated!"
   },
   "duplicateRecipe": "Duplicate",
   "refreshRecipe": "Refresh",
