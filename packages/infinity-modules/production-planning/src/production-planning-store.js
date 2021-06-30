@@ -54,6 +54,7 @@ export default ({
     setPlanningCount: set('planningCount'),
     setPlanningList: set('planningList'),
     setPlan: reactiveSetArray('planningList'),
+    setMachine: reactiveSetArray('machines'),
     setNotStartedPlan: reactiveSetArray('reorderPlanList'),
     setPlanView: reactiveSetArray('selectedPlan'),
     removePlan: reactiveRemoveArray('planningList'),
@@ -651,7 +652,7 @@ export default ({
       return deleted;
     },
 
-    updateMachine: async ({ dispatch }, { id, payload }) => {
+    updateMachine: async ({ commit, state, dispatch }, { id, payload }) => {
       const updated = await dispatch(
         'element/updateRecordById',
         {
@@ -661,6 +662,21 @@ export default ({
         },
         { root: true },
       );
+      if (updated) {
+        const { machines } = state;
+        for (let i = 0; i < machines.length; i += 1) {
+          // eslint-disable-next-line no-underscore-dangle
+          if (machines[i]._id === id) {
+            commit('setMachine', {
+              index: i,
+              payload: {
+                ...machines[i],
+                ...payload,
+              },
+            });
+          }
+        }
+      }
       return updated;
     },
 
