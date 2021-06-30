@@ -21,6 +21,7 @@ export default ({
     lastRefreshedAt: null,
     selectedTask: [],
     operators: [],
+    taskChecklist: null,
   },
   mutations: {
     setCalendarRef: set('calendarRef'),
@@ -40,6 +41,7 @@ export default ({
     setLastRefreshedAt: set('lastRefreshedAt'),
     setSelectedTask: set('selectedTask'),
     setOperators: set('operators'),
+    setTaskChecklist: set('taskChecklist'),
   },
   actions: {
     fetchAssets: async ({ commit, dispatch }) => {
@@ -336,6 +338,23 @@ export default ({
         return records;
       }
       return [];
+    },
+
+    fetchTaskChecklist: async ({ commit, dispatch }, taskId) => {
+      commit('setTaskChecklist', null);
+      const records = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'taskdetail',
+          query: `?query=taskid=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setTaskChecklist', records);
+        return true;
+      }
+      return false;
     },
   },
   getters: {

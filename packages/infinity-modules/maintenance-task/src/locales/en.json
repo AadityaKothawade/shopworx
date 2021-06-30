@@ -22,7 +22,7 @@
     "plan": "Plan",
     "planstarttime": "Scheduled for",
     "taskStartTime": "Started at",
-    "taskEndTime": "Ended at",
+    "taskEndTime": "Completed at",
     "status": "Status",
     "inProgress": "In progress",
     "notStarted": "New",
@@ -51,6 +51,11 @@
     "save": "Save",
     "validationDateBefore": "Selected date should be before {date}",
     "validationDateAfter": "Selected date should be after {date}",
-    "operatorList": "Assign operators"
+    "operatorList": "Assign operators",
+    "taskReporting": "Maintenance reporting",
+    "spareparts": "Spare parts",
+    "checklistCount": "Open checkpoints: {open} of {total}",
+    "noChecklist": "No checklist found!",
+    "start": "Start"
   }
 }

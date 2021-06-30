@@ -9,7 +9,7 @@
       </span>
       &nbsp;&nbsp;
       <span class="caption" v-if="size">
-        ({{ $t('maintenancePlan.taskCount', { size: this.size, total: this.totalCount }) }})
+        ({{ $t('maintenancePlan.taskCount', { size, total: totalCount }) }})
       </span>
     </v-card-title>
     <v-card-text>
