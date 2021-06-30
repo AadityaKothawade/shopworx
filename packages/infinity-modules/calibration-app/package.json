@@ -1,9 +1,9 @@
 {
 	"name": "@shopworx/calibration-app",
-	"version": "4.3.7",
+	"version": "4.3.8",
 	"private": true,
 	"dependencies": {
-		"@shopworx/services": "^4.3.7",
+		"@shopworx/services": "^4.3.8",
 		"socket.io-client": "^2.3.0",
 		"vuex": "^3.5.1"
 	},

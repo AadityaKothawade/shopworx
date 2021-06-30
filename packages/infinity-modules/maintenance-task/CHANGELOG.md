@@ -1,0 +1,15 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed checklist saving ([60d92c2](https://bitbucket.org/entrib/shopworx/commits/60d92c26a85de3d4f6749e2fbd16cb4f27df2a3b))
+* **maintenance-task:** fixed operator assignment ([3f0c7e9](https://bitbucket.org/entrib/shopworx/commits/3f0c7e94d16246c7e8c6ca2c37e734436c9017c0))
+* **maintenance-task:** fixed sparepart binding ([93ad8ed](https://bitbucket.org/entrib/shopworx/commits/93ad8eda695ad7e1180cbe101707c24b1de413a5))
+* **maintenance-task:** fixed task completion ([d77dd4a](https://bitbucket.org/entrib/shopworx/commits/d77dd4a8d17198b7947f202111e7ca2040ccd56c))
