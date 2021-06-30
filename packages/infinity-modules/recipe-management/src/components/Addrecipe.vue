@@ -429,6 +429,9 @@ export default {
     async dialogReset() {
       this.saving = false;
       this.flagNewUpdate = false;
+      this.setInStateSubline([]);
+      this.setInStateStation([]);
+      this.setInStateSubStation([]);
       this.$refs.form.reset();
     },
   },
