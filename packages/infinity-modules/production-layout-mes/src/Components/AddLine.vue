@@ -31,7 +31,6 @@
     </v-card-title>
     <v-card-text>
           <v-row>
-            {{lines}}
             <v-col cols="12" md="12">
               <v-text-field label="Line ID"
                 v-model="id"

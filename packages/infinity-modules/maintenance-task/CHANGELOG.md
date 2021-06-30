@@ -3,66 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
 
 
 ### Bug Fixes
 
-* **maintenance:** remove default pagination of 10 from list view ([7c2c138](https://bitbucket.org/entrib/shopworx/commits/7c2c138cdb099fcc161d3041690dbb1818d8226e))
-* **maintenance-details:** fixed detail view layout ([52cd3bc](https://bitbucket.org/entrib/shopworx/commits/52cd3bca068bfd50306ca006d7cdd1b7e5fa5df7))
-
-
-
-
-
-## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
-
-
-
-
-
-# [4.3.0](https://bitbucket.org/entrib/shopworx/compare/v4.2.12...v4.3.0) (2021-05-10)
-
-**Note:** Version bump only for package @shopworx/maintenance-task
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed checklist saving ([60d92c2](https://bitbucket.org/entrib/shopworx/commits/60d92c26a85de3d4f6749e2fbd16cb4f27df2a3b))
+* **maintenance-task:** fixed operator assignment ([3f0c7e9](https://bitbucket.org/entrib/shopworx/commits/3f0c7e94d16246c7e8c6ca2c37e734436c9017c0))
+* **maintenance-task:** fixed sparepart binding ([93ad8ed](https://bitbucket.org/entrib/shopworx/commits/93ad8eda695ad7e1180cbe101707c24b1de413a5))
+* **maintenance-task:** fixed task completion ([d77dd4a](https://bitbucket.org/entrib/shopworx/commits/d77dd4a8d17198b7947f202111e7ca2040ccd56c))

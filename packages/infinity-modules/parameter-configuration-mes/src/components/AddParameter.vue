@@ -144,6 +144,15 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+              v-if="protocol === 'OPCUA'"
+              :disabled="saving"
+              label="Node ID*"
+              prepend-icon="mdi-tray-plus"
+              v-model="parameterObj.nodeid"
+              :rules="rules.nodeid"
+              type="string"
+          ></v-text-field>
           <!-- <v-autocomplete
             clearable
             label="Is Conversion"
@@ -239,6 +248,7 @@ export default {
         // currentvalue: null,
         parameterunit: null,
         paid: null,
+        nodeid: null,
       },
       valid: true,
       isSaveValid: false,
@@ -246,6 +256,7 @@ export default {
         name: [
           (v) => !!v || 'Parameter Name is required',
           (v) => (v && v.length <= 20) || 'Parameter Name must be less than 20 characters',
+          (v) => /^[a-zA-Z0-9-_]+$/.test(v) || 'not allowed',
         ],
         // description: [
         //   (v) => !!v || 'Parameter Description is required',
@@ -279,6 +290,7 @@ export default {
         booleanbit: [
           (v) => !!v || 'Boolean Bit is required',
           (v) => v > 0 || 'Size is greater than zero',
+          (v) => /^[0-7]{1}$/.test(v) || 'Bitnumber must be in between 0 -7(single digit)',
         ],
         isconversion: [
           (v) => !!v || 'Is Conversion is required',
@@ -299,6 +311,9 @@ export default {
         ],
         paid: [
           (v) => !!v || 'PAID is required',
+        ],
+        nodeid: [
+          (v) => !!v || 'Node ID is required',
         ],
       },
       boolList: [
@@ -436,6 +451,10 @@ export default {
           plcaddress: this.stationList.filter((item) => item.id === this.station)[0].plcipaddress,
           booleanbit: parameterObj.booleanbit || '',
         };
+        if (this.protocol === 'OPCUA') {
+          payload.endpointurl = this.stationList
+            .filter((item) => item.id === this.station)[0].endpointurl;
+        }
         if (parameterObj.datatype && (parameterObj.datatype.name === 'Boolean' || parameterObj.datatype.name === 'String')) {
           payload.size = parameterObj.size;
         }

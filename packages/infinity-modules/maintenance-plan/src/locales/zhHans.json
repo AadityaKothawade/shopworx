@@ -73,6 +73,7 @@
     "operators": "运营商",
     "taskStartTime": "开始了",
     "taskEndTime": "结束了",
-    "moreDetails": "更多细节"
+    "moreDetails": "更多细节",
+    "adherence": "计划遵守"
   }
 }

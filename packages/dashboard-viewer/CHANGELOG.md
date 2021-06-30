@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Features
+
+* **dashboard-viewer:** added server connection status indication ([b50163a](https://bitbucket.org/entrib/shopworx/commits/b50163a3f196ae69fae2f83f41c6ae292c920987))
+
+
+
+
+
 ## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer

@@ -22,7 +22,7 @@
     "type": "Type",
     "checklist": "Checklist",
     "lastTriggered": "Last scheduled on",
-    "rule": "Rule",
+    "rule": "Repeat rule/Production count",
     "name": "Plan name",
     "createdAt": "Plan created on",
     "createdBy": "Plan created by",
@@ -73,6 +73,7 @@
     "operators": "Operators",
     "taskStartTime": "Started at",
     "taskEndTime": "Ended at",
-    "moreDetails": "More details"
+    "moreDetails": "More details",
+    "adherence": "Plan adherence"
   }
 }
