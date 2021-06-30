@@ -23,7 +23,7 @@
           Add Recipe
         </span>
         <span v-else>
-          Edit Recipe
+          Edit Recipe {{makeSavingFalse()}}
         </span>
         <v-spacer></v-spacer>
         <v-btn icon small @click="(dialog = false); dialogReset();">
@@ -231,6 +231,21 @@ export default {
       'getStations',
       'getSubStations']),
     ...mapMutations('helper', ['setAlert']),
+    async makeSavingFalse() {
+      this.saving = true;
+      await this.getSubLines('');
+      await this.getStations('');
+      await this.getSubStations('');
+      if (this.saving) {
+        this.setInStateSubline(this.subLineList);
+        this.setInStateStation(this.stationList);
+        this.setInStateSubStation(this.subStationList);
+      } else {
+        this.setInStateSubline([]);
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
+    },
     async handleLineClick(item) {
       this.input.sublinename = '';
       this.input.stationname = '';
