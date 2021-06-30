@@ -12,6 +12,7 @@
         v-bind="attrs"
         small
         icon
+        :disabled="selectedTask[0].status !== 'in progress'"
         class="text-none"
         color="primary"
       >

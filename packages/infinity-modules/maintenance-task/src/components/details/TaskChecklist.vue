@@ -56,6 +56,7 @@
               <!-- eslint-disable-next-line -->
               <template #item.value="{ item }">
                 <v-edit-dialog
+                  large
                   :return-value.sync="item.value"
                   @save="getResult(item)"
                 >
@@ -89,6 +90,7 @@
           @click="updateTaskDetails"
           class="text-none"
           :loading="saving"
+          :disabled="task.status !== 'in progress'"
         >
           {{ $t('maintenanceTask.save') }}
         </v-btn>

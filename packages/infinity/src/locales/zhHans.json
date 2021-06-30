@@ -130,7 +130,9 @@
     "MATRIX_UPDATE": "工艺参数更新错误。请重试。",
     "ROLE_CREATED": "创建角色时出错，请重试。",
     "ROLE_CREATE_RETRY": "角色创建成功，但是我们不能定义角色访问权限，请更新表中的权限。",
-    "EXPORT_REQUEST": "您没有导出数据的权限。"
+    "EXPORT_REQUEST": "您没有导出数据的权限。",
+    "INVALID_STOCK_QTY": "Sparepart的库存数量无效。请纠正并重试。",
+    "EMPTY_SPAREPART": "无效的备件数量。请纠正并重试。"
   },
   "fields": {
     "email": "邮件",

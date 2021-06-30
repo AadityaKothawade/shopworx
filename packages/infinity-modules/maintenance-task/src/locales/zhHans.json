@@ -63,6 +63,10 @@
     "upper": "上",
     "lower": "降低",
     "value": "价值",
-    "result": "结果"
+    "result": "结果",
+    "confirmStartTitle": "启动维护任务",
+    "confirmStartSubtitle": "您确定要启动维护任务吗？",
+    "confirmCompleteTitle": "完整的维护任务",
+    "confirmCompleteSubtitle": "您确定要完成维护任务吗？"
   }
 }

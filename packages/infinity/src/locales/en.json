@@ -138,7 +138,9 @@
     "ERROR_NO_ROADMAP_DETAILS": "No Data found in Roadmap Details.",
     "ROLE_CREATED": "Error while creating the role. Please retry.",
     "ROLE_CREATE_RETRY": "Role created successfully but we couldn't define role access. Please update the permissions from the table.",
-    "EXPORT_REQUEST": "You are not authorized to export data."
+    "EXPORT_REQUEST": "You are not authorized to export data.",
+    "INVALID_STOCK_QTY": "Invalid stock quantity for sparepart. Please correct and retry.",
+    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry."
   },
   "fields": {
     "email": "Email",

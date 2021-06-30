@@ -189,6 +189,18 @@ export default ({
       return created;
     },
 
+    createRepairs: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'repair',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
     updateTaskByTaskId: async ({
       state,
       commit,

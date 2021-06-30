@@ -13,6 +13,7 @@
         small
         class="text-none"
         color="primary"
+        :disabled="selectedTask[0].status !== 'in progress'"
       >
         <v-icon left>mdi-plus</v-icon>
         {{ $t('maintenancePlan.addSparepart') }}

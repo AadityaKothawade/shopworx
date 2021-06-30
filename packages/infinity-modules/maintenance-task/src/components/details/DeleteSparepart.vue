@@ -7,6 +7,7 @@
         v-on="on"
         v-bind="attrs"
         color="error"
+        :disabled="selectedTask[0].status !== 'in progress'"
         @click="deletePlan"
       >
         <v-icon v-text="'$delete'"></v-icon>
@@ -17,7 +18,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 export default {
   name: 'DeleteSparepart',
@@ -30,6 +31,11 @@ export default {
       type: String,
       required: true,
     },
+  },
+  computed: {
+    ...mapState('maintenanceTask', [
+      'selectedTask',
+    ]),
   },
   methods: {
     ...mapActions('maintenanceTask', ['deleteSparepartById']),

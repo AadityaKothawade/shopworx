@@ -63,6 +63,10 @@
     "upper": "Upper",
     "lower": "Lower",
     "value": "Value",
-    "result": "Result"
+    "result": "Result",
+    "confirmStartTitle": "Start maintenance task",
+    "confirmStartSubtitle": "Are you sure you want to start the maintenance task?",
+    "confirmCompleteTitle": "Complete maintenance task",
+    "confirmCompleteSubtitle": "Are you sure you want to complete the maintenance task?"
   }
 }
