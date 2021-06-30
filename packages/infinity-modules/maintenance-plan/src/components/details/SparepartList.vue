@@ -2,7 +2,6 @@
   <v-card
     outlined
     rounded="lg"
-    height="300px"
   >
     <v-card-title primary-title>
       {{ $t('maintenancePlan.sparepartList') }} ({{ machine }})
@@ -18,7 +17,6 @@
         disable-pagination
         :items="spareparts"
         hide-default-footer
-        height="220"
       >
         <!-- eslint-disable-next-line -->
         <template #item.sparepartname="{ item }">
@@ -66,7 +64,12 @@ export default {
         { text: this.$t('maintenancePlan.machinePosition'), value: 'machinepositionname' },
         { text: this.$t('maintenancePlan.lowerLimit'), value: 'lower' },
         { text: this.$t('maintenancePlan.upperLimit'), value: 'upper' },
-        { text: this.$t('maintenancePlan.action'), value: 'action', sortable: false },
+        {
+          text: this.$t('maintenancePlan.action'),
+          value: 'action',
+          sortable: false,
+          width: '20%',
+        },
       ],
     };
   },

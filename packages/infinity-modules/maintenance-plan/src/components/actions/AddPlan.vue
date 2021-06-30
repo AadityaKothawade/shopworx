@@ -133,12 +133,17 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
-                <v-checkbox
-                  hide-details
-                  :label="$t('maintenancePlan.active')"
-                  :disabled="saving"
-                  v-model="enabled"
-                ></v-checkbox>
+                <v-row>
+                  <v-col cols="12" sm="2">
+                    <v-checkbox
+                      hide-details
+                      class="ma-0 pa-0"
+                      :label="$t('maintenancePlan.active')"
+                      :disabled="saving"
+                      v-model="enabled"
+                    ></v-checkbox>
+                  </v-col>
+                </v-row>
               </v-card-text>
               <v-card-actions>
                 <v-btn

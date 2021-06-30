@@ -1,5 +1,5 @@
-import routes from './src/task-routes';
-import store from './src/task-store';
+import routes from './src/maintenance-task-routes';
+import store from './src/maintenance-task-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('task', store);
+    options.store.registerModule('maintenanceTask', store);
     loadLocaleMessages(options.i18n);
   },
 };

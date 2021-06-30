@@ -1,3 +1,33 @@
 {
-  "masters": "Master Data"
+  "masters": "มาสเตอร์ดาต้า",
+  "addNew": "เพิ่ม ข้อมูลใหม่",
+  "save": "บันทึก",
+  "delete": "ลบ",
+  "refresh": "รีเฟรซ",
+  "export": "เอ็กพอร์ต",
+  "downloadCSV": "ดาวน์โหลด ตัวอย่าง CSV",
+  "press": "กด",
+  "injectionmolding": "เครื่องฉีด",
+  "masterItems": {
+    "asset": "อุปกรณ์",
+    "reason": "เหตุผล",
+    "other": "อื่นๆ",
+    "meters": "มิเตอร์",
+    "mold": "โมล",
+    "tool": "เครื่องมือ",
+    "part": "ชิ้นงาน",
+    "partmatrix": "เมทริกซ์ชิ้นงาน",
+    "downtimereasons": "เหตุผลเครื่องจักรหยุด",
+    "rejectionreasons": "เหตุผลของเสีย",
+    "reworkreasons": "เหตุผลงานที่ต้องแก้ไข",
+    "scrapreasons": "เหตุผลงานสแครป",
+    "operator": "ผู้ปฏิบัติงาน"
+  },
+  "success": {
+    "DOWNLOADED": "ดาวน์โหลดข้อมูลในรูปแบบ CSV สำเร็จ",
+    "DATA_SAVED": "ข้อมูลถูกบันทึกเรียบร้อย!"
+  },
+  "error": {
+    "ERROR_CREATING_RECORD": "มีบางอย่างผิดปกติ (ปุ่มบันทึกใช้ในการสร้างข้อมูลใหม่เท่านั้น!)"
+  }
 }

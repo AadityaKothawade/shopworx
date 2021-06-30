@@ -3,7 +3,6 @@
     flat
     :class="isDark ? 'secondary' : 'primary'"
     dark
-    height="300px"
     rounded="lg"
   >
     <v-card-title primary-title>
@@ -18,7 +17,7 @@
     </v-card-title>
     <v-card-text>
       <v-row>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.machine') }}
           </div>
@@ -26,7 +25,7 @@
             {{ machine }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.type') }}
           </div>
@@ -36,7 +35,7 @@
         </v-col>
       </v-row>
       <v-row class="mt-2">
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.createdAt') }}
           </div>
@@ -44,7 +43,7 @@
             {{ createdAt }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.createdBy') }}
           </div>
@@ -52,7 +51,7 @@
             {{ createdBy }}
           </div>
         </v-col>
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.lastTriggered') }}
           </div>
@@ -62,7 +61,7 @@
         </v-col>
       </v-row>
       <v-row class="mt-2">
-        <v-col cols="4">
+        <v-col cols="12" sm="4">
           <div>
             {{ $t('maintenancePlan.checklist') }}
           </div>
@@ -89,6 +88,22 @@
           </div>
         </v-col>
       </v-row>
+      <v-row class="mt-2" v-if="adherenceInfo">
+        <v-col cols="12">
+          <div>
+            {{ $t('maintenancePlan.adherence') }}
+          </div>
+          <div class="font-weight-medium white--text">
+            <v-progress-linear
+              :height="25"
+              :color="isDark ? 'primary' : 'secondary'"
+              :value="adherenceInfo.adherence"
+            >
+              {{ adherenceInfo.completed }}/{{adherenceInfo.total}}
+            </v-progress-linear>
+          </div>
+        </v-col>
+      </v-row>
     </v-card-text>
   </v-card>
 </template>
@@ -97,12 +112,21 @@
 import {
   mapState,
   mapGetters,
+  mapActions,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
   name: 'PlanInfo',
   inject: ['theme'],
+  data() {
+    return {
+      adherenceInfo: null,
+    };
+  },
+  async created() {
+    this.adherenceInfo = await this.fetchPlanAdherence(this.plan.planid);
+  },
   computed: {
     ...mapState('maintenancePlanning', ['selectedPlan']),
     ...mapGetters('maintenancePlanning', ['planStatus']),
@@ -156,6 +180,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions('maintenancePlanning', ['fetchPlanAdherence']),
     getPlanStatus(status) {
       return this.planStatus(status);
     },

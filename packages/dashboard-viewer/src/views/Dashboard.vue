@@ -1,5 +1,6 @@
 <template>
-  <v-app>
+  <v-app id="dashboard-container">
+    <dashboard-connection-status />
     <v-app-bar
       app
       flat
@@ -61,7 +62,7 @@
     </v-app-bar>
     <v-main>
       <v-fade-transition mode="out-in">
-        <router-view id="dashboard-container" />
+        <router-view />
       </v-fade-transition>
     </v-main>
   </v-app>
@@ -70,11 +71,13 @@
 <script>
 import { mapGetters, mapMutations, mapState } from 'vuex';
 import SendToTv from '../components/SendToTv.vue';
+import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
 export default {
   name: 'Dashboard',
   components: {
     SendToTv,
+    DashboardConnectionStatus,
   },
   computed: {
     ...mapGetters('helper', ['isTV']),
