@@ -1,5 +1,5 @@
 import {
-  set, toggle, reactiveSetArray,
+  set, toggle, reactiveSetArray, reactiveRemoveArray,
 } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
@@ -22,6 +22,7 @@ export default ({
     selectedTask: [],
     operators: [],
     taskChecklist: null,
+    taskSpareparts: [],
   },
   mutations: {
     setCalendarRef: set('calendarRef'),
@@ -42,6 +43,9 @@ export default ({
     setSelectedTask: set('selectedTask'),
     setOperators: set('operators'),
     setTaskChecklist: set('taskChecklist'),
+    setTaskSpareparts: set('taskSpareparts'),
+    setSparepart: reactiveSetArray('taskSpareparts'),
+    removeSparepart: reactiveRemoveArray('taskSpareparts'),
   },
   actions: {
     fetchAssets: async ({ commit, dispatch }) => {
@@ -355,6 +359,148 @@ export default ({
         return true;
       }
       return false;
+    },
+
+    fetchTaskSpareparts: async ({ commit, dispatch }, taskId) => {
+      commit('setTaskSpareparts', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'replacement',
+          query: `?query=taskid=="${taskId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setTaskSpareparts', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMachineSpareParts: async ({ dispatch }, machineId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sparepartbindmachineposition',
+          query: `?query=machineid=="${machineId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const parts = sortArray(records, 'sparepartname');
+        return parts;
+      }
+      return [];
+    },
+
+    deleteSparepartById: async ({
+      state,
+      commit,
+      dispatch,
+    }, id) => {
+      const deleted = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: 'replacement',
+          id,
+        },
+        { root: true },
+      );
+      if (deleted) {
+        const { taskSpareparts } = state;
+        for (let i = 0; i < taskSpareparts.length; i += 1) {
+          // eslint-disable-next-line no-underscore-dangle
+          if (taskSpareparts[i]._id === id) {
+            commit('removeSparepart', {
+              index: i,
+            });
+          }
+        }
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'DELETED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'DELETED',
+        }, {
+          root: true,
+        });
+      }
+      return deleted;
+    },
+
+    updateSparepartById: async ({
+      state,
+      commit,
+      dispatch,
+    }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'replacement',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        const { taskSpareparts } = state;
+        for (let i = 0; i < taskSpareparts.length; i += 1) {
+          // eslint-disable-next-line no-underscore-dangle
+          if (taskSpareparts[i]._id === id) {
+            commit('setSparepart', {
+              index: i,
+              payload: {
+                ...taskSpareparts[i],
+                ...payload,
+              },
+            });
+          }
+        }
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'UPDATED',
+        }, {
+          root: true,
+        });
+        return true;
+      }
+      commit('helper/setAlert', {
+        show: true,
+        type: 'error',
+        message: 'UPDATED',
+      }, {
+        root: true,
+      });
+      return false;
+    },
+
+    addSparepart: async ({ state, commit, dispatch }, payload) => {
+      const added = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'replacement',
+          payload,
+        },
+        { root: true },
+      );
+      if (added) {
+        const { taskSpareparts } = state;
+        const item = { ...payload, _id: added.id };
+        commit('setTaskSpareparts', [
+          item,
+          ...taskSpareparts,
+        ]);
+      }
+      return added;
     },
   },
   getters: {

@@ -53,9 +53,10 @@
     "validationDateAfter": "所选日期应在{date}之后",
     "operatorList": "分配运营商",
     "taskReporting": "维护报告",
-    "spareparts": "备件",
+    "spareparts": "备件更换",
     "checklistCount": "打开检查点：{open}的{total}",
     "noChecklist": "没有找到清单！",
-    "start": "开始"
+    "start": "开始",
+    "quantity": "数量"
   }
 }

@@ -31,6 +31,8 @@
     <v-card-text>
       <v-tabs
         grow
+        center-active
+        show-arrows
         v-model="tab"
       >
         <v-tab
@@ -83,7 +85,8 @@ export default {
       return this.task.status !== 'assigned';
     },
     disableComplete() {
-      return this.task.status !== 'in progress';
+      return this.task.status !== 'in progress'
+      || this.openItems !== 0;
     },
     totalCount() {
       return (this.taskChecklist && this.taskChecklist.totalCount) || 0;

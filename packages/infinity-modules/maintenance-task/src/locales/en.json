@@ -53,9 +53,10 @@
     "validationDateAfter": "Selected date should be after {date}",
     "operatorList": "Assign operators",
     "taskReporting": "Maintenance reporting",
-    "spareparts": "Spare parts",
+    "spareparts": "Spare part replacement",
     "checklistCount": "Open checkpoints: {open} of {total}",
     "noChecklist": "No checklist found!",
-    "start": "Start"
+    "start": "Start",
+    "quantity": "Quantity"
   }
 }

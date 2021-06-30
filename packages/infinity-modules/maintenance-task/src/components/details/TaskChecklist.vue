@@ -1,10 +1,10 @@
 <template>
-  <div class="mt-2">
+  <v-card flat>
     <v-progress-linear
       :indeterminate="true"
       v-if="loading"
     ></v-progress-linear>
-    <template v-else-if="totalCount && !loading">
+    <v-card-text v-else-if="totalCount && !loading">
       <v-tabs
         v-model="tab"
       >
@@ -24,11 +24,11 @@
           {{groupData.values}}
         </v-tab-item>
       </v-tabs-items>
-    </template>
-    <template v-else>
+    </v-card-text>
+    <v-card-text v-else>
       {{ $t('maintenanceTask.noChecklist') }}
-    </template>
-  </div>
+    </v-card-text>
+  </v-card>
 </template>
 
 <script>

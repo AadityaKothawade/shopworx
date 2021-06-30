@@ -248,7 +248,6 @@ export default ({
         commit('setSpareparts', records);
         return true;
       }
-      commit('setSpareparts', []);
       return false;
     },
 
