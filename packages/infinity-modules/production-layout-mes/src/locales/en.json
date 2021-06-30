@@ -8,7 +8,7 @@
     "Number Required": "Number Field Should Not be Empty",
     "ERROR_CREATING_SUBLINE": "Error in Creating SUBLINE",
     "GREATER_DATE": "Select Greater Date from Manufacturing Date",
-    "SELECT_TO_DATE": "{to date} can not be left empty"
+    "SELECT_TO_DATE": "{Usg Start Date} can not be left empty"
   },
   "success": {
     "No_CHANGE_EXSIST_NO": "Again Saved with Existing Number",
