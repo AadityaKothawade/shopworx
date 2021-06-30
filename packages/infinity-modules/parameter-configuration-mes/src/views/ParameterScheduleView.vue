@@ -1162,38 +1162,45 @@ export default {
       const results = await Promise.all(
         this.parameterSelected.map((parameter) => this.deleteParameter(parameter.id)),
       );
-      const selectedSubStaionlist = this.parameterSelected.map((sl) => sl.substationid);
+      const selectedSubStaionlist = this.parameterSelected.map((sl) => `process_${sl.substationid}`);
       await this.getSubStationIdElement(selectedSubStaionlist[0]);
-      const listT = this.subStationElementDeatils;
-      // const FilteredTags = listT.tags.map((t,e) => t.id, e.elementId);
-      let FilteredTags = listT.tags.map((obj) => ({
-        id: obj.id,
-        elementId: obj.elementId,
-      }));
+      // DISABLE ONLY SELECTED TAGS
       let payloadData = [];
-      FilteredTags.forEach(async (tag) => {
-        payloadData.push({
-          tagId: tag.id,
-          elementId: tag.elementId,
-          status: 'INACTIVE',
+      if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
+        this.subStationElementDeatils.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
         });
-      });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
       // on delete update the tags of traceability element
       const listTags = await this.getElementDetails('traceability');
-      // const FilteredTags = listT.tags.map((t,e) => t.id, e.elementId);
-      FilteredTags = listTags.tags.map((obj) => ({
-        id: obj.id,
-        elementId: obj.elementId,
-      }));
       payloadData = [];
-      FilteredTags.forEach(async (tag) => {
-        payloadData.push({
-          tagId: tag.id,
-          elementId: tag.elementId,
-          status: 'INACTIVE',
+      if (listTags && listTags.tags) {
+        listTags.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
         });
-      });
-      await this.updateTagStatus(payloadData);
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
       if (results.every((bool) => bool === true)) {
         this.saving = true;
         const parameterList = await this.getParameterListRecords(this.getQuery());
