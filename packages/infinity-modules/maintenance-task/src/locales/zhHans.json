@@ -57,6 +57,12 @@
     "checklistCount": "打开检查点：{open}的{total}",
     "noChecklist": "没有找到清单！",
     "start": "开始",
-    "quantity": "数量"
+    "quantity": "数量",
+    "solutionName": "名称",
+    "description": "描述",
+    "upper": "上",
+    "lower": "降低",
+    "value": "价值",
+    "result": "结果"
   }
 }

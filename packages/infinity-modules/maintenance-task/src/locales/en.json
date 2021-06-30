@@ -57,6 +57,12 @@
     "checklistCount": "Open checkpoints: {open} of {total}",
     "noChecklist": "No checklist found!",
     "start": "Start",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "solutionName": "Name",
+    "description": "Description",
+    "upper": "Upper",
+    "lower": "Lower",
+    "value": "Value",
+    "result": "Result"
   }
 }

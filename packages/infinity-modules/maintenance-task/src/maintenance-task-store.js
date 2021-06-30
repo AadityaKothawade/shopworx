@@ -361,6 +361,19 @@ export default ({
       return false;
     },
 
+    updateTaskChecklistById: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'taskdetail',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      return updated;
+    },
+
     fetchTaskSpareparts: async ({ commit, dispatch }, taskId) => {
       commit('setTaskSpareparts', []);
       const records = await dispatch(

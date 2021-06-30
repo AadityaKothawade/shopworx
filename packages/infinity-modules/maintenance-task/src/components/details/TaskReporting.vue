@@ -93,7 +93,7 @@ export default {
     },
     openItems() {
       return (this.taskChecklist && this.taskChecklist.results
-        .filter((d) => d.result !== '' || d.result !== null || d.result !== undefined)
+        .filter((d) => d.result === '')
         .length) || 0;
     },
   },

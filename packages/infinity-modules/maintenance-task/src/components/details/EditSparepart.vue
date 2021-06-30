@@ -48,7 +48,7 @@
             outlined
             :label="$t('maintenanceTask.quantity')"
             :disabled="saving"
-            :rules="[(v) => (!!v || v === 0) || $t('maintenancePlan.required')]"
+            :rules="[(v) => !!v || $t('maintenancePlan.required')]"
             v-model.number="item.quantity"
           ></v-text-field>
         </v-card-text>
