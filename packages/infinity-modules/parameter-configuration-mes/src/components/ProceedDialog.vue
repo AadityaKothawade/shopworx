@@ -238,7 +238,7 @@ export default {
       const createResult = await this.createParameterList(this.payloadData);
       this.dialog = false;
       if (createResult) {
-        this.$root.$emit('passedFlagOfValidations', true);
+        this.$root.$emit('passedFlagOfValidations', this.payloadData);
         this.setAlert({
           show: true,
           type: 'success',

@@ -606,25 +606,7 @@ export default {
       duplicateNames: [],
       duplicateNameFromDB: [],
       parametersToUpload: [],
-      // responce: [],
-      // validBitNumber: [],
-      // optionalRes: [],
-      // resLen: [],
-      // paramLength: [],
-      // dataForCreation: [],
-      // duplicateBnum: [],
-      // duplicateStartnum: [],
-      // dupDbAddress: [],
-      // dummyCombo: [],
-      // dummyNames: [],
-      // dummyParamsDb: [],
-      // validateFlag: true,
       savingImport: false,
-      // duplicateCombination: [],
-      // importArray: [],
-      // emptyDataList: [],
-      dataForTracebilityElement: [],
-      tracibilityExecution: false,
     };
   },
   async created() {
@@ -654,10 +636,10 @@ export default {
       }
     });
     this.$root.$on('passedFlagOfValidations', (data) => {
-      const getTrue = data;
-      if (getTrue) {
-        this.tracibilityExecution = true;
-        this.executeTracebilityLogic(getTrue);
+      // const getTrue = data;
+      if (data && data.length) {
+        // this.tracibilityExecution = true;
+        this.addTags(data);
       }
     });
   },
@@ -1232,7 +1214,6 @@ export default {
       const { data } = await csvParser.parse(files[0]);
       if (data.length) {
         // TODO - MOVE BELOW CODE TO A FUNCTION
-        // processAndValidate(data);
         this.resetUploadData();
         data.forEach((item, index) => {
           item.protocol = item.protocol.toUpperCase();
@@ -1310,9 +1291,6 @@ export default {
           }
           item.name = item.name.toLowerCase().replace(/\W/g, '');
           item.assetid = 4;
-          // TODO - remove below deletion
-          delete item.monitorvalue;
-          delete item.status;
         });
         const parameterNames = data.map((item) => item.name);
         this.duplicateNames = parameterNames.map((item) => item)
@@ -1387,7 +1365,6 @@ export default {
           });
         }
         this.parametersToUpload = data;
-        this.dataForTracebilityElement = data;
         this.$root.$emit('parameterCreation', true);
       } else {
         this.savingImport = false;
@@ -1398,8 +1375,8 @@ export default {
         });
       }
     },
-    async executeTracebilityLogic(val) {
-      if (val) {
+    async addTags(uploadedParameter) {
+      if (uploadedParameter) {
         this.savingImport = true;
         await this.getParameterListRecords(this.parameterListQuery());
         const tagList = [];
@@ -1421,7 +1398,7 @@ export default {
           newObjTag.emgTagType = 'String';
           newObjTag.elementId = newElement;
           tagList.push(newObjTag);
-          this.dataForTracebilityElement.forEach((item) => {
+          uploadedParameter.forEach((item) => {
             if (
               Number(item.parametercategory) === 15
                 || Number(item.parametercategory) === 17
@@ -1456,7 +1433,7 @@ export default {
             }
           });
         } else {
-          this.dataForTracebilityElement.forEach((item) => {
+          uploadedParameter.forEach((item) => {
             if (
               Number(item.parametercategory) === 15
                 || Number(item.parametercategory) === 17
@@ -1501,11 +1478,7 @@ export default {
               type: 'success',
               message: 'IMPORT_PARAMETER_LIST',
             });
-            this.tracibilityExecution = false;
-            this.savingImport = false;
           } else {
-            this.tracibilityExecution = false;
-            this.savingImport = false;
             this.setAlert({
               show: true,
               type: 'error',
@@ -1514,6 +1487,7 @@ export default {
           }
         }
       }
+      this.savingImport = false;
       document.getElementById('uploadFiles').value = null;
     },
     addToZip(file) {
