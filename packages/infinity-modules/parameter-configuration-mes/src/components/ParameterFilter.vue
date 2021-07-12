@@ -302,28 +302,28 @@ export default {
     ...mapActions('parameterConfigurationMes', ['getParameterListRecords', 'getSublineList', 'getStationList', 'getSubstationList']),
     async btnApply() {
       let query = `?query=protocol=="${this.protocol}"`;
-      if (this.selectedParameterName) {
-        query += `name=="${this.selectedParameterName}"%26%26`;
+      if (this.lineValue) {
+        query += `%26%26lineid==${this.lineValue}`;
       }
-      if (this.selectedParameterDirection) {
-        query += `parameterdirection=="${this.selectedParameterDirection}"%26%26`;
+      if (this.sublineValue) {
+        query += `%26%26sublineid=="${this.sublineValue}"`;
       }
-      if (this.selectedParameterCategory) {
-        query += `parametercategory=="${this.selectedParameterCategory}"%26%26`;
-      }
-      if (this.selectedParameterDatatype) {
-        query += `datatype=="${this.selectedParameterDatatype}"%26%26`;
+      if (this.stationValue) {
+        query += `%26%26stationid=="${this.stationValue}"`;
       }
       if (this.substationValue) {
-        query += `substationid=="${this.substationValue}"`;
-      } else {
-        query += `stationid=="${this.stationValue || null}"`;
+        query += `%26%26substationid=="${this.substationValue}"`;
       }
-      if (query === '?query=') {
-        query = '?sortquery=sequence==1';
-      } else {
-        query += '&sortquery=sequence==1';
+      if (this.selectedParameterName) {
+        query += `%26%26name=="${this.selectedParameterName}"`;
       }
+      if (this.selectedParameterCategory) {
+        query += `%26%26parametercategory=="${this.selectedParameterCategory}"`;
+      }
+      if (this.selectedParameterDatatype) {
+        query += `%26%26datatype=="${this.selectedParameterDatatype}"`;
+      }
+      query += '&sortquery=sequence==1';
       this.saving = true;
       await this.getParameterListRecords(query);
       this.saving = false;
@@ -331,7 +331,7 @@ export default {
       this.setApply(true);
     },
     btnReset() {
-      this.getParameterListRecords('?query=stationid==null&sortquery=sequence==1');
+      this.getParameterListRecords(`?query=protocol=="${this.selectedProtocol}"&sortquery=sequence==1`);
       this.toggleFilter();
       this.selectedParameterName = '';
       this.selectedParameterDirection = '';
