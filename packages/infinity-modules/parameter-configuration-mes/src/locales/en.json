@@ -28,6 +28,18 @@
     "IMPORT_EMPTY_FILE": "File you choose to import is an empty",
     "EMPTY_COLUMN_ERROR_OPTIONAL": "Below location Special character, Space or Empty Value Found(optional field)",
     "OPTIONAL_EMPTY_FIELDS": "Empty cell or Blank space found!",
-    "ROW_LIMIT": "Number of parameters inside the file exceeded limit of 1000"
+    "ROW_LIMIT": "Number of parameters inside the file exceeded limit of 1000",
+    "INCORRECT_PROTOCOL": "Selected ptotocol does not match. Please check the file.",
+    "INVALID_BIT": "Invalid bit number found. Allowed values 0-7.",
+    "INVALID_DATA_TYPE": "Invalid data type found. Please check master(Data Types) for vaild options.",
+    "INVALID_PARAMETER_CATEGORY": "Invalid parameter category found. Please check master(Parameter Category) for vaild options.",
+    "INVALID_PAID": "Invalid Pre-Analyzer ID. Please verify.",
+    "INVALID_MULTIPLICATION_FACTOR": "Invalid value for multiplication factor. Values should be numbers.",
+    "INVALID_PLC_PARAMETER": "Invalid plc_parameter value. Please verify.",
+    "INVALID_NODEID": "Invalid node id value. Please verify.",
+    "DULPICATE_COMBINATION_DB": "Below combination is already present. Please use unique combination.",
+    "DUPLICATE_COMBINATION_LIST": "Duplicate value not allowed for below combination.",
+    "DUPLICATE_NAME": "Duplicate parameter name found in the file. Please verify.",
+    "DUPLICATE_NAME_DB": "Parameter name already present. Please use unique parameter name"
   }
 }
