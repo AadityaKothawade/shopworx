@@ -52,7 +52,7 @@ export default {
         'element/getRecords',
         {
           elementName: 'bulktype',
-          query: '?query=key==3||key==4',
+          query: '?query=key==3%7C%7Ckey==4',
         },
         { root: true },
       );

@@ -229,7 +229,7 @@ export default {
       const getAssetId = this.assets
         .filter((item) => item.status === 'ACTIVE')
         .reduce((acc, item) => acc + item.id, 0);
-      let query = `?query=assetid==${getAssetId}||assetid==0%26%26status!="new"`;
+      let query = `?query=assetid==${getAssetId}%7C%7Cassetid==0%26%26status!="new"`;
       if (this.startdateValue) {
         const start = new Date(dayStart(new Date(this.startdateValue))).getTime();
         query += `%26%26planendtime>${start}`;
