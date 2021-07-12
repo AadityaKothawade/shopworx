@@ -7,9 +7,21 @@
 
 // APIs to interact with
 
-// Set session id on login
-export const onLogin = (sessionId) => {
-  App.onLogin(sessionId);
+// Set session id, identifier and password on login
+export const onLogin = ({
+  sessionId,
+  identifier,
+  password,
+  loginMethod = 'PASSWORD',
+  remember = true,
+}) => {
+  App.onLogin(
+    sessionId,
+    identifier,
+    password,
+    loginMethod,
+    remember,
+  );
 };
 
 // Remove session id on logout
