@@ -27,7 +27,7 @@ export default {
   },
   async created() {
     this.loading = true;
-    await this.getRecords('?query=status=="in progress"||status=="assigned"');
+    await this.getRecords('?query=status=="in progress"%7C%7Cstatus=="assigned"');
     const start = new Date(dayStart(new Date())).getTime();
     const end = new Date(dayEnd(new Date())).getTime();
     this.today = await this.getRecordsByQuery(

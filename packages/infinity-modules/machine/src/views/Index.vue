@@ -145,7 +145,7 @@ export default {
       const getAssetId = this.assets
         .filter((item) => item.status === 'ACTIVE')
         .reduce((acc, item) => acc + item.id, 0);
-      let query = `?query=assetid==${getAssetId}||assetid==0`;
+      let query = `?query=assetid==${getAssetId}%7C%7Cassetid==0`;
       if (this.lineValue) {
         query += `%26%26lineid==${this.lineValue}`;
       }
