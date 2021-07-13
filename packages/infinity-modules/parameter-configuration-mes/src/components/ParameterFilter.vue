@@ -298,7 +298,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('parameterConfigurationMes', ['setFilter', 'toggleFilter', 'setApply', 'setLineValue', 'setSublineValue', 'setStationValue', 'setSubstationValue', 'setSelectedParameterName', 'setSelectedParameterDirection', 'setSelectedParameterCategory', 'setSselectedParameterDatatype']),
+    ...mapMutations('parameterConfigurationMes', ['setFilter', 'toggleFilter', 'setApply', 'setLineValue', 'setSublineValue', 'setStationValue', 'setSubstationValue', 'setSelectedParameterName', 'setSelectedParameterDirection', 'setSelectedParameterCategory', 'setSelectedParameterDatatype']),
     ...mapActions('parameterConfigurationMes', ['getParameterListRecords', 'getSublineList', 'getStationList', 'getSubstationList']),
     async btnApply() {
       let query = `?query=protocol=="${this.protocol}"`;
@@ -332,16 +332,14 @@ export default {
     },
     btnReset() {
       this.getParameterListRecords(`?query=protocol=="${this.selectedProtocol}"&sortquery=sequence==1`);
+      this.setLineValue(null);
+      this.setSublineValue(null);
+      this.setStationValue(null);
+      this.setSubstationValue(null);
+      this.setSelectedParameterName(null);
+      this.setSelectedParameterCategory(null);
+      this.setSelectedParameterDatatype(null);
       this.toggleFilter();
-      this.selectedParameterName = '';
-      this.selectedParameterDirection = '';
-      this.selectedParameterCategory = '';
-      this.selectedParameterDatatype = '';
-      this.selectedParameterStartAdress = '';
-      this.line = '';
-      this.subline = '';
-      this.station = '';
-      this.substation = '';
     },
   },
 };
