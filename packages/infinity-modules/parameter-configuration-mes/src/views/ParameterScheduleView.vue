@@ -1020,14 +1020,14 @@ export default {
       }
       if (results.every((bool) => bool === true)) {
         this.saving = true;
-        const parameterList = await this.getParameterListRecords(this.parameterListQuery());
-        if (parameterList.length === 0) {
-          this.setSelectedParameterName(null);
-          // this.setSelectedParameterDirection(null);
-          this.setSelectedParameterCategory(null);
-          this.setSelectedParameterDatatype(null);
-          await this.getParameterListRecords(this.parameterListQuery());
-        }
+        await this.getParameterListRecords(this.parameterListQuery());
+        // if (parameterList.length === 0) {
+        //   this.setSelectedParameterName(null);
+        //   // this.setSelectedParameterDirection(null);
+        //   this.setSelectedParameterCategory(null);
+        //   this.setSelectedParameterDatatype(null);
+        //   await this.getParameterListRecords(this.parameterListQuery());
+        // }
         this.saving = false;
         this.confirmDialog = false;
         this.parameterSelected = [];
