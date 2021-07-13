@@ -1,5 +1,6 @@
 <template>
   <v-app v-if="!dashboardLoading">
+    <dashboard-connection-status />
     <v-app-bar
       app
       flat
@@ -63,9 +64,13 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
+import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
 export default {
   name: 'Home',
+  components: {
+    DashboardConnectionStatus,
+  },
   data() {
     return {
       links: [

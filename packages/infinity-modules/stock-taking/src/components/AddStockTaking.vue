@@ -221,7 +221,7 @@ export default {
       if (this.typeValue) {
         query += `%26%26type==${this.typeValue}`;
       } else {
-        query += '%26%26type==3||type==4';
+        query += '%26%26type==3%7C%7Ctype==4';
       }
       return query;
     },

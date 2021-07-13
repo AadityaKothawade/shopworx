@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/maintenance-plan
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **maintenance-plan:** added operator names to task list ([6d79896](https://bitbucket.org/entrib/shopworx/commits/6d7989666c11a7690218f40ef52549ab67b28d46))
+* **maintenance-plan:** fixed layout issues ([71223a0](https://bitbucket.org/entrib/shopworx/commits/71223a0bbcab370a0a6d43d424f3f30ef83a63a3))
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed sparepart binding ([93ad8ed](https://bitbucket.org/entrib/shopworx/commits/93ad8eda695ad7e1180cbe101707c24b1de413a5))
+
+
+### Features
+
+* **maintenance-plan:** added maintenance plan adherence to info widget ([ca12f37](https://bitbucket.org/entrib/shopworx/commits/ca12f3723b192e1d6b7598e1c8d185a323c97fb5))
+
+
+
+
+
 ## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
 
 

@@ -77,8 +77,10 @@
     "PASSWORD_RESET": "新密码已发送到注册的电子邮件/电话。",
     "UPDATED": "已更新!",
     "PLAN_CREATED": "计划已创建!",
+    "TASK_CREATED": "任务创建！",
     "PLAN_IMPORTED": "计划已导入!",
     "PLAN_UPDATED": "计划已更新!",
+    "TASK_UPDATED": "任务更新！",
     "PLAN_DELETED": "计划已被删除!",
     "ASSET_UPDATE": "资产已更新!",
     "CREATED_RECORD": "记录已添加成功!",
@@ -110,7 +112,9 @@
     "MISSING_BUSINESS_HOUR": "时间应该按顺序安排，请核实您的数据。",
     "INVALID_HOURS_SUM": "你的总时间应该是24小时，请核实您的数据。",
     "ERROR_CREATING_PLAN": "创建计划时出错，请重试。",
+    "ERROR_CREATING_TASK": "创建任务时出错，请重试。",
     "PLAN_UPDATED": "更新计划时出错，请刷新后重试。",
+    "TASK_UPDATED": "更新任务时出错，请刷新并重试。",
     "PLAN_DELETED": "删除计划时出错，请刷新后重试。",
     "ASSET_UPDATE": "更新资产配置时出错，请重试。",
     "ERROR_UPDATING_PLAN": "更新计划时出错，请重试。",
@@ -126,7 +130,9 @@
     "MATRIX_UPDATE": "工艺参数更新错误。请重试。",
     "ROLE_CREATED": "创建角色时出错，请重试。",
     "ROLE_CREATE_RETRY": "角色创建成功，但是我们不能定义角色访问权限，请更新表中的权限。",
-    "EXPORT_REQUEST": "您没有导出数据的权限。"
+    "EXPORT_REQUEST": "您没有导出数据的权限。",
+    "INVALID_STOCK_QTY": "Sparepart的库存数量无效。请纠正并重试。",
+    "EMPTY_SPAREPART": "无效的备件数量。请纠正并重试。"
   },
   "fields": {
     "email": "邮件",
@@ -154,6 +160,7 @@
     "delaytime": "延迟时间",
     "familyactivecavity": "实际使用模穴数",
     "scheduledstart": "计划开始时间",
+    "scheduledend": "预定的结束",
     "rejectedQuantity": "数量",
     "rejectionReason": "原因",
     "reworkQuantity": "数量",
@@ -167,7 +174,8 @@
     "planname": "计划名称",
     "solutionname": "清单",
     "maintenancecount": "生产计数",
-    "maintenancecron": "重复规则"
+    "maintenancecron": "重复规则",
+    "taskname": "任务名称"
   },
   "snackbar": {
     "close": "关闭",
@@ -303,7 +311,23 @@
     "formBuilder": "表单生成器",
     "eLogbook": "电子表单",
     "calibrationApp": "标定",
-    "productionProcess": "产品状态面板"
+    "productionProcess": "产品状态面板",
+    "operator": "操作员",
+    "solution": "解决方案",
+    "station": "站",
+    "maintenancePlan": "维护维护",
+    "maintenanceTask": "维护任务",
+    "cron": "克朗",
+    "machine": "机器",
+    "tpm": "维护",
+    "warehouse": "仓库",
+    "manualInbound": "手动入站",
+    "manualOutbound": "手动出轨",
+    "stockTaking": "股羚羊g",
+    "andon": "安多恩",
+    "poProductionDashboard": "整体生产信息",
+    "poPredictionDashboard": "整体预测信息",
+    "rstProcessDashboard": "处理仪表板"
   },
   "account": {
     "account": "账户",

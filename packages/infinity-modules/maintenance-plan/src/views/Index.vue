@@ -38,6 +38,7 @@ export default {
       this.fetchMachines(),
       this.fetchSolutions(),
       this.fetchCrons(),
+      this.fetchOperators(),
       this.fetchAssets(),
     ]);
     this.loading = false;
@@ -49,6 +50,7 @@ export default {
       'fetchMachines',
       'fetchSolutions',
       'fetchCrons',
+      'fetchOperators',
       'fetchAssets',
     ]),
   },

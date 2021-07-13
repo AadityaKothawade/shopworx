@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/user-dashboard
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Features
+
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+
+
+
+
+
 ## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
 
 **Note:** Version bump only for package @shopworx/user-dashboard

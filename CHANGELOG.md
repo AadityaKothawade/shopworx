@@ -3,6 +3,45 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+
+### Bug Fixes
+
+* **maintenance:** fixed API URL encoding ([01c5b71](https://bitbucket.org/entrib/shopworx/commits/01c5b7164489a3377cea9b599b8fc532c3f37aff))
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **iOS:** fixed infinity drawer double click issue for iOS ([c02dac7](https://bitbucket.org/entrib/shopworx/commits/c02dac7d27017858d9202bc7aa5680c89e28de42))
+* **locale:** updated locale for infinity menu items ([50dc54c](https://bitbucket.org/entrib/shopworx/commits/50dc54c9656be3e6c2b8adc7e63eedefcd8ee454))
+* **maintenance-plan:** added operator names to task list ([6d79896](https://bitbucket.org/entrib/shopworx/commits/6d7989666c11a7690218f40ef52549ab67b28d46))
+* **maintenance-plan:** fixed layout issues ([71223a0](https://bitbucket.org/entrib/shopworx/commits/71223a0bbcab370a0a6d43d424f3f30ef83a63a3))
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed checklist saving ([60d92c2](https://bitbucket.org/entrib/shopworx/commits/60d92c26a85de3d4f6749e2fbd16cb4f27df2a3b))
+* **maintenance-task:** fixed operator assignment ([3f0c7e9](https://bitbucket.org/entrib/shopworx/commits/3f0c7e94d16246c7e8c6ca2c37e734436c9017c0))
+* **maintenance-task:** fixed sparepart binding ([93ad8ed](https://bitbucket.org/entrib/shopworx/commits/93ad8eda695ad7e1180cbe101707c24b1de413a5))
+* **maintenance-task:** fixed task completion ([d77dd4a](https://bitbucket.org/entrib/shopworx/commits/d77dd4a8d17198b7947f202111e7ca2040ccd56c))
+* **production-planning:** fixed asset configuration ([6c89c7b](https://bitbucket.org/entrib/shopworx/commits/6c89c7b2503ae28f1c1b5a884a0e4d9cc2447a00))
+
+
+### Features
+
+* **dashboard-viewer:** added server connection status indication ([b50163a](https://bitbucket.org/entrib/shopworx/commits/b50163a3f196ae69fae2f83f41c6ae292c920987))
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+* **maintenance-plan:** added maintenance plan adherence to info widget ([ca12f37](https://bitbucket.org/entrib/shopworx/commits/ca12f3723b192e1d6b7598e1c8d185a323c97fb5))
+* **master-data:** added status bar to ag grid with record count ([247db87](https://bitbucket.org/entrib/shopworx/commits/247db87d8414b9d86b8e53433f7e62fd64303aa2))
+
+
+
+
+
 ## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
 
 

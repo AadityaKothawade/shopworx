@@ -1,3 +1,30 @@
 {
-  "reportviewer": "Reports"
+  "reports": {
+    "category": {
+      "production": "รายงานการผลิต",
+      "maintenance": "รายงานซ่อมบำรุง",
+      "downtime": "รายงานเครื่องจักรหยุด",
+      "quality": "รายงานคุณภาพ",
+      "performance": "รายการประสิทธิภาพ",
+      "utility": "รายงานยูทิลิตี้"
+    }
+  },
+  "noReports": "ไม่พบรายงาน",
+  "reportsLoading": "If you torture the data long enough, it will confess.",
+  "save": "บันทึก",
+  "saved": "บันทึกแล้ว",
+  "saveAs": "บันทึกเป็น...",
+  "reportsLabel": "รายงาน",
+  "export": "เอ็กพอร์ต",
+  "to": "ถึง",
+  "ok": "OK",
+  "hideChart": "ซ่อนกราฟ",
+  "showChart": "แสดงกราฟ",
+  "saveAsTitle": "บันทึกรายงานใหม่",
+  "reportTitleInput": "ตั้งชื่อรายงาน",
+  "HOURLY": "รายชั่วโมง",
+  "SHIFTWISE": "ตามกะ",
+  "DAILY": "รายวัน",
+  "WEEKLY": "รายสัปดาห์",
+  "MONTHLY": "รายเดือน"
 }

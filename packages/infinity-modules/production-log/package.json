@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/production-log",
-  "version": "4.3.7",
+  "version": "4.3.8-patch.1",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.3.7",
+    "@shopworx/services": "^4.3.8-patch.1",
     "vuex": "^3.5.1"
   },
   "devDependencies": {

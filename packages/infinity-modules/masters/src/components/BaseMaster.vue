@@ -1,15 +1,12 @@
 <template>
-  <v-card
-    flat
-    class="transparent"
-    style="height: 100%"
-  >
+  <v-card flat class="transparent" style="height: 100%">
     <v-progress-linear indeterminate v-show="loading"></v-progress-linear>
 
     <ag-grid-vue
       v-show="!loading"
       :rowData="rowData"
       :class="agGridTheme"
+      :statusBar="statusBar"
       rowSelection="multiple"
       :columnDefs="columnDefs"
       :gridOptions="gridOptions"
@@ -19,7 +16,7 @@
       :localeText="agGridLocaleText"
       :suppressRowClickSelection="true"
       :suppressDragLeaveHidesColumns="true"
-      style="width: 100%; height: 400px;"
+      style="width: 100%; height: 500px"
       @cellValueChanged="modifyData($event)"
       @selection-changed="onSelectionChanged"
     />
@@ -28,20 +25,15 @@
 
 <script>
 /* eslint-disable */
-import {
-  mapActions,
-  mapGetters,
-  mapState,
-  mapMutations,
-} from 'vuex';
-import { AgGridVue } from 'ag-grid-vue';
-import 'ag-grid-community/dist/styles/ag-grid.css';
-import 'ag-grid-community/dist/styles/ag-theme-balham.css';
-import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
-import CSVParser from '@shopworx/services/util/csv.service';
+import { mapActions, mapGetters, mapState, mapMutations } from "vuex";
+import { AgGridVue } from "ag-grid-vue";
+import "ag-grid-community/dist/styles/ag-grid.css";
+import "ag-grid-community/dist/styles/ag-theme-balham.css";
+import "ag-grid-community/dist/styles/ag-theme-balham-dark.css";
+import CSVParser from "@shopworx/services/util/csv.service";
 
 export default {
-  name: 'BaseMaster',
+  name: "BaseMaster",
   components: {
     AgGridVue,
   },
@@ -60,6 +52,7 @@ export default {
   },
   data() {
     return {
+      statusBar: null,
       rowData: null,
       newData: [],
       updateData: [],
@@ -77,16 +70,16 @@ export default {
     };
   },
   computed: {
-    ...mapState('masters', ['records']),
-    ...mapGetters('masters', ['getTags', 'getAssets']),
-    ...mapGetters('helper', ['agGridLocaleText', 'agGridTheme']),
+    ...mapState("masters", ["records"]),
+    ...mapGetters("masters", ["getTags", "getAssets"]),
+    ...mapGetters("helper", ["agGridLocaleText", "agGridTheme"]),
     tags() {
       return this.getTags(this.id, this.assetId);
     },
     assetName() {
       return this.assetId !== 0
         ? this.getAssets(this.id).find((a) => a.id === this.assetId).assetName
-        : '';
+        : "";
     },
   },
   watch: {
@@ -104,6 +97,15 @@ export default {
     this.gridOptions = {
       stopEditingWhenGridLosesFocus: true,
     };
+    this.statusBar = {
+      statusPanels: [
+        {
+          statusPanel: "agTotalAndFilteredRowCountComponent",
+          align: "left",
+        },
+        { statusPanel: 'agSelectedRowCountComponent' },
+      ],
+    };
     this.defaultColDef = {
       filter: true,
       editable: true,
@@ -116,7 +118,7 @@ export default {
     this.setRowData();
     this.setColumnDefs();
     this.rowClassRules = {
-      yellow: 'data.edited',
+      yellow: "data.edited",
     };
   },
   mounted() {
@@ -126,22 +128,22 @@ export default {
     this.gridApi.sizeColumnsToFit();
   },
   methods: {
-    ...mapActions('masters', [
-      'getRecords',
-      'getRecordsAfterUpdate',
-      'postBulkRecords',
-      'updateRecord'
+    ...mapActions("masters", [
+      "getRecords",
+      "getRecordsAfterUpdate",
+      "postBulkRecords",
+      "updateRecord",
     ]),
-    ...mapMutations('helper', ['setAlert']),
+    ...mapMutations("helper", ["setAlert"]),
     async fetchRecords() {
       this.loading = true;
-      this.$emit('savebtnshow', false);
-      this.$emit('deletebtnshow', false);
+      this.$emit("savebtnshow", false);
+      this.$emit("deletebtnshow", false);
       await this.getRecords({
         elementName: this.id,
         assetId: this.assetId,
       });
-      this.$emit('on-fetch');
+      this.$emit("on-fetch");
       this.loading = false;
     },
     setRowData() {
@@ -149,7 +151,7 @@ export default {
     },
     setColumnDefs() {
       this.columnDefs = this.tags.map((tag) => ({
-        headerName: `${tag.tagDescription}${tag.required ? '*' : ''}`,
+        headerName: `${tag.tagDescription}${tag.required ? "*" : ""}`,
         field: tag.tagName,
       }));
     },
@@ -167,7 +169,7 @@ export default {
     },
     onSelectionChanged(event) {
       this.rowsSelected = event.api.getSelectedRows().length > 0;
-      this.$emit('deletebtnshow', this.rowsSelected);
+      this.$emit("deletebtnshow", this.rowsSelected);
     },
     addRow() {
       this.gridApi.applyTransaction({
@@ -185,7 +187,7 @@ export default {
     },
     modifyData(event) {
       this.rowData[event.rowIndex].edited = true;
-      this.$emit('savebtnshow', true);
+      this.$emit("savebtnshow", true);
       const currentCell = this.gridApi.getEditingCells()[0];
       this.gridApi.redrawRows();
 
@@ -196,11 +198,15 @@ export default {
         });
       }
 
-      const updateDataIndex = this.updateData.findIndex((x) => x._id === event.data._id);
-      const newDataIndex = this.newData.findIndex((x) => x.rowIndex === event.rowIndex);
+      const updateDataIndex = this.updateData.findIndex(
+        (x) => x._id === event.data._id
+      );
+      const newDataIndex = this.newData.findIndex(
+        (x) => x.rowIndex === event.rowIndex
+      );
 
       if (event.data.elementName) {
-        if (updateDataIndex !== -1 && '_id' in event.data) {
+        if (updateDataIndex !== -1 && "_id" in event.data) {
           this.updateData[updateDataIndex] = event.data;
         } else {
           this.updateData.push(event.data);
@@ -224,20 +230,24 @@ export default {
           delete data.edited;
           delete data.rowIndex;
         });
-        this.updateData.forEach((data) => { delete data.edited; });
+        this.updateData.forEach((data) => {
+          delete data.edited;
+        });
 
         const payload = this.newData;
         const postData = await this.postBulkRecords({ payload, name });
         this.newData = [];
 
-        const multipleRows = await Promise.all(this.updateData.map(async (item) => {
-          const created = await this.updateRecord({
-            query: item._id,
-            payload: item,
-            name,
-          });
-          return created;
-        }));
+        const multipleRows = await Promise.all(
+          this.updateData.map(async (item) => {
+            const created = await this.updateRecord({
+              query: item._id,
+              payload: item,
+              name,
+            });
+            return created;
+          })
+        );
 
         const update = multipleRows.every((row) => row === true);
         this.updateData = [];
@@ -245,16 +255,16 @@ export default {
         if (postData && update) {
           this.setAlert({
             show: true,
-            type: 'success',
-            message: 'CREATED_RECORD',
+            type: "success",
+            message: "CREATED_RECORD",
           });
           this.fetchRecords();
-          this.$emit('savebtnshow', false);
+          this.$emit("savebtnshow", false);
         } else {
           this.setAlert({
             show: true,
-            type: 'error',
-            message: 'ERROR_CREATING_RECORD',
+            type: "error",
+            message: "ERROR_CREATING_RECORD",
           });
         }
       } else if (this.newData.length) {
@@ -278,16 +288,16 @@ export default {
       if (postData) {
         this.setAlert({
           show: true,
-          type: 'success',
-          message: 'CREATED_RECORD',
+          type: "success",
+          message: "CREATED_RECORD",
         });
         this.fetchRecords();
-        this.$emit('savebtnshow', false);
+        this.$emit("savebtnshow", false);
       } else {
         this.setAlert({
           show: true,
-          type: 'error',
-          message: 'ERROR_CREATING_RECORD',
+          type: "error",
+          message: "ERROR_CREATING_RECORD",
         });
       }
     },
@@ -301,14 +311,16 @@ export default {
       this.updateData.forEach((data) => {
         delete data.edited;
       });
-      const multipleRows = await Promise.all(this.updateData.map(async (item) => {
-        const created = await this.updateRecord({
-          query: item._id,
-          payload: item,
-          name,
-        });
-        return created;
-      }));
+      const multipleRows = await Promise.all(
+        this.updateData.map(async (item) => {
+          const created = await this.updateRecord({
+            query: item._id,
+            payload: item,
+            name,
+          });
+          return created;
+        })
+      );
 
       const update = multipleRows.every((row) => row === true);
       if (update) {
@@ -318,11 +330,11 @@ export default {
         });
         this.setAlert({
           show: true,
-          type: 'success',
-          message: 'DATA_SAVED',
+          type: "success",
+          message: "DATA_SAVED",
         });
       }
-      this.$emit('savebtnshow', false);
+      this.$emit("savebtnshow", false);
       this.updateData = [];
     },
     refreshData() {
@@ -331,26 +343,28 @@ export default {
       this.updateData = [];
     },
     async exportData() {
-      const fileName = this.assetId !=0
-        ? `${this.id}_${this.assetName}-${new Date().toLocaleString()}`
-        : `${this.id}-${new Date().toLocaleString()}`
+      const fileName =
+        this.assetId != 0
+          ? `${this.id}_${this.assetName}-${new Date().toLocaleString()}`
+          : `${this.id}-${new Date().toLocaleString()}`;
       const params = {
         fileName,
       };
       this.gridApi.exportDataAsCsv(params);
     },
     async downloadSampleCSV() {
-      const fileName = this.assetId !=0
-        ? `${this.id}_${this.assetName}-sample.csv`
-        : `${this.id}-sample.csv`
+      const fileName =
+        this.assetId != 0
+          ? `${this.id}_${this.assetName}-sample.csv`
+          : `${this.id}-sample.csv`;
       const columnDefs = this.tags.map((tag) => tag.tagDescription);
       const csvParser = new CSVParser();
       const content = csvParser.unparse([columnDefs]);
-      const csvData = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const csvData = new Blob([content], { type: "text/csv;charset=utf-8;" });
       const csvURL = window.URL.createObjectURL(csvData);
-      const tempLink = document.createElement('a');
+      const tempLink = document.createElement("a");
       tempLink.href = csvURL;
-      tempLink.setAttribute('download', fileName);
+      tempLink.setAttribute("download", fileName);
       tempLink.click();
     },
   },
