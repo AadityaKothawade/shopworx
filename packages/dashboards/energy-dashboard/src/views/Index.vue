@@ -186,6 +186,9 @@ export default {
         }
       }
     },
+    roundOff(numb) {
+      return Math.round((numb + Number.EPSILON) * 100) / 100;
+    },
     setEnergy(data) {
       const {
         metername,
@@ -205,13 +208,13 @@ export default {
             ...m,
             meterstatus,
             updatedAt,
-            current,
-            vll,
-            vln,
-            pf,
-            kwh,
-            kvah,
-            consumption,
+            current: this.roundOff(current),
+            vll: this.roundOff(vll),
+            vln: this.roundOff(vln),
+            pf: this.roundOff(pf),
+            kwh: this.roundOff(kwh),
+            kvah: this.roundOff(kvah),
+            consumption: this.roundOff(consumption),
           };
           this.setMeter({ index, payload });
         }
