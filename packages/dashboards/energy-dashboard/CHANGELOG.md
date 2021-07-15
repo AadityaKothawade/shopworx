@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Bug Fixes
+
+* **energy-dashboard:** fixed decimal display for meter values ([c7cfa92](https://bitbucket.org/entrib/shopworx/commits/c7cfa922f4e28dc1c667ce9d66ddbed6da5274df))
+
+
+
+
+
 ## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
 
 **Note:** Version bump only for package @shopworx/energy-dashboard

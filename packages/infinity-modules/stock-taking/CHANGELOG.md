@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Bug Fixes
+
+* **maintenance:** fixed url encoding for OR operator ([3d2a146](https://bitbucket.org/entrib/shopworx/commits/3d2a1469a5d1bd82de61c2e5af002f8e3bbda2c0))
+* **maintenance:** url encoding ([08c2e04](https://bitbucket.org/entrib/shopworx/commits/08c2e04c1d706b8d99e28d042065bbfcd672fe1e))
+
+
+
+
+
 ## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
 
 
