@@ -1719,12 +1719,19 @@ export default [
             *##foreach($e in $energy)#*
               *##if($metername == $e.get("_id").metername)#*
                 *##set($current = $e.get("current"))#*
+                *##set($current = $math.roundTo(2, $current))#*
                 *##set($vll = $e.get("vll"))#*
+                *##set($vll = $math.roundTo(2, $vll))#*
                 *##set($vln = $e.get("vln"))#*
+                *##set($vln = $math.roundTo(2, $vln))#*
                 *##set($pf = $e.get("pf"))#*
+                *##set($pf = $math.roundTo(2, $pf))#*
                 *##set($kwh = $e.get("kwh"))#*
+                *##set($kwh = $math.roundTo(2, $kwh))#*
                 *##set($kvah = $e.get("kvah"))#*
+                *##set($kvah = $math.roundTo(2, $kvah))#*
                 *##set($consumption = $e.get("consumption"))#*
+                *##set($consumption = $math.roundTo(2, $consumption))#*
                 *##set($meterstatus = $e.get("_id").meterstatus)#*
                 *##set($updatedAt = $e.get("_id").updatedAt)#*
               *##end#*
@@ -1801,12 +1808,19 @@ export default [
             *##foreach($e in $energy)#*
               *##if($metername == $e.get("_id").metername)#*
                 *##set($current = $e.get("current"))#*
+                *##set($current = $math.roundTo(2, $current))#*
                 *##set($vll = $e.get("vll"))#*
+                *##set($vll = $math.roundTo(2, $vll))#*
                 *##set($vln = $e.get("vln"))#*
+                *##set($vln = $math.roundTo(2, $vln))#*
                 *##set($pf = $e.get("pf"))#*
+                *##set($pf = $math.roundTo(2, $pf))#*
                 *##set($kwh = $e.get("kwh"))#*
+                *##set($kwh = $math.roundTo(2, $kwh))#*
                 *##set($kvah = $e.get("kvah"))#*
+                *##set($kvah = $math.roundTo(2, $kvah))#*
                 *##set($consumption = $e.get("consumption"))#*
+                *##set($consumption = $math.roundTo(2, $consumption))#*
                 *##set($meterstatus = $e.get("_id").meterstatus)#*
                 *##set($updatedAt = $e.get("_id").updatedAt)#*
               *##end#*
@@ -2459,7 +2473,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyrejectionbyreason" Description="Hourly Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyrejectionbyreason" Description="Hourly Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Rejection By Reason",#*
       *#"aggFunc" : "sum",#*
@@ -2467,6 +2481,8 @@ export default [
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "department", "type": "String", "description": "Department"},#*
         *#{"name": "category", "type": "String", "description": "Category"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
@@ -2486,6 +2502,8 @@ export default [
         *##set($month = $rej.get("_id").month)#*
         *##set($day = $rej.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
+        *##set($machinename = $rej.get("_id").machinename)#*
+        *##set($partname = $rej.get("_id").partname)#*
         *##set($hour = $rej.get("_id").displayHour)#*
         *##set($department = $rej.get("_id").department)#*
         *##set($category = $rej.get("_id").category)#*
@@ -2499,6 +2517,8 @@ export default [
         *#{#*
           *#"date": $date,#*
           *#"hour": $hour,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"department": $department,#*
           *#"category": $category,#*
           *#"code": $code,#*
@@ -2531,7 +2551,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiserejectionbyreason" Description="Shiftwise Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiserejectionbyreason" Description="Shiftwise Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Rejection By Reason",#*
       *#"aggFunc" : "sum",#*
@@ -2539,6 +2559,8 @@ export default [
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "department", "type": "String", "description": "Department"},#*
         *#{"name": "category", "type": "String", "description": "Category"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
@@ -2559,6 +2581,8 @@ export default [
         *##set($day = $rej.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
         *##set($shift = $rej.get("_id").shift)#*
+        *##set($machinename = $rej.get("_id").machinename)#*
+        *##set($partname = $rej.get("_id").partname)#*
         *##set($department = $rej.get("_id").department)#*
         *##set($category = $rej.get("_id").category)#*
         *##set($code = $rej.get("_id").code)#*
@@ -2571,6 +2595,8 @@ export default [
         *#{#*
           *#"date": $date,#*
           *#"shift": $shift,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"department": $department,#*
           *#"category": $category,#*
           *#"code": $code,#*
@@ -2603,13 +2629,15 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyrejectionbyreason" Description="Daily Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyrejectionbyreason" Description="Daily Rejection By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Rejection By Reason",#*
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "department", "type": "String", "description": "Department"},#*
         *#{"name": "category", "type": "String", "description": "Category"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
@@ -2628,6 +2656,8 @@ export default [
         *##set($month = $rej.get("_id").month)#*
         *##set($day = $rej.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
+        *##set($machinename = $rej.get("_id").machinename)#*
+        *##set($partname = $rej.get("_id").partname)#*
         *##set($department = $rej.get("_id").department)#*
         *##set($category = $rej.get("_id").category)#*
         *##set($code = $rej.get("_id").code)#*
@@ -2639,6 +2669,8 @@ export default [
         *##end#*
         *#{#*
           *#"date": $date,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"department": $department,#*
           *#"category": $category,#*
           *#"code": $code,#*
@@ -2671,7 +2703,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisereworkbyreason" Description="Shiftwise Rework By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisereworkbyreason" Description="Shiftwise Rework By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Rework By Reason",#*
       *#"aggFunc" : "sum",#*
@@ -2679,6 +2711,8 @@ export default [
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
         *#{"name": "reason", "type": "String", "description": "Reason"},#*
         *#{"name": "remark", "type": "String", "description": "Remark"},#*
@@ -2697,6 +2731,8 @@ export default [
         *##set($day = $rw.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
         *##set($shift = $rw.get("_id").shift)#*
+        *##set($machinename = $rw.get("_id").machinename)#*
+        *##set($partname = $rw.get("_id").partname)#*
         *##set($code = $rw.get("_id").code)#*
         *##set($reason = $rw.get("_id").reason)#*
         *##set($remark = $rw.get("_id").remark)#*
@@ -2707,6 +2743,8 @@ export default [
         *#{#*
           *#"date": $date,#*
           *#"shift": $shift,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"code": $code,#*
           *#"reason": $reason,#*
           *#"remark": $remark,#*
@@ -2737,13 +2775,15 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyreworkbyreason" Description="Daily Rework By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyreworkbyreason" Description="Daily Rework By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Rework By Reason",#*
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
         *#{"name": "reason", "type": "String", "description": "Reason"},#*
         *#{"name": "remark", "type": "String", "description": "Remark"},#*
@@ -2760,6 +2800,8 @@ export default [
         *##set($month = $rw.get("_id").month)#*
         *##set($day = $rw.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
+        *##set($machinename = $rw.get("_id").machinename)#*
+        *##set($partname = $rw.get("_id").partname)#*
         *##set($code = $rw.get("_id").code)#*
         *##set($reason = $rw.get("_id").reason)#*
         *##set($remark = $rw.get("_id").remark)#*
@@ -2769,6 +2811,8 @@ export default [
         *##end#*
         *#{#*
           *#"date": $date,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"code": $code,#*
           *#"reason": $reason,#*
           *#"remark": $remark,#*
@@ -2799,7 +2843,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisescrapbyreason" Description="Shiftwise Scrap By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisescrapbyreason" Description="Shiftwise Scrap By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Scrap By Reason",#*
       *#"aggFunc" : "sum",#*
@@ -2807,6 +2851,8 @@ export default [
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
         *#{"name": "reason", "type": "String", "description": "Reason"},#*
         *#{"name": "remark", "type": "String", "description": "Remark"},#*
@@ -2825,6 +2871,8 @@ export default [
         *##set($day = $sc.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
         *##set($shift = $sc.get("_id").shift)#*
+        *##set($machinename = $sc.get("_id").machinename)#*
+        *##set($partname = $sc.get("_id").partname)#*
         *##set($code = $sc.get("_id").code)#*
         *##set($reason = $sc.get("_id").reason)#*
         *##set($remark = $sc.get("_id").remark)#*
@@ -2835,6 +2883,8 @@ export default [
         *#{#*
           *#"date": $date,#*
           *#"shift": $shift,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"code": $code,#*
           *#"reason": $reason,#*
           *#"remark": $remark,#*
@@ -2865,13 +2915,15 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyscrapbyreason" Description="Daily Scrap By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailyscrapbyreason" Description="Daily Scrap By Reason" Database="emgda" Host="localhost" Port="27017"><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="partname" Field="partname" /><Key Name="remark" Field="remark" /><Key Name="code" Field="reasoncode" /><Key Name="reason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Scrap By Reason",#*
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
+        *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "partname", "type": "String", "description": "Part"},#*
         *#{"name": "code", "type": "String", "description": "Code"},#*
         *#{"name": "reason", "type": "String", "description": "Reason"},#*
         *#{"name": "remark", "type": "String", "description": "Remark"},#*
@@ -2888,6 +2940,8 @@ export default [
         *##set($month = $sc.get("_id").month)#*
         *##set($day = $sc.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
+        *##set($machinename = $sc.get("_id").machinename)#*
+        *##set($partname = $sc.get("_id").partname)#*
         *##set($code = $sc.get("_id").code)#*
         *##set($reason = $sc.get("_id").reason)#*
         *##set($remark = $sc.get("_id").remark)#*
@@ -2897,6 +2951,8 @@ export default [
         *##end#*
         *#{#*
           *#"date": $date,#*
+          *#"machinename": $machinename,#*
+          *#"partname": $partname,#*
           *#"code": $code,#*
           *#"reason": $reason,#*
           *#"remark": $remark,#*
