@@ -96,7 +96,7 @@
       </template>
       <template v-slot:item.editedtime="{ item }">
         <span v-if="item.editedtime">{{
-          new Date(item.editedtime).toLocaleString("en-GB")
+          dateFormat(item.editedtime)
         }}</span>
         <span v-else></span>
       </template>
@@ -419,6 +419,16 @@ export default {
     ]),
     ...mapMutations('helper', ['setAlert', 'setExtendedHeader']),
     ...mapMutations('roadmapManagement', ['toggleFilter', 'setSelectedRoadmapType']),
+    dateFormat(item) {
+      const date = new Date(item);
+      const day = (`${date.getDate()}`).slice(-2);
+      const month = (`${date.getMonth() + 1}`).slice(-2);
+      const year = date.getFullYear();
+      const hour = date.getHours();
+      const minute = date.getMinutes();
+      const second = date.getSeconds();
+      return `${day}-${month}-${year}:${hour}:${minute}:${second}`;
+    },
     showFilter: {
       get() {
         return this.filter;

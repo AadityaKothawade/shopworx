@@ -16,95 +16,118 @@
       flat
       accordion
     >
-      <v-expansion-panel v-if="responce.length > 0">
+      <v-expansion-panel v-if="incorrectProtocol.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.EMPTY_COLUMN_ERROR_REQUIRED_FIELD', responce.length) }}
+          {{ $t('error.INCORRECT_PROTOCOL', incorrectProtocol.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in responce" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in incorrectProtocol" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="optionalRes.length > 0">
+      <v-expansion-panel v-if="invalidBit.length > 0">
       <v-expansion-panel-header class="pa-0 ma-0 warning--text">
-          {{ $t('error.EMPTY_COLUMN_ERROR_OPTIONAL_FIELD', optionalRes.length) }}
+          {{ $t('error.INVALID_BIT', invalidBit.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in optionalRes" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in invalidBit" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="duplicateBnum.length > 0">
+      <v-expansion-panel v-if="invalidDataType.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_BIT_NUM_ERROR', duplicateBnum.length) }}
+          {{ $t('error.INVALID_DATA_TYPE', invalidDataType.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in duplicateBnum" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in invalidDataType" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="duplicateStartnum.length > 0">
+      <v-expansion-panel v-if="invalidParameterCategory.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_START_NUM_ERROR', duplicateStartnum.length) }}
+          {{ $t('error.INVALID_PARAMETER_CATEGORY', invalidParameterCategory.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in duplicateStartnum" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in invalidParameterCategory" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="dupDbAddress.length > 0">
+      <v-expansion-panel v-if="invalidpaid.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_DB_ADDRESS_ERROR', dupDbAddress.length) }}
+          {{ $t('error.INVALID_PAID', invalidpaid.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in dupDbAddress" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in invalidpaid" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="dummyCombo.length > 0">
+      <v-expansion-panel v-if="invalidMultiplicationFactor.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_COMBINATION_ERROR', dummyCombo.length) }}
+          {{ $t('error.INVALID_MULTIPLICATION_FACTOR', invalidMultiplicationFactor.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in dummyCombo" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in invalidMultiplicationFactor" :key="n">{{ data }}</div>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
+      <v-expansion-panel v-if="invalidPLCParameter.length > 0">
+        <v-expansion-panel-header class="pa-0 ma-0 error--text">
+          {{ $t('error.INVALID_PLC_PARAMETER', invalidPLCParameter.length) }}
+          </v-expansion-panel-header>
+        <v-expansion-panel-content>
+          <div v-for="(data, n) in invalidPLCParameter" :key="n">{{ data }}</div>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
+      <v-expansion-panel v-if="invalidNodeId.length > 0">
+        <v-expansion-panel-header class="pa-0 ma-0 error--text">
+          {{ $t('error.INVALID_NODEID', invalidNodeId.length) }}
+          </v-expansion-panel-header>
+        <v-expansion-panel-content>
+          <div v-for="(data, n) in invalidNodeId" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
       <v-expansion-panel v-if="duplicateCombination.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_COMBINATION_FROM_DB', duplicateCombination.length) }}
+          {{ $t('error.DULPICATE_COMBINATION_DB', duplicateCombination.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in duplicateCombination" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="paramLength.length > 0">
+      <v-expansion-panel v-if="duplicateCombinationinList.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.PARAMETER_NAME_LENGTH_EXCEEDED', paramLength.length) }}
+          {{ $t('error.DUPLICATE_COMBINATION_LIST', duplicateCombinationinList.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in paramLength" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in duplicateCombinationinList" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="dummyNames.length > 0">
+      <v-expansion-panel v-if="duplicateNames.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_PARAMETER_FOUND', dummyNames.length) }}
+          {{ $t('error.DUPLICATE_NAME', duplicateNames.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in dummyNames" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in duplicateNames" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
-      <v-expansion-panel v-if="validBitNumber.length > 0">
+      <v-expansion-panel v-if="duplicateNameFromDB.length > 0">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.INVALID_BIT_NUMBER_FOUND', validBitNumber.length) }}
+          {{ $t('error.DUPLICATE_NAME_DB', duplicateNameFromDB.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
-          <div v-for="(data, n) in validBitNumber" :key="n">{{ data }}</div>
-        </v-expansion-panel-content>
-      </v-expansion-panel>
-      <v-expansion-panel v-if="dummyParamsDb.length > 0">
-        <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $t('error.DUPLICATE_PARAMETER_FOUND_DB', dummyParamsDb.length) }}
-          </v-expansion-panel-header>
-        <v-expansion-panel-content>
-          <div v-for="(data, n) in dummyParamsDb" :key="n">{{ data }}</div>
+          <div v-for="(data, n) in duplicateNameFromDB" :key="n">{{ data }}</div>
         </v-expansion-panel-content>
       </v-expansion-panel>
     </v-expansion-panels>
+        </v-card-text>
+        <v-card-text v-if="!incorrectProtocol.length &&
+          !invalidBit.length &&
+          !invalidDataType.length &&
+          !invalidParameterCategory.length &&
+          !invalidpaid.length &&
+          !invalidMultiplicationFactor.length &&
+          !invalidPLCParameter.length &&
+          !invalidNodeId.length &&
+          !duplicateCombination.length &&
+          !duplicateCombinationinList.length &&
+          !duplicateNames.length &&
+          !duplicateNameFromDB.length"
+          class="success--text">
+          No error found. Please continue
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -112,19 +135,22 @@
             color="primary"
             class="text-none"
             @click="createParamsBtn"
-            :loading="deleting"
-            :disabled="yesBtnDisable"
+            :loading="savingData"
+            :disabled="(incorrectProtocol.length ||
+            invalidBit.length ||
+            invalidDataType.length ||
+            invalidParameterCategory.length ||
+            invalidpaid.length ||
+            invalidMultiplicationFactor.length ||
+            invalidPLCParameter.length ||
+            invalidNodeId.length ||
+            duplicateCombination.length ||
+            duplicateCombinationinList.length ||
+            duplicateNames.length ||
+            duplicateNameFromDB.length) ? true : false"
           >
             Continue
           </v-btn>
-          <!-- <v-btn
-            color="error"
-            class="text-none"
-            @click="cancleCreation"
-            :loading="deleting"
-          >
-            Cancel
-          </v-btn> -->
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -136,12 +162,8 @@ export default {
   name: 'Confirmation-parameter',
   data() {
     return {
-      recordSelected: null,
-      deleting: false,
-      default: false,
+      savingData: false,
       dialog: false,
-      payloadData: null,
-      yesBtnDisable: true,
     };
   },
   props: {
@@ -149,201 +171,79 @@ export default {
       type: Boolean,
       default: false,
     },
-    responce: {
+    incorrectProtocol: {
       type: Array,
       required: true,
     },
-    optionalRes: {
+    invalidBit: {
       type: Array,
       required: true,
     },
-    duplicateBnum: {
+    invalidDataType: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    duplicateStartnum: {
+    invalidParameterCategory: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    dummyCombo: {
+    invalidpaid: {
       type: Array,
-      default: () => [],
+      required: true,
+    },
+    invalidMultiplicationFactor: {
+      type: Array,
+      required: true,
+    },
+    invalidPLCParameter: {
+      type: Array,
+      required: true,
+    },
+    invalidNodeId: {
+      type: Array,
+      required: true,
     },
     duplicateCombination: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    dupDbAddress: {
+    duplicateCombinationinList: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    paramLength: {
+    duplicateNames: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    dummyNames: {
+    duplicateNameFromDB: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    validBitNumber: {
+    payloadData: {
       type: Array,
-      default: () => [],
+      required: true,
     },
-    dummyParamsDb: {
-      type: Array,
-      default: () => [],
-    },
-  },
-  watch: {
-    responce: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    dupDbAddress: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    validBitNumber: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    dummyCombo: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    duplicateCombination: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    duplicateStartnum: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    duplicateBnum: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    paramLength: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    dummyNames: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-    dummyParamsDb: {
-      handler(val) {
-        if (val.length > 0) {
-          this.yesBtnDisable = true;
-        } else {
-          this.yesBtnDisable = false;
-        }
-      },
-    },
-  },
-  created() {
-    this.duplicateBnum = [];
-    this.duplicateStartnum = [];
-    this.dupDbAddress = [];
-    this.paramLength = [];
-    this.dummyNames = [];
-    this.dummyCombo = [];
-    this.dummyParamsDb = [];
-    this.duplicateCombination = [];
-    this.validBitNumber = [];
   },
   mounted() {
     this.$root.$on('parameterCreation', (data) => {
       this.dialog = data;
     });
-    this.$root.$on('payload', (data) => {
-      this.payloadData = data;
-    });
-    this.$root.$on('successPayload', (data) => {
-      const success = data;
-      if (success) {
-        this.createParamsBtn();
-      }
-    });
-  },
-  beforeDestroy() {
-    this.$root.$off('successPayload', false);
-    this.duplicateBnum = [];
-    this.responce = [];
-    this.optionalRes = [];
-    this.duplicateBnum = [];
-    this.duplicateStartnum = [];
-    this.dupDbAddress = [];
-    this.paramLength = [];
-    this.dummyNames = [];
-    this.dummyParamsDb = [];
-    this.dummyCombo = [];
-    this.duplicateCombination = [];
-    this.validBitNumber = [];
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('parameterConfigurationMes', ['setCreateParam']),
     ...mapActions('parameterConfigurationMes', ['createParameterList']),
     async createParamsBtn() {
-      this.deleting = true;
+      this.savingData = true;
       const createResult = await this.createParameterList(this.payloadData);
       this.dialog = false;
-      this.payloadData = [];
       if (createResult) {
-        // this.setCreateParam(true);
-        this.$root.$emit('passedFlagOfValidations', true);
+        this.$root.$emit('passedFlagOfValidations', this.payloadData);
         this.setAlert({
           show: true,
           type: 'success',
           message: 'IMPORT_PARAMETER_LIST',
         });
-        this.payloadData = [];
         this.$root.$emit('getListofParams', true);
         this.$root.$emit('clearResponce', true);
       } else {
@@ -354,22 +254,11 @@ export default {
           message: 'SOMETHING_WRONG_UPLOADING',
         });
       }
-      this.deleting = false;
+      this.savingData = false;
     },
     async cancleCreation() {
-      this.dialog = false;
-      this.responce = [];
-      this.optionalRes = [];
-      this.duplicateBnum = [];
-      this.duplicateStartnum = [];
-      this.dupDbAddress = [];
-      this.paramLength = [];
-      this.dummyNames = [];
-      this.dummyParamsDb = [];
-      this.dummyCombo = [];
-      this.duplicateCombination = [];
-      this.validBitNumber = [];
       this.$root.$emit('clearResponce', true);
+      this.dialog = false;
     },
   },
 };

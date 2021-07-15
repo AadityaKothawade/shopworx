@@ -63,6 +63,28 @@ export default ({
     setFilter: set('filter'),
   },
   actions: {
+    createElementsandTags: async ({ dispatch }, elementsAndTags) => {
+      const createElements = elementsAndTags.map(async (m) => {
+        const { element, tags } = m;
+        const e = await dispatch(
+          'element/getElement',
+          element.elementName,
+          { root: true },
+        );
+        if (!e) {
+          const payload = {
+            element,
+            tags,
+          };
+          await dispatch(
+            'element/createElementAndTags',
+            payload,
+            { root: true },
+          );
+        }
+      });
+      await Promise.all(createElements);
+    },
     getAssets: async ({ commit, dispatch }) => {
       const assets = await dispatch(
         'industry/getAssets',
@@ -166,15 +188,8 @@ export default ({
         { root: true },
       );
       commit('setSublines', sublines);
-      // if (sublines.length) {
-      //   sublines.forEach((subline) => {
-      //     dispatch('getStations', `?query=sublineid==${subline.id}`);
-      //   });
-      // }
-      // // return true;
     },
     getStations: async ({ dispatch, commit, state }, query) => {
-      // const { stations } = state;
       const stations = await dispatch(
         'element/getRecords',
         {
@@ -183,12 +198,6 @@ export default ({
         },
         { root: true },
       );
-      // if (localStations && localStations.length) {
-      //   localStations.forEach((station) => {
-      //     dispatch('getSubStations', `?query=stationid=="${station.id}"`);
-      //   });
-      // }
-      // stations.push(...localStations);
       commit('setStations', stations);
       return true;
     },
@@ -229,7 +238,6 @@ export default ({
       return true;
     },
     getStationbyline: async ({ dispatch, commit }, query) => {
-      // const query = `?query=lineid==${this.selectedLine.id}`;
       const stationsbylines = await dispatch(
         'element/getRecords',
         {
@@ -322,14 +330,6 @@ export default ({
       );
       commit('setProcesses', localProcesses);
       return processes;
-    },
-    createElement: async ({ dispatch }, payload) => {
-      const created = await dispatch(
-        'element/createElement',
-        { element: payload },
-        { root: true },
-      );
-      return created;
     },
     createSubline: async ({ dispatch }, payload) => {
       const created = await dispatch(
