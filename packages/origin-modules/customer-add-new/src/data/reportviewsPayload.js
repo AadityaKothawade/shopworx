@@ -40,7 +40,7 @@ export default [
       reportsCategoryName: 'performance',
     },
     reportViewMapping: {
-      reportNames: [],
+      reportNames: ['shiftanalysis', 'dailyanalysis'],
     },
   },
   {
