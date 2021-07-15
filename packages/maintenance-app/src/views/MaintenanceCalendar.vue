@@ -264,7 +264,7 @@ export default {
       const getAssetId = this.assets
         .filter((item) => item.status === 'ACTIVE')
         .reduce((acc, item) => acc + item.id, 0);
-      let query = `?query=assetid==${getAssetId}||assetid==0%26%26status!="new"`;
+      let query = `?query=assetid==${getAssetId}%7C%7Cassetid==0%26%26status!="new"`;
       const start = new Date(monthStart(new Date(this.monthValue))).getTime();
       const end = new Date(monthEnd(new Date(this.monthValue))).getTime();
       query += `%26%26planstarttime<${end}`;

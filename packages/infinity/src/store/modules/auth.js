@@ -39,6 +39,10 @@ export default ({
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
             if (isWebView) {
+              /* onLogin({
+                sessionId: data.sessionId,
+                ...payload,
+              }); */
               onLogin(data.sessionId);
             }
             return true;
@@ -46,6 +50,11 @@ export default ({
           commit('setSessionId', null);
           SessionService.removeSession();
           ApiService.removeHeader();
+          /* onLogin({
+            sessionId: null,
+            identifier: null,
+            password: null,
+          }); */
           onLogin(null);
         } else if (data && data.errors) {
           commit('helper/setAlert', {
@@ -80,6 +89,11 @@ export default ({
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
             if (isWebView) {
+              /* onLogin({
+                sessionId: data.sessionId,
+                ...payload,
+                loginMethod: 'OTP',
+              }); */
               onLogin(data.sessionId);
             }
             return true;
@@ -87,6 +101,12 @@ export default ({
           commit('setSessionId', null);
           SessionService.removeSession();
           ApiService.removeHeader();
+          /* onLogin({
+            sessionId: null,
+            identifier: null,
+            password: null,
+            loginMethod: 'OTP',
+          }); */
           onLogin(null);
         } else if (data && data.errors) {
           commit('helper/setAlert', {

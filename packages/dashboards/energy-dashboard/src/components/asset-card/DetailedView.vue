@@ -18,7 +18,7 @@
       <div class="d-inline-block" style="width:60%">
         <div class="px-4 mt-2">
           <v-row no-gutters>
-            <v-col cols="4" class="py-0">
+            <v-col cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Current
               </div>
@@ -26,7 +26,7 @@
                 <span class="display-1">{{ meter.current }}</span> A
               </div>
             </v-col>
-            <v-col cols="4" class="py-0">
+            <v-col cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 VLN
               </div>
@@ -34,7 +34,9 @@
                 <span class="display-1">{{ meter.vln }}</span> V
               </div>
             </v-col>
-            <v-col cols="4" class="py-0">
+          </v-row>
+          <v-row no-gutters class="mt-4">
+            <v-col cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 PF
               </div>
@@ -42,14 +44,15 @@
                 {{ meter.pf }}
               </div>
             </v-col>
+            <v-col cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4`">
+                Meter reading
+              </div>
+              <div :class="`font-weight-medium ${color}--text text--lighten-4`">
+                <span class="display-1">{{ meter.kwh }}</span> kWh
+              </div>
+            </v-col>
           </v-row>
-          <div :class="`${color}--text text--lighten-4 mt-1`">
-            Meter reading
-          </div>
-          <div :class="`font-weight-medium ${color}--text text--lighten-4`">
-            <span class="display-1">{{ meter.kwh }}</span> kWh
-            <span class="display-1 ml-11">{{ meter.kvah }}</span> kVAh
-          </div>
         </div>
       </div>
       <div class="float-right">
@@ -61,7 +64,8 @@
           class="mt-2 mr-4"
           :color="`${color} lighten-4`"
         >
-          <span class="display-1 font-weight-medium">{{ meter.consumption }} kWh</span>
+          <div class="display-1 font-weight-medium">{{ meter.consumption }}</div>
+          <div class="display-1 font-weight-medium">kWh</div>
         </v-progress-circular>
       </div>
       <v-card-actions style="position: absolute; bottom: 0;">
@@ -146,3 +150,9 @@ export default {
   },
 };
 </script>
+
+<style>
+.v-progress-circular .v-progress-circular__info {
+  display: block;
+}
+</style>
