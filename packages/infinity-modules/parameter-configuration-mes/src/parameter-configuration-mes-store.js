@@ -300,7 +300,7 @@ export default ({
         item.number = key + 1;
         item.datatype = Number(item.datatype);
         if (lineList.length) {
-          item.line = lineList.filter((line) => Number(line.id) === item.lineid)[0].name;
+          item.line = lineList.filter((line) => Number(line.id) === Number(item.lineid))[0].name;
         }
         if (subLineList.length) {
           item.subline = subLineList
