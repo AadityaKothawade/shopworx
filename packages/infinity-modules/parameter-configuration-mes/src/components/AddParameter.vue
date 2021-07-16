@@ -322,20 +322,20 @@ export default {
       ],
       protocolList: [
         {
-          name: 'SNAP7',
-          id: 'SNAP7',
+          name: 'ETHERNET',
+          id: 'ETHERNET',
         },
         {
           name: 'MELSEC',
           id: 'MELSEC',
         },
         {
-          name: 'ABPLC',
-          id: 'ABPLC',
-        },
-        {
           name: 'OPCUA',
           id: 'OPCUA',
+        },
+        {
+          name: 'SNAP7',
+          id: 'SNAP7',
         },
       ],
     };
@@ -461,49 +461,9 @@ export default {
         this.saving = true;
         const parameterList = await this.createParameter(payload);
         this.saving = false;
-        if (Number(parameterObj.parametercategory.id) === 15
-        || Number(parameterObj.parametercategory.id) === 17
-        || Number(parameterObj.parametercategory.id) === 18) {
-          await this.getSubStationIdElement(this.substationValue);
-          let dataTypeName = '';
-          if (parameterObj.datatype.name === 'String') {
-            dataTypeName = 'String';
-          } else {
-            dataTypeName = 'Double';
-          }
-          const object = [{
-            assetId: 4,
-            tagName: parameterObj.name,
-            tagDescription: parameterObj.name,
-            emgTagType: dataTypeName,
-            tagOrder: 1,
-            connectorId: 2,
-            defaultValue: '',
-            elementId: this.subStationElementDeatils.element.id,
-            hide: false,
-            identifier: true,
-            interactionType: '',
-            mode: '',
-            required: true,
-            sampling: true,
-            lowerRangeValue: 1,
-            upperRangeValue: 1,
-            alarmFlag: true,
-            alarmId: 1,
-            derivedField: false,
-            derivedFunctionName: '',
-            derivedFieldType: '',
-            displayType: true,
-            displayUnit: 1,
-            isFamily: true,
-            familyQueryTag: '',
-            filter: true,
-            filterFromElementName: '',
-            filterFromTagName: '',
-            filterQuery: '',
-          }];
-          await this.createTagElement(object);
-        }
+        const payloadForTags = [];
+        payloadForTags.push(payload);
+        this.$root.$emit('passedFlagOfValidations', payloadForTags);
         if (parameterList) {
           this.getParameterListRecords(this.getQuery());
           Object.keys(this.parameterObj).forEach((k) => {

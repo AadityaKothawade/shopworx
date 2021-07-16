@@ -42,7 +42,8 @@
         <v-text-field label="Expected CT Sec"
          v-model="newStation.expectedcycletime" ></v-text-field>
         <v-text-field label="Manufacturing Date" type="date"
-         v-model="newStation.manufacturingdate"  dense></v-text-field>
+         v-model="newStation.manufacturingdate"
+          @input="comapareDates"  dense></v-text-field>
       </v-col>
       <v-col cols="6" md="6">
         <v-text-field label="Weight" type="number"
@@ -72,7 +73,6 @@
         <v-text-field label="Usg Start Date *" type="date"
          v-model="newStation.usagestartdate"
            :disabled="usgDateDisabled"
-            return-object
             @input="comapareDates"
             dense>
           </v-text-field>
@@ -146,9 +146,9 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionLayoutMes', ['updateStation', 'updateIpAddressForParameters']),
-    async comapareDates(item) {
+    async comapareDates() {
       const fromdate = this.newStation.manufacturingdate;
-      const todate = item;
+      const todate = this.newStation.usagestartdate;
       const from = new Date(fromdate);
       const to = new Date(todate);
       if (to < from) {

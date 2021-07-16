@@ -153,13 +153,16 @@ export default ({
     disconnectedMeters: ({ meters }) => meters
       .filter((m) => m.meterstatus === 1).length,
 
-    totalConsumption: ({ meters }) => meters
-      .reduce((acc, cur) => {
-        const { consumption } = cur;
-        // eslint-disable-next-line
-        acc += consumption || 0;
-        return acc;
-      }, 0),
+    totalConsumption: ({ meters }) => {
+      const total = meters
+        .reduce((acc, cur) => {
+          const { consumption } = cur;
+          // eslint-disable-next-line
+          acc += consumption || 0;
+          return acc;
+        }, 0);
+      return total.toFixed(2);
+    },
 
     shiftStartTime: ({ shifts, currentShift, currentDate }) => {
       const shift = shifts.find((s) => s.shift === currentShift);

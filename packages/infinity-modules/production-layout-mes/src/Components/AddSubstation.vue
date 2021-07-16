@@ -1,106 +1,111 @@
- <template>
-<v-dialog
- persistent
- v-model="dialog"
- transition="dialog-transition"
- max-width="600px">
+<template>
+  <v-dialog
+  persistent
+  v-model="dialog"
+  transition="dialog-transition"
+  max-width="600px">
     <template #activator="{ on }">
-    <v-icon v-on="on" v-text="'$plus'"
-    class="float-right"></v-icon>
+      <v-icon v-on="on" v-text="'$plus'"
+      class="float-right"></v-icon>
     </template>
     <v-form
     ref="form"
     v-model="valid"
     lazy-validation>
-    <v-card>
-    <v-card-title>
-        <span class="headline">Add Substation</span>
-         <v-spacer></v-spacer>
-        <v-btn icon small @click="(dialog = false); dialogReset();">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-    </v-card-title>
-    <v-card-text>
-        <v-select
-              label="Select Station *"
-              :items="stationsbylines"
-              item-text="name"
-              return-object
-              v-model="selectedSubstationLine"
-              @click="getfilteredStations"
-            >
-            </v-select>
-        <v-text-field label="Name *"
-        hint="For example, SST-01"
-        v-model="newSubstation.name"
-        :rules ="nameRules"
-        counter="15"
-         required></v-text-field>
-         <v-text-field label="Number *" type="number"
-         hint="For example, 1111"
-         v-model="newSubstation.numbers"
-         :rules ="numberRules"
-         counter="10"
-          required></v-text-field>
-          <v-text-field label="Serial Number *" type="number"
-         hint="For example, 1,2,3,4"
-         v-model="newSubstation.serialnumber"
-         :rules ="numberRules"
-         counter="10"
-          required></v-text-field>
-        <v-text-field label="Description"
-         hint="For example, added by Manager"
-         type="text" v-model="newSubstation.description"></v-text-field>
-           <v-textarea
-        dense
-        rows="3"
-        outlined
-        single-line
-        v-model="newSubstation.jsondata"
-        label="Paste JSON here"
-        :rules="configRules"
-      ></v-textarea>
-        <v-switch
-         v-model="newSubstation.serverlive"
-         label="Server Live value"
-        ></v-switch>
-         <v-switch
-        v-model="newSubstation.initialsubstation"
-        label="Initial Sub Station"
-        :disabled="btnInitdisable"
-        ></v-switch>
-        <v-switch
-        v-model="newSubstation.finalsubstation"
-        label="Final Sub Station"
-        :disabled="btnFindisable"
-        ></v-switch>
-        <v-checkbox v-model="checkedReal" class="mx-2"
-         label="Record Process parameters"></v-checkbox>
-        <v-checkbox v-model="checked" class="mx-2"
-         label="Record Production parameters (Optional)"></v-checkbox>
-    </v-card-text>
-    <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn color="primary"
-        class="text-none"
-        :disabled="!valid"
-        :loading="saving"
-         @click="saveSubstation">Save</v-btn>
-    </v-card-actions>
-    </v-card>
+      <v-card>
+        <v-card-title>
+          <span class="headline">Add Substation</span>
+          <v-spacer></v-spacer>
+          <v-btn icon small @click="(dialog = false); dialogReset();">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
+        <v-card-text>
+          <v-select
+            label="Select Station *"
+            :items="stationsbylines"
+            item-text="name"
+            return-object
+            v-model="selectedSubstationLine"
+            @click="getfilteredStations"
+          >
+          </v-select>
+          <v-text-field label="Name *"
+            hint="For example, SST-01"
+            v-model="newSubstation.name"
+            :rules ="nameRules"
+            counter="15"
+            required>
+          </v-text-field>
+          <v-text-field
+            label="Number *"
+            type="number"
+            hint="For example, 1111"
+            v-model="newSubstation.numbers"
+            :rules ="numberRules"
+            counter="10"
+            required>
+          </v-text-field>
+          <v-text-field
+            label="Serial Number *"
+            type="number"
+            hint="For example, 1,2,3,4"
+            v-model="newSubstation.serialnumber"
+            :rules ="numberRules"
+            counter="10"
+            required>
+          </v-text-field>
+          <v-text-field
+            label="Description"
+            hint="For example, added by Manager"
+            type="text"
+            v-model="newSubstation.description">
+          </v-text-field>
+          <v-textarea
+            dense
+            rows="3"
+            outlined
+            single-line
+            v-model="newSubstation.jsondata"
+            label="Paste JSON here"
+            :rules="configRules">
+          </v-textarea>
+          <v-switch
+            v-model="newSubstation.serverlive"
+            label="Server Live value">
+          </v-switch>
+          <v-switch
+            v-model="newSubstation.initialsubstation"
+            label="Initial Sub Station"
+            :disabled="btnInitdisable">
+          </v-switch>
+          <v-switch
+            v-model="newSubstation.finalsubstation"
+            label="Final Sub Station"
+            :disabled="btnFindisable">
+          </v-switch>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="primary"
+          class="text-none"
+          :disabled="!valid"
+          :loading="saving"
+          @click="saveSubstation">Save</v-btn>
+        </v-card-actions>
+      </v-card>
     </v-form>
-</v-dialog>
+  </v-dialog>
 </template>
 <script>
 import { mapActions, mapState, mapMutations } from 'vuex';
+import elementsAndTags from './data/element';
 
 export default {
   data() {
     return {
       newSubstation: {},
       assetId: null,
-      checked: false,
-      checkedReal: false,
       selectedSubstationLine: null,
       default: false,
       dialog: false,
@@ -132,11 +137,24 @@ export default {
     this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['selectedLine', 'stationsbylines', 'sublines', 'allStations', 'stations', 'subStations', 'assets']),
+    ...mapState('productionLayoutMes', [
+      'selectedLine',
+      'stationsbylines',
+      'sublines',
+      'allStations',
+      'stations',
+      'subStations',
+      'assets',
+    ]),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('productionLayoutMes', ['createSubstation', 'getStationbyline', 'createElement', 'getSubStationName', 'getAssets']),
+    ...mapActions('productionLayoutMes', [
+      'createSubstation',
+      'getStationbyline',
+      'getAssets',
+      'createElementsandTags',
+    ]),
     compareValues(val) {
       if (val.initialsubstation === true) {
         this.btnFindisable = true;
@@ -222,8 +240,8 @@ export default {
               (f) => f.id === this.selectedSubstationLine.sublineid,
             )[0].ismainline,
             lineid: this.selectedSubstationLine.lineid,
-            paramconfigured: this.checked,
-            realparamconfigured: this.checkedReal,
+            paramconfigured: true,
+            realparamconfigured: true,
             assetid: this.assetId,
           };
           let created = false;
@@ -235,74 +253,32 @@ export default {
               type: 'success',
               message: 'SUB-STATION_CREATED',
             });
-            const realParam = this.checkedReal;
             const substationid = this.subStations[0].id;
-            if (realParam) {
-              this.assetId = this.getAssetId;
-              const object = {
-                customerId: 195,
-                siteId: 197,
-                categoryType: 'ASSET',
-                collectionName: 'process',
-                elementName: `process_${substationid}`,
-                elementDescription: `Process_${substationid}`,
-                status: 'ACTIVE',
-                elementType: 'PROVISIONING',
-                uniqueTagName: '',
-                uniqueTagValue: 0,
-                uniqueTagStartValue: 0,
-                uniqueTagValuePrefix: '',
-                uniqueTagValueSuffix: '',
-                businessTimeTagsRequired: false,
-                optional: false,
-                assetBased: true,
-                uniqueTag: false,
-              };
-              let createdElement = false;
-              createdElement = await this.createElement(object);
-              if (createdElement) {
-                this.setAlert({
-                  show: true,
-                  type: 'success',
-                  message: 'SUB-STATION_CREATED_PROCESS_PARAMETERS',
-                });
-              }
-            }
-            const checkedPlc = this.checked;
-            if (checkedPlc) {
-              this.newSubstation = {};
-              this.assetId = this.getAssetId;
-              // const substationid = this.subStations[0].id;
-              const object = {
-                customerId: 195,
-                siteId: 197,
-                categoryType: 'ASSET',
-                collectionName: 'production',
-                elementName: `production_${substationid}`,
-                elementDescription: `Production_${substationid}`,
-                status: 'ACTIVE',
-                elementType: 'PROVISIONING',
-                uniqueTagName: '',
-                uniqueTagValue: 0,
-                uniqueTagStartValue: 0,
-                uniqueTagValuePrefix: '',
-                uniqueTagValueSuffix: '',
-                businessTimeTagsRequired: false,
-                optional: false,
-                assetBased: true,
-                uniqueTag: false,
-              };
-              let createdElement = false;
-              createdElement = await this.createElement(object);
-              if (createdElement) {
-                this.setAlert({
-                  show: true,
-                  type: 'success',
-                  message: 'SUB-STATION_CREATED_PROCESS_PARAMETERS',
-                });
-              }
-              this.$refs.form.reset();
-            }
+            const substationDescription = this.subStations[0].name;
+            const elementsToADD = [];
+            const { element, tags } = elementsAndTags;
+            let elementProperties = { ...element };
+            elementProperties.elementName = `process_${substationid}`;
+            elementProperties.elementDescription = `Process_${substationDescription}`;
+            elementsToADD.push({
+              element: elementProperties,
+              tags,
+            });
+            elementProperties = { ...element };
+            elementProperties.elementName = `production_${substationid}`;
+            elementProperties.elementDescription = `Production_${substationDescription}`;
+            elementsToADD.push({
+              element: elementProperties,
+              tags,
+            });
+            await this.createElementsandTags(elementsToADD);
+            this.setAlert({
+              show: true,
+              type: 'success',
+              message: 'ELEMENTS_SUB-STATION_CREATED',
+            });
+            this.newSubstation = {};
+            this.$refs.form.reset();
             this.saving = false;
             this.dialog = false;
           } else {

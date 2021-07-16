@@ -99,7 +99,7 @@
         <!-- eslint-disable-next-line -->
         <template v-slot:item.editedtime="{ item }">
           <span v-if="item.editedtime">
-            {{ new Date(item.editedtime).toLocaleString("en-GB") }}</span>
+            {{ dateFormat(item.editedtime) }}</span>
           <span v-else></span>
         </template>
         <!-- eslint-disable-next-line -->
@@ -351,6 +351,16 @@ export default {
       ]),
     ...mapMutations('helper', ['setAlert', 'setExtendedHeader']),
     ...mapMutations('recipeManagement', ['toggleFilter', 'setFilterLine', 'setFilterSubLine', 'setFilterStation', 'setFilterRecipe']),
+    dateFormat(item) {
+      const date = new Date(item);
+      const day = (`${date.getDate()}`).slice(-2);
+      const month = (`${date.getMonth() + 1}`).slice(-2);
+      const year = date.getFullYear();
+      const hour = date.getHours();
+      const minute = date.getMinutes();
+      const second = date.getSeconds();
+      return `${day}-${month}-${year}:${hour}:${minute}:${second}`;
+    },
     async handleLineClick(item) {
       const query = `?query=lineid==${item.id}`;
       await this.getSubLines(query);

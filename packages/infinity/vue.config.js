@@ -28,4 +28,14 @@ module.exports = {
       enableInSFC: false,
     },
   },
+  pwa: {
+    name: 'ShopWorx Infinity',
+    themeColor: '#354493',
+    msTileColor: '#354493',
+    manifestOptions: {
+      background_color: '#354493',
+    },
+    appleMobileWebAppCapable: 'yes',
+    appleMobileWebAppStatusBarStyle: 'black',
+  },
 };
