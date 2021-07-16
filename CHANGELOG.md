@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Bug Fixes
+
+* **api:** fixed api url encoding for || ([63f9066](https://bitbucket.org/entrib/shopworx/commits/63f90667d742362d027a575e0f49f98fddc74841))
+* **energy-dashboard:** fixed decimal display for meter values ([c7cfa92](https://bitbucket.org/entrib/shopworx/commits/c7cfa922f4e28dc1c667ce9d66ddbed6da5274df))
+* **maintenance:** fixed url encoding ([3bd7c8c](https://bitbucket.org/entrib/shopworx/commits/3bd7c8cbcbff2a10b4809b56acad1647a7647f87))
+* **maintenance:** fixed url encoding for OR operator ([3d2a146](https://bitbucket.org/entrib/shopworx/commits/3d2a1469a5d1bd82de61c2e5af002f8e3bbda2c0))
+* **maintenance:** url encoding ([08c2e04](https://bitbucket.org/entrib/shopworx/commits/08c2e04c1d706b8d99e28d042065bbfcd672fe1e))
+
+
+### Features
+
+* **report-views:** added shift and daily analysis to onboarding ([0dcaaea](https://bitbucket.org/entrib/shopworx/commits/0dcaaea1aca813a63d88ca66966bf60c25ad27e2))
+
+
+
+
+
 ## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
 
 

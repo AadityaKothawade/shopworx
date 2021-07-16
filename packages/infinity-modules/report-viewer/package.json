@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/report-viewer",
-  "version": "4.3.8-patch.1",
+  "version": "4.3.9",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/assets": "^4.3.8-patch.1",
-    "@shopworx/services": "^4.3.8-patch.1",
+    "@shopworx/assets": "^4.3.9",
+    "@shopworx/services": "^4.3.9",
     "pdfmake": "0.1.71",
     "vuex": "^3.5.1"
   },

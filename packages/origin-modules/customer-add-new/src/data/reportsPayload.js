@@ -3796,7 +3796,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Energy Consumption",#*
       *#"aggFunc" : "sum",#*
@@ -3843,21 +3843,27 @@ export default [
           *##set($count = 0)#*
           *##set($currentmax = 0)#*
           *##set($currentmin = 0)#*
+          *##set($currentsum = 0)#*
           *##set($currentavg = 0)#*
           *##set($frequencymax = 0)#*
           *##set($frequencymin = 0)#*
+          *##set($frequencysum = 0)#*
           *##set($frequencyavg = 0)#*
           *##set($pfmax = 0)#*
           *##set($pfmin = 0)#*
+          *##set($pfsum = 0)#*
           *##set($pfavg = 0)#*
           *##set($wattmax = 0)#*
           *##set($wattmin = 0)#*
+          *##set($wattsum = 0)#*
           *##set($wattavg = 0)#*
           *##set($vllmax = 0)#*
           *##set($vllmin = 0)#*
+          *##set($vllsum = 0)#*
           *##set($vllavg = 0)#*
           *##set($vlnmax = 0)#*
           *##set($vlnmin = 0)#*
+          *##set($vlnsum = 0)#*
           *##set($vlnavg = 0)#*
           *##set($year = $e.get("_id").year)#*
           *##set($month = $e.get("_id").month)#*
@@ -3875,33 +3881,33 @@ export default [
           *##set($count = $e.get("count"))#*
           *##set($currentmax = $e.get("currentmax"))#*
           *##set($currentmin = $e.get("currentmin"))#*
-          *##set($currentavg = $math.add($currentmax, $currentmin))#*
-          *##set($currentavg = $math.div($currentavg, $count))#*
+          *##set($currentsum = $e.get("currentsum"))#*
+          *##set($currentavg = $math.div($currentsum, $count))#*
           *##set($currentavg = $math.roundTo(2, $currentavg))#*
           *##set($frequencymax = $e.get("frequencymax"))#*
           *##set($frequencymin = $e.get("frequencymin"))#*
-          *##set($frequencyavg = $math.add($frequencymax, $frequencymin))#*
-          *##set($frequencyavg = $math.div($frequencyavg, $count))#*
+          *##set($frequencysum = $e.get("frequencysum"))#*
+          *##set($frequencyavg = $math.div($frequencysum, $count))#*
           *##set($frequencyavg = $math.roundTo(2, $frequencyavg))#*
           *##set($pfmax = $e.get("pfmax"))#*
           *##set($pfmin = $e.get("pfmin"))#*
-          *##set($pfavg = $math.add($pfmax, $pfmin))#*
-          *##set($pfavg = $math.div($pfavg, $count))#*
+          *##set($pfsum = $e.get("pfsum"))#*
+          *##set($pfavg = $math.div($pfsum, $count))#*
           *##set($pfavg = $math.roundTo(2, $pfavg))#*
           *##set($wattmax = $e.get("wattmax"))#*
           *##set($wattmin = $e.get("wattmin"))#*
-          *##set($wattavg = $math.add($wattmax, $wattmin))#*
-          *##set($wattavg = $math.div($wattavg, $count))#*
+          *##set($wattsum = $e.get("wattsum"))#*
+          *##set($wattavg = $math.div($wattsum, $count))#*
           *##set($wattavg = $math.roundTo(2, $wattavg))#*
           *##set($vllmax = $e.get("vllmax"))#*
           *##set($vllmin = $e.get("vllmin"))#*
-          *##set($vllavg = $math.add($vllmax, $vllmin))#*
-          *##set($vllavg = $math.div($vllavg, $count))#*
+          *##set($vllsum = $e.get("vllsum"))#*
+          *##set($vllavg = $math.div($vllsum, $count))#*
           *##set($vllavg = $math.roundTo(2, $vllavg))#*
           *##set($vlnmax = $e.get("vlnmax"))#*
           *##set($vlnmin = $e.get("vlnmin"))#*
-          *##set($vlnavg = $math.add($vlnmax, $vlnmin))#*
-          *##set($vlnavg = $math.div($vlnavg, $count))#*
+          *##set($vlnsum = $e.get("vlnsum"))#*
+          *##set($vlnavg = $math.div($vlnsum, $count))#*
           *##set($vlnavg = $math.roundTo(2, $vlnavg))#*
           *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
           *##if($records > 0)#* 
@@ -3922,11 +3928,11 @@ export default [
             *#"frequencymax": $frequencymax,#*
             *#"frequencymin": $frequencymin,#*
             *#"frequencyavg": $frequencyavg,#*
-            *#"pfmax": $pfmax,#*
-            *#"pfmin": $pfmin,#*
+            *#"pfmax": $math.roundTo(2, $pfmax),#*
+            *#"pfmin": $math.roundTo(2, $pfmin),#*
             *#"pfavg": $pfavg,#*
-            *#"wattmax": $wattmax,#*
-            *#"wattmin": $wattmin,#*
+            *#"wattmax": $math.roundTo(2, $wattmax),#*
+            *#"wattmin": $math.roundTo(2, $wattmin),#*
             *#"wattavg": $wattavg,#*
             *#"vllmax": $vllmax,#*
             *#"vllmin": $vllmin,#*
@@ -3960,7 +3966,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Energy Consumption",#*
       *#"aggFunc" : "sum",#*
@@ -4007,21 +4013,27 @@ export default [
           *##set($count = 0)#*
           *##set($currentmax = 0)#*
           *##set($currentmin = 0)#*
+          *##set($currentsum = 0)#*
           *##set($currentavg = 0)#*
           *##set($frequencymax = 0)#*
           *##set($frequencymin = 0)#*
+          *##set($frequencysum = 0)#*
           *##set($frequencyavg = 0)#*
           *##set($pfmax = 0)#*
           *##set($pfmin = 0)#*
+          *##set($pfsum = 0)#*
           *##set($pfavg = 0)#*
           *##set($wattmax = 0)#*
           *##set($wattmin = 0)#*
+          *##set($wattsum = 0)#*
           *##set($wattavg = 0)#*
           *##set($vllmax = 0)#*
           *##set($vllmin = 0)#*
+          *##set($vllsum = 0)#*
           *##set($vllavg = 0)#*
           *##set($vlnmax = 0)#*
           *##set($vlnmin = 0)#*
+          *##set($vlnsum = 0)#*
           *##set($vlnavg = 0)#*
           *##set($year = $e.get("_id").year)#*
           *##set($month = $e.get("_id").month)#*
@@ -4038,33 +4050,33 @@ export default [
           *##set($count = $e.get("count"))#*
           *##set($currentmax = $e.get("currentmax"))#*
           *##set($currentmin = $e.get("currentmin"))#*
-          *##set($currentavg = $math.add($currentmax, $currentmin))#*
-          *##set($currentavg = $math.div($currentavg, $count))#*
+          *##set($currentsum = $e.get("currentsum"))#*
+          *##set($currentavg = $math.div($currentsum, $count))#*
           *##set($currentavg = $math.roundTo(2, $currentavg))#*
           *##set($frequencymax = $e.get("frequencymax"))#*
           *##set($frequencymin = $e.get("frequencymin"))#*
-          *##set($frequencyavg = $math.add($frequencymax, $frequencymin))#*
-          *##set($frequencyavg = $math.div($frequencyavg, $count))#*
+          *##set($frequencysum = $e.get("frequencysum"))#*
+          *##set($frequencyavg = $math.div($frequencysum, $count))#*
           *##set($frequencyavg = $math.roundTo(2, $frequencyavg))#*
           *##set($pfmax = $e.get("pfmax"))#*
           *##set($pfmin = $e.get("pfmin"))#*
-          *##set($pfavg = $math.add($pfmax, $pfmin))#*
-          *##set($pfavg = $math.div($pfavg, $count))#*
+          *##set($pfsum = $e.get("pfsum"))#*
+          *##set($pfavg = $math.div($pfsum, $count))#*
           *##set($pfavg = $math.roundTo(2, $pfavg))#*
           *##set($wattmax = $e.get("wattmax"))#*
           *##set($wattmin = $e.get("wattmin"))#*
-          *##set($wattavg = $math.add($wattmax, $wattmin))#*
-          *##set($wattavg = $math.div($wattavg, $count))#*
+          *##set($wattsum = $e.get("wattsum"))#*
+          *##set($wattavg = $math.div($wattsum, $count))#*
           *##set($wattavg = $math.roundTo(2, $wattavg))#*
           *##set($vllmax = $e.get("vllmax"))#*
           *##set($vllmin = $e.get("vllmin"))#*
-          *##set($vllavg = $math.add($vllmax, $vllmin))#*
-          *##set($vllavg = $math.div($vllavg, $count))#*
+          *##set($vllsum = $e.get("vllsum"))#*
+          *##set($vllavg = $math.div($vllsum, $count))#*
           *##set($vllavg = $math.roundTo(2, $vllavg))#*
           *##set($vlnmax = $e.get("vlnmax"))#*
           *##set($vlnmin = $e.get("vlnmin"))#*
-          *##set($vlnavg = $math.add($vlnmax, $vlnmin))#*
-          *##set($vlnavg = $math.div($vlnavg, $count))#*
+          *##set($vlnsum = $e.get("vlnsum"))#*
+          *##set($vlnavg = $math.div($vlnsum, $count))#*
           *##set($vlnavg = $math.roundTo(2, $vlnavg))#*
           *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
           *##if($records > 0)#* 
@@ -4085,11 +4097,11 @@ export default [
             *#"frequencymax": $frequencymax,#*
             *#"frequencymin": $frequencymin,#*
             *#"frequencyavg": $frequencyavg,#*
-            *#"pfmax": $pfmax,#*
-            *#"pfmin": $pfmin,#*
+            *#"pfmax": $math.roundTo(2, $pfmax),#*
+            *#"pfmin": $math.roundTo(2, $pfmin),#*
             *#"pfavg": $pfavg,#*
-            *#"wattmax": $wattmax,#*
-            *#"wattmin": $wattmin,#*
+            *#"wattmax": $math.roundTo(2, $wattmax),#*
+            *#"wattmin": $math.roundTo(2, $wattmin),#*
             *#"wattavg": $wattavg,#*
             *#"vllmax": $vllmax,#*
             *#"vllmin": $vllmin,#*

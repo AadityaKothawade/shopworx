@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Features
+
+* **report-views:** added shift and daily analysis to onboarding ([0dcaaea](https://bitbucket.org/entrib/shopworx/commits/0dcaaea1aca813a63d88ca66966bf60c25ad27e2))
+
+
+
+
+
 ## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
 
 **Note:** Version bump only for package @shopworx/customer-add-new
