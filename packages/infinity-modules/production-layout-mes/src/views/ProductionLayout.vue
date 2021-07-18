@@ -43,11 +43,11 @@
               ></v-text-field>
             </v-col>
             <!-- <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected OEE"
+              <v-text-field label="Expected OEE (%)"
                 v-model="selectedLine.expectedoee"></v-text-field>
             </v-col>
             <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected CT"
+              <v-text-field label="Expected Cycletime (sec)"
                 v-model="selectedLine.expectedcycletime"></v-text-field>
             </v-col> -->
             <v-col class="mt-4" cols="1" md="1" lg="1">
@@ -103,7 +103,7 @@
                   class="pa-2"
                   tile
                   outlined>
-                  <span class="ml-0">SubStation</span>
+                  <span class="ml-0">Sub Station</span>
                   <AddSubstation :lineid="selectedLine.id"/>
                   </v-card>
                 </v-col>

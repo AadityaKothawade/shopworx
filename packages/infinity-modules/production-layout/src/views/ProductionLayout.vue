@@ -86,7 +86,7 @@
                   class="pa-2"
                   tile
                   outlined>
-                  <span class="ml-0">SubStation</span>
+                  <span class="ml-0">Sub Station</span>
                   <AddSubstation :lineid="selectedLine.id"/>
                   </v-card>
                 </v-col>

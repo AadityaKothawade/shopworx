@@ -45,10 +45,10 @@
               <v-text-field label="Description" type="text"
                 hint="For example, Station added by Manager"
                 v-model="newStation.description" ></v-text-field>
-              <v-text-field label="Expected OEE %" type="number"
+              <v-text-field label="Expected OEE (%)" type="number"
                 hint="For example, 42"
                 v-model="newStation.expectedoee" ></v-text-field>
-              <v-text-field label="Expected CT Sec" type="number"
+              <v-text-field label="Expected Cycletime (sec)" type="number"
                 hint="For example, 45"
                 v-model="newStation.expectedcycletime" ></v-text-field>
               <v-text-field label="Manufacturing Date *" type="date"
@@ -71,19 +71,19 @@
               <v-text-field label="Supplier" type="text"
               v-model="newStation.supplier"
               hint="For example, Entrib Analytics Solution"   dense></v-text-field>
-              <v-text-field label="Life time" type="text"
+              <v-text-field label="Lifetime" type="text"
               v-model="newStation.lifetime"
               hint="For example, 4"   dense></v-text-field>
               <v-spacer></v-spacer>
               <!-- <v-text-field label="Process" type="text"
               v-model="newStation.process"
               hint="For example, Night Shift"  dense></v-text-field> -->
-              <v-text-field label="Endpoint Url"
+              <v-text-field label="Endpoint URL"
                 class="mb-3"
                 hint="Hint: opc.tcp://127.0.0.1:1010"
                 v-model="newStation.endpointurl"
                 :rules ="endpointUrlRules" required type="text" dense></v-text-field>
-              <v-text-field label="PLC Ip Address"
+              <v-text-field label="PLC IP Address"
               :rules ="plcRules" required class="mb-3"
               hint="Hint: 127.168.1.1"
               v-model="newStation.plcipaddress"  dense></v-text-field>

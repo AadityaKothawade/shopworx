@@ -62,18 +62,19 @@
             v-model="newSubstation.description">
           </v-text-field>
           <v-textarea
-            dense
-            rows="3"
-            outlined
-            single-line
-            v-model="newSubstation.jsondata"
-            label="Paste JSON here"
-            :rules="configRules">
+          dense
+          hint="Paste JSON here"
+          rows="3"
+          outlined
+          single-line
+          v-model="newSubstation.jsondata"
+          label="Line Management Configuration"
+          :rules="configRules">
           </v-textarea>
           <v-switch
-            v-model="newSubstation.serverlive"
-            label="Server Live value">
-          </v-switch>
+          v-model="newSubstation.serverlive"
+          label="Server Live Bit"
+          ></v-switch>
           <v-switch
             v-model="newSubstation.initialsubstation"
             label="Initial Sub Station"

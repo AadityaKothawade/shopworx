@@ -34,12 +34,12 @@
             v-model="newSubLine.description"
           ></v-text-field>
           <v-text-field
-            label="Expected OEE"
+            label="Expected OEE (%)"
             type="number"
             v-model="newSubLine.expectedoee"
           ></v-text-field>
           <v-text-field
-            label="Expected Cycletime"
+            label="Expected Cycletime (sec)"
             type="number"
             v-model="newSubLine.expectedcycletime"
           ></v-text-field>
@@ -47,7 +47,7 @@
             <v-checkbox
               v-model="checked"
               class="mx-2"
-              label="Make this subline as MainLine"
+              label="Set as Main Line"
             ></v-checkbox>
           </div>
         </v-card-text>
