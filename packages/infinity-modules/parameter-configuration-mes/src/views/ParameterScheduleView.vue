@@ -979,7 +979,7 @@ export default {
       const results = await Promise.all(
         this.parameterSelected.map((parameter) => this.deleteParameter(parameter.id)),
       );
-      const selectedSubStaionlist = this.parameterSelected.map((sl) => `production_${sl.substationid}`);
+      const selectedSubStaionlist = this.parameterSelected.map((sl) => `process_${sl.substationid}`);
       await this.getSubStationIdElement(selectedSubStaionlist[0]);
       // DISABLE ONLY SELECTED TAGS
       let payloadData = [];
@@ -1383,7 +1383,7 @@ export default {
         const traceabilityTagList = [];
         // get information of traceability element
         const traceabilityElementDetails = await this.getElementDetails('traceability');
-        await this.getSubStationIdElement(`production_${this.substationValue}`);
+        await this.getSubStationIdElement(`process_${this.substationValue}`);
         if (!traceabilityElementDetails) {
           const elementProperties = {
             ...elementsAndTags[0].element,
