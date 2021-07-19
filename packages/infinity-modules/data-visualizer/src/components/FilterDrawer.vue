@@ -50,7 +50,16 @@
             :disabled="fetching"
             prepend-inner-icon="mdi-magnify"
           ></v-text-field>
-          <perfect-scrollbar style="height: 150px">
+          <perfect-scrollbar style="height: calc(100vh - 480px)">
+            <v-checkbox
+              v-if="filteredParameters.length"
+              hide-details
+              class="ma-0 pb-0"
+              v-model="selectAllParameters"
+              :label="$t('selectAll')"
+              :disabled="fetching"
+            ></v-checkbox>
+            <v-divider></v-divider>
             <v-checkbox
               hide-details
               class="ma-0 pa-0"
@@ -91,21 +100,8 @@
 <script>
 import { mapState } from 'vuex';
 
-const REQUIRED_TAGS = ['_id', 'createdTimestamp', 'modifiedtimestamp'];
-const REQUIRED_COLUMNS = [
-  {
-    name: '_id',
-    description: 'Object ID',
-  },
-  {
-    name: 'createdTimestamp',
-    description: 'Created On',
-  },
-  {
-    name: 'modifiedtimestamp',
-    description: 'Modified On',
-  },
-];
+const REQUIRED_TAGS = [];
+const REQUIRED_COLUMNS = [];
 
 export default {
   name: 'FilterDrawer',
@@ -129,6 +125,7 @@ export default {
       dateFromRules: [() => this.isValidDate() || `Should be before ${this.dateTo}`],
       dateToRules: [() => this.isValidDate() || `Should be after ${this.dateFrom}`],
       selectedElement: null,
+      selectAllParameters: false,
     };
   },
   computed: {
@@ -232,6 +229,16 @@ export default {
         this.requiredColumns = [];
         this.parameters = [];
         this.parameters = this.getTags(val);
+      }
+    },
+    selectAllParameters(val) {
+      if (val) {
+        this.selectedParameters = [];
+        this.filteredParameters.forEach((param) => {
+          this.selectedParameters.push(param.name);
+        });
+      } else {
+        this.selectedParameters = [];
       }
     },
   },
