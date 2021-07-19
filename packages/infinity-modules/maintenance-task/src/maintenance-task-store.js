@@ -165,11 +165,35 @@ export default ({
       return false;
     },
 
+    fetchNewlyAddedTask: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'task',
+          query: '?query=planid=="plan-0"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      return records;
+    },
+
     createTask: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
           elementName: 'task',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
+    createTaskDetails: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'taskdetail',
           payload,
         },
         { root: true },
@@ -417,6 +441,30 @@ export default ({
         return parts;
       }
       return [];
+    },
+
+    fetchSolutionDetails: async ({ dispatch }, solutionId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'solutiondetail',
+          query: `?query=solutionid=="${solutionId}"`,
+        },
+        { root: true },
+      );
+      return records;
+    },
+
+    fetchMachineOperators: async ({ dispatch }, machineId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'operatorbindmachine',
+          query: `?query=machineid=="${machineId}"`,
+        },
+        { root: true },
+      );
+      return records;
     },
 
     deleteSparepartById: async ({
