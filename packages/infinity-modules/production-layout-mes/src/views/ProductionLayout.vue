@@ -42,14 +42,6 @@
                 v-model="selectedLine.hostname"
               ></v-text-field>
             </v-col>
-            <!-- <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected OEE"
-                v-model="selectedLine.expectedoee"></v-text-field>
-            </v-col>
-            <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected CT"
-                v-model="selectedLine.expectedcycletime"></v-text-field>
-            </v-col> -->
             <v-col class="mt-4" cols="1" md="1" lg="1">
               <SelectedLineUpdate :saveEnabled="saveEnabled" />
             </v-col>

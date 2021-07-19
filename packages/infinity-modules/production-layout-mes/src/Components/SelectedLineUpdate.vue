@@ -42,8 +42,6 @@ export default {
       this.newSaveLine = {
         // name: this.selectedLine.name,
         description: this.selectedLine.description,
-        expectedoee: this.selectedLine.expectedoee,
-        expectedcycletime: this.selectedLine.expectedcycletime,
       };
       let created = false;
       const payload = {
