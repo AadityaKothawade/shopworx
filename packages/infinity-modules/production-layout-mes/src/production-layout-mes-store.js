@@ -31,6 +31,7 @@ export default ({
     sublineByline: [],
     stationBySubline: [],
     subStationByStation: [],
+    processBySubStation: [],
   },
   mutations: {
     setSelectedLine: set('selectedLine'),
@@ -52,6 +53,7 @@ export default ({
     setSublinesbyline: set('sublineByline'),
     setStationbySubLines: set('stationBySubline'),
     setSubStationbyStation: set('subStationByStation'),
+    setProcessbySubStation: set('processBySubStation'),
     setStationsbyline: set('stationsbylines'),
     setSubStationsbyline: set('substationsbylines'),
     setSubStationName: set('subStationName'),
@@ -189,7 +191,7 @@ export default ({
       );
       commit('setSublines', sublines);
     },
-    getStations: async ({ dispatch, commit, state }, query) => {
+    getStations: async ({ dispatch, commit }, query) => {
       const stations = await dispatch(
         'element/getRecords',
         {
@@ -235,6 +237,18 @@ export default ({
         { root: true },
       );
       commit('setSubStationbyStation', subStationbyStation);
+      return true;
+    },
+    getfilteredProcess: async ({ dispatch, commit }, query) => {
+      const processbySubStation = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'process',
+          query,
+        },
+        { root: true },
+      );
+      commit('setProcessbySubStation', processbySubStation);
       return true;
     },
     getStationbyline: async ({ dispatch, commit }, query) => {
@@ -318,9 +332,8 @@ export default ({
       commit('setSubStationName', subStations);
       return true;
     },
-    getProcesses: async ({ dispatch, commit, state }, query) => {
-      const { processes } = state;
-      const localProcesses = await dispatch(
+    getProcesses: async ({ dispatch, commit }, query) => {
+      const processes = await dispatch(
         'element/getRecords',
         {
           elementName: 'process',
@@ -328,8 +341,8 @@ export default ({
         },
         { root: true },
       );
-      commit('setProcesses', localProcesses);
-      return processes;
+      commit('setProcesses', processes);
+      return true;
     },
     createSubline: async ({ dispatch }, payload) => {
       const created = await dispatch(
