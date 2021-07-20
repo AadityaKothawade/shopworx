@@ -32,7 +32,6 @@
       <v-list
         dense
         v-if="filteredWidgets.length"
-        class="py-0"
       >
         <v-list-item
           :key="index"
