@@ -1,22 +1,21 @@
 <template>
-  <v-dialog
-  persistent
-  v-model="dialog"
-  transition="dialog-transition"
-  max-width="600px">
+  <v-dialog persistent v-model="dialog" transition="dialog-transition" max-width="600px">
     <template #activator="{ on }">
-      <v-icon v-on="on" v-text="'$plus'"
-      class="float-right"></v-icon>
+      <v-icon v-on="on" v-text="'$plus'" class="float-right"></v-icon>
     </template>
-    <v-form
-    ref="form"
-    v-model="valid"
-    lazy-validation>
+    <v-form ref="form" v-model="valid" lazy-validation>
       <v-card>
         <v-card-title>
           <span class="headline">Add Substation</span>
           <v-spacer></v-spacer>
-          <v-btn icon small @click="(dialog = false); dialogReset();">
+          <v-btn
+            icon
+            small
+            @click="
+              dialog = false;
+              dialogReset();
+            "
+          >
             <v-icon>mdi-close</v-icon>
           </v-btn>
         </v-card-title>
@@ -30,36 +29,41 @@
             @click="getfilteredStations"
           >
           </v-select>
-          <v-text-field label="Name *"
+          <v-text-field
+            label="Name *"
             hint="For example, SST-01"
             v-model="newSubstation.name"
-            :rules ="nameRules"
+            :rules="nameRules"
             counter="15"
-            required>
+            required
+          >
           </v-text-field>
           <v-text-field
             label="Number *"
             type="number"
             hint="For example, 1111"
             v-model="newSubstation.numbers"
-            :rules ="numberRules"
+            :rules="numberRules"
             counter="10"
-            required>
+            required
+          >
           </v-text-field>
           <v-text-field
             label="Serial Number *"
             type="number"
             hint="For example, 1,2,3,4"
             v-model="newSubstation.serialnumber"
-            :rules ="numberRules"
+            :rules="numberRules"
             counter="10"
-            required>
+            required
+          >
           </v-text-field>
           <v-text-field
             label="Description"
             hint="For example, added by Manager"
             type="text"
-            v-model="newSubstation.description">
+            v-model="newSubstation.description"
+          >
           </v-text-field>
           <v-textarea
           dense
@@ -78,21 +82,26 @@
           <v-switch
             v-model="newSubstation.initialsubstation"
             label="Initial Sub Station"
-            :disabled="btnInitdisable">
+            :disabled="btnInitdisable"
+          >
           </v-switch>
           <v-switch
             v-model="newSubstation.finalsubstation"
             label="Final Sub Station"
-            :disabled="btnFindisable">
+            :disabled="btnFindisable"
+          >
           </v-switch>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="primary"
-          class="text-none"
-          :disabled="!valid"
-          :loading="saving"
-          @click="saveSubstation">Save</v-btn>
+          <v-btn
+            color="primary"
+            class="text-none"
+            :disabled="!valid"
+            :loading="saving"
+            @click="saveSubstation"
+            >Save</v-btn
+          >
         </v-card-actions>
       </v-card>
     </v-form>
@@ -120,11 +129,15 @@ export default {
         (v) => !!v || 'Configuration is required.',
         (v) => this.isValidJsonString(v) || 'Input valid JSON configuration.',
       ],
-      numberRules: [(v) => (v && v.length) > 0 || 'number required',
-        (v) => (v && v.length <= 10) || 'Number must be less than 10 characters'],
-      nameRules: [(v) => !!v || 'Name required',
+      numberRules: [
+        (v) => (v && v.length) > 0 || 'Number required',
+        (v) => (v && v.length <= 10) || 'Number must be less than 10 characters',
+      ],
+      nameRules: [
+        (v) => !!v || 'Name required',
         (v) => (v && v.length <= 15) || 'Name must be less than 10 characters',
-        (v) => /^\S+$/.test(v) || 'Space not allowed'],
+        (v) => /^\S+$/.test(v) || 'Space not allowed',
+      ],
     };
   },
   props: {
@@ -191,18 +204,29 @@ export default {
         });
       } else {
         this.$refs.form.validate();
-        const initialSubstationFlag = this.subStations
-          .filter((item) => item.sublineid === this.selectedSubstationLine.sublineid
-          && item.initialsubstation === true
-          && item.initialsubstation === this.newSubstation.initialsubstation);
-        const finalSubstationFlag = this.subStations
-          .filter((item) => item.sublineid === this.selectedSubstationLine.sublineid
-          && item.finalsubstation === true
-          && item.finalsubstation === this.newSubstation.finalsubstation);
-        const substationNumberFlag = this.subStations
-          .filter((o) => o.numbers === parseInt(this.newSubstation.numbers, 10));
-        const substationNameFlag = this.subStations
-          .filter((o) => o.name.toLowerCase().split(' ').join('') === this.newSubstation.name.toLowerCase().split(' ').join(''));
+        const initialSubstationFlag = this.subStations.filter(
+          (item) => item.sublineid === this.selectedSubstationLine.sublineid
+            && item.initialsubstation === true
+            && item.initialsubstation === this.newSubstation.initialsubstation,
+        );
+        const finalSubstationFlag = this.subStations.filter(
+          (item) => item.sublineid === this.selectedSubstationLine.sublineid
+            && item.finalsubstation === true
+            && item.finalsubstation === this.newSubstation.finalsubstation,
+        );
+        const substationNumberFlag = this.subStations.filter(
+          (o) => o.numbers === parseInt(this.newSubstation.numbers, 10),
+        );
+        const substationNameFlag = this.subStations.filter(
+          (o) => o.name
+            .toLowerCase()
+            .split(' ')
+            .join('')
+            === this.newSubstation.name
+              .toLowerCase()
+              .split(' ')
+              .join(''),
+        );
         if (substationNumberFlag.length > 0) {
           this.newSubstation.numbers = '';
           this.setAlert({
@@ -214,13 +238,13 @@ export default {
           this.setAlert({
             show: true,
             type: 'error',
-            message: 'ALREADY_EXSIST_INITIAL_SUBSTATION',
+            message: 'ALREADY_EXSIST_INITIAL_SUB-STATION',
           });
         } else if (finalSubstationFlag.length > 0) {
           this.setAlert({
             show: true,
             type: 'error',
-            message: 'ALREADY_EXSIST_FINAL_SUBSTATION',
+            message: 'ALREADY_EXSIST_FINAL_SUB-STATION',
           });
         } else if (substationNameFlag.length > 0) {
           this.newSubstation.name = '';
@@ -308,5 +332,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

@@ -55,7 +55,7 @@ export default ({
       commit('setFetchingLogs', false);
     },
 
-    createDownloadRequest: async ({ dispatch }, {
+    createDownloadRequest: async ({ commit }, {
       dateFrom,
       dateTo,
       emailIds,
@@ -70,9 +70,10 @@ export default ({
       };
       try {
         const { data } = await ElementService.downloadData(queryParam, payload);
-        if (data && data.id) {
-          await dispatch('getDownloadLog');
-          return true;
+        if (data) {
+          // await dispatch('getDownloadLog');
+          commit('setFetchingLogs', false);
+          return data;
         }
       } catch (e) {
         return false;
