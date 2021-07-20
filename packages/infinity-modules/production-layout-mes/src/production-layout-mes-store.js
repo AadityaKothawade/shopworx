@@ -1,6 +1,6 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 /* eslint-disable */
-export default ({
+export default {
   namespaced: true,
   state: {
     lines: [],
@@ -68,45 +68,37 @@ export default ({
     createElementsandTags: async ({ dispatch }, elementsAndTags) => {
       const createElements = elementsAndTags.map(async (m) => {
         const { element, tags } = m;
-        const e = await dispatch(
-          'element/getElement',
-          element.elementName,
-          { root: true },
-        );
+        const e = await dispatch('element/getElement', element.elementName, { root: true });
         if (!e) {
           const payload = {
             element,
             tags,
           };
-          await dispatch(
-            'element/createElementAndTags',
-            payload,
-            { root: true },
-          );
+          await dispatch('element/createElementAndTags', payload, { root: true });
         }
       });
       await Promise.all(createElements);
     },
     getAssets: async ({ commit, dispatch }) => {
-      const assets = await dispatch(
-        'industry/getAssets',
-        null,
-        { root: true },
-      );
+      const assets = await dispatch('industry/getAssets', null, { root: true });
       if (assets && assets.length) {
         commit('setAssets', assets);
         return true;
       }
       return false;
     },
-    getSubStationIdElement: async ({ dispatch }, elementName) => {
-      const results = await dispatch(
-        'element/getElement',
-        elementName,
-        { root: true },
-      );
-      if (results) {
-        return results.element;
+    getSubStationIdElement: async ({ dispatch }, object) => {
+      const elementsArray = await dispatch('element/getElementsBySite', object.siteId, {
+        root: true,
+      });
+      const elementsToDelete = [];
+      for (const elementObject of elementsArray) {
+        if (elementObject.element.elementName.includes(object.substationid)) {
+          elementsToDelete.push(elementObject);
+        }
+      }
+      if (elementsToDelete) {
+        return elementsToDelete;
       }
       return false;
     },
@@ -355,7 +347,7 @@ export default ({
       );
       if (created) {
         const query = `?query=lineid==${payload.lineid}`;
-       await dispatch('getSublines', query);
+        await dispatch('getSublines', query);
       }
       return created;
     },
@@ -369,7 +361,7 @@ export default ({
         { root: true },
       );
       if (created) {
-       await dispatch('getStations');
+        await dispatch('getStations');
       }
       return created;
     },
@@ -483,7 +475,7 @@ export default ({
         { root: true },
       );
       if (created) {
-       await dispatch('getSubStations');
+        await dispatch('getSubStations');
       }
       return created;
     },
@@ -662,17 +654,12 @@ export default ({
           { root: true },
         );
       }
-      // commit('helper/setAlert', {
-      //   show: true,
-      //   type: 'success',
-      //   message: 'STATION_DEPENDANT_DELETED',
-      // });
       if (deleted) {
         dispatch('getStations');
       }
       return deleted;
     },
-    deleteSubstation: async ({ dispatch, commit }, object) => {
+    deleteSubstation: async ({ dispatch }, object) => {
       const deleted = await dispatch(
         'element/deleteRecordByQuery',
         {
@@ -691,15 +678,29 @@ export default ({
           { root: true },
         );
       }
-      if (deleted) {
-        await dispatch(
-          'element/changeElementStatusById',
-          {
-            payload: object,
-            elementId: object.elementId,
-          },
-          { root: true },
-        );
+      if (deleted && object.elements) {
+        for (const element of object.elements) {
+          element.element.status = object.status;
+          await dispatch(
+            'element/changeElementStatusById',
+            {
+              payload: element.element,
+              elementId: element.element.id,
+            },
+            { root: true },
+          );
+          const payloadData = [];
+          element.tags.forEach((tag) => {
+            payloadData.push({ tagId: tag.id, elementId: tag.elementId, status: object.status });
+          });
+          await dispatch(
+            'element/updateTagById',
+            {
+              payload: payloadData,
+            },
+            { root: true },
+          );
+        }
       }
       if (deleted) {
         await dispatch(
@@ -739,4 +740,4 @@ export default ({
       return updated;
     },
   },
-});
+};
