@@ -150,7 +150,7 @@ export default {
           this.setAlert({
             show: true,
             type: 'error',
-            message: 'ERROR_PROCESS_STATION',
+            message: 'ERROR_CREATING_LINE',
           });
         }
         this.saving = false;
