@@ -5,8 +5,6 @@
  transition="dialog-transition"
  max-width="700px">
    <template #activator="{ on }">
-    <!-- <v-icon v-on="on" v-text="'$plus'"
-    class="float-right"></v-icon> -->
     <v-btn
       v-on="on"
       small
@@ -32,13 +30,6 @@
     <v-card-text>
           <v-row>
             <v-col cols="12" md="12">
-              <v-text-field label="Line ID"
-                v-model="id"
-                type="number"
-                :rules="rule.id"
-                :counter="4"
-                required>
-                </v-text-field>
               <v-text-field label="Line Name"
               v-model="name"
               :rules="rule.lineNameRule"
@@ -46,14 +37,6 @@
               </v-text-field>
               <v-text-field label="Line Description"
               v-model="description" required>
-              </v-text-field>
-              <v-text-field label="IP Address"
-              v-model="ipaddr"
-              :rules ="rule.plcRules"
-              required>
-              </v-text-field>
-              <v-text-field label="Host Name"
-              v-model="hostname" required>
               </v-text-field>
             </v-col>
       </v-row>
@@ -76,25 +59,18 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 export default {
   data() {
     return {
-      id: '',
       assetId: null,
       getAssetId: '',
       dialog: false,
       name: '',
       description: '',
-      ipaddr: '',
-      hostname: '',
       valid: true,
       saving: false,
       rule: {
-        id: [(v) => (v && v.length) > 0 || 'id required',
-          (v) => !this.lineIds.includes(v.toLowerCase().split(' ').join('')) || 'line id is not available',
-          (v) => /^[0-9]{1,4}$/.test(v) || 'allowed upto 4 digit id only'],
         lineNameRule: [(v) => !!v || 'Name required',
           (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
           (v) => !this.names.includes(v.toLowerCase().split(' ').join('')) || 'line name is not available',
           (v) => /^\S+$/.test(v) || 'Space not allowed'],
-        plcRules: [(v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format'],
       },
     };
   },
@@ -105,18 +81,15 @@ export default {
     this.getLines();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['selectedLine', 'substationsbylines', 'processes', 'addProcessDialog', 'subStations', 'assets', 'lines']),
+    ...mapState('productionLayoutMes', ['selectedLine', 'assets', 'lines']),
     names() {
       return this.lines.map((s) => s.name.toLowerCase().split(' ').join(''));
-    },
-    lineIds() {
-      return this.lines.map((s) => s.id.toLowerCase().split(' ').join(''));
     },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionLayoutMes',
-      ['createSubline', 'getAllSublines', 'createLine', 'getSubStationbyline', 'getAssets', 'getLines ']),
+      ['createLine', 'getAssets', 'getLines']),
     async saveLine() {
       this.$refs.form.validate();
       if (this.$refs.form.validate()) {
@@ -124,11 +97,8 @@ export default {
         const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
         this.assetId = getAssetId;
         this.newProcess = {
-          id: this.id,
           name: this.name,
           description: this.description,
-          ipaddr: this.ipaddr,
-          hostname: this.hostname,
           assetid: this.assetId,
         };
         let created = false;
@@ -141,8 +111,6 @@ export default {
             message: 'LINE_CREATED',
           });
           this.dialog = false;
-          this.assetId = this.getAssetId;
-          this.id = null;
           this.name = null;
           this.description = null;
           this.$refs.form.resetValidation();
