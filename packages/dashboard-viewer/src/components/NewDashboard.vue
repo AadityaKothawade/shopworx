@@ -358,6 +358,18 @@ export default {
           name: 'Production',
           value: 'production-widget',
         },
+        {
+          name: 'Machine OEE',
+          value: 'machineoee-widget',
+        },
+        {
+          name: 'Machine Downtime',
+          value: 'machinedowntime-widget',
+        },
+        {
+          name: 'Machine Rejection',
+          value: 'machinerejection-widget',
+        },
       ],
       titlesForValidation: [],
     };
@@ -380,7 +392,7 @@ export default {
     widgetOptions() {
       if (this.selected.name) {
         // eslint-disable-next-line
-        return () => import('@/components/new-dashboard/options/' + this.selected.name + 'WidgetOptions.vue');
+        return () => import('@/components/new-dashboard/options/' + this.selected.name.split(" ").join("") + 'WidgetOptions.vue');
       }
       return '';
     },
