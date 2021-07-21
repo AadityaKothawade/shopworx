@@ -1,5 +1,6 @@
 {
   "masters": "Master Data",
+  "selectAll": "Select All",
   "success": {
     "DOWNLOADED": "Downloaded the Data in CSV format",
     "DATA_SAVED": "Data Saved Successfully!",
