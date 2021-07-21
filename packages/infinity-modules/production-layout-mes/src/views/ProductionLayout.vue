@@ -31,25 +31,9 @@
               ></v-text-field>
             </v-col>
             <v-col cols="2" md="2" lg="2">
-              <v-text-field
-                label="IP Address"
-                v-model="selectedLine.ipaddr"
-              ></v-text-field>
             </v-col>
             <v-col cols="2" md="2" lg="2">
-              <v-text-field
-                label="Host Name"
-                v-model="selectedLine.hostname"
-              ></v-text-field>
             </v-col>
-            <!-- <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected OEE"
-                v-model="selectedLine.expectedoee"></v-text-field>
-            </v-col>
-            <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected CT"
-                v-model="selectedLine.expectedcycletime"></v-text-field>
-            </v-col> -->
             <v-col class="mt-4" cols="1" md="1" lg="1">
               <SelectedLineUpdate :saveEnabled="saveEnabled" />
             </v-col>
@@ -103,7 +87,7 @@
                   class="pa-2"
                   tile
                   outlined>
-                  <span class="ml-0">SubStation</span>
+                  <span class="ml-0">Sub Station</span>
                   <AddSubstation :lineid="selectedLine.id"/>
                   </v-card>
                 </v-col>
@@ -157,7 +141,8 @@
         </v-card>
       </v-col>
     </v-row> -->
-<v-row class="pa-1 mx-1 grid_row" :key="subline._id" v-for="subline in sublines">
+<v-row class="pa-1 mx-1 grid_row" :key="subline._id" v-for="subline in sublines
+.filter((s) => +s.lineid === +selectedLine.id)">
   <v-col cols="3" md="3" lg="3">
     <div>{{ subline.name }}
       <DeleteSubline :subline="subline" />
@@ -166,7 +151,7 @@
   </v-col>
   <v-col cols="9" md="9" lg="9">
       <v-row :key="station._id" v-for="station in stations
-      .filter((s) => subline.id === s.sublineid)">
+      .filter((s) => subline.id === s.sublineid && +s.lineid === +selectedLine.id)">
         <v-col cols="4" md="4" lg="4" class="py-0">
           <div class="pl-2">{{ station.name }}
             <DeleteStation :station="station" />
@@ -175,7 +160,7 @@
         </v-col>
         <v-col cols="8" md="8" lg="8">
           <v-row :key="substation._id" v-for="substation in subStations
-          .filter((ss) => station.id === ss.stationid)">
+          .filter((ss) => station.id === ss.stationid && +ss.lineid === +selectedLine.id)">
             <v-col cols="6" md="6" lg="6" class="py-0">
               <!-- <div :class="{ 'my-text-style': substation.lineid===1}"> -->
                 <div v-bind:style="
@@ -187,7 +172,7 @@
             </v-col>
             <v-col cols="6" md="6" lg="6">
               <v-row :key="process._id" v-for="process in processes
-              .filter((p) => substation.id === p.substationid)">
+              .filter((p) => substation.id === p.substationid && +p.lineid === +selectedLine.id)">
                 <v-col cols="12" md="12" lg="12" class="py-0">
                 <div>{{ process.name }}
                   <DeleteProcess :process="process" />

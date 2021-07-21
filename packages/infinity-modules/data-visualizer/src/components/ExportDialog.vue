@@ -110,8 +110,8 @@ export default {
         ...this.exportPayload,
         emailIds: this.emailIds,
       };
-      const success = await this.createDownloadRequest(payload);
-      if (success) {
+      const result = await this.createDownloadRequest(payload);
+      if (result.id) {
         this.setAlert({
           show: true,
           type: 'success',
@@ -119,10 +119,14 @@ export default {
         });
         this.cancel();
       } else {
+        let message = 'EXPORT_REQUEST';
+        if (result && result.errors && result.errors.errorMessage) {
+          message = result.errors.errorMessage;
+        }
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'EXPORT_REQUEST',
+          message,
         });
       }
       this.saving = false;
