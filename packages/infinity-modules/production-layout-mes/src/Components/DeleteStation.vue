@@ -129,13 +129,13 @@ export default {
         let deleted = false;
         this.deleting = true;
         deleted = await this.deleteStation(stationObject);
-        this.deleting = false;
         if (deleted) {
           this.setAlert({
             show: true,
             type: 'success',
             message: 'STATION_AND_DEPENDANT_DELETED',
           });
+          this.deleting = false;
           this.dialog = false;
         } else {
           this.setAlert({

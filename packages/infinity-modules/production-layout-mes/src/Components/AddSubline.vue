@@ -31,6 +31,7 @@
           <v-text-field
             label="Number *"
             type="number"
+            min="0"
             hint="For example, 11"
             v-model="newSubLine.numbers"
             :rules="numberRules"
@@ -45,15 +46,19 @@
           <v-text-field
             label="Expected OEE"
             type="number"
+            min="0"
+            suffix="%"
             v-model="newSubLine.expectedoee"
           ></v-text-field>
           <v-text-field
             label="Expected Cycletime"
             type="number"
+            min="0"
+            suffix="sec"
             v-model="newSubLine.expectedcycletime"
           ></v-text-field>
           <v-text-field
-            label="Edge Ip Address"
+            label="Edge Device IP Address"
             :rules="plcRules"
             required
             class="mb-3"
@@ -65,7 +70,7 @@
             <v-checkbox
               v-model="checked"
               class="mx-2"
-              label="Make this subline as MainLine"
+              label="Set as Main Subline"
             ></v-checkbox>
           </div>
         </v-card-text>
@@ -100,17 +105,17 @@ export default {
       numbers: '',
       saving: false,
       numberRules: [
-        (v) => (v && v.length) > 0 || 'Number required',
+        (v) => !!v || 'Number required',
         (v) => (v && v.length <= 10) || 'Number must be less than 10 characters',
       ],
       nameRules: [
         (v) => !!v || 'Name required',
-        (v) => (v && v.length <= 15) || 'Name must be less than 10 characters',
-        (v) => /^\S+$/.test(v) || 'Space not allowed',
+        (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
+        (v) => /^\S+$/.test(v) || 'Spaces not allowed',
       ],
       plcRules: [
-        (v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v)
-          || 'Invalid format, enter valid IP address',
+        (v) => (!v || /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v))
+          || 'Invalid IP address',
       ],
       checked: false,
     };
@@ -136,13 +141,7 @@ export default {
           && m.ismainline === true
           && m.ismainline === this.checked,
       );
-      if (this.newSubLine.numbers === undefined) {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'NUMBER_REQUIRED',
-        });
-      } else if (mainline.length > 0) {
+      if (mainline.length > 0) {
         this.checked = false;
         this.setAlert({
           show: true,
