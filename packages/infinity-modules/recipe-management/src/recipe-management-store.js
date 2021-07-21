@@ -238,7 +238,7 @@ export default ({
       return false;
     },
     // getProductDetails
-    getProductDetails: async ({ dispatch, commit }, query) => {
+    getProductDetails: async ({ dispatch }, query) => {
       const orders = await dispatch(
         'element/getRecords',
         {
@@ -258,7 +258,6 @@ export default ({
           notmatchversion: 1,
         }));
       }
-      commit('setRecipeList', recipe);
       return recipe;
     },
     getLines: async ({ dispatch, commit }, query) => {
