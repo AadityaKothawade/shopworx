@@ -1,36 +1,29 @@
-  <template>
-    <v-dialog
-      v-model="dialog"
-      max-width="290"
-    >
+<template>
+  <v-dialog v-model="dialog" max-width="290">
     <template v-slot:activator="{ on }">
-    <v-icon v-on="on" v-text="'$delete'"
-    class="float-right" color="error"></v-icon>
+      <v-icon v-on="on" v-text="'$delete'" class="float-right" color="error"></v-icon>
     </template>
-      <v-card>
-        <v-card-title class="headline">Delete Process?
-           <v-spacer></v-spacer>
-           <v-btn icon small @click="dialog = false">
-           <v-icon>mdi-close</v-icon>
-           </v-btn>
-        </v-card-title>
+    <v-card>
+      <v-card-title class="headline"
+        >Delete Process?
+        <v-spacer></v-spacer>
+        <v-btn icon small @click="dialog = false">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </v-card-title>
 
-        <v-card-text>
-        Do you really want to Delete this Process?
-        </v-card-text>
+      <v-card-text>
+        Are you sure?
+      </v-card-text>
 
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            class="text-none"
-            @click="btnDeleteProcess"
-          >
-            Yes
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn color="primary" class="text-none" @click="btnDeleteProcess">
+          Yes
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 <script>
 import { mapActions, mapMutations } from 'vuex';
