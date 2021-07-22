@@ -274,13 +274,58 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('spc', ['getSpcconfigurationListRecords', 'getRecords']),
+    ...mapActions('recipeManagement', ['getOrderRecords', 'getProductDetails']),
     async search() {
+      // running order
+      const runningorder = await this.getOrderRecords('?query=orderstatus=="Running"');
+      let productNumber = [];
+      let recipes = [];
+      if (runningorder && runningorder.length) {
+        productNumber = await this.getProductDetails(`?query=productnumber=="${runningorder[0].productid}"`);
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'NO_RUNNING_ORDER',
+        });
+        this.autorunning = false;
+        return;
+      }
+      if (productNumber.length && productNumber[0].recipenumber) {
+        recipes = await this.getRecords({
+          query: `?query=recipenumber=="${productNumber[0].recipenumber}"`,
+          element: 'recipedetails',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'NO_RUNNING_RECIPE',
+        });
+        this.autorunning = false;
+        return;
+      }
       this.loading1 = true;
       this.loading2 = true;
       this.loading3 = true;
       this.loading4 = true;
       // eslint-disable-next-line
-      const { elementname, tagname, ucl, lcl } = this.selectedParameter;
+      const { elementname, tagname, } = this.selectedParameter;
+      let ucl = 0;
+      let lcl = 0;
+      const recipeDetails = recipes.filter((recipe) => recipe.tagname === tagname);
+      if (recipeDetails.length) {
+        ucl = recipeDetails[0].upper || 0;
+        lcl = recipeDetails[0].lower || 0;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'NO_RUNNING_RECIPEDETAIL',
+        });
+        this.autorunning = false;
+        return;
+      }
       const { fromdate, todate } = this;
       const {
         // refresh,

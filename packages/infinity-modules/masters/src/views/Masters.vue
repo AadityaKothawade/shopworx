@@ -7,6 +7,7 @@
       :headerTitle="$t('masters')"
       windowRouteName="masterWindow"
     >
+    
       <master-window @fetching="fetchingData" />
     </settings-layout>
   </div>
@@ -39,7 +40,7 @@ export default {
     this.loading = false;
   },
   methods: {
-    ...mapActions('masters', ['getElements', 'getAssets']),
+    ...mapActions('masters', ["getElements", 'getAssets']),
     fetchingData(e) {
       this.fetching = e;
     },
