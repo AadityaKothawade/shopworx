@@ -757,7 +757,7 @@ export default {
       'getSubStationIdElement',
       'getSubStationIdElement',
       'getElementDetails',
-      'createTagElement',
+      'createTags',
       'updateTagStatus',
       'createElement',
     ]),
@@ -979,10 +979,29 @@ export default {
       const results = await Promise.all(
         this.parameterSelected.map((parameter) => this.deleteParameter(parameter.id)),
       );
-      const selectedSubStaionlist = this.parameterSelected.map((sl) => `production_${sl.substationid}`);
-      await this.getSubStationIdElement(selectedSubStaionlist[0]);
-      // DISABLE ONLY SELECTED TAGS
+      const selectedSubStaionlist = this.parameterSelected.map((sl) => sl.substationid);
+      await this.getSubStationIdElement(`production_${selectedSubStaionlist[0]}`);
+      // DISABLE ONLY SELECTED TAGS - PRODUCTION SUBSTATION ELEMENT
       let payloadData = [];
+      if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
+        this.subStationElementDeatils.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      // DISABLE ONLY SELECTED TAGS - PROCESS SUBSTATION ELEMENT
+      await this.getSubStationIdElement(`process_${selectedSubStaionlist[0]}`);
+      payloadData = [];
       if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
         this.subStationElementDeatils.tags.forEach((master) => {
           this.parameterSelected.forEach((selected) => {
@@ -1376,119 +1395,156 @@ export default {
       }
     },
     async addTags(uploadedParameter) {
-      if (uploadedParameter) {
+      await this.getParameterListRecords(this.parameterListQuery());
+      if (uploadedParameter && uploadedParameter.length) {
         this.savingImport = true;
-        await this.getParameterListRecords(this.parameterListQuery());
-        const tagList = [];
-        const traceabilityTagList = [];
-        // get information of traceability element
-        const traceabilityElementDetails = await this.getElementDetails('traceability');
-        await this.getSubStationIdElement(`production_${this.substationValue}`);
-        if (!traceabilityElementDetails) {
-          const elementProperties = {
-            ...elementsAndTags[0].element,
-          };
-          const newElement = await this.createElement(elementProperties);
-          // add by default mainid
-          const newObjTag = {
-            ...elementsAndTags[0].tags,
-          };
-          newObjTag.tagName = 'mainid';
-          newObjTag.tagDescription = 'mainid';
-          newObjTag.emgTagType = 'String';
-          newObjTag.elementId = newElement;
-          tagList.push(newObjTag);
-          uploadedParameter.forEach((item) => {
-            if (
-              Number(item.parametercategory) === 15
-                || Number(item.parametercategory) === 17
-                || Number(item.parametercategory) === 18) {
-              let dataTypeName = '';
-              if (
-                this.datatypeList
-                  .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name === 'String'
-              ) {
-                dataTypeName = 'String';
-              } else {
-                dataTypeName = 'Double';
-              }
-              const tagname = item.name;
-              const newobjTag2 = {
-                ...elementsAndTags[0].tags,
-              };
-              newobjTag2.elementId = this.subStationElementDeatils.element.id;
-              newobjTag2.tagName = tagname.toLowerCase().trim();
-              newobjTag2.tagDescription = item.name;
-              newobjTag2.emgTagType = dataTypeName;
-              tagList.push(newobjTag2);
-              // Add tags to Traceability element
-              const newObjeTraceibility = {
-                ...elementsAndTags[0].tags,
-              };
-              newObjeTraceibility.elementId = newElement;
-              newObjeTraceibility.tagName = `${this.substationValue}_${tagname.toLowerCase().trim()}`;
-              newObjeTraceibility.tagDescription = `${this.substationValue}_${item.name}`;
-              newObjeTraceibility.emgTagType = dataTypeName;
-              traceabilityTagList.push(newObjeTraceibility);
+        const processCategory = this.categoryList
+          .filter((category) => category.createprocesstags)
+          .map((cat) => +cat.id);
+        const productionCategory = this.categoryList
+          .filter((category) => category.createproductiontags)
+          .map((cat) => +cat.id);
+        const responseMessages = [];
+        let isError = false;
+        if (productionCategory.length) {
+          const traceabilityElementDetails = await this.getElementDetails('traceability');
+          const traceabilityTags = [];
+          if (!traceabilityElementDetails) {
+            const elementProperties = {
+              ...elementsAndTags[0].element,
+            };
+            const elementId = await this.createElement(elementProperties);
+            const tagDetails = {
+              ...elementsAndTags[0].tags,
+            };
+            tagDetails.tagName = 'mainid';
+            tagDetails.tagDescription = 'mainid';
+            tagDetails.emgTagType = 'String';
+            tagDetails.elementId = elementId;
+            traceabilityTags.push(tagDetails);
+            const traceabilityParameterTags = this.generateTagsData(uploadedParameter, elementId, productionCategory, 'production');
+            if (traceabilityParameterTags && traceabilityParameterTags.length) {
+              traceabilityTags.push(...traceabilityParameterTags);
             }
-          });
-        } else {
-          uploadedParameter.forEach((item) => {
-            if (
-              Number(item.parametercategory) === 15
-                || Number(item.parametercategory) === 17
-                || Number(item.parametercategory) === 18) {
-              let dataTypeName = '';
-              if (
-                this.datatypeList
-                  .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name === 'String'
-              ) {
-                dataTypeName = 'String';
-              } else {
-                dataTypeName = 'Double';
-              }
-              const tagname = item.name;
-              const objTag2 = {
-                ...elementsAndTags[0].tags,
-              };
-              objTag2.elementId = this.subStationElementDeatils.element.id;
-              objTag2.tagName = tagname.toLowerCase().trim();
-              objTag2.tagDescription = item.name;
-              objTag2.emgTagType = dataTypeName;
-              tagList.push(objTag2);
-              // // Add tags to Traceability element
-              const objeTraceibility = {
-                ...elementsAndTags[0].tags,
-              };
-              objeTraceibility.elementId = traceabilityElementDetails.element.id;
-              objeTraceibility.tagName = `${this.substationValue}_${tagname.toLowerCase().trim()}`;
-              objeTraceibility.tagDescription = `${this.substationValue}_${item.name}`;
-              objeTraceibility.emgTagType = dataTypeName;
-              traceabilityTagList.push(objeTraceibility);
-            }
-          });
-        }
-        if (tagList && tagList.length) {
-          await this.createTagElement(tagList);
-          await this.createTagElement(traceabilityTagList);
-          // TODO - Check response "this.createElementResponse"
-          if (this.createElementResponse && this.createElementResponse.length) {
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'IMPORT_PARAMETER_LIST',
-            });
           } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: 'ELEMENT_NOT_CREATED',
-            });
+            const elementId = traceabilityElementDetails.element.id;
+            const traceabilityParameterTags = this.generateTagsData(
+              uploadedParameter,
+              elementId,
+              productionCategory,
+              'production',
+            );
+            if (traceabilityParameterTags && traceabilityParameterTags.length) {
+              traceabilityTags.push(...traceabilityParameterTags);
+            }
           }
+          if (traceabilityTags.length) {
+            const response = await this.createTags(traceabilityTags);
+            if (response) {
+              responseMessages.push('TRACEABILITY_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('TRACEABILITY_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
+          }
+          const productionSubstationDetails = await this.getElementDetails(`production_${this.substationValue}`);
+          const productionElementId = productionSubstationDetails.element.id;
+          const productionTags = [];
+          const productionParameterTags = this.generateTagsData(
+            uploadedParameter,
+            productionElementId,
+            productionCategory,
+            null,
+          );
+          if (productionParameterTags && productionParameterTags.length) {
+            productionTags.push(...productionParameterTags);
+          }
+          if (productionTags.length) {
+            const response = await this.createTags(productionTags);
+            if (response) {
+              responseMessages.push('PRODUCTION_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PRODUCTION_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
+          }
+        } else {
+          responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
+          responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
         }
+        if (processCategory.length) {
+          const processSubstationDetails = await this.getElementDetails(`process_${this.substationValue}`);
+          const processElementId = processSubstationDetails.element.id;
+          const processTags = [];
+          const processParameterTags = this.generateTagsData(
+            uploadedParameter,
+            processElementId,
+            processCategory,
+            null,
+          );
+          if (processParameterTags && processParameterTags.length) {
+            processTags.push(...processParameterTags);
+          }
+          if (processTags.length) {
+            const response = await this.createTags(processTags);
+            if (response) {
+              responseMessages.push('PROCESS_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PROCESS_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+          }
+        } else {
+          responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+        }
+        let messageType = 'success';
+        if (isError) {
+          messageType = 'error';
+        }
+        this.setAlert({
+          show: true,
+          type: messageType,
+          message: responseMessages,
+        });
       }
       this.savingImport = false;
       document.getElementById('uploadFiles').value = null;
+    },
+    generateTagsData(parameters, elementId, allowedCategories, prefix) {
+      const tagArray = [];
+      parameters.forEach((item) => {
+        if (allowedCategories.includes(+item.parametercategory)) {
+          const tagDetails = {
+            ...elementsAndTags[0].tags,
+          };
+          let tagName = item.name.toLowerCase().trim();
+          let tagDescription = item.name;
+          if (prefix) {
+            tagName = `${prefix}_${tagName}`;
+            tagDescription = `${prefix}_${tagDescription}`;
+          }
+          tagDetails.elementId = elementId;
+          tagDetails.tagName = tagName;
+          tagDetails.tagDescription = tagDescription;
+          const dataTypeName = this.datatypeList
+            .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name;
+          let dataType = 'Double';
+          if (dataTypeName === 'String') {
+            dataType = 'String';
+          } else if (dataTypeName === 'Boolean') {
+            dataType = 'Boolean';
+          }
+          tagDetails.emgTagType = dataType;
+          tagArray.push(tagDetails);
+        }
+      });
+      return tagArray;
     },
     addToZip(file) {
       this.zipService.addFile(file);
