@@ -368,7 +368,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('parameterConfigurationMes', ['setAddParameterDialog']),
-    ...mapActions('parameterConfigurationMes', ['getPageDataList', 'createParameter', 'getParameterListRecords', 'getSubStationIdElement', 'createTagElement']),
+    ...mapActions('parameterConfigurationMes', ['getPageDataList', 'createParameter', 'getParameterListRecords', 'getSubStationIdElement']),
     getQuery() {
       let query = '?query=';
       if (this.selectedParameterName) {
