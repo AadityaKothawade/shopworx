@@ -374,11 +374,13 @@ export default {
   // },
   async created() {
     await this.getRecipeListRecords(`?query=recipenumber=="${this.$route.params.id}"`);
-    this.line = this.recipeList[0].linename;
-    this.subline = this.recipeList[0].sublinename;
-    this.substationname = this.recipeList[0].substationname;
-    this.substationid = this.recipeList[0].substationid;
-    this.recipename = this.recipeList[0].recipename;
+    const selectedRecipe = this.recipeList
+      .filter((rec) => rec.recipenumber === this.$route.params.id);
+    this.line = selectedRecipe[0].linename;
+    this.subline = selectedRecipe[0].sublinename;
+    this.substationname = selectedRecipe[0].substationname;
+    this.substationid = selectedRecipe[0].substationid;
+    this.recipename = selectedRecipe[0].recipename;
     this.saveBtnEnable = false;
     this.zipService = ZipService;
     this.language = this.currentLocale;
@@ -388,7 +390,7 @@ export default {
       this.selectedHeader = this.headersEn;
     }
     const totalRecords = await this.getRecipeDetailListRecords(
-      `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
+      `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${selectedRecipe[0].versionnumber}&sortquery=sequence==1`,
     );
     this.totalRecipeDetails = totalRecords;
     const first = this.totalRecipeDetails
@@ -454,7 +456,7 @@ export default {
         const recipeDetailsCreated = await this.createRecipeDetails(object);
         if (recipeDetailsCreated) {
           const allRecipe = await this.getRecipeDetailListRecords(
-            `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
+            `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${selectedRecipe[0].versionnumber}&sortquery=sequence==1`,
           );
           this.totalRecipeDetails = allRecipe;
           const recipeParam = this.totalRecipeDetails
@@ -801,10 +803,12 @@ export default {
     },
     async RefreshUI() {
       this.loading = true;
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       const object = {
-        lineid: Number(this.recipeList[0].lineid),
-        sublineid: this.recipeList[0].sublineid,
-        substationid: this.recipeList[0].substationid,
+        lineid: Number(selectedRecipe[0].lineid),
+        sublineid: selectedRecipe[0].sublineid,
+        substationid: selectedRecipe[0].substationid,
       };
       this.socket.on(`update_parameter_${object.lineid}_${object.sublineid}_${object.substationid}`, (data) => {
         console.log('event received');
@@ -837,10 +841,12 @@ export default {
           });
         }
       });
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       const object = {
-        lineid: Number(this.recipeList[0].lineid),
-        sublineid: this.recipeList[0].sublineid,
-        substationid: this.recipeList[0].substationid,
+        lineid: Number(selectedRecipe[0].lineid),
+        sublineid: selectedRecipe[0].sublineid,
+        substationid: selectedRecipe[0].substationid,
         recipenumber: this.$route.params.id,
         // tagname, parametervalue
         recipeparameter: parameterList,
@@ -850,10 +856,12 @@ export default {
       await this.uploadToPLC(object);
     },
     async btnDownloadFromPLC() {
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       const object = {
-        lineid: Number(this.recipeList[0].lineid),
-        sublineid: this.recipeList[0].sublineid,
-        substationid: this.recipeList[0].substationid,
+        lineid: Number(selectedRecipe[0].lineid),
+        sublineid: selectedRecipe[0].sublineid,
+        substationid: selectedRecipe[0].substationid,
       };
       this.socket.off(`update_download_${object.lineid}_${object.sublineid}_${object.substationid}`, () => {
         // console.log('event closed - download');
@@ -901,6 +909,8 @@ export default {
     },
     async saveVersion() {
       this.loading = true;
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       const runningorder = await this.getOrderRecords('?query=orderstatus=="Running"');
       let productNumber = [];
       if (runningorder && runningorder.length) {
@@ -922,7 +932,7 @@ export default {
         }
         const list = this.totalRecipeDetails;
         const currentRecipeId = this.$route.params.id;
-        const currentVersion = this.recipeList[0].versionnumber;
+        const currentVersion = selectedRecipe[0].versionnumber;
         const payload = [];
         list.forEach((ls) => {
           const updatedlist = {
@@ -994,11 +1004,13 @@ export default {
       this.dialogConfirm = true;
     },
     async fnDeleteOnYes() {
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       await this.deleteRecipeDetails(`?query=tagname=="${this.itemForDelete.tagname}"%26%26recipeid=="${this.$route.params.id}"`);
       const recipe = {
         editedby: this.userName,
         editedtime: new Date().getTime(),
-        versionnumber: this.recipeList[0].versionnumber + 1,
+        versionnumber: selectedRecipe[0].versionnumber + 1,
       };
       const object = {
         payload: recipe,
@@ -1006,9 +1018,11 @@ export default {
       };
       await this.updateRecipe(object);
       this.dialogConfirm = false;
-      await this.getRecipeDetailListRecords(`?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`);
+      await this.getRecipeDetailListRecords(`?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${selectedRecipe[0].versionnumber}&sortquery=sequence==1`);
     },
     async saveTableParameter(item, type) {
+      const selectedRecipe = this.recipeList
+        .filter((rec) => rec.recipenumber === this.$route.params.id);
       if (this.btnDisable) return;
       if (type === 'lower') {
         if (item.upper) {
@@ -1019,7 +1033,7 @@ export default {
               message: 'LOWERBIGER',
             });
             const totalRecords = await this.getRecipeDetailListRecords(
-              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
+              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${selectedRecipe[0].versionnumber}&sortquery=sequence==1`,
             );
             this.totalRecipeDetails = totalRecords;
             const first = this.totalRecipeDetails
@@ -1041,7 +1055,7 @@ export default {
               message: 'LOWERBIGER',
             });
             const totalRecords = await this.getRecipeDetailListRecords(
-              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
+              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${selectedRecipe[0].versionnumber}&sortquery=sequence==1`,
             );
             this.totalRecipeDetails = totalRecords;
             const first = this.totalRecipeDetails
