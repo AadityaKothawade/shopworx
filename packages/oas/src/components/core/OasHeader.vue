@@ -2,21 +2,16 @@
   <v-app-bar
     app
     short
-    clipped-right
+    clipped-left
     elevate-on-scroll
     :color="$vuetify.theme.dark ? '#121212' : 'white'"
   >
-    <v-app-bar-nav-icon
-      v-if="$vuetify.breakpoint.mdAndDown"
-      @click="$emit('toggle-drawer')"
-    ></v-app-bar-nav-icon>
-    <v-btn
-      icon
-      v-else-if="$vuetify.breakpoint.smAndDown && $route.params.id"
-      @click="$router.back()"
-    >
-      <v-icon v-text="'$left'"></v-icon>
-    </v-btn>
+    <img
+      :src="require(`@shopworx/assets/logo/${logoName}.png`)"
+      contain
+      class="mb-2 mr-4"
+      height="38"
+    />
     <v-toolbar-title
       :class="$vuetify.breakpoint.mdAndUp
         ? 'headline font-weight-medium'
@@ -54,6 +49,11 @@ export default {
   },
   computed: {
     ...mapState('helper', ['extendedHeader']),
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? 'shopworx-dark'
+        : 'shopworx-light';
+    },
   },
 };
 </script>

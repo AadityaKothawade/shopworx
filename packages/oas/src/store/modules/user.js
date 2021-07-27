@@ -419,12 +419,12 @@ export default ({
             const isApp = module.moduleName.toUpperCase().trim() === 'APPS';
             if (isApp) {
               module.details.forEach((detail) => {
-                console.log(detail);
                 if (detail.webAppLink.includes('/oas/#/')) {
+                  const links = detail.webAppLink.split('/oas/#/');
                   apps.push({
                     id: detail.id,
                     icon: detail.iconURL,
-                    to: detail.webAppLink,
+                    to: links[1],
                     title: detail.webAppName,
                   });
                 }

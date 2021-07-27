@@ -90,7 +90,6 @@ export default {
     redirect(path) {
       if (path === '/') {
         const index = this.items.findIndex((elem) => elem.title);
-        console.log(this.items);
         const { to } = this.items.find((item, i) => index === i);
         this.$router.push({ path: to });
       }
