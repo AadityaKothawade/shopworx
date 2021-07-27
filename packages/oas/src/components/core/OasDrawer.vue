@@ -42,6 +42,19 @@
             v-text="$t(`modules.${item.header}`)"
           ></v-subheader>
           <v-list-item
+            exact
+            :key="index"
+            v-else-if="item.to === 'reports'"
+            :title="$t(`modules.${item.title}`)"
+            :to="{ name: item.to, query: { id: item.title } }"
+            :color="$vuetify.theme.dark ? 'primary' : 'secondary'"
+          >
+            <v-list-item-icon>
+              <v-icon v-text="item.icon"></v-icon>
+            </v-list-item-icon>
+            <v-list-item-title v-text="$t(`modules.${item.title}`)"></v-list-item-title>
+          </v-list-item>
+          <v-list-item
             link
             v-else
             :key="index"

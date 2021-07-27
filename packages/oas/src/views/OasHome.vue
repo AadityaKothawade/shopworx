@@ -70,13 +70,13 @@ export default {
     ...mapState('helper', ['oasLoading']),
     ...mapState('user', ['me', 'mySolutions']),
     ...mapGetters('user', [
-      'oasApps',
+      'modules',
       'isAccountUpdated',
       'isPasswordUpdated',
       'isOnboardingComplete',
     ]),
     items() {
-      return this.oasApps || [];
+      return this.modules.items || [];
     },
   },
   methods: {

@@ -21,9 +21,9 @@ export default {
   name: 'OasFooter',
   data() {
     return {
-      icon: 'mdi-cloud-off-outline',
-      text: 'Disconnected',
-      color: 'error',
+      icon: '',
+      text: '',
+      color: '',
       timeout: null,
     };
   },

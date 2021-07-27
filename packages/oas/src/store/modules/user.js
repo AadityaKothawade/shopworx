@@ -396,32 +396,29 @@ export default ({
 
     isAppProvisioned: (_, { modules }) => (appName) => {
       let isProvisioned = false;
-      if (modules) {
-        const { items, adminItems } = modules;
+      if (modules && modules.items) {
+        const { items } = modules;
         const itemTitles = items
           .filter((item) => item.to)
           .map((item) => item.to);
-        const adminItemTitles = adminItems
-          .filter((item) => item.to)
-          .map((item) => item.to);
-        const mods = [...itemTitles, ...adminItemTitles];
-        isProvisioned = mods.includes(appName);
+        isProvisioned = itemTitles.includes(appName);
       }
       return isProvisioned;
     },
 
-    oasApps: ({ mySolutions }) => {
-      const apps = [];
+    modules: ({ mySolutions }) => {
+      const items = [];
       if (mySolutions && mySolutions.length) {
         mySolutions.forEach((solution) => solution.modules
           .sort((a, b) => a.id - b.id)
           .map((module) => {
             const isApp = module.moduleName.toUpperCase().trim() === 'APPS';
+            const isReport = module.moduleName.toUpperCase().trim() === 'REPORTS';
             if (isApp) {
               module.details.forEach((detail) => {
                 if (detail.webAppLink.includes('/oas/#/')) {
                   const links = detail.webAppLink.split('/oas/#/');
-                  apps.push({
+                  items.push({
                     id: detail.id,
                     icon: detail.iconURL,
                     to: links[1],
@@ -429,11 +426,21 @@ export default ({
                   });
                 }
               });
+            } else if (isReport) {
+              items.push({ header: module.moduleName });
+              module.details.forEach((detail) => {
+                items.push({
+                  id: detail.id,
+                  icon: detail.iconUrl,
+                  to: module.moduleName,
+                  title: detail.reportsCategoryName,
+                });
+              });
             }
-            return apps;
+            return items;
           }));
       }
-      return apps;
+      return { items };
     },
 
     myTvs: ({ myDevices }) => {

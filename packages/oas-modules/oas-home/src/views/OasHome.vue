@@ -3,6 +3,7 @@
     <portal to="app-header">
       OAS Home
     </portal>
+    OAS dashboard widgets will appear here
   </v-container>
 </template>
 

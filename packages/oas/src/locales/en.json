@@ -269,7 +269,14 @@
     "updated": "Your ShopWorx account is updated!"
   },
   "modules": {
-    "oasHome": "Home"
+    "oasHome": "Home",
+    "reports": "Reports",
+    "production": "Production",
+    "maintenance": "Maintenance",
+    "downtime": "Downtime",
+    "quality": "Quality",
+    "utility": "Utility",
+    "performance": "Performance"
   },
   "account": {
     "account": "Account",
