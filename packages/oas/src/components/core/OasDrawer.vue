@@ -3,6 +3,7 @@
     app
     dark
     right
+    floating
     temporary
     color="#212121"
     v-model="drawer"
@@ -75,7 +76,7 @@
 </template>
 
 <script>
-import { mapMutations, mapGetters } from 'vuex';
+import { mapMutations } from 'vuex';
 
 export default {
   name: 'OasDrawer',
@@ -89,7 +90,6 @@ export default {
     },
   },
   computed: {
-    ...mapGetters('helper', ['isIos']),
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
