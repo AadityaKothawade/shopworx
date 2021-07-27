@@ -125,7 +125,7 @@
                   .filter((d) => Number(d.id) === Number(item.datatype))[0].name }}</td>
                 <td v-else>{{ item.datatype }}</td>
                 <td>{{ item.parametervalue }}</td>
-                <td>
+                <!-- <td>
                   <v-edit-dialog
                       :return-value.sync="item.upper"
                       @save="saveTableParameter(item, 'upper')"
@@ -174,7 +174,7 @@
                         ></v-text-field>
                       </template>
                     </v-edit-dialog>
-                </td>
+                </td> -->
                 <td>{{ item.monitorvalue }}</td>
                 <td>
                   <v-row justify="center">
@@ -306,8 +306,8 @@ export default {
           value: 'datatype',
         },
         { text: this.$t('Recipe value'), value: 'parametervalue' },
-        { text: this.$t('Upper'), value: 'upper' },
-        { text: this.$t('Lower'), value: 'lower' },
+        // { text: this.$t('Upper'), value: 'upper' },
+        // { text: this.$t('Lower'), value: 'lower' },
         { text: this.$t('Monitor value'), value: 'monitorvalue' },
         {
           text: this.$t('Actions'),
@@ -330,8 +330,8 @@ export default {
           value: 'datatype',
         },
         { text: this.$t('Recipe value'), value: 'parametervalue' },
-        { text: this.$t('Upper'), value: 'upper' },
-        { text: this.$t('Lower'), value: 'lower' },
+        // { text: this.$t('Upper'), value: 'upper' },
+        // { text: this.$t('Lower'), value: 'lower' },
         { text: this.$t('Monitor value'), value: 'monitorvalue' },
         {
           text: this.$t('Actions'),

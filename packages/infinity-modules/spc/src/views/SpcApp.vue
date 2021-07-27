@@ -118,13 +118,13 @@
               <v-list-item class="mt-2">
                 <v-list-item-title>Upper Tolerance</v-list-item-title>
                 <v-list-item-subtitle class="text-right">
-                  {{ selectedParameter ? selectedParameter.ucl : '' }}
+                  {{ selectedParameter ? (selectedParameter.uclvalue || '') : '' }}
                 </v-list-item-subtitle>
               </v-list-item>
               <v-list-item class="mt-2">
                 <v-list-item-title>Lower Tolerance</v-list-item-title>
                 <v-list-item-subtitle class="text-right">
-                  {{ selectedParameter ? selectedParameter.lcl : '' }}
+                  {{ selectedParameter ?  (selectedParameter.lclvalue || '') : '' }}
                 </v-list-item-subtitle>
               </v-list-item>
               <v-list-item class="mt-2">
@@ -281,7 +281,7 @@ export default {
       let productNumber = [];
       let recipes = [];
       if (runningorder && runningorder.length) {
-        productNumber = await this.getProductDetails(`?query=productnumber=="${runningorder[0].productid}"`);
+        productNumber = await this.getProductDetails(`?query=productnumber=="${runningorder[0].productid}"%26%26substationname=="B7"`);
       } else {
         this.setAlert({
           show: true,
@@ -293,7 +293,7 @@ export default {
       }
       if (productNumber.length && productNumber[0].recipenumber) {
         recipes = await this.getRecords({
-          query: `?query=recipenumber=="${productNumber[0].recipenumber}"`,
+          query: `?query=recipeid=="${productNumber[0].recipenumber}"`,
           element: 'recipedetails',
         });
       } else {
@@ -310,22 +310,39 @@ export default {
       this.loading3 = true;
       this.loading4 = true;
       // eslint-disable-next-line
-      const { elementname, tagname, } = this.selectedParameter;
+      const { elementname, tagname, ucl: uclpara, lcl: lclpara  } = this.selectedParameter;
       let ucl = 0;
       let lcl = 0;
-      const recipeDetails = recipes.filter((recipe) => recipe.tagname === tagname);
-      if (recipeDetails.length) {
-        ucl = recipeDetails[0].upper || 0;
-        lcl = recipeDetails[0].lower || 0;
-      } else {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'NO_RUNNING_RECIPEDETAIL',
-        });
-        this.autorunning = false;
-        return;
+      if (Number(uclpara) !== 0) {
+        const uclrecipeDetails = recipes.filter((recipe) => recipe.tagname === uclpara);
+        if (uclrecipeDetails.length) {
+          ucl = uclrecipeDetails[0].parametervalue || 0;
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'NO_RUNNING_RECIPEDETAILFORUCL',
+          });
+          this.autorunning = false;
+          return;
+        }
       }
+      if (Number(lclpara) !== 0) {
+        const lclrecipeDetails = recipes.filter((recipe) => recipe.tagname === lclpara);
+        if (lclrecipeDetails.length) {
+          lcl = lclrecipeDetails[0].parametervalue || 0;
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'NO_RUNNING_RECIPEDETAILFORLCL',
+          });
+          this.autorunning = false;
+          return;
+        }
+      }
+      this.selectedParameter.uclvalue = ucl;
+      this.selectedParameter.lclvalue = lcl;
       const { fromdate, todate } = this;
       const {
         // refresh,
