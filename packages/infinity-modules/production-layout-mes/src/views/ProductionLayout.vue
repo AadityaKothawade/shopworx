@@ -30,12 +30,11 @@
                 v-model="selectedLine.description"
               ></v-text-field>
             </v-col>
-            <v-col cols="2" md="2" lg="2">
-            </v-col>
-            <v-col cols="2" md="2" lg="2">
-            </v-col>
             <v-col class="mt-4" cols="1" md="1" lg="1">
               <SelectedLineUpdate :saveEnabled="saveEnabled" />
+            </v-col>
+            <v-col class="mt-4" cols="1" md="1" lg="1">
+              <AddLine />
             </v-col>
           </template>
         </v-row>
@@ -43,7 +42,6 @@
           <v-col align="right">
           <!-- <v-spacer></v-spacer> -->
            <!-- <SelectedLineUpdate :saveEnabled="saveEnabled"/> -->
-           <AddLine />
            <v-btn
             small
             color="primary"

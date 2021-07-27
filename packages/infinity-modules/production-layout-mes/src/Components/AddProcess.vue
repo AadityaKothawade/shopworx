@@ -29,6 +29,7 @@
                 return-object
                 v-model="selectedSubstationLine"
                 @click="getfilteredSubStations"
+                :rules="selectReqRules"
               >
               </v-select>
               <v-text-field
@@ -43,6 +44,7 @@
               <v-text-field
                 label="Number *"
                 type="number"
+                min="0"
                 hint="For example, 11111"
                 :rules="numberRules"
                 counter="10"
@@ -54,7 +56,6 @@
                 type="text"
                 hint="For example, added by Manager"
                 v-model="newProcess.description"
-                required
               ></v-text-field>
             </v-col>
           </v-row>
@@ -83,6 +84,9 @@ export default {
       valid: true,
       name: '',
       numbers: '',
+      selectReqRules: [
+        (v) => !!v || 'Selection required',
+      ],
       numberRules: [
         (v) => (v && v.length) > 0 || 'Number required',
         (v) => (v && v.length <= 10) || 'Number must be less than 10 characters',
@@ -121,68 +125,60 @@ export default {
       this.getSubStationbyline(`?query=lineid==${this.selectedLine.id}`);
     },
     async saveProcess() {
-      if (this.newProcess.numbers === undefined) {
+      this.$refs.form.validate();
+      const processNumberFlag = this.processes.filter(
+        (o) => o.numbers === this.newProcess.numbers,
+      );
+      const processNameFlag = this.processes.filter(
+        (o) => o.name.toLowerCase().split(' ').join('') === this.newProcess.name.toLowerCase().split(' ').join(''),
+      );
+      if (processNumberFlag.length > 0) {
+        this.newProcess.numbers = '';
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'NUMBER_REQUIRED',
+          message: 'ALREADY_EXSIST_NO',
+        });
+      } else if (processNameFlag.length > 0) {
+        this.newProcess.name = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ALREADY_EXSIST',
         });
       } else {
-        this.$refs.form.validate();
-        const processNumberFlag = this.processes.filter(
-          (o) => o.numbers === this.newProcess.numbers,
-        );
-        const processNameFlag = this.processes.filter(
-          (o) => o.name.toLowerCase().split(' ').join('') === this.newProcess.name.toLowerCase().split(' ').join(''),
-        );
-        if (processNumberFlag.length > 0) {
-          this.newProcess.numbers = '';
+        this.saving = true;
+        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
+        this.assetId = getAssetId;
+        this.newProcess = {
+          ...this.newProcess,
+          // lineid: this.lineid,
+          substationid: this.selectedSubstationLine.id,
+          sublineid: this.selectedSubstationLine.sublineid,
+          lineid: this.selectedSubstationLine.lineid,
+          assetid: this.assetId,
+        };
+        let created = false;
+        const payload = this.newProcess;
+        created = await this.createProcess(payload);
+        if (created) {
           this.setAlert({
             show: true,
-            type: 'error',
-            message: 'ALREADY_EXSIST_NO',
+            type: 'success',
+            message: 'PROCESS_CREATED',
           });
-        } else if (processNameFlag.length > 0) {
-          this.newProcess.name = '';
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'ALREADY_EXSIST',
-          });
+          this.dialog = false;
+          this.assetId = this.getAssetId;
+          this.newProcess = {};
+          this.$refs.form.reset();
         } else {
-          this.saving = true;
-          const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-          this.assetId = getAssetId;
-          this.newProcess = {
-            ...this.newProcess,
-            // lineid: this.lineid,
-            substationid: this.selectedSubstationLine.id,
-            sublineid: this.selectedSubstationLine.sublineid,
-            lineid: this.selectedSubstationLine.lineid,
-            assetid: this.assetId,
-          };
-          let created = false;
-          const payload = this.newProcess;
-          created = await this.createProcess(payload);
-          if (created) {
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'PROCESS_CREATED',
-            });
-            this.dialog = false;
-            this.assetId = this.getAssetId;
-            this.newProcess = {};
-            this.$refs.form.reset();
-          } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: 'ERROR_CREATING_PROCESS',
-            });
-          }
-          this.saving = false;
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_PROCESS',
+          });
         }
+        this.saving = false;
       }
     },
     async dialogReset() {

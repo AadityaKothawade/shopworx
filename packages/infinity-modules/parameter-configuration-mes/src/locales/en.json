@@ -5,7 +5,16 @@
     "CREATE_PARAMETER": "Parameter created",
     "IMPORT_PARAMETER_LIST": "File upload and Parameters created!",
     "EXPORT_PARAMETER_LIST": "Download File of Parameter List!",
-    "SAMPLE_FILE_DOWNLOAD": "Download the sample file for selected Protocol! "
+    "SAMPLE_FILE_DOWNLOAD": "Download the sample file for selected Protocol! ",
+    "TRACEABILITY_TAGS_CREATED": "Tags created for 'Traceablity' element successfully.",
+    "TRACEABILITY_TAGS_NOT_REQUIRED": "Tags not required for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATED": "Tags created for 'Production Substation' element successfully.",
+    "PRODUCTION_TAGS_NOT_REQUIRED": "Tags not required for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATED": "Tags created for 'Process Substation' element successfully.",
+    "PROCESS_TAGS_NOT_REQUIRED": "Tags not required for 'Process Substation' element.",
+    "TRACEABILITY_TAGS_CREATION_ERROR": "Error while creating tags for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATION_ERROR": "Error while creating tags for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATION_ERROR": "Error while creating tags for 'Process Substation' element."
   },
   "error": {
     "delete_parameter": "Error in deleteing parameter.",
@@ -40,6 +49,15 @@
     "DULPICATE_COMBINATION_DB": "Below combination is already present. Please use unique combination.",
     "DUPLICATE_COMBINATION_LIST": "Duplicate value not allowed for below combination.",
     "DUPLICATE_NAME": "Duplicate parameter name found in the file. Please verify.",
-    "DUPLICATE_NAME_DB": "Parameter name already present. Please use unique parameter name"
+    "DUPLICATE_NAME_DB": "Parameter name already present. Please use unique parameter name",
+    "TRACEABILITY_TAGS_CREATED": "Tags created for 'Traceablity' element successfully.",
+    "TRACEABILITY_TAGS_NOT_REQUIRED": "Tags not required for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATED": "Tags created for 'Production Substation' element successfully.",
+    "PRODUCTION_TAGS_NOT_REQUIRED": "Tags not required for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATED": "Tags created for 'Process Substation' element successfully.",
+    "PROCESS_TAGS_NOT_REQUIRED": "Tags not required for 'Process Substation' element.",
+    "TRACEABILITY_TAGS_CREATION_ERROR": "Error while creating tags for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATION_ERROR": "Error while creating tags for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATION_ERROR": "Error while creating tags for 'Process Substation' element."
   }
 }

@@ -6,7 +6,6 @@
     "ALREADY_EXSIST_INITIAL_SUB-STATION": "There is already a initial Sub Station",
     "ALREADY_EXSIST_FINAL_SUB-STATION": "There is already a final Sub Station",
     "ALREADY_EXSIST_MAINLINE": "Another Mainline already exists",
-    "NUMBER_REQUIRED": "Number is required",
     "ERROR_CREATING_LINE": "Error in creating Line",
     "ERROR_CREATING_SUBLINE": "Error in creating Subline",
     "ERROR_CREATING_STATION": "Error in creating Station",
@@ -21,10 +20,11 @@
     "ERROR_UPDATING_STATION": "Error in updating Station",
     "ERROR_UPDATING_SUB-STATION": "Error in updating Sub Station",
     "ERROR_UPDATING_PROCESS": "Error in updating Process",
-    "GREATER_DATE": "Must be later than Manufacturing Date",
+    "GREATER_DATE": "Usage Start Date must be later than Manufacturing Date",
     "SELECT_TO_DATE": "Usage Start Date is required",
     "STATION_HAS_RUNNING_ORDER": "Station in the roadmap of a running order",
-    "EMPTY_FILTER": "Please select some filters"
+    "EMPTY_FILTER": "Please select some filters",
+    "NO_CONNECT_INFO": "Please define either Device IP Address or Endpoint URL"
   },
   "success": {
     "INITIAL_SUB-STATION_ASSIGNED": "Changed to initial Sub Station",

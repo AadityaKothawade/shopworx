@@ -28,6 +28,7 @@
                 item-text="name"
                 return-object
                 v-model="selectedSubLine"
+                :rules="selectReqRules"
               >
               </v-select>
               <v-text-field
@@ -42,6 +43,7 @@
               <v-text-field
                 label="Number *"
                 type="number"
+                min="0"
                 hint="For example, 111"
                 v-model="newStation.numbers"
                 counter="10"
@@ -55,15 +57,19 @@
                 v-model="newStation.description"
               ></v-text-field>
               <v-text-field
-                label="Expected OEE %"
+                label="Expected OEE"
                 type="number"
+                min="0"
                 hint="For example, 42"
+                suffix="%"
                 v-model="newStation.expectedoee"
               ></v-text-field>
               <v-text-field
-                label="Expected CT Sec"
+                label="Expected Cycletime"
                 type="number"
                 hint="For example, 45"
+                min="0"
+                suffix="sec"
                 v-model="newStation.expectedcycletime"
               ></v-text-field>
               <v-text-field
@@ -77,12 +83,16 @@
               <v-text-field
                 label="Weight"
                 type="number"
+                min="0"
+                suffix="kg"
                 v-model="newStation.weight"
                 hint="For example, 36"
               ></v-text-field>
               <v-text-field
                 label="Size"
                 type="number"
+                min="0"
+                suffix="m"
                 v-model="newStation.size"
                 hint="For example, 40"
                 dense
@@ -90,6 +100,8 @@
               <v-text-field
                 label="Voltage"
                 type="number"
+                min="0"
+                suffix="V"
                 v-model="newStation.voltage"
                 hint="For example, 49"
                 dense
@@ -97,6 +109,8 @@
               <v-text-field
                 label="Power"
                 type="number"
+                min="0"
+                suffix="kW"
                 v-model="newStation.power"
                 hint="For example, 42"
                 dense
@@ -109,8 +123,10 @@
                 dense
               ></v-text-field>
               <v-text-field
-                label="Life time"
+                label="Lifetime"
                 type="text"
+                min="0"
+                suffix="y"
                 v-model="newStation.lifetime"
                 hint="For example, 4"
                 dense
@@ -120,7 +136,7 @@
               v-model="newStation.process"
               hint="For example, Night Shift"  dense></v-text-field> -->
               <v-text-field
-                label="Endpoint Url"
+                label="Endpoint URL"
                 class="mb-3"
                 hint="Hint: opc.tcp://127.0.0.1:1010"
                 v-model="newStation.endpointurl"
@@ -130,7 +146,7 @@
                 dense
               ></v-text-field>
               <v-text-field
-                label="PLC Ip Address"
+                label="Device IP Address"
                 :rules="plcRules"
                 required
                 class="mb-3"
@@ -144,8 +160,7 @@
                 v-model="newStation.usagestartdate"
                 :disabled="usgDateDisabled"
                 return-object
-                @input="comapareDates"
-                hint="select Date which is Greater than Manfacturing Date"
+                hint="Select a Date greater than the Manfacturing Date"
                 dense
               ></v-text-field>
             </v-col>
@@ -157,7 +172,7 @@
           <v-btn
             color="primary"
             class="text-none"
-            :disabled="!valid || !validTodate"
+            :disabled="!valid"
             :loading="saving"
             @click="saveStation"
             >Save</v-btn
@@ -181,23 +196,29 @@ export default {
       default: false,
       dialog: false,
       valid: true,
-      validTodate: true,
       name: '',
       numbers: '',
       plcipaddress: '',
       saving: false,
+      selectReqRules: [
+        (v) => !!v || 'Selection required',
+      ],
       numberRules: [
         (v) => (v && v.length) > 0 || 'Number required',
         (v) => (v && v.length <= 10) || 'Number must be less than 10 characters',
       ],
-      endpointUrlRules: [(v) => /^\S+$/.test(v) || 'Space not allowed'],
+      endpointUrlRules: [
+        (v) => (!v || /^([a-z.]*):\/\/([a-zA-Z_\-.\-0-9]*)(:[0-9]{1,5})(\/.*){0,1}/.test(v))
+          || 'Invalid Endpoint URL',
+      ],
       nameRules: [
         (v) => !!v || 'Name required',
         (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
-        (v) => /^\S+$/.test(v) || 'Space not allowed',
+        (v) => /^\S+$/.test(v) || 'Spaces not allowed',
       ],
       plcRules: [
-        (v) => /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v) || 'Invalid format',
+        (v) => (!v || /^(([1-9]?\d|1\d\d|2[0-4]\d|25[0-5])(\.(?!$)|(?=$))){4}$/.test(v))
+          || 'Invalid IP address',
       ],
     };
   },
@@ -234,10 +255,16 @@ export default {
       'createStation',
       'getAssets',
     ]),
-    async comapareDates(item) {
-      // this.newStation.usagestartdate = '';
+    async saveStation() {
+      this.$refs.form.validate();
+      const stationNameFlag = this.stations.filter(
+        (o) => o.name.toLowerCase().split(' ').join('') === this.newStation.name.toLowerCase().split(' ').join(''),
+      );
+      const stationNumberFlag = this.stations.filter(
+        (o) => o.numbers === parseInt(this.newStation.numbers, 10),
+      );
       const fromdate = this.newStation.manufacturingdate;
-      const todate = item;
+      const todate = this.newStation.usagestartdate;
       const from = new Date(fromdate);
       const to = new Date(todate);
       if (to < from) {
@@ -246,88 +273,66 @@ export default {
           type: 'error',
           message: 'GREATER_DATE',
         });
-        this.validTodate = false;
-      } else {
-        this.validTodate = true;
-      }
-    },
-    async saveStation() {
-      if (this.newStation.numbers === undefined) {
+      } else if (stationNumberFlag.length > 0) {
+        this.newStation.numbers = '';
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'NUMBER_REQUIRED',
+          message: 'ALREADY_EXSIST_NO',
         });
-      } else if (this.newStation.manufacturingdate && !this.newStation.usagestartdate) {
+      } else if (stationNameFlag.length > 0) {
+        this.newStation.name = '';
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'SELECT_TO_DATE',
+          message: 'ALREADY_EXSIST',
         });
-        this.validTodate = false;
+      } else if (!(this.newStation.endpointurl || this.newStation.plcipaddress)) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'NO_CONNECT_INFO',
+        });
       } else {
-        this.$refs.form.validate();
-        const stationNameFlag = this.stations.filter(
-          (o) => o.name.toLowerCase().split(' ').join('') === this.newStation.name.toLowerCase().split(' ').join(''),
-        );
-        const stationNumberFlag = this.stations.filter(
-          (o) => o.numbers === parseInt(this.newStation.numbers, 10),
-        );
-        if (stationNumberFlag.length > 0) {
-          this.newStation.numbers = '';
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'ALREADY_EXSIST_NO',
-          });
-        } else if (stationNameFlag.length > 0) {
-          this.newStation.name = '';
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'ALREADY_EXSIST',
-          });
-        } else {
-          this.saving = true;
-          const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-          this.assetId = getAssetId;
-          this.stationNew = {
-            ...this.newStation,
-            lineid: this.lineid,
-            sublineid: this.selectedSubLine.id,
-            assetid: this.assetId,
-          };
-          let created = false;
-          if (this.stationNew.usagestartdate) {
-            this.stationNew.usagestartdate = `${this.stationNew.usagestartdate
-              .split('-')
-              .reverse()
-              .join('-')}:00:00:00`;
-          }
-          const payload = this.stationNew;
-          created = await this.createStation(payload);
-          if (created) {
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'STATION_CREATED',
-            });
-            this.saving = false;
-            this.dialog = false;
-            this.assetId = this.getAssetId;
-            this.stationNew = {};
-            this.selectedSubLine = null;
-            this.newStation = {};
-            this.$refs.form.resetValidation();
-          } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: 'ERROR_CREATING_STATION',
-            });
-          }
-          this.saving = false;
+        this.saving = true;
+        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
+        this.assetId = getAssetId;
+        this.stationNew = {
+          ...this.newStation,
+          lineid: this.lineid,
+          sublineid: this.selectedSubLine.id,
+          assetid: this.assetId,
+        };
+        let created = false;
+        if (this.stationNew.usagestartdate) {
+          this.stationNew.usagestartdate = `${this.stationNew.usagestartdate
+            .split('-')
+            .reverse()
+            .join('-')}:00:00:00`;
         }
+        const payload = this.stationNew;
+        created = await this.createStation(payload);
+        if (created) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'STATION_CREATED',
+          });
+          this.saving = false;
+          this.dialog = false;
+          this.assetId = this.getAssetId;
+          this.stationNew = {};
+          this.selectedSubLine = null;
+          this.newStation = {};
+          this.$refs.form.resetValidation();
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_STATION',
+          });
+        }
+        this.saving = false;
       }
     },
     async dialogReset() {
