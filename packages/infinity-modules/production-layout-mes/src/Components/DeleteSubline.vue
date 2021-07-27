@@ -48,10 +48,7 @@ export default {
     },
   },
   created() {
-    // this.getRunningOrder('?orderstatus=Running');
     this.getRoadMapDetailsRecord();
-    // this.getOrder('?query=orderstatus!="Running"');
-    // this.btnDeleteStation();
     this.getRunningOrder();
     this.getSubStations();
   },
@@ -69,13 +66,16 @@ export default {
       'inactiveElement',
     ]),
     async btnDeleteSubline() {
+      let compareStation = [];
       await this.getRunningOrder();
-      const getroadMapId = this.runningOrderList.map((rmi) => rmi.roadmapid);
-      const roadmapList = this.roadMapDetailsRecord.filter(
-        (rm) => rm.roadmapid === getroadMapId[0],
-      );
-      const compareStation = roadmapList.filter((s) => s.sublineid === this.subline.id);
-      if (compareStation.length > 0) {
+      if (this.runningOrderList && this.runningOrderList.length) {
+        const getroadMapId = this.runningOrderList.map((rmi) => rmi.roadmapid);
+        const roadmapList = this.roadMapDetailsRecord.filter(
+          (rm) => rm.roadmapid === getroadMapId[0],
+        );
+        compareStation = roadmapList.filter((s) => s.sublineid === this.subline.id);
+      }
+      if (compareStation.length) {
         this.setAlert({
           show: true,
           type: 'error',
