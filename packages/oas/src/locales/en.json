@@ -1,0 +1,427 @@
+{
+  "$vuetify": {
+    "badge": "Badge",
+    "close": "Close",
+    "dataIterator": {
+      "noResultsText": "No matching records found",
+      "loadingText": "Loading items..."
+    },
+    "dataTable": {
+      "itemsPerPageText": "Rows per page:",
+      "ariaLabel": {
+        "sortDescending": "Sorted descending.",
+        "sortAscending": "Sorted ascending.",
+        "sortNone": "Not sorted.",
+        "activateNone": "Activate to remove sorting.",
+        "activateDescending": "Activate to sort descending.",
+        "activateAscending": "Activate to sort ascending."
+      },
+      "sortBy": "Sort by"
+    },
+    "dataFooter": {
+      "itemsPerPageText": "Items per page:",
+      "itemsPerPageAll": "All",
+      "nextPage": "Next page",
+      "prevPage": "Previous page",
+      "firstPage": "First page",
+      "lastPage": "Last page",
+      "pageText": "{0}-{1} of {2}"
+    },
+    "datePicker": {
+      "itemsSelected": "{0} selected",
+      "nextMonthAriaLabel": "Next month",
+      "nextYearAriaLabel": "Next year",
+      "prevMonthAriaLabel": "Previous month",
+      "prevYearAriaLabel": "Previous year"
+    },
+    "noDataText": "No data available",
+    "carousel": {
+      "prev": "Previous visual",
+      "next": "Next visual",
+      "ariaLabel": {
+        "delimiter": "Carousel slide {0} of {1}"
+      }
+    },
+    "calendar": {
+      "moreEvents": "{0} more"
+    },
+    "fileInput": {
+      "counter": "{0} files",
+      "counterSize": "{0} files ({1} in total)"
+    },
+    "timePicker": {
+      "am": "AM",
+      "pm": "PM"
+    },
+    "pagination": {
+      "ariaLabel": {
+        "wrapper": "Pagination Navigation",
+        "next": "Next page",
+        "previous": "Previous page",
+        "page": "Goto Page {0}",
+        "currentPage": "Current Page, Page {0}"
+      }
+    }
+  },
+  "success": {
+    "OTP_SENT": "One time password sent on registered email/phone.",
+    "PASSWORD_RESET": "New password sent on registered email/phone.",
+    "UPDATED": "Updated!",
+    "PLAN_CREATED": "Plan created!",
+    "TASK_CREATED": "Task created!",
+    "PLAN_IMPORTED": "Plans imported!",
+    "PLAN_UPDATED": "Plan updated!",
+    "TASK_UPDATED": "Task updated!",
+    "PLAN_DELETED": "Plan deleted!",
+    "DELETED": "Deleted!",
+    "ASSET_UPDATE": "Asset updated!",
+    "CREATED_RECORD": "Record added successfully!",
+    "DELETE_RECORD": "Record deleted successfully!",
+    "ROLE_UPDATED": "Role updated successfully!",
+    "USER_DELETED": "User removed successfully!",
+    "DOWNTIME_UPDATE": "Downtime reason updated!",
+    "OPERATOR_UPDATE": "Operator updated!",
+    "REJECTION_UPDATE": "Rejection updated!",
+    "REWORK_UPDATE": "Rework updated!",
+    "SCRAP_UPDATE": "Scrap updated!",
+    "PERMISSION_UPDATE": "Role permission updated!",
+    "MATRIX_UPDATE": "Part matrix updated!",  
+    "ERROR_CREATING_ORDER": "Error while creating order.",
+    "ERROR_CREATING_ORDER_PRODUCT": "Error while creating bulk records for 'Order Product'.",
+    "ERROR_CREATING_ORDER_ROADMAP": "Error while creating bulk records for 'Order Roadmap'.", 
+    "ORDER_CREATED": "Order created successfully.",
+    "ORDER_PRODUCT_CREATED": "Bulk record created for 'Order Product' successfully.",
+    "ORDER_ROADMAP_CREATED": "Bulk record created for 'Order Roadmap' successfully.",
+    "ERROR_NO_PRODUCT_DETAILS": "No Data found in Production Details.",
+    "ERROR_NO_ROADMAP_DETAILS": "No Data found in Roadmap Details.",
+    "ROLE_CREATED": "Role created successfully!",
+    "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly."
+  },
+  "error": {
+    "ERROR_CREATING_RECORD": "Error in adding record.",
+    "ERROR_DELETE_RECORD": "Error in deleting record.",
+    "NOT_VALID": "{_field_} is not valid.",
+    "NO_LICENSE": "You do not have an active licence. Please contact ShopWorx support.",
+    "CANNOT_FETCH_LICENSE": "We are unable to fetch your active licence. Please try again.",
+    "INVALID_SESSION": "Session expired: Please login again.",
+    "USER_ALREADY_EXIST": "User already exists.",
+    "USER_NOT_FOUND": "User account not found.",
+    "EMAIL_NOT_FOUND": "User account not found.",
+    "INCORRECT_PASSWORD": "Login failed: Incorrect password.",
+    "INVALID_OTP": "Login failed: Incorrect OTP.",
+    "MISSING_BUSINESS_HOUR": "Hours should be provisioned in sequence. Please verify your data.",
+    "INVALID_HOURS_SUM": "Total sum of your provisioned hours should be 24. Please verify your data.",
+    "ERROR_CREATING_PLAN": "Error while creating plan, please retry.",
+    "ERROR_CREATING_TASK": "Error while creating task, please retry.",
+    "PLAN_UPDATED": "Error while updating the plan, please refresh and retry.",
+    "TASK_UPDATED": "Error while updating the task, please refresh and retry.",
+    "PLAN_DELETED": "Error while deleting the plan, please refresh and retry.",
+    "ASSET_UPDATE": "Error while updating the asset config. Please retry.",
+    "ERROR_UPDATING_PLAN": "Error while updating plan, please retry.",
+    "INVALID_DOWNTIME_SPLIT": "Invalid downtime start or end time. Please verify your data.",
+    "DOWNTIME_UPDATE": "Error while updating downtime reason. Plese retry.",
+    "OPERATOR_UPDATE": "Error while updating operator. Plese retry.",
+    "REJECTION_UPDATE": "Error while updating rejection. Plese retry.",
+    "REJECTION_NOT_ALLOWED": "Cannot update rejection. Quantity should be less than accepted quantity.",
+    "REWORK_UPDATE": "Error while updating rework. Plese retry.",
+    "REWORK_NOT_ALLOWED": "Cannot update rework. Quantity should be less than accepted quantity.",
+    "SCRAP_UPDATE": "Error while updating scrap. Plese retry.",
+    "PERMISSION_UPDATE": "Error while updating role permission. Plese retry.",
+    "MATRIX_UPDATE": "Error while updating the part matrix. Please retry.",
+    "ERROR_CREATING_ORDER": "Error while creating order.",
+    "ERROR_CREATING_ORDER_PRODUCT": "Error while creating bulk records for 'Order Product'.",
+    "ERROR_CREATING_ORDER_ROADMAP": "Error while creating bulk records for 'Order Roadmap'.",
+    "ORDER_CREATED": "Order created successfully.",
+    "ORDER_PRODUCT_CREATED": "Bulk record created for 'Order Product' successfully.",
+    "ORDER_ROADMAP_CREATED": "Bulk record created for 'Order Roadmap' successfully.",
+    "ERROR_NO_PRODUCT_DETAILS": "No Data found in Production Details.",
+    "ERROR_NO_ROADMAP_DETAILS": "No Data found in Roadmap Details.",
+    "ROLE_CREATED": "Error while creating the role. Please retry.",
+    "ROLE_CREATE_RETRY": "Role created successfully but we couldn't define role access. Please update the permissions from the table.",
+    "EXPORT_REQUEST": "You are not authorized to export data.",
+    "INVALID_STOCK_QTY": "Invalid stock quantity for sparepart. Please correct and retry.",
+    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry."
+  },
+  "fields": {
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "otp": "OTP",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "name": "Name",
+    "type": "Type",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "date": "Date",
+    "shift": "Shift",
+    "role": "Role",
+    "partname": "Part name",
+    "machinename": "Machine name",
+    "moldname": "Mold name",
+    "toolname": "Tool name",
+    "equipmentname": "Equipment name",
+    "quantity": "Quantity",
+    "activecavity": "Active cavity",
+    "strokes": "Strokes per part",
+    "cycletime": "Cycle time",
+    "delaytime": "Delay time",
+    "familyactivecavity": "Active cavity",
+    "scheduledstart": "Scheduled start",
+    "scheduledend": "Scheduled end",
+    "rejectedQuantity": "Quantity",
+    "rejectionReason": "Reason",
+    "reworkQuantity": "Quantity",
+    "reworkReason": "Reason",
+    "scrapWeight": "Weight",
+    "scrapReason": "Reason",
+    "downtimeReason": "Reason",
+    "downtimeStart": "Start time",
+    "downtimeEnd": "End time",
+    "modelName": "Model name",
+    "planname": "Plan name",
+    "solutionname": "Checklist name",
+    "maintenancecount": "Production count",
+    "maintenancecron": "Repeat rule",
+    "taskname": "Task name"
+  },
+  "snackbar": {
+    "close": "Close",
+    "redirectToLogin": "Redirecting in {time}"
+  },
+  "auth": {
+    "phoneRequired": "Phone is required",
+    "phoneInvalid": "Phone must be valid",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Email must be valid"
+  },
+  "helper": {
+    "or": "or",
+    "help": "Help",
+    "next": "Next",
+    "skip": "Skip for now",
+    "loading": "Loading...",
+    "cancel": "Cancel",
+    "agree": "Agree"
+  },
+  "notFound": {
+    "title": "That's an error!",
+    "subTitle1": "The requested URL",
+    "subTitle2": "{url}",
+    "subTitle3": "was not found on this server.",
+    "goHome": "Go back home"
+  },
+  "serverError": {
+    "title": "Shoot!",
+    "subTitle1": "Well, this is unexpected...",
+    "subTitle2": "Error code 500.",
+    "subTitle3": "An error has occured and we're working to fix the problem! We'll be up and running shortly.",
+    "goHome": "Go back home"
+  },
+  "forbidden": {
+    "title": "Access forbidden!",
+    "subTitle1": "You tried to access a page you did not have prior",
+    "subTitle2": "authorization",
+    "subTitle3": "for.",
+    "goHome": "Go back home"
+  },
+  "login": {
+    "title": "Log in to OAS",
+    "subTitle": "Use your ShopWorx Account",
+    "identifier": "Email or phone",
+    "password": "Password",
+    "otp": "OTP",
+    "resendOtp": "Resend otp?",
+    "resendOtpIn": "Resend otp in {time}",
+    "sendOtp": "Send OTP",
+    "forgotPassword": "Forgot password?",
+    "login": "Login securely",
+    "loginWithOtp": "Login with otp",
+    "loginWithPassword": "Login with password"
+  },
+  "forgotPassword": {
+    "title": "Reset password?",
+    "subTitle": "Enter your email or phone number",
+    "reset": "Reset password"
+  },
+  "welcome": {
+    "title": "Welcome! We have been expecting you.",
+    "subTitle1": "First things first, let's start by",
+    "subTitle2": "creating your account.",
+    "subTitle3": "It will take less than a minute.",
+    "start": "Let's get started"
+  },
+  "register": {
+    "account": {
+      "title": "Update your ShopWorx Account",
+      "update": "Update account",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email (Optional)",
+      "phone": "Phone (Optional)"
+    },
+    "password": {
+      "title": "Update your ShopWorx Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "update": "Update password"
+    },
+    "updated": "Your ShopWorx account is updated!"
+  },
+  "modules": {
+    "rawdata": "Data Visualizer",
+    "apps": "Apps",
+    "operation": "Operation",
+    "dashboards": "Dashboards",
+    "home": "Home",
+    "order": "Order",
+    "spc": "SPC",
+    "configuration": "Configuration",
+    "dataconfiguration": "Data Configuration",
+    "traceabilityApp": "Traceability",
+    "traceability": "Traceability",
+    "management": "Management",
+    "shopfloorDashboard": "Shopfloor Dashboard",
+    "productionImage": "Production Image",
+    "liveShopfloor": "Live Shopfloor",
+    "utilityDashboard": "Utility",
+    "energyDashboard": "Energy Consumption",
+    "processDashboard": "Live Process",
+    "orderManagement": "Order",
+    "productionLog": "Production Log",
+    "downtimeLog": "Downtime Log",
+    "maintenanceSummary": "Maintenance Summary",
+    "parameterConfiguration": "Parameter Configuration",
+    "parameterConfigurationMes": "Parameter Configuration",
+    "productionPlanning": "Production Planning",
+    "roadmapManagement": "Roadmap",
+    "recipeManagement": "Recipe",
+    "productManagement": "Product Type",
+    "productionLayout": "Production Layout",
+    "productionLayoutMes": "Production Layout",
+    "productionLayoutSF": "Production Layout",
+    "modelManagement": "ML Models",
+    "materialManagement": "Material",
+    "reports": "Reports",
+    "production": "Production",
+    "maintenance": "Maintenance",
+    "downtime": "Downtime",
+    "quality": "Quality",
+    "utility": "Utility",
+    "performance": "Performance",
+    "masters": "Master Data",
+    "admin": "Admin Console",
+    "search": "Search reports & insights",
+    "searchMobile": "Search",
+    "insights": "Insights",
+    "ngCodeConfiguration": "NG-Codes",
+    "reworkOperation": "Rework",
+    "packagingManagement": "Packaging",
+    "productionProcess": "Production Process",
+    "formBuilder": "Form Builder",
+    "eLogbook": "e-logbook",
+    "operator": "Operator",
+    "solution": "Solution",
+    "station": "Stations",
+    "maintenancePlan": "Maintenance Plan",
+    "maintenanceTask": "Maintenance Task",
+    "cron": "Cron",
+    "machine": "Machine",
+    "tpm": "TPM",
+    "warehouse": "Warehouse",
+    "manualInbound": "Manual Inbound",
+    "manualOutbound": "Manual Outbound",
+    "stockTaking": "Stock-Taking",
+    "andon": "Andon",
+    "calibrationApp": "Calibration",
+    "poProductionDashboard": "Overall Production Information",
+    "poPredictionDashboard": "Overall Prediction Information",
+    "rstProcessDashboard": "Process Dashboard"
+  },
+  "account": {
+    "account": "Account",
+    "sites": "Sites",
+    "profile": "Profile settings",
+    "logout": "Logout",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode"
+  },
+  "help": {
+    "help": "Help",
+    "legal": "Legal",
+    "version": "Version",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "support": "Support",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy"
+  },
+  "user": {
+    "general": "General",
+    "security": "Security",
+    "profile": {
+      "heading": "My Profile Settings",
+      "title": "Profile",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "reset": "Reset",
+      "update": "Update profile"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "display": "Display settings",
+      "avatar": "Avatar display",
+      "language": "Language",
+      "darkMode": "Dark mode"
+    },
+    "password": {
+      "title": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "update": "Update password"
+    },
+    "auditLog": {
+      "title": "Audit log"
+    }
+  },
+  "cron": {
+    "title": "Create Cron",
+    "generate": "GENERATE",
+    "express": "Cron Express",
+    "sample": "Sample Result",
+    "from": "From",
+    "to": "To",
+    "step": "Step Value",
+    "minute": {
+      "title": "MINUTE",
+      "every": "Any Minute",
+      "rangewithstep": "Range With Step Minute",
+      "assign": "Assign Minute"
+    },
+    "hour": {
+      "title": "HOUR",
+      "every": "Any Hour",
+      "rangewithstep": "Range With Step Hour",
+      "assign": "Assign Hour"
+    },
+    "day": {
+      "title": "DAY",
+      "every": "Any Day",
+      "rangewithstep": "Range With Step Day",
+      "assign": "Assign Minute"
+    },
+    "week": {
+      "title": "WEEK",
+      "every": "Any Week",
+      "rangewithstep": "Range Days of Week",
+      "assign": "Assign Days of Week"
+    },
+    "month": {
+      "title": "MONTH",
+      "every": "Any Month",
+      "rangewithstep": "Range With Step Month",
+      "assign": "Assign Month"
+    }
+  }
+}
