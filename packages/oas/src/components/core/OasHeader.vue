@@ -2,7 +2,6 @@
   <v-app-bar
     app
     short
-    clipped-left
     elevate-on-scroll
     :color="$vuetify.theme.dark ? '#121212' : 'white'"
   >
@@ -23,29 +22,27 @@
       <portal-target name="app-extension" slim />
     </template>
     <v-spacer></v-spacer>
-    <template v-if="$vuetify.breakpoint.mdAndUp">
-      <!-- <oas-search />
-      <oas-insights /> -->
+    <template>
       <oas-help />
-      <oas-account />
+      <v-btn
+        class="primary"
+        @click="$emit('toggle-drawer')"
+      >
+        <v-icon left>mdi-apps</v-icon>
+        Apps
+      </v-btn>
     </template>
   </v-app-bar>
 </template>
 
 <script>
 import { mapState } from 'vuex';
-import OasAccount from '@/components/util/OasAccount.vue';
 import OasHelp from '@/components/util/OasHelp.vue';
-/* import OasInsights from '@/components/util/OasInsights.vue';
-import OasSearch from '@/components/util/OasSearch.vue'; */
 
 export default {
   name: 'OasHeader',
   components: {
-    OasAccount,
     OasHelp,
-    /* OasInsights,
-    OasSearch, */
   },
   computed: {
     ...mapState('helper', ['extendedHeader']),

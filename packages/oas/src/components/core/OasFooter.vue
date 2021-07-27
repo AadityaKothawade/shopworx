@@ -1,29 +1,28 @@
 <template>
-  <v-system-bar
+  <v-footer
     app
     dark
-    window
-    v-if="!isConnected"
-    :color="color"
   >
-    <v-spacer></v-spacer>
-    <v-icon>
-      {{ icon }}
-    </v-icon>
-    {{ text }}
-    <v-spacer></v-spacer>
-  </v-system-bar>
+    <v-card-text class="pa-0">
+      <v-chip :color="color" label class="font-weight-medium">
+        <v-icon left small style="margin-bottom:2px;">
+          {{ icon }}
+        </v-icon>
+        {{ text }}
+      </v-chip>
+    </v-card-text>
+  </v-footer>
 </template>
 
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
 
 export default {
-  name: 'OasConnectionStatus',
+  name: 'OasFooter',
   data() {
     return {
-      icon: 'mdi-wifi-strength-alert-outline',
-      text: 'Cannot connect to server',
+      icon: 'mdi-cloud-off-outline',
+      text: 'Disconnected',
       color: 'error',
       timeout: null,
     };
@@ -43,17 +42,14 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     async getConnectionStatus() {
       clearTimeout(this.timeout);
-      const success = await this.getServerTime();
-      if (!this.isConnected && success) {
-        this.icon = 'mdi-wifi-strength-4';
+      await this.getServerTime();
+      if (this.isConnected) {
+        this.icon = 'mdi-cloud-outline';
         this.text = 'Connected';
         this.color = 'success';
-        setTimeout(() => {
-          this.setIsConnected(true);
-        }, 2000);
       } else {
-        this.icon = 'mdi-wifi-strength-alert-outline';
-        this.text = 'Cannot connect to server';
+        this.icon = 'mdi-cloud-off-outline';
+        this.text = 'Disconnected';
         this.color = 'error';
       }
       if (navigator.onLine) {

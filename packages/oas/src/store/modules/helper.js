@@ -70,6 +70,7 @@ export default ({
       try {
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
+          commit('setIsConnected', true);
           return true;
         }
       } catch (e) {

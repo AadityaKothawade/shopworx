@@ -3,7 +3,7 @@
     app
     dark
     right
-    floating
+    temporary
     color="#212121"
     v-model="drawer"
   >
@@ -15,6 +15,16 @@
         <v-list-item-title>
           All apps
         </v-list-item-title>
+        <v-list-item-action>
+          <v-btn
+            icon
+            small
+            class="ml-auto"
+            @click="$emit('set-drawer', false)"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-list-item-action>
       </v-list-item>
     </v-list>
     <perfect-scrollbar
@@ -23,7 +33,6 @@
       <v-list
         nav
         dense
-        rounded
       >
         <template v-for="(item, index) in drawerItems">
           <v-subheader
@@ -92,12 +101,7 @@ export default {
     },
     scrollbarHeight() {
       // 64 - height of toolbar
-      let totalHeight = 64;
-      if (this.drawerAdminItems && this.drawerAdminItems.length) {
-        // 40 - height of one admin item
-        // 16 - list padding
-        totalHeight += (40 * this.drawerAdminItems.length + 16 + 16 + 1);
-      }
+      const totalHeight = 64;
       return totalHeight;
     },
   },

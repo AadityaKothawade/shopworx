@@ -1,19 +1,18 @@
 <template>
   <v-app v-if="!oasLoading">
-    <oas-connection-status />
+    <!-- <oas-connection-status /> -->
     <oas-drawer
       :showDrawer="drawer"
       :items="items"
       @set-drawer="setDrawer"
     />
     <oas-header @toggle-drawer="toggleDrawer" />
-    <oas-insights />
     <v-main>
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
     </v-main>
-    <oas-bottom v-if="$vuetify.breakpoint.smAndDown" />
+    <oas-footer />
   </v-app>
 </template>
 
@@ -24,20 +23,16 @@ import {
   mapState,
   mapMutations,
 } from 'vuex';
-import OasConnectionStatus from '@/components/core/OasConnectionStatus.vue';
 import OasHeader from '@/components/core/OasHeader.vue';
 import OasDrawer from '@/components/core/OasDrawer.vue';
-import OasBottom from '@/components/core/OasBottom.vue';
-import OasInsights from '@/components/insights/Insights.vue';
+import OasFooter from '@/components/core/OasFooter.vue';
 
 export default {
   name: 'OasHome',
   components: {
-    OasConnectionStatus,
     OasHeader,
     OasDrawer,
-    OasBottom,
-    OasInsights,
+    OasFooter,
   },
   async created() {
     this.setOasLoading(true);

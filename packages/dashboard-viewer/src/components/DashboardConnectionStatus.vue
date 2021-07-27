@@ -2,6 +2,7 @@
   <v-system-bar
     app
     dark
+    window
     v-if="!isConnected"
     :color="color"
   >
@@ -41,6 +42,7 @@ export default {
     ...mapMutations('helper', ['setIsConnected']),
     ...mapActions('helper', ['getServerTime']),
     async getConnectionStatus() {
+      clearTimeout(this.timeout);
       const success = await this.getServerTime();
       if (!this.isConnected && success) {
         this.icon = 'mdi-wifi-strength-4';
@@ -54,15 +56,19 @@ export default {
         this.text = 'Cannot connect to server';
         this.color = 'error';
       }
-      this.timeout = setTimeout(() => {
-        this.getConnectionStatus();
-      }, 5000);
+      if (navigator.onLine) {
+        this.timeout = setTimeout(() => {
+          this.getConnectionStatus();
+        }, 60 * 1000);
+      }
     },
   },
   created() {
-    this.timeout = setTimeout(() => {
-      this.getConnectionStatus();
-    }, 5000);
+    this.getConnectionStatus();
+  },
+  mounted() {
+    window.addEventListener('offline', () => this.getConnectionStatus());
+    window.addEventListener('online', () => this.getConnectionStatus());
   },
   beforeDestroy() {
     clearTimeout(this.timeout);
