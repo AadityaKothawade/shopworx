@@ -1,29 +1,16 @@
 <template>
   <v-menu
-    bottom
     offset-y
+    top
     z-index="9999"
-    transition="slide-y-transition"
+    transition="slide-y-reverse-transition"
   >
     <template #activator="{ on: menu }">
-      <v-tooltip bottom>
-        <template #activator="{ on: tooltip }">
-          <v-btn
-            icon
-            v-on="{ ...tooltip, ...menu }"
-          >
-            <avatar
-              :name="fullName"
-              :variant="currentAvatar"
-            />
-          </v-btn>
-        </template>
-        <span class="text-center">
-          <div class="font-weight-medium">{{ fullName }}</div>
-          <div>{{ role }}</div>
-          <div>{{ customer }}, {{ currentSite }}</div>
-        </span>
-      </v-tooltip>
+      <v-btn text class="text-none pb-1" v-on="{ ...menu }">
+        <v-icon small left v-text="'$account'"></v-icon>
+        {{ fullName }}
+        <v-icon right>mdi-chevron-up</v-icon>
+      </v-btn>
     </template>
     <v-list dense>
       <template v-for="(item, index) in items">
@@ -67,13 +54,9 @@ import {
   mapActions,
   mapGetters,
 } from 'vuex';
-import Avatar from '@shopworx/ui-components/avatars/Avatar.vue';
 
 export default {
   name: 'OasAccount',
-  components: {
-    Avatar,
-  },
   computed: {
     ...mapState('helper', ['isDark', 'currentAvatar']),
     ...mapState('user', ['activeSite']),

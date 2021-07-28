@@ -2,33 +2,72 @@
   <v-footer
     app
     dark
+    padless
   >
-    <v-card-text class="pa-0">
-      <v-chip :color="color" label class="font-weight-medium">
-        <v-icon left small style="margin-bottom:2px;">
-          {{ icon }}
-        </v-icon>
-        {{ text }}
-      </v-chip>
-    </v-card-text>
+    <div
+      class="d-flex justify-space-between align-center py-1 mx-2"
+      style="width:100%"
+    >
+      <div
+        class="d-inline-block"
+      >
+        <v-chip
+          :color="color"
+          label
+          class="font-weight-medium"
+        >
+          <v-icon left small style="margin-bottom:2px;">
+            {{ icon }}
+          </v-icon>
+          {{ text }}
+        </v-chip>
+        <v-chip
+          label
+          class="font-weight-medium transparent ml-2"
+          style="font-size:18px"
+        >
+          {{ date }}
+          <v-divider vertical class="white mx-2"></v-divider>
+          <span class="accent--text">Shift 1</span>
+        </v-chip>
+      </div>
+      <div>
+        <span class="mr-3">
+          Site: {{ currentSite }}
+        </span>
+        |
+        <oas-account />
+      </div>
+    </div>
   </v-footer>
 </template>
 
 <script>
-import { mapState, mapActions, mapMutations } from 'vuex';
+import {
+  mapState, mapActions, mapMutations, mapGetters,
+} from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
+import OasAccount from '../util/OasAccount.vue';
 
 export default {
   name: 'OasFooter',
+  components: {
+    OasAccount,
+  },
   data() {
     return {
       icon: '',
       text: '',
       color: '',
       timeout: null,
+      timer: null,
+      date: null,
     };
   },
   computed: {
     ...mapState('helper', ['isConnected', 'isSessionValid']),
+    ...mapGetters('helper', ['locale']),
+    ...mapGetters('user', ['fullName', 'sites', 'currentSite', 'customer', 'role']),
   },
   watch: {
     isSessionValid(val) {
@@ -45,11 +84,11 @@ export default {
       await this.getServerTime();
       if (this.isConnected) {
         this.icon = 'mdi-cloud-outline';
-        this.text = 'Connected';
+        this.text = 'Server connected';
         this.color = 'success';
       } else {
         this.icon = 'mdi-cloud-off-outline';
-        this.text = 'Disconnected';
+        this.text = 'Server disconnected';
         this.color = 'error';
       }
       if (navigator.onLine) {
@@ -63,11 +102,19 @@ export default {
     this.getConnectionStatus();
   },
   mounted() {
+    this.timer = setInterval(() => {
+      this.date = formatDate(
+        new Date(),
+        'PPp',
+        { locale: this.locale },
+      );
+    }, 1000);
     window.addEventListener('offline', () => this.getConnectionStatus());
     window.addEventListener('online', () => this.getConnectionStatus());
   },
   beforeDestroy() {
     clearTimeout(this.timeout);
+    clearInterval(this.timer);
   },
 };
 </script>
