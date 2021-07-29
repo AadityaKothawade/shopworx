@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status request ([df7c858](https://bitbucket.org/entrib/shopworx/commits/df7c85801b1d2bb924039c607c5efb54e2285821))
+* **maintenance-task:** fixed checklist display for PM tasks ([87afe9e](https://bitbucket.org/entrib/shopworx/commits/87afe9e067112cd803bde249a85c6f4c9edbbdba))
+* **oas:** fixed footer layout ([ddd17b2](https://bitbucket.org/entrib/shopworx/commits/ddd17b293a0e3fd1c369744469b067ff1f095d5b))
+* **reports:** updated utlity reports ([64ef104](https://bitbucket.org/entrib/shopworx/commits/64ef104dc1d2c8bd34e47f521efa099f6acb3d75))
+
+
+### Features
+
+* **oas:** added report viewer ([8104c85](https://bitbucket.org/entrib/shopworx/commits/8104c85db6bf5c2a09d59c2983c1de81321ad1da))
+* **oas:** initial commit ([ff853cf](https://bitbucket.org/entrib/shopworx/commits/ff853cf545af17b5f0f6b933a115295485e4a863))
+
+
+
+
+
 ## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
 
 

@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/rst-process-dashboard",
-  "version": "4.3.9",
+  "version": "4.3.10",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.3.9",
-    "@shopworx/ui-components": "^4.3.9",
+    "@shopworx/services": "^4.3.10",
+    "@shopworx/ui-components": "^4.3.10",
     "vue-grid-layout": "^2.3.11",
     "vuex": "^3.5.1"
   },
