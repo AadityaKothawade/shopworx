@@ -12,6 +12,9 @@
     }
   },
   "scripts": {
+    "bootstrap:oas": "lerna bootstrap --scope @shopworx/oas --include-dependencies",
+    "serve:oas": "lerna exec --scope @shopworx/oas -- npm run serve",
+    "build:oas": "lerna exec --scope @shopworx/oas -- npm run build",
     "bootstrap:origin": "lerna bootstrap --scope @shopworx/origin --include-dependencies",
     "serve:origin": "lerna exec --scope @shopworx/origin -- npm run serve",
     "build:origin": "lerna exec --scope @shopworx/origin -- npm run build",
