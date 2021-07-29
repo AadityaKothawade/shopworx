@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status request ([df7c858](https://bitbucket.org/entrib/shopworx/commits/df7c85801b1d2bb924039c607c5efb54e2285821))
+
+
+### Features
+
+* **oas:** initial commit ([ff853cf](https://bitbucket.org/entrib/shopworx/commits/ff853cf545af17b5f0f6b933a115295485e4a863))
+
+
+
+
+
 ## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
 
 **Note:** Version bump only for package @shopworx/infinity

@@ -6,7 +6,6 @@
     "ALREADY_EXSIST_INITIAL_SUB-STATION": "首站已分配",
     "ALREADY_EXSIST_FINAL_SUB-STATION": "末站已分配",
     "ALREADY_EXSIST_MAINLINE": "已有主产线存在",
-    "NUMBER_REQUIRED": "需提供数量",
     "ERROR_CREATING_LINE": "错误：创建产线时出错",
     "ERROR_CREATING_SUBLINE": "错误：创建子产线时出错",
     "ERROR_CREATING_STATION": "错误：创建工站时出错",
@@ -24,7 +23,8 @@
     "GREATER_DATE": "必须大于生产日期",
     "SELECT_TO_DATE": "请提供使用的开始如期",
     "STATION_HAS_RUNNING_ORDER": "在Roadmap中有正在运行订单的站",
-    "EMPTY_FILTER": "请选择过滤器"
+    "EMPTY_FILTER": "请选择过滤器",
+    "NO_CONNECT_INFO": "请定义设备IP地址或端点URL"
   },
   "success": {
     "INITIAL_SUB-STATION_ASSIGNED": "该子站已变更为首站",

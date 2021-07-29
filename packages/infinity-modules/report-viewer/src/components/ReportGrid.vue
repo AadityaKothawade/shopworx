@@ -34,9 +34,13 @@
 </template>
 
 <script>
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+// eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
 import { mapState, mapMutations, mapGetters } from 'vuex';
 

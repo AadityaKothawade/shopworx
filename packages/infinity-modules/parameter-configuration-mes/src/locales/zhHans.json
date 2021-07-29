@@ -5,7 +5,16 @@
     "CREATE_PARAMETER": "参数已创建",
     "IMPORT_PARAMETER_LIST": "文件上传和参数创建！",
     "EXPORT_PARAMETER_LIST": "下载参数列表文件！",
-    "SAMPLE_FILE_DOWNLOAD": "下载参数列表文件！"
+    "SAMPLE_FILE_DOWNLOAD": "下载参数列表文件！",
+    "TRACEABILITY_TAGS_CREATED": "Tags created for 'Traceablity' element successfully.",
+    "TRACEABILITY_TAGS_NOT_REQUIRED": "Tags not required for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATED": "Tags created for 'Production Substation' element successfully.",
+    "PRODUCTION_TAGS_NOT_REQUIRED": "Tags not required for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATED": "Tags created for 'Process Substation' element successfully.",
+    "PROCESS_TAGS_NOT_REQUIRED": "Tags not required for 'Process Substation' element.",
+    "TRACEABILITY_TAGS_CREATION_ERROR": "Error while creating tags for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATION_ERROR": "Error while creating tags for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATION_ERROR": "Error while creating tags for 'Process Substation' element."
   },
   "error": {
     "delete_parameter": "Error in deleteing parameter.",
@@ -40,6 +49,15 @@
     "DULPICATE_COMBINATION_DB": "下面的组合已经存在。请使用独特的组合。",
     "DUPLICATE_COMBINATION_LIST": "以下组合不允许重复值。",
     "DUPLICATE_NAME": "在文件中发现重复的参数名称。请核实。",
-    "DUPLICATE_NAME_DB": "参数名称已存在。请使用唯一的参数名称。"
+    "DUPLICATE_NAME_DB": "参数名称已存在。请使用唯一的参数名称。",
+    "TRACEABILITY_TAGS_CREATED": "Tags created for 'Traceablity' element successfully.",
+    "TRACEABILITY_TAGS_NOT_REQUIRED": "Tags not required for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATED": "Tags created for 'Production Substation' element successfully.",
+    "PRODUCTION_TAGS_NOT_REQUIRED": "Tags not required for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATED": "Tags created for 'Process Substation' element successfully.",
+    "PROCESS_TAGS_NOT_REQUIRED": "Tags not required for 'Process Substation' element.",
+    "TRACEABILITY_TAGS_CREATION_ERROR": "Error while creating tags for 'Traceability' element.",
+    "PRODUCTION_TAGS_CREATION_ERROR": "Error while creating tags for 'Production Substation' element.",
+    "PROCESS_TAGS_CREATION_ERROR": "Error while creating tags for 'Process Substation' element."
   }
 }

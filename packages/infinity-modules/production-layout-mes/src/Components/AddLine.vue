@@ -1,4 +1,4 @@
- <template>
+<template>
 <v-dialog
  persistent
  v-model="dialog"
@@ -36,7 +36,7 @@
               :counter="15" required>
               </v-text-field>
               <v-text-field label="Line Description"
-              v-model="description" required>
+              v-model="description">
               </v-text-field>
             </v-col>
       </v-row>
@@ -69,8 +69,8 @@ export default {
       rule: {
         lineNameRule: [(v) => !!v || 'Name required',
           (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
-          (v) => !this.names.includes(v.toLowerCase().split(' ').join('')) || 'line name is not available',
-          (v) => /^\S+$/.test(v) || 'Space not allowed'],
+          (v) => !this.names.includes(v.toLowerCase().split(' ').join('')) || 'Name is already in use',
+          (v) => /^\S+$/.test(v) || 'Spaces not allowed'],
       },
     };
   },

@@ -47,6 +47,7 @@ export default {
     ...mapActions('productionLayoutMes', ['deleteProcess']),
     async btnDeleteProcess() {
       let deleted = false;
+      this.deleting = true;
       deleted = this.deleteProcess(this.process.id);
       if (deleted) {
         this.setAlert({
@@ -54,6 +55,7 @@ export default {
           type: 'success',
           message: 'PROCESS_DELETED',
         });
+        this.deleting = false;
         this.dialog = false;
       } else {
         this.setAlert({
@@ -62,7 +64,6 @@ export default {
           message: 'ERROR_DELETING_PROCESS',
         });
       }
-      this.dialog = false;
     },
   },
 };

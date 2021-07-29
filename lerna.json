@@ -6,10 +6,12 @@
     "packages/infinity",
     "packages/infinity-modules/*",
     "packages/maintenance-app",
+    "packages/oas",
+    "packages/oas-modules/*",
     "packages/origin",
     "packages/origin-modules/*",
     "packages/services",
     "packages/ui-components"
   ],
-  "version": "4.3.9"
+  "version": "4.3.10"
 }

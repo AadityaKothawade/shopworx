@@ -66,15 +66,17 @@ export default ({
       );
       return created;
     },
-    createTagElement: async ({ commit, dispatch }, payload) => {
+    createTags: async ({ dispatch }, payload) => {
       const element = await dispatch(
         'element/createElementTags',
         payload,
         { root: true },
       );
       if (element) {
-        commit('setCreateElementResponse', element);
+        // commit('setCreateElementResponse', element);
+        return true;
       }
+      return false;
     },
     getElementDetails: async ({ dispatch }, elementName) => {
       const element = await dispatch(
