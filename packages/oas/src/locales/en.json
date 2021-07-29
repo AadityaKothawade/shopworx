@@ -269,6 +269,7 @@
     "updated": "Your ShopWorx account is updated!"
   },
   "modules": {
+    "home": "Home",
     "oasHome": "Home",
     "reports": "Reports",
     "production": "Production",
@@ -276,7 +277,11 @@
     "downtime": "Downtime",
     "quality": "Quality",
     "utility": "Utility",
-    "performance": "Performance"
+    "performance": "Performance",
+    "tireBuilding": "Tire building",
+    "curing": "Curing",
+    "inflation": "Inflation",
+    "deflation": "Deflation"
   },
   "account": {
     "account": "Account",

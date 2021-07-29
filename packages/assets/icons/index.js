@@ -107,5 +107,9 @@ export default {
     manualInbound: 'mdi-inbox-arrow-down',
     manualOutbound: 'mdi-inbox-arrow-up',
     stockTaking: 'mdi-plus-minus-variant',
+    curing: 'mdi-bandage',
+    inflation: 'mdi-unfold-more-horizontal',
+    deflation: 'mdi-unfold-less-horizontal',
+    tireBuilding: 'mdi-wrench-outline',
   },
 };
