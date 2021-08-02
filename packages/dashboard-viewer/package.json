@@ -13,7 +13,7 @@
     "@shopworx/assets": "^4.3.10",
     "@shopworx/energy-dashboard": "^4.3.10",
     "@shopworx/live-shopfloor": "^4.3.10",
-    "@shopworx/machine-dashboard": "^4.3.10",
+    "@shopworx/maintenance-dashboard": "^4.3.10",
     "@shopworx/po-production-dashboard": "^4.3.10",
     "@shopworx/rst-process-dashboard": "^4.3.10",
     "@shopworx/services": "^4.3.10",
