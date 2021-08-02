@@ -23,6 +23,7 @@ export default {
     maintenanceSummary: 'mdi-file-search-outline',
     maintenance: 'mdi-wrench-outline',
     shopfloorDashboard: 'mdi-view-dashboard-outline',
+    maintenanceDashboard: 'mdi-hammer-wrench',
     utilityDashboard: 'mdi-flash-outline',
     energyDashboard: 'mdi-flash-outline',
     utility: 'mdi-flash-outline',
