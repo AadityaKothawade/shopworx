@@ -285,6 +285,11 @@ export default {
               machinestatus: 'UP',
               updatedAt: this.currentTime,
             };
+          } else {
+            payload = {
+              ...this.machines[i],
+              machinestatus: 'DOWN',
+            };
           }
           this.setMachine({ index: i, payload });
         }
