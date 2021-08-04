@@ -85,6 +85,42 @@ export default ({
       commit('setSelectedPlan', null);
       return false;
     },
+
+    updatePlan: async ({ dispatch, state, commit }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'planning',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        const { selectedPlan } = state;
+        commit('setSelectedPlan', {
+          ...selectedPlan,
+          ...payload,
+        });
+        return true;
+      }
+      return false;
+    },
+
+    createNewCycle: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'cycletime',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
   },
   getters: {
     getDateRange: ({ shifts }) => ([start, end]) => {

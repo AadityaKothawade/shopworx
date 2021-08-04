@@ -7,6 +7,7 @@
       {{ selectedPlan.partname }}
       <v-btn
         outlined
+        :disabled="loading || submitted"
         class="text-none white--text"
       >
         <v-icon left>mdi-plus</v-icon>
@@ -48,6 +49,7 @@
                   v-model="yy"
                   type="number"
                   single-line
+                  :disabled="loading || submitted"
                   :rules="yyRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -59,6 +61,7 @@
                   v-model="ddd"
                   type="number"
                   single-line
+                  :disabled="loading || submitted"
                   :rules="dddRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -69,6 +72,7 @@
                   outlined
                   v-model="factoryCode"
                   single-line
+                  :disabled="loading || submitted"
                   :rules="factoryRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -80,6 +84,7 @@
                   v-model="serialNumber"
                   type="number"
                   single-line
+                  :disabled="loading || submitted"
                   :rules="snoRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -115,8 +120,9 @@
                   dense
                   outlined
                   type="number"
-                  v-model="cycletime.weight"
+                  v-model.number="cycletime.weight"
                   single-line
+                  :disabled="loading || submitted"
                   :rules="weightRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -172,7 +178,7 @@
               block
               depressed
               @click="clear"
-              :disabled="disableClearBtn"
+              :disabled="disableClearBtn || loading"
             >
               Clear
             </v-btn>
@@ -182,7 +188,9 @@
               block
               depressed
               class="primary"
-              :disabled="!isValid"
+              @click="submit"
+              :loading="loading"
+              :disabled="!isValid || submitted"
             >
               Submit
             </v-btn>
@@ -192,8 +200,11 @@
               block
               depressed
               class="success"
-              :disabled="disableCycleBtn"
-            >New cycle</v-btn>
+              @click="startNewCycle"
+              :disabled="disableCycleBtn || loading"
+            >
+              New cycle
+            </v-btn>
           </v-col>
         </v-row>
       </v-form>
@@ -204,9 +215,9 @@
         border="left"
         outlined
         width="100%"
-        type="success"
+        :type="alert.type"
       >
-        Alert
+        {{ alert.text }}
       </v-alert>
     </v-card-actions>
   </v-card>
@@ -222,10 +233,14 @@ export default {
   data() {
     return {
       isValid: false,
+      loading: false,
       cardHeight: '52px',
       alert: {
         show: false,
+        text: '',
+        type: '',
       },
+      submitted: false,
       yy: '',
       ddd: '',
       factoryCode: 'F',
@@ -234,6 +249,8 @@ export default {
         metalstrip: '',
         weight: '',
       },
+      newCycleStarted: false,
+      newQuantity: 0,
       yyRules: [
         (v) => !!v || 'Required',
         (v) => (v && v.length === 2) || 'Invalid',
@@ -261,6 +278,9 @@ export default {
       ...this.cycletime,
       ...this.selectedPlan,
     };
+    // eslint-disable-next-line
+    delete this.cycletime._id;
+    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -270,20 +290,31 @@ export default {
     this.ddd = dayOfYear(new Date(today));
     this.ddd = this.ddd.toString().padStart(3, '0');
   },
+  beforeDestroy() {
+    this.alert = {
+      show: false,
+      text: '',
+      type: '',
+    };
+  },
   computed: {
+    ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('tireBuilding', ['selectedPlan']),
     id() {
       return this.$route.params.id;
     },
     disableClearBtn() {
-      return !this.serialNumber
-        && !this.cycletime.weight;
+      return (!this.serialNumber
+        && !this.cycletime.weight)
+        || this.submitted;
     },
     disableCycleBtn() {
-      const { actualquantity, plannedquantity } = this.selectedPlan;
-      return !actualquantity
-        || actualquantity === plannedquantity;
+      const { status, actualquantity } = this.selectedPlan;
+      return status !== 'inProgress'
+        || this.newQuantity === actualquantity
+        || this.newCycleStarted
+        || !this.submitted;
     },
     weightColor() {
       let color = 'info';
@@ -309,10 +340,72 @@ export default {
     },
   },
   methods: {
+    ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('tireBuilding', ['updatePlan', 'createNewCycle']),
     clear() {
       this.serialNumber = '';
       this.cycletime.weight = '';
+      this.$nextTick(() => {
+        this.$refs.form.resetValidation();
+      });
+    },
+    async startNewCycle() {
+      const success = await this.getServerTime();
+      if (success) {
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        this.submitted = false;
+        this.newCycleStarted = true;
+        this.alert = {
+          show: true,
+          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          type: 'success',
+        };
+        this.clear();
+      }
+    },
+    async submit() {
+      this.loading = true;
+      const success = await this.getServerTime();
+      if (success) {
+        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
+        const result = await Promise.all([
+          this.updatePlan({
+            // eslint-disable-next-line
+            id: this.selectedPlan._id,
+            payload: {
+              actualquantity: this.newQuantity,
+              status,
+              actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+              actualend: status === 'complete' ? this.serverTime : '',
+            },
+          }),
+          this.createNewCycle({
+            ...this.cycletime,
+            metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+            quantity: this.newQuantity,
+            timestamp: this.serverTime,
+          }),
+        ]);
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (result && result.every((e) => e)) {
+          this.alert = {
+            show: true,
+            text: `${time}: Data saved successfully! Actual quantity = ${this.newQuantity}`,
+            type: 'success',
+          };
+          this.newCycleStarted = false;
+          this.submitted = true;
+          this.newQuantity += 1;
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Data submission failed`,
+            type: 'error',
+          };
+        }
+      }
+      this.loading = false;
     },
   },
   watch: {

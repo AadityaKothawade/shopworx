@@ -88,35 +88,16 @@ export default {
         width: '5%',
       }, {
         text: 'PLAN START TIME',
-        value: 'actualstarttime',
+        value: 'actualstart',
         sortable: false,
       }, {
         text: 'PLAN END TIME',
-        value: 'actualendtime',
+        value: 'actualend',
         sortable: false,
       }, {
         text: '',
         value: 'actions',
         sortable: false,
-      }],
-      items: [{
-        _id: 1,
-        planid: '100-212',
-        machinename: 'MBD-001',
-        partnumber: 'CA.01.X',
-        partname: '10-16.5 / 12 PR HASKZ HERCULES',
-        plannedquantity: 10,
-        actualquantity: 6,
-        actualstart: 1628064136937,
-      }, {
-        _id: 2,
-        planid: '100-213',
-        machinename: 'MBD-001',
-        partnumber: 'CA.01.X',
-        partname: '10-16.5 / 12 PR HASKZ HERCULES',
-        plannedquantity: 10,
-        actualquantity: 6,
-        actualstart: 1628064136937,
       }],
     };
   },
