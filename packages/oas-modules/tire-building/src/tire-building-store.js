@@ -41,7 +41,6 @@ export default ({
       commit, dispatch, getters, rootState,
     }) => {
       commit('setLoading', true);
-      commit('setCarcassPlans', []);
       commit('setError', false);
       const { calendar: { businessTime: { date } } } = rootState;
       const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;

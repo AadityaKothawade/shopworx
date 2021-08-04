@@ -14,7 +14,7 @@ const routes = [
       {
         path: ':id',
         name: 'tirebuildingdetails',
-        component: () => import(/* webpackChunkName: "tire-building" */ './views/BuildingCycle.vue'),
+        component: () => import(/* webpackChunkName: "tire-building" */ './views/TireBuildingDetails.vue'),
       },
     ],
   },

@@ -32,7 +32,7 @@
         @click="$router.push({ name: 'tireBuilding' })"
       >
         <v-icon left>mdi-arrow-left</v-icon>
-        View all plans
+        Back to carcass queue
       </v-btn>
     </portal>
     <v-fade-transition mode="out-in">

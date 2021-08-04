@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -130,7 +130,6 @@ export default {
       'error',
       'carcassPlans',
     ]),
-    ...mapGetters('helper', ['locale']),
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -145,7 +144,6 @@ export default {
         return formatDate(
           new Date(datetime),
           'MMM d, HH:mm',
-          { locale: this.locale },
         );
       }
       return '-';
