@@ -91,10 +91,11 @@ export default {
         this.text = 'Server disconnected';
         this.color = 'error';
       }
+      const timeout = this.isConnected ? 60 * 1000 : 4 * 1000;
       if (navigator.onLine) {
         this.timeout = setTimeout(() => {
           this.getConnectionStatus();
-        }, 60 * 1000);
+        }, timeout);
       }
     },
   },

@@ -56,10 +56,11 @@ export default {
         this.text = 'Cannot connect to server';
         this.color = 'error';
       }
+      const timeout = success ? 60 * 1000 : 4 * 1000;
       if (navigator.onLine) {
         this.timeout = setTimeout(() => {
           this.getConnectionStatus();
-        }, 60 * 1000);
+        }, timeout);
       }
     },
   },
