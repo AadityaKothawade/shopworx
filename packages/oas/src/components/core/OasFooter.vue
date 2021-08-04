@@ -27,8 +27,7 @@
           style="font-size:18px"
         >
           {{ date }}
-          <v-divider vertical class="white mx-2"></v-divider>
-          <span class="accent--text">Shift 1</span>
+          <span class="warning--text mx-4">{{ shiftName }}</span>
         </v-chip>
       </div>
       <div>
@@ -62,9 +61,11 @@ export default {
       timeout: null,
       timer: null,
       date: null,
+      shiftName: '',
     };
   },
   computed: {
+    ...mapState('calendar', ['businessTime']),
     ...mapState('helper', ['isConnected', 'isSessionValid']),
     ...mapGetters('helper', ['locale']),
     ...mapGetters('user', ['fullName', 'sites', 'currentSite', 'customer', 'role']),
@@ -79,6 +80,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setIsConnected']),
     ...mapActions('helper', ['getServerTime']),
+    ...mapActions('calendar', ['getBusinessTime']),
     async getConnectionStatus() {
       clearTimeout(this.timeout);
       await this.getServerTime();
@@ -86,6 +88,8 @@ export default {
         this.icon = 'mdi-cloud-outline';
         this.text = 'Server connected';
         this.color = 'success';
+        await this.getBusinessTime();
+        this.shiftName = this.businessTime?.shiftName;
       } else {
         this.icon = 'mdi-cloud-off-outline';
         this.text = 'Server disconnected';
