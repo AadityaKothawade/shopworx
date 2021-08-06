@@ -111,7 +111,7 @@
                           text
                           class="text-none"
                           :to="{
-                            name: 'customDashboard',
+                            name: 'showDashboard',
                             params: { id: toKebabCase(item.description) }
                           }"
                         >

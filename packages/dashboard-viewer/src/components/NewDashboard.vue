@@ -177,6 +177,7 @@
                 :dragging="dragging"
                 @edit="editWidget"
                 @duplicate="duplicate"
+                @updateConfig="updateConfig"
                 :theme="theme"
               />
             </div>
@@ -367,18 +368,17 @@ export default {
           value: 'machinedowntime-widget',
         },
         {
-          name: 'Machine Rejection',
-          value: 'machinerejection-widget',
+          name: 'Machine Quality',
+          value: 'machinequality-widget',
         },
       ],
       titlesForValidation: [],
     };
   },
-
   computed: {
     ...mapGetters('helper', ['isTV']),
     ...mapState('helper', ['isFullscreen']),
-    ...mapState('user', ['mySolutions', 'roles']),
+    ...mapState('user', ['mySolutions', 'roles', 'me']),
 
     shopworxLogo() {
       return this.$vuetify.theme.dark ? 'shopworx-dark' : 'shopworx-light';
@@ -537,6 +537,14 @@ export default {
       widget.available = true;
       widget.title = `Copy of ${widget.title}`;
       this.widgets.push(widget);
+    },
+
+    updateConfig(value) {
+      const indexOfEditing = this.widgets.indexOf(value.widget);
+      const widget = this.widgets[indexOfEditing];
+      widget.config.time = value.config.time;
+      widget.config.selected = value.config.selected;
+      this.$set(this.widgets, indexOfEditing, widget);
     },
 
     onTypeSelect() {

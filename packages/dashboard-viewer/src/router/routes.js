@@ -20,19 +20,25 @@ const routes = [
     ],
   },
   {
-    path: '/custom/create',
-    name: 'newDashboard',
-    component: () => import(/* webpackChunkName: "new-dashboard" */ '@/components/NewDashboard.vue'),
-  },
-  {
-    path: '/custom/:id',
-    name: 'customDashboard',
+    path: '/custom',
     component: () => import(/* webpackChunkName: "custom-dashboard" */ '@/views/CustomDashboard.vue'),
-  },
-  {
-    path: '/custom/:id/edit',
-    name: 'editDashboard',
-    component: () => import(/* webpackChunkName: "edit-dashboard" */ '@/views/EditDashboard.vue'),
+    children: [
+      {
+        path: '',
+        name: 'newDashboard',
+        component: () => import(/* webpackChunkName: "new-dashboard" */ '@/components/NewDashboard.vue'),
+      },
+      {
+        path: ':id',
+        name: 'showDashboard',
+        component: () => import(/* webpackChunkName: "show-dashboard" */ '@/components/ShowDashboard.vue'),
+      },
+      {
+        path: ':id/edit',
+        name: 'editDashboard',
+        component: () => import(/* webpackChunkName: "edit-dashboard" */ '@/components/EditDashboard.vue'),
+      },
+    ],
   },
   {
     path: '/d',
