@@ -151,7 +151,7 @@ export default {
     ...mapMutations('bomManagement', ['setaddBomDialog']),
     ...mapActions('bomManagement', ['getBomListRecords', 'createBom', 'getSublineList']),
     handleChangeLine(obj) {
-      const query = `?query=lineid==${obj}`;
+      const query = `?query=lineid==${obj.id}`;
       this.getSublineList(query);
     },
     async saveBom() {
