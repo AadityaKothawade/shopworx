@@ -22,7 +22,11 @@
         :style="style(widget)"
         v-for="(widget, index) in activeWidgets"
       >
-        <dash-widget :widget="widget" :scale="scale" :theme="theme" />
+        <dash-widget
+          :scale="scale"
+          :theme="theme"
+          :widget="widget"
+        />
       </div>
     </div>
   </div>

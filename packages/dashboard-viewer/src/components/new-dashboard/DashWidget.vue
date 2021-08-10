@@ -4,6 +4,7 @@
     :data="widget"
     :scale="scale"
     class="dash-widget"
+    :preview="true"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>
@@ -24,6 +25,7 @@ export default {
   },
 };
 </script>
+
 <style lang="scss">
 .dash-widget {
   width: 100%;

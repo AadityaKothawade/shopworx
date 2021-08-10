@@ -12,42 +12,43 @@
         :render="render"
         class="dash-widget"
         :class="theme.isDark ? 'dark' : 'lite'"
+        @updateConfig="updateConfig"
       />
     </div>
     <div
       class="close"
       @mousedown.prevent.stop
     >
-    <v-menu offset-x>
-      <template v-slot:activator="{ on, attrs }">
-        <v-btn
-          dark
-          icon
-          v-bind="attrs"
-          v-on="on"
-        >
-          <v-icon color="#333333">mdi-dots-vertical</v-icon>
-        </v-btn>
-      </template>
-      <v-list class="widget-menu">
-        <v-list-item class="item" @click="edit">
-          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-pencil</v-icon>
-            Edit
-        </v-list-item>
-        <v-list-item
-          class="item" @click="duplicate"
-          v-if="widget.type.value !== 'footer-widget'"
-        >
-          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-content-copy</v-icon>
-            Make a copy
-        </v-list-item>
+      <v-menu offset-x>
+        <template v-slot:activator="{ on, attrs }">
+          <v-btn
+            dark
+            icon
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon color="#333333">mdi-dots-vertical</v-icon>
+          </v-btn>
+        </template>
+        <v-list class="widget-menu">
+          <v-list-item class="item" @click="edit">
+            <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-pencil</v-icon>
+              Edit
+          </v-list-item>
+          <v-list-item
+            class="item" @click="duplicate"
+            v-if="widget.type.value !== 'footer-widget'"
+          >
+            <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-content-copy</v-icon>
+              Make a copy
+          </v-list-item>
 
-        <v-list-item  class="item" @click="remove">
-          <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-close</v-icon>
-            Remove
-        </v-list-item>
-      </v-list>
-    </v-menu>
+          <v-list-item  class="item" @click="remove">
+            <v-icon color="#333333" size="16" style="margin-right: 5px;">mdi-close</v-icon>
+              Remove
+          </v-list-item>
+        </v-list>
+      </v-menu>
     </div>
     <div
       class="resize-handle"
@@ -112,6 +113,10 @@ export default {
 
     duplicate() {
       this.$emit('duplicate', this.widget);
+    },
+
+    updateConfig(value) {
+      this.$emit('updateConfig', { config: value, widget: this.widget });
     }
   },
 };

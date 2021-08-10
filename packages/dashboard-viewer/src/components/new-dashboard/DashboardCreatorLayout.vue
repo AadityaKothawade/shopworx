@@ -27,6 +27,7 @@
         @resize="resizeStart"
         @drag="positionStart"
         @duplicate="duplicate"
+        @updateConfig="updateConfig"
         :render="placeholder.hidden"
         :theme="theme"
         v-if="!widget.available"
@@ -117,6 +118,9 @@ export default {
     },
     duplicate(value) {
       this.$emit('duplicate', value);
+    },
+    updateConfig(value) {
+      this.$emit('updateConfig', value);
     },
     calc() {
       this.units.v = 100 / this.layout.rows;
