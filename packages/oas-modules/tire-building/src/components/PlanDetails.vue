@@ -5,14 +5,7 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <v-btn
-        outlined
-        :disabled="loading || submitted"
-        class="text-none white--text"
-      >
-        <v-icon left>mdi-plus</v-icon>
-        Add building material
-      </v-btn>
+      <add-building-material :disabled="loading || submitted" />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -226,10 +219,14 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
+import AddBuildingMaterial from './AddBuildingMaterial.vue';
 
 export default {
   name: 'PlanDetails',
   inject: ['theme'],
+  components: {
+    AddBuildingMaterial,
+  },
   data() {
     return {
       isValid: false,
@@ -269,7 +266,7 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v * 2 <= this.selectedPlan.netweight) || 'Weight is invalid',
+        (v) => (v && v <= this.selectedPlan.netweight * 2) || 'Weight is invalid',
       ],
     };
   },
