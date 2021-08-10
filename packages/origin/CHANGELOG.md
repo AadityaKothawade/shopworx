@@ -3,6 +3,97 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Bug Fixes
+
+* **locale:** set browser language to locale cookie ([09840b3](https://bitbucket.org/entrib/shopworx/commits/09840b39e746701da4d90f6354b2887c98d36ca2))
+
+
+### Features
+
+* **customer-onboarding:** updated onboarding payloads for EMS + reports ([1a27b0c](https://bitbucket.org/entrib/shopworx/commits/1a27b0cc681831b4de7ee1c938e71919394c48ec))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+
+### Features
+
+* **log-management:** for release ([92187ea](https://bitbucket.org/entrib/shopworx/commits/92187ea96df86e557c5e2dd241e62eb9459f8f18))
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+**Note:** Version bump only for package @shopworx/origin
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/origin

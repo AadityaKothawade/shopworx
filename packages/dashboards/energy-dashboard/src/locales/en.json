@@ -1,0 +1,10 @@
+{
+  "energyDashboard": {
+    "titleshift": "Shift-wise energy dashboard",
+    "titlehour": "Hourly energy dashboard",
+    "light": "Light",
+    "dark": "Dark",
+    "hour": "Hourly",
+    "shift": "Shift-wise"
+  }
+}

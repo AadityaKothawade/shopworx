@@ -3,6 +3,261 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status request ([df7c858](https://bitbucket.org/entrib/shopworx/commits/df7c85801b1d2bb924039c607c5efb54e2285821))
+* **maintenance-task:** fixed checklist display for PM tasks ([87afe9e](https://bitbucket.org/entrib/shopworx/commits/87afe9e067112cd803bde249a85c6f4c9edbbdba))
+* **oas:** fixed footer layout ([ddd17b2](https://bitbucket.org/entrib/shopworx/commits/ddd17b293a0e3fd1c369744469b067ff1f095d5b))
+* **reports:** updated utlity reports ([64ef104](https://bitbucket.org/entrib/shopworx/commits/64ef104dc1d2c8bd34e47f521efa099f6acb3d75))
+
+
+### Features
+
+* **oas:** added report viewer ([8104c85](https://bitbucket.org/entrib/shopworx/commits/8104c85db6bf5c2a09d59c2983c1de81321ad1da))
+* **oas:** initial commit ([ff853cf](https://bitbucket.org/entrib/shopworx/commits/ff853cf545af17b5f0f6b933a115295485e4a863))
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Bug Fixes
+
+* **api:** fixed api url encoding for || ([63f9066](https://bitbucket.org/entrib/shopworx/commits/63f90667d742362d027a575e0f49f98fddc74841))
+* **energy-dashboard:** fixed decimal display for meter values ([c7cfa92](https://bitbucket.org/entrib/shopworx/commits/c7cfa922f4e28dc1c667ce9d66ddbed6da5274df))
+* **maintenance:** fixed url encoding ([3bd7c8c](https://bitbucket.org/entrib/shopworx/commits/3bd7c8cbcbff2a10b4809b56acad1647a7647f87))
+* **maintenance:** fixed url encoding for OR operator ([3d2a146](https://bitbucket.org/entrib/shopworx/commits/3d2a1469a5d1bd82de61c2e5af002f8e3bbda2c0))
+* **maintenance:** url encoding ([08c2e04](https://bitbucket.org/entrib/shopworx/commits/08c2e04c1d706b8d99e28d042065bbfcd672fe1e))
+
+
+### Features
+
+* **report-views:** added shift and daily analysis to onboarding ([0dcaaea](https://bitbucket.org/entrib/shopworx/commits/0dcaaea1aca813a63d88ca66966bf60c25ad27e2))
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+
+### Bug Fixes
+
+* **maintenance:** fixed API URL encoding ([01c5b71](https://bitbucket.org/entrib/shopworx/commits/01c5b7164489a3377cea9b599b8fc532c3f37aff))
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **iOS:** fixed infinity drawer double click issue for iOS ([c02dac7](https://bitbucket.org/entrib/shopworx/commits/c02dac7d27017858d9202bc7aa5680c89e28de42))
+* **locale:** updated locale for infinity menu items ([50dc54c](https://bitbucket.org/entrib/shopworx/commits/50dc54c9656be3e6c2b8adc7e63eedefcd8ee454))
+* **maintenance-plan:** added operator names to task list ([6d79896](https://bitbucket.org/entrib/shopworx/commits/6d7989666c11a7690218f40ef52549ab67b28d46))
+* **maintenance-plan:** fixed layout issues ([71223a0](https://bitbucket.org/entrib/shopworx/commits/71223a0bbcab370a0a6d43d424f3f30ef83a63a3))
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed checklist saving ([60d92c2](https://bitbucket.org/entrib/shopworx/commits/60d92c26a85de3d4f6749e2fbd16cb4f27df2a3b))
+* **maintenance-task:** fixed operator assignment ([3f0c7e9](https://bitbucket.org/entrib/shopworx/commits/3f0c7e94d16246c7e8c6ca2c37e734436c9017c0))
+* **maintenance-task:** fixed sparepart binding ([93ad8ed](https://bitbucket.org/entrib/shopworx/commits/93ad8eda695ad7e1180cbe101707c24b1de413a5))
+* **maintenance-task:** fixed task completion ([d77dd4a](https://bitbucket.org/entrib/shopworx/commits/d77dd4a8d17198b7947f202111e7ca2040ccd56c))
+* **production-planning:** fixed asset configuration ([6c89c7b](https://bitbucket.org/entrib/shopworx/commits/6c89c7b2503ae28f1c1b5a884a0e4d9cc2447a00))
+
+
+### Features
+
+* **dashboard-viewer:** added server connection status indication ([b50163a](https://bitbucket.org/entrib/shopworx/commits/b50163a3f196ae69fae2f83f41c6ae292c920987))
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+* **maintenance-plan:** added maintenance plan adherence to info widget ([ca12f37](https://bitbucket.org/entrib/shopworx/commits/ca12f3723b192e1d6b7598e1c8d185a323c97fb5))
+* **master-data:** added status bar to ag grid with record count ([247db87](https://bitbucket.org/entrib/shopworx/commits/247db87d8414b9d86b8e53433f7e62fd64303aa2))
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **locale:** fixed confirmation box locale ([505552f](https://bitbucket.org/entrib/shopworx/commits/505552fbb77c397d741d4b2a8acb12fee141950c))
+* **maintenance-plan:** fixed add maintenance plan ([c86102d](https://bitbucket.org/entrib/shopworx/commits/c86102d8295e3928e39ba775c4482cb7ca47f2da))
+* **master-data:** fixed element asset id while creating records ([212c430](https://bitbucket.org/entrib/shopworx/commits/212c43021b1fc6fdfc792193cb8f055b6d4bf5c9))
+* **material-management:** RA-I625 | Selected filter options are not displaying on UI ([dbbda88](https://bitbucket.org/entrib/shopworx/commits/dbbda88d786370a1c5aa1e6cf0015d76e7d8b0f2))
+* **parameter-configuration:** RA-I499 | Parameter Configuration | Data is not displaying according to selection of protocol ([4c914ff](https://bitbucket.org/entrib/shopworx/commits/4c914ff1e98731ce07ae9b9cc21b0e6a5950a2b9))
+* **production-layout:** RA-I106 |  Production Layout | Usg StartDate calendar should have date enabled after Manul Date ([c66609f](https://bitbucket.org/entrib/shopworx/commits/c66609f31a2ab4f54749dd0431e41f0b59bd8039))
+* **production-layout:** RA-I106: Production Layout | Usg StartDate calendar should have date enabled after Manul Date ([9242a1d](https://bitbucket.org/entrib/shopworx/commits/9242a1d0c45fa973a2d3928957f2028f21ece0a4))
+* **production-layout:** RA-I110 | User is able to add Line with blank details (Blank Line name) ([841951c](https://bitbucket.org/entrib/shopworx/commits/841951c08689bde85638c3d5c093e90ad58918e9))
+* **production-layout:** RA-I638 | Production layout | Filter is not working as expected ([2ae37c7](https://bitbucket.org/entrib/shopworx/commits/2ae37c74d20ce4dac569e92a7b4a10bdd4c539e6))
+* **production-layout:** RA-I640 | Production layout | User is not able to assign initial substation for mentioned scenario ([e38e0c5](https://bitbucket.org/entrib/shopworx/commits/e38e0c5f833a68cf12773aa6283e1a63a7b0346e))
+* **production-layout:** RA-I650 | Production layout | User not able to add subline and station for mentioned scenario ([31a2fa9](https://bitbucket.org/entrib/shopworx/commits/31a2fa9159452a203d0c9c44c818c5507a25f527))
+* **recipe-management:** RA-I612 | Reset functionality not working properly when we filter recipe ([20d60a5](https://bitbucket.org/entrib/shopworx/commits/20d60a5ace5b770d9fa0a08ae87dfee238741392))
+
+
+### Features
+
+* **origin-reports:** updated hourly analysis report payload ([4c3a7be](https://bitbucket.org/entrib/shopworx/commits/4c3a7be8b65c74a734ef4b08b6f08c1797b4dcf8))
+* **production-planning:** enabled asset configuration for plan start/stop ([4377061](https://bitbucket.org/entrib/shopworx/commits/43770617accd5a0bbbf463712ecb281db3408911))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **admin:** fixed QA0-I636 ([a94b502](https://bitbucket.org/entrib/shopworx/commits/a94b502f711731ea00ca687b0785590a72093165))
+* **customer-onboarding:** fixed parameters for shift energy dashboard report ([d45ede0](https://bitbucket.org/entrib/shopworx/commits/d45ede012291a6e66ec55c3644fd181fbcfa811a))
+* **dashboards:** fixed QA0-I638 - dashbaord loading ([4b7d12c](https://bitbucket.org/entrib/shopworx/commits/4b7d12c8dbe2ae6221ca79bf4e79495398b16dd6))
+* **log-management:** RA-I653 | Log-management | Error message should not get displayed ([dc2444c](https://bitbucket.org/entrib/shopworx/commits/dc2444cb37790f0c5ef2ea782536de93a08783bd))
+* **log-management:** RA-I654 | Log-management | On importing codes, need to refresh the page ([ebbef55](https://bitbucket.org/entrib/shopworx/commits/ebbef558e9c03c202304bf3035b54791169f0d17))
+* **log-management:** RA-I656 | columns value should not get edited ([50e6198](https://bitbucket.org/entrib/shopworx/commits/50e6198c05dd98acf2ebfee6a70cf4dcb8b0282f))
+* **log-management:** RA-I657 | og-management | For blank csv, loading sign is shown on import button ([6e8d995](https://bitbucket.org/entrib/shopworx/commits/6e8d995d04058cf25f68bdd1183b92cabade312c))
+* **log-management:** RA-I659 |  Date fields are showing blank and showing continuous loading ([f1232f8](https://bitbucket.org/entrib/shopworx/commits/f1232f89602bfd9057f527a27893bbd4b4df153f))
+* **master-data:** fixed QA0-I635 ([e3e5871](https://bitbucket.org/entrib/shopworx/commits/e3e587112afefc0e55886f3153cdddb7f73a7eaa))
+* **origin:** RA-I660 |  origin | assetidbased should be false for swxlogs element ([70a8ce7](https://bitbucket.org/entrib/shopworx/commits/70a8ce7372314fac5b6d9496aea928f7fc920149))
+* **parameter-configuration:** import functionality with unique param name  checking in db & other validations ([2f56cab](https://bitbucket.org/entrib/shopworx/commits/2f56cab39f808dedc4d1d216534df41954075bfc))
+* **parametr-configuration:** import parameters with tag creations ([4fc53b4](https://bitbucket.org/entrib/shopworx/commits/4fc53b484448490e5d4e01034909fecf82e45703))
+* **production-layout:** RA-I106 | Production Layout | Usg StartDate calendar should have date enbled after Manuf Date ([3282676](https://bitbucket.org/entrib/shopworx/commits/3282676d117c490fe85700584872acd664b0f1ed))
+* **production-layout:** RA-I110 | validation for line name while creating new line ([ea16f6b](https://bitbucket.org/entrib/shopworx/commits/ea16f6bab53e439744347a9b3ceda3f37269e0d9))
+* **production-planning:** fixed QA0-I633 ([c3e4526](https://bitbucket.org/entrib/shopworx/commits/c3e45269b78f678f1951428ee82e367f217eb7fb))
+* **recipe-management:** RA-I140 |  Recipe Management | Unable to filter according to Station Name ([60de639](https://bitbucket.org/entrib/shopworx/commits/60de639e13f793a3e2bb2a212e918acbf6af0937))
+* **recipe-management:** RA-I140 | Refresh button functionality is not proper ([605dca5](https://bitbucket.org/entrib/shopworx/commits/605dca56b11b9787a84386e06cd3f430344087fb))
+
+
+### Features
+
+* **log-management:** RA-I658 | Log-management | For blank description csv get uploaded ([43bdd7e](https://bitbucket.org/entrib/shopworx/commits/43bdd7ecd2c2e8a0970e903cb2adaccfe09826f7))
+* **log-management:** validation to check the length of 'swxlogcodes' element ([9ddd13f](https://bitbucket.org/entrib/shopworx/commits/9ddd13fd95c165eb754cddc4ffca23e92daae538))
+* **parameter-configuration:** tag creation inTraceability element ([34d040f](https://bitbucket.org/entrib/shopworx/commits/34d040f368681130195470e988b19b781938738d))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** fixed dashbaord display for mobile and tv app ([562e15c](https://bitbucket.org/entrib/shopworx/commits/562e15c9428340529a598176ed8ceb6d4b92bb31))
+* **dashboards:** fixed route query params sync ([a8e2256](https://bitbucket.org/entrib/shopworx/commits/a8e22569ab90cabd2af237f5bbcbe6e806e79094))
+* **date-locale:** fixed date fns locale ([93deb23](https://bitbucket.org/entrib/shopworx/commits/93deb23cbc89c076d955c07087811b039ceef669))
+* **energy-dashboard:** fixed total consumption calculation ([725b7e4](https://bitbucket.org/entrib/shopworx/commits/725b7e4fa6b7db64478bbe5b892e591b9856fd51))
+* **locale:** set browser language to locale cookie ([09840b3](https://bitbucket.org/entrib/shopworx/commits/09840b39e746701da4d90f6354b2887c98d36ca2))
+* **production-log:** fixed input validations ([f524d69](https://bitbucket.org/entrib/shopworx/commits/f524d69144146ad7b9186a2fbf5f9a3785553ed0))
+* **shopfloor-dashboard:** update machine status only if current downtime ([c9aed75](https://bitbucket.org/entrib/shopworx/commits/c9aed757598749c2fbe38d18f392f1b2ad07de29))
+
+
+### Features
+
+* **customer-onboarding:** updated onboarding payloads for EMS + reports ([1a27b0c](https://bitbucket.org/entrib/shopworx/commits/1a27b0cc681831b4de7ee1c938e71919394c48ec))
+* **log-management:** sample data download & Import codes with description functionality ([a178d82](https://bitbucket.org/entrib/shopworx/commits/a178d82bfaa0f92222825e4cd2414d431788f3d3))
+* **Log-management:** code for tuesday release ([c51344a](https://bitbucket.org/entrib/shopworx/commits/c51344afbe0a595a735ae8ddf6f799fa3da51030))
+* **logmanagement:** basic validation while importing csv ([35d749b](https://bitbucket.org/entrib/shopworx/commits/35d749b2d2cb206c16b66c8aa71890b0625fbee4))
+* **parameter-configuration:** create parameters by importing csv file ([a2ab8b6](https://bitbucket.org/entrib/shopworx/commits/a2ab8b6aff9d9c976edb60fd563cef4c979bfe8b))
+* **parameter-configuration:** import parameters through csv ([04ec56c](https://bitbucket.org/entrib/shopworx/commits/04ec56cd88ccf3b5629f71f45cc9b29e666b6673))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+
+### Bug Fixes
+
+* **master-data:** fixed export file names ([952ed5e](https://bitbucket.org/entrib/shopworx/commits/952ed5ed5ab00bfa2ae035a3d04b7e925824e4cf))
+* **master-data:** fixed master data import ([f54d00f](https://bitbucket.org/entrib/shopworx/commits/f54d00f43f5be08bae69ae80c1a8a969d6a8d2eb))
+* **production-planning:** fixed edit plan for strokes per part ([7c24ff3](https://bitbucket.org/entrib/shopworx/commits/7c24ff392a3723c4d298ae3627cce8711074efa0))
+* **report-viewer:** added report title and time to exported file name ([95f99fe](https://bitbucket.org/entrib/shopworx/commits/95f99fe04d154e771610d2c5c26f3443f932f071))
+* **report-viewer:** disable pdf export for pivot columns ([f9f056d](https://bitbucket.org/entrib/shopworx/commits/f9f056dfaab7fa6e8c937db832627b54eb58ad08))
+
+
+### Features
+
+* **avatars:** added avatars option to user preferences ([17c9ff9](https://bitbucket.org/entrib/shopworx/commits/17c9ff9c23b0859600c7563de37ab85cc2481b21))
+* **core:** added dynamic beam avatars ([4ed9032](https://bitbucket.org/entrib/shopworx/commits/4ed9032e8e4250891ee2f35fdb0f67008b89bb8b))
+* **log-management:** for release ([92187ea](https://bitbucket.org/entrib/shopworx/commits/92187ea96df86e557c5e2dd241e62eb9459f8f18))
+* **log-management:** new changes ([0a2cdf5](https://bitbucket.org/entrib/shopworx/commits/0a2cdf5f7b240accc632de92c9a728949be34c21))
+* **log-management:** new changes with UI ([dc050cf](https://bitbucket.org/entrib/shopworx/commits/dc050cf7183a096b62c72e9e9b20cb8cbc8c81f6))
+* **log-management:** RA-I484 ([078af04](https://bitbucket.org/entrib/shopworx/commits/078af04e687dd5783f5da93e042db10712acaf11))
+* **log-management:** show the data in table on click ([338a7c4](https://bitbucket.org/entrib/shopworx/commits/338a7c404fcfb793efd3ca7bd203fe5846353338))
+* **log-management:** TA-I484 show the data on row click from the element 'swxlogcodes' ([d5e4719](https://bitbucket.org/entrib/shopworx/commits/d5e4719f3dae1dfce2314c5263e4c2f596841f95))
+* **log-management:** Ui development with creation of element ([24c7dcb](https://bitbucket.org/entrib/shopworx/commits/24c7dcbead7bf4377e534b2bda066df6709b978b))
+* **pdf-export:** added chart to exported pdf reports ([32bf97a](https://bitbucket.org/entrib/shopworx/commits/32bf97a889e703d2ead48234dbf905b8facf4a99))
+* **report-viewer:** added pdf export ([9da2dd8](https://bitbucket.org/entrib/shopworx/commits/9da2dd8af99f97590ca2051252684ac7d674c590))
+* **report-viewer:** added report title and date range to pdf export ([3d6fdc1](https://bitbucket.org/entrib/shopworx/commits/3d6fdc13aa0231e7ac1e26bbad5f31336381bfdd))
+* **report-viewer:** updated pdf doc definition ([00fd919](https://bitbucket.org/entrib/shopworx/commits/00fd9192144dcf91f04bee9e6176fee8efaf1233))
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+
+### Bug Fixes
+
+* **admin:** QA0-I297 | added validation to holiday ([3aeec4d](https://bitbucket.org/entrib/shopworx/commits/3aeec4d0bd2e5d8a8f420319fbf531327879cc0e))
+* **date-fns:** read date service optional options ([a8d0c7f](https://bitbucket.org/entrib/shopworx/commits/a8d0c7f089201cac28fd8987d006e05234af9f67))
+* **masters:** QA0-I186 Master Data|Import/Export ([4ec80bb](https://bitbucket.org/entrib/shopworx/commits/4ec80bb082171bf07612db45425bd21b98ae6cb8))
+* **production-layout:** RA-I103 | Line MES | Production Layout | User can assign multiple initial/final substation ([20be297](https://bitbucket.org/entrib/shopworx/commits/20be2971b75fed95735888291de75958bb207683))
+* **production-layout:** RA-I492 | Line MES | Production Layout | Incorrect functionality for assigning Mainline ([c3bd2f9](https://bitbucket.org/entrib/shopworx/commits/c3bd2f9a4595636160bad522d80ee5499150fc6b))
+* **production-planning:** fixed strokes per part validation ([a88a3e4](https://bitbucket.org/entrib/shopworx/commits/a88a3e49397ec8b820e35ca3bc31fa57e2da9ad5))
+* **recipe-management:** close the chips on navigation to other module ([fe3febf](https://bitbucket.org/entrib/shopworx/commits/fe3febfc3099d4f9998b524649bbd9da7dc54d1f))
+* **recipe-management:** filter functionality ([3088f4a](https://bitbucket.org/entrib/shopworx/commits/3088f4af245ca1d12b7bb82e45b4249e456622d4))
+* **recipe-management:** RA-I146 | Line MES | Recipe Management | Refresh button functionality is not proper ([b37fecd](https://bitbucket.org/entrib/shopworx/commits/b37fecd3d9fc69eb94fbe8908da1eab335653f4a))
+* **recipe-management:** RA-I153 | Line MES | Recipe Management | Filter options are not get cleared ([a5cfc54](https://bitbucket.org/entrib/shopworx/commits/a5cfc54b8c8ac5a5595eb4bbddcb756cd55a7976))
+* **recipe-management:** RA-I614Line MES | Recipe Management | Showing no data available message when we click on refresh ([71e4895](https://bitbucket.org/entrib/shopworx/commits/71e48950f253c11ea2c580bbffa3416a53ac538c))
+* **report-viewer:** fixed chart display on report change ([69f8ee6](https://bitbucket.org/entrib/shopworx/commits/69f8ee63cbf8ab7786dbc746991273868b042bbc))
+
+
+### Features
+
+* **energy-dashboard:** added card view for energy dashboard ([eb43b50](https://bitbucket.org/entrib/shopworx/commits/eb43b501c1ad5f7b7308236234ab6d76a8db3717))
+* **locale:** added utility reports locale ([988d268](https://bitbucket.org/entrib/shopworx/commits/988d268142c77c1d92152335ffaa888517db4981))
+* **production-planning:** added strokes per part for press machine ([c35af6d](https://bitbucket.org/entrib/shopworx/commits/c35af6d034090ac4452222dbbbae94eb27f9d34c))
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+
+### Bug Fixes
+
+* **core:** do not check connection status if session invalid ([620f0a6](https://bitbucket.org/entrib/shopworx/commits/620f0a60d4b94b8f02268ddd59bb50be30f8232e))
+* **cron:** fixed item selection ([7f9d46b](https://bitbucket.org/entrib/shopworx/commits/7f9d46bcb6c42ebe2d2754395c459bf341a6e64b))
+* **machine:** fixed minor bugs - images and list view ([aa1cffd](https://bitbucket.org/entrib/shopworx/commits/aa1cffdec34f2704b5ea85c98e43a008c3b1750f))
+* **maintenance:** remove default pagination of 10 from list view ([7c2c138](https://bitbucket.org/entrib/shopworx/commits/7c2c138cdb099fcc161d3041690dbb1818d8226e))
+* **maintenance-details:** fixed detail view layout ([52cd3bc](https://bitbucket.org/entrib/shopworx/commits/52cd3bca068bfd50306ca006d7cdd1b7e5fa5df7))
+* **operator:** fixed minor bugs - list view ([851495f](https://bitbucket.org/entrib/shopworx/commits/851495ff409075f9c0265baf78806c01438caa04))
+* **parameter-configuration:** RA-I497 | Parameter Configuration | While adding parameter through UI, protocol selection should not present in the popup ([0a5e2fb](https://bitbucket.org/entrib/shopworx/commits/0a5e2fb71fa2e431030cec702551aa7e14de69ab))
+* **parameter-configuration:** RA-I498 | Parameter Configuration | Filter is not working as expected ([21a3ada](https://bitbucket.org/entrib/shopworx/commits/21a3ada4433227bbba1ef4d941d9a3d9d833c12d))
+* **parameter-configuration:** RA-I499 | Line MES | Parameter Configuration | Data is not displaying according to selection of protocol ([81d0cfe](https://bitbucket.org/entrib/shopworx/commits/81d0cfebfb9d00e4f3d6de56f299c3bc5b62b46a))
+* **production-layout:** RA-I491 | Line MES | Production Layout | User can add blank spaces as name for every field ([9360360](https://bitbucket.org/entrib/shopworx/commits/9360360a8e6631547459bb4e0afc4ea845d99f0f))
+* **recipe-management:** RA-I152 | Recipe Management | User is able to add recipe without selection of Subline and station ([5d4e879](https://bitbucket.org/entrib/shopworx/commits/5d4e879e65f1ea8b0776feb2f370d5473057ea50))
+
+
+### Features
+
+* **external-apps:** added API for android navigation of external apps ([65d6fed](https://bitbucket.org/entrib/shopworx/commits/65d6feda2ec0cf37b62e3b4f82257da1cea6b40a))
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 

@@ -15,6 +15,8 @@ export default ({
       planning: 'planningConfig',
       production: 'productionConfig',
       downtime: 'downtimeConfig',
+      maintenancePlan: 'maintenancePlanConfig',
+      maintenanceTask: 'maintenanceTaskConfig',
     },
   },
   mutations: {

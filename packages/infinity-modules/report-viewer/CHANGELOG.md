@@ -3,6 +3,112 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Features
+
+* **oas:** added report viewer ([8104c85](https://bitbucket.org/entrib/shopworx/commits/8104c85db6bf5c2a09d59c2983c1de81321ad1da))
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Features
+
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+
+### Bug Fixes
+
+* **report-viewer:** added report title and time to exported file name ([95f99fe](https://bitbucket.org/entrib/shopworx/commits/95f99fe04d154e771610d2c5c26f3443f932f071))
+* **report-viewer:** disable pdf export for pivot columns ([f9f056d](https://bitbucket.org/entrib/shopworx/commits/f9f056dfaab7fa6e8c937db832627b54eb58ad08))
+
+
+### Features
+
+* **pdf-export:** added chart to exported pdf reports ([32bf97a](https://bitbucket.org/entrib/shopworx/commits/32bf97a889e703d2ead48234dbf905b8facf4a99))
+* **report-viewer:** added pdf export ([9da2dd8](https://bitbucket.org/entrib/shopworx/commits/9da2dd8af99f97590ca2051252684ac7d674c590))
+* **report-viewer:** added report title and date range to pdf export ([3d6fdc1](https://bitbucket.org/entrib/shopworx/commits/3d6fdc13aa0231e7ac1e26bbad5f31336381bfdd))
+* **report-viewer:** updated pdf doc definition ([00fd919](https://bitbucket.org/entrib/shopworx/commits/00fd9192144dcf91f04bee9e6176fee8efaf1233))
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+
+### Bug Fixes
+
+* **report-viewer:** fixed chart display on report change ([69f8ee6](https://bitbucket.org/entrib/shopworx/commits/69f8ee63cbf8ab7786dbc746991273868b042bbc))
+
+
+### Features
+
+* **locale:** added utility reports locale ([988d268](https://bitbucket.org/entrib/shopworx/commits/988d268142c77c1d92152335ffaa888517db4981))
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/report-viewer

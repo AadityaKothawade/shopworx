@@ -1,6 +1,6 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 /* eslint-disable */
-export default ({
+export default {
   namespaced: true,
   state: {
     lines: [],
@@ -31,6 +31,7 @@ export default ({
     sublineByline: [],
     stationBySubline: [],
     subStationByStation: [],
+    processBySubStation: [],
   },
   mutations: {
     setSelectedLine: set('selectedLine'),
@@ -52,6 +53,7 @@ export default ({
     setSublinesbyline: set('sublineByline'),
     setStationbySubLines: set('stationBySubline'),
     setSubStationbyStation: set('subStationByStation'),
+    setProcessbySubStation: set('processBySubStation'),
     setStationsbyline: set('stationsbylines'),
     setSubStationsbyline: set('substationsbylines'),
     setSubStationName: set('subStationName'),
@@ -63,26 +65,40 @@ export default ({
     setFilter: set('filter'),
   },
   actions: {
+    createElementsandTags: async ({ dispatch }, elementsAndTags) => {
+      const createElements = elementsAndTags.map(async (m) => {
+        const { element, tags } = m;
+        const e = await dispatch('element/getElement', element.elementName, { root: true });
+        if (!e) {
+          const payload = {
+            element,
+            tags,
+          };
+          await dispatch('element/createElementAndTags', payload, { root: true });
+        }
+      });
+      await Promise.all(createElements);
+    },
     getAssets: async ({ commit, dispatch }) => {
-      const assets = await dispatch(
-        'industry/getAssets',
-        null,
-        { root: true },
-      );
+      const assets = await dispatch('industry/getAssets', null, { root: true });
       if (assets && assets.length) {
         commit('setAssets', assets);
         return true;
       }
       return false;
     },
-    getSubStationIdElement: async ({ dispatch }, elementName) => {
-      const results = await dispatch(
-        'element/getElement',
-        elementName,
-        { root: true },
-      );
-      if (results) {
-        return results.element;
+    getSubStationIdElement: async ({ dispatch }, object) => {
+      const elementsArray = await dispatch('element/getElementsBySite', object.siteId, {
+        root: true,
+      });
+      const elementsToDelete = [];
+      for (const elementObject of elementsArray) {
+        if (elementObject.element.elementName.includes(object.substationid)) {
+          elementsToDelete.push(elementObject);
+        }
+      }
+      if (elementsToDelete) {
+        return elementsToDelete;
       }
       return false;
     },
@@ -166,15 +182,8 @@ export default ({
         { root: true },
       );
       commit('setSublines', sublines);
-      // if (sublines.length) {
-      //   sublines.forEach((subline) => {
-      //     dispatch('getStations', `?query=sublineid==${subline.id}`);
-      //   });
-      // }
-      // // return true;
     },
-    getStations: async ({ dispatch, commit, state }, query) => {
-      // const { stations } = state;
+    getStations: async ({ dispatch, commit }, query) => {
       const stations = await dispatch(
         'element/getRecords',
         {
@@ -183,12 +192,6 @@ export default ({
         },
         { root: true },
       );
-      // if (localStations && localStations.length) {
-      //   localStations.forEach((station) => {
-      //     dispatch('getSubStations', `?query=stationid=="${station.id}"`);
-      //   });
-      // }
-      // stations.push(...localStations);
       commit('setStations', stations);
       return true;
     },
@@ -228,8 +231,19 @@ export default ({
       commit('setSubStationbyStation', subStationbyStation);
       return true;
     },
+    getfilteredProcess: async ({ dispatch, commit }, query) => {
+      const processbySubStation = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'process',
+          query,
+        },
+        { root: true },
+      );
+      commit('setProcessbySubStation', processbySubStation);
+      return true;
+    },
     getStationbyline: async ({ dispatch, commit }, query) => {
-      // const query = `?query=lineid==${this.selectedLine.id}`;
       const stationsbylines = await dispatch(
         'element/getRecords',
         {
@@ -310,9 +324,8 @@ export default ({
       commit('setSubStationName', subStations);
       return true;
     },
-    getProcesses: async ({ dispatch, commit, state }, query) => {
-      const { processes } = state;
-      const localProcesses = await dispatch(
+    getProcesses: async ({ dispatch, commit }, query) => {
+      const processes = await dispatch(
         'element/getRecords',
         {
           elementName: 'process',
@@ -320,19 +333,10 @@ export default ({
         },
         { root: true },
       );
-      commit('setProcesses', localProcesses);
-      return processes;
+      commit('setProcesses', processes);
+      return true;
     },
-    createElement: async ({ dispatch }, payload) => {
-      const created = await dispatch(
-        'element/createElement',
-        { element: payload },
-        { root: true },
-      );
-      return created;
-    },
-    createSubline: async ({ dispatch, commit }, payload) => {
-      let list = [];
+    createSubline: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
@@ -343,12 +347,11 @@ export default ({
       );
       if (created) {
         const query = `?query=lineid==${payload.lineid}`;
-        dispatch('getSublines', query);
+        await dispatch('getSublines', query);
       }
       return created;
     },
-    createStation: async ({ dispatch, commit }, payload) => {
-      let list = [];
+    createStation: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
@@ -358,11 +361,11 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getStations');
+        await dispatch('getStations');
       }
       return created;
     },
-    createSubstation: async ({ dispatch, commit }, payload) => {
+    createSubstation: async ({ dispatch }, payload) => {
       let list = [];
       const created = await dispatch(
         'element/postRecord',
@@ -373,7 +376,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getSubStations');
+        await dispatch('getSubStations');
       }
       return created;
     },
@@ -402,7 +405,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getLines');
+        await dispatch('getLines');
       }
       return created;
     },
@@ -461,7 +464,7 @@ export default ({
       }
       return created;
     },
-    updateSubstation: async ({ dispatch, commit }, payload) => {
+    updateSubstation: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/updateRecordByQuery',
         {
@@ -472,7 +475,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getSubStations');
+        await dispatch('getSubStations');
       }
       return created;
     },
@@ -651,17 +654,12 @@ export default ({
           { root: true },
         );
       }
-      // commit('helper/setAlert', {
-      //   show: true,
-      //   type: 'success',
-      //   message: 'STATION_DEPENDANT_DELETED',
-      // });
       if (deleted) {
         dispatch('getStations');
       }
       return deleted;
     },
-    deleteSubstation: async ({ dispatch, commit }, object) => {
+    deleteSubstation: async ({ dispatch }, object) => {
       const deleted = await dispatch(
         'element/deleteRecordByQuery',
         {
@@ -680,15 +678,29 @@ export default ({
           { root: true },
         );
       }
-      if (deleted) {
-        await dispatch(
-          'element/changeElementStatusById',
-          {
-            payload: object,
-            elementId: object.elementId,
-          },
-          { root: true },
-        );
+      if (deleted && object.elements) {
+        for (const element of object.elements) {
+          element.element.status = object.status;
+          await dispatch(
+            'element/changeElementStatusById',
+            {
+              payload: element.element,
+              elementId: element.element.id,
+            },
+            { root: true },
+          );
+          const payloadData = [];
+          element.tags.forEach((tag) => {
+            payloadData.push({ tagId: tag.id, elementId: tag.elementId, status: object.status });
+          });
+          await dispatch(
+            'element/updateTagById',
+            {
+              payload: payloadData,
+            },
+            { root: true },
+          );
+        }
       }
       if (deleted) {
         await dispatch(
@@ -728,4 +740,4 @@ export default ({
       return updated;
     },
   },
-});
+};

@@ -1,8 +1,8 @@
 <template>
-  <v-container fluid class="py-0">
+  <v-container fluid>
     <v-row justify="center">
-      <v-col cols="12" xl="10" class="py-0">
-        <portal to="app-header">{{ $t('productionLayout') }}</portal>
+      <v-col cols="12" xl="10">
+        <portal to="app-header">{{ $t('productionLayoutMes') }}</portal>
         <v-row>
           <!-- {{lines}} -->
           <v-col cols="2" md="2" lg="2">
@@ -30,28 +30,11 @@
                 v-model="selectedLine.description"
               ></v-text-field>
             </v-col>
-            <v-col cols="2" md="2" lg="2">
-              <v-text-field
-                label="IP Address"
-                v-model="selectedLine.ipaddr"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="2" md="2" lg="2">
-              <v-text-field
-                label="Host Name"
-                v-model="selectedLine.hostname"
-              ></v-text-field>
-            </v-col>
-            <!-- <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected OEE"
-                v-model="selectedLine.expectedoee"></v-text-field>
-            </v-col>
-            <v-col cols="2" md="2" lg="2">
-              <v-text-field label="Expected CT"
-                v-model="selectedLine.expectedcycletime"></v-text-field>
-            </v-col> -->
             <v-col class="mt-4" cols="1" md="1" lg="1">
               <SelectedLineUpdate :saveEnabled="saveEnabled" />
+            </v-col>
+            <v-col class="mt-4" cols="1" md="1" lg="1">
+              <AddLine />
             </v-col>
           </template>
         </v-row>
@@ -59,7 +42,6 @@
           <v-col align="right">
           <!-- <v-spacer></v-spacer> -->
            <!-- <SelectedLineUpdate :saveEnabled="saveEnabled"/> -->
-           <AddLine />
            <v-btn
             small
             color="primary"
@@ -73,6 +55,11 @@
             <ProductionFilter />
           </v-col>
         </v-row>
+        <v-progress-linear
+            :indeterminate="productionProgressVariable"
+            v-if="productionProgressVariable"
+            class="mt-1">
+        </v-progress-linear>
            <v-row class="mb-6" v-if="selectedLine"
            no-gutters>
                 <v-col>
@@ -98,7 +85,7 @@
                   class="pa-2"
                   tile
                   outlined>
-                  <span class="ml-0">SubStation</span>
+                  <span class="ml-0">Sub Station</span>
                   <AddSubstation :lineid="selectedLine.id"/>
                   </v-card>
                 </v-col>
@@ -152,25 +139,26 @@
         </v-card>
       </v-col>
     </v-row> -->
-<v-row class="pa-1 mx-1 grid_row" :key="subline._id" v-for="subline in sublines">
-  <v-col cols="3" md="3" lg="3" class="py-0">
+<v-row class="pa-1 mx-1 grid_row" :key="subline._id" v-for="subline in sublines
+.filter((s) => +s.lineid === +selectedLine.id)">
+  <v-col cols="3" md="3" lg="3">
     <div>{{ subline.name }}
       <DeleteSubline :subline="subline" />
       <UpdateSubline :subline="subline" :lineid="selectedLine.id"/>
     </div>
   </v-col>
-  <v-col cols="9" md="9" lg="9" class="py-0">
+  <v-col cols="9" md="9" lg="9">
       <v-row :key="station._id" v-for="station in stations
-      .filter((s) => subline.id === s.sublineid)">
+      .filter((s) => subline.id === s.sublineid && +s.lineid === +selectedLine.id)">
         <v-col cols="4" md="4" lg="4" class="py-0">
           <div class="pl-2">{{ station.name }}
             <DeleteStation :station="station" />
             <UpdateStation :station="station" />
           </div>
         </v-col>
-        <v-col cols="8" md="8" lg="8" class="py-0">
+        <v-col cols="8" md="8" lg="8">
           <v-row :key="substation._id" v-for="substation in subStations
-          .filter((ss) => station.id === ss.stationid)">
+          .filter((ss) => station.id === ss.stationid && +ss.lineid === +selectedLine.id)">
             <v-col cols="6" md="6" lg="6" class="py-0">
               <!-- <div :class="{ 'my-text-style': substation.lineid===1}"> -->
                 <div v-bind:style="
@@ -180,9 +168,9 @@
                 <UpdateSubstation :substation="substation" :lineid="selectedLine.id"/>
               </div>
             </v-col>
-            <v-col cols="6" md="6" lg="6" class="py-0">
+            <v-col cols="6" md="6" lg="6">
               <v-row :key="process._id" v-for="process in processes
-              .filter((p) => substation.id === p.substationid)">
+              .filter((p) => substation.id === p.substationid && +p.lineid === +selectedLine.id)">
                 <v-col cols="12" md="12" lg="12" class="py-0">
                 <div>{{ process.name }}
                   <DeleteProcess :process="process" />
@@ -248,6 +236,7 @@ export default {
       hasError: 4,
       oldVal: null,
       saveEnabled: false,
+      productionProgressVariable: false,
       headersProductionLayout: [
         {
           text: 'Subline',
@@ -342,6 +331,7 @@ export default {
       this.selectedStation = station;
     },
     async onLineChange() {
+      this.productionProgressVariable = true;
       this.oldVal = { ...this.selectedLine };
       this.setSublines([]);
       this.setStations([]);
@@ -352,6 +342,7 @@ export default {
       await this.getSubStations('');
       await this.getProcesses('');
       this.setSelectedLine(this.selectedLine);
+      this.productionProgressVariable = false;
     },
   },
 };

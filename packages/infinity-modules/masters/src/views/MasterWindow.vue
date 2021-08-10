@@ -58,6 +58,34 @@
           <v-icon small v-text="'$download'" left></v-icon>
           {{ $t('export') }}
         </v-btn>
+        <v-btn
+          small
+          outlined
+          color="primary"
+          class="text-none ml-2"
+          @click="downloadSample"
+        >
+          <v-icon small v-text="'$download'" left></v-icon>
+          {{ $t('downloadCSV') }}
+        </v-btn>
+        <v-btn
+          small
+          outlined
+          color="primary"
+          class="text-none ml-2"
+          @click="uploadFile"
+        >
+          <v-icon small v-text="'$upload'" left></v-icon>
+          {{ $t('Import') }}
+        </v-btn>
+        <input
+          type="file"
+          accept=".csv"
+          ref="uploader"
+          class="d-none"
+          id="uploadFiles"
+          @change="onFilesChanged"
+        >
       </span>
     </portal>
     <v-tabs
@@ -74,7 +102,7 @@
     </v-tab>
     </v-tabs>
      <base-master
-      :assetId="showTabs(id) ? getAssets(id)[tab].id : 0"
+      :assetId="assetId"
       :id="id"
       ref="base"
       :fetchData="fetchData"
@@ -82,17 +110,27 @@
       @deletebtnshow="visibleDeleteBtn"
       @on-fetch="fetchedData"
     />
+    <import-master-data
+      ref="importer"
+      :id="id"
+      :assetId="assetId"
+      :records="tags"
+      @on-imported="refreshUi"
+      @on-close-dialog="resetForm"
+    />
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions, mapMutations } from 'vuex';
 import BaseMaster from '../components/BaseMaster.vue';
+import ImportMasterData from '../components/import/ImportMasterData.vue';
 
 export default {
   name: 'MasterWindow',
   components: {
     BaseMaster,
+    ImportMasterData,
   },
   data() {
     return {
@@ -106,6 +144,24 @@ export default {
   },
   mounted() {
     this.base = this.$refs.base;
+  },
+  computed: {
+    ...mapGetters('masters', ['showTabs', 'getAssets', 'getTags']),
+    id() {
+      return this.$route.params.id;
+    },
+    assetId() {
+      if (this.showTabs(this.id)) {
+        return this.getAssets(this.id)[this.tab].id;
+      }
+      if (this.getAssets(this.id).length === 1) {
+        return this.getAssets(this.id)[0].id;
+      }
+      return 0;
+    },
+    tags() {
+      return this.getTags(this.id, this.assetId);
+    },
   },
   watch: {
     id() {
@@ -142,7 +198,7 @@ export default {
     async deleteEntry() {
       if (await this.$root.$confirm.open(
         'Delete record(s)',
-        'Are you you want to delete?',
+        'Are you sure you want to delete?',
       )) {
         if (this.base.gridApi.getSelectedRows()) {
           const selectedRow = this.base.gridApi.getSelectedRows();
@@ -180,14 +236,20 @@ export default {
     onBtnExport() {
       this.base.exportData();
     },
+    downloadSample() {
+      this.base.downloadSampleCSV();
+    },
     refreshUi() {
       this.base.refreshData();
     },
-  },
-  computed: {
-    ...mapGetters('masters', ['showTabs', 'getAssets']),
-    id() {
-      return this.$route.params.id;
+    uploadFile() {
+      this.$refs.uploader.click();
+    },
+    resetForm() {
+      this.$refs.uploader.value = null;
+    },
+    onFilesChanged(e) {
+      this.$refs.importer.importCSV(e);
     },
   },
 };

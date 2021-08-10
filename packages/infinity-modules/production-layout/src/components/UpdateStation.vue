@@ -35,9 +35,9 @@
         <v-text-field label="Description" type="Description"
         hint="For example, Updated by Manager"
          v-model="newStation.description" ></v-text-field>
-        <v-text-field label="Expected OEE %" type="number"
+        <v-text-field label="Expected OEE (%)" type="number"
          v-model="newStation.expectedoee" ></v-text-field>
-        <v-text-field label="Expected CT Sec"
+        <v-text-field label="Expected Cycletime (sec)"
          v-model="newStation.expectedcycletime" ></v-text-field>
         <v-text-field label="Manufacturing Date" type="date"
          v-model="newStation.manufacturingdate"  dense></v-text-field>
@@ -53,9 +53,9 @@
         v-model="newStation.power"   dense></v-text-field>
         <v-text-field label="Supplier" type="Description"
         v-model="newStation.supplier"   dense></v-text-field>
-        <v-text-field label="Life time" type="text"
+        <v-text-field label="Lifetime" type="text"
         v-model="newStation.lifetime"   dense></v-text-field>
-        <v-text-field label="PLC Ip Address" mask="###.###.###-##"
+        <v-text-field label="PLC IP Address" mask="###.###.###-##"
         :rules ="plcRules" required
         class="mb-3"
         hint="Hint: 127.168.1.1"

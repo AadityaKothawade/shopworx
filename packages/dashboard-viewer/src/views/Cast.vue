@@ -1,4 +1,6 @@
 <template>
+<v-app>
+  <dashboard-connection-status />
   <v-main :class="$vuetify.theme.dark ? '#121212' : 'white'">
     <dashboard-header />
     <v-container fill-height>
@@ -43,16 +45,19 @@
       </v-row>
     </v-container>
   </v-main>
+</v-app>
 </template>
 
 <script>
 import { mapState } from 'vuex';
 import DashboardHeader from '../components/DashboardHeader.vue';
+import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
 export default {
   name: 'Cast',
   components: {
     DashboardHeader,
+    DashboardConnectionStatus,
   },
   computed: {
     ...mapState('dashboard', ['readyState', 'deviceId']),

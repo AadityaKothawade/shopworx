@@ -43,13 +43,14 @@
     "RUNNING_ORDER": "Recipe details bind with Running order, Hence can't update!",
     "LOWERBIGER": "Lower can not bigger than Upper!",
     "ERROR_VALUE": "Value over the limit",
-    "RECIPE_IN_USE": "Recipe is in use, deletion not allowed!"
+    "RECIPE_IN_USE": "Recipe is in use, deletion not allowed!",
+    "IMPORT_EMPTY_FILE": "Can not import empty file"
   },
   "success": {
     "RECIPE_CREATED": "Recipe created!",
     "RECIPE_UPDATED": "Recipe updated!",
     "RECIPE_RECORD_DELETED": "Recipe Record DELETED.",
-    "VERSIONNUM_UPDATED": "Respective recipie's version nummber updated!"
+    "VERSIONNUM_UPDATED": "Respective recipie's version number updated!"
   },
   "duplicateRecipe": "Duplicate",
   "refreshRecipe": "Refresh",
@@ -94,7 +95,9 @@
   "Lower": "Lower",
   "Monitor value": "Monitor value",
   "Recipe Parameters": "Recipe Parameters",
-  "Calibration": "Calibration",
+  "deviceParameters": "Device Parameters",
   "Upload to PLC": "Upload to PLC",
-  "Download from PLC": "Download from PLC"
+  "Download from PLC": "Download from PLC",
+  "Export CSV" : "Export to CSV",
+  "Import CSV" : "Import from CSV"
 }

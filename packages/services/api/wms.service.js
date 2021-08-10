@@ -136,7 +136,7 @@ class WMSService {
     const { warehousecode } = warehouse;
     const { locationcode } = location;
     const { partnumber } = part;
-    let query = `?query=partnumber=="${partnumber}"`;
+    let query = `?query=partname=="${partnumber}"`;
     if (warehousecode) {
       query += `%26%26warehousecode=="${warehousecode}"`;
     }

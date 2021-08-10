@@ -23,7 +23,7 @@
           Add Recipe
         </span>
         <span v-else>
-          Edit Recipe
+          Edit Recipe {{makeSavingFalse()}}
         </span>
         <v-spacer></v-spacer>
         <v-btn icon small @click="(dialog = false); dialogReset();">
@@ -39,6 +39,7 @@
           :disabled="saving"
           item-text="name"
           v-model="input.linename"
+          :rules="lineSelect"
           :loading="loadingParts"
           prepend-icon="$production"
           @change="handleLineClick"
@@ -103,6 +104,7 @@
           :disabled="saving"
           return-object
           item-text="name"
+          :rules="subStationSelect"
           prepend-icon="$production"
           :label="this.$t('Select Sub-Station name')"/>
         <v-text-field
@@ -135,8 +137,14 @@
         <v-btn
           color="primary"
           class="text-none"
-          :disabled="!valid"
+          :disabled="!valid
+          || !recipe.recipename
+          || !input.substationname
+          || !input.stationname
+          || !input.sublinename
+          || !input.linename"
           @click="saveRecipe"
+          :loading="creating"
         >
           {{ $t('Save') }}
         </v-btn>
@@ -173,10 +181,13 @@ export default {
       valid: true,
       sublinename: '',
       recipename: '',
+      creating: false,
       nameRules: [(v) => !!v || 'Name required',
         (v) => (v && v.length <= 20) || 'Name must be less than 20 characters'],
+      lineSelect: [(v) => !!v || 'required'],
       sublineSelect: [(v) => !!v || 'required'],
       stationSelect: [(v) => !!v || 'required'],
+      subStationSelect: [(v) => !!v || 'required'],
       input: {
         linename: '',
         sublinename: '',
@@ -220,20 +231,71 @@ export default {
       'getStations',
       'getSubStations']),
     ...mapMutations('helper', ['setAlert']),
+    async makeSavingFalse() {
+      this.saving = true;
+      await this.getSubLines('');
+      await this.getStations('');
+      await this.getSubStations('');
+      if (this.saving) {
+        this.setInStateSubline(this.subLineList);
+        this.setInStateStation(this.stationList);
+        this.setInStateSubStation(this.subStationList);
+      } else {
+        this.setInStateSubline([]);
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
+    },
     async handleLineClick(item) {
-      const sublines = this.subLineList.filter((o) => o.lineid === Number(item.id));
-      this.setInStateSubline(sublines);
+      this.input.sublinename = '';
+      this.input.stationname = '';
+      this.input.substationname = '';
+      if (item && item.id) {
+        const query = `?query=lineid==${item.id}`;
+        const sublines = await this.getSubLines(query);
+        if (sublines && sublines.length) {
+          this.setInStateSubline(sublines);
+        } else {
+          this.setInStateSubline([]);
+        }
+      } else {
+        this.setInStateSubline([]);
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
     },
     async handleSubLineClick(item) {
-      const stations = this.stationList.filter((o) => o.sublineid === item.id);
-      this.setInStateStation(stations);
+      this.input.stationname = '';
+      this.input.substationname = '';
+      if (item && item.id) {
+        const query = `?query=sublineid=="${item.id}"`;
+        const stations = await this.getStations(query);
+        if (stations && stations.length) {
+          this.setInStateStation(stations);
+        } else {
+          this.setInStateStation([]);
+        }
+      } else {
+        this.setInStateStation([]);
+        this.setInStateSubStation([]);
+      }
     },
     async handleStationClick(item) {
-      const substations = this.subStationList.filter((o) => o.stationid === item.id);
-      this.setInStateSubStation(substations);
+      if (item && item.id) {
+        const query = `?query=stationid=="${item.id}"`;
+        const substations = await this.getSubStations(query);
+        if (substations && substations.length) {
+          this.setInStateSubStation(substations);
+        } else {
+          this.setInStateSubStation([]);
+        }
+      } else {
+        this.setInStateSubStation([]);
+      }
     },
     // ...mapMutations('recipeManagement', ['toggleFilter', 'setFilterLine']),
     async saveRecipe() {
+      this.creating = true;
       this.$refs.form.validate();
       const recipeNameFlag = this.recipeList
         .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join('')
@@ -244,6 +306,7 @@ export default {
           type: 'error',
           message: 'RECIPE_NAME_EMPTY',
         });
+        this.creating = false;
       } else if (recipeNameFlag.length > 0) {
         this.recipe.recipename = '';
         this.setAlert({
@@ -251,18 +314,21 @@ export default {
           type: 'error',
           message: 'RECIPE_NAME_ALLREADY_EXISIST',
         });
+        this.creating = false;
       } else if (!this.input.sublinename) {
         this.setAlert({
           show: true,
           type: 'error',
           message: 'RECIPE_SUBLINE_NAME_EMPTY',
         });
+        this.creating = false;
       } else if (!this.input.stationname) {
         this.setAlert({
           show: true,
           type: 'error',
           message: 'RECIPE_STATION_NAME_EMPTY',
         });
+        this.creating = false;
       } else {
         const recipeFlag = this.recipeList.filter((o) => o.recipename === this.recipe.recipename
         && o.substationid === this.input.substationid);
@@ -274,6 +340,7 @@ export default {
             type: 'error',
             message: 'ALREADY_EXSIST_RECIPE',
           });
+          this.creating = false;
         } else if (this.flagNewUpdate) {
           // update recipe
           this.saving = true;
@@ -299,6 +366,7 @@ export default {
               type: 'success',
               message: 'RECIPE_UPDATED',
             });
+            this.creating = false;
             this.recipe = {};
             this.$refs.form.reset();
             this.dialog = false;
@@ -308,6 +376,7 @@ export default {
               type: 'error',
               message: 'ERROR_UPDATING_RECIPE',
             });
+            this.creating = false;
           }
           this.flagNewUpdate = false;
           this.saving = false;
@@ -340,16 +409,17 @@ export default {
               type: 'success',
               message: 'RECIPE_CREATED',
             });
+            this.creating = false;
             this.dialog = false;
             this.recipe = {};
             this.$refs.form.reset();
-            this.$root.$emit('closeThechips', true);
           } else {
             this.setAlert({
               show: true,
               type: 'error',
               message: 'ERROR_CREATING_RECIPE',
             });
+            this.creating = false;
           }
           this.$refs.form.reset();
           this.saving = false;
@@ -359,10 +429,10 @@ export default {
     async dialogReset() {
       this.saving = false;
       this.flagNewUpdate = false;
+      this.setInStateSubline([]);
+      this.setInStateStation([]);
+      this.setInStateSubStation([]);
       this.$refs.form.reset();
-    },
-    async getfilteredStationNames(item) {
-      await this.getStationNamesbysubline(`?query=sublineid=="${item.id}"`);
     },
   },
 };

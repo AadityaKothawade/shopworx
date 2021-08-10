@@ -131,10 +131,10 @@
             label="Protocol*"
             :items="protocolList"
             return-object
-            :disabled="saving"
+            disabled
             item-text="name"
             prepend-icon="$production"
-            v-model="parameterObj.protocol"
+            v-model="this.protocol"
             :rules="rules.protocol"
           >
             <template v-slot:item="{ item }">
@@ -144,6 +144,15 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+              v-if="protocol === 'OPCUA'"
+              :disabled="saving"
+              label="Node ID*"
+              prepend-icon="mdi-tray-plus"
+              v-model="parameterObj.nodeid"
+              :rules="rules.nodeid"
+              type="string"
+          ></v-text-field>
           <!-- <v-autocomplete
             clearable
             label="Is Conversion"
@@ -232,13 +241,14 @@ export default {
         size: null,
         dbaddress: null,
         startaddress: null,
-        protocol: null,
+        // protocol: null,
         isconversion: null,
         // multiplicationfactor: null,
         // divisionfactor: null,
         // currentvalue: null,
         parameterunit: null,
         paid: null,
+        nodeid: null,
       },
       valid: true,
       isSaveValid: false,
@@ -246,6 +256,7 @@ export default {
         name: [
           (v) => !!v || 'Parameter Name is required',
           (v) => (v && v.length <= 20) || 'Parameter Name must be less than 20 characters',
+          (v) => /^[a-zA-Z0-9-_]+$/.test(v) || 'not allowed',
         ],
         // description: [
         //   (v) => !!v || 'Parameter Description is required',
@@ -279,6 +290,7 @@ export default {
         booleanbit: [
           (v) => !!v || 'Boolean Bit is required',
           (v) => v > 0 || 'Size is greater than zero',
+          (v) => /^[0-7]{1}$/.test(v) || 'Bitnumber must be in between 0 -7(single digit)',
         ],
         isconversion: [
           (v) => !!v || 'Is Conversion is required',
@@ -300,19 +312,37 @@ export default {
         paid: [
           (v) => !!v || 'PAID is required',
         ],
+        nodeid: [
+          (v) => !!v || 'Node ID is required',
+        ],
       },
       boolList: [
         { name: 'Yes', id: 1 },
         { name: 'No', id: 0 },
       ],
       protocolList: [
-        { name: 'SNAP7', id: 'SNAP7' },
+        {
+          name: 'ETHERNET',
+          id: 'ETHERNET',
+        },
+        {
+          name: 'MELSEC',
+          id: 'MELSEC',
+        },
+        {
+          name: 'OPCUA',
+          id: 'OPCUA',
+        },
+        {
+          name: 'SNAP7',
+          id: 'SNAP7',
+        },
       ],
     };
   },
   props: ['station', 'substation', 'line', 'subline'],
   computed: {
-    ...mapState('parameterConfigurationMes', ['addParameterDialog', 'directionList', 'categoryList', 'datatypeList', 'parameterList', 'selectedParameterName', 'selectedParameterDirection', 'selectedParameterCategory', 'selectedParameterDatatype', 'stationList']),
+    ...mapState('parameterConfigurationMes', ['addParameterDialog', 'directionList', 'categoryList', 'datatypeList', 'parameterList', 'selectedParameterName', 'selectedParameterDirection', 'selectedParameterCategory', 'selectedParameterDatatype', 'stationList', 'protocol']),
     dialog: {
       get() {
         return this.addParameterDialog;
@@ -338,7 +368,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('parameterConfigurationMes', ['setAddParameterDialog']),
-    ...mapActions('parameterConfigurationMes', ['getPageDataList', 'createParameter', 'getParameterListRecords', 'getSubStationIdElement', 'createTagElement']),
+    ...mapActions('parameterConfigurationMes', ['getPageDataList', 'createParameter', 'getParameterListRecords', 'getSubStationIdElement']),
     getQuery() {
       let query = '?query=';
       if (this.selectedParameterName) {
@@ -354,6 +384,7 @@ export default {
         query += `datatype=="${this.selectedParameterDatatype}"%26%26`;
       }
       query += `substationid=="${this.substation || null}"`;
+      query += '&sortquery=sequence==1';
       return query;
     },
     async saveParameter() {
@@ -409,7 +440,7 @@ export default {
           isbigendian: parameterObj.datatype.isbigendian,
           isswapped: parameterObj.datatype.isswapped,
           // isconversion: parameterObj.isconversion.id,
-          protocol: parameterObj.protocol.id,
+          protocol: this.protocol,
           maxdecimal: 3,
           startaddress: Number(parameterObj.startaddress),
           size: Number(parameterObj.datatype.size),
@@ -420,55 +451,19 @@ export default {
           plcaddress: this.stationList.filter((item) => item.id === this.station)[0].plcipaddress,
           booleanbit: parameterObj.booleanbit || '',
         };
+        if (this.protocol === 'OPCUA') {
+          payload.endpointurl = this.stationList
+            .filter((item) => item.id === this.station)[0].endpointurl;
+        }
         if (parameterObj.datatype && (parameterObj.datatype.name === 'Boolean' || parameterObj.datatype.name === 'String')) {
           payload.size = parameterObj.size;
         }
         this.saving = true;
         const parameterList = await this.createParameter(payload);
         this.saving = false;
-        if (Number(parameterObj.parametercategory.id) === 15
-        || Number(parameterObj.parametercategory.id) === 17
-        || Number(parameterObj.parametercategory.id) === 18) {
-          await this.getSubStationIdElement(this.substationValue);
-          let dataTypeName = '';
-          if (parameterObj.datatype.name === 'String') {
-            dataTypeName = 'String';
-          } else {
-            dataTypeName = 'Double';
-          }
-          const object = [{
-            assetId: 4,
-            tagName: parameterObj.name,
-            tagDescription: parameterObj.name,
-            emgTagType: dataTypeName,
-            tagOrder: 1,
-            connectorId: 2,
-            defaultValue: '',
-            elementId: this.subStationElementDeatils.element.id,
-            hide: false,
-            identifier: true,
-            interactionType: '',
-            mode: '',
-            required: true,
-            sampling: true,
-            lowerRangeValue: 1,
-            upperRangeValue: 1,
-            alarmFlag: true,
-            alarmId: 1,
-            derivedField: false,
-            derivedFunctionName: '',
-            derivedFieldType: '',
-            displayType: true,
-            displayUnit: 1,
-            isFamily: true,
-            familyQueryTag: '',
-            filter: true,
-            filterFromElementName: '',
-            filterFromTagName: '',
-            filterQuery: '',
-          }];
-          await this.createTagElement(object);
-        }
+        const payloadForTags = [];
+        payloadForTags.push(payload);
+        this.$root.$emit('passedFlagOfValidations', payloadForTags);
         if (parameterList) {
           this.getParameterListRecords(this.getQuery());
           Object.keys(this.parameterObj).forEach((k) => {

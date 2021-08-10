@@ -78,8 +78,10 @@
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
     "utilityDashboard": "Utility",
+    "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
     "poProductionDashboard": "Overall Production Information",
+    "rstProcessDashboard": "Process Dashboard",
     "poPredictionDashboard": "Overall Prediction Information"
   },
   "snackbar": {

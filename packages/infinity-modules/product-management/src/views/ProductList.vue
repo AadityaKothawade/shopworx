@@ -16,9 +16,62 @@
     <v-container fluid class="py-0">
       <portal to="app-extension">
         <v-row justify="center">
-          <v-col cols="12" md="7"></v-col>
-          <v-col cols="12" md="5" justify="end">
-          <div style="float:right;">
+          <v-col cols="12" xl="10">
+            <v-toolbar
+              flat
+              dense
+              class="stick"
+              :color="$vuetify.theme.dark ? '#121212': ''"
+            >
+           <div v-if="selectedBOM != null" class="text-none ml-2">
+            <v-btn text>
+              {{ $t('displayTags.bom') }}
+            </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{selectedBOM}}
+              <v-icon small right
+              @click="closeBom"
+              >mdi-close</v-icon>
+            </v-chip>
+           </div>
+            <div v-if="selectedRoadmap != null" class="text-none ml-2">
+            <v-btn text>
+              {{ $t('displayTags.roadmap') }}
+            </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{selectedRoadmap}}
+              <v-icon small right
+              @click="closeRoadmap"
+              >mdi-close</v-icon>
+            </v-chip>
+           </div>
+           <div v-if="selectedProduct != null" class="text-none ml-2">
+            <v-btn text>
+              {{ $t('displayTags.product') }}
+            </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{selectedProduct}}
+              <v-icon small right
+              @click="closeProduct"
+              >mdi-close</v-icon>
+            </v-chip>
+           </div>
+           <v-spacer></v-spacer>
             <v-btn small color="primary"
             class="text-none" @click="setAddProductDialog(true)">
               <v-icon small left>mdi-plus</v-icon>
@@ -38,7 +91,7 @@
               <v-icon small left>mdi-filter-variant</v-icon>
               {{ $t('displayTags.buttons.filters') }}
             </v-btn>
-          </div>
+            </v-toolbar>
           </v-col>
         </v-row>
       </portal>
@@ -51,6 +104,7 @@
         show-select
         fixed-header
         :height="tableHeight - 168"
+        :loading="loadingLine"
         >
         <!-- eslint-disable-next-line -->
         <template v-slot:item.productname="{ item }">
@@ -147,27 +201,56 @@ export default {
   },
   async created() {
     this.setExtendedHeader(true);
+    this.loadingLine = true;
     await this.getProductListRecords('');
+    this.loadingLine = false;
     this.products = [];
   },
   computed: {
-    ...mapState('productManagement', ['productList', 'lineList'/** ,  'filterLine', 'filterSubLine', 'filterStation' */]),
+    ...mapState('productManagement', ['productList', 'lineList', 'selectedProduct', 'selectedBOM', 'selectedRoadmap'/** ,  'filterLine', 'filterSubLine', 'filterStation' */]),
   },
   methods: {
     ...mapActions('productManagement', ['getProductListRecords', 'createProduct']),
     ...mapMutations('helper', ['setAlert', 'setExtendedHeader']),
     ...mapMutations('productManagement', ['toggleFilter', 'setFilterLine', 'setAddProductDialog',
-      'setDuplicateDialog', 'setEditDialog', 'setDeleteDialog']),
-    showFilter: {
-      get() {
-        return this.filter;
-      },
-      set(val) {
-        this.setFilter(val);
-      },
-    },
+      'setDuplicateDialog', 'setEditDialog', 'setDeleteDialog', 'setSelectedBOM', 'setSelectedRoadmap', 'setSelectedProduct']),
     async RefreshUI() {
-      await this.getProductListRecords('');
+      this.loadingLine = true;
+      let query = '?query=';
+      if (this.selectedBOM) {
+        query += `bomname=="${this.selectedBOM}"`;
+      }
+      if (this.selectedRoadmap) {
+        if (query === '?query=') {
+          query += `roadmapname=="${this.selectedRoadmap}"`;
+        } else {
+          query += `%26%26roadmapname=="${this.selectedRoadmap}"`;
+        }
+      }
+      if (this.selectedProduct) {
+        if (query === '?query=') {
+          query += `productname=="${this.selectedProduct}"`;
+        } else {
+          query += `%26%26productname=="${this.selectedProduct}"`;
+        }
+      }
+      await this.getProductListRecords(query);
+      this.loadingLine = false;
+    },
+    closeBom() {
+      this.setSelectedBOM(null);
+      this.setSelectedRoadmap(null);
+      this.setSelectedProduct(null);
+      this.RefreshUI();
+    },
+    closeRoadmap() {
+      this.setSelectedRoadmap(null);
+      this.setSelectedProduct(null);
+      this.RefreshUI();
+    },
+    closeProduct() {
+      this.setSelectedProduct(null);
+      this.RefreshUI();
     },
     handleClick(value) {
       this.$router.push({ name: 'productDetails', params: { id: value.productnumber } });

@@ -3,6 +3,93 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Features
+
+* **dashboard-viewer:** added server connection status indication ([b50163a](https://bitbucket.org/entrib/shopworx/commits/b50163a3f196ae69fae2f83f41c6ae292c920987))
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** fixed dashbaord display for mobile and tv app ([562e15c](https://bitbucket.org/entrib/shopworx/commits/562e15c9428340529a598176ed8ceb6d4b92bb31))
+* **locale:** set browser language to locale cookie ([09840b3](https://bitbucket.org/entrib/shopworx/commits/09840b39e746701da4d90f6354b2887c98d36ca2))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 

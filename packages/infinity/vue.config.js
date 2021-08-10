@@ -5,14 +5,14 @@ module.exports = {
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://192.168.1.169/server',
+        target: 'http://192.168.1.196/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
       '/sse': {
-        target: 'http://192.168.1.169/sse',
+        target: 'http://192.168.1.196/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',
@@ -27,5 +27,15 @@ module.exports = {
       localeDir: 'locales',
       enableInSFC: false,
     },
+  },
+  pwa: {
+    name: 'ShopWorx Infinity',
+    themeColor: '#354493',
+    msTileColor: '#354493',
+    manifestOptions: {
+      background_color: '#354493',
+    },
+    appleMobileWebAppCapable: 'yes',
+    appleMobileWebAppStatusBarStyle: 'black',
   },
 };

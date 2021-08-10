@@ -3,6 +3,139 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status request ([df7c858](https://bitbucket.org/entrib/shopworx/commits/df7c85801b1d2bb924039c607c5efb54e2285821))
+
+
+### Features
+
+* **oas:** initial commit ([ff853cf](https://bitbucket.org/entrib/shopworx/commits/ff853cf545af17b5f0f6b933a115295485e4a863))
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **iOS:** fixed infinity drawer double click issue for iOS ([c02dac7](https://bitbucket.org/entrib/shopworx/commits/c02dac7d27017858d9202bc7aa5680c89e28de42))
+* **locale:** updated locale for infinity menu items ([50dc54c](https://bitbucket.org/entrib/shopworx/commits/50dc54c9656be3e6c2b8adc7e63eedefcd8ee454))
+* **maintenance-task:** fixed calendar display for all tasks ([931bf7e](https://bitbucket.org/entrib/shopworx/commits/931bf7eabd4eb7d71e49baa3cf3e531fd8ffc9d0))
+* **maintenance-task:** fixed task completion ([d77dd4a](https://bitbucket.org/entrib/shopworx/commits/d77dd4a8d17198b7947f202111e7ca2040ccd56c))
+
+
+### Features
+
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **maintenance-plan:** fixed add maintenance plan ([c86102d](https://bitbucket.org/entrib/shopworx/commits/c86102d8295e3928e39ba775c4482cb7ca47f2da))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **master-data:** fixed QA0-I635 ([e3e5871](https://bitbucket.org/entrib/shopworx/commits/e3e587112afefc0e55886f3153cdddb7f73a7eaa))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Bug Fixes
+
+* **locale:** set browser language to locale cookie ([09840b3](https://bitbucket.org/entrib/shopworx/commits/09840b39e746701da4d90f6354b2887c98d36ca2))
+
+
+### Features
+
+* **parameter-configuration:** create parameters by importing csv file ([a2ab8b6](https://bitbucket.org/entrib/shopworx/commits/a2ab8b6aff9d9c976edb60fd563cef4c979bfe8b))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+
+### Features
+
+* **avatars:** added avatars option to user preferences ([17c9ff9](https://bitbucket.org/entrib/shopworx/commits/17c9ff9c23b0859600c7563de37ab85cc2481b21))
+* **core:** added dynamic beam avatars ([4ed9032](https://bitbucket.org/entrib/shopworx/commits/4ed9032e8e4250891ee2f35fdb0f67008b89bb8b))
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+
+### Bug Fixes
+
+* **recipe-management:** RA-I614Line MES | Recipe Management | Showing no data available message when we click on refresh ([71e4895](https://bitbucket.org/entrib/shopworx/commits/71e48950f253c11ea2c580bbffa3416a53ac538c))
+
+
+### Features
+
+* **locale:** added utility reports locale ([988d268](https://bitbucket.org/entrib/shopworx/commits/988d268142c77c1d92152335ffaa888517db4981))
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+
+### Bug Fixes
+
+* **core:** do not check connection status if session invalid ([620f0a6](https://bitbucket.org/entrib/shopworx/commits/620f0a60d4b94b8f02268ddd59bb50be30f8232e))
+
+
+### Features
+
+* **external-apps:** added API for android navigation of external apps ([65d6fed](https://bitbucket.org/entrib/shopworx/commits/65d6feda2ec0cf37b62e3b4f82257da1cea6b40a))
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 

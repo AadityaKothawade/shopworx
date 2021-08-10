@@ -3,6 +3,113 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+
+### Bug Fixes
+
+* **production-planning:** fixed asset configuration ([6c89c7b](https://bitbucket.org/entrib/shopworx/commits/6c89c7b2503ae28f1c1b5a884a0e4d9cc2447a00))
+
+
+### Features
+
+* **locale:** added thai locale for production insights ([c27b9f7](https://bitbucket.org/entrib/shopworx/commits/c27b9f75143ba1cc1c55c337e5bf7796d11abe2d))
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **locale:** fixed confirmation box locale ([505552f](https://bitbucket.org/entrib/shopworx/commits/505552fbb77c397d741d4b2a8acb12fee141950c))
+
+
+### Features
+
+* **production-planning:** enabled asset configuration for plan start/stop ([4377061](https://bitbucket.org/entrib/shopworx/commits/43770617accd5a0bbbf463712ecb281db3408911))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **production-planning:** fixed QA0-I633 ([c3e4526](https://bitbucket.org/entrib/shopworx/commits/c3e45269b78f678f1951428ee82e367f217eb7fb))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+
+### Bug Fixes
+
+* **production-planning:** fixed strokes per part validation ([a88a3e4](https://bitbucket.org/entrib/shopworx/commits/a88a3e49397ec8b820e35ca3bc31fa57e2da9ad5))
+
+
+### Features
+
+* **production-planning:** added strokes per part for press machine ([c35af6d](https://bitbucket.org/entrib/shopworx/commits/c35af6d034090ac4452222dbbbae94eb27f9d34c))
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/production-planning

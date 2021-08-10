@@ -1,0 +1,28 @@
+{
+  "logManagement": "Log Management",
+  "success": {
+    "DOWNLOADED": "Downloaded the Data in CSV format",
+    "DATA_SAVED": "Data Saved Successfully!",
+    "No_LOGS_FOUND": "No logs found from yesterday to until now",
+    "ELEMENT_CREATED_SWXLOGS": "Element 'swxlogs' created",
+    "ELEMENT_CREATED_SWXLOGCODES": "Element 'swxlogcodes' created",
+    "TAGS_CREATED": "Tags created for swxlogscode element, use import button to import data",
+    "CODE_CREATED": "Codes created",
+    "LOGS_FOUND": "Found the logs from last 24 hours"
+  },
+  "error": {
+    "ERROR_CREATING_RECORD": "Something went wrong (Save button used for only creating new record!)",
+    "EITHER_DATE_EMPTY": "Please select from date & to date range",
+    "TO_DATE_IS_NOT_GREATER": "Invalid date selection! End date is greater than Start Date.",
+    "CODE_NOT_AVAILABLE": "Code not available!",
+    "IMPORT_EMPTY_FILE": "Can not import an empty file",
+    "DUPLICATE_CODES": "Found duplicate codes in file",
+    "DUPLICATE_CODES_IN_DATABASE": "Found Duplicate code in database",
+    "UPLOAD_ONLY_CSV": "import only .csv file",
+    "CODE_LENGTH_EXCEEDED": "Code length exceeded (15 char max)",
+    "ROW_LIMIT": "Number of codes inside the file exceeded limit of 100",
+    "EMPTY_INPUT": "Empty cell found for code column",
+    "SWXCODES_ELEMENT_EMPTY": "Somthing went wrong with element 'swxlogcodes'",
+    "EMPTY_ENGLISH_DESCRIPTION": "Found an empty cell for English Description"
+  }
+}

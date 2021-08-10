@@ -3,6 +3,107 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **parameter-configuration:** RA-I499 | Parameter Configuration | Data is not displaying according to selection of protocol ([4c914ff](https://bitbucket.org/entrib/shopworx/commits/4c914ff1e98731ce07ae9b9cc21b0e6a5950a2b9))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **parameter-configuration:** import functionality with unique param name  checking in db & other validations ([2f56cab](https://bitbucket.org/entrib/shopworx/commits/2f56cab39f808dedc4d1d216534df41954075bfc))
+* **parametr-configuration:** import parameters with tag creations ([4fc53b4](https://bitbucket.org/entrib/shopworx/commits/4fc53b484448490e5d4e01034909fecf82e45703))
+
+
+### Features
+
+* **parameter-configuration:** tag creation inTraceability element ([34d040f](https://bitbucket.org/entrib/shopworx/commits/34d040f368681130195470e988b19b781938738d))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Features
+
+* **parameter-configuration:** create parameters by importing csv file ([a2ab8b6](https://bitbucket.org/entrib/shopworx/commits/a2ab8b6aff9d9c976edb60fd563cef4c979bfe8b))
+* **parameter-configuration:** import parameters through csv ([04ec56c](https://bitbucket.org/entrib/shopworx/commits/04ec56cd88ccf3b5629f71f45cc9b29e666b6673))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+**Note:** Version bump only for package @shopworx/parameter-configuration-mes
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+
+### Bug Fixes
+
+* **parameter-configuration:** RA-I497 | Parameter Configuration | While adding parameter through UI, protocol selection should not present in the popup ([0a5e2fb](https://bitbucket.org/entrib/shopworx/commits/0a5e2fb71fa2e431030cec702551aa7e14de69ab))
+* **parameter-configuration:** RA-I498 | Parameter Configuration | Filter is not working as expected ([21a3ada](https://bitbucket.org/entrib/shopworx/commits/21a3ada4433227bbba1ef4d941d9a3d9d833c12d))
+* **parameter-configuration:** RA-I499 | Line MES | Parameter Configuration | Data is not displaying according to selection of protocol ([81d0cfe](https://bitbucket.org/entrib/shopworx/commits/81d0cfebfb9d00e4f3d6de56f299c3bc5b62b46a))
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/parameter-configuration-mes

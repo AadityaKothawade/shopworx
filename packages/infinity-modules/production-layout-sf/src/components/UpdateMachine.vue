@@ -46,12 +46,12 @@
                 v-model="newMachine.description"
               ></v-text-field>
               <v-text-field
-                label="Expected OEE %"
+                label="Expected OEE (%)"
                 type="number"
                 v-model="newMachine.expectedoee"
               ></v-text-field>
               <v-text-field
-                label="Expected CT Sec"
+                label="Expected Cycletime (sec)"
                 v-model="newMachine.expectedcycletime"
               ></v-text-field>
               <v-text-field
@@ -88,13 +88,13 @@
                 dense
               ></v-text-field>
               <v-text-field
-                label="Life time"
+                label="Lifetime"
                 type="text"
                 v-model="newMachine.lifetime"
                 dense
               ></v-text-field>
               <v-text-field
-                label="PLC Ip Address"
+                label="PLC IP Address"
                 mask="###.###.###-##"
                 :rules="plcRules"
                 required

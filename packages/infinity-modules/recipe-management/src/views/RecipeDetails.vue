@@ -13,13 +13,39 @@
       <v-btn icon @click="$router.push({ name: 'recipeManagement' })">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ this.$t('Recipe name')}}</span>
+      <span>{{ this.$t('Recipe name')}} : </span>
       <span>{{recipename}}</span>
       <v-row justify="center">
         <v-col cols="12" xl="10" class="py-0">
           <v-toolbar flat dense class="stick" :color="$vuetify.theme.dark ? '#121212': ''">
             <v-spacer></v-spacer>
-             <v-btn small color="primary" outlined class="text-none ml-2"
+            <v-btn small color="primary" outlined class="text-none ml-2"
+              :disabled="!selectedList.length"
+              @click="exportData">
+              <v-icon small left>mdi-download</v-icon>
+              {{ $t('Export CSV') }}
+            </v-btn>
+            <v-btn
+              small
+              color="primary"
+              outlined
+              class="text-none ml-2"
+              :disabled="!selectedList.length"
+              @click="importData"
+            >
+              <v-icon small left>mdi-upload</v-icon>
+              {{ $t('Import CSV') }}
+            </v-btn>
+            <input
+              multiple
+              type="file"
+              accept=".csv"
+              ref="uploader"
+              class="d-none"
+              id="uploadFiles"
+              @change="onFilesChanged"
+            />
+            <v-btn small color="primary" outlined class="text-none ml-2"
               :disabled="!saveBtnEnable"
               @click="saveVersion">
               {{ $t('Save') }}
@@ -67,7 +93,7 @@
               :label="this.$t('Recipe Name')"
                v-model="recipename"></v-text-field>
             </v-col>
-            <v-col cols="12" md="2" class="py-2">
+            <v-col cols="12" md="3" class="py-2">
               <v-select
                 solo
                 outline
@@ -82,7 +108,11 @@
               ></v-select>
             </v-col>
           </v-row>
-          <v-data-table :headers="selectedHeader" :items="selectedList" item-key="tagname">
+          <v-data-table
+            :headers="selectedHeader"
+            :items="selectedList"
+            item-key="tagname"
+            :loading="loading">
             <template v-slot:item="{ item, index }">
               <tr>
                 <td>{{ index+1 }}</td>
@@ -153,7 +183,6 @@
                       small
                       color="primary"
                       @click="fnUpdateRecipeDetails(item)"
-                      :loading="deleting"
                     >
                       <v-icon v-text="'$edit'"></v-icon>
                     </v-btn>
@@ -162,7 +191,6 @@
                       small
                       color="error"
                       @click="deleteRecipeDeatils(item)"
-                      :loading="deleting"
                     >
                       <v-icon v-text="'$delete'"></v-icon>
                     </v-btn>
@@ -190,6 +218,12 @@
             </v-btn>
           </v-card-title>
           <v-card-text>
+            <v-text-field
+              :disabled="true"
+              label="Parameter"
+              prepend-icon="mdi-tray-plus"
+              v-model="selectedParamToUpdate"
+            ></v-text-field>
             <v-text-field
               :disabled="saving"
               label="Value"
@@ -238,29 +272,22 @@
 <script>
 import { mapActions, mapState, mapMutations } from 'vuex';
 import socketioclient from 'socket.io-client';
+import CSVParser from '@shopworx/services/util/csv.service';
+import ZipService from '@shopworx/services/util/zip.service';
 
 export default {
   name: 'RecipeDetails',
   data() {
     return {
-      filters: {
-        name: 'Recipe Parameters',
-        id: 1,
-        selectedHeader: [],
-        totalRecipeDetails: [],
-        caliberVal: [],
-        recipeParamVal: [],
-        selectedList: [],
-        first: [],
-        second: [],
-      },
+      filters: 1,
+      selectedList: [],
       recipeFilters: [
         {
           name: this.$t('Recipe Parameters'),
           id: 1,
         },
         {
-          name: this.$t('Calibration'),
+          name: this.$t('deviceParameters'),
           id: 2,
           parametercategory: 58,
         },
@@ -327,16 +354,13 @@ export default {
       itemForDelete: null,
       saveBtnEnable: false,
       btnDisable: false,
+      selectedParamToUpdate: null,
+      selectedHeader: [],
+      loading: true,
     };
   },
-  async mounted() {
-    await this.getRecipeListRecords(`?query=recipenumber=="${this.$route.params.id}"`);
-    this.line = this.recipeList[0].linename;
-    this.subline = this.recipeList[0].sublinename;
-    this.substationname = this.recipeList[0].substationname;
-    this.substationid = this.recipeList[0].substationid;
-    this.recipename = this.recipeList[0].recipename;
-  },
+  // async mounted() {
+  // },
   // watch: {
   //   recipeListDetails: {
   //     handler(val) {
@@ -349,7 +373,14 @@ export default {
   //   },
   // },
   async created() {
+    await this.getRecipeListRecords(`?query=recipenumber=="${this.$route.params.id}"`);
+    this.line = this.recipeList[0].linename;
+    this.subline = this.recipeList[0].sublinename;
+    this.substationname = this.recipeList[0].substationname;
+    this.substationid = this.recipeList[0].substationid;
+    this.recipename = this.recipeList[0].recipename;
     this.saveBtnEnable = false;
+    this.zipService = ZipService;
     this.language = this.currentLocale;
     if (this.language === 'zhHans') {
       this.selectedHeader = this.headersCn;
@@ -357,7 +388,7 @@ export default {
       this.selectedHeader = this.headersEn;
     }
     const totalRecords = await this.getRecipeDetailListRecords(
-      `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}`,
+      `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
     );
     this.totalRecipeDetails = totalRecords;
     const first = this.totalRecipeDetails
@@ -377,13 +408,14 @@ export default {
       const payload = [];
       // %26%26%28parametercategory=="36"%7C%7Cparametercategory=="7"%29
       await this.getParametersRecords(
-        `?query=substationid=="${this.substationid}"`,
+        `?query=substationid=="${this.substationid}"&sortquery=sequence==1`,
       );
       this.parametersList.forEach((element) => {
         if (element.datatype === 11) {
           payload.push({
             tagname: element.name,
             chinesedescription: element.chinesedescription,
+            sequence: element.sequence,
             datatype: element.datatype,
             recipeid: this.$route.params.id,
             parametercategory: element.parametercategory,
@@ -399,6 +431,7 @@ export default {
           payload.push({
             tagname: element.name,
             chinesedescription: element.chinesedescription,
+            sequence: element.sequence,
             datatype: element.datatype,
             recipeid: this.$route.params.id,
             parametercategory: element.parametercategory,
@@ -417,15 +450,28 @@ export default {
         recipeid: this.$route.params.id,
         versionnumber: 1,
       };
-      await this.createRecipeDetails(object);
-      await this.getRecipeDetailListRecords(
-        `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}%26%26(parametercategory=="35"%7C%7Cparametercategory=="7")`,
-      );
+      if (object && object.list && object.list.length) {
+        const recipeDetailsCreated = await this.createRecipeDetails(object);
+        if (recipeDetailsCreated) {
+          const allRecipe = await this.getRecipeDetailListRecords(
+            `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
+          );
+          this.totalRecipeDetails = allRecipe;
+          const recipeParam = this.totalRecipeDetails
+            .filter((f) => f.parametercategory === '35' || f.parametercategory === '7');
+          this.first = recipeParam;
+          const deviceParam = this.totalRecipeDetails
+            .filter((f) => f.parametercategory === '58');
+          this.second = deviceParam;
+          this.selectedList = recipeParam;
+        }
+      }
     }
     this.socket = socketioclient.connect('http://:10190');
     this.socket.on('connect', () => {
       // console.log('connected to socketwebhook');
     });
+    this.loading = false;
   },
   beforeDestroy() {
     this.socket.close();
@@ -754,6 +800,7 @@ export default {
       }
     },
     async RefreshUI() {
+      this.loading = true;
       const object = {
         lineid: Number(this.recipeList[0].lineid),
         sublineid: this.recipeList[0].sublineid,
@@ -768,6 +815,7 @@ export default {
         }
       });
       await this.getMonitorValues(object);
+      this.loading = false;
     },
     async btnUploadToPLC() {
       const parameterList = [];
@@ -852,9 +900,13 @@ export default {
       this.dialog = false;
     },
     async saveVersion() {
+      this.loading = true;
       const runningorder = await this.getOrderRecords('?query=orderstatus=="Running"');
-      const productNumber = await this.getProductDetails(`?query=productnumber=="${runningorder[0].productid}"`);
-      if (productNumber[0].recipenumber === this.$route.params.id) {
+      let productNumber = [];
+      if (runningorder && runningorder.length) {
+        productNumber = await this.getProductDetails(`?query=productnumber=="${runningorder[0].productid}"`);
+      }
+      if (productNumber.length && productNumber[0].recipenumber === this.$route.params.id) {
         this.setAlert({
           show: true,
           type: 'error',
@@ -870,7 +922,7 @@ export default {
         }
         const list = this.totalRecipeDetails;
         const currentRecipeId = this.$route.params.id;
-        const currentVersion = this.$route.params.versionnumber;
+        const currentVersion = this.recipeList[0].versionnumber;
         const payload = [];
         list.forEach((ls) => {
           const updatedlist = {
@@ -878,6 +930,7 @@ export default {
             versionnumber: currentVersion + 1,
             tagname: ls.tagname,
             chinesedescription: ls.chinesedescription,
+            sequence: ls.sequence,
             datatype: ls.datatype,
             recipeid: ls.recipeid,
             parametercategory: ls.parametercategory,
@@ -927,10 +980,12 @@ export default {
         }
         // this.totalRecipeDetails = [];
       }
+      this.loading = false;
     },
     fnUpdateRecipeDetails(item) {
       this.dialog = true;
       this.itemToUpdate = item;
+      this.selectedParamToUpdate = item.tagname;
       this.recipeValue = item.parametervalue;
       this.datatype = item.datatype;
     },
@@ -951,7 +1006,7 @@ export default {
       };
       await this.updateRecipe(object);
       this.dialogConfirm = false;
-      await this.getRecipeDetailListRecords(`?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}`);
+      await this.getRecipeDetailListRecords(`?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`);
     },
     async saveTableParameter(item, type) {
       if (this.btnDisable) return;
@@ -964,7 +1019,7 @@ export default {
               message: 'LOWERBIGER',
             });
             const totalRecords = await this.getRecipeDetailListRecords(
-              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}`,
+              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
             );
             this.totalRecipeDetails = totalRecords;
             const first = this.totalRecipeDetails
@@ -986,7 +1041,7 @@ export default {
               message: 'LOWERBIGER',
             });
             const totalRecords = await this.getRecipeDetailListRecords(
-              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.$route.params.versionnumber}`,
+              `?query=recipeid=="${this.$route.params.id}"%26%26versionnumber==${this.recipeList[0].versionnumber}&sortquery=sequence==1`,
             );
             this.totalRecipeDetails = totalRecords;
             const first = this.totalRecipeDetails
@@ -1015,6 +1070,64 @@ export default {
           message: 'RECIPE_UPDATED',
         });
       }
+    },
+    async exportData() {
+      const csvContent = [];
+      const column = [
+        'Parameter',
+        'Recipe Value',
+      ];
+      this.selectedList.forEach((row) => {
+        csvContent.push([
+          row.tagname,
+          row.parametervalue,
+        ]);
+      });
+      const csvParser = new CSVParser();
+      const content = csvParser.unparse({
+        fields: column,
+        data: csvContent,
+      });
+      this.addToZip({
+        fileName: 'RecipeDetails.csv',
+        fileContent: content,
+      });
+      const zip = await this.zipService.generateZip();
+      this.zipService.downloadFile(zip, 'RecipeDetails.zip');
+      this.setAlert({
+        show: true,
+        type: 'success',
+        message: 'SAMPLE_FILE_DOWNLOAD',
+      });
+      return content;
+    },
+    addToZip(file) {
+      this.zipService.addFile(file);
+    },
+    importData() {
+      this.$refs.uploader.click();
+    },
+    async onFilesChanged(e) {
+      const files = e && e !== undefined ? e.target.files : null;
+      const csvParser = new CSVParser();
+      const { data } = await csvParser.parse(files[0]);
+      if (data && data.length) {
+        this.selectedList.forEach((param) => {
+          data.forEach((row) => {
+            if (row.Parameter === param.tagname) {
+              param.parametervalue = row['Recipe Value'];
+            }
+          });
+        });
+        this.saveBtnEnable = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'IMPORT_EMPTY_FILE',
+        });
+      }
+      this.$refs.uploader.value = null;
     },
   },
 };

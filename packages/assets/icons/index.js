@@ -25,6 +25,8 @@ export default {
     shopfloorDashboard: 'mdi-view-dashboard-outline',
     utilityDashboard: 'mdi-flash-outline',
     customDashboard: 'mdi-monitor-dashboard',
+    energyDashboard: 'mdi-flash-outline',
+    utility: 'mdi-flash-outline',
     processDashboard: 'mdi-gauge',
     poProductionDashboard: 'mdi-view-dashboard-outline',
     productionLog: 'mdi-circle-edit-outline',
@@ -106,5 +108,9 @@ export default {
     manualInbound: 'mdi-inbox-arrow-down',
     manualOutbound: 'mdi-inbox-arrow-up',
     stockTaking: 'mdi-plus-minus-variant',
+    curing: 'mdi-bandage',
+    inflation: 'mdi-unfold-more-horizontal',
+    deflation: 'mdi-unfold-less-horizontal',
+    tireBuilding: 'mdi-wrench-outline',
   },
 };

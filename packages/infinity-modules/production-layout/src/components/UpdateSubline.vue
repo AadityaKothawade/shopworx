@@ -34,11 +34,11 @@
          @keyup="validNumber"></v-text-field>
         <v-text-field label="Description" type="Description"
          v-model="sublineNew.description"></v-text-field>
-        <v-text-field label="Expected OEE"
+        <v-text-field label="Expected OEE (%)"
          type="number" v-model="sublineNew.expectedoee"></v-text-field>
-        <v-text-field label="Expected Cycletime"
+        <v-text-field label="Expected Cycletime (sec)"
          type="number" v-model="sublineNew.expectedcycletime"></v-text-field>
-        <v-text-field label="Edge Ip Address"
+        <v-text-field label="Edge IP Address"
               :rules ="plcRules" required class="mb-3"
               hint="Hint: 127.168.1.1"
               v-model="sublineNew.ipaddress"  dense></v-text-field>

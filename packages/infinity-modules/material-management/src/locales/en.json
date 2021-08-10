@@ -24,6 +24,13 @@
     "UPDATE_COMPONENTSTATUS": "Component Status updated.",
     "DATA_UPDATED": "Data updated."
   },
+  "displayTags": {
+    "materialName": "Name",
+    "materialNum": "Number",
+    "materialcategory": "Category",
+    "materialType": "Type",
+    "Manufacturer": "Manufacturer"
+  },
   "planning": {
     "setup": {
       "counter": "Step {current} of {total}",

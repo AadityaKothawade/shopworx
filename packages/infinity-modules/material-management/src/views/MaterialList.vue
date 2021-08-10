@@ -8,30 +8,57 @@
           class="stick"
           :color="$vuetify.theme.dark ? '#121212': ''"
         >
-          <span v-if="lineList.length && !!lineValue" class="ml-2">
-            line:
-            <v-btn
-            small
-            color="normal"
-            outlined
-            class="text-none ml-2"
-            @click="setLineValue('')">
-              <v-icon small left>mdi-close</v-icon>
-              {{lineList.filter((item) => item.id === lineValue)[0].name}}
-            </v-btn>
-          </span>
-          <span v-if="sublineList.length && !!sublineValue" class="ml-2">
-            subline:
-            <v-btn
-            small
-            color="normal"
-            outlined
-            class="text-none ml-2"
-            @click="setSublineValue('')">
-              <v-icon small left>mdi-close</v-icon>
-              {{sublineList.filter((item) => item.id === sublineValue)[0].name}}
-            </v-btn>
-          </span>
+         <div v-if="filteredMaterialName.name != null" class="text-none ml-2">
+            <v-btn text
+            >
+            {{ $t('displayTags.materialName') }}
+          </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{filteredMaterialName.name}}
+              <v-icon small right
+                @click="nameClose"
+              >mdi-close</v-icon>
+            </v-chip>
+        </div>
+        <div v-if="filteredMaterialNum.materialnumber != null" class="text-none ml-2">
+            <v-btn text
+            >
+            {{ $t('displayTags.materialNum') }}
+          </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{filteredMaterialNum.materialnumber}}
+              <v-icon small right
+                @click="numClose"
+              >mdi-close</v-icon>
+            </v-chip>
+        </div>
+        <div v-if="filteredMaterialCat.name != null" class="text-none ml-2">
+            <v-btn text
+            >
+            {{ $t('displayTags.materialcategory') }}
+          </v-btn>
+            <v-chip
+              class="ma-2"
+              color="info"
+              label
+              outlined
+            >
+              {{filteredMaterialCat.name}}
+              <v-icon small right
+                @click="catClose"
+              >mdi-close</v-icon>
+            </v-chip>
+        </div>
           <v-spacer></v-spacer>
           <v-btn
           small
@@ -65,6 +92,7 @@
         :headers="headers"
         :items="materialList"
         item-key="id"
+        :loading="loadingLine"
         >
         <template v-slot:item.category="props" v-if="categoryList.length">
         {{categoryList.filter((category) => Number(props.item.materialcategory) === category.id)[0]
@@ -265,6 +293,7 @@ export default {
   name: 'MaterialList',
   data() {
     return {
+      loadingLine: false,
       materialSelected: [],
       headers: [
         {
@@ -334,11 +363,26 @@ export default {
     };
   },
   async created() {
+    this.loadingLine = true;
     await this.getMaterialListRecords('');
     this.getDefaultList();
+    this.loadingLine = false;
   },
   computed: {
-    ...mapState('materialManagement', ['materialList', 'lineList', 'sublineList', 'lineValue', 'sublineValue', 'addMaterialDialog', 'categoryList']),
+    ...mapState('materialManagement',
+      [
+        'materialList',
+        'lineList', 'sublineList',
+        'lineValue',
+        'sublineValue',
+        'addMaterialDialog',
+        'categoryList',
+        'filteredMaterialName',
+        'filteredMaterialNum',
+        'filteredMaterialCat',
+        'filteredManufacture',
+        'filteredMaterialType',
+      ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -351,7 +395,18 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapMutations('materialManagement', ['setaddMaterialDialog', 'toggleFilter', 'setLineValue', 'setSublineValue']),
+    ...mapMutations('materialManagement',
+      [
+        'setaddMaterialDialog',
+        'toggleFilter',
+        'setLineValue',
+        'setSublineValue',
+        'setFilterMaterialNum',
+        'setFilterMaterialCat',
+        'setFilterMaterialType',
+        'setFilterMaterialMft',
+        'setFilterMaterialName',
+      ]),
     ...mapActions('materialManagement', ['getMaterialListRecords', 'getDefaultList', 'updateMaterial', 'deleteMaterial']),
     async handleUpdateMaterial() {
       this.$refs.form.validate();
@@ -472,8 +527,65 @@ export default {
       this.$router.push({ name: 'order-details', params: { id: value } });
     },
     async RefreshUI() {
-      await this.getMaterialListRecords('');
-      // this.parameterListSave = this.parameterList.map((item) => ({ ...item }));
+      this.loadingLine = true;
+      let query = '?query=';
+      if (this.filteredMaterialName && this.filteredMaterialName.name) {
+        query += `name=="${this.filteredMaterialName.name}"`;
+      }
+      if (this.filteredMaterialNum && this.filteredMaterialNum.materialnumber) {
+        if (query === '?query=') {
+          query += `materialnumber==${this.filteredMaterialNum.materialnumber}`;
+        } else {
+          query += `%26%26materialnumber==${this.filteredMaterialNum.materialnumber}`;
+        }
+      }
+      if (this.filteredMaterialCat && this.filteredMaterialCat.id) {
+        if (query === '?query=') {
+          query += `materialcategory==${this.filteredMaterialCat.id}`;
+        } else {
+          query += `%26%26materialcategory==${this.filteredMaterialCat.id}`;
+        }
+      }
+      if (this.filteredMaterialType && this.filteredMaterialType.materialtype) {
+        if (query === '?query=') {
+          query += `materialtype=="${this.filteredMaterialType.materialtype}"`;
+        } else {
+          query += `%26%26materialtype=="${this.filteredMaterialType.materialtype}"`;
+        }
+      }
+      if (this.filteredManufacture && this.filteredManufacture.manufacturer) {
+        if (query === '?query=') {
+          query += `manufacturer=="${this.filteredManufacture.manufacturer}"`;
+        } else {
+          query += `%26%26manufacturer=="${this.filteredManufacture.manufacturer}"`;
+        }
+      }
+      if (query === '?query=') {
+        query = '';
+      }
+      await this.getMaterialListRecords(query);
+      this.loadingLine = false;
+    },
+    nameClose() {
+      this.setFilterMaterialNum('');
+      this.setFilterMaterialCat('');
+      this.setFilterMaterialMft('');
+      this.setFilterMaterialName('');
+      this.setFilterMaterialType('');
+      this.RefreshUI();
+    },
+    numClose() {
+      this.setFilterMaterialNum('');
+      this.setFilterMaterialCat('');
+      this.setFilterMaterialMft('');
+      this.setFilterMaterialType('');
+      this.RefreshUI();
+    },
+    catClose() {
+      this.setFilterMaterialCat('');
+      this.setFilterMaterialMft('');
+      this.setFilterMaterialType('');
+      this.RefreshUI();
     },
     btnSaveData() {
       this.setAlert({

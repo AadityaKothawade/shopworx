@@ -3,6 +3,101 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **reports:** updated utlity reports ([64ef104](https://bitbucket.org/entrib/shopworx/commits/64ef104dc1d2c8bd34e47f521efa099f6acb3d75))
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+
+### Features
+
+* **report-views:** added shift and daily analysis to onboarding ([0dcaaea](https://bitbucket.org/entrib/shopworx/commits/0dcaaea1aca813a63d88ca66966bf60c25ad27e2))
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/customer-add-new
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+**Note:** Version bump only for package @shopworx/customer-add-new
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Features
+
+* **origin-reports:** updated hourly analysis report payload ([4c3a7be](https://bitbucket.org/entrib/shopworx/commits/4c3a7be8b65c74a734ef4b08b6f08c1797b4dcf8))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **customer-onboarding:** fixed parameters for shift energy dashboard report ([d45ede0](https://bitbucket.org/entrib/shopworx/commits/d45ede012291a6e66ec55c3644fd181fbcfa811a))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+
+### Features
+
+* **customer-onboarding:** updated onboarding payloads for EMS + reports ([1a27b0c](https://bitbucket.org/entrib/shopworx/commits/1a27b0cc681831b4de7ee1c938e71919394c48ec))
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+**Note:** Version bump only for package @shopworx/customer-add-new
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+**Note:** Version bump only for package @shopworx/customer-add-new
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+**Note:** Version bump only for package @shopworx/customer-add-new
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/customer-add-new

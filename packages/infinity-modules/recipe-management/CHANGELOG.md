@@ -3,6 +3,103 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.8-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.8...v4.3.8-patch.1) (2021-07-12)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.8](https://bitbucket.org/entrib/shopworx/compare/v4.3.7...v4.3.8) (2021-06-30)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.7](https://bitbucket.org/entrib/shopworx/compare/v4.3.6...v4.3.7) (2021-06-23)
+
+
+### Bug Fixes
+
+* **recipe-management:** RA-I612 | Reset functionality not working properly when we filter recipe ([20d60a5](https://bitbucket.org/entrib/shopworx/commits/20d60a5ace5b770d9fa0a08ae87dfee238741392))
+
+
+
+
+
+## [4.3.6](https://bitbucket.org/entrib/shopworx/compare/v4.3.5...v4.3.6) (2021-06-15)
+
+
+### Bug Fixes
+
+* **recipe-management:** RA-I140 |  Recipe Management | Unable to filter according to Station Name ([60de639](https://bitbucket.org/entrib/shopworx/commits/60de639e13f793a3e2bb2a212e918acbf6af0937))
+* **recipe-management:** RA-I140 | Refresh button functionality is not proper ([605dca5](https://bitbucket.org/entrib/shopworx/commits/605dca56b11b9787a84386e06cd3f430344087fb))
+
+
+
+
+
+## [4.3.5](https://bitbucket.org/entrib/shopworx/compare/v4.3.4...v4.3.5) (2021-06-08)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.4](https://bitbucket.org/entrib/shopworx/compare/v4.3.3...v4.3.4) (2021-06-02)
+
+**Note:** Version bump only for package @shopworx/recipe-management
+
+
+
+
+
+## [4.3.3](https://bitbucket.org/entrib/shopworx/compare/v4.3.2...v4.3.3) (2021-05-26)
+
+
+### Bug Fixes
+
+* **recipe-management:** close the chips on navigation to other module ([fe3febf](https://bitbucket.org/entrib/shopworx/commits/fe3febfc3099d4f9998b524649bbd9da7dc54d1f))
+* **recipe-management:** filter functionality ([3088f4a](https://bitbucket.org/entrib/shopworx/commits/3088f4af245ca1d12b7bb82e45b4249e456622d4))
+* **recipe-management:** RA-I146 | Line MES | Recipe Management | Refresh button functionality is not proper ([b37fecd](https://bitbucket.org/entrib/shopworx/commits/b37fecd3d9fc69eb94fbe8908da1eab335653f4a))
+* **recipe-management:** RA-I153 | Line MES | Recipe Management | Filter options are not get cleared ([a5cfc54](https://bitbucket.org/entrib/shopworx/commits/a5cfc54b8c8ac5a5595eb4bbddcb756cd55a7976))
+* **recipe-management:** RA-I614Line MES | Recipe Management | Showing no data available message when we click on refresh ([71e4895](https://bitbucket.org/entrib/shopworx/commits/71e48950f253c11ea2c580bbffa3416a53ac538c))
+
+
+
+
+
+## [4.3.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.1...v4.3.2) (2021-05-18)
+
+
+### Bug Fixes
+
+* **recipe-management:** RA-I152 | Recipe Management | User is able to add recipe without selection of Subline and station ([5d4e879](https://bitbucket.org/entrib/shopworx/commits/5d4e879e65f1ea8b0776feb2f370d5473057ea50))
+
+
+
+
+
 ## [4.3.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.0...v4.3.1) (2021-05-11)
 
 **Note:** Version bump only for package @shopworx/recipe-management

@@ -183,7 +183,7 @@ export default {
   },
   async created() {
     this.getAssets();
-    this.getRecords('?query=type==3||type==4&pagenumber=1&pagesize=10');
+    this.getRecords('?query=type==3%7C%7Ctype==4&pagenumber=1&pagesize=10');
     this.getBulkType();
     await this.getWarehouseList();
     await this.getLocationLists();
@@ -222,7 +222,7 @@ export default {
       if (this.typeValue) {
         query += `%26%26type==${this.typeValue}`;
       } else {
-        query += '%26%26type==3||type==4';
+        query += '%26%26type==3%7C%7Ctype==4';
       }
       return query;
     },

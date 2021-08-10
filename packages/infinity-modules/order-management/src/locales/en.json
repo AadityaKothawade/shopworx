@@ -84,7 +84,8 @@
         "next": "Let's go"
       },
       "error": {
-        "ROADMAPTYPE_NOT_EXISTS": "RoadMap Type Not Exists"
+        "ROADMAPTYPE_NOT_EXISTS": "RoadMap Type Not Exists",
+        "TARGET_NOT_EXISTS": "Please enter Target Quantity."
       }
     },
     "orderstatus": "Order Status"
@@ -93,7 +94,7 @@
     "PRODUCT_DETAILS_NOT_AVAILABLE": "Product Details Not Exists for this Product!",
     "ROADMAP_DETAILS_NOT_AVAILABLE": "RoadMap Details Not Exists for this Product!",
     "PRODUCT_ROADMAP_DETAILS_NOT_AVAILABLE": "Product Details Not Exists for this Product",
-    "ORDER_NOT_INTERRUPTED": "Not Allowed! This is Not Interrupted Order Or Completed Order !",
+    "ORDER_NOT_INTERRUPTED": "Updation allowed for 'Interrupted' Or 'Completed' Order !",
     "TARGET_ACTUAL": "Target count cannot be less than Actual count.",
     "ALLREADY_ONE_RUNNING_STATUS": "Only one running order at time!",
     "ERROR_CREATING_PLAN": "Error while creating order.",

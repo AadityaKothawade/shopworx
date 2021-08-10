@@ -180,7 +180,7 @@ export default {
   },
   async created() {
     this.getAssets();
-    this.getRecords('?pagenumber=1&pagesize=10');
+    this.getRecords('');
     await this.getSolutiontypes();
   },
   methods: {
@@ -208,7 +208,7 @@ export default {
       const getAssetId = this.assets
         .filter((item) => item.status === 'ACTIVE')
         .reduce((acc, item) => acc + item.id, 0);
-      let query = `?query=assetid==${getAssetId}||assetid==0`;
+      let query = `?query=assetid==${getAssetId}%7C%7Cassetid==0`;
       if (this.type) {
         query += `%26%26type=="${this.type}"`;
       }

@@ -47,7 +47,7 @@
           <div class="subheading font-weight-regular mt-4"></div>
           <v-autocomplete
             v-model="recipes"
-            :items="recipeList"
+            :items="recipeNames"
             outlined
             dense
             hide-details
@@ -78,7 +78,8 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
   name: 'RecipeFilter',
-  created() {
+  async created() {
+    await this.getRecipeNameByStation('');
   },
   data() {
     return {
@@ -89,7 +90,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('recipeManagement', ['recipeList', 'filter', 'subLineList', 'stationList', 'filterBList']),
+    ...mapState('recipeManagement', ['recipeList', 'filter', 'subLineList', 'stationList', 'filterBList', 'subStationList', 'recipeNames', 'filterStation', 'filterSubLine', 'filterRecipe']),
     showFilter: {
       get() {
         return this.filter;
@@ -100,42 +101,46 @@ export default {
     },
   },
   methods: {
-    ...mapActions('recipeManagement', ['getRecipeListRecords']),
+    ...mapActions('recipeManagement', ['getRecipeListRecords', 'getStations', 'getSubStations', 'getRecipeNameByStation']),
     ...mapMutations('recipeManagement', ['setFilter', 'toggleFilter', 'setFilterSubLine', 'setFilterStation', 'setRecipeList', 'setFilterRecipe']),
     onChangeLine() {
     },
-    onChangeSubLine(val) {
-      this.$root.$emit('filteredSubline', val);
+    async onChangeSubLine(val) {
+      const query = `?query=sublineid=="${val.id}"`;
+      await this.getStations(query);
+      this.setFilterSubLine(this.sublines);
     },
-    onChangeStation(val) {
-      this.$root.$emit('filteredStation', val);
+    async onChangeStation(val) {
+      const query = `?query=stationid=="${val.id}"`;
+      await this.getRecipeNameByStation(query);
+      this.setFilterStation(this.stations);
     },
-    onChangeRecipe(val) {
-      this.$root.$emit('filteredRecipe', val);
+    onChangeRecipe() {
+      this.setFilterRecipe(this.recipes);
     },
-    btnApply() {
-      if (this.sublines != null) {
+    async btnApply() {
+      let query = '?query=';
+      if (this.sublines && this.sublines.id) {
         this.setFilterSubLine(this.sublines);
-        const newarray = this.filterBList.filter((o) => o.sublineid === this.sublines.id);
-        this.setRecipeList(newarray);
-        if (this.stations != null) {
-          this.setFilterStation(this.stations);
-          this.setRecipeList(this.filterBList.filter((o) => o.stationid === this.stations.id));
-        }
-        if (this.recipes != null) {
-          this.setFilterRecipe(this.recipes);
-          this.setRecipeList(this.filterBList
-            .filter((o) => o.recipename === this.recipes.recipename));
-        }
-      } else if (this.stations != null) {
-        this.setFilterStation(this.stations);
-        const newStation = this.filterBList.filter((o) => o.stationid === this.stations.id);
-        this.setRecipeList(newStation);
-      } else if (this.recipes != null) {
-        this.setFilterRecipe(this.recipes);
-        const newRecipe = this.filterBList.filter((o) => o.recipename === this.recipes.recipename);
-        this.setRecipeList(newRecipe);
+        query += `sublineid=="${this.sublines.id}"`;
       }
+      if (this.stations && this.stations.id) {
+        this.setFilterStation(this.stations);
+        if (query === '?query=') {
+          query += `stationid=="${this.stations.id}"`;
+        } else {
+          query += `%26%26stationid=="${this.stations.id}"`;
+        }
+      }
+      if (this.recipes && this.recipes.recipenumber) {
+        this.setFilterRecipe(this.recipes);
+        if (query === '?query=') {
+          query += `recipenumber=="${this.recipes.recipenumber}"`;
+        } else {
+          query += `%26%26recipenumber=="${this.recipes.recipenumber}"`;
+        }
+      }
+      await this.getRecipeListRecords(query);
       this.toggleFilter();
     },
     async btnReset() {
@@ -145,10 +150,17 @@ export default {
       this.$root.$emit('filteredStation', null);
       this.sublines = '';
       this.stations = '';
+      this.recipes = '';
       this.setFilterSubLine(this.sublines);
       this.setFilterStation(this.stations);
+      this.setFilterRecipe(this.recipes);
       this.toggleFilter();
     },
+  },
+  async beforeDestroy() {
+    this.sublines = '';
+    this.stations = '';
+    this.recipes = '';
   },
 };
 </script>

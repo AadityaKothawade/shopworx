@@ -16,6 +16,9 @@ export default ({
     duplicateProductDialog: false,
     editProductDialog: false,
     deleteDialog: false,
+    selectedProduct: null,
+    selectedBOM: null,
+    selectedRoadmap: null,
   },
   mutations: {
     setLineList: set('lineList'),
@@ -32,6 +35,9 @@ export default ({
     setBom: set('bom'),
     setProductTypeCategory: set('productTypeCategory'),
     setDeleteDialog: set('deleteDialog'),
+    setSelectedProduct: set('selectedProduct'),
+    setSelectedBOM: set('selectedBOM'),
+    setSelectedRoadmap: set('selectedRoadmap'),
   },
   actions: {
     getLines: async ({ dispatch, commit }, query) => {
@@ -98,7 +104,22 @@ export default ({
       }
       commit('setProductList', product);
     },
-    createProduct: async ({ dispatch }, payload) => {
+    checkDuplicateProduct: async ({ dispatch }, query) => {
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query,
+        },
+        { root: true },
+      );
+      let duplicateFound = false;
+      if (list && list.length) {
+        duplicateFound = true;
+      }
+      return duplicateFound;
+    },
+    createProduct: async ({ dispatch, state }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
@@ -108,7 +129,19 @@ export default ({
         { root: true },
       );
       if (created) {
-        dispatch('getProductListRecords');
+        const { selectedBOM, selectedRoadmap } = state;
+        let param = '?query=';
+        if (selectedBOM) {
+          param += `bomname=="${selectedBOM}"`;
+        }
+        if (selectedRoadmap) {
+          if (param === '?query=') {
+            param += `roadmapname=="${selectedRoadmap}"`;
+          } else {
+            param += `%26%26roadmapname=="${selectedRoadmap}"`;
+          }
+        }
+        await dispatch('getProductListRecords', param);
         return true;
       }
       return false;
@@ -189,7 +222,7 @@ export default ({
       }
       return false;
     },
-    updateProductType: async ({ dispatch }, postData) => {
+    updateProductType: async ({ dispatch, state }, postData) => {
       const { id, payload } = postData;
       const updated = await dispatch(
         'element/updateRecordById',
@@ -201,14 +234,26 @@ export default ({
         { root: true },
       );
       if (updated) {
-        dispatch('getProductListRecords', '');
+        const { selectedBOM, selectedRoadmap } = state;
+        let param = '?query=';
+        if (selectedBOM) {
+          param += `bomname=="${selectedBOM}"`;
+        }
+        if (selectedRoadmap) {
+          if (param === '?query=') {
+            param += `roadmapname=="${selectedRoadmap}"`;
+          } else {
+            param += `%26%26roadmapname=="${selectedRoadmap}"`;
+          }
+        }
+        await dispatch('getProductListRecords', param);
         return true;
       }
       return false;
     },
-    delectByQuery: async ({ dispatch }, payload) => {
+    delectByQuery: async ({ dispatch, state }, payload) => {
       const { elementName, productName } = payload;
-      const updated = await dispatch(
+      const deleted = await dispatch(
         'element/deleteRecordByQuery',
         {
           elementName,
@@ -216,7 +261,20 @@ export default ({
         },
         { root: true },
       );
-      if (updated) {
+      if (deleted) {
+        const { selectedBOM, selectedRoadmap } = state;
+        let param = '?query=';
+        if (selectedBOM) {
+          param += `bomname=="${selectedBOM}"`;
+        }
+        if (selectedRoadmap) {
+          if (param === '?query=') {
+            param += `roadmapname=="${selectedRoadmap}"`;
+          } else {
+            param += `%26%26roadmapname=="${selectedRoadmap}"`;
+          }
+        }
+        await dispatch('getProductListRecords', param);
         return true;
       }
       return false;

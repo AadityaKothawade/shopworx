@@ -1,7 +1,7 @@
 <template>
-  <v-container fluid class="py-0">
+  <v-container fluid>
     <v-row justify="center">
-      <v-col cols="12" xl="10" class="py-0">
+      <v-col cols="12" xl="10">
         <v-toolbar
           flat
           dense
@@ -222,7 +222,7 @@ export default {
     },
     async fnDoChangever() {
       await Promise.all(this.recipeList.map(async (recipe) => {
-        await this.getRecipeDetailListRecords(`?query=recipeid=="${recipe.recipenumber}"%26%26versionnumber==${recipe.recipeversion}`);
+        await this.getRecipeDetailListRecords(`?query=recipeid=="${recipe.recipenumber}"%26%26versionnumber==${recipe.recipeversion}&sortquery=sequence==1`);
         if (this.recipeListDetails.length > 0) {
           const parameterList = [];
           this.recipeListDetails.forEach((element) => {

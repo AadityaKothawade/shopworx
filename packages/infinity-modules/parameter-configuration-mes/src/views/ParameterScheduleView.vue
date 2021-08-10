@@ -87,12 +87,12 @@
               outlined
               class="text-none ml-2"
               :disabled="isAddButtonOK"
+              :loading="savingImport"
               @click="importData"
             >
               Import
             </v-btn>
             <input
-              multiple
               type="file"
               accept=".csv"
               ref="uploader"
@@ -101,6 +101,7 @@
               @change="onFilesChanged"
             />
             <v-btn
+              :disabled="!selectedProtocol"
               small
               color="primary"
               outlined
@@ -183,20 +184,39 @@
             </div>
           </v-btn>
         </span>
+        <proceed-dialog ref="ProceedDialog"
+          :openDialog="openDialog"
+          :incorrectProtocol="incorrectProtocol"
+          :invalidBit="invalidBit"
+          :invalidDataType="invalidDataType"
+          :invalidParameterCategory="invalidParameterCategory"
+          :invalidpaid="invalidpaid"
+          :invalidMultiplicationFactor="invalidMultiplicationFactor"
+          :invalidPLCParameter="invalidPLCParameter"
+          :invalidNodeId="invalidNodeId"
+          :duplicateCombination="duplicateCombination"
+          :duplicateCombinationinList="duplicateCombinationinList"
+          :duplicateNames="duplicateNames"
+          :duplicateNameFromDB="duplicateNameFromDB"
+          :payloadData="parametersToUpload"
+        />
       </v-col>
       <v-col cols="12" md="12"> </v-col>
     </v-row>
     <v-data-table
+      v-if="parameterList.length"
       v-model="parameterSelected"
       :headers="headers"
       item-key="_id"
       :items="parameterList"
       :options="{ itemsPerPage: 5 }"
-      show-select
       fixed-header
+      show-select
       :height="height"
+      :loading="loadingData"
+      :loading-text="this.initialMessage"
     >
-      <template v-slot:item.name="props">
+      <template v-slot:[`item.name`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.name"
           @save="saveTableParameter(props.item, 'name')"
@@ -219,7 +239,7 @@
           </template>
         </v-edit-dialog>
       </template>
-      <template v-slot:item.description="props">
+      <template v-slot:[`item.description`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.description"
           large
@@ -249,7 +269,33 @@
           </template>
         </v-edit-dialog>
       </template>
-      <template v-slot:item.parametercategory="props">
+
+      <template v-slot:[`item.sequence`]="props">
+        <v-edit-dialog
+          :return-value.sync="props.item.sequence"
+          @save="saveTableParameter(props.item, 'sequence')"
+        >
+          {{ props.item.sequence }}
+          <v-icon
+            small
+            color="primary"
+            :disabled="substationValue ? false : true"
+          >
+            mdi-pencil
+          </v-icon>
+          <template v-slot:input>
+            <v-text-field
+              :disabled="substationValue ? false : true"
+              v-model="props.item.sequence"
+              label="Edit"
+              single-line
+              type="number"
+            ></v-text-field>
+          </template>
+        </v-edit-dialog>
+      </template>
+
+      <template v-slot:[`item.parametercategory`]="props">
         <v-select
           :disabled="(substationValue ? false : true) || saving"
           :items="categoryList"
@@ -263,7 +309,7 @@
           depressed
         ></v-select>
       </template>
-      <template v-slot:item.datatype="props">
+      <template v-slot:[`item.datatype`]="props">
         <v-select
           :disabled="(substationValue ? false : true) || saving"
           :items="datatypeList"
@@ -277,7 +323,7 @@
           depressed
         ></v-select>
       </template>
-      <template v-slot:item.bitnumber="props">
+      <template v-slot:[`item.bitnumber`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.bitnumber"
           @save="saveTableParameter(props.item, 'bitnumber')"
@@ -301,7 +347,7 @@
           </template>
         </v-edit-dialog>
       </template>
-      <template v-slot:item.size="props">
+      <template v-slot:[`item.size`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.size"
           @save="saveTableParameter(props.item, 'size')"
@@ -325,7 +371,7 @@
           </template>
         </v-edit-dialog>
       </template>
-      <template v-slot:item.startaddress="props">
+      <template v-slot:[`item.startaddress`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.startaddress"
           @save="saveTableParameter(props.item, 'startaddress')"
@@ -349,7 +395,7 @@
           </template>
         </v-edit-dialog>
       </template>
-      <template v-slot:item.dbaddress="props">
+      <template v-slot:[`item.dbaddress`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.dbaddress"
           @save="saveTableParameter(props.item, 'dbaddress')"
@@ -422,99 +468,188 @@ import CSVParser from '@shopworx/services/util/csv.service';
 import ZipService from '@shopworx/services/util/zip.service';
 import AddParameter from '../components/AddParameter.vue';
 import ParameterFilter from '../components/ParameterFilter.vue';
+import ProceedDialog from '../components/ProceedDialog.vue';
+import elementsAndTags from '../data/elements';
 
 export default {
   name: 'PlanScheduleView',
   data() {
     return {
+      ProceedDialog: '',
       protocolList: [
         {
-          name: 'SNAP7',
+          name: 'ETHERNET',
         },
         {
           name: 'MELSEC',
         },
         {
-          name: 'ABPLC',
+          name: 'OPCUA',
+        },
+        {
+          name: 'SNAP7',
         },
       ],
+      initialMessage: 'Please select protocol',
+      loadingData: false,
       selectedProtocol: null,
       sampleDataBtn: true,
       parameterSelected: [],
       tableHeight: window.innerHeight,
       headers: [],
+      commonHeaders: [
+        {
+          text: 'Number', value: 'number', width: 120,
+        },
+        {
+          text: 'Line', value: 'line', width: 120,
+        },
+        {
+          text: 'Subline', value: 'subline', width: 120,
+        },
+        {
+          text: 'Station', value: 'station', width: 120,
+        },
+        {
+          text: 'Substation', value: 'substation', width: 120,
+        },
+        {
+          text: 'Parameter', value: 'name', width: 120, csv: true,
+        },
+        {
+          text: 'Parameter Description', value: 'description', width: 200, csv: true,
+        },
+        {
+          text: 'Sequence', value: 'sequence', csv: true,
+        },
+        {
+          text: 'Category', value: 'parametercategory', csv: true,
+        },
+        {
+          text: 'Paid', value: 'paid', csv: true,
+        },
+        {
+          text: 'Data type', value: 'datatype', csv: true,
+        },
+        {
+          text: 'Multiplication Factor', value: 'multiplicationfactor', width: 80, csv: true,
+        },
+        {
+          text: 'Max Decimal', value: 'maxdecimal', width: 80, csv: true,
+        },
+        {
+          text: 'Parameter Unit', value: 'parameterunit', width: 80, csv: true,
+        },
+      ],
+      dataMonitorHeaders: [
+        {
+          text: 'Monitor', value: 'monitorvalue', width: 130,
+        },
+        {
+          text: 'Status', value: 'status', width: 130,
+        },
+      ],
       headersSnap7: [
-        { text: 'Number', value: 'number', width: 120 },
-        { text: 'Line', value: 'line', width: 120 },
-        { text: 'subline', value: 'subline', width: 120 },
-        { text: 'station', value: 'station', width: 120 },
-        { text: 'substation', value: 'substation', width: 120 },
-        { text: 'Parameter', value: 'name', width: 120 },
-        { text: 'Parameter Description', value: 'description', width: 200 },
-        { text: 'Category', value: 'parametercategory' },
-        { text: 'Data type', value: 'datatype' },
-        { text: 'Size', value: 'size', width: 80 },
-        { text: 'DB Address', value: 'dbaddress', width: 130 },
-        { text: 'Start Address', value: 'startaddress', width: 140 },
-        { text: 'Boolean Bit', value: 'bitnumber', width: 120 },
-        { text: 'Monitor', value: 'monitorvalue', width: 130 },
-        { text: 'Status', value: 'status', width: 130 },
+        {
+          text: 'Size', value: 'size', width: 80, csv: true,
+        },
+        {
+          text: 'DB Address', value: 'dbaddress', width: 130, csv: true,
+        },
+        {
+          text: 'Start Address', value: 'startaddress', width: 140, csv: true,
+        },
+        {
+          text: 'Boolean Bit', value: 'bitnumber', width: 120, csv: true,
+        },
       ],
       headersMelsec: [
-        { text: 'Number', value: 'number', width: 120 },
-        { text: 'Line', value: 'line', width: 120 },
-        { text: 'subline', value: 'subline', width: 120 },
-        { text: 'station', value: 'station', width: 120 },
-        { text: 'substation', value: 'substation', width: 120 },
-        { text: 'Parameter', value: 'name', width: 120 },
-        { text: 'Parameter Description', value: 'description', width: 200 },
-        { text: 'Category', value: 'parametercategory' },
-        { text: 'Data type', value: 'datatype' },
-        { text: 'Size', value: 'size', width: 80 },
-        { text: 'Start Address', value: 'startaddress', width: 140 },
-        { text: 'Boolean Bit', value: 'bitnumber', width: 120 },
-        { text: 'Monitor', value: 'monitorvalue', width: 130 },
-        { text: 'Status', value: 'status', width: 130 },
+        {
+          text: 'Size', value: 'size', width: 80, csv: true,
+        },
+        {
+          text: 'Start Address', value: 'startaddress', width: 140, csv: true,
+        },
+        {
+          text: 'Boolean Bit', value: 'bitnumber', width: 120, csv: true,
+        },
       ],
-      headerAbPlc: [
-        { text: 'Number', value: 'number', width: 120 },
-        { text: 'Line', value: 'line', width: 120 },
-        { text: 'subline', value: 'subline', width: 120 },
-        { text: 'station', value: 'station', width: 120 },
-        { text: 'substation', value: 'substation', width: 120 },
-        { text: 'Parameter', value: 'name', width: 120 },
-        { text: 'Parameter Description', value: 'description', width: 200 },
-        { text: 'Category', value: 'parametercategory' },
-        { text: 'Data type', value: 'datatype' },
-        { text: 'Size', value: 'size', width: 80 },
-        { text: 'PLC Parameter', value: 'plc_parameter', width: 140 },
-        { text: 'Prefix', value: 'prefix', width: 120 },
-        { text: 'Monitor', value: 'monitorvalue', width: 130 },
+      headersEthernet: [
+        {
+          text: 'Size', value: 'size', width: 80, csv: true,
+        },
+        {
+          text: 'PLC Parameter', value: 'plc_parameter', width: 140, csv: true,
+        },
+      ],
+      headersOPCUA: [
+        {
+          text: 'Node ID', value: 'nodeid', csv: true,
+        },
       ],
       parameterListSave: [],
       confirmDialog: false,
       socket: null,
       saving: false,
       height: window.innerHeight,
+      openDialog: false,
+      incorrectProtocol: [],
+      invalidBit: [],
+      invalidDataType: [],
+      invalidParameterCategory: [],
+      invalidpaid: [],
+      invalidMultiplicationFactor: [],
+      invalidPLCParameter: [],
+      invalidNodeId: [],
+      duplicateCombination: [],
+      duplicateCombinationinList: [],
+      duplicateNames: [],
+      duplicateNameFromDB: [],
+      parametersToUpload: [],
+      savingImport: false,
     };
   },
   async created() {
     this.setExtendedHeader(true);
     this.zipService = ZipService;
     await this.getPageDataList();
+    // TODO - Remove below intialization
     this.socket = socketioclient.connect('http://:10190');
     this.socket.on('connect', () => {});
   },
   mounted() {
     this.setHeight();
+    this.ProceedDialog = this.$refs.ProceedDialog;
+    // TODO - Change from emitter
+    this.$root.$on('clearResponce', (data) => {
+      const clear = data;
+      if (clear) {
+        this.resetUploadData();
+        document.getElementById('uploadFiles').value = null;
+        this.savingImport = false;
+      }
+    });
+    this.$root.$on('getListofParams', (data) => {
+      const getList = data;
+      if (getList) {
+        this.getParameterListRecords(this.parameterListQuery());
+      }
+    });
+    this.$root.$on('passedFlagOfValidations', (data) => {
+      // const getTrue = data;
+      if (data && data.length) {
+        // this.tracibilityExecution = true;
+        this.addTags(data);
+      }
+    });
   },
   destroyed() {
-    this.setLineValue('');
-    this.setSublineValue('');
-    this.setStationValue('');
-    this.setSubstationValue('');
+    this.setLineValue(null);
+    this.setSublineValue(null);
+    this.setStationValue(null);
+    this.setSubstationValue(null);
     this.setParameterList([]);
-    this.setProtocol('');
+    this.setProtocol(null);
   },
   computed: {
     ...mapState('parameterConfigurationMes', [
@@ -538,7 +673,8 @@ export default {
       'selectedParameterDatatype',
       'subStationElementDeatils',
       'createElementResponse',
-      'protocol',
+      // 'protocol',
+      'validationsPassed',
     ]),
     isAddButtonOK() {
       if (
@@ -555,46 +691,39 @@ export default {
   },
   watch: {
     lineValue(val) {
+      this.loadingData = true;
       if (!val) {
-        this.setSublineValue('');
-        this.setStationValue('');
-        this.setSubstationValue('');
-        this.getParameterListRecords('?query=stationid==null');
+        this.setSublineValue(null);
+        this.setStationValue(null);
+        this.setSubstationValue(null);
       }
+      this.getParameterListRecords(this.parameterListQuery());
+      this.loadingData = false;
     },
-    sublineValue(val) {
+    async sublineValue(val) {
+      this.loadingData = true;
       if (!val) {
-        this.setStationValue('');
-        this.setSubstationValue('');
-        this.getParameterListRecords('?query=stationid==null');
+        this.setStationValue(null);
+        this.setSubstationValue(null);
       }
+      await this.getParameterListRecords(this.parameterListQuery());
+      this.loadingData = false;
     },
-    stationValue(val) {
+    async stationValue(val) {
+      this.loadingData = true;
       if (!val) {
-        this.setSubstationValue('');
-        this.getParameterListRecords('?query=stationid==null');
+        this.setSubstationValue(null);
       }
+      await this.getParameterListRecords(this.parameterListQuery());
+      this.loadingData = false;
     },
-    substationValue(val) {
-      if (!val) {
-        this.setSubstationValue('');
-        this.getParameterListRecords('?query=stationid==null');
-      }
+    async substationValue() {
+      this.loadingData = true;
+      await this.getParameterListRecords(this.parameterListQuery());
+      this.loadingData = false;
     },
     parameterList(parameterList) {
       this.parameterListSave = parameterList.map((item) => ({ ...item }));
-    },
-    protocol(val) {
-      if (val === 'SNAP7') {
-        this.headers = this.headersSnap7;
-        this.getParameterListRecords(`?query=protocol=="${val}"&pagenumber=1&pagesize=10`);
-      } else if (val === 'MELSEC') {
-        this.headers = this.headersMelsec;
-        this.getParameterListRecords(`?query=protocol=="${val}"&pagenumber=1&pagesize=10`);
-      } else {
-        this.headers = this.headerAbPlc;
-        this.getParameterListRecords(`?query=protocol=="${val}"&pagenumber=1&pagesize=10`);
-      }
     },
   },
   methods: {
@@ -612,6 +741,7 @@ export default {
       'setSelectedParameterDatatype',
       'setParameterList',
       'setProtocol',
+      'setCreateParam',
     ]),
     ...mapActions('parameterConfigurationMes', [
       'getPageDataList',
@@ -627,21 +757,68 @@ export default {
       'getSubStationIdElement',
       'getSubStationIdElement',
       'getElementDetails',
-      'createTagElement',
+      'createTags',
       'updateTagStatus',
+      'createElement',
     ]),
     setHeight() {
       this.height = window.innerHeight - 212;
     },
-    onSelectProtocol(value) {
+    parameterListQuery() {
+      let query = `?query=protocol=="${this.selectedProtocol}"`;
+      if (this.lineValue) {
+        query += `%26%26lineid==${this.lineValue}`;
+      }
+      if (this.sublineValue) {
+        query += `%26%26sublineid=="${this.sublineValue}"`;
+      }
+      if (this.stationValue) {
+        query += `%26%26stationid=="${this.stationValue}"`;
+      }
+      if (this.substationValue) {
+        query += `%26%26substationid=="${this.substationValue}"`;
+      }
+      if (this.selectedParameterName) {
+        query += `%26%26name=="${this.selectedParameterName}"`;
+      }
+      if (this.selectedParameterCategory) {
+        query += `%26%26parametercategory=="${this.selectedParameterCategory}"`;
+      }
+      if (this.selectedParameterDatatype) {
+        query += `%26%26datatype=="${this.selectedParameterDatatype}"`;
+      }
+      query += '&sortquery=sequence==1';
+      return query;
+    },
+    async onSelectProtocol(value) {
+      this.initialMessage = 'Loading...please wait';
       this.setProtocol(value);
-      if (this.protocol) {
+      if (value) {
+        this.loadingData = true;
+        if (value === 'SNAP7') {
+          this.headers = [...this.commonHeaders, ...this.headersSnap7, ...this.dataMonitorHeaders];
+        } else if (value === 'MELSEC') {
+          this.headers = [...this.commonHeaders, ...this.headersMelsec, ...this.dataMonitorHeaders];
+        } else if (value === 'OPCUA') {
+          this.headers = [...this.commonHeaders, ...this.headersOPCUA, ...this.dataMonitorHeaders];
+        } else if (value === 'ETHERNET') {
+          this.headers = [
+            ...this.commonHeaders,
+            ...this.headersEthernet,
+            ...this.dataMonitorHeaders,
+          ];
+        }
+        await this.getParameterListRecords(this.parameterListQuery());
+        this.loadingData = false;
         this.sampleDataBtn = false;
       } else {
         this.sampleDataBtn = true;
       }
     },
     async saveTableParameter(item, type) {
+      if (type === 'sequence') {
+        item[type] = Number(item[type]);
+      }
       const value = item[type];
       const parameterListSave = [...this.parameterListSave];
       if (!value) {
@@ -650,7 +827,7 @@ export default {
           type: 'error',
           message: `${type}_can_not_be_empty`,
         });
-        await this.getParameterListRecords(this.getQuery());
+        await this.getParameterListRecords(this.parameterListQuery());
         return;
       }
       if (type === 'name') {
@@ -661,7 +838,7 @@ export default {
             type: 'error',
             message: 'parameter_name_is_present',
           });
-          await this.getParameterListRecords(this.getQuery());
+          await this.getParameterListRecords(this.parameterListQuery());
           return;
         }
       }
@@ -672,7 +849,7 @@ export default {
             type: 'error',
             message: 'Size is Integer',
           });
-          await this.getParameterListRecords(this.getQuery());
+          await this.getParameterListRecords(this.parameterListQuery());
           return;
         }
       }
@@ -689,7 +866,7 @@ export default {
               type: 'error',
               message: 'parameter_dbaddress_is_present',
             });
-            await this.getParameterListRecords(this.getQuery());
+            await this.getParameterListRecords(this.parameterListQuery());
             return;
           }
         }
@@ -705,7 +882,7 @@ export default {
               type: 'error',
               message: 'parameter_startaddress_is_present',
             });
-            await this.getParameterListRecords(this.getQuery());
+            await this.getParameterListRecords(this.parameterListQuery());
             return;
           }
         }
@@ -723,7 +900,7 @@ export default {
               type: 'error',
               message: 'parameter_dbaddress_is_present',
             });
-            await this.getParameterListRecords(this.getQuery());
+            await this.getParameterListRecords(this.parameterListQuery());
             return;
           }
         }
@@ -740,7 +917,7 @@ export default {
               type: 'error',
               message: 'parameter_startaddress_is_present',
             });
-            await this.getParameterListRecords(this.getQuery());
+            await this.getParameterListRecords(this.parameterListQuery());
             return;
           }
         }
@@ -757,7 +934,7 @@ export default {
               type: 'error',
               message: 'Boolean_Bit_is_present',
             });
-            await this.getParameterListRecords(this.getQuery());
+            await this.getParameterListRecords(this.parameterListQuery());
             return;
           }
         }
@@ -796,54 +973,80 @@ export default {
           message: `update_${type}`,
         });
       }
-      await this.getParameterListRecords(this.getQuery());
+      await this.getParameterListRecords(this.parameterListQuery());
     },
     async handleDeleteParameter() {
       const results = await Promise.all(
         this.parameterSelected.map((parameter) => this.deleteParameter(parameter.id)),
       );
       const selectedSubStaionlist = this.parameterSelected.map((sl) => sl.substationid);
-      await this.getSubStationIdElement(selectedSubStaionlist[0]);
-      const listT = this.subStationElementDeatils;
-      // const FilteredTags = listT.tags.map((t,e) => t.id, e.elementId);
-      let FilteredTags = listT.tags.map((obj) => ({
-        id: obj.id,
-        elementId: obj.elementId,
-      }));
+      await this.getSubStationIdElement(`production_${selectedSubStaionlist[0]}`);
+      // DISABLE ONLY SELECTED TAGS - PRODUCTION SUBSTATION ELEMENT
       let payloadData = [];
-      FilteredTags.forEach(async (tag) => {
-        payloadData.push({
-          tagId: tag.id,
-          elementId: tag.elementId,
-          status: 'INACTIVE',
+      if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
+        this.subStationElementDeatils.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
         });
-      });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      // DISABLE ONLY SELECTED TAGS - PROCESS SUBSTATION ELEMENT
+      await this.getSubStationIdElement(`process_${selectedSubStaionlist[0]}`);
+      payloadData = [];
+      if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
+        this.subStationElementDeatils.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
       // on delete update the tags of traceability element
       const listTags = await this.getElementDetails('traceability');
-      // const FilteredTags = listT.tags.map((t,e) => t.id, e.elementId);
-      FilteredTags = listTags.tags.map((obj) => ({
-        id: obj.id,
-        elementId: obj.elementId,
-      }));
       payloadData = [];
-      FilteredTags.forEach(async (tag) => {
-        payloadData.push({
-          tagId: tag.id,
-          elementId: tag.elementId,
-          status: 'INACTIVE',
+      if (listTags && listTags.tags) {
+        listTags.tags.forEach((master) => {
+          this.parameterSelected.forEach((selected) => {
+            if (master.tagName === selected.name) {
+              payloadData.push({
+                tagId: master.id,
+                elementId: master.elementId,
+                status: 'INACTIVE',
+              });
+            }
+          });
         });
-      });
-      await this.updateTagStatus(payloadData);
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
       if (results.every((bool) => bool === true)) {
         this.saving = true;
-        const parameterList = await this.getParameterListRecords(this.getQuery());
-        if (parameterList.length === 0) {
-          this.setSelectedParameterName('');
-          this.setSelectedParameterDirection('');
-          this.setSelectedParameterCategory('');
-          this.setSelectedParameterDatatype('');
-          await this.getParameterListRecords(this.getQuery());
-        }
+        await this.getParameterListRecords(this.parameterListQuery());
+        // if (parameterList.length === 0) {
+        //   this.setSelectedParameterName(null);
+        //   // this.setSelectedParameterDirection(null);
+        //   this.setSelectedParameterCategory(null);
+        //   this.setSelectedParameterDatatype(null);
+        //   await this.getParameterListRecords(this.parameterListQuery());
+        // }
         this.saving = false;
         this.confirmDialog = false;
         this.parameterSelected = [];
@@ -861,29 +1064,9 @@ export default {
       }
     },
     async RefreshUI() {
-      // await this.getParameterListRecords(this.getQuery());
-      // this.downloadFromPLC();
-      let query = '?query=';
-      if (this.selectedParameterName) {
-        query += `name=="${this.selectedParameterName}"%26%26`;
-      }
-      if (this.selectedParameterDirection) {
-        query += `parameterdirection=="${this.selectedParameterDirection}"%26%26`;
-      }
-      if (this.selectedParameterCategory) {
-        query += `parametercategory=="${this.selectedParameterCategory}"%26%26`;
-      }
-      if (this.selectedParameterDatatype) {
-        query += `datatype=="${this.selectedParameterDatatype}"%26%26`;
-      }
-      if (this.substationValue) {
-        query += `substationid=="${this.substationValue}"`;
-      } else {
-        query += `stationid=="${this.stationValue || null}"`;
-      }
-      this.saving = true;
-      await this.getParameterListRecords(query);
-      this.saving = false;
+      this.loadingData = true;
+      await this.getParameterListRecords(this.parameterListQuery());
+      this.loadingData = false;
     },
     getMonitorValues() {
       this.downloadFromPLC();
@@ -897,7 +1080,7 @@ export default {
       this.socket.on(
         `update_parameter_${object.lineid}_${object.sublineid}_${object.substationid}`,
         (data) => {
-          console.log('event received');
+          // console.log('event received');
           if (data) {
             this.parameterList.forEach((element) => {
               this.$set(element, 'monitorvalue', data[element.name]);
@@ -906,25 +1089,6 @@ export default {
         },
       );
       await this.downloadToPLC(object);
-    },
-    getQuery() {
-      let query = '?query=';
-      if (this.selectedParameterName) {
-        query += `name=="${this.selectedParameterName}"%26%26`;
-      }
-      if (this.selectedParameterDirection) {
-        query += `parameterdirection=="${this.selectedParameterDirection}"%26%26`;
-      }
-      if (this.selectedParameterCategory) {
-        query += `parametercategory=="${this.selectedParameterCategory}"%26%26`;
-      }
-      if (this.selectedParameterDatatype) {
-        query += `datatype=="${this.selectedParameterDatatype}"%26%26`;
-      }
-      if (this.substationValue) {
-        query += `substationid=="${this.substationValue || ''}"`;
-      }
-      return query;
     },
     async exportData() {
       const lineName = this.lineList
@@ -945,68 +1109,11 @@ export default {
         ...item,
       }));
       const csvContent = [];
-      let column = [];
-      if (this.protocol === 'SNAP7') {
-        column = [
-          'name',
-          'description',
-          'chinesedescription',
-          'protocol',
-          'datatype',
-          'bitnumber',
-          'dbaddress',
-          'startaddress',
-          'size',
-          // 'isconversion',
-          'multiplicationfactor',
-          // 'divisionfactor',
-          // 'currentvalue',
-          'parameterunit',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-        ];
-      } else if (this.protocol === 'ABPLC') {
-        column = [
-          'plc_parameter',
-          'name',
-          'description',
-          'protocol',
-          'datatype',
-          'size',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-          'prefix',
-        ];
-      } else {
-        column = [
-          'name',
-          'description',
-          'chinesedescription',
-          'protocol',
-          'datatype',
-          'bitnumber',
-          'startaddress',
-          'size',
-          // 'isconversion',
-          'multiplicationfactor',
-          // 'divisionfactor',
-          // 'currentvalue',
-          'parameterunit',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-        ];
-      }
+      const column = this.headers.filter((header) => header.csv);
       parameterSelected.forEach((parameter) => {
         const arr = [];
         column.forEach((key) => {
-          if (key === 'size') {
-            arr.push(parameter.size);
-          } else {
-            arr.push(parameter[key]);
-          }
+          arr.push(parameter[key]);
         });
         csvContent.push(arr);
       });
@@ -1032,95 +1139,42 @@ export default {
       // return content;
     },
     async exportSampleData() {
-      const fileName = 'sample-file';
-      let column = [];
-      if (this.protocol === 'SNAP7') {
-        column = [
-          'name',
-          'description',
-          'chinesedescription',
-          'protocol',
-          'datatype',
-          'bitnumber',
-          'dbaddress',
-          'startaddress',
-          'size',
-          // 'isconversion',
-          'multiplicationfactor',
-          // 'divisionfactor',
-          // 'currentvalue',
-          'parameterunit',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-        ];
-      } else if (this.protocol === 'ABPLC') {
-        column = [
-          'plc_parameter',
-          'name',
-          'description',
-          'size',
-          'protocol',
-          'datatype',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-          'prefix',
-        ];
-      } else {
-        column = [
-          'name',
-          'description',
-          'chinesedescription',
-          'protocol',
-          'datatype',
-          'bitnumber',
-          'startaddress',
-          'size',
-          // 'isconversion',
-          'multiplicationfactor',
-          // 'divisionfactor',
-          // 'currentvalue',
-          'parameterunit',
-          'parametercategory',
-          'plcaddress',
-          'paid',
-        ];
-      }
-      const csvContent = [];
-      const arr = [
-        'parametername',
-        'description-text',
-        '描述文字',
-        12,
-        '6',
-        '6',
-        '2',
-        12,
-        false,
-        2,
-        2,
-        '2',
-        '2',
-        2,
-        2,
+      const fileName = `${this.selectedProtocol}-sample-parameter-file`;
+      const column = this.headers.filter((header) => header.csv).map((data) => data.value);
+      column.splice(2, 0, 'chinesedescription');
+      column.splice(3, 0, 'protocol');
+      const csvContent = [
+        'parametername', /* NAME */
+        'description-text', /* DESCRIPTION */
+        '描述文字', /* CHINESE DESCRIPTION */
+        1, /* SEQUENCE */
+        '35', /* PARAMETER CATEGORY */
+        1, /* PAID */
+        5, /* DATA TYPE */
+        1, /* MULTIPLICATION FACTOR */
+        3, /* MAX DECIMAL */
+        1, /* PARAMETER UNIT */
       ];
-      const arr2 = [
-        'Shopworx.Handshake.PLCOnline',
-        'PLCOnline',
-        'description(optional)',
-        '',
-        'ethernet',
-        12,
-        100,
-        '192.168.2.10',
-        1,
-        'station1',
-      ];
-      if (this.protocol === 'ABPLC') {
-        csvContent.push(arr2);
-      } else {
-        csvContent.push(arr);
+      if (this.selectedProtocol === 'ETHERNET') {
+        csvContent.splice(3, 0, 'ETHERNET');
+        csvContent.push(2); /* SIZE */
+        csvContent.push('Shopworx.Handshake.PLCOnline'); /* PLC PARAMETER */
+        csvContent.push('station1'); /* PREFIX */
+      } else if (this.selectedProtocol === 'MELSEC') {
+        csvContent.splice(3, 0, 'MELSEC');
+        csvContent.push(2); /* SIZE */
+        // csvContent.push(1002); /* DB ADDRESS */
+        csvContent.push(1001); /* START ADDRESS */
+        csvContent.push(1); /* BIT NUMBER */
+      } else if (this.selectedProtocol === 'OPCUA') {
+        csvContent.splice(3, 0, 'OPCUA');
+        csvContent.push('ns=4;s=GVL_LinMesOPC.g_Beckhoff.Handshake.xPLCLive'); /* NODE ID */
+      } else if (this.selectedProtocol === 'SNAP7') {
+        csvContent.splice(3, 0, 'SNAP7');
+        csvContent.push(2); /* SIZE */
+        csvContent.push(1002); /* DB ADDRESS */
+        csvContent.push(1001); /* START ADDRESS */
+        csvContent.push(1); /* BIT NUMBER */
       }
       const csvParser = new CSVParser();
       const content = csvParser.unparse({
@@ -1133,6 +1187,7 @@ export default {
       });
       const zip = await this.zipService.generateZip();
       this.zipService.downloadFile(zip, `${fileName}.zip`);
+      this.zipService.removeFile({ fileName: `${fileName}.csv` });
       this.setAlert({
         show: true,
         type: 'success',
@@ -1143,44 +1198,194 @@ export default {
     importData() {
       this.$refs.uploader.click();
     },
+    resetUploadData() {
+      this.incorrectProtocol = [];
+      this.invalidBit = [];
+      this.invalidDataType = [];
+      this.invalidParameterCategory = [];
+      this.invalidpaid = [];
+      this.invalidMultiplicationFactor = [];
+      this.invalidPLCParameter = [];
+      this.invalidNodeId = [];
+      this.duplicateCombination = [];
+      this.duplicateCombinationinList = [];
+      this.duplicateNames = [];
+      this.duplicateNameFromDB = [];
+      this.parametersToUpload = [];
+    },
     async onFilesChanged(e) {
+      // this.validateFlag = true;
+      this.savingImport = true;
       const files = e && e !== undefined ? e.target.files : null;
+      const ext = /^.+\.([^.]+)$/.exec(files[0].name);
+      const getFileExtension = ext == null ? 'Null input from upload' : ext[1];
+      if (getFileExtension !== 'csv' && getFileExtension !== 'CSV') {
+        this.savingImport = false;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'UPLOAD_ONLY_CSV',
+        });
+        document.getElementById('uploadFiles').value = null;
+        return;
+      }
       const csvParser = new CSVParser();
       const { data } = await csvParser.parse(files[0]);
-      if (data.length > 0) {
-        data.forEach((item) => {
+      if (data.length) {
+        // TODO - MOVE BELOW CODE TO A FUNCTION
+        this.resetUploadData();
+        data.forEach((item, index) => {
+          item.protocol = item.protocol.toUpperCase();
+          if (item.protocol !== this.selectedProtocol) {
+            this.incorrectProtocol.push({ row: index + 2, protocol: item.protocol });
+          }
+          if (!item.parametercategory || Number.isNaN(+item.parametercategory)) {
+            this.invalidParameterCategory.push({
+              row: index + 2,
+              category: item.parametercategory,
+            });
+          }
+          if (!item.paid || Number.isNaN(+item.paid)) {
+            this.invalidpaid.push({ row: index + 2, paid: item.paid });
+          }
+          if (!item.multiplicationfactor || Number.isNaN(+item.multiplicationfactor)) {
+            this.invalidMultiplicationFactor.push({
+              row: index + 2,
+              multiplicationfactor: item.multiplicationfactor,
+            });
+          }
+          /*
+          * Max Decimal (Required parameter)
+          * Max value 3 - if user does not define, setting value to 3
+          */
+          if (!item.maxdecimal || Number(item.maxdecimal) > 3) {
+            item.maxdecimal = 3;
+          }
+          if (this.selectedProtocol === 'ETHERNET') {
+            if (!item.plc_parameter || item.plc_parameter === '') {
+              this.invalidPLCParameter.push({ row: index + 2, plcParameter: item.plc_parameter });
+            }
+          }
+          /* Bit Number Validation - Protocol Specific */
+          if (this.selectedProtocol === 'SNAP7' || this.selectedProtocol === 'MELSEC') {
+            const re = /^[0-7]{1}$/;
+            if (!item.bitnumber || Number.isNaN(+item.bitnumber) || !re.test(item.bitnumber)) {
+              this.invalidBit.push({ row: index + 2, bitNumber: item.bitnumber });
+            }
+          }
+          if (this.selectedProtocol === 'OPCUA') {
+            if (!item.nodeid || item.nodeid === '') {
+              this.invalidNodeId.push({ row: index + 2, nodeid: item.nodeid });
+            }
+          }
           item.lineid = this.lineValue;
           item.sublineid = this.sublineValue;
           item.stationid = this.stationValue;
           item.substationid = this.substationValue;
-          if (this.stationList.length > 0) {
-            item.plcaddress = this.stationList
-              .filter((station) => this.stationValue === station.id)[0].plcipaddress;
+          if (item.sequence) {
+            item.sequence = Number(item.sequence);
           }
-          if (this.datatypeList.length > 0) {
-            item.isbigendian = this.datatypeList
-              .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].isbigendian
-              === 1;
-            item.isswapped = this.datatypeList
-              .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].isswapped
-              === 1;
-            // if (Number(item.datatypeList) === 11) {
-            //   item.size = this.datatypeList
-            //     .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].size;
-            // }
-            if (Number(item.datatype) !== 11) {
-              item.size = this.datatypeList
-                .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].size;
+          if (this.stationList.length) {
+            const selectedStationDetails = this.stationList
+              .filter((station) => this.stationValue === station.id)[0];
+            if (this.selectedProtocol === 'OPCUA') {
+              item.endpointurl = selectedStationDetails.endpointurl;
+            } else {
+              item.plcaddress = selectedStationDetails.plcipaddress;
             }
           }
-          item.protocol = item.protocol.toUpperCase();
-          item.name = item.name.toLowerCase().trim();
+          if (this.datatypeList.length) {
+            const dataTypeDetails = this.datatypeList
+              .filter((datatype) => Number(datatype.id) === Number(item.datatype));
+            if (dataTypeDetails.length) {
+              item.isbigendian = dataTypeDetails[0].isbigendian === 1;
+              item.isswapped = dataTypeDetails[0].isswapped === 1;
+              if (Number(item.datatype) !== 11) {
+                item.size = dataTypeDetails[0].size;
+              }
+            } else {
+              /* Data Type Validation Error */
+              this.invalidDataType.push({ row: index + 2, dataType: item.datatype });
+            }
+          }
+          item.name = item.name.toLowerCase().replace(/\W/g, '');
           item.assetid = 4;
-          delete item.monitorvalue;
-          delete item.status;
         });
+        const parameterNames = data.map((item) => item.name);
+        this.duplicateNames = parameterNames.map((item) => item)
+          .filter((value, index, self) => self.indexOf(value) !== index);
+        this.duplicateNameFromDB = this.parameterList
+          .filter((pl) => parameterNames.includes(pl.name));
+        this.duplicateNameFromDB = this.duplicateNameFromDB.map((duplicate) => duplicate.name);
+        if (this.selectedProtocol === 'SNAP7') {
+          const combination = data.map((item, index) => (
+            {
+              dbaddress: item.dbaddress,
+              startaddress: item.startaddress,
+              bitnumber: item.bitnumber,
+              datatype: item.datatype,
+              index,
+            }
+          ));
+          this.duplicateCombinationinList = combination.filter((v, i, a) => a.findIndex((t) => (
+            t.bitnumber === v.bitnumber
+            && t.dbaddress === v.dbaddress
+            && t.startaddress === v.startaddress
+            && t.datatype === v.datatype)) !== i);
+          this.parameterList.forEach((l) => {
+            data.forEach((d, index) => {
+              if (
+                Number(l.bitnumber) === Number(d.bitnumber)
+                && Number(l.dbaddress) === Number(d.dbaddress)
+                && Number(l.datatype) === Number(d.datatype)
+                && Number(l.startaddress) === Number(d.startaddress)
+              ) {
+                this.duplicateCombination.push({
+                  row: index + 2,
+                  name: d.name,
+                  bitnumber: d.bitnumber,
+                  dbaddress: d.dbaddress,
+                  datatype: d.datatype,
+                  startaddress: d.startaddress,
+                });
+              }
+            });
+          });
+        }
+        if (this.selectedProtocol === 'MELSEC') {
+          const combination = data.map((item, index) => (
+            {
+              startaddress: item.startaddress,
+              bitnumber: item.bitnumber,
+              datatype: item.datatype,
+              index,
+            }
+          ));
+          this.duplicateCombinationinList = combination.filter((v, i, a) => a.findIndex((t) => (
+            t.bitnumber === v.bitnumber
+            && t.startaddress === v.startaddress
+            && t.datatype === v.datatype)) !== i);
+          this.parameterList.forEach((l) => {
+            data.forEach((d, index) => {
+              if (
+                Number(l.bitnumber) === Number(d.bitnumber)
+                && Number(l.datatype) === Number(d.datatype)
+                && Number(l.startaddress) === Number(d.startaddress)
+              ) {
+                this.duplicateCombination.push({
+                  row: index + 2,
+                  name: d.name,
+                  bitnumber: d.bitnumber,
+                  datatype: d.datatype,
+                  startaddress: d.startaddress,
+                });
+              }
+            });
+          });
+        }
+        this.parametersToUpload = data;
+        this.$root.$emit('parameterCreation', true);
       } else {
-        this.validateFlag = false;
         this.savingImport = false;
         this.setAlert({
           show: true,
@@ -1188,229 +1393,158 @@ export default {
           message: 'IMPORT_EMPTY_FILE',
         });
       }
-      const dataList = data.concat(this.parameterList);
-      const nameList = dataList.map((item) => item.name);
-      if (new Set(nameList).size === nameList.length) {
-        if (this.protocol === 'SNAP7') {
-          const isBooleanList = dataList
-            .filter((dataItem) => dataItem.datatype === 12 || dataItem.datatype === '12');
-          const noBooleanList = dataList.filter(
-            (dataItem) => !(dataItem.datatype === 12 || dataItem.datatype === '12'),
-          );
-          if (isBooleanList.length) {
-            for (let i = 0; i < isBooleanList.length; i += 1) {
-              for (let k = i + 1; k < isBooleanList.length; k += 1) {
-                if (
-                  Number(isBooleanList[i].dbaddress)
-                   === Number(isBooleanList[k].dbaddress)
-                   && Number(isBooleanList[i].startaddress)
-                   === Number(isBooleanList[k].startaddress)
-                   && Number(isBooleanList[i].bitnumber)
-                   === Number(isBooleanList[k].bitnumber)) {
-                  this.setAlert({
-                    show: true,
-                    type: 'error',
-                    message: 'duplicate_parameter_Boolean_Bit',
-                  });
-                  document.getElementById('uploadFiles').value = null;
-                  return;
-                }
-              }
-            }
-          }
-          if (noBooleanList.length) {
-            for (let i = 0; i < noBooleanList.length; i += 1) {
-              for (let k = i + 1; k < noBooleanList.length; k += 1) {
-                if (
-                  Number(noBooleanList[i].dbaddress)
-                   === Number(noBooleanList[k].dbaddress)
-                   && Number(noBooleanList[i].startaddress)
-                   === Number(noBooleanList[k].startaddress)) {
-                  this.setAlert({
-                    show: true,
-                    type: 'error',
-                    message: 'duplicate_parameter_startaddress',
-                  });
-                  document.getElementById('uploadFiles').value = null;
-                  return;
-                }
-              }
-            }
-          }
-        }
-        const createResult = await this.createParameterList(data);
-        if (createResult) {
-          await this.getParameterListRecords(this.getQuery());
-          const tagList = [];
-          const traceabilityTagList = [];
-          // get information of traceability element
+    },
+    async addTags(uploadedParameter) {
+      await this.getParameterListRecords(this.parameterListQuery());
+      if (uploadedParameter && uploadedParameter.length) {
+        this.savingImport = true;
+        const processCategory = this.categoryList
+          .filter((category) => category.createprocesstags)
+          .map((cat) => +cat.id);
+        const productionCategory = this.categoryList
+          .filter((category) => category.createproductiontags)
+          .map((cat) => +cat.id);
+        const responseMessages = [];
+        let isError = false;
+        if (productionCategory.length) {
           const traceabilityElementDetails = await this.getElementDetails('traceability');
-          await this.getSubStationIdElement(this.substationValue);
-          // add by default mainid
-          tagList.push({
-            assetId: 4,
-            tagName: 'mainid',
-            tagDescription: 'mainid',
-            emgTagType: 'String',
-            tagOrder: 1,
-            connectorId: 2,
-            defaultValue: '',
-            elementId: this.subStationElementDeatils.element.id,
-            hide: false,
-            identifier: true,
-            interactionType: '',
-            mode: '',
-            required: true,
-            sampling: true,
-            lowerRangeValue: 1,
-            upperRangeValue: 1,
-            alarmFlag: true,
-            alarmId: 1,
-            derivedField: false,
-            derivedFunctionName: '',
-            derivedFieldType: '',
-            displayType: true,
-            displayUnit: 1,
-            isFamily: true,
-            familyQueryTag: '',
-            filter: true,
-            filterFromElementName: '',
-            filterFromTagName: '',
-            filterQuery: '',
-          });
-          data.forEach((item) => {
-            if (
-              Number(item.parametercategory) === 15
-               || Number(item.parametercategory) === 17
-               || Number(item.parametercategory) === 18) {
-              let dataTypeName = '';
-              if (
-                this.datatypeList
-                  .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name === 'String'
-              ) {
-                dataTypeName = 'String';
-              } else {
-                dataTypeName = 'Double';
-              }
-              const tagname = item.name;
-              tagList.push({
-                assetId: 4,
-                tagName: tagname.toLowerCase().trim(),
-                tagDescription: item.name,
-                emgTagType: dataTypeName,
-                tagOrder: 1,
-                connectorId: 2,
-                defaultValue: '',
-                elementId: this.subStationElementDeatils.element.id,
-                hide: false,
-                identifier: true,
-                interactionType: '',
-                mode: '',
-                required: true,
-                sampling: true,
-                lowerRangeValue: 1,
-                upperRangeValue: 1,
-                alarmFlag: true,
-                alarmId: 1,
-                derivedField: false,
-                derivedFunctionName: '',
-                derivedFieldType: '',
-                displayType: true,
-                displayUnit: 1,
-                isFamily: true,
-                familyQueryTag: '',
-                filter: true,
-                filterFromElementName: '',
-                filterFromTagName: '',
-                filterQuery: '',
-              });
-              // Add tags to Traceability element
-              traceabilityTagList.push({
-                assetId: 4,
-                tagName: `${this.substationValue}_${tagname.toLowerCase().trim()}`,
-                tagDescription: `${this.substationValue}_${item.name}`,
-                emgTagType: dataTypeName,
-                tagOrder: 1,
-                connectorId: 2,
-                defaultValue: '',
-                elementId: traceabilityElementDetails.element.id,
-                hide: false,
-                identifier: true,
-                interactionType: '',
-                mode: '',
-                required: true,
-                sampling: true,
-                lowerRangeValue: 1,
-                upperRangeValue: 1,
-                alarmFlag: true,
-                alarmId: 1,
-                derivedField: false,
-                derivedFunctionName: '',
-                derivedFieldType: '',
-                displayType: true,
-                displayUnit: 1,
-                isFamily: true,
-                familyQueryTag: '',
-                filter: true,
-                filterFromElementName: '',
-                filterFromTagName: '',
-                filterQuery: '',
-              });
+          const traceabilityTags = [];
+          if (!traceabilityElementDetails) {
+            const elementProperties = {
+              ...elementsAndTags[0].element,
+            };
+            const elementId = await this.createElement(elementProperties);
+            const tagDetails = {
+              ...elementsAndTags[0].tags,
+            };
+            tagDetails.tagName = 'mainid';
+            tagDetails.tagDescription = 'mainid';
+            tagDetails.emgTagType = 'String';
+            tagDetails.elementId = elementId;
+            traceabilityTags.push(tagDetails);
+            const traceabilityParameterTags = this.generateTagsData(uploadedParameter, elementId, productionCategory, 'production');
+            if (traceabilityParameterTags && traceabilityParameterTags.length) {
+              traceabilityTags.push(...traceabilityParameterTags);
             }
-          });
-          await this.createTagElement(tagList);
-          // TODO - Check response "this.createElementResponse"
-          if (this.createElementResponse && this.createElementResponse.length) {
-            let payloadData = [];
-            tagList.forEach((l) => {
-              const tag = this.createElementResponse
-                .filter((f) => f.tagName === l.tagName);
-              if (!tag[0].created) {
-                payloadData.push({
-                  elementId: l.elementId,
-                  tagId: tag[0].tagId,
-                  status: 'ACTIVE',
-                });
-              }
-            });
-            await this.updateTagStatus(payloadData);
-            // updates tags of traceability elements
-            await this.createTagElement(traceabilityTagList);
-            payloadData = [];
-            traceabilityTagList.forEach((l) => {
-              const tag = this.createElementResponse
-                .filter((f) => f.tagName === l.tagName);
-              if (!tag[0].created) {
-                payloadData.push({
-                  elementId: l.elementId,
-                  tagId: tag[0].tagId,
-                  status: 'ACTIVE',
-                });
-              }
-            });
-            await this.updateTagStatus(payloadData);
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'IMPORT_PARAMETER_LIST',
-            });
           } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: 'ELEMENT_NOT_CREATED',
-            });
+            const elementId = traceabilityElementDetails.element.id;
+            const traceabilityParameterTags = this.generateTagsData(
+              uploadedParameter,
+              elementId,
+              productionCategory,
+              'production',
+            );
+            if (traceabilityParameterTags && traceabilityParameterTags.length) {
+              traceabilityTags.push(...traceabilityParameterTags);
+            }
           }
+          if (traceabilityTags.length) {
+            const response = await this.createTags(traceabilityTags);
+            if (response) {
+              responseMessages.push('TRACEABILITY_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('TRACEABILITY_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
+          }
+          const productionSubstationDetails = await this.getElementDetails(`production_${this.substationValue}`);
+          const productionElementId = productionSubstationDetails.element.id;
+          const productionTags = [];
+          const productionParameterTags = this.generateTagsData(
+            uploadedParameter,
+            productionElementId,
+            productionCategory,
+            null,
+          );
+          if (productionParameterTags && productionParameterTags.length) {
+            productionTags.push(...productionParameterTags);
+          }
+          if (productionTags.length) {
+            const response = await this.createTags(productionTags);
+            if (response) {
+              responseMessages.push('PRODUCTION_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PRODUCTION_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
+          }
+        } else {
+          responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
+          responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
         }
-        document.getElementById('uploadFiles').value = null;
-      } else {
+        if (processCategory.length) {
+          const processSubstationDetails = await this.getElementDetails(`process_${this.substationValue}`);
+          const processElementId = processSubstationDetails.element.id;
+          const processTags = [];
+          const processParameterTags = this.generateTagsData(
+            uploadedParameter,
+            processElementId,
+            processCategory,
+            null,
+          );
+          if (processParameterTags && processParameterTags.length) {
+            processTags.push(...processParameterTags);
+          }
+          if (processTags.length) {
+            const response = await this.createTags(processTags);
+            if (response) {
+              responseMessages.push('PROCESS_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PROCESS_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+          }
+        } else {
+          responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+        }
+        let messageType = 'success';
+        if (isError) {
+          messageType = 'error';
+        }
         this.setAlert({
           show: true,
-          type: 'error',
-          message: 'duplicate_parameter_name',
+          type: messageType,
+          message: responseMessages,
         });
-        document.getElementById('uploadFiles').value = null;
       }
+      this.savingImport = false;
+      document.getElementById('uploadFiles').value = null;
+    },
+    generateTagsData(parameters, elementId, allowedCategories, prefix) {
+      const tagArray = [];
+      parameters.forEach((item) => {
+        if (allowedCategories.includes(+item.parametercategory)) {
+          const tagDetails = {
+            ...elementsAndTags[0].tags,
+          };
+          let tagName = item.name.toLowerCase().trim();
+          let tagDescription = item.name;
+          if (prefix) {
+            tagName = `${prefix}_${tagName}`;
+            tagDescription = `${prefix}_${tagDescription}`;
+          }
+          tagDetails.elementId = elementId;
+          tagDetails.tagName = tagName;
+          tagDetails.tagDescription = tagDescription;
+          const dataTypeName = this.datatypeList
+            .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name;
+          let dataType = 'Double';
+          if (dataTypeName === 'String') {
+            dataType = 'String';
+          } else if (dataTypeName === 'Boolean') {
+            dataType = 'Boolean';
+          }
+          tagDetails.emgTagType = dataType;
+          tagArray.push(tagDetails);
+        }
+      });
+      return tagArray;
     },
     addToZip(file) {
       this.zipService.addFile(file);
@@ -1419,6 +1553,7 @@ export default {
   components: {
     AddParameter,
     ParameterFilter,
+    ProceedDialog,
   },
 };
 </script>

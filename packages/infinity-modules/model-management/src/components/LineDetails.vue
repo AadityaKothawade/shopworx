@@ -48,18 +48,18 @@
         v-for="subline in lineDetails"
         :key="subline.id"
       >
-        <v-col cols="3" class="py-0">
+        <v-col cols="3">
           {{ subline.name }}
         </v-col>
-        <v-col cols="9" class="py-0">
+        <v-col cols="9">
           <v-row
             v-for="station in subline.stations"
             :key="station.id"
           >
-            <v-col cols="4" class="py-0">
+            <v-col cols="4">
               {{ station.name }}
             </v-col>
-            <v-col cols="8" class="py-0">
+            <v-col cols="8">
               <v-row
                 v-for="substation in station.substations"
                 :key="substation.id"
@@ -67,7 +67,7 @@
                 <v-col cols="6" class="py-0 pl-4">
                   {{ substation.name }}
                 </v-col>
-                <v-col cols="6" class="py-0">
+                <v-col cols="6">
                   <v-row
                     v-for="process in substation.processes"
                     :key="process.id"

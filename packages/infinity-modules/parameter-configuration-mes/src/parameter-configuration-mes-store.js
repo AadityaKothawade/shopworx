@@ -27,6 +27,7 @@ export default ({
     subStationElementDeatils: [],
     createElementResponse: [],
     protocol: '',
+    validationsPassed: false,
   },
   mutations: {
     setProtocol: set('protocol'),
@@ -54,17 +55,28 @@ export default ({
     setSelectedParameterDatatype: set('selectedParameterDatatype'),
     setSubStationIdDeatils: set('subStationElementDeatils'),
     setCreateElementResponse: set('createElementResponse'),
+    setCreateParam: set('validationsPassed'),
   },
   actions: {
-    createTagElement: async ({ commit, dispatch }, payload) => {
+    createElement: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/createElement',
+        { element: payload },
+        { root: true },
+      );
+      return created;
+    },
+    createTags: async ({ dispatch }, payload) => {
       const element = await dispatch(
         'element/createElementTags',
         payload,
         { root: true },
       );
       if (element) {
-        commit('setCreateElementResponse', element);
+        // commit('setCreateElementResponse', element);
+        return true;
       }
+      return false;
     },
     getElementDetails: async ({ dispatch }, elementName) => {
       const element = await dispatch(
@@ -290,7 +302,7 @@ export default ({
         item.number = key + 1;
         item.datatype = Number(item.datatype);
         if (lineList.length) {
-          item.line = lineList.filter((line) => Number(line.id) === item.lineid)[0].name;
+          item.line = lineList.filter((line) => Number(line.id) === Number(item.lineid))[0].name;
         }
         if (subLineList.length) {
           item.subline = subLineList
