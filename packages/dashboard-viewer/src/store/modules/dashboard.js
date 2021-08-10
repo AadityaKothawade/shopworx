@@ -1,6 +1,7 @@
 import { set } from '@shopworx/services/util/store.helper';
 import SiteService from '@shopworx/services/api/site.service';
 import UserService from '@shopworx/services/api/user.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 const ELEMENTS = {
   DEVICES: 'devices',
@@ -11,11 +12,13 @@ export default ({
     readyState: 0,
     deviceId: '',
     isDeviceElemAvailable: false,
+    machines: [],
   },
   mutations: {
     setReadyState: set('readyState'),
     setDeviceId: set('deviceId'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
+    setMachines: set('machines'),
   },
   actions: {
     getDeviceElement: async ({ commit, dispatch }) => {
@@ -166,6 +169,31 @@ export default ({
         return false;
       }
       return false;
+    },
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+  },
+  getters: {
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          name: machinename,
+        }));
+      }
+      return machineList;
     },
   },
 });
