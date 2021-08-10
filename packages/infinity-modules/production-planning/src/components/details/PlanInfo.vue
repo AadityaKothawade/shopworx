@@ -6,7 +6,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ machine }}
+      {{ machine }} <span v-if="trial" class="ml-2">(Trial plan)</span>
       <v-spacer></v-spacer>
       <v-chip
         label
@@ -167,6 +167,9 @@ export default {
     },
     status() {
       return this.selectedPlan[0].status;
+    },
+    trial() {
+      return this.selectedPlan[0].trial;
     },
     part() {
       return this.selectedPlan[0].partname;
