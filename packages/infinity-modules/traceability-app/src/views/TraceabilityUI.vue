@@ -540,10 +540,10 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
+        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
@@ -586,10 +586,10 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
+        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
