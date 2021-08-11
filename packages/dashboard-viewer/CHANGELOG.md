@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status timeout ([068ee10](https://bitbucket.org/entrib/shopworx/commits/068ee100f96a303ef7af16e163f0e8fe898176b6))
+
+
+### Features
+
+* **dashboard-viewer:** auto reload last casted dashboard, if exists ([c577d6d](https://bitbucket.org/entrib/shopworx/commits/c577d6d9f586e62cad18cc30ff0a5e8409e5e0ea))
+
+
+
+
+
 ## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer
