@@ -96,7 +96,7 @@
   },
   "login": {
     "title": "Log in to OAS",
-    "subTitle": "Use your ShopWorx Account",
+    "subTitle": "Use your Seahawk Account",
     "identifier": "Email or phone",
     "password": "Password",
     "otp": "OTP",
@@ -122,7 +122,7 @@
   },
   "register": {
     "account": {
-      "title": "Update your ShopWorx Account",
+      "title": "Update your Seahawk Account",
       "update": "Update account",
       "firstName": "First name",
       "lastName": "Last name",
@@ -130,12 +130,12 @@
       "phone": "Phone"
     },
     "password": {
-      "title": "Update your ShopWorx Password",
+      "title": "Update your Seahawk Password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
       "update": "Update password"
     },
-    "updated": "Your ShopWorx account is updated!"
+    "updated": "Your Seahawk account is updated!"
   },
   "modules": {
     "home": "Home",
