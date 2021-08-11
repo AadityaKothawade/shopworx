@@ -1309,7 +1309,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseproductionlog" Description="Shift wise production log" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="firstcycle" Field="cyclestarttime" /><Key Name="lastcycle" Field="cycleendtime" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseproductionlog" Description="Shift wise production log" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shift" /><GroupField Name="firstcycle" Field="cyclestarttime" GroupFunction="First" /><GroupField Name="lastcycle" Field="cycleendtime" GroupFunction="Last" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *#"production" : [#*
@@ -1336,9 +1336,9 @@ export default [
             *##set($shift = $cycle.get("_id").shift)#*
             *##set($planid = $cycle.get("_id").planid)#*
             *##set($partname = $cycle.get("_id").partname)#*
-            *##set($firstcycle = $cycle.get("_id").firstcycle)#*
+            *##set($firstcycle = $cycle.get("firstcycle"))#*
             *##set($firstcycle = $math.div($firstcycle, 1))#*
-            *##set($lastcycle = $cycle.get("_id").lastcycle)#*
+            *##set($lastcycle = $cycle.get("lastcycle"))#*
             *##set($lastcycle = $math.div($lastcycle, 1))#*
             *##set($produced = $cycle.get("actualquantity"))#*
             *##foreach($rj in $rejection)#*
@@ -1869,7 +1869,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproduction" Description="Hourly Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproduction" Description="Hourly Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="trial" Field="trial" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Machine Production",#*
       *#"aggFunc" : "sum",#*
@@ -1880,10 +1880,12 @@ export default [
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
-        *#{"name": "rejected", "type": "Long", "description": "Rejected"}#*
+        *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"}#*
       *#],#*
       *#"reportData" : [#*
         *##set($cycletime = $resultmap.cycletime)#*
@@ -1902,6 +1904,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -1911,9 +1915,12 @@ export default [
         *##set($hour = $cycle.get("_id").hour)#*
         *##set($displayHour = $cycle.get("_id").displayHour)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
@@ -1936,10 +1943,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
-          *#"rejected": $rejected#*
+          *#"rejected": $rejected,#*
+          *#"purged": $purged#*
         *#}#*
         *##set($count=$count+1)#*
         *##end#*
@@ -1993,7 +2002,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="trial" Field="trial" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Machine Production",#*
       *#"aggFunc" : "sum",#*
@@ -2004,10 +2013,12 @@ export default [
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
         *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"},#*
         *#{"name": "rework", "type": "Long", "description": "Rework"},#*
         *#{"name": "scrap", "type": "Long", "description": "Scrap (kg)"}#*
       *#],#*
@@ -2030,6 +2041,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -2040,9 +2053,12 @@ export default [
         *##set($day = $cycle.get("_id").day)#*
         *##set($shift = $cycle.get("_id").shift)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
@@ -2076,10 +2092,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
           *#"rejected": $rejected,#*
+          *#"purged": $purged,#*
           *#"rework": $reworkqty,#*
           *#"scrap": $scrapweight#*
         *#}#*
@@ -2135,7 +2153,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="trial" Field="trial" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Machine Production",#*
       *#"aggFunc" : "sum",#*
@@ -2145,10 +2163,12 @@ export default [
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
         *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"},#*
         *#{"name": "rework", "type": "Long", "description": "Rework"},#*
         *#{"name": "scrap", "type": "Long", "description": "Scrap (kg)"}#*
       *#],#*
@@ -2171,6 +2191,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -2180,9 +2202,12 @@ export default [
         *##set($month = $cycle.get("_id").month)#*
         *##set($day = $cycle.get("_id").day)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
@@ -2215,10 +2240,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
           *#"rejected": $rejected,#*
+          *#"purged": $purged,#*
           *#"rework": $reworkqty,#*
           *#"scrap": $scrapweight#*
         *#}#*
