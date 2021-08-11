@@ -12,7 +12,7 @@
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.planid="{ item }">
-      <plan-id-template :planid="item.planid" />
+      <plan-id-template :planid="item.planid" :trial="item.trial" />
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.actualstart="{ item }">

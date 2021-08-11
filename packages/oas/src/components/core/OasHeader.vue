@@ -8,7 +8,7 @@
     <img
       :src="require(`@shopworx/assets/logo/${logoName}.png`)"
       contain
-      class="mb-2 mr-4"
+      class="mr-4"
       height="38"
     />
     <v-toolbar-title
@@ -48,8 +48,8 @@ export default {
     ...mapState('helper', ['extendedHeader']),
     logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? 'hitachi-dark'
+        : 'hitachi-light';
     },
   },
 };
