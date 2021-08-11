@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status timeout ([068ee10](https://bitbucket.org/entrib/shopworx/commits/068ee100f96a303ef7af16e163f0e8fe898176b6))
+
+
+### Features
+
+* **tire-building:** added cycle submission for carcass ([952b61f](https://bitbucket.org/entrib/shopworx/commits/952b61f55e3ff7cc39f99fa33ea0070b90394478))
+
+
+
+
+
 ## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
 
 

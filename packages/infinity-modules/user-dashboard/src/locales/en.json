@@ -24,7 +24,7 @@
   "produced": "Produced",
   "accepted": "Accepted",
   "rejected": "Rejected",
-  "machine": "Machine",
+  "machinename": "Machine",
   "downtimeStart": "Downtime start",
   "downtimeEnd": "Downtime end",
   "reason": "Reason",

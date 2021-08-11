@@ -405,13 +405,16 @@ export default ({
             if (isApp) {
               module.details.forEach((detail) => {
                 const isExternal = detail.webAppLink.includes('/#');
-                modules.items.push({
-                  id: detail.id,
-                  icon: detail.iconURL,
-                  to: detail.webAppLink,
-                  title: detail.webAppName,
-                  external: isExternal,
-                });
+                const isOasApp = detail.webAppLink.includes('/oas/#/');
+                if (!isOasApp) {
+                  modules.items.push({
+                    id: detail.id,
+                    icon: detail.iconURL,
+                    to: detail.webAppLink,
+                    title: detail.webAppName,
+                    external: isExternal,
+                  });
+                }
               });
             } else if (isReport) {
               modules.items.push({ header: module.moduleName });

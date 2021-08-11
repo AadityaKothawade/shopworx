@@ -1,0 +1,10 @@
+{
+  "shopfloorDashboard": {
+    "titleshift": "Shift-wise shopfloor dashboard",
+    "titlehour": "Hourly shopfloor dashboard",
+    "light": "Light",
+    "dark": "Dark",
+    "hour": "Hourly",
+    "shift": "Shift-wise"
+  }
+}

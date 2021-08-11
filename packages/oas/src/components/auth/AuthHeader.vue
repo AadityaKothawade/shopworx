@@ -20,8 +20,8 @@ export default {
   computed: {
     shopworxLogo() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? 'hitachi-dark'
+        : 'hitachi-light';
     },
   },
 };

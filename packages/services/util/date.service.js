@@ -12,6 +12,7 @@ import {
   isFirstDayOfMonth,
   isLastDayOfMonth,
   isBefore,
+  getDayOfYear
 } from 'date-fns';
 
 import {
@@ -81,6 +82,12 @@ export const formatDate = (date, form, options = {}) => {
   const opt = Object.assign(options, { locale });
   return format(date, form, opt);
 };
+
+/**
+ * 
+ * @param {Date} date
+ */
+export const dayOfYear = (date) => getDayOfYear(date);
 
 /**
  * 
