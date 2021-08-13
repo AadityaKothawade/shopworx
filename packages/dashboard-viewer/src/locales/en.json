@@ -82,7 +82,16 @@
     "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
     "poProductionDashboard": "Overall Production Information",
-    "poPredictionDashboard": "Overall Prediction Information",
-    "rstProcessDashboard": "Process Dashboard"
+    "rstProcessDashboard": "Process Dashboard",
+    "poPredictionDashboard": "Overall Prediction Information"
+  },
+  "snackbar": {
+    "close": "Close",
+    "redirectToLogin": "Redirecting in {time}"
+  },
+  "success": {
+    "DASHBOARD_UPDATED": "Dashboard Updated!",
+    "DASHBOARD_CREATED": "Dashboard created!",
+    "DASHBOARD_DELETED": "Dashboard deleted!"
   }
 }

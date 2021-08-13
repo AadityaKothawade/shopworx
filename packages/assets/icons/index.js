@@ -25,6 +25,7 @@ export default {
     shopfloorDashboard: 'mdi-view-dashboard-outline',
     maintenanceDashboard: 'mdi-hammer-wrench',
     utilityDashboard: 'mdi-flash-outline',
+    customDashboard: 'mdi-monitor-dashboard',
     energyDashboard: 'mdi-flash-outline',
     utility: 'mdi-flash-outline',
     processDashboard: 'mdi-gauge',
