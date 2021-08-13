@@ -355,14 +355,14 @@ export default {
           name: 'Clock',
           value: 'clock-widget',
         },
-        {
+        /* {
           name: 'Production',
           value: 'production-widget',
         },
         {
           name: 'Machine OEE',
           value: 'machineoee-widget',
-        },
+        }, */
         {
           name: 'Machine Downtime',
           value: 'machinedowntime-widget',
