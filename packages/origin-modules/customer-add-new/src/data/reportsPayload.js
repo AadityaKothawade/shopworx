@@ -4679,7 +4679,6 @@ export default [
         reportObjectname: 'taskstatus',
         reportObjectDesc: 'taskstatus',
         reportObjectParameters: [
-          'start',
           'end',
           'siteid',
         ],
@@ -4688,7 +4687,6 @@ export default [
         reportObjectname: 'delayedtask',
         reportObjectDesc: 'delayedtask',
         reportObjectParameters: [
-          'start',
           'end',
           'siteid',
         ],
