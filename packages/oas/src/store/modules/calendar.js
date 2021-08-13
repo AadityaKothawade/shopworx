@@ -11,8 +11,8 @@ export default ({
     setBusinessHours: set('businessHours'),
   },
   actions: {
-    getBusinessTime: async ({ commit }, timestamp) => {
-      const { data } = await SiteService.getBusinessTime(timestamp || Date.now());
+    getBusinessTime: async ({ commit }, timestamp = Date.now()) => {
+      const { data } = await SiteService.getBusinessTime(timestamp);
       if (data) {
         commit('setBusinessTime', data);
         return data;

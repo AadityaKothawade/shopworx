@@ -149,11 +149,7 @@ export default {
     ...mapState('newCustomer', ['customerData']),
     tags() {
       return this.assetInfo.tags
-        .filter((t) => (
-          t.tagName !== 'assetid'
-          && t.tagName !== 'manualplanstart'
-          && t.tagName !== 'manualplanstop'
-        ));
+        .filter((t) => !t.hide);
     },
     beginDate() {
       return formatDate(this.licenseTimestamp, 'dd-MM-yyyy');

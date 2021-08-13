@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import DashboardHeader from '../components/DashboardHeader.vue';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
@@ -69,6 +69,20 @@ export default {
         ? 'shopworx-dark'
         : 'shopworx-light';
     },
+  },
+  methods: {
+    ...mapActions('dashboard', ['getLastDashboardURL']),
+    ...mapActions('auth', ['initAuth']),
+    setDashboard(url) {
+      this.initAuth();
+      this.$router.replace({ path: url });
+    },
+  },
+  async created() {
+    const url = await this.getLastDashboardURL();
+    if (url) {
+      this.setDashboard(url);
+    }
   },
 };
 </script>

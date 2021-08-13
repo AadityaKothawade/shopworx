@@ -6,11 +6,13 @@ class SessionService {
   }
 
   setSession(session) {
-    return Cookies.set('sessionId', session, { path: '/' });
+    Cookies.set('sessionId', session, { path: '/' });
+    Cookies.set('JSESSIONID', session, { path: '/' });
   }
 
   removeSession() {
-    return Cookies.remove('sessionId');
+    Cookies.remove('sessionId');
+    Cookies.remove('JSESSIONID');
   }
 }
 

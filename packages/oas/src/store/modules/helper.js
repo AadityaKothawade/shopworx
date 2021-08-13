@@ -50,6 +50,7 @@ export default ({
     extendedHeader: false,
     oasLoading: false,
     isConnected: true,
+    serverTime: new Date().getTime(),
   },
   mutations: {
     setAlert: set('alert'),
@@ -63,6 +64,7 @@ export default ({
     setIsConnected: set('isConnected'),
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
+    setServerTime: set('serverTime'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {
@@ -70,6 +72,7 @@ export default ({
       try {
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
+          commit('setServerTime', data.results);
           commit('setIsConnected', true);
           return true;
         }

@@ -68,6 +68,22 @@ export default ({
       return elementId;
     },
 
+    getLastDashboardURL: async ({ dispatch, state }) => {
+      const { deviceId } = state;
+      const result = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'devices',
+          query: `?query=deviceid=="${deviceId}"%26%26status=="CAST"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (result && result.length) {
+        return result[0].dashboardurl;
+      }
+      return false;
+    },
+
     createTV: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',

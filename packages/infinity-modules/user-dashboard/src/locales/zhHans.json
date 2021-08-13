@@ -24,7 +24,7 @@
   "produced": "制作",
   "accepted": "公认",
   "rejected": "拒绝了",
-  "machine": "机器",
+  "machinename": "机器",
   "downtimeStart": "停机时间开始",
   "downtimeEnd": "停机结束",
   "reason": "原因",

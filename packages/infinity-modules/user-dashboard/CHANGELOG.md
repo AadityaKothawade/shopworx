@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Bug Fixes
+
+* **user-dashboard:** fixed i18n for machine in downtime widget ([98213fa](https://bitbucket.org/entrib/shopworx/commits/98213fa26801352fa53f0b57a23f379a51289a51))
+
+
+
+
+
 ## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
 
 **Note:** Version bump only for package @shopworx/user-dashboard
