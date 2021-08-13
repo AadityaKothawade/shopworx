@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** added standard as default tab for dashboard list ([71dd341](https://bitbucket.org/entrib/shopworx/commits/71dd341e3d2e7a7d58a47555ed83b72e3fa53d5a))
+* **user-dashboard:** fixed rejection for partname with special chars ([273912a](https://bitbucket.org/entrib/shopworx/commits/273912a6b16a0f2d57d3d9bfe7bfea2f5a397d39))
+
+
+### Features
+
+* **custom-dashboard:** added drag and drop feature ([7d968ef](https://bitbucket.org/entrib/shopworx/commits/7d968ef099a923a03736f17b5bedd02728faafaa))
+* **dashboard-viewer:** added machine quality widget ([0edb65c](https://bitbucket.org/entrib/shopworx/commits/0edb65ce6f6b3b5cc9d855f17e7bb54f4c817d83))
+* **energy-dashboard:** added machine descriotion as card title ([f766c28](https://bitbucket.org/entrib/shopworx/commits/f766c280a5ea28cad673917e642ff1de080de961))
+* **IDAP-login:** added IDAP login SSO login functionality ([9249cd7](https://bitbucket.org/entrib/shopworx/commits/9249cd709f08fa059599cd10d11ba6efa328ac24))
+* **logo:** added new hitachi-camso logo for OAS ([4f21f37](https://bitbucket.org/entrib/shopworx/commits/4f21f37d78943a3ed14f6cc54c4ebb8644aea7f6))
+* **maintenance-dashboard:** added maintenance dashboard widgets ([2068588](https://bitbucket.org/entrib/shopworx/commits/2068588f1693dfb9251297f41376734aabfd5a81))
+* **new-dashboard:** added machine downtime widget ([f46523c](https://bitbucket.org/entrib/shopworx/commits/f46523cecb76452010e3235d538c78f18a74db58))
+* **new-dashboard:** added machine rejection widget ([8380829](https://bitbucket.org/entrib/shopworx/commits/8380829786241682eea6718a06393e9342ecd754))
+* **new-dashboard:** added production and footer widgets ([a5c627e](https://bitbucket.org/entrib/shopworx/commits/a5c627e5d195e23806d9d02cde529386ffac8239))
+* **oas:** updated ShopWorx to Seahawk ([39f997e](https://bitbucket.org/entrib/shopworx/commits/39f997e8678f1d09b98c48d3c74b14e0da900e7d))
+* **origin:** added maintenace and custom dashboard reports ([67f9b80](https://bitbucket.org/entrib/shopworx/commits/67f9b809e94fff0f32f4ef7f629acb82d61a08ae))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 

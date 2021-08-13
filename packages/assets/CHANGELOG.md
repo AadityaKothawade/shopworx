@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Features
+
+* **logo:** added new hitachi-camso logo for OAS ([4f21f37](https://bitbucket.org/entrib/shopworx/commits/4f21f37d78943a3ed14f6cc54c4ebb8644aea7f6))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 **Note:** Version bump only for package @shopworx/assets

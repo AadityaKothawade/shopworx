@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Features
+
+* **oas:** updated ShopWorx to Seahawk ([39f997e](https://bitbucket.org/entrib/shopworx/commits/39f997e8678f1d09b98c48d3c74b14e0da900e7d))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 

@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Features
+
+* **custom-dashboard:** added drag and drop feature ([7d968ef](https://bitbucket.org/entrib/shopworx/commits/7d968ef099a923a03736f17b5bedd02728faafaa))
+* **energy-dashboard:** added machine descriotion as card title ([f766c28](https://bitbucket.org/entrib/shopworx/commits/f766c280a5ea28cad673917e642ff1de080de961))
+* **maintenance-dashboard:** added maintenance dashboard widgets ([2068588](https://bitbucket.org/entrib/shopworx/commits/2068588f1693dfb9251297f41376734aabfd5a81))
+* **origin:** added maintenace and custom dashboard reports ([67f9b80](https://bitbucket.org/entrib/shopworx/commits/67f9b809e94fff0f32f4ef7f629acb82d61a08ae))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 
