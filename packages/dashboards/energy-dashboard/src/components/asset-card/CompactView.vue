@@ -8,7 +8,7 @@
       <v-list-item two-line>
         <v-list-item-content>
           <v-list-item-title class="white--text d-flex justify-space-between">
-            {{ meter.metername }}
+            {{ meter.meterdescription || meter.metername }}
             <span>
               {{ meter.consumption }} kWh
             </span>

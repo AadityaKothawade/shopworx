@@ -1,6 +1,9 @@
 import Cookies from 'js-cookie';
-
 class SessionService {
+  getIdapToken() {
+    return Cookies.get('idap-at');
+  }
+
   getSession() {
     return Cookies.get('sessionId');
   }
