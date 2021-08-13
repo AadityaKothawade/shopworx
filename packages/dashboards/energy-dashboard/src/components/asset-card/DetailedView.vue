@@ -12,7 +12,7 @@
     >
       <v-card-title class="headline font-weight-medium justify-space-between pb-0">
         <div>
-          {{ meter.metername }}
+          {{ meter.meterdescription || meter.metername }}
         </div>
       </v-card-title>
       <div class="d-inline-block" style="width:60%">
