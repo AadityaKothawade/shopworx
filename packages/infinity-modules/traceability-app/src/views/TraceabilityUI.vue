@@ -609,7 +609,9 @@ export default {
       await Promise.all(this.subStationList.map(async (s) => {
         const elementDetails = await this.getProcessElement(s.id);
         if (elementDetails) {
-          elementDetails.tags.forEach((element) => {
+          let { tags } = elementDetails;
+          tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+          tags.forEach((element) => {
             if (element.tagName !== 'mainid') {
               const data = this.processParametersheader
                 .filter((p) => p === element.tagName);
