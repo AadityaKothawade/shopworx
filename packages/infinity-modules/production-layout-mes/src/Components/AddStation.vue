@@ -141,14 +141,12 @@
                 hint="Hint: opc.tcp://127.0.0.1:1010"
                 v-model="newStation.endpointurl"
                 :rules="endpointUrlRules"
-                required
                 type="text"
                 dense
               ></v-text-field>
               <v-text-field
                 label="Device IP Address"
                 :rules="plcRules"
-                required
                 class="mb-3"
                 hint="Hint: 127.168.1.1"
                 v-model="newStation.plcipaddress"

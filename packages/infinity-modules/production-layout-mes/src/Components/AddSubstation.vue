@@ -252,8 +252,6 @@ export default {
             (f) => f.id === this.selectedSubstationLine.sublineid,
           )[0].ismainline,
           lineid: this.selectedSubstationLine.lineid,
-          paramconfigured: true,
-          realparamconfigured: true,
           assetid: this.assetId,
         };
         let created = false;
