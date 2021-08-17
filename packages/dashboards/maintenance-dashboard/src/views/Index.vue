@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from 'vuex';
+import { mapMutations, mapState, mapActions } from 'vuex';
 import ConfigDrawer from '../components/ConfigDrawer.vue';
 import ShopfloorLoading from '../components/ShopfloorLoading.vue';
 
@@ -22,8 +22,18 @@ export default {
     ShopfloorLoading,
   },
   async created() {
+    this.setLoading(true);
     this.setShowHeaderButtons(true);
+    const self = this;
+    await this.getShifts();
+    await this.getBusinessTime();
+    await this.getReportData();
+    this.timeInterval = setInterval(async () => {
+      await self.getBusinessTime();
+      await self.getReportData();
+    }, 60000);
     this.setQueryParams();
+    this.setLoading(false);
   },
   watch: {
     // eslint-disable-next-line
@@ -53,6 +63,11 @@ export default {
     ]),
     ...mapMutations('helper', [
       'setShowHeaderButtons',
+    ]),
+    ...mapActions('maintenanceDashboard', [
+      'getBusinessTime',
+      'getReportData',
+      'getShifts',
     ]),
     setQueryParams() {
       const { query } = this.$route;
