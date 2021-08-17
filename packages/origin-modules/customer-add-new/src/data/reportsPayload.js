@@ -54,7 +54,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="firstcycle" Field="cyclestarttime" /><Key Name="lastcycle" Field="cycleendtime" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shift" /><GroupField Name="firstcycle" Field="cyclestarttime" GroupFunction="First" /><GroupField Name="lastcycle" Field="cycleendtime" GroupFunction="Last" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *#"production" : [#*
@@ -81,9 +81,9 @@ export default [
             *##set($shift = $cycle.get("_id").shift)#*
             *##set($planid = $cycle.get("_id").planid)#*
             *##set($partname = $cycle.get("_id").partname)#*
-            *##set($firstcycle = $cycle.get("_id").firstcycle)#*
+            *##set($firstcycle = $cycle.get("firstcycle"))#*
             *##set($firstcycle = $math.div($firstcycle, 1))#*
-            *##set($lastcycle = $cycle.get("_id").lastcycle)#*
+            *##set($lastcycle = $cycle.get("lastcycle"))#*
             *##set($lastcycle = $math.div($lastcycle, 1))#*
             *##set($produced = $cycle.get("actualquantity"))#*
             *##foreach($rj in $rejection)#*
@@ -1689,7 +1689,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergydashboard" Description="Hourly Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; hour == hourVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergydashboard" Description="Hourly Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; hour == hourVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *##set($meters = $resultmap.meter)#*
@@ -1701,12 +1701,15 @@ export default [
             *#,#* 
           *##end#*
           *#{#*
+            *##set($meterdescription = null)#*
             *##set($metercode = $meter.get("_id").metercode)#*
             *##set($metername = $meter.get("_id").metername)#*
             *##set($metergroup = $meter.get("_id").metergroup)#*
+            *##set($meterdescription = $meter.get("_id").meterdescription)#*
             *#"metercode": $metercode,#*
             *#"metername": $metername,#*
             *#"metergroup": $metergroup,#*
+            *#"meterdescription": $meterdescription,#*
             *##set($meterstatus = 1)#*
             *##set($current = 0)#*
             *##set($vll = 0)#*
@@ -1778,7 +1781,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftenergydashboard" Description="Shift wise Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftenergydashboard" Description="Shift wise Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *##set($meters = $resultmap.meter)#*
@@ -1790,12 +1793,15 @@ export default [
             *#,#* 
           *##end#*
           *#{#*
+            *##set($meterdescription = null)#*
             *##set($metercode = $meter.get("_id").metercode)#*
             *##set($metername = $meter.get("_id").metername)#*
             *##set($metergroup = $meter.get("_id").metergroup)#*
+            *##set($meterdescription = $meter.get("_id").meterdescription)#*
             *#"metercode": $metercode,#*
             *#"metername": $metername,#*
             *#"metergroup": $metergroup,#*
+            *#"meterdescription": $meterdescription,#*
             *##set($meterstatus = 1)#*
             *##set($current = 0)#*
             *##set($vll = 0)#*
@@ -1875,7 +1881,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3106,7 +3112,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3256,7 +3262,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3405,7 +3411,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
@@ -3823,15 +3829,16 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Energy Consumption",#*
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
+        *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*
         *#{"name": "metergroup", "type": "String", "description": "Meter group 1"},#*
         *#{"name": "metersubgroup", "type": "String", "description": "Meter group 2"},#*
         *#{"name": "metersubsubgroup", "type": "String", "description": "Meter group 3"},#*
@@ -3862,6 +3869,7 @@ export default [
         *##set($concat = '-')#*
         *##foreach($e in $energy)#*
           *##set($metername = '"-"')#*
+          *##set($meterdescription = '"-"')#*
           *##set($metergroup = '"-"')#*
           *##set($metersubgroup = '"-"')#*
           *##set($metersubsubgroup = '"-"')#*
@@ -3898,6 +3906,7 @@ export default [
           *##set($hour = $e.get("_id").hour)#*
           *##set($displayHour = $e.get("_id").displayHour)#*
           *##set($metername = $e.get("_id").metername)#*
+          *##set($meterdescription = $e.get("_id").meterdescription)#*
           *##set($metergroup = $e.get("_id").metergroup)#*
           *##set($metersubgroup = $e.get("_id").metersubgroup)#*
           *##set($metersubsubgroup = $e.get("_id").metersubsubgroup)#*
@@ -3944,6 +3953,7 @@ export default [
             *#"date": $date,#*
             *#"hour": $displayHour,#*
             *#"metername": $metername,#*
+            *#"meterdescription": $meterdescription,#*
             *#"metergroup": $metergroup,#*
             *#"metersubgroup": $metersubgroup,#*
             *#"metersubsubgroup": $metersubsubgroup,#*
@@ -3993,15 +4003,16 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Energy Consumption",#*
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
+        *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*
         *#{"name": "metergroup", "type": "String", "description": "Meter group 1"},#*
         *#{"name": "metersubgroup", "type": "String", "description": "Meter group 2"},#*
         *#{"name": "metersubsubgroup", "type": "String", "description": "Meter group 3"},#*
@@ -4032,6 +4043,7 @@ export default [
         *##set($concat = '-')#*
         *##foreach($e in $energy)#*
           *##set($metername = '"-"')#*
+          *##set($meterdescription = '"-"')#*
           *##set($metergroup = '"-"')#*
           *##set($metersubgroup = '"-"')#*
           *##set($metersubsubgroup = '"-"')#*
@@ -4067,6 +4079,7 @@ export default [
           *##set($day = $e.get("_id").day)#*
           *##set($shift = $e.get("_id").shift)#*
           *##set($metername = $e.get("_id").metername)#*
+          *##set($meterdescription = $e.get("_id").meterdescription)#*
           *##set($metergroup = $e.get("_id").metergroup)#*
           *##set($metersubgroup = $e.get("_id").metersubgroup)#*
           *##set($metersubsubgroup = $e.get("_id").metersubsubgroup)#*
@@ -4113,6 +4126,7 @@ export default [
             *#"date": $date,#*
             *#"shift": $shift,#*
             *#"metername": $metername,#*
+            *#"meterdescription": $meterdescription,#*
             *#"metergroup": $metergroup,#*
             *#"metersubgroup": $metersubgroup,#*
             *#"metersubsubgroup": $metersubsubgroup,#*
@@ -4555,5 +4569,411 @@ export default [
          *#</table>#*
       *#"#*
     *#}}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard1',
+    reportDescription: 'maintenancedashboard1',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'machine',
+        reportObjectDesc: 'machine',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'machineavailability',
+        reportObjectDesc: 'machineavailability',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'solutiontype',
+        reportObjectDesc: 'solutiontype',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskprogress',
+        reportObjectDesc: 'taskprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboardtoday" Description="Maintenance Dashboard Today" Database="emgda" Host="localhost" Port="27017"><DataObject Name="machine" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="machineavailability" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline><Pipeline><Group><Key Name="status" Field="status"/><GroupField Name="count" Field="machinecode" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="solutiontype" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;solutiontype&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="taskprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="solutiontype" Field="solutiontype"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"status" : {#*
+          *##set($machineavailabilityMap = $resultmap.machineavailability)#*
+          *##foreach($machineavailabilityR in $machineavailabilityMap)#*
+              *##if($machineavailabilityR.get("_id").status && $machineavailabilityR.get("_id").status == '"enable"')#* 
+                  *##set($available=$machineavailabilityR.get("count"))#*
+              *##else#*
+                  *##set($available=0)#*
+              *##end#*
+              *##if($machineavailabilityR.get("_id").status && $machineavailabilityR.get("_id").status == '"unable"')#* 
+                  *##set($unavailable=$machineavailabilityR.get("count"))#*
+              *##else#*
+                  *##set($unavailable=0)#*
+              *##end#*
+          *##end#*
+          *#"available": $available,#*
+          *#"unavailable": $unavailable#*
+      *#},#*
+      *#"taskprogress" : [#*
+          *##set($count = 0)#*
+          *##set($solutiontypeMap = $resultmap.solutiontype)#*
+          *##set($taskprogressMap = $resultmap.taskprogress)#*
+          *##foreach($solutiontypeR in $solutiontypeMap)#*
+              *##set($plan=0)#*
+              *##set($complete=0)#*
+              *##foreach($taskprogressR in $taskprogressMap)#*
+                  *##if($taskprogressR.get("_id").solutiontype == $solutiontypeR.get("name"))#* 
+                      *##set($plan=$math.add($plan,$taskprogressR.get("count")))#*
+                      *##if($taskprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"type": $solutiontypeR.get("name"),#*
+                  *#"value": {#*
+                      *#"plan": $plan,#*
+                      *#"complete": $complete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard2',
+    reportDescription: 'maintenancedashboard2',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'machine',
+        reportObjectDesc: 'machine',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskstatus',
+        reportObjectDesc: 'taskstatus',
+        reportObjectParameters: [
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'delayedtask',
+        reportObjectDesc: 'delayedtask',
+        reportObjectParameters: [
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboardtoday" Description="Maintenance Dashboard Today" Database="emgda" Host="localhost" Port="27017"><DataObject Name="machine" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="taskstatus" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &lt;= end &amp;&amp; status != &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="machineid" Field="machineid"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="delayedtask" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &lt;= end &amp;&amp; status != &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskstatus" : {#*
+          *##set($machineMap = $resultmap.machine)#*
+          *##set($taskstatusMap = $resultmap.taskstatus)#*
+          *##set($machinequantity = 0)#*
+          *##set($delayedmachinequantity = 0)#*
+          *##foreach($machineR in $machineMap)#*
+              *##foreach($taskstatusR in $taskstatusMap)#*
+                  *##if($taskstatusR.get("_id").machineid == $machineR.get("id"))#* 
+                      *##set($delayedmachinequantity = $delayedmachinequantity+1)#*
+                  *##end#*
+              *##end#*
+              *##set($machinequantity = $machinequantity+1)#*
+          *##end#*
+          *##set($machinequantity = $math.sub($machinequantity,$delayedmachinequantity))#*
+          *#"machinequantity": $machinequantity,#*
+          *#"delayedmachinequantity": $delayedmachinequantity#*
+      *#},#*
+      *#"delayedtask" : [#*
+          *##set($count = 0)#*
+          *##set($delayedtaskMap = $resultmap.delayedtask)#*
+          *##foreach($delayedtaskR in $delayedtaskMap)#*
+              *##foreach($machineR in $machineMap)#*
+                  *##if($delayedtaskR.get("machineid") == $machineR.get("id"))#* 
+                      *##set($machine = $machineR.get("machinecode"))#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"machine": $machine,#*
+                  *#"task": $delayedtaskR.get("planname")#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard3',
+    reportDescription: 'maintenancedashboard3',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskdayprogress',
+        reportObjectDesc: 'taskdayprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard3" Description="Maintenance Dashboard 3" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="plandate" Field="plandate"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="taskdayprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="plandate" Field="plandate"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskdayprogress" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($taskdayprogressMap = $resultmap.taskdayprogress)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($complete=0)#*
+              *##set($incomplete=0)#*
+              *##foreach($taskdayprogressR in $taskdayprogressMap)#*
+                  *##if($taskdayprogressR.get("_id").plandate == $dateseriesR.get("_id").plandate)#* 
+                      *##if($taskdayprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskdayprogressR.get("count")))#*
+                      *##else#*
+                          *##set($incomplete=$math.add($incomplete,$taskdayprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"plandate": $dateseriesR.get("_id").plandate,#*
+                  *#"value": {#*
+                      *#"complete": $complete,#*
+                      *#"incomplete": $incomplete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard4',
+    reportDescription: 'maintenancedashboard4',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskmonthprogress',
+        reportObjectDesc: 'taskmonthprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard3" Description="Maintenance Dashboard 4" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="taskmonthprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskmonthprogress" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($taskmonthprogressMap = $resultmap.taskmonthprogress)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($complete=0)#*
+              *##set($incomplete=0)#*
+              *##foreach($taskmonthprogressR in $taskmonthprogressMap)#*
+                  *##if($taskmonthprogressR.get("_id").month == $dateseriesR.get("_id").month)#* 
+                      *##if($taskmonthprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskmonthprogressR.get("count")))#*
+                      *##else#*
+                          *##set($incomplete=$math.add($incomplete,$taskmonthprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"month": $dateseriesR.get("_id").month,#*
+                  *#"value": {#*
+                      *#"complete": $complete,#*
+                      *#"incomplete": $incomplete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard6',
+    reportDescription: 'maintenancedashboard6',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'repair',
+        reportObjectDesc: 'repair',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard5" Description="Maintenance Dashboard 5" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="date" Field="date"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="repair" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"repair" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($repairMap = $resultmap.repair)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($totaltime = 0)#*
+              *##set($totalcount = 0)#*
+              *##foreach($repairR in $repairMap)#*
+                  *##if($repairR.get("date") == $dateseriesR.get("_id").date)#* 
+                      *##set($time = $math.sub($repairR.get("endtime"),$repairR.get("starttime")))#*
+                      *##set($totaltime = $math.add($totaltime,$time))#*
+                      *##set($totalcount = $totalcount+1)#*
+                  *##end#*
+              *##end#*
+              *##set($totaltime = $math.div($totaltime,60000))#*
+              *##set($totaltime = $math.toInteger($totaltime))#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"date": $dateseriesR.get("_id").date,#*
+                  *#"value": {#*
+                      *#"totaltime": $totaltime,#*
+                      *#"totalcount": $totalcount#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard7',
+    reportDescription: 'maintenancedashboard7',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'repair',
+        reportObjectDesc: 'repair',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard6" Description="Maintenance Dashboard 6" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="repair" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"repair" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($repairMap = $resultmap.repair)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($totaltime = 0)#*
+              *##set($totalcount = 0)#*
+              *##foreach($repairR in $repairMap)#*
+                  *##if($repairR.get("month") == $dateseriesR.get("_id").month)#* 
+                      *##set($time = $math.sub($repairR.get("endtime"),$repairR.get("starttime")))#*
+                      *##set($totaltime = $math.add($totaltime,$time))#*
+                      *##set($totalcount = $totalcount+1)#*
+                  *##end#*
+              *##end#*
+              *##set($totaltime = $math.div($totaltime,60000))#*
+              *##set($totaltime = $math.toInteger($totaltime))#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"month": $dateseriesR.get("_id").month,#*
+                  *#"value": {#*
+                      *#"totaltime": $totaltime,#*
+                      *#"totalcount": $totalcount#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
   },
 ];
