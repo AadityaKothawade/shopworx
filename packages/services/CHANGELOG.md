@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Bug Fixes
+
+* **auth:** set JSESSIONID to cookie for non server APIs ([a137d32](https://bitbucket.org/entrib/shopworx/commits/a137d3220dd60db089f2a16a6d45dec68621d929))
+
+
+### Features
+
+* **building-tire:** added carcass validations ([d901ef9](https://bitbucket.org/entrib/shopworx/commits/d901ef97b5ff9c890f205fdbf4f051258f25b67a))
+
+
+
+
+
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/services
+
+
+
+
+
 ## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
 
 **Note:** Version bump only for package @shopworx/services

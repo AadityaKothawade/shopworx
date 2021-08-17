@@ -1,8 +1,7 @@
 import Vue from 'vue';
 import LiveShopfloor from '@shopworx/live-shopfloor';
-import MachineDashboard from '@shopworx/machine-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
-// import ProcessDashbaord from '@shopworx/process-dashboard';
+import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import RSTProcessDashboard from '@shopworx/rst-process-dashboard';
 
@@ -16,23 +15,17 @@ Vue.use(LiveShopfloor, {
   i18n,
 });
 
-Vue.use(MachineDashboard, {
-  router,
-  store,
-  i18n,
-});
-
 Vue.use(EnergyDashboard, {
   router,
   store,
   i18n,
 });
 
-/* Vue.use(ProcessDashbaord, {
+Vue.use(MaintenanceDashboard, {
   router,
   store,
   i18n,
-}); */
+});
 
 Vue.use(PoProductionDashboard, {
   router,

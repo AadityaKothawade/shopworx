@@ -23,6 +23,7 @@ export default {
     maintenanceSummary: 'mdi-file-search-outline',
     maintenance: 'mdi-wrench-outline',
     shopfloorDashboard: 'mdi-view-dashboard-outline',
+    maintenanceDashboard: 'mdi-hammer-wrench',
     utilityDashboard: 'mdi-flash-outline',
     energyDashboard: 'mdi-flash-outline',
     utility: 'mdi-flash-outline',
@@ -107,5 +108,9 @@ export default {
     manualInbound: 'mdi-inbox-arrow-down',
     manualOutbound: 'mdi-inbox-arrow-up',
     stockTaking: 'mdi-plus-minus-variant',
+    curing: 'mdi-bandage',
+    inflation: 'mdi-unfold-more-horizontal',
+    deflation: 'mdi-unfold-less-horizontal',
+    tireBuilding: 'mdi-wrench-outline',
   },
 };

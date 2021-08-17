@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+**Note:** Version bump only for package @shopworx/report-viewer
+
+
+
+
+
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Features
+
+* **oas:** added report viewer ([8104c85](https://bitbucket.org/entrib/shopworx/commits/8104c85db6bf5c2a09d59c2983c1de81321ad1da))
+
+
+
+
+
 ## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
 
 **Note:** Version bump only for package @shopworx/report-viewer

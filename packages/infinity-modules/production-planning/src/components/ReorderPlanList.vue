@@ -44,7 +44,7 @@
                   {{ index + 1 }}
                 </td>
                 <td>
-                  <plan-id-template :planid="item.planid" />
+                  <plan-id-template :planid="item.planid" :trial="item.trial" />
                 </td>
                 <td>
                   {{ item.partname }}

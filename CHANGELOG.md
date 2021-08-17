@@ -3,6 +3,52 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Bug Fixes
+
+* **auth:** set JSESSIONID to cookie for non server APIs ([a137d32](https://bitbucket.org/entrib/shopworx/commits/a137d3220dd60db089f2a16a6d45dec68621d929))
+* **connection-status:** optimized connection status timeout ([068ee10](https://bitbucket.org/entrib/shopworx/commits/068ee100f96a303ef7af16e163f0e8fe898176b6))
+* **infinity-menu:** removed oas apps from the navigation drawer ([c9efe49](https://bitbucket.org/entrib/shopworx/commits/c9efe4948b50951fec76ecad799a3f9da1adf7ef))
+* **live-shopfloor:** added downtime fallback condition ([2c1ec58](https://bitbucket.org/entrib/shopworx/commits/2c1ec582aa2c2ebd8ee638256a4e7088ac3f9367))
+* **live-shopfloor:** added downtime fallback condition ([b0e5645](https://bitbucket.org/entrib/shopworx/commits/b0e5645ae2a97acee4b5983ca54a8b2202cc6ade))
+* **production-log:** bind part name within encodeURIComponent ([6f27c13](https://bitbucket.org/entrib/shopworx/commits/6f27c137d8d1d21d5c4771fbc3f4214a7efa8bdd))
+* **user-dashboard:** fixed i18n for machine in downtime widget ([98213fa](https://bitbucket.org/entrib/shopworx/commits/98213fa26801352fa53f0b57a23f379a51289a51))
+
+
+### Features
+
+* **building-tire:** added carcass validations ([d901ef9](https://bitbucket.org/entrib/shopworx/commits/d901ef97b5ff9c890f205fdbf4f051258f25b67a))
+* **customer-onboarding:** updated reports payload for v4.3.11 ([c0740bc](https://bitbucket.org/entrib/shopworx/commits/c0740bcd63e68fda1205566eae6160978908b7c8))
+* **dashboard-viewer:** auto reload last casted dashboard, if exists ([c577d6d](https://bitbucket.org/entrib/shopworx/commits/c577d6d9f586e62cad18cc30ff0a5e8409e5e0ea))
+* **production-planning:** added trial plan indication ([1688a97](https://bitbucket.org/entrib/shopworx/commits/1688a9791ee52fd9538ba40941b8485c655bb660))
+* **tire-building:** added cycle submission for carcass ([952b61f](https://bitbucket.org/entrib/shopworx/commits/952b61f55e3ff7cc39f99fa33ea0070b90394478))
+
+
+
+
+
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+
+### Bug Fixes
+
+* **connection-status:** optimized connection status request ([df7c858](https://bitbucket.org/entrib/shopworx/commits/df7c85801b1d2bb924039c607c5efb54e2285821))
+* **maintenance-task:** fixed checklist display for PM tasks ([87afe9e](https://bitbucket.org/entrib/shopworx/commits/87afe9e067112cd803bde249a85c6f4c9edbbdba))
+* **oas:** fixed footer layout ([ddd17b2](https://bitbucket.org/entrib/shopworx/commits/ddd17b293a0e3fd1c369744469b067ff1f095d5b))
+* **reports:** updated utlity reports ([64ef104](https://bitbucket.org/entrib/shopworx/commits/64ef104dc1d2c8bd34e47f521efa099f6acb3d75))
+
+
+### Features
+
+* **oas:** added report viewer ([8104c85](https://bitbucket.org/entrib/shopworx/commits/8104c85db6bf5c2a09d59c2983c1de81321ad1da))
+* **oas:** initial commit ([ff853cf](https://bitbucket.org/entrib/shopworx/commits/ff853cf545af17b5f0f6b933a115295485e4a863))
+
+
+
+
+
 ## [4.3.9](https://bitbucket.org/entrib/shopworx/compare/v4.3.8-patch.1...v4.3.9) (2021-07-15)
 
 
