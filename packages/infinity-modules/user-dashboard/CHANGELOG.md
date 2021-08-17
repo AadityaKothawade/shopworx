@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+
+
+### Bug Fixes
+
+* **user-dashboard:** fixed rejection for partname with special chars ([6650776](https://bitbucket.org/entrib/shopworx/commits/6650776ce91a1fff45119c83d4d74f4dc9eafd91))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 
