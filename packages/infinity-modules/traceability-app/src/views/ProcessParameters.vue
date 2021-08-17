@@ -373,7 +373,9 @@ export default {
           }
         }));
       } else {
-        elementDetails.tags.forEach((element) => {
+        let { tags } = elementDetails;
+        tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+        tags.forEach((element) => {
           this.processParametersheader.push(
             {
               headerName: element.tagDescription,
