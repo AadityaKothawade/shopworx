@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+
+
+### Features
+
+* **energy-dashboard:** added meter description as card title ([9094642](https://bitbucket.org/entrib/shopworx/commits/909464275d85ce40639ee751b6c187b7db3c373c))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 **Note:** Version bump only for package @shopworx/energy-dashboard

@@ -6,13 +6,8 @@
     temporary
     v-model="showFilter"
   >
-    <v-toolbar
-      flat
-      :color="$vuetify.theme.dark ? '#1E1E1E' : 'white'"
-    >
-      <v-toolbar-title>
-        Parameter filters
-      </v-toolbar-title>
+    <v-toolbar flat :color="$vuetify.theme.dark ? '#1E1E1E' : 'white'">
+      <v-toolbar-title> Parameter filters </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn icon @click="toggleFilter">
         <v-icon>mdi-close</v-icon>
@@ -20,7 +15,7 @@
     </v-toolbar>
     <v-card flat>
       <perfect-scrollbar>
-        <v-card-text style="height:calc(100vh - 220px)">
+        <v-card-text style="height: calc(100vh - 220px)">
           <v-autocomplete
             class="mt-5"
             :items="lineList"
@@ -34,11 +29,11 @@
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -53,11 +48,11 @@
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -72,11 +67,11 @@
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -86,16 +81,16 @@
             hide-details
             v-model="substation"
             name="name"
-            label="Select Substation"
+            label="Select Sub-Station"
             item-text="name"
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -109,32 +104,13 @@
             item-text="name"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
-          <!-- <v-autocomplete
-            class="mt-5"
-            :items="directionList"
-            outlined
-            dense
-            hide-details
-            v-model="parameterDirection"
-            name="name"
-            label="Parameter Direction"
-            item-text="name"
-            item-value="id"
-            clearable
-          >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
-        </v-autocomplete> -->
-        <v-autocomplete
+          <v-autocomplete
             class="mt-5"
             :items="categoryList"
             outlined
@@ -147,13 +123,13 @@
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
-        </v-autocomplete>
-        <v-autocomplete
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
+          </v-autocomplete>
+          <v-autocomplete
             class="mt-5"
             :items="datatypeList"
             outlined
@@ -166,12 +142,12 @@
             item-value="id"
             clearable
           >
-          <template v-slot:item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
-        </v-autocomplete>
+            <template v-slot:item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
+          </v-autocomplete>
         </v-card-text>
       </perfect-scrollbar>
       <v-card-actions>
@@ -185,12 +161,8 @@
         >
           Apply
         </v-btn>
-        <v-btn
-         class="text-none"
-         color="primary"
-         @click="btnReset"
-         text>
-         Reset
+        <v-btn class="text-none" color="primary" @click="btnReset" text>
+          Reset
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -202,15 +174,31 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
   name: 'OrderFilter',
-  created() {
-  },
+  created() {},
   data() {
     return {
       saving: false,
     };
   },
   computed: {
-    ...mapState('parameterConfigurationMes', ['filter', 'parameterList', 'lineList', 'sublineList', 'stationList', 'substationList', 'lineValue', 'sublineValue', 'stationValue', 'substationValue', 'directionList', 'categoryList', 'datatypeList', 'selectedParameterName', 'selectedParameterDirection', 'selectedParameterCategory', 'selectedParameterDatatype', 'protocol']),
+    ...mapState('parameterConfigurationMes', [
+      'filter',
+      'parameterList',
+      'lineList',
+      'sublineList',
+      'stationList',
+      'substationList',
+      'lineValue',
+      'sublineValue',
+      'stationValue',
+      'substationValue',
+      'categoryList',
+      'datatypeList',
+      'selectedParameterName',
+      'selectedParameterCategory',
+      'selectedParameterDatatype',
+      'protocol',
+    ]),
     showFilter: {
       get() {
         return this.filter;
@@ -225,14 +213,6 @@ export default {
       },
       set(val) {
         this.setSelectedParameterName(val);
-      },
-    },
-    parameterDirection: {
-      get() {
-        return this.selectedParameterDirection;
-      },
-      set(val) {
-        this.setSelectedParameterDirection(val);
       },
     },
     parameterCategory: {
@@ -288,7 +268,6 @@ export default {
     },
     substation: {
       get() {
-        this.setApply(false);
         return this.substationValue;
       },
       set(val) {
@@ -298,8 +277,24 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('parameterConfigurationMes', ['setFilter', 'toggleFilter', 'setApply', 'setLineValue', 'setSublineValue', 'setStationValue', 'setSubstationValue', 'setSelectedParameterName', 'setSelectedParameterDirection', 'setSelectedParameterCategory', 'setSelectedParameterDatatype']),
-    ...mapActions('parameterConfigurationMes', ['getParameterListRecords', 'getSublineList', 'getStationList', 'getSubstationList']),
+    ...mapMutations('parameterConfigurationMes', [
+      'setFilter',
+      'toggleFilter',
+      'setApply',
+      'setLineValue',
+      'setSublineValue',
+      'setStationValue',
+      'setSubstationValue',
+      'setSelectedParameterName',
+      'setSelectedParameterCategory',
+      'setSelectedParameterDatatype',
+    ]),
+    ...mapActions('parameterConfigurationMes', [
+      'getParameterListRecords',
+      'getSublineList',
+      'getStationList',
+      'getSubstationList',
+    ]),
     async btnApply() {
       let query = `?query=protocol=="${this.protocol}"`;
       if (this.lineValue) {
@@ -327,11 +322,13 @@ export default {
       this.saving = true;
       await this.getParameterListRecords(query);
       this.saving = false;
-      this.toggleFilter();
       this.setApply(true);
+      this.toggleFilter();
     },
     btnReset() {
-      this.getParameterListRecords(`?query=protocol=="${this.selectedProtocol}"&sortquery=sequence==1`);
+      this.getParameterListRecords(
+        `?query=protocol=="${this.protocol}"&sortquery=sequence==1`,
+      );
       this.setLineValue(null);
       this.setSublineValue(null);
       this.setStationValue(null);

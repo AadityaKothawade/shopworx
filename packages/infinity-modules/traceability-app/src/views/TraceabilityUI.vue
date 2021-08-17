@@ -540,10 +540,10 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
+        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
@@ -586,10 +586,10 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
+        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
@@ -609,7 +609,9 @@ export default {
       await Promise.all(this.subStationList.map(async (s) => {
         const elementDetails = await this.getProcessElement(s.id);
         if (elementDetails) {
-          elementDetails.tags.forEach((element) => {
+          let { tags } = elementDetails;
+          tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+          tags.forEach((element) => {
             if (element.tagName !== 'mainid') {
               const data = this.processParametersheader
                 .filter((p) => p === element.tagName);

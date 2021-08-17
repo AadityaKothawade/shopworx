@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+
+
+### Features
+
+* **origin:** added maintenace dashboard reports ([36d3e19](https://bitbucket.org/entrib/shopworx/commits/36d3e1934cdc4ec9df70ee83adda0ca05c789fa0))
+
+
+
+
+
 ## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
 
 

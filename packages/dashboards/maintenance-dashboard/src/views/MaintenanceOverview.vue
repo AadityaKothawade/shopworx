@@ -8,54 +8,38 @@
       fluid
       style="height: 100%"
       ref="container"
-      :class="theme.isDark ? '' : 'grey lighten-5'"
-      class="py-0"
+      class="py-0 wrap"
       v-resize="onResize"
     >
-      <v-footer padless fixed v-if="!isTV && !isFullscreen && screens">
-        <v-col
-          class="text-center py-1"
-          cols="12"
-        >
-          <v-btn
-            icon
-            small
-            class="d-inline-block mr-4"
-            @click="prev"
-          >
-            <v-icon>mdi-chevron-left</v-icon>
-          </v-btn>
-          <v-item-group
-            v-model="window"
-            class="text-center d-inline-block"
-            mandatory
-            v-if="$vuetify.breakpoint.smAndUp"
-          >
-            <v-item
-              v-for="n in totalScreens"
-              :key="`btn-${n}`"
-              #default="{ active }"
-            >
-              <v-btn
-                :input-value="active"
-                icon
-                small
-                @click="toggle(n)"
-              >
-                <v-icon small>mdi-record</v-icon>
-              </v-btn>
-            </v-item>
-          </v-item-group>
-          <v-btn
-            icon
-            small
-            class="d-inline-block ml-4"
-            @click="next"
-          >
-            <v-icon>mdi-chevron-right</v-icon>
-          </v-btn>
-        </v-col>
-      </v-footer>
+      <v-responsive>
+        <v-row no-gutters class="pt-4" :style="`height:${cHeight * 0.26}px`">
+          <v-col cols="4">
+            <div class="cols-inner mr-1 ml-2">
+              <left-top v-if="reportData1 && reportData2 && reportData5"/>
+            </div>
+          </v-col>
+          <v-col cols="8">
+            <div class="cols-inner mr-2 ml-2">
+              <right-top v-if="reportData1"/>
+            </div>
+          </v-col>
+        </v-row>
+        <v-row no-gutters class="pb-4" :style="`height:${cHeight * 0.74}px`">
+          <v-col cols="4">
+            <div class="cols-inner mr-1 ml-2">
+              <left-bottom v-if="reportData2"/>
+            </div>
+          </v-col>
+          <v-col cols="8">
+            <div class="cols-inner mr-2 ml-2">
+              <right-middle v-if="reportData3 && reportData4"/>
+            </div>
+            <div class="cols-inner mt-1 mr-2 ml-2">
+              <right-Bottom v-if="reportData6 && reportData7"/>
+            </div>
+          </v-col>
+        </v-row>
+      </v-responsive>
     </v-container>
     <v-app-bar
       flat
@@ -84,12 +68,22 @@
 </template>
 
 <script>
-import { mapMutations, mapGetters, mapState } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
+import LeftTop from '../components/LeftTop.vue';
+import LeftBottom from '../components/LeftBottom.vue';
+import RightTop from '../components/RightTop.vue';
+import RightMiddle from '../components/RightMiddle.vue';
+import RightBottom from '../components/RightBottom.vue';
 
 export default {
   name: 'MaintenanceOverview',
   components: {
+    LeftTop,
+    LeftBottom,
+    RightTop,
+    RightMiddle,
+    RightBottom,
   },
   inject: ['theme'],
   data() {
@@ -105,7 +99,6 @@ export default {
     this.onResize();
   },
   computed: {
-    ...mapGetters('maintenanceDashboard', ['screens']),
     ...mapGetters('helper', ['isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('maintenanceDashboard', [
@@ -113,31 +106,30 @@ export default {
       'selectedView',
       'machines',
       'currentTime',
+      'reportData1',
+      'reportData2',
+      'reportData3',
+      'reportData4',
+      'reportData5',
+      'reportData6',
+      'reportData7',
     ]),
     shopworxLogo() {
       return this.$vuetify.theme.dark
         ? 'shopworx-dark'
         : 'shopworx-light';
     },
-    totalScreens() {
-      return this.screens ? Object.keys(this.screens).length : 0;
-    },
   },
   methods: {
-    ...mapMutations('maintenanceDashboard', ['setRows', 'setCols']),
     onResize() {
       if (this.isTV || this.isFullscreen) {
-        this.cHeight = window.innerHeight - 168;
+        this.cHeight = window.innerHeight - 104 + 48;
       } else if (this.$vuetify.breakpoint.xsOnly) {
         this.cHeight = window.innerHeight - 158;
       } else {
-        this.cHeight = window.innerHeight - 168 - 36;
+        this.cHeight = window.innerHeight - 104;
       }
       this.cWidth = window.innerWidth;
-      const rows = Math.floor(this.cHeight / (274 + 14));
-      this.setRows(rows);
-      const cols = Math.floor(this.cWidth / (510 + 14));
-      this.setCols(cols);
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -178,3 +170,66 @@ export default {
   },
 };
 </script>
+
+<style lang="scss">
+.row{
+  // height: 320px;
+  .col{
+    .cols-inner{
+      background: #283B52;
+      border-radius: 18px;
+    }
+  }
+}
+  .wrap{
+    background-color: #13253C!important;
+    color: #fff;
+    padding-top: 40px;
+    .width100 {
+      width: 100%;
+    };
+    .height100 {
+      width: 100%;
+    };
+    .running{
+      background: #55D802;
+    }
+    .warn{
+      background: rgb(255,192,0);
+    }
+    .alarm{
+      background: #C02316;
+    }
+    .using{
+      background: rgb(143,170,200);
+    }
+    .notusing{
+      background: rgb(191,191,191);
+    }
+    ul,li,i{ list-style: none;font-style:normal }
+    .sub-tittle{
+      height: 40px;
+      border-radius: 4px;
+      font-size: 22px;
+      line-height: 22px;
+      background-color: #245692;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 10;
+      padding-top: 10px;
+    }
+    .text-container{
+      >span{
+        font-size: 12px;
+        line-height: 17px;
+        opacity: 0.7;
+        display: block;
+      }
+      >i{
+        font-size: 15px;
+        line-height: 20px;
+        display: block;
+      }
+    }
+  }
+</style>
