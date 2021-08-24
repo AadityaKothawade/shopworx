@@ -5521,6 +5521,531 @@ export default [
     aggregationType: 'DAILY',
     reportRenderType: 'JSON',
     reportType: 'multiple element based',
+    reportName: 'daywisemachineproductionwidget',
+    reportDescription: 'Daily machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="daywisemachineproductionwidget" Description="Daytwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Daywise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($date = $production.get("_id").date)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$date#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'hourlymachineproductionwidget',
+    reportDescription: 'Hourly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproductionwidget" Description="Hourly Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Hourly machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($displayHour = $production.get("_id").displayHour)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$displayHour#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "productions (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'MONTHLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'monthwisemachineproductionwidget',
+    reportDescription: 'Monthly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="monthwisemachineproductionwidget" Description="Monthwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Monthwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($month = $production.get("_id").month)#*
+          *##set($index = $math.sub($month, 1))#*
+          *##set($monthName = $months[$index])#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$monthName"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'SHIFTWISE',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'shiftwisemachineproductionwidget',
+    reportDescription: 'Shiftwise machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproductionwidget" Description="Shiftwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><Key Name="shift" Field="shift" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Shiftwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($shift = "$production.get('_id').shift")#*
+          *##set($shiftLenght = $math.sub($shift.length(), 1))#*
+          *##set($shiftDate = $date.toDate('yyyyMMdd', $production.get("_id").date))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$date.format('dd/MM', $shiftDate) $shift.substring(1,$shiftLenght)"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'WEEKLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'weekwisemachineproductionwidget',
+    reportDescription: 'Weekly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="weekwisemachineproductionwidget" Description="Weekwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Weekwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($week = $production.get("_id").week)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"week $week"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'DAILY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
     reportName: 'daywisemachinequalitywidget',
     reportDescription: 'Daily machine quality',
     reportaccess: [],
