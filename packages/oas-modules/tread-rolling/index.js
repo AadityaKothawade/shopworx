@@ -1,5 +1,5 @@
-import routes from './src/inflation-routes';
-import store from './src/inflation-store';
+import routes from './src/tread-rolling-routes';
+import store from './src/tread-rolling-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('inflation', store);
+    options.store.registerModule('treadRolling', store);
     loadLocaleMessages(options.i18n);
   },
 };
