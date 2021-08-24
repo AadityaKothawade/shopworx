@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **dashboard-viewer:** added machine production widget ([e8affd2](https://bitbucket.org/entrib/shopworx/commits/e8affd2e758f5e035337ff5e9ae4867d74200693))
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+* **origin:** added production reports for custom dashboard ([ea37087](https://bitbucket.org/entrib/shopworx/commits/ea37087796ebad5f69f5fde3d28e0b7c0d0bde16))
+
+
+
+
+
 # [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
 
