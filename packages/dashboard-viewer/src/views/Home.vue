@@ -9,8 +9,7 @@
       <img
         :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
         contain
-        class="mb-3"
-        height="38"
+        height="52"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp

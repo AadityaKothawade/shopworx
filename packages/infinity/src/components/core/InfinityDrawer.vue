@@ -24,8 +24,7 @@
           <img
             :src="require(`@shopworx/assets/logo/${logoName}.png`)"
             contain
-            class="mb-2"
-            height="38"
+            height="52"
           />
         </v-list-item-title>
         <v-list-item-action v-if="$vuetify.breakpoint.mdAndUp">

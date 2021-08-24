@@ -64,11 +64,6 @@ export default {
     connected() {
       return this.readyState === 1;
     },
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
-    },
   },
   methods: {
     ...mapActions('dashboard', ['getLastDashboardURL']),

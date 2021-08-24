@@ -9,8 +9,7 @@
     >
       <img
         contain
-        height="38"
-        class="mb-3"
+        height="52"
         :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
       />
       <v-toolbar-title
