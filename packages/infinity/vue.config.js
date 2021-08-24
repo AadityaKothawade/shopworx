@@ -12,7 +12,7 @@ module.exports = {
         },
       },
       '/api': {
-        target: 'http://infinite-uptime.com/api',
+        target: 'https://sandbox-api-idap.infinite-uptime.com/api',
         changeOrigin: true,
         pathRewrite: {
           '^/api': '',
