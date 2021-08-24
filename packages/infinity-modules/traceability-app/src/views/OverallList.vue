@@ -292,7 +292,7 @@ export default {
       }
       // param += 'pagenumber=1&pagesize=20';
       await this.getComponentList(param);
-      await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
+      await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"&sortquery=sequence==1`);
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
