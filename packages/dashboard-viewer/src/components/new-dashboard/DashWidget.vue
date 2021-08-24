@@ -4,7 +4,6 @@
     :data="widget"
     :scale="scale"
     class="dash-widget"
-    :preview="true"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>

@@ -3,20 +3,9 @@
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
       {{ data.config.machine.name }} Downtime
     </h1>
-    <v-container fill-height v-if="loading">
-      <v-row
-        align="center"
-        justify="center"
-      >
-        <v-col cols="12" align="center">
-          <v-progress-circular
-            indeterminate
-            color="primary"
-            :size="60 * scale"
-          ></v-progress-circular>
-        </v-col>
-      </v-row>
-    </v-container>
+
+    <widget-loading :scale="scale" v-if="loading" />
+
     <highcharts
       ref="chart"
       :key="uuid"
@@ -34,16 +23,15 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import DatePicker from 'vue2-datepicker';
-import 'vue2-datepicker/index.css';
 import DateRangeSelector from '@/components/new-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/new-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
   name: 'machine-downtime-widget',
-  props: ['data', 'scale', 'render', 'preview'],
+  props: ['data', 'scale', 'render'],
   components: {
-    DatePicker,
+    WidgetLoading,
     DateRangeSelector,
   },
   data() {

@@ -3,20 +3,9 @@
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
       {{ data.config.machine.name }} Quality
     </h1>
-    <v-container fill-height v-if="loading">
-      <v-row
-        align="center"
-        justify="center"
-      >
-        <v-col cols="12" align="center">
-          <v-progress-circular
-            indeterminate
-            color="primary"
-            :size="60 * scale"
-          ></v-progress-circular>
-        </v-col>
-      </v-row>
-    </v-container>
+
+    <widget-loading :scale="scale" v-if="loading" />
+
     <highcharts
       ref="chart"
       :key="uuid"
@@ -34,17 +23,16 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import DatePicker from 'vue2-datepicker';
-import 'vue2-datepicker/index.css';
 import DateRangeSelector from '@/components/new-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/new-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
   name: 'machine-quality-widget',
-  props: ['data', 'scale', 'render', 'preview'],
+  props: ['data', 'scale', 'render'],
   components: {
-    DatePicker,
     DateRangeSelector,
+    WidgetLoading,
   },
   data() {
     return {
@@ -231,7 +219,6 @@ export default {
 
       if (response) {
         const result = JSON.parse(response);
-        console.log(result.chartOptions.series);
         let seriesData = [result.chartOptions.series[0]];
         this.data.config.qualityOption.forEach((obj) => {
           const seriesFond = result.chartOptions.series.find((item) => {
@@ -240,25 +227,7 @@ export default {
           });
           seriesData.push(seriesFond);
         })
-        ///
-        // if (catData.length === 1) {
-        //   let data = [];
-        //   catData[0].data.forEach((item) => {
-        //     if (item > 0) {
-        //       data.push(true);
-        //     } else {
-        //       data.push(false);
-        //     }
-        //   });
-        //   console.log(data);
-        //   let categoriesData = [];
-        //   for (let i = 0; i < data.length; i++) {
-        //     if (data[i]) {
-        //       categoriesData.push(result.chartOptions.xAxis.categories[i]);
-        //     }
-        //   }
-        //   console.log(result.chartOptions.xAxis.categories);
-        // }
+
         result.chartOptions.series = seriesData;
         this.options = this.setOptions(result.chartOptions);
         this.loading = false;

@@ -50,6 +50,7 @@
 
 <script>
 import DatePicker from 'vue2-datepicker';
+import 'vue2-datepicker/index.css';
 import { calendar } from '@shopworx/services/util/widget.calendar';
 
 export default {
