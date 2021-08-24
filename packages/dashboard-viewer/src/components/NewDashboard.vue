@@ -355,11 +355,11 @@ export default {
           name: 'Clock',
           value: 'clock-widget',
         },
-        /* {
-          name: 'Production',
-          value: 'production-widget',
-        },
         {
+          name: 'Machine Production',
+          value: 'machineproduction-widget',
+        },
+        /* {
           name: 'Machine OEE',
           value: 'machineoee-widget',
         }, */
