@@ -18,26 +18,26 @@
             Plan your work and work your plan.
           </div>
           <div class="title">
-            Fetching production plans...
+            Fetching details...
           </div>
         </v-col>
       </v-row>
     </v-container>
     <plan-not-found v-else-if="!loading && error" />
-    <plan-details v-else />
+    <deflation-plan-details v-else />
   </div>
 </template>
 
 <script>
 import { mapState, mapActions } from 'vuex';
 import PlanNotFound from '../components/PlanNotFound.vue';
-import PlanDetails from '../components/PlanDetails.vue';
+import DeflationPlanDetails from '../components/DeflationPlanDetails.vue';
 
 export default {
   name: 'Deflation',
   components: {
     PlanNotFound,
-    PlanDetails,
+    DeflationPlanDetails,
   },
   data() {
     return {
