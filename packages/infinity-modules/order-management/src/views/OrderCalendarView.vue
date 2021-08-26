@@ -134,17 +134,16 @@ export default {
   mounted() {
     this.$refs.calendar.checkChange();
   },
-  // watch: {
-  //   orderList: {
-  //     handler(val) {
-  //       if (val) {
-  //         const end = this.end;
-  //         const start = this.start;
-  //         this.updateRange({ start, end });
-  //       }
-  //     },
-  //   },
-  // },
+  watch: {
+    orderList: {
+      handler(val) {
+        if (val) {
+          const { start, end } = this;
+          this.updateRange({ start, end });
+        }
+      },
+    },
+  },
   methods: {
     ...mapMutations('orderManagement', ['setAddPlanDialog', 'toggleFilter', 'setArchive']),
     ...mapActions('orderManagement', ['getOrderRecords', 'getOrderListRecords']),
