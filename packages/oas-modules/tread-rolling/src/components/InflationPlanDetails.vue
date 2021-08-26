@@ -170,9 +170,9 @@
                   dense
                   outlined
                   type="number"
-                  v-model.number="cycletime.acttrweight"
+                  v-model.number="cycletime.trweight"
                   single-line
-                  :disabled="loading || submitted"
+                  disabled
                   :rules="weightRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -258,7 +258,6 @@ export default {
       serialNumber: '',
       cycletime: {
         metalstrip: '',
-        acttrweight: '',
       },
       newCycleStarted: false,
       newQuantity: 0,
@@ -315,8 +314,7 @@ export default {
       return this.$route.params.id;
     },
     disableClearBtn() {
-      return (!this.serialNumber
-        && !this.cycletime.acttrweight)
+      return !this.serialNumber
         || this.submitted;
     },
     disableCycleBtn() {
@@ -368,7 +366,6 @@ export default {
     },
     clear() {
       this.serialNumber = '';
-      this.cycletime.acttrweight = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
       });

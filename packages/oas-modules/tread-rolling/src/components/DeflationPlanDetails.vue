@@ -315,7 +315,7 @@ export default {
       serialNumber: '',
       cycletime: {
         metalstrip: '',
-        actgtweight: '',
+        actgtweight: 0,
         batchnumber: '',
         lotnumber: '',
         shoulderstrip: '',
@@ -445,13 +445,14 @@ export default {
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           const inflationRecord = records.find((r) => r.assetid === 7);
-          this.cycletime.acttrweight = inflationRecord.acttrweight;
+          this.cycletime.carcassweight = inflationRecord.carcassweight;
+          this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
             type: 'success',
           };
-          let diff = this.selectedPlan.trweight - (this.cycletime.acttrweight || 0);
+          let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
           if (diff === 0) {
             this.trWeightDiff = {
@@ -481,9 +482,26 @@ export default {
         };
       }
     },
+    setTrWeight() {
+      this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
+      let diff = this.cycletime.acttrweight - this.selectedPlan.trweight;
+      diff = Math.round((diff + Number.EPSILON) * 100) / 100;
+      if (diff === 0) {
+        this.trWeightDiff = {
+          inference: 'okay',
+          diff,
+        };
+      } else {
+        console.log(diff);
+        this.trWeightDiff = {
+          inference: diff < 0 ? 'add' : 'remove',
+          diff: Math.abs(diff),
+        };
+      }
+    },
     clear() {
       this.serialNumber = '';
-      this.cycletime.actgtweight = '';
+      this.cycletime.actgtweight = 0;
       this.cycletime.shoulderstrip = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
@@ -570,6 +588,10 @@ export default {
     },
     serialNumber() {
       this.assignMetalStrip();
+    },
+    // eslint-disable-next-line
+    'cycletime.actgtweight'() {
+      this.setTrWeight();
     },
   },
 };
