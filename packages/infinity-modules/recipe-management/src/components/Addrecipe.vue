@@ -297,10 +297,8 @@ export default {
     async saveRecipe() {
       this.creating = true;
       this.$refs.form.validate();
-      debugger;
       const recipeNameFlag = this.recipeList
-        .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join('')
-          && rn.substationid === this.input.substationname.id);
+        .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join(''));
       if (!this.recipe.recipename) {
         this.setAlert({
           show: true,
@@ -331,8 +329,7 @@ export default {
         });
         this.creating = false;
       } else {
-        const recipeFlag = this.recipeList.filter((o) => o.recipename === this.recipe.recipename
-        && o.substationid === this.input.substationid);
+        const recipeFlag = this.recipeList.filter((o) => o.recipename === this.recipe.recipename);
         //  && !this.flagNewUpdate
         if (recipeFlag.length > 0) {
           this.recipe.recipename = '';
@@ -387,7 +384,6 @@ export default {
         } else {
           // add new recipe
           this.saving = true;
-          console.log('INPUT', this.input);
           this.recipe = {
             ...this.recipe,
             linename: this.input.linename.name,
