@@ -297,6 +297,7 @@ export default {
     async saveRecipe() {
       this.creating = true;
       this.$refs.form.validate();
+      debugger;
       const recipeNameFlag = this.recipeList
         .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join('')
           && rn.substationid === this.input.substationname.id);
@@ -386,6 +387,7 @@ export default {
         } else {
           // add new recipe
           this.saving = true;
+          console.log('INPUT', this.input);
           this.recipe = {
             ...this.recipe,
             linename: this.input.linename.name,

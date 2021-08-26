@@ -22,6 +22,18 @@
       <perfect-scrollbar>
         <v-card-text style="height:calc(100vh - 220px)">
           <v-autocomplete
+            v-model="lines"
+            :items="lineList"
+            outlined
+            dense
+            hide-details
+            return-object
+            item-text="name"
+            :label="this.$t('Select Line')"
+            @change="onChangeLine(lines)"
+          ></v-autocomplete>
+          <div class="subheading font-weight-regular mt-4"></div>
+          <v-autocomplete
             v-model="sublines"
             :items="subLineList"
             outlined
@@ -89,8 +101,34 @@ export default {
       recipes: null,
     };
   },
+  watch: {
+    filterLine: {
+      handler(val) {
+        this.lines = val;
+      },
+      deep: true,
+    },
+    filterSubLine: {
+      handler(val) {
+        this.sublines = val;
+      },
+      deep: true,
+    },
+    filterStation: {
+      handler(val) {
+        this.stations = val;
+      },
+      deep: true,
+    },
+    filterRecipe: {
+      handler(val) {
+        this.recipes = val;
+      },
+      deep: true,
+    },
+  },
   computed: {
-    ...mapState('recipeManagement', ['recipeList', 'filter', 'subLineList', 'stationList', 'filterBList', 'subStationList', 'recipeNames', 'filterStation', 'filterSubLine', 'filterRecipe']),
+    ...mapState('recipeManagement', ['recipeList', 'filter', 'lineList', 'subLineList', 'stationList', 'filterBList', 'subStationList', 'recipeNames', 'filterLine', 'filterStation', 'filterSubLine', 'filterRecipe']),
     showFilter: {
       get() {
         return this.filter;
@@ -101,9 +139,12 @@ export default {
     },
   },
   methods: {
-    ...mapActions('recipeManagement', ['getRecipeListRecords', 'getStations', 'getSubStations', 'getRecipeNameByStation']),
-    ...mapMutations('recipeManagement', ['setFilter', 'toggleFilter', 'setFilterSubLine', 'setFilterStation', 'setRecipeList', 'setFilterRecipe']),
-    onChangeLine() {
+    ...mapActions('recipeManagement', ['getRecipeListRecords', 'getSubLines', 'getStations', 'getSubStations', 'getRecipeNameByStation']),
+    ...mapMutations('recipeManagement', ['setFilter', 'toggleFilter', 'setFilterLine', 'setFilterSubLine', 'setFilterStation', 'setRecipeList', 'setFilterRecipe']),
+    async onChangeLine(val) {
+      const query = `?query=lineid==${val.id}`;
+      await this.getSubLines(query);
+      this.setFilterLine(this.lines);
     },
     async onChangeSubLine(val) {
       const query = `?query=sublineid=="${val.id}"`;
@@ -120,9 +161,17 @@ export default {
     },
     async btnApply() {
       let query = '?query=';
+      if (this.lines && this.lines.id) {
+        this.setFilterLine(this.lines);
+        query += `lineid=="${this.lines.id}"`;
+      }
       if (this.sublines && this.sublines.id) {
         this.setFilterSubLine(this.sublines);
-        query += `sublineid=="${this.sublines.id}"`;
+        if (query === '?query=') {
+          query += `sublineid=="${this.sublines.id}"`;
+        } else {
+          query += `%26%26sublineid=="${this.sublines.id}"`;
+        }
       }
       if (this.stations && this.stations.id) {
         this.setFilterStation(this.stations);
@@ -148,9 +197,11 @@ export default {
       // this.setRecipeList(this.filterBList);
       this.$root.$emit('filteredSubline', null);
       this.$root.$emit('filteredStation', null);
+      this.lines = '';
       this.sublines = '';
       this.stations = '';
       this.recipes = '';
+      this.setFilterLine(this.lines);
       this.setFilterSubLine(this.sublines);
       this.setFilterStation(this.stations);
       this.setFilterRecipe(this.recipes);
@@ -158,6 +209,7 @@ export default {
     },
   },
   async beforeDestroy() {
+    this.lines = '';
     this.sublines = '';
     this.stations = '';
     this.recipes = '';

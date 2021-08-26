@@ -1,6 +1,6 @@
 <template>
   <v-container fluid>
-    <v-row justify="center">
+    <v-row justify="center" class="mb-1">
       <v-col cols="12" xl="10">
         <v-toolbar
           flat
@@ -8,13 +8,28 @@
           class="stick"
           :color="$vuetify.theme.dark ? '#121212': ''"
         >
+         <div v-if="filterLine.name != null" class="text-none ml-2">
+          <span text
+         >
+         {{ $t('displayTags.lineName') }}
+         </span>
+          <v-chip
+            color="info"
+            label
+            outlined
+           >
+           {{filterLine.name}}
+           <v-icon small right
+             @click="lineClose"
+           >mdi-close</v-icon>
+         </v-chip>
+        </div>
         <div v-if="filterSubLine.name != null" class="text-none ml-2">
-          <v-btn text
+          <span text
          >
          {{ $t('displayTags.sublineName') }}
-         </v-btn>
+         </span>
           <v-chip
-            class="ma-2"
             color="info"
             label
             outlined
@@ -26,12 +41,11 @@
          </v-chip>
         </div>
         <div v-if="filterStation.name != null" class="text-none ml-2">
-          <v-btn text
+          <span text
          >
            {{ $t('displayTags.stationName') }}
-         </v-btn>
+         </span>
           <v-chip
-            class="ma-2"
             color="info"
             label
             outlined
@@ -43,12 +57,11 @@
          </v-chip>
         </div>
         <div v-if="filterRecipe.recipename != null" class="text-none ml-2">
-          <v-btn text
+          <span text
          >
            {{ $t('displayTags.recipeName') }}
-         </v-btn>
+         </span>
           <v-chip
-            class="ma-2"
             color="info"
             label
             outlined
@@ -81,7 +94,7 @@
         </v-toolbar>
       </v-col>
     </v-row>
-        <v-data-table
+    <v-data-table
         v-model="recipes"
         :headers="headers"
         :items="recipeList"
@@ -121,88 +134,88 @@
               <v-icon v-text="'$delete'"></v-icon>
             </v-btn></v-row>
         </template>
-      </v-data-table>
+    </v-data-table>
     <!-- <AddRecipe /> -->
-  <v-dialog
-    scrollable
-    persistent
-    v-model="dialogDup"
-    max-width="500px"
-    transition="dialog-transition"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
-  >
-  <v-form
-    ref="form"
-    v-model="valid"
-    lazy-validation>
-    <v-card>
-      <v-card-title primary-title>
-        <span>
-          {{ $t('displayTags.duplicate_title') }}
-        </span>
-        <v-spacer></v-spacer>
-        <v-btn icon small @click="dialogDup = false">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-card-title>
-      <v-card-text>
-        <v-text-field
-            :disabled="saving"
-            label="Recipe Name"
-            prepend-icon="mdi-tray-plus"
-            v-model="dupRecipeName"
-            :rules="nameRules"
-            :counter="10"
-        ></v-text-field>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn
-          color="primary"
-          class="text-none"
-          :disabled="!valid"
-          @click="fnSaveDuplicateRecipe"
-        >
-          {{ $t('displayTags.buttons.save') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-form>
-  </v-dialog>
-  <v-dialog
-    scrollable
-    persistent
-    v-model="dialogConfirm"
-    max-width="500px"
-    transition="dialog-transition"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
-  >
-    <v-card>
-      <v-card-title primary-title>
-        <span>
-          Alert
-        </span>
-        <v-spacer></v-spacer>
-        <v-btn icon small @click="dialogConfirm = false">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-card-title>
-      <v-card-text>
-        <span>Are you sure you want to delete?</span>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn
-          color="primary"
-          class="text-none"
-          @click="fnDeleteOnYes"
-          :loading="deleting"
-        >
-          Yes
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+    <v-dialog
+      scrollable
+      persistent
+      v-model="dialogDup"
+      max-width="500px"
+      transition="dialog-transition"
+      :fullscreen="$vuetify.breakpoint.smAndDown"
+    >
+    <v-form
+      ref="form"
+      v-model="valid"
+      lazy-validation>
+      <v-card>
+        <v-card-title primary-title>
+          <span>
+            {{ $t('displayTags.duplicate_title') }}
+          </span>
+          <v-spacer></v-spacer>
+          <v-btn icon small @click="dialogDup = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
+        <v-card-text>
+          <v-text-field
+              :disabled="saving"
+              label="Recipe Name"
+              prepend-icon="mdi-tray-plus"
+              v-model="dupRecipeName"
+              :rules="nameRules"
+              :counter="10"
+          ></v-text-field>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            class="text-none"
+            :disabled="!valid"
+            @click="fnSaveDuplicateRecipe"
+          >
+            {{ $t('displayTags.buttons.save') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-form>
+    </v-dialog>
+    <v-dialog
+      scrollable
+      persistent
+      v-model="dialogConfirm"
+      max-width="500px"
+      transition="dialog-transition"
+      :fullscreen="$vuetify.breakpoint.smAndDown"
+    >
+      <v-card>
+        <v-card-title primary-title>
+          <span>
+            Alert
+          </span>
+          <v-spacer></v-spacer>
+          <v-btn icon small @click="dialogConfirm = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
+        <v-card-text>
+          <span>Are you sure you want to delete?</span>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            class="text-none"
+            @click="fnDeleteOnYes"
+            :loading="deleting"
+          >
+            Yes
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -218,6 +231,7 @@ export default {
   data() {
     return {
       myloadingVariable: true,
+      lines: null,
       sublines: null,
       stations: null,
       recipesfilter: null,
@@ -297,6 +311,12 @@ export default {
     this.myloadingVariable = false;
   },
   watch: {
+    filterLine: {
+      handler(val) {
+        this.lines = val;
+      },
+      deep: true,
+    },
     filterSubLine: {
       handler(val) {
         this.sublines = val;
@@ -379,25 +399,7 @@ export default {
     },
     async RefreshUI() {
       this.myloadingVariable = true;
-      let param = '';
-      if (this.sublines && !this.stations && !this.recipesfilter) {
-        param += `?query=sublineid=="${this.sublines.id || null}"`;
-      }
-      if (this.stations && !this.sublines && !this.recipesfilter) {
-        param += `?query=stationid=="${this.stations.id || null}"`;
-      }
-      if (this.recipesfilter && !this.sublines && !this.stations) {
-        param += `?query=recipenumber=="${this.recipesfilter.recipenumber || null}"`;
-      }
-      if (this.sublines && this.stations && !this.recipesfilter) {
-        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"`;
-      }
-      if (this.stations && this.recipesfilter && this.sublines) {
-        param += `?query=stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
-      }
-      if (this.sublines && this.stations && this.recipesfilter) {
-        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
-      }
+      const param = this.recipeQuery();
       await this.getRecipeListRecords(param);
       this.myloadingVariable = false;
     },
@@ -623,6 +625,17 @@ export default {
     //     }
     //   }
     // },
+    lineClose() {
+      this.lines = '';
+      this.sublines = '';
+      this.stations = '';
+      this.recipesfilter = '';
+      this.setFilterLine('');
+      this.setFilterSubLine('');
+      this.setFilterStation('');
+      this.setFilterRecipe('');
+      this.btnReset();
+    },
     sublineClose() {
       this.sublines = '';
       this.stations = '';
@@ -646,27 +659,37 @@ export default {
     },
     async btnReset() {
       this.myloadingVariable = true;
-      let param = '';
-      if (this.sublines && !this.stations && !this.recipesfilter) {
-        param += `?query=sublineid=="${this.sublines.id || null}"`;
-      }
-      if (this.stations && !this.sublines && !this.recipesfilter) {
-        param += `?query=stationid=="${this.stations.id || null}"`;
-      }
-      if (this.recipesfilter && !this.sublines && !this.stations) {
-        param += `?query=recipenumber=="${this.recipesfilter.recipenumber || null}"`;
-      }
-      if (this.sublines && this.stations) {
-        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"`;
-      }
-      if (this.stations && this.recipesfilter) {
-        param += `?query=stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
-      }
-      if (this.sublines && this.stations && this.recipesfilter) {
-        param += `?query=sublineid=="${this.sublines.id}"%26%26stationid=="${this.stations.id}"%26%26recipenumber=="${this.recipesfilter.recipenumber}"`;
-      }
+      const param = this.recipeQuery();
       await this.getRecipeListRecords(param);
       this.myloadingVariable = false;
+    },
+    recipeQuery() {
+      let param = '?query=';
+      if (this.lines && this.lines.id) {
+        param += `lineid=="${this.lines.id}"`;
+      }
+      if (this.sublines && this.sublines.id) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.sublines.id}"`;
+      }
+      if (this.stations && this.stations.id) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `stationid=="${this.stations.id}"`;
+      }
+      if (this.recipesfilter && this.recipesfilter.recipenumber) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `recipenumber=="${this.recipesfilter.recipenumber}"`;
+      }
+      if (param === '?query=') {
+        param += '';
+      }
+      return param;
     },
   },
 };
