@@ -74,6 +74,21 @@ export default ({
       return false;
     },
 
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchQueueData: async ({
       commit, dispatch, getters, rootState, state,
     }) => {
@@ -84,7 +99,7 @@ export default ({
       const [min, max] = getters.getDateRange([today, today]);
       await Promise.all([
         dispatch('fetchInflationQueue', { machine, min, max }),
-        // dispatch('fetchDeflationQueue', { machine, min, max }),
+        dispatch('fetchDeflationQueue', { machine, min, max }),
         dispatch('fetchPendingQueue', { machine, min, max }),
       ]);
       commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
@@ -125,6 +140,42 @@ export default ({
         commit('setInflationError', true);
       }
       commit('setInflationLoading', false);
+    },
+
+    fetchDeflationQueue: async ({ commit, dispatch, state }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setDeflationLoading', true);
+      commit('setDeflationError', false);
+      // TODO: Auto populate asset id
+      const assetid = 7;
+      const { time } = state;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}&status!="notStarted"`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        const plans = data.results
+          .sort((a, b) => a.scehduledend - b.scehduledend)
+          .map((p) => ({
+            ...p,
+            remainingtime: Math.ceil((p.scehduledend - new Date().getTime()) / 60000),
+            remainingquantity: p.plannedquantity - p.actualquantity,
+          }))
+          .filter((p) => p.remainingtime <= time);
+        commit('setDeflationQueue', plans);
+        commit('setDeflationError', false);
+      } else {
+        commit('setDeflationQueue', []);
+        commit('setDeflationError', true);
+      }
+      commit('setDeflationLoading', false);
     },
 
     fetchPendingQueue: async ({ commit, dispatch }, {

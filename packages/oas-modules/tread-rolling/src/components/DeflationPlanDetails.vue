@@ -11,18 +11,51 @@
         <v-row>
           <v-col cols="8">
             <v-row class="pl-4">
-              <v-col cols="4" class="my-auto">
+              <v-col cols="2" class="my-auto">
                 <div class="title">
-                  MBD
+                  BATCH NUMBER
                 </div>
               </v-col>
-              <v-col cols="8">
+              <v-col cols="2">
                 <v-text-field
                   dense
                   outlined
-                  disabled
-                  v-model="cycletime.machinename"
+                  v-model="cycletime.batchnumber"
                   single-line
+                  :disabled="loading || submitted"
+                  :rules="batchRules"
+                  hide-details="auto"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="2" class="my-auto">
+                <div class="title">
+                  LOT NUMBER
+                </div>
+              </v-col>
+              <v-col cols="2">
+                <v-text-field
+                  dense
+                  outlined
+                  v-model="cycletime.lotnumber"
+                  single-line
+                  :disabled="loading || submitted"
+                  :rules="lotRules"
+                  hide-details="auto"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="2" class="my-auto">
+                <div class="title">
+                  SHOULDER STRIP
+                </div>
+              </v-col>
+              <v-col cols="2">
+                <v-text-field
+                  dense
+                  outlined
+                  :disabled="loading || submitted"
+                  v-model="cycletime.shoulderstrip"
+                  single-line
+                  :rules="selectedPlan.shoulderstriprequired ? stripRules: []"
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
@@ -42,6 +75,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="yyRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -54,6 +88,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -65,6 +100,7 @@
                   v-model="factoryCode"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="factoryRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -77,6 +113,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -86,7 +123,7 @@
             <v-row class="pl-4">
               <v-col cols="4" class="my-auto">
                 <div class="title">
-                  CARCASS CODE
+                  PID
                 </div>
               </v-col>
               <v-col cols="8">
@@ -104,7 +141,7 @@
             <v-row class="pl-4">
               <v-col cols="4" class="my-auto">
                 <div class="title">
-                  WEIGHT
+                  ENTER GT WEIGHT
                 </div>
               </v-col>
               <v-col cols="8">
@@ -112,7 +149,7 @@
                   dense
                   outlined
                   type="number"
-                  v-model.number="cycletime.weight"
+                  v-model.number="cycletime.actgtweight"
                   single-line
                   :disabled="loading || submitted"
                   :rules="weightRules"
@@ -125,7 +162,7 @@
           <v-col cols="4" class="my-auto">
             <v-card flat dark :class="theme.isDark ? 'secondary' : 'primary'">
               <v-card-title>
-                CARCASS WEIGHT (KG)
+                GT WEIGHT (KG)
               </v-card-title>
               <v-card-text class="title text-center">
                 <v-row>
@@ -135,19 +172,19 @@
                         MIN
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.minweight }}
+                        {{ selectedPlan.gtminweight }}
                       </v-col>
                       <v-col cols="6">
                         AVG
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
+                        {{ selectedPlan.gtavgweight }}
                       </v-col>
                       <v-col cols="6">
                         MAX
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
+                        {{ selectedPlan.gtmaxweight }}
                       </v-col>
                     </v-row>
                   </v-col>
@@ -158,7 +195,44 @@
                       :color="weightColor"
                       :text-color="weightColor !== 'warning' ? 'white' : 'black'"
                     >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
+                      ACT &nbsp;&nbsp;{{ cycletime.actgtweight || '-' }}
+                    </v-chip>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-card>
+            <v-card flat dark class="mt-4">
+              <v-card-title>
+                TR WEIGHT (KG)
+              </v-card-title>
+              <v-card-text class="title text-center">
+                <v-row>
+                  <v-col cols="6">
+                    STD&nbsp;&nbsp;{{ selectedPlan.trweight }}
+                  </v-col>
+                  <v-col cols="6">
+                    ACT&nbsp;&nbsp;{{ cycletime.acttrweight }}
+                  </v-col>
+                  <v-col cols="12" class="my-auto">
+                    <v-chip
+                      label
+                      large
+                      class="title"
+                      :color="trWeightDiff.inference ? (trWeightDiff.inference !== 'okay'
+                        ? 'error' : 'success'): 'info'"
+                      text-color="white"
+                    >
+                      <div class="text-uppercase" v-if="trWeightDiff.inference">
+                        <v-icon large v-if="trWeightDiff.inference === 'add'" class="mr-4">
+                          mdi-arrow-up-bold
+                        </v-icon>
+                        <v-icon large v-else-if="trWeightDiff.inference === 'remove'" class="mr-4">
+                          mdi-arrow-down-bold
+                        </v-icon>
+                        {{ trWeightDiff.inference }}&nbsp;&nbsp;&nbsp;&nbsp;
+                        {{ trWeightDiff.diff }}
+                      </div>
+                      <div v-else>-</div>
                     </v-chip>
                   </v-col>
                 </v-row>
@@ -182,7 +256,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted"
+              :disabled="!isValid || submitted || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -225,6 +299,8 @@ export default {
   data() {
     return {
       isValid: false,
+      isValidStrip: false,
+      fetching: false,
       loading: false,
       cardHeight: '52px',
       alert: {
@@ -239,10 +315,26 @@ export default {
       serialNumber: '',
       cycletime: {
         metalstrip: '',
-        weight: '',
+        actgtweight: '',
+        batchnumber: '',
+        lotnumber: '',
+        shoulderstrip: '',
+      },
+      trWeightDiff: {
+        inference: '',
+        diff: 0,
       },
       newCycleStarted: false,
       newQuantity: 0,
+      batchRules: [
+        (v) => !!v || 'Required',
+      ],
+      lotRules: [
+        (v) => !!v || 'Required',
+      ],
+      stripRules: [
+        (v) => !!v || 'Required',
+      ],
       yyRules: [
         (v) => !!v || 'Required',
         (v) => (v && v.length === 2) || 'Invalid',
@@ -261,7 +353,6 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v <= this.selectedPlan.netweight * 2) || 'Weight is invalid',
       ],
     };
   },
@@ -298,7 +389,10 @@ export default {
     },
     disableClearBtn() {
       return (!this.serialNumber
-        && !this.cycletime.weight)
+        && !this.cycletime.actgtweight
+        && !this.cycletime.batchnumber
+        && !this.cycletime.lotnumber
+        && (!this.cycletime.shoulderstrip && this.selectedPlan.shoulderstriprequired))
         || this.submitted;
     },
     disableCycleBtn() {
@@ -310,20 +404,20 @@ export default {
     },
     weightColor() {
       let color = 'info';
-      const { weight } = this.cycletime;
-      if (weight) {
-        const { avgweight } = this.selectedPlan;
-        if (weight) {
-          const plusThreePercent = avgweight + (avgweight * 0.03);
-          const minusThreePercent = avgweight - (avgweight * 0.03);
-          const plusTwoPercent = avgweight + (avgweight * 0.02);
-          const minusTwoPercent = avgweight - (avgweight * 0.02);
-          if (weight < minusThreePercent || weight > plusThreePercent) {
+      const { actgtweight } = this.cycletime;
+      if (actgtweight) {
+        const { gtavgweight } = this.selectedPlan;
+        if (actgtweight) {
+          const plusThreePercent = gtavgweight + (gtavgweight * 0.03);
+          const minusThreePercent = gtavgweight - (gtavgweight * 0.03);
+          const plusTwoPercent = gtavgweight + (gtavgweight * 0.02);
+          const minusTwoPercent = gtavgweight - (gtavgweight * 0.02);
+          if (actgtweight < minusThreePercent || actgtweight > plusThreePercent) {
             color = 'error';
-          } else if ((weight > minusThreePercent && weight < minusTwoPercent)
-            || (weight > plusTwoPercent && weight < plusThreePercent)) {
+          } else if ((actgtweight > minusThreePercent && actgtweight < minusTwoPercent)
+            || (actgtweight > plusTwoPercent && actgtweight < plusThreePercent)) {
             color = 'warning';
-          } else if (weight > minusTwoPercent || weight < plusTwoPercent) {
+          } else if (actgtweight > minusTwoPercent || actgtweight < plusTwoPercent) {
             color = 'success';
           }
         }
@@ -334,10 +428,63 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle']),
+    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    async assignMetalStrip() {
+      const isValidYy = this.yy && this.yy.length === 2;
+      const isValidDdd = this.ddd && this.ddd.length === 3;
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.toUpperCase() === 'F';
+      const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
+      if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
+        this.isValidStrip = true;
+        this.fetching = true;
+        this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
+        const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        const isInflationRecord = records.filter((r) => r.assetid === 7).length === 1;
+        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        this.isValidStrip = isInflationRecord && isCarcassRecord;
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (this.isValidStrip) {
+          const inflationRecord = records.find((r) => r.assetid === 7);
+          this.cycletime.acttrweight = inflationRecord.acttrweight;
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
+            type: 'success',
+          };
+          let diff = this.selectedPlan.trweight - (this.cycletime.acttrweight || 0);
+          diff = Math.round((diff + Number.EPSILON) * 100) / 100;
+          if (diff === 0) {
+            this.trWeightDiff = {
+              inference: 'okay',
+              diff,
+            };
+          } else {
+            this.trWeightDiff = {
+              inference: diff < 0 ? 'add' : 'remove',
+              diff: Math.abs(diff),
+            };
+          }
+        } else {
+          this.cycletime.acttrweight = 0;
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
+            type: 'error',
+          };
+        }
+        this.fetching = false;
+      } else {
+        this.cycletime.metalstrip = '';
+        this.trWeightDiff = {
+          inference: '',
+          diff: 0,
+        };
+      }
+    },
     clear() {
       this.serialNumber = '';
-      this.cycletime.weight = '';
+      this.cycletime.actgtweight = '';
+      this.cycletime.shoulderstrip = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
       });
@@ -411,8 +558,18 @@ export default {
         }
       },
     },
+    yy() {
+      this.assignMetalStrip();
+    },
+    ddd() {
+      this.assignMetalStrip();
+    },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
+      this.assignMetalStrip();
+    },
+    serialNumber() {
+      this.assignMetalStrip();
     },
   },
 };

@@ -12,12 +12,10 @@
     <template #loading> Fetching plans... </template>
     <template #no-data> Nothing in the queue for today! </template>
     <!-- eslint-disable-next-line -->
-    <template #item.actualstart="{ item }">
-      {{ getFormattedDate(item.actualstart) }}
-    </template>
-    <!-- eslint-disable-next-line -->
-    <template #item.actualend="{ item }">
-      {{ getFormattedDate(item.actualend) }}
+    <template #item.remainingtime="{ item }">
+      <v-chip label :color="getRowColor(item)">
+        {{ item.remainingtime }}
+      </v-chip>
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
@@ -48,12 +46,12 @@ export default {
       headers: [
         {
           text: 'LINE',
-          value: 'linename',
+          value: 'line',
           sortable: false,
         },
         {
           text: 'OVENS',
-          value: 'machinenumber',
+          value: 'oven',
           sortable: false,
         },
         {
@@ -101,6 +99,18 @@ export default {
       'deflationLoading',
       'deflationQueue',
     ]),
+  },
+  methods: {
+    getRowColor(plan) {
+      const { remainingtime } = plan;
+      if (remainingtime < 10) {
+        return 'error';
+      }
+      if (remainingtime >= 10 && remainingtime < 20) {
+        return 'warning';
+      }
+      return 'success';
+    },
   },
 };
 </script>

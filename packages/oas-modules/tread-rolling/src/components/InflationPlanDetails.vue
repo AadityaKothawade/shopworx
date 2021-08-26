@@ -42,6 +42,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="yyRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -54,6 +55,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -65,6 +67,7 @@
                   v-model="factoryCode"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="factoryRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -77,6 +80,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -195,7 +199,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted"
+              :disabled="!isValid || submitted || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -238,6 +242,8 @@ export default {
   data() {
     return {
       isValid: false,
+      isValidStrip: false,
+      fetching: false,
       loading: false,
       cardHeight: '52px',
       alert: {
@@ -324,7 +330,42 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle']),
+    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    async assignMetalStrip() {
+      const isValidYy = this.yy && this.yy.length === 2;
+      const isValidDdd = this.ddd && this.ddd.length === 3;
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.toUpperCase() === 'F';
+      const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
+      if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
+        this.isValidStrip = true;
+        this.fetching = true;
+        this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
+        const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        const isTreadRecord = records.filter((r) => r.assetid === 7).length > 0;
+        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        this.isValidStrip = !isTreadRecord && isCarcassRecord;
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (this.isValidStrip) {
+          const carcassCT = records.find((r) => r.assetid === 6);
+          this.cycletime.carcassweight = carcassCT.weight;
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
+            type: 'success',
+          };
+        } else {
+          this.cycletime.carcassweight = '';
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
+            type: 'error',
+          };
+        }
+        this.fetching = false;
+      } else {
+        this.cycletime.metalstrip = '';
+      }
+    },
     clear() {
       this.serialNumber = '';
       this.cycletime.acttrweight = '';
@@ -401,8 +442,18 @@ export default {
         }
       },
     },
+    yy() {
+      this.assignMetalStrip();
+    },
+    ddd() {
+      this.assignMetalStrip();
+    },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
+      this.assignMetalStrip();
+    },
+    serialNumber() {
+      this.assignMetalStrip();
     },
   },
 };
