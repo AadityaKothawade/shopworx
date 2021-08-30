@@ -37,6 +37,21 @@ export default ({
       return false;
     },
 
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchCarcassPlans: async ({
       commit, dispatch, getters, rootState,
     }) => {

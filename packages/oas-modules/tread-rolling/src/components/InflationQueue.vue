@@ -1,0 +1,105 @@
+<template>
+  <v-data-table
+    :items="inflationQueue"
+    :headers="headers"
+    item-key="_id"
+    :loading="inflationLoading"
+    disable-pagination
+    hide-default-footer
+    fixed-header
+    height="calc(100vh - 132px)"
+  >
+    <template #loading> Fetching plans... </template>
+    <template #no-data> Nothing in the queue for today! </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.compoundtype="{ item }">
+      <v-chip label :color="item.compoundcolor">
+        {{ item.compoundtype }}
+      </v-chip>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.actions="{ item }">
+      <v-btn
+        small
+        color="secondary"
+        @click="
+          $router.push({
+            name: 'inflation',
+            params: { id: item.planid },
+          })
+        "
+      >
+        <v-icon left small>mdi-open-in-new</v-icon>
+        Open
+      </v-btn>
+    </template>
+  </v-data-table>
+</template>
+
+<script>
+import { mapState } from 'vuex';
+
+export default {
+  name: 'InflationQueue',
+  data() {
+    return {
+      headers: [
+        {
+          text: 'LINE',
+          value: 'line',
+          sortable: false,
+        },
+        {
+          text: 'OVENS',
+          value: 'oven',
+          sortable: false,
+        },
+        {
+          text: 'PLANNED TIRES',
+          value: 'plannedquantity',
+          sortable: false,
+          align: 'right',
+        },
+        {
+          text: 'REMAINING TIRES',
+          value: 'remainingquantity',
+          sortable: false,
+          align: 'right',
+        },
+        {
+          text: 'TIRE DESCRIPTION',
+          value: 'partname',
+          sortable: false,
+        },
+        {
+          text: 'CURING REMAINING TIME',
+          value: 'remainingtime',
+          sortable: false,
+          align: 'right',
+        },
+        {
+          text: 'COMPOUND TYPE',
+          value: 'compoundtype',
+          sortable: false,
+        },
+        {
+          text: 'SPECIAL COMMENTS',
+          value: 'comments',
+          sortable: false,
+        },
+        {
+          text: '',
+          value: 'actions',
+          sortable: false,
+        },
+      ],
+    };
+  },
+  computed: {
+    ...mapState('treadRolling', [
+      'inflationLoading',
+      'inflationQueue',
+    ]),
+  },
+};
+</script>

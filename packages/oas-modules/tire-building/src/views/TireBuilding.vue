@@ -7,7 +7,7 @@
     disable-pagination
     hide-default-footer
     fixed-header
-    height="calc(100vh - 128px)"
+    height="calc(100vh - 112px)"
   >
     <template #loading>
       Fetching Carcass plans...
@@ -108,7 +108,6 @@ export default {
   computed: {
     ...mapState('tireBuilding', [
       'loading',
-      'error',
       'carcassPlans',
     ]),
     notFoundIllustration() {

@@ -5,7 +5,6 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <add-building-material :disabled="loading || submitted" />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -14,7 +13,7 @@
             <v-row class="pl-4">
               <v-col cols="4" class="my-auto">
                 <div class="title">
-                  MBD
+                  SELECT MACHINE
                 </div>
               </v-col>
               <v-col cols="8">
@@ -43,6 +42,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="yyRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -55,6 +55,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -66,6 +67,7 @@
                   v-model="factoryCode"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="factoryRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -78,6 +80,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -87,7 +90,25 @@
             <v-row class="pl-4">
               <v-col cols="4" class="my-auto">
                 <div class="title">
-                  CARCASS CODE
+                  ENTER OVEN NO
+                </div>
+              </v-col>
+              <v-col cols="8">
+                <v-text-field
+                  dense
+                  outlined
+                  disabled
+                  v-model="cycletime.oven"
+                  single-line
+                  hide-details="auto"
+                ></v-text-field>
+              </v-col>
+            </v-row>
+            <v-divider class="my-2"></v-divider>
+            <v-row class="pl-4">
+              <v-col cols="4" class="my-auto">
+                <div class="title">
+                  PID
                 </div>
               </v-col>
               <v-col cols="8">
@@ -105,7 +126,43 @@
             <v-row class="pl-4">
               <v-col cols="4" class="my-auto">
                 <div class="title">
-                  WEIGHT
+                  CARCASS WEIGHT
+                </div>
+              </v-col>
+              <v-col cols="8">
+                <v-text-field
+                  dense
+                  outlined
+                  disabled
+                  v-model="cycletime.carcassweight"
+                  single-line
+                  hide-details="auto"
+                ></v-text-field>
+              </v-col>
+            </v-row>
+            <v-divider class="my-2"></v-divider>
+            <v-row class="pl-4">
+              <v-col cols="4" class="my-auto">
+                <div class="title">
+                  TREAD COMPOUND
+                </div>
+              </v-col>
+              <v-col cols="8">
+                <v-text-field
+                  dense
+                  outlined
+                  disabled
+                  v-model="cycletime.compoundtype"
+                  single-line
+                  hide-details="auto"
+                ></v-text-field>
+              </v-col>
+            </v-row>
+            <v-divider class="my-2"></v-divider>
+            <v-row class="pl-4">
+              <v-col cols="4" class="my-auto">
+                <div class="title">
+                  TREAD ROLL WEIGHT
                 </div>
               </v-col>
               <v-col cols="8">
@@ -113,9 +170,9 @@
                   dense
                   outlined
                   type="number"
-                  v-model.number="cycletime.weight"
+                  v-model.number="cycletime.trweight"
                   single-line
-                  :disabled="loading || submitted"
+                  disabled
                   :rules="weightRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -124,47 +181,6 @@
             <v-divider class="mt-2"></v-divider>
           </v-col>
           <v-col cols="4" class="my-auto">
-            <v-card flat dark :class="theme.isDark ? 'secondary' : 'primary'">
-              <v-card-title>
-                CARCASS WEIGHT (KG)
-              </v-card-title>
-              <v-card-text class="title text-center">
-                <v-row>
-                  <v-col cols="6">
-                    <v-row no-gutters>
-                      <v-col cols="6">
-                        MIN
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.minweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        AVG
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        MAX
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
-                      </v-col>
-                    </v-row>
-                  </v-col>
-                  <v-col cols="6" class="my-auto">
-                    <v-chip
-                      label
-                      class="title"
-                      :color="weightColor"
-                      :text-color="weightColor !== 'warning' ? 'white' : 'black'"
-                    >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
-                    </v-chip>
-                  </v-col>
-                </v-row>
-              </v-card-text>
-            </v-card>
           </v-col>
           <v-col cols="4">
             <v-btn
@@ -183,7 +199,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted"
+              :disabled="!isValid || submitted || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -219,17 +235,15 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
-import AddBuildingMaterial from './AddBuildingMaterial.vue';
 
 export default {
   name: 'PlanDetails',
   inject: ['theme'],
-  components: {
-    AddBuildingMaterial,
-  },
   data() {
     return {
       isValid: false,
+      isValidStrip: false,
+      fetching: false,
       loading: false,
       cardHeight: '52px',
       alert: {
@@ -244,7 +258,6 @@ export default {
       serialNumber: '',
       cycletime: {
         metalstrip: '',
-        weight: '',
       },
       newCycleStarted: false,
       newQuantity: 0,
@@ -266,7 +279,6 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v <= this.selectedPlan.netweight * 2) || 'Weight is invalid',
       ],
     };
   },
@@ -302,8 +314,7 @@ export default {
       return this.$route.params.id;
     },
     disableClearBtn() {
-      return (!this.serialNumber
-        && !this.cycletime.weight)
+      return !this.serialNumber
         || this.submitted;
     },
     disableCycleBtn() {
@@ -313,36 +324,48 @@ export default {
         || this.newCycleStarted
         || !this.submitted;
     },
-    weightColor() {
-      let color = 'info';
-      const { weight } = this.cycletime;
-      if (weight) {
-        const { avgweight } = this.selectedPlan;
-        if (weight) {
-          const plusThreePercent = avgweight + (avgweight * 0.03);
-          const minusThreePercent = avgweight - (avgweight * 0.03);
-          const plusTwoPercent = avgweight + (avgweight * 0.02);
-          const minusTwoPercent = avgweight - (avgweight * 0.02);
-          if (weight < minusThreePercent || weight > plusThreePercent) {
-            color = 'error';
-          } else if ((weight > minusThreePercent && weight < minusTwoPercent)
-            || (weight > plusTwoPercent && weight < plusThreePercent)) {
-            color = 'warning';
-          } else if (weight > minusTwoPercent || weight < plusTwoPercent) {
-            color = 'success';
-          }
-        }
-      }
-      return color;
-    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle']),
+    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    async assignMetalStrip() {
+      const isValidYy = this.yy && this.yy.length === 2;
+      const isValidDdd = this.ddd && this.ddd.length === 3;
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.toUpperCase() === 'F';
+      const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
+      if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
+        this.isValidStrip = true;
+        this.fetching = true;
+        this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
+        const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        const isTreadRecord = records.filter((r) => r.assetid === 7).length > 0;
+        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        this.isValidStrip = !isTreadRecord && isCarcassRecord;
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (this.isValidStrip) {
+          const carcassCT = records.find((r) => r.assetid === 6);
+          this.cycletime.carcassweight = carcassCT.weight;
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
+            type: 'success',
+          };
+        } else {
+          this.cycletime.carcassweight = '';
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
+            type: 'error',
+          };
+        }
+        this.fetching = false;
+      } else {
+        this.cycletime.metalstrip = '';
+      }
+    },
     clear() {
       this.serialNumber = '';
-      this.cycletime.weight = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
       });
@@ -416,8 +439,18 @@ export default {
         }
       },
     },
+    yy() {
+      this.assignMetalStrip();
+    },
+    ddd() {
+      this.assignMetalStrip();
+    },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
+      this.assignMetalStrip();
+    },
+    serialNumber() {
+      this.assignMetalStrip();
     },
   },
 };

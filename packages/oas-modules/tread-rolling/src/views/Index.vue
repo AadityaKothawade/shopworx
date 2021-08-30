@@ -1,7 +1,7 @@
 <template>
   <v-container fluid style="height: calc(100vh - 100px)">
     <portal to="app-header">
-      Tire Building
+      Tread Rolling
       <template v-if="!id">
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
@@ -10,7 +10,7 @@
               v-on="on"
               v-bind="attrs"
               :disabled="loading"
-              @click="fetchCarcassPlans"
+              @click="fetchQueueData"
             >
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
@@ -19,11 +19,12 @@
         </v-tooltip>
         <v-btn
           text
-          class="text-none px-0"
+          class="text-none px-0 mr-2"
           disabled
         >
           Last refreshed at: {{ lastRefreshedAt }}
         </v-btn>
+        <tread-filters />
       </template>
       <v-btn
         v-else
@@ -32,34 +33,71 @@
         @click="$router.push({ name: 'treadRolling' })"
       >
         <v-icon left>mdi-arrow-left</v-icon>
-        Back to carcass queue
+        Home
       </v-btn>
     </portal>
     <v-fade-transition mode="out-in">
-      <router-view />
+      <router-view v-if="!fetching" />
+      <div v-else>Fetching...</div>
     </v-fade-transition>
   </v-container>
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapMutations, mapActions } from 'vuex';
+import TreadFilters from '../components/TreadFilters.vue';
 
 export default {
   name: 'Index',
+  components: {
+    TreadFilters,
+  },
+  data() {
+    return {
+      fetching: false,
+    };
+  },
   async created() {
+    this.fetching = true;
     await this.fetchShifts();
+    await this.fetchMachines();
+    const machine = localStorage.getItem('treadMachine');
+    const time = localStorage.getItem('remainingTime');
+    if (machine && this.machines.includes(machine)) {
+      this.setMachine(machine);
+    } else {
+      this.setMachine(this.machines[0]);
+    }
+    if (time) {
+      this.setTime(time);
+    } else {
+      this.setTime(45);
+    }
+    this.fetching = false;
   },
   computed: {
     ...mapState('treadRolling', [
       'loading',
       'lastRefreshedAt',
+      'machines',
+      'machine',
+      'time',
     ]),
     id() {
       return this.$route.params.id;
     },
   },
   methods: {
-    ...mapActions('treadRolling', ['fetchShifts', 'fetchCarcassPlans']),
+    ...mapActions('treadRolling', ['fetchShifts', 'fetchMachines', 'fetchQueueData']),
+    ...mapMutations('treadRolling', ['setMachine', 'setTime']),
+  },
+  watch: {
+    machine() {
+      localStorage.setItem('treadMachine', this.machine);
+    },
+    time() {
+      localStorage.setItem('remainingTime', this.time);
+    },
   },
 };
 </script>

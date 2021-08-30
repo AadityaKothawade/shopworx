@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **origin:** added production reports for custom dashboard ([ea37087](https://bitbucket.org/entrib/shopworx/commits/ea37087796ebad5f69f5fde3d28e0b7c0d0bde16))
+
+
+
+
+
 # [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
 

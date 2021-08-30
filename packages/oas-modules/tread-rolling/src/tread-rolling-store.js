@@ -1,22 +1,41 @@
 import { set } from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
-    error: false,
+    time: 0,
+    machine: '',
+    inflationLoading: false,
+    deflationLoading: false,
+    pendingLoading: false,
+    inflationError: false,
+    deflationError: false,
+    pendingError: false,
     shifts: [],
-    planCount: 0,
-    carcassPlans: [],
+    machines: [],
+    inflationQueue: [],
+    deflationQueue: [],
+    pendingQueue: [],
     selectedPlan: null,
     lastRefreshedAt: null,
   },
   mutations: {
     setLoading: set('loading'),
-    setError: set('error'),
+    setMachine: set('machine'),
+    setTime: set('time'),
+    setInflationLoading: set('inflationLoading'),
+    setDeflationLoading: set('deflationLoading'),
+    setPendingLoading: set('pendingLoading'),
+    setInflationError: set('inflationError'),
+    setDeflationError: set('deflationError'),
+    setPendingError: set('pendingError'),
     setShifts: set('shifts'),
-    setPlanCount: set('planCount'),
-    setCarcassPlans: set('carcassPlans'),
+    setMachines: set('machines'),
+    setInflationQueue: set('inflationQueue'),
+    setDeflationQueue: set('deflationQueue'),
+    setPendingQueue: set('pendingQueue'),
     setSelectedPlan: set('selectedPlan'),
     setLastRefreshedAt: set('lastRefreshedAt'),
   },
@@ -37,35 +56,153 @@ export default ({
       return false;
     },
 
-    fetchCarcassPlans: async ({
-      commit, dispatch, getters, rootState,
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?query=assetid==7',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const machines = sortArray(records, 'machinename')
+          .map((r) => r.machinename);
+        commit('setMachines', machines);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchQueueData: async ({
+      commit, dispatch, getters, rootState, state,
     }) => {
       commit('setLoading', true);
-      commit('setError', false);
+      const { machine } = state;
       const { calendar: { businessTime: { date } } } = rootState;
       const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
       const [min, max] = getters.getDateRange([today, today]);
+      await Promise.all([
+        dispatch('fetchInflationQueue', { machine, min, max }),
+        dispatch('fetchDeflationQueue', { machine, min, max }),
+        dispatch('fetchPendingQueue', { machine, min, max }),
+      ]);
+      commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+      commit('setLoading', false);
+    },
+
+    fetchInflationQueue: async ({ commit, dispatch, state }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setInflationLoading', true);
+      commit('setInflationError', false);
       // TODO: Auto populate asset id
-      const assetid = 6;
+      const assetid = 7;
+      const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}`,
         },
         { root: true },
       );
       if (data && data.results) {
-        commit('setCarcassPlans', data.results.sort((a, b) => a.sortindex - b.sortindex));
-        commit('setPlanCount', data.totalCount);
-        commit('setError', false);
-        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+        const plans = data.results
+          .sort((a, b) => a.scehduledend - b.scehduledend)
+          .map((p) => ({
+            ...p,
+            remainingtime: Math.ceil((p.scehduledend - new Date().getTime()) / 60000),
+            remainingquantity: p.plannedquantity - p.actualquantity,
+          }))
+          .filter((p) => p.remainingtime <= time);
+        commit('setInflationQueue', plans);
+        commit('setInflationError', false);
       } else {
-        commit('setCarcassPlans', []);
-        commit('setPlanCount', 0);
-        commit('setError', true);
+        commit('setInflationQueue', []);
+        commit('setInflationError', true);
       }
-      commit('setLoading', false);
+      commit('setInflationLoading', false);
+    },
+
+    fetchDeflationQueue: async ({ commit, dispatch, state }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setDeflationLoading', true);
+      commit('setDeflationError', false);
+      // TODO: Auto populate asset id
+      const assetid = 7;
+      const { time } = state;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}&status!="notStarted"`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        const plans = data.results
+          .sort((a, b) => a.scehduledend - b.scehduledend)
+          .map((p) => ({
+            ...p,
+            remainingtime: Math.ceil((p.scehduledend - new Date().getTime()) / 60000),
+            remainingquantity: p.plannedquantity - p.actualquantity,
+          }))
+          .filter((p) => p.remainingtime <= time);
+        commit('setDeflationQueue', plans);
+        commit('setDeflationError', false);
+      } else {
+        commit('setDeflationQueue', []);
+        commit('setDeflationError', true);
+      }
+      commit('setDeflationLoading', false);
+    },
+
+    fetchPendingQueue: async ({ commit, dispatch }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setPendingLoading', true);
+      commit('setPendingError', false);
+      // TODO: Auto populate asset id
+      const assetid = 8;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        commit('setPendingQueue', data.results.sort((a, b) => a.sortindex - b.sortindex));
+        commit('setPendingError', false);
+      } else {
+        commit('setPendingQueue', []);
+        commit('setPendingError', true);
+      }
+      commit('setPendingLoading', false);
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
@@ -103,6 +240,29 @@ export default ({
           ...payload,
         });
         return true;
+      }
+      return false;
+    },
+
+    createPlan: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'planning',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        const plan = await dispatch(
+          'element/getRecordById',
+          {
+            elementName: 'planning',
+            id: created.id,
+          },
+          { root: true },
+        );
+        return plan;
       }
       return false;
     },
