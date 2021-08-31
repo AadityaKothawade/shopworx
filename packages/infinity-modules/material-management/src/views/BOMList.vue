@@ -411,10 +411,16 @@ export default {
       }
       this.confirmDialog = false;
     },
+    async deleteBomAndDetails(bomID) {
+      let response = false;
+      response = await this.deleteBom(bomID);
+      response = await this.deleteAllBomDetails(bomID);
+      return response;
+    },
     async handleDeleteItemList() {
       this.saving = true;
       const results = await Promise.all(this.bomSelected.map(
-        (bom) => this.deleteBom(bom.id),
+        (bom) => this.deleteBomAndDetails(bom.id),
       ));
       if (results.every((bool) => bool === true)) {
         this.getBomListRecords('');

@@ -167,7 +167,7 @@ export default {
       if (this.bomnumber) {
         query += `bomnumber=="${this.bomnumber}"&`;
       }
-      query += `lineid=="${this.line || null}"`;
+      query += `lineid=="${this.line}"`;
       // const query = `?query=substationid=="${this.substationValue || null}"`;
       this.getBomListRecords(query);
       this.toggleFilter();
