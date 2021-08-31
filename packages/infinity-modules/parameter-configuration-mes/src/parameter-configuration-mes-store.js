@@ -1,7 +1,7 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
 function checkPos(value) {
-  return (Number.isNaN(Number(value)) || Number(value) <= 0);
+  return (Number.isNaN(Number(value)) || Number(value) < 0);
 }
 function checkInt(value) {
   return (Number.isNaN(Number(value)) || !Number.isInteger(Number(value)));
