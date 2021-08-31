@@ -11,7 +11,7 @@
       :color="$vuetify.theme.dark ? '#1E1E1E' : 'white'"
     >
       <v-toolbar-title>
-        bom filters
+        Bom filters
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn icon @click="toggleFilter">
@@ -33,7 +33,7 @@
             item-text="name"
             item-value="id"
             clearable
-            @change="getBomNameFromLine"
+            @change="getBomNameFromLine(line)"
           >
           <template v-slot:item="{ item }">
             <v-list-item-content>
@@ -73,7 +73,7 @@
             item-value="id"
             clearable
             return-object
-            @change="getBomNumFromName"
+            @change="getBomNumFromName(bomname)"
           >
           <template v-slot:item="{ item }">
             <v-list-item-content>
@@ -138,7 +138,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('bomManagement', ['filter', 'bomList', 'lineList', 'sublineList', 'lineValue', 'bomValue', 'categoryList', 'bomNumInState', 'bomNameInState']),
+    ...mapState('bomManagement', ['filter', 'bomList', 'lineList', 'sublineList', 'lineValue', 'bomValue', 'categoryList', 'bomNumInState', 'bomNameInState', 'bomNumValue']),
     showFilter: {
       get() {
         return this.filter;
@@ -156,18 +156,47 @@ export default {
       },
     },
   },
+  watch: {
+    bomValue: {
+      handler(val) {
+        if (val === '') {
+          this.bomname = null;
+        }
+      },
+      deep: true,
+    },
+    bomNumValue: {
+      handler(val) {
+        if (val === '') {
+          this.bomnumber = null;
+        }
+      },
+      deep: true,
+    },
+  },
   methods: {
     ...mapMutations('bomManagement', ['setFilter', 'toggleFilter', 'setLineValue', 'setBomValue', 'seBomNumberInState', 'setBomNameInState', 'setBomNumValue']),
     ...mapActions('bomManagement', ['getBomListRecords', 'getSublineList']),
     btnApply() {
       let query = '?query=';
+      if (this.line) {
+        query += `lineid=="${this.line}"`;
+      }
       if (this.bomname) {
-        query += `name=="${this.bomname.name}"&`;
+        if (query !== '?query=') {
+          query += '%26%26';
+        }
+        query += `name=="${this.bomname.name}"`;
       }
       if (this.bomnumber) {
-        query += `bomnumber=="${this.bomnumber}"&`;
+        if (query !== '?query=') {
+          query += '%26%26';
+        }
+        query += `id==${this.bomnumber}`;
       }
-      query += `lineid=="${this.line}"`;
+      if (query === '?query=') {
+        query = '';
+      }
       // const query = `?query=substationid=="${this.substationValue || null}"`;
       this.getBomListRecords(query);
       this.toggleFilter();
@@ -186,11 +215,16 @@ export default {
       this.setBomNumValue('');
     },
     async getBomNameFromLine(item) {
+      let query = '';
+      if (this.line) {
+        query = `?query=lineid=="${this.line}"`;
+      }
+      this.getBomListRecords(query);
       const bomName = this.bomList.filter((o) => o.lineid === item);
       this.setBomNameInState(bomName);
     },
     async getBomNumFromName(item) {
-      this.setBomValue(item.id);
+      this.setBomValue(item.name);
       const bomNum = this.bomList.filter((o) => o.id === item.id);
       this.seBomNumberInState(bomNum);
     },
