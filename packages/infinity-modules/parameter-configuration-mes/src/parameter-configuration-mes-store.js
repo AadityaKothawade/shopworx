@@ -210,9 +210,25 @@ export default {
       );
       if (categoryList && categoryList.length) {
         commit('setCategoryList', categoryList);
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'NO_PARAMETER_CATEGORY_MASTER',
+        }, {
+          root: true,
+        });
       }
       if (datatypeList && datatypeList.length) {
         commit('setDatatypeList', datatypeList);
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'NO_DATA_TYPE_MASTER',
+        }, {
+          root: true,
+        });
       }
       if (lineList) {
         commit('setLineList', lineList);
