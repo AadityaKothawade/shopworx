@@ -1,7 +1,7 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
 function checkPos(value) {
-  return (Number.isNaN(Number(value)) || Number(value) <= 0);
+  return (Number.isNaN(Number(value)) || Number(value) < 0);
 }
 function checkInt(value) {
   return (Number.isNaN(Number(value)) || !Number.isInteger(Number(value)));
@@ -210,9 +210,25 @@ export default {
       );
       if (categoryList && categoryList.length) {
         commit('setCategoryList', categoryList);
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'NO_PARAMETER_CATEGORY_MASTER',
+        }, {
+          root: true,
+        });
       }
       if (datatypeList && datatypeList.length) {
         commit('setDatatypeList', datatypeList);
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'NO_DATA_TYPE_MASTER',
+        }, {
+          root: true,
+        });
       }
       if (lineList) {
         commit('setLineList', lineList);

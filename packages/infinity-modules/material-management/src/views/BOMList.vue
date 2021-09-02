@@ -15,8 +15,11 @@
             color="normal"
             outlined
             class="text-none ml-2"
-            @click="setLineValue('')">
-              <v-icon small left>mdi-close</v-icon>
+            >
+              <v-icon small left
+              @click="setLineValue(''); setBomValue(''); setBomNumValue(''); RefreshUI();">
+              mdi-close
+              </v-icon>
               {{lineList.filter((item) => item.id === lineValue)[0].name}}
             </v-btn>
           </span>
@@ -27,9 +30,12 @@
             color="normal"
             outlined
             class="text-none ml-2"
-            @click="setBomValue('')">
-              <v-icon small left>mdi-close</v-icon>
-              {{bomList.filter((item) => item.id === bomValue)[0].name}}
+           >
+              <v-icon small left
+               @click="setBomValue(''); setBomNumValue(''); RefreshUI();">
+               mdi-close
+              </v-icon>
+              {{bomList.filter((item) => item.name === bomValue)[0].name}}
             </v-btn>
           </span>
           <span v-if="bomList.length && !!bomNumValue" class="ml-2">
@@ -39,8 +45,11 @@
             color="normal"
             outlined
             class="text-none ml-2"
-            @click="setBomNumValue('')">
-              <v-icon small left>mdi-close</v-icon>
+            >
+              <v-icon small left
+              @click="setBomNumValue(''); RefreshUI();">
+              mdi-close
+              </v-icon>
               {{bomList.filter((item) => item.id === bomNumValue)[0].bomnumber}}
             </v-btn>
           </span>
@@ -306,7 +315,7 @@ export default {
     this.getBomListRecords('');
   },
   computed: {
-    ...mapState('bomManagement', ['bomList', 'categoryList', 'lineList', 'sublineList', 'lineValue', 'bomValue', 'bomNumValue', 'addBomDialog']),
+    ...mapState('bomManagement', ['bomList', 'categoryList', 'lineList', 'sublineList', 'lineValue', 'bomValue', 'bomNumValue', 'bomNameInState', 'addBomDialog']),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -411,10 +420,16 @@ export default {
       }
       this.confirmDialog = false;
     },
+    async deleteBomAndDetails(bomID) {
+      let response = false;
+      response = await this.deleteBom(bomID);
+      response = await this.deleteAllBomDetails(bomID);
+      return response;
+    },
     async handleDeleteItemList() {
       this.saving = true;
       const results = await Promise.all(this.bomSelected.map(
-        (bom) => this.deleteBom(bom.id),
+        (bom) => this.deleteBomAndDetails(bom.id),
       ));
       if (results.every((bool) => bool === true)) {
         this.getBomListRecords('');
@@ -447,10 +462,29 @@ export default {
       );
     },
     async RefreshUI() {
-      this.setLineValue('');
-      this.setBomValue('');
-      this.setBomNumValue('');
-      await this.getBomListRecords('');
+      // this.setLineValue('');
+      // this.setBomValue('');
+      // this.setBomNumValue('');
+      let query = '?query=';
+      if (this.lineValue) {
+        query += `lineid=="${this.lineValue}"`;
+      }
+      if (this.bomValue) {
+        if (query !== '?query=') {
+          query += '%26%26';
+        }
+        query += `name=="${this.bomValue}"`;
+      }
+      if (this.bomNumValue) {
+        if (query !== '?query=') {
+          query += '%26%26';
+        }
+        query += `id==${this.bomNumValue}`;
+      }
+      if (query === '?query=') {
+        query += '';
+      }
+      await this.getBomListRecords(query);
       // this.parameterListSave = this.parameterList.map((item) => ({ ...item }));
     },
     btnSaveData() {

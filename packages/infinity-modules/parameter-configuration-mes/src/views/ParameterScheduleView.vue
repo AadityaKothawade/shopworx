@@ -1192,7 +1192,7 @@ export default {
         ...item,
       }));
       const csvContent = [];
-      const column = this.headers.filter((header) => header.userDefined);
+      const column = this.headers.filter((header) => header.csv);
       parameterSelected.forEach((parameter) => {
         const arr = [];
         column.forEach((key) => {
@@ -1224,7 +1224,7 @@ export default {
     async exportSampleData() {
       const fileName = `${this.protocol}-sample-parameter-file`;
       const column = this.headers
-        .filter((header) => header.userDefined)
+        .filter((header) => header.csv)
         .map((data) => data.value);
       column.splice(2, 0, 'chinesedescription');
       column.splice(3, 0, 'protocol');
