@@ -58,6 +58,7 @@ export default ({
       try {
         const { loginType } = state;
         const isWebView = rootGetters['helper/isWebView'];
+        const isIos = rootGetters['helper/isIos'];
         ApiService.setLoginTypeHeader(loginType);
         const { data } = await AuthService.authenticate(payload);
         if (data && data.sessionId) {
@@ -66,7 +67,7 @@ export default ({
           ApiService.setSessionHeader(data.sessionId);
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
-            if (isWebView) {
+            if (isWebView || isIos) {
               onLogin({
                 sessionId: data.sessionId,
                 ...payload,
@@ -108,6 +109,7 @@ export default ({
       try {
         const { loginType } = state;
         const isWebView = rootGetters['helper/isWebView'];
+        const isIos = rootGetters['helper/isIos'];
         ApiService.setLoginTypeHeader(loginType);
         const { data } = await AuthService.authenticateWithOtp(payload);
         if (data && data.sessionId) {
@@ -116,7 +118,7 @@ export default ({
           ApiService.setSessionHeader(data.sessionId);
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
-            if (isWebView) {
+            if (isWebView || isIos) {
               onLogin({
                 sessionId: data.sessionId,
                 ...payload,
@@ -154,6 +156,7 @@ export default ({
     logoutUser: async ({ commit, rootState, rootGetters }) => {
       try {
         const isWebView = rootGetters['helper/isWebView'];
+        const isIos = rootGetters['helper/isIos'];
         const { data } = await AuthService.logout();
         if (data && data.results) {
           const { storageLocation } = rootState.webApp;
@@ -165,7 +168,7 @@ export default ({
           Object.keys(storageLocation).forEach((loc) => {
             localStorage.removeItem(storageLocation[loc]);
           });
-          if (isWebView) {
+          if (isWebView || isIos) {
             onLogout();
           }
         } else if (data && data.errors) {
