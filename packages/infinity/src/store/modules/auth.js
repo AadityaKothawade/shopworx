@@ -68,23 +68,46 @@ export default ({
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
             if (isWebView || isIos) {
-              onLogin({
-                sessionId: data.sessionId,
-                ...payload,
-              });
-              // onLogin(data.sessionId);
+              if (isIos) {
+                try {
+                  window.webkit.messageHandlers.onLogin.postMessage({
+                    sessionId: data.sessionId,
+                    ...payload,
+                  });
+                } catch (err) {
+                  console.log('The iOS native context does not exist yet');
+                }
+              } else {
+                onLogin({
+                  sessionId: data.sessionId,
+                  ...payload,
+                });
+                // onLogin(data.sessionId);
+              }
             }
             return true;
           }
           commit('setSessionId', null);
           SessionService.removeSession();
           ApiService.removeHeader();
-          onLogin({
-            sessionId: null,
-            identifier: null,
-            password: null,
-          });
-          // onLogin(null);
+          if (isIos) {
+            try {
+              window.webkit.messageHandlers.onLogin.postMessage({
+                sessionId: null,
+                identifier: null,
+                password: null,
+              });
+            } catch (err) {
+              console.log('The iOS native context does not exist yet');
+            }
+          } else {
+            onLogin({
+              sessionId: null,
+              identifier: null,
+              password: null,
+            });
+            // onLogin(null);
+          }
         } else if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
@@ -119,25 +142,50 @@ export default ({
           const success = await dispatch('user/getMe', null, { root: true });
           if (success) {
             if (isWebView || isIos) {
-              onLogin({
-                sessionId: data.sessionId,
-                ...payload,
-                loginMethod: 'OTP',
-              });
-              // onLogin(data.sessionId);
+              if (isIos) {
+                try {
+                  window.webkit.messageHandlers.onLogin.postMessage({
+                    sessionId: data.sessionId,
+                    loginMethod: 'OTP',
+                    ...payload,
+                  });
+                } catch (err) {
+                  console.log('The iOS native context does not exist yet');
+                }
+              } else {
+                onLogin({
+                  sessionId: data.sessionId,
+                  loginMethod: 'OTP',
+                  ...payload,
+                });
+                // onLogin(data.sessionId);
+              }
             }
             return true;
           }
           commit('setSessionId', null);
           SessionService.removeSession();
           ApiService.removeHeader();
-          onLogin({
-            sessionId: null,
-            identifier: null,
-            password: null,
-            loginMethod: 'OTP',
-          });
-          // onLogin(null);
+          if (isIos) {
+            try {
+              window.webkit.messageHandlers.onLogin.postMessage({
+                sessionId: null,
+                identifier: null,
+                password: null,
+                loginMethod: 'OTP',
+              });
+            } catch (err) {
+              console.log('The iOS native context does not exist yet');
+            }
+          } else {
+            onLogin({
+              sessionId: null,
+              identifier: null,
+              password: null,
+              loginMethod: 'OTP',
+            });
+            // onLogin(null);
+          }
         } else if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
