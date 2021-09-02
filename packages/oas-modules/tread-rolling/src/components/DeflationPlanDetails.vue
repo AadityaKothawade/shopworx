@@ -492,7 +492,6 @@ export default {
           diff,
         };
       } else {
-        console.log(diff);
         this.trWeightDiff = {
           inference: diff < 0 ? 'add' : 'remove',
           diff: Math.abs(diff),

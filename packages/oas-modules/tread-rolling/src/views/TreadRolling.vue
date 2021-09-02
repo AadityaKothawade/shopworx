@@ -13,7 +13,7 @@
         </div>
         <deflation-queue />
       </v-col>
-      <v-col cols="12" class="pa-0">
+      <v-col cols="12" class="px-0">
         <div class="title white--text primary pl-2">
           Tires to be produced Queue
         </div>

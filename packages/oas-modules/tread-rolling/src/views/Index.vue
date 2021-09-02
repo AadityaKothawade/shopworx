@@ -1,8 +1,8 @@
 <template>
   <v-container fluid style="height: calc(100vh - 100px)">
     <portal to="app-header">
-      Tread Rolling
       <template v-if="!id">
+        Tread Rolling
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn
@@ -26,15 +26,17 @@
         </v-btn>
         <tread-filters />
       </template>
-      <v-btn
-        v-else
-        depressed
-        class="text-none ml-2"
-        @click="$router.push({ name: 'treadRolling' })"
-      >
-        <v-icon left>mdi-arrow-left</v-icon>
-        Home
-      </v-btn>
+      <template v-else>
+        {{ $route.name === 'inflation' ? 'Inflation' : 'Deflation' }}
+        <v-btn
+          depressed
+          class="text-none ml-2"
+          @click="$router.push({ name: 'treadRolling' })"
+        >
+          <v-icon left>mdi-arrow-left</v-icon>
+          Home
+        </v-btn>
+      </template>
     </portal>
     <v-fade-transition mode="out-in">
       <router-view v-if="!fetching" />
