@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
+
+
+### Features
+
+* **auth:** added IDAP and iOS login context ([3ec71d7](https://bitbucket.org/entrib/shopworx/commits/3ec71d798925de15d2222eade806641952a61110))
+
+
+
+
+
 ## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
 
 **Note:** Version bump only for package @shopworx/infinity

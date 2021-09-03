@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/po-production-dashboard",
-  "version": "4.3.12",
+  "version": "4.3.13",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.3.12",
-    "@shopworx/ui-components": "^4.3.12",
+    "@shopworx/services": "^4.3.13",
+    "@shopworx/ui-components": "^4.3.13",
     "moment": "^2.29.1",
     "vuex": "^3.5.1"
   },
