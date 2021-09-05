@@ -317,30 +317,47 @@ export default {
       }
       // let param = `?${(fromDate || toDate) ? '' : 'query='}`;
       let cFlag = 0;
-      let param = '';
+      let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubStation
          && (fromDate || toDate)) {
         cFlag = 4;
-        param = '?';
-      } else {
-        param = '?query=';
+        // param = '?';
       }
+      // else {
+      //   param = '?query=';
+      // }
       if (this.trecibilityState.searchMainID) {
         param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `completedproductid=="${this.trecibilityState.searchMainID}"`;
         cFlag = 1;
       }
+      if (this.trecibilityState.selectedSubLine) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
+        cFlag = 3;
+      }
       if (this.trecibilityState.selectedSubStation) {
-        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
         cFlag = 3;
       }
       if (fromDate) {
-        param += `datefrom=${fromDate}&`;
+        if (param === '?query=') {
+          param = '';
+        }
+        param += `&datefrom=${fromDate}`;
       }
       if (toDate) {
-        param += `dateto=${toDate}`;
+        if (param === '?query=') {
+          param = '';
+        }
+        param += `&dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       // await this.getPartStatus(param);

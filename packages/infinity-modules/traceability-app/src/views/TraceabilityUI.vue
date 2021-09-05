@@ -231,8 +231,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapMutations('helper', ['setExtendedHeader', 'setTrecibilityState']),
-    ...mapMutations('traceabilityApp', ['setRecipeViewState']),
+    ...mapMutations('helper', ['setExtendedHeader']),
+    ...mapMutations('traceabilityApp', ['setRecipeViewState', 'setTrecibilityState']),
     ...mapActions('traceabilityApp', [
       'getSubStations',
       'getComponentList',
@@ -359,7 +359,7 @@ export default {
       if (this.currentLocale === 'zhHans') {
         column = this.$refs.process.headerForCSVChinese;
       }
-      console.log(column.length);
+      // console.log(column.length);
       csvContent = [];
       parameterSelected.forEach((parameter) => {
         const arr = [];
@@ -564,7 +564,7 @@ export default {
       await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
-        console.log(data);
+        // console.log(data);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
           com.componentname = data[0].chinesedescription;
         }
@@ -602,7 +602,7 @@ export default {
         param += `dateto=${toDate}&`;
       }
       param += 'sortquery=modifiedtimestamp==-1';
-      console.log(param);
+      // console.log(param);
       // param += 'pagenumber=1&pagesize=20';
       // await this.getPartStatus(param);
       await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
@@ -697,6 +697,8 @@ export default {
       this.zipService.addFile(file);
     },
     async btnSearch() {
+      // console.log('TC_ STATE', this.newTrecibility);
+      this.setTrecibilityState(this.newTrecibility);
       this.searchBtnLoading = true;
       if (this.newTrecibility.fromdate && this.newTrecibility.todate
          && !this.newTrecibility.selectedSubLine) {
