@@ -80,6 +80,7 @@ export default {
     ...mapActions('treadRolling', ['createPlan']),
     async createTreadPlan(item) {
       const payload = {
+        curingPlan: item.planid,
         category: item.category,
         color: item.color,
         plannedquantity: item.plannedquantity,
