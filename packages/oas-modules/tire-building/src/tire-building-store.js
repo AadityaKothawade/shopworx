@@ -52,6 +52,36 @@ export default ({
       return [];
     },
 
+    fetchRawMaterials: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'rawmaterial',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=planid=="${planid}"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
     fetchCarcassPlans: async ({
       commit, dispatch, getters, rootState,
     }) => {

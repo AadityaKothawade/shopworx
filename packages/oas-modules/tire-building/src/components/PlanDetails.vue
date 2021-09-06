@@ -5,7 +5,12 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <add-building-material :disabled="loading || submitted" />
+      <add-building-material
+        :disabled="loading || submitted"
+        :part="cycletime.partnumber"
+        :buildingMaterial="buildingMaterial"
+        @on-add="onAddMaterial"
+      />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -252,6 +257,7 @@ export default {
         metalstrip: '',
         weight: '',
       },
+      buildingMaterial: {},
       newCycleStarted: false,
       newQuantity: 0,
       yyRules: [
@@ -277,6 +283,7 @@ export default {
     };
   },
   async created() {
+    this.fetching = true;
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
@@ -287,11 +294,20 @@ export default {
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
+    const lastCycle = await this.fetchLastCycle(this.id);
+    this.buildingMaterial = {
+      sapno: lastCycle?.sapno || '',
+      drumwidth: lastCycle?.sapno || '',
+      drumdia: lastCycle?.sapno || '',
+      drumcircum: lastCycle?.sapno || '',
+      rawmaterials: lastCycle?.rawmaterials || [],
+    };
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
     this.ddd = dayOfYear(new Date(today));
     this.ddd = this.ddd.toString().padStart(3, '0');
+    this.fetching = false;
   },
   beforeDestroy() {
     this.alert = {
@@ -345,7 +361,10 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('tireBuilding', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('tireBuilding', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle']),
+    onAddMaterial(e) {
+      this.buildingMaterial = e;
+    },
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -416,6 +435,7 @@ export default {
           }),
           this.createNewCycle({
             ...this.cycletime,
+            ...this.buildingMaterial,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             quantity: this.newQuantity,
             timestamp: this.serverTime,

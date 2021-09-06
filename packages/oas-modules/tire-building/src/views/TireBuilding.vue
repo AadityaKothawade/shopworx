@@ -43,7 +43,7 @@
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
-          name: 'tirebuildingdetails',
+          name: 'tirebuildingDetails',
           params: { id: item.planid }
         })">
         <v-icon left small>mdi-open-in-new</v-icon>
