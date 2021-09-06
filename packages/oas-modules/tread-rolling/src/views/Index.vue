@@ -2,7 +2,7 @@
   <v-container fluid style="height: calc(100vh - 100px)">
     <portal to="app-header">
       <template v-if="!id">
-        Tread Rolling
+        Tread Rolling ({{ machine }})
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn
