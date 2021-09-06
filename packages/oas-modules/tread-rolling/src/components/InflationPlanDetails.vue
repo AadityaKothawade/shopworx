@@ -260,7 +260,6 @@ export default {
         metalstrip: '',
       },
       newCycleStarted: false,
-      newQuantity: 0,
       yyRules: [
         (v) => !!v || 'Required',
         (v) => (v && v.length === 2) || 'Invalid',
@@ -289,7 +288,6 @@ export default {
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
-    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -320,9 +318,8 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status, actualquantity } = this.selectedPlan;
+      const { status } = this.selectedPlan;
       return status !== 'inProgress'
-        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -341,9 +338,9 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const isTreadRecord = records.filter((r) => r.assetid === 7).length > 0;
+        const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
-        this.isValidStrip = !isTreadRecord && isCarcassRecord;
+        this.isValidStrip = isNotTreadRecord && isCarcassRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           const carcassCT = records.find((r) => r.assetid === 6);
@@ -380,7 +377,7 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          text: `${time}: New cycle initialized!`,
           type: 'success',
         };
         this.clear();
@@ -402,8 +399,9 @@ export default {
           this.createNewCycle({
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            quantity: this.newQuantity,
             timestamp: this.serverTime,
+            cyclestart: this.serverTime,
+            cyclestatus: 'inProgress',
           }),
         ]);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -415,7 +413,6 @@ export default {
           };
           this.newCycleStarted = false;
           this.submitted = true;
-          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,

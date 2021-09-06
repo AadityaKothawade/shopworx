@@ -281,6 +281,22 @@ export default ({
       }
       return false;
     },
+
+    updateCycle: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
   },
   getters: {
     getDateRange: ({ shifts }) => ([start, end]) => {

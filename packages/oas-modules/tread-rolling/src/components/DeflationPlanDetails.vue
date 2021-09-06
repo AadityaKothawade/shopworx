@@ -313,6 +313,7 @@ export default {
       ddd: '',
       factoryCode: '',
       serialNumber: '',
+      cycletimeId: '',
       cycletime: {
         metalstrip: '',
         actgtweight: 0,
@@ -430,7 +431,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['updatePlan', 'updateCycle', 'fetchMetalStripRecords']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -441,12 +442,14 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const isInflationRecord = records.filter((r) => r.assetid === 7).length === 1;
+        const inflationRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'inProgress');
+        const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
         this.isValidStrip = isInflationRecord && isCarcassRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
-          const inflationRecord = records.find((r) => r.assetid === 7);
+          // eslint-disable-next-line
+          this.cycletimeId = inflationRecord._id;
           this.cycletime.carcassweight = inflationRecord.carcassweight;
           this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
           this.alert = {
@@ -502,6 +505,7 @@ export default {
     },
     clear() {
       this.serialNumber = '';
+      this.cycletimeId = '';
       this.cycletime.actgtweight = 0;
       this.cycletime.shoulderstrip = '';
       this.$nextTick(() => {
@@ -537,11 +541,15 @@ export default {
               actualend: status === 'complete' ? this.serverTime : '',
             },
           }),
-          this.createNewCycle({
-            ...this.cycletime,
-            metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            quantity: this.newQuantity,
-            timestamp: this.serverTime,
+          this.updateCycle({
+            id: this.cycletimeId,
+            payload: {
+              ...this.cycletime,
+              metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+              quantity: this.newQuantity,
+              cycleend: this.serverTime,
+              cyclestatus: 'complete',
+            },
           }),
         ]);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
