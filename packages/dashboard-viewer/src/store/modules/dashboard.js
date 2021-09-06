@@ -1,7 +1,4 @@
 import { set } from '@shopworx/services/util/store.helper';
-import SiteService from '@shopworx/services/api/site.service';
-import UserService from '@shopworx/services/api/user.service';
-import { sortArray } from '@shopworx/services/util/sort.service';
 
 const ELEMENTS = {
   DEVICES: 'devices',
@@ -12,13 +9,11 @@ export default ({
     readyState: 0,
     deviceId: '',
     isDeviceElemAvailable: false,
-    machines: [],
   },
   mutations: {
     setReadyState: set('readyState'),
     setDeviceId: set('deviceId'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
-    setMachines: set('machines'),
   },
   actions: {
     getDeviceElement: async ({ commit, dispatch }) => {
@@ -107,109 +102,6 @@ export default ({
         { root: true },
       );
       return updated;
-    },
-
-    createNewDashboard: async ({ dispatch }, { dashboardPayload, roleIds }) => {
-      try {
-        const { data } = await SiteService.addWebapp(dashboardPayload);
-        if (data && data.created) {
-          return dispatch('createDashboardAccess', { dashboardId: data.webAppId, roleIds });
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-
-    createDashboardAccess: async (_, { dashboardId, roleIds }) => {
-      const createAccess = roleIds.map(async (roleId) => {
-        const { data } = await UserService.createWebAppAccess({
-          roleId,
-          webAppIds: [dashboardId],
-        });
-        if (data && data.created) {
-          return true;
-        }
-        return false;
-      });
-      const results = await Promise.all(createAccess);
-      return results.every((res) => res === true);
-    },
-
-    getDashboard: async (_, webAppId) => {
-      try {
-        const { data } = await SiteService.getWebAppById(webAppId);
-        if (data && data.results) {
-          return data.results;
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-
-    updateDashboard: async (_, { dashboardPayload, webAppId }) => {
-      try {
-        const { data } = await SiteService.updateWebapp(dashboardPayload, webAppId);
-        if (data) {
-          return data;
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-
-    deleteDashboard: async (_, webAppId) => {
-      try {
-        const { data } = await SiteService.deleteWebApp(webAppId);
-        if (data && data.deleted) {
-          return data.deleted; // remove this line after server fix.
-          // TODO: delete webapp access requires server fix.
-          // return dispatch('deleteWebAppAccess', webAppId);
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-
-    deleteWebAppAccess: async (_, webAppId) => {
-      try {
-        console.log(webAppId);
-        const { data } = await SiteService.deleteWebAppAccess(webAppId);
-        if (data && data.deleted) {
-          return data.deleted;
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-    fetchMachines: async ({ commit, dispatch }) => {
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'machine',
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setMachines', records);
-        return true;
-      }
-      return false;
-    },
-  },
-  getters: {
-    machineList: ({ machines }) => {
-      let machineList = [];
-      if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
-          name: machinename,
-        }));
-      }
-      return machineList;
     },
   },
 });

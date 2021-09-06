@@ -552,7 +552,7 @@ export default {
       };
     },
     async getIChart(data) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 1,
         data,
       });
@@ -570,7 +570,7 @@ export default {
       this.loading1 = false;
     },
     async getMRChart(data) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 2,
         data,
       });
@@ -589,7 +589,7 @@ export default {
       this.loading2 = false;
     },
     async getXbarSChart(data, groupSize) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 4,
         data,
         groupSize,
@@ -616,7 +616,7 @@ export default {
       this.loading2 = false;
     },
     async getXbarRChart(data, groupSize) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 3,
         data,
         groupSize,
@@ -643,7 +643,7 @@ export default {
       this.loading2 = false;
     },
     async getCpChart(usl, lsl, data) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 5,
         data,
         usl,
@@ -658,7 +658,7 @@ export default {
       this.loading3 = false;
     },
     async getPpChart(usl, lsl, data) {
-      const response = await ApiService.post('http://localhost:7005/spc', {
+      const response = await ApiService.post(`http://${window.location.host}:7005/spc`, {
         type: 5,
         data,
         usl,

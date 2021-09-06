@@ -352,7 +352,7 @@ export default {
       await this.getSubStations(query);
     },
     async handleGetDetails() {
-      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       await this.getBomDetailsConfigList(`?query=bomid==${this.query.id}`);
       bomdetailList.forEach(async (element) => {
         const data = this.bomDetailsConfigList.find((f) => f.id === element.substationid);

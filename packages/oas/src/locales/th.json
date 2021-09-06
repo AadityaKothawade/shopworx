@@ -98,7 +98,7 @@
     "ERROR_CREATING_RECORD": "เกิดข้อผิดพลาดในการเพิ่มข้อมูล",
     "ERROR_DELETE_RECORD": "เกิดข้อผิดพลาดในการลบข้อมูล",
     "NOT_VALID": "{_field_} ไม่ถูกต้อง",
-    "NO_LICENSE": "คุณไม่มีใบอนุญาตที่ใช้งานอยู่ โปรดติดต่อฝ่ายสนับสนุนของ Seahawk",
+    "NO_LICENSE": "คุณไม่มีใบอนุญาตที่ใช้งานอยู่ โปรดติดต่อฝ่ายสนับสนุนของ ShopWorx",
     "CANNOT_FETCH_LICENSE": "เราไม่สามารถเรียกใบอนุญาตที่ใช้งานอยู่ของคุณได้ กรุณาลองอีกครั้ง",
     "INVALID_SESSION": "เซสชั่นหมดอายุ: กรุณาเข้าสู่ระบบอีกครั้ง",
     "USER_ALREADY_EXIST": "มีผู้ใช้นี้อยู่แล้ว",
@@ -214,7 +214,7 @@
   },
   "login": {
     "title": "เข้าสู่ระบบ OAS",
-    "subTitle": "ใช้บัญชี Seahawk ของคุณ",
+    "subTitle": "ใช้บัญชี ShopWorx ของคุณ",
     "identifier": "อีเมล หรือ โทรศัพท์",
     "password": "รหัส",
     "otp": "OTP",
@@ -240,7 +240,7 @@
   },
   "register": {
     "account": {
-      "title": "ปรังปรุงบัญชี Seahawk ของคุณ",
+      "title": "ปรังปรุงบัญชี ShopWorx ของคุณ",
       "update": "ปรับปรุงบัญชี",
       "firstName": "ชื่อจริง",
       "lastName": "นามสกุล",
@@ -248,12 +248,12 @@
       "phone": "โทรศัพท์ (ออฟชั่น)"
     },
     "password": {
-      "title": "ปรับปรุงรหัส Seahawk ของคุณ",
+      "title": "ปรับปรุงรหัส ShopWorx ของคุณ",
       "newPassword": "รหัสใหม่",
       "confirmPassword": "ยืนยันรหัส",
       "update": "ปรับปรุงรหัส"
     },
-    "updated": "บัญชี Seahawk ของคุณได้รับการปรับปรุง!"
+    "updated": "บัญชี ShopWorx ของคุณได้รับการปรับปรุง!"
   },
   "modules": {
     "rawdata": "แผนผังภาพข้อมูล",

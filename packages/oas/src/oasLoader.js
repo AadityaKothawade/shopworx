@@ -2,7 +2,7 @@
 /*
  oasloader.js
  @author: ashinde@entrib.com
- Use this as API to interact with Seahawk OAS - Android App
+ Use this as API to interact with ShopWorx OAS - Android App
 */
 
 // APIs to interact with

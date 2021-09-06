@@ -13,8 +13,8 @@
             label="Element"
             v-model="selectedElement"
             :items="detaultElements"
-            item-value="id"
-            item-text="name"
+            item-value="name"
+            item-text="description"
             :loading="loading"
             :disabled="fetching"
           ></v-select>
@@ -135,7 +135,10 @@ export default {
     ]),
     detaultElements() {
       return this.elements
-        .map((e) => e.element.elementName)
+        .map((e) => ({
+          name: e.element.elementName,
+          description: e.element.elementDescription,
+        }))
         .sort();
     },
     disableApply() {
@@ -225,6 +228,7 @@ export default {
   watch: {
     selectedElement(val) {
       if (val) {
+        this.selectAllParameters = false;
         this.selectedParameters = [];
         this.requiredColumns = [];
         this.parameters = [];

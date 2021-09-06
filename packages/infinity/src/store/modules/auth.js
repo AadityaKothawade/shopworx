@@ -217,7 +217,15 @@ export default ({
             localStorage.removeItem(storageLocation[loc]);
           });
           if (isWebView || isIos) {
-            onLogout();
+            if (isIos) {
+              try {
+                window.webkit.messageHandlers.onLogout.postMessage();
+              } catch (err) {
+                console.log('The iOS native context does not exist yet while logging out');
+              }
+            } else {
+              onLogout();
+            }
           }
         } else if (data && data.errors) {
           commit('helper/setAlert', {

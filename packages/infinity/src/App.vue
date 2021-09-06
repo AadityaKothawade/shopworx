@@ -2,7 +2,7 @@
   <v-app>
     <infinity-snackbar />
     <infinity-invalidate-session />
-    <confirm-dialog ref="confirm" />
+    <infinity-confirm ref="confirm" />
     <infinity-loading v-if="infinityLoading" />
     <router-view v-else />
   </v-app>
@@ -13,15 +13,15 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 import ApiService from '@shopworx/services/api/api.service';
 import InfinitySnackbar from '@/components/core/InfinitySnackbar.vue';
 import InfinityInvalidateSession from '@/components/core/InfinityInvalidateSession.vue';
-import ConfirmDialog from '@shopworx/ui-components/widgets/other/ConfirmDialog.vue';
+import InfinityConfirm from '@/components/core/InfinityConfirm.vue';
 import InfinityLoading from '@/components/core/InfinityLoading.vue';
 
 export default {
   components: {
     InfinitySnackbar,
     InfinityInvalidateSession,
+    InfinityConfirm,
     InfinityLoading,
-    ConfirmDialog,
   },
   computed: {
     ...mapState('helper', ['isDark', 'infinityLoading', 'avatars', 'currentAvatar']),

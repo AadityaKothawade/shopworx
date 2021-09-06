@@ -101,7 +101,7 @@
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
-    "NO_LICENSE": "You do not have an active licence. Please contact Seahawk support.",
+    "NO_LICENSE": "You do not have an active licence. Please contact ShopWorx support.",
     "CANNOT_FETCH_LICENSE": "We are unable to fetch your active licence. Please try again.",
     "INVALID_SESSION": "Session expired: Please login again.",
     "USER_ALREADY_EXIST": "User already exists.",
@@ -227,7 +227,7 @@
   },
   "login": {
     "title": "Log in to OAS",
-    "subTitle": "Use your Seahawk Account",
+    "subTitle": "Use your ShopWorx Account",
     "identifier": "Email or phone",
     "password": "Password",
     "otp": "OTP",
@@ -253,7 +253,7 @@
   },
   "register": {
     "account": {
-      "title": "Update your Seahawk Account",
+      "title": "Update your ShopWorx Account",
       "update": "Update account",
       "firstName": "First name",
       "lastName": "Last name",
@@ -261,12 +261,12 @@
       "phone": "Phone (Optional)"
     },
     "password": {
-      "title": "Update your Seahawk Password",
+      "title": "Update your ShopWorx Password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
       "update": "Update password"
     },
-    "updated": "Your Seahawk account is updated!"
+    "updated": "Your ShopWorx account is updated!"
   },
   "modules": {
     "home": "Home",

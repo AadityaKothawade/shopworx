@@ -21,10 +21,6 @@ class IdapService {
     });
   }
 
-  getAxiosInstance() {
-    return this.instance;
-  }
-
   isLoggedIn(token) {
     this.setToken(token);
     return this.request(

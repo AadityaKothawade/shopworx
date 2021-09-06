@@ -326,9 +326,9 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
+        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
+        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
         param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
         cFlag = 1;
       }
@@ -355,25 +355,45 @@ export default {
             resizable: true,
           },
         );
-        await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
-        await Promise.all(this.subStationList.map(async (s) => {
-          const paramRecord = await this.getParametersList(`?query=substationid=="${s.id}"%26%26
-            (parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")`);
+        await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"&sortquery=name==1`);
+        for (let i = 0; i < this.subStationList.length; i += 1) {
+          /* eslint-disable no-await-in-loop */
+          const paramRecord = await this.getParametersList(`?query=substationid=="${this.subStationList[i].id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
           if (paramRecord.length > 0) {
-            await Promise.all(paramRecord.map((p) => {
+            paramRecord.map((p) => {
               this.processParametersheader.push(
                 {
-                  headerName: `${s.name}_${p.chinesedescription}`,
-                  field: `${s.id}_${p.name}`,
+                  headerName: `${this.subStationList[i].name}_${p.chinesedescription}`,
+                  field: `${this.subStationList[i].id}_${p.name}`,
                   resizable: true,
                 },
               );
               return true;
-            }));
+            });
           }
-        }));
+          /* eslint-disable no-await-in-loop */
+        }
+        // await Promise.all(this.subStationList.map(async (s) => {
+        //   const paramRecord = await this.getParametersList(`?query=substationid=="${s.id}"%26%26
+        //     (parametercategory=="15"%7C%7C
+        // parametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
+        //   if (paramRecord.length > 0) {
+        //     await Promise.all(paramRecord.map((p) => {
+        //       this.processParametersheader.push(
+        //         {
+        //           headerName: `${s.name}_${p.chinesedescription}`,
+        //           field: `${s.id}_${p.name}`,
+        //           resizable: true,
+        //         },
+        //       );
+        //       return true;
+        //     }));
+        //   }
+        // }));
       } else {
-        elementDetails.tags.forEach((element) => {
+        let { tags } = elementDetails;
+        tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+        tags.forEach((element) => {
           this.processParametersheader.push(
             {
               headerName: element.tagDescription,

@@ -54,7 +54,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="firstcycle" Field="cyclestarttime" /><Key Name="lastcycle" Field="cycleendtime" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shift" /><GroupField Name="firstcycle" Field="cyclestarttime" GroupFunction="First" /><GroupField Name="lastcycle" Field="cycleendtime" GroupFunction="Last" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *#"production" : [#*
@@ -81,9 +81,9 @@ export default [
             *##set($shift = $cycle.get("_id").shift)#*
             *##set($planid = $cycle.get("_id").planid)#*
             *##set($partname = $cycle.get("_id").partname)#*
-            *##set($firstcycle = $cycle.get("_id").firstcycle)#*
+            *##set($firstcycle = $cycle.get("firstcycle"))#*
             *##set($firstcycle = $math.div($firstcycle, 1))#*
-            *##set($lastcycle = $cycle.get("_id").lastcycle)#*
+            *##set($lastcycle = $cycle.get("lastcycle"))#*
             *##set($lastcycle = $math.div($lastcycle, 1))#*
             *##set($produced = $cycle.get("actualquantity"))#*
             *##foreach($rj in $rejection)#*
@@ -1881,7 +1881,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3112,7 +3112,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3262,7 +3262,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3411,7 +3411,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
@@ -3835,7 +3835,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
         *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*
@@ -4009,7 +4009,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
         *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*

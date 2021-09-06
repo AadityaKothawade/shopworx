@@ -296,14 +296,6 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('orderManagement', ['setAddPlanDialog', 'toggleFilter', 'setArchive']),
-    showFilter: {
-      get() {
-        return this.filter;
-      },
-      set(val) {
-        this.setFilter(val);
-      },
-    },
     getClass(orderstatus) {
       if (orderstatus === 'New') {
         return 'orange';

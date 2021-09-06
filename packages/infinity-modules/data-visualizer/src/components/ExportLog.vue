@@ -23,6 +23,22 @@
       }"
       :server-items-length="logCount"
     >
+       <!-- eslint-disable-next-line -->
+      <template #item.fields="{ item }">
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span
+              v-bind="attrs"
+              v-on="on"
+            >
+              <div class="text-truncate" style="max-width: 130px;">
+                {{ item.fields}}
+              </div>
+            </span>
+          </template>
+          <div style="width: 200px;">{{ item.fields}}</div>
+        </v-tooltip>
+      </template>
       <!-- eslint-disable-next-line -->
       <template #item.dateFrom="{ item }">
         <div>{{ getDateFrom(item.query) }}</div>

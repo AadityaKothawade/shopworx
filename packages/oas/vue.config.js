@@ -29,7 +29,7 @@ module.exports = {
     },
   },
   pwa: {
-    name: 'Seahawk OAS',
+    name: 'ShopWorx OAS',
     themeColor: '#354493',
     msTileColor: '#354493',
     manifestOptions: {

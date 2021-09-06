@@ -2,8 +2,6 @@
   <v-app>
     <dashboard-loading v-if="dashboardLoading" />
     <router-view v-else />
-    <dashboard-snackbar />
-    <confirm-dialog ref="confirm" />
   </v-app>
 </template>
 
@@ -16,16 +14,12 @@ import {
 } from 'vuex';
 import ApiService from '@shopworx/services/api/api.service';
 import SessionService from '@shopworx/services/util/session.service';
-import ConfirmDialog from '@shopworx/ui-components/widgets/other/ConfirmDialog.vue';
-import DashboardSnackbar from '@/components/DashboardSnackbar.vue';
 import DashboardLoading from './components/DashboardLoading.vue';
 import { getDeviceId } from './dashboardLoader';
 
 export default {
   components: {
     DashboardLoading,
-    ConfirmDialog,
-    DashboardSnackbar,
   },
   data() {
     return {

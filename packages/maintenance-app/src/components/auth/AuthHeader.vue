@@ -8,7 +8,7 @@
     <img
       :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
       contain
-      height="38"
+      height="52"
     />
     <v-spacer></v-spacer>
   </v-app-bar>

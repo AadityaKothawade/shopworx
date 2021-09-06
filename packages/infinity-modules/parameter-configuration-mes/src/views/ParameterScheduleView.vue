@@ -10,7 +10,7 @@
               hide-details
               :items="protocolList"
               item-value="name"
-              v-model="selectedProtocol"
+              v-model="protocol"
               item-text="name"
               @change="onSelectProtocol"
               label="Select Protocol"
@@ -76,7 +76,7 @@
               v-if="!(substationValue && parameterSelected.length > 0)"
               outlined
               class="text-none ml-2"
-              :disabled="sampleDataBtn"
+              :disabled="disableSampleDataBtn"
               @click="exportSampleData"
             >
               Export Sample File
@@ -101,7 +101,7 @@
               @change="onFilesChanged"
             />
             <v-btn
-              :disabled="!selectedProtocol"
+              :disabled="!protocol"
               small
               color="primary"
               outlined
@@ -115,10 +115,10 @@
         </v-col>
       </v-row>
     </portal>
-    <v-row>
+    <v-row class="mt-1">
       <v-col cols="12" md="12">
         <span v-if="lineList.length && !!lineValue" class="ml-2">
-          line:
+          Line:
           <v-btn
             small
             color="normal"
@@ -133,7 +133,7 @@
           </v-btn>
         </span>
         <span v-if="sublineList.length && !!sublineValue" class="ml-2">
-          subline:
+          Subline:
           <v-btn
             small
             color="normal"
@@ -150,7 +150,7 @@
           </v-btn>
         </span>
         <span v-if="stationList.length && !!stationValue" class="ml-2">
-          station:
+          Station:
           <v-btn
             small
             color="normal"
@@ -167,7 +167,7 @@
           </v-btn>
         </span>
         <span v-if="substationList.length && !!substationValue" class="ml-2">
-          substation:
+          Sub-Station:
           <v-btn
             small
             color="normal"
@@ -184,24 +184,8 @@
             </div>
           </v-btn>
         </span>
-        <proceed-dialog ref="ProceedDialog"
-          :openDialog="openDialog"
-          :incorrectProtocol="incorrectProtocol"
-          :invalidBit="invalidBit"
-          :invalidDataType="invalidDataType"
-          :invalidParameterCategory="invalidParameterCategory"
-          :invalidpaid="invalidpaid"
-          :invalidMultiplicationFactor="invalidMultiplicationFactor"
-          :invalidPLCParameter="invalidPLCParameter"
-          :invalidNodeId="invalidNodeId"
-          :duplicateCombination="duplicateCombination"
-          :duplicateCombinationinList="duplicateCombinationinList"
-          :duplicateNames="duplicateNames"
-          :duplicateNameFromDB="duplicateNameFromDB"
-          :payloadData="parametersToUpload"
-        />
+        <proceed-dialog ref="ProceedDialog" />
       </v-col>
-      <v-col cols="12" md="12"> </v-col>
     </v-row>
     <v-data-table
       v-if="parameterList.length"
@@ -245,7 +229,9 @@
           large
           @save="saveTableParameter(props.item, 'description')"
         >
-          <span>
+          <span
+            v-if="props.item.description"
+            >
             {{
               props.item.description.length > 10
                 ? props.item.description.substr(0, 9) + "..."
@@ -300,7 +286,6 @@
           :disabled="(substationValue ? false : true) || saving"
           :items="categoryList"
           v-model="props.item.parametercategory"
-          label="-"
           @change="saveTableParameter(props.item, 'parametercategory')"
           item-text="name"
           item-value="id"
@@ -455,6 +440,8 @@
       :substation="substationValue"
       :line="lineValue"
       :subline="sublineValue"
+      :protocolList="protocolList"
+      :tags="protoTags"
       v-if="addParameterDialog"
     />
     <ParameterFilter :station="stationValue" :substation="substationValue" />
@@ -476,115 +463,208 @@ export default {
   data() {
     return {
       ProceedDialog: '',
+      protoTags: [],
+      comOptTags: ['description', 'chinesedescription'],
       protocolList: [
         {
           name: 'ETHERNET',
+          id: 'ETHERNET',
+          tagNames: ['size', 'plc_parameter', 'plcaddress'],
+          hasSize: true,
+          hasPlcParamName: true,
         },
         {
           name: 'MELSEC',
+          id: 'MELSEC',
+          tagNames: ['size', 'startaddress', 'bitnumber', 'plcaddress'],
+          hasStartAddress: true,
+          hasBitnumber: true,
+          hasSize: true,
         },
         {
           name: 'OPCUA',
+          id: 'OPCUA',
+          tagNames: ['nodeid', 'endpointurl'],
+          hasNodeID: true,
         },
         {
           name: 'SNAP7',
+          id: 'SNAP7',
+          tagNames: [
+            'size',
+            'dbaddress',
+            'startaddress',
+            'bitnumber',
+            'isbigendian',
+            'isswapped',
+            'plcaddress',
+          ],
+          hasDBAddress: true,
+          hasStartAddress: true,
+          hasBitnumber: true,
+          hasSize: true,
         },
       ],
       initialMessage: 'Please select protocol',
       loadingData: false,
-      selectedProtocol: null,
-      sampleDataBtn: true,
+      disableSampleDataBtn: true,
       parameterSelected: [],
       tableHeight: window.innerHeight,
       headers: [],
       commonHeaders: [
         {
-          text: 'Number', value: 'number', width: 120,
+          text: 'Number',
+          value: 'number',
+          width: 120,
         },
         {
-          text: 'Line', value: 'line', width: 120,
+          text: 'Line',
+          value: 'line',
+          width: 120,
         },
         {
-          text: 'Subline', value: 'subline', width: 120,
+          text: 'Subline',
+          value: 'subline',
+          width: 120,
         },
         {
-          text: 'Station', value: 'station', width: 120,
+          text: 'Station',
+          value: 'station',
+          width: 120,
         },
         {
-          text: 'Substation', value: 'substation', width: 120,
+          text: 'Substation',
+          value: 'substation',
+          width: 120,
         },
         {
-          text: 'Parameter', value: 'name', width: 120, csv: true,
+          text: 'Parameter',
+          value: 'name',
+          width: 120,
+          csv: true,
         },
         {
-          text: 'Parameter Description', value: 'description', width: 200, csv: true,
+          text: 'Parameter Description',
+          value: 'description',
+          width: 200,
+          csv: true,
         },
         {
-          text: 'Sequence', value: 'sequence', csv: true,
+          text: 'Sequence',
+          value: 'sequence',
+          csv: true,
         },
         {
-          text: 'Category', value: 'parametercategory', csv: true,
+          text: 'Category',
+          value: 'parametercategory',
+          csv: true,
         },
         {
-          text: 'Paid', value: 'paid', csv: true,
+          text: 'Paid',
+          value: 'paid',
+          csv: true,
         },
         {
-          text: 'Data type', value: 'datatype', csv: true,
+          text: 'Data Type',
+          value: 'datatype',
+          csv: true,
         },
         {
-          text: 'Multiplication Factor', value: 'multiplicationfactor', width: 80, csv: true,
+          text: 'Multiplication Factor',
+          value: 'multiplicationfactor',
+          width: 80,
+          csv: true,
         },
         {
-          text: 'Max Decimal', value: 'maxdecimal', width: 80, csv: true,
+          text: 'Max Decimal',
+          value: 'maxdecimal',
+          width: 80,
+          csv: true,
         },
         {
-          text: 'Parameter Unit', value: 'parameterunit', width: 80, csv: true,
+          text: 'Parameter Unit',
+          value: 'parameterunit',
+          width: 80,
+          csv: true,
         },
       ],
       dataMonitorHeaders: [
         {
-          text: 'Monitor', value: 'monitorvalue', width: 130,
+          text: 'Monitor',
+          value: 'monitorvalue',
+          width: 130,
         },
         {
-          text: 'Status', value: 'status', width: 130,
+          text: 'Status',
+          value: 'status',
+          width: 130,
         },
       ],
       headersSnap7: [
         {
-          text: 'Size', value: 'size', width: 80, csv: true,
+          text: 'Size',
+          value: 'size',
+          width: 80,
+          csv: true,
         },
         {
-          text: 'DB Address', value: 'dbaddress', width: 130, csv: true,
+          text: 'DB Address',
+          value: 'dbaddress',
+          width: 130,
+          csv: true,
         },
         {
-          text: 'Start Address', value: 'startaddress', width: 140, csv: true,
+          text: 'Start Address',
+          value: 'startaddress',
+          width: 140,
+          csv: true,
         },
         {
-          text: 'Boolean Bit', value: 'bitnumber', width: 120, csv: true,
+          text: 'Boolean Bit',
+          value: 'bitnumber',
+          width: 120,
+          csv: true,
         },
       ],
       headersMelsec: [
         {
-          text: 'Size', value: 'size', width: 80, csv: true,
+          text: 'Size',
+          value: 'size',
+          width: 80,
+          csv: true,
         },
         {
-          text: 'Start Address', value: 'startaddress', width: 140, csv: true,
+          text: 'Start Address',
+          value: 'startaddress',
+          width: 140,
+          csv: true,
         },
         {
-          text: 'Boolean Bit', value: 'bitnumber', width: 120, csv: true,
+          text: 'Boolean Bit',
+          value: 'bitnumber',
+          width: 120,
+          csv: true,
         },
       ],
       headersEthernet: [
         {
-          text: 'Size', value: 'size', width: 80, csv: true,
+          text: 'Size',
+          value: 'size',
+          width: 80,
+          csv: true,
         },
         {
-          text: 'PLC Parameter', value: 'plc_parameter', width: 140, csv: true,
+          text: 'PLC Parameter',
+          value: 'plc_parameter',
+          width: 140,
+          csv: true,
         },
       ],
       headersOPCUA: [
         {
-          text: 'Node ID', value: 'nodeid', csv: true,
+          text: 'Node ID',
+          value: 'nodeid',
+          csv: true,
         },
       ],
       parameterListSave: [],
@@ -593,19 +673,6 @@ export default {
       saving: false,
       height: window.innerHeight,
       openDialog: false,
-      incorrectProtocol: [],
-      invalidBit: [],
-      invalidDataType: [],
-      invalidParameterCategory: [],
-      invalidpaid: [],
-      invalidMultiplicationFactor: [],
-      invalidPLCParameter: [],
-      invalidNodeId: [],
-      duplicateCombination: [],
-      duplicateCombinationinList: [],
-      duplicateNames: [],
-      duplicateNameFromDB: [],
-      parametersToUpload: [],
       savingImport: false,
     };
   },
@@ -621,7 +688,7 @@ export default {
     this.setHeight();
     this.ProceedDialog = this.$refs.ProceedDialog;
     // TODO - Change from emitter
-    this.$root.$on('clearResponce', (data) => {
+    this.$root.$on('clearResponse', (data) => {
       const clear = data;
       if (clear) {
         this.resetUploadData();
@@ -636,9 +703,7 @@ export default {
       }
     });
     this.$root.$on('passedFlagOfValidations', (data) => {
-      // const getTrue = data;
       if (data && data.length) {
-        // this.tracibilityExecution = true;
         this.addTags(data);
       }
     });
@@ -650,6 +715,7 @@ export default {
     this.setSubstationValue(null);
     this.setParameterList([]);
     this.setProtocol(null);
+    this.resetUploadData();
   },
   computed: {
     ...mapState('parameterConfigurationMes', [
@@ -660,7 +726,6 @@ export default {
       'sublineList',
       'stationList',
       'substationList',
-      'directionList',
       'categoryList',
       'datatypeList',
       'lineValue',
@@ -668,13 +733,13 @@ export default {
       'stationValue',
       'substationValue',
       'selectedParameterName',
-      'selectedParameterDirection',
       'selectedParameterCategory',
       'selectedParameterDatatype',
       'subStationElementDeatils',
       'createElementResponse',
-      // 'protocol',
       'validationsPassed',
+      'protocolTags',
+      'protocol',
     ]),
     isAddButtonOK() {
       if (
@@ -736,7 +801,6 @@ export default {
       'setStationValue',
       'setSubstationValue',
       'setSelectedParameterName',
-      'setSelectedParameterDirection',
       'setSelectedParameterCategory',
       'setSelectedParameterDatatype',
       'setParameterList',
@@ -749,23 +813,25 @@ export default {
       'getStationList',
       'getSubstationList',
       'getParameterListRecords',
+      'getElementDetails',
       'updateParameter',
       'deleteParameter',
       'createParameter',
       'createParameterList',
       'downloadToPLC',
       'getSubStationIdElement',
-      'getSubStationIdElement',
-      'getElementDetails',
       'createTags',
       'updateTagStatus',
       'createElement',
+      'resetUploadData',
+      'validateParameter',
+      'getProtocolTags',
     ]),
     setHeight() {
       this.height = window.innerHeight - 212;
     },
     parameterListQuery() {
-      let query = `?query=protocol=="${this.selectedProtocol}"`;
+      let query = `?query=protocol=="${this.protocol}"`;
       if (this.lineValue) {
         query += `%26%26lineid==${this.lineValue}`;
       }
@@ -795,24 +861,27 @@ export default {
       this.setProtocol(value);
       if (value) {
         this.loadingData = true;
+        this.headers = [...this.commonHeaders];
         if (value === 'SNAP7') {
-          this.headers = [...this.commonHeaders, ...this.headersSnap7, ...this.dataMonitorHeaders];
+          this.headers.push(...this.headersSnap7);
         } else if (value === 'MELSEC') {
-          this.headers = [...this.commonHeaders, ...this.headersMelsec, ...this.dataMonitorHeaders];
+          this.headers.push(...this.headersMelsec);
         } else if (value === 'OPCUA') {
-          this.headers = [...this.commonHeaders, ...this.headersOPCUA, ...this.dataMonitorHeaders];
+          this.headers.push(...this.headersOPCUA);
         } else if (value === 'ETHERNET') {
-          this.headers = [
-            ...this.commonHeaders,
-            ...this.headersEthernet,
-            ...this.dataMonitorHeaders,
-          ];
+          this.headers.push(...this.headersEthernet);
         }
+        this.headers.push(...this.dataMonitorHeaders);
+
         await this.getParameterListRecords(this.parameterListQuery());
+        await this.getProtocolTags({
+          protocolList: this.protocolList,
+          comOptTags: this.comOptTags,
+        });
         this.loadingData = false;
-        this.sampleDataBtn = false;
+        this.disableSampleDataBtn = false;
       } else {
-        this.sampleDataBtn = true;
+        this.disableSampleDataBtn = true;
       }
     },
     async saveTableParameter(item, type) {
@@ -821,6 +890,7 @@ export default {
       }
       const value = item[type];
       const parameterListSave = [...this.parameterListSave];
+      // TO-DO: Move to dedicated function
       if (!value) {
         this.setAlert({
           show: true,
@@ -831,8 +901,12 @@ export default {
         return;
       }
       if (type === 'name') {
-        if (parameterListSave.some((parameter) => value.toLowerCase().split(' ').join('')
-           === parameter.name.toLowerCase().split(' ').join(''))) {
+        if (
+          parameterListSave.some(
+            (parameter) => value.toLowerCase().split(' ').join('')
+              === parameter.name.toLowerCase().split(' ').join(''),
+          )
+        ) {
           this.setAlert({
             show: true,
             type: 'error',
@@ -857,8 +931,8 @@ export default {
         if (type === 'dbaddress') {
           const isRepeat = parameterListSave.some(
             (parameter) => parameter.datatype !== 12
-             && Number(item.dbaddress) === parameter.dbaddress
-             && Number(item.startaddress) === parameter.startaddress,
+              && Number(item.dbaddress) === parameter.dbaddress
+              && Number(item.startaddress) === parameter.startaddress,
           );
           if (isRepeat) {
             this.setAlert({
@@ -940,13 +1014,15 @@ export default {
         }
       }
       let selectedDatatypeItem = {};
-      const parameterItem = parameterListSave
-        .filter((parameter) => item._id === parameter._id)[0];
+      const parameterItem = parameterListSave.filter(
+        (parameter) => item._id === parameter._id,
+      )[0];
       // let query = `?query=id=='${parameterItem.id}'`;
       const payload = {};
       if (type === 'datatype') {
-        [selectedDatatypeItem] = this.datatypeList
-          .filter((datatype) => value === datatype.id);
+        [selectedDatatypeItem] = this.datatypeList.filter(
+          (datatype) => value === datatype.id,
+        );
         // query = `?query=id=='${parameterItem.id}'&isbigendian==
         // ${selectedDatatypeItem.isbigendian === 1}
         // &isswapped==${selectedDatatypeItem.isswapped === 1}`;
@@ -979,8 +1055,12 @@ export default {
       const results = await Promise.all(
         this.parameterSelected.map((parameter) => this.deleteParameter(parameter.id)),
       );
-      const selectedSubStaionlist = this.parameterSelected.map((sl) => sl.substationid);
-      await this.getSubStationIdElement(`production_${selectedSubStaionlist[0]}`);
+      const selectedSubStaionlist = this.parameterSelected.map(
+        (sl) => sl.substationid,
+      );
+      await this.getSubStationIdElement(
+        `production_${selectedSubStaionlist[0]}`,
+      );
       // DISABLE ONLY SELECTED TAGS - PRODUCTION SUBSTATION ELEMENT
       let payloadData = [];
       if (this.subStationElementDeatils && this.subStationElementDeatils.tags) {
@@ -1040,26 +1120,19 @@ export default {
       if (results.every((bool) => bool === true)) {
         this.saving = true;
         await this.getParameterListRecords(this.parameterListQuery());
-        // if (parameterList.length === 0) {
-        //   this.setSelectedParameterName(null);
-        //   // this.setSelectedParameterDirection(null);
-        //   this.setSelectedParameterCategory(null);
-        //   this.setSelectedParameterDatatype(null);
-        //   await this.getParameterListRecords(this.parameterListQuery());
-        // }
         this.saving = false;
         this.confirmDialog = false;
         this.parameterSelected = [];
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'delete_parameter',
+          message: 'DELETE_PARAMETER',
         });
       } else {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'delete_parameter',
+          message: 'DELETE_PARAMETER',
         });
       }
     },
@@ -1080,7 +1153,6 @@ export default {
       this.socket.on(
         `update_parameter_${object.lineid}_${object.sublineid}_${object.substationid}`,
         (data) => {
-          // console.log('event received');
           if (data) {
             this.parameterList.forEach((element) => {
               this.$set(element, 'monitorvalue', data[element.name]);
@@ -1091,19 +1163,30 @@ export default {
       await this.downloadToPLC(object);
     },
     async exportData() {
-      const lineName = this.lineList
-        .filter((item) => this.lineValue === item.id).length
-        ? this.lineList.filter((item) => this.lineValue === item.id)[0].name : 'None';
-      const sublineName = this.sublineList
-        .filter((item) => this.sublineValue === item.id).length
-        ? this.sublineList.filter((item) => this.sublineValue === item.id)[0].name : 'None';
-      const stationName = this.stationList
-        .filter((item) => this.stationValue === item.id).length
-        ? this.stationList.filter((item) => this.stationValue === item.id)[0].name : 'None';
-      const substationName = this.substationList
-        .filter((item) => this.substationValue === item.id).length
-        ? this.substationList
-          .filter((item) => this.substationValue === item.id)[0].name : 'None';
+      const lineName = this.lineList.filter(
+        (item) => this.lineValue === item.id,
+      ).length
+        ? this.lineList.filter((item) => this.lineValue === item.id)[0].name
+        : 'None';
+      const sublineName = this.sublineList.filter(
+        (item) => this.sublineValue === item.id,
+      ).length
+        ? this.sublineList.filter((item) => this.sublineValue === item.id)[0]
+          .name
+        : 'None';
+      const stationName = this.stationList.filter(
+        (item) => this.stationValue === item.id,
+      ).length
+        ? this.stationList.filter((item) => this.stationValue === item.id)[0]
+          .name
+        : 'None';
+      const substationName = this.substationList.filter(
+        (item) => this.substationValue === item.id,
+      ).length
+        ? this.substationList.filter(
+          (item) => this.substationValue === item.id,
+        )[0].name
+        : 'None';
       const fileName = `${lineName}-${sublineName}-${stationName}-${substationName}`;
       const parameterSelected = this.parameterSelected.map((item) => ({
         ...item,
@@ -1139,37 +1222,41 @@ export default {
       // return content;
     },
     async exportSampleData() {
-      const fileName = `${this.selectedProtocol}-sample-parameter-file`;
-      const column = this.headers.filter((header) => header.csv).map((data) => data.value);
+      const fileName = `${this.protocol}-sample-parameter-file`;
+      const column = this.headers
+        .filter((header) => header.csv)
+        .map((data) => data.value);
       column.splice(2, 0, 'chinesedescription');
       column.splice(3, 0, 'protocol');
       const csvContent = [
-        'parametername', /* NAME */
-        'description-text', /* DESCRIPTION */
-        '描述文字', /* CHINESE DESCRIPTION */
-        1, /* SEQUENCE */
-        '35', /* PARAMETER CATEGORY */
-        1, /* PAID */
-        5, /* DATA TYPE */
-        1, /* MULTIPLICATION FACTOR */
-        3, /* MAX DECIMAL */
-        1, /* PARAMETER UNIT */
+        'parametername' /* NAME */,
+        'description-text' /* DESCRIPTION */,
+        '描述文字' /* CHINESE DESCRIPTION */,
+        1 /* SEQUENCE */,
+        '35' /* PARAMETER CATEGORY */,
+        1 /* PAID */,
+        5 /* DATA TYPE */,
+        1 /* MULTIPLICATION FACTOR */,
+        3 /* MAX DECIMAL */,
+        1 /* PARAMETER UNIT */,
       ];
-      if (this.selectedProtocol === 'ETHERNET') {
+      if (this.protocol === 'ETHERNET') {
         csvContent.splice(3, 0, 'ETHERNET');
         csvContent.push(2); /* SIZE */
         csvContent.push('Shopworx.Handshake.PLCOnline'); /* PLC PARAMETER */
         csvContent.push('station1'); /* PREFIX */
-      } else if (this.selectedProtocol === 'MELSEC') {
+      } else if (this.protocol === 'MELSEC') {
         csvContent.splice(3, 0, 'MELSEC');
         csvContent.push(2); /* SIZE */
         // csvContent.push(1002); /* DB ADDRESS */
         csvContent.push(1001); /* START ADDRESS */
         csvContent.push(1); /* BIT NUMBER */
-      } else if (this.selectedProtocol === 'OPCUA') {
+      } else if (this.protocol === 'OPCUA') {
         csvContent.splice(3, 0, 'OPCUA');
-        csvContent.push('ns=4;s=GVL_LinMesOPC.g_Beckhoff.Handshake.xPLCLive'); /* NODE ID */
-      } else if (this.selectedProtocol === 'SNAP7') {
+        csvContent.push(
+          'ns=4;s=GVL_LinMesOPC.g_Beckhoff.Handshake.xPLCLive',
+        ); /* NODE ID */
+      } else if (this.protocol === 'SNAP7') {
         csvContent.splice(3, 0, 'SNAP7');
         csvContent.push(2); /* SIZE */
         csvContent.push(1002); /* DB ADDRESS */
@@ -1198,21 +1285,6 @@ export default {
     importData() {
       this.$refs.uploader.click();
     },
-    resetUploadData() {
-      this.incorrectProtocol = [];
-      this.invalidBit = [];
-      this.invalidDataType = [];
-      this.invalidParameterCategory = [];
-      this.invalidpaid = [];
-      this.invalidMultiplicationFactor = [];
-      this.invalidPLCParameter = [];
-      this.invalidNodeId = [];
-      this.duplicateCombination = [];
-      this.duplicateCombinationinList = [];
-      this.duplicateNames = [];
-      this.duplicateNameFromDB = [];
-      this.parametersToUpload = [];
-    },
     async onFilesChanged(e) {
       // this.validateFlag = true;
       this.savingImport = true;
@@ -1230,162 +1302,14 @@ export default {
         return;
       }
       const csvParser = new CSVParser();
-      const { data } = await csvParser.parse(files[0]);
-      if (data.length) {
-        // TODO - MOVE BELOW CODE TO A FUNCTION
-        this.resetUploadData();
-        data.forEach((item, index) => {
-          item.protocol = item.protocol.toUpperCase();
-          if (item.protocol !== this.selectedProtocol) {
-            this.incorrectProtocol.push({ row: index + 2, protocol: item.protocol });
-          }
-          if (!item.parametercategory || Number.isNaN(+item.parametercategory)) {
-            this.invalidParameterCategory.push({
-              row: index + 2,
-              category: item.parametercategory,
-            });
-          }
-          if (!item.paid || Number.isNaN(+item.paid)) {
-            this.invalidpaid.push({ row: index + 2, paid: item.paid });
-          }
-          if (!item.multiplicationfactor || Number.isNaN(+item.multiplicationfactor)) {
-            this.invalidMultiplicationFactor.push({
-              row: index + 2,
-              multiplicationfactor: item.multiplicationfactor,
-            });
-          }
-          /*
-          * Max Decimal (Required parameter)
-          * Max value 3 - if user does not define, setting value to 3
-          */
-          if (!item.maxdecimal || Number(item.maxdecimal) > 3) {
-            item.maxdecimal = 3;
-          }
-          if (this.selectedProtocol === 'ETHERNET') {
-            if (!item.plc_parameter || item.plc_parameter === '') {
-              this.invalidPLCParameter.push({ row: index + 2, plcParameter: item.plc_parameter });
-            }
-          }
-          /* Bit Number Validation - Protocol Specific */
-          if (this.selectedProtocol === 'SNAP7' || this.selectedProtocol === 'MELSEC') {
-            const re = /^[0-7]{1}$/;
-            if (!item.bitnumber || Number.isNaN(+item.bitnumber) || !re.test(item.bitnumber)) {
-              this.invalidBit.push({ row: index + 2, bitNumber: item.bitnumber });
-            }
-          }
-          if (this.selectedProtocol === 'OPCUA') {
-            if (!item.nodeid || item.nodeid === '') {
-              this.invalidNodeId.push({ row: index + 2, nodeid: item.nodeid });
-            }
-          }
-          item.lineid = this.lineValue;
-          item.sublineid = this.sublineValue;
-          item.stationid = this.stationValue;
-          item.substationid = this.substationValue;
-          if (item.sequence) {
-            item.sequence = Number(item.sequence);
-          }
-          if (this.stationList.length) {
-            const selectedStationDetails = this.stationList
-              .filter((station) => this.stationValue === station.id)[0];
-            if (this.selectedProtocol === 'OPCUA') {
-              item.endpointurl = selectedStationDetails.endpointurl;
-            } else {
-              item.plcaddress = selectedStationDetails.plcipaddress;
-            }
-          }
-          if (this.datatypeList.length) {
-            const dataTypeDetails = this.datatypeList
-              .filter((datatype) => Number(datatype.id) === Number(item.datatype));
-            if (dataTypeDetails.length) {
-              item.isbigendian = dataTypeDetails[0].isbigendian === 1;
-              item.isswapped = dataTypeDetails[0].isswapped === 1;
-              if (Number(item.datatype) !== 11) {
-                item.size = dataTypeDetails[0].size;
-              }
-            } else {
-              /* Data Type Validation Error */
-              this.invalidDataType.push({ row: index + 2, dataType: item.datatype });
-            }
-          }
-          item.name = item.name.toLowerCase().replace(/\W/g, '');
-          item.assetid = 4;
-        });
-        const parameterNames = data.map((item) => item.name);
-        this.duplicateNames = parameterNames.map((item) => item)
-          .filter((value, index, self) => self.indexOf(value) !== index);
-        this.duplicateNameFromDB = this.parameterList
-          .filter((pl) => parameterNames.includes(pl.name));
-        this.duplicateNameFromDB = this.duplicateNameFromDB.map((duplicate) => duplicate.name);
-        if (this.selectedProtocol === 'SNAP7') {
-          const combination = data.map((item, index) => (
-            {
-              dbaddress: item.dbaddress,
-              startaddress: item.startaddress,
-              bitnumber: item.bitnumber,
-              datatype: item.datatype,
-              index,
-            }
-          ));
-          this.duplicateCombinationinList = combination.filter((v, i, a) => a.findIndex((t) => (
-            t.bitnumber === v.bitnumber
-            && t.dbaddress === v.dbaddress
-            && t.startaddress === v.startaddress
-            && t.datatype === v.datatype)) !== i);
-          this.parameterList.forEach((l) => {
-            data.forEach((d, index) => {
-              if (
-                Number(l.bitnumber) === Number(d.bitnumber)
-                && Number(l.dbaddress) === Number(d.dbaddress)
-                && Number(l.datatype) === Number(d.datatype)
-                && Number(l.startaddress) === Number(d.startaddress)
-              ) {
-                this.duplicateCombination.push({
-                  row: index + 2,
-                  name: d.name,
-                  bitnumber: d.bitnumber,
-                  dbaddress: d.dbaddress,
-                  datatype: d.datatype,
-                  startaddress: d.startaddress,
-                });
-              }
-            });
-          });
-        }
-        if (this.selectedProtocol === 'MELSEC') {
-          const combination = data.map((item, index) => (
-            {
-              startaddress: item.startaddress,
-              bitnumber: item.bitnumber,
-              datatype: item.datatype,
-              index,
-            }
-          ));
-          this.duplicateCombinationinList = combination.filter((v, i, a) => a.findIndex((t) => (
-            t.bitnumber === v.bitnumber
-            && t.startaddress === v.startaddress
-            && t.datatype === v.datatype)) !== i);
-          this.parameterList.forEach((l) => {
-            data.forEach((d, index) => {
-              if (
-                Number(l.bitnumber) === Number(d.bitnumber)
-                && Number(l.datatype) === Number(d.datatype)
-                && Number(l.startaddress) === Number(d.startaddress)
-              ) {
-                this.duplicateCombination.push({
-                  row: index + 2,
-                  name: d.name,
-                  bitnumber: d.bitnumber,
-                  datatype: d.datatype,
-                  startaddress: d.startaddress,
-                });
-              }
-            });
-          });
-        }
-        this.parametersToUpload = data;
-        this.$root.$emit('parameterCreation', true);
-      } else {
+      const optionObject = {
+        header: true,
+        skipEmptyLines: true,
+        dynamicTyping: true,
+        encoding: 'UTF-8',
+      };
+      const { data } = await csvParser.parse(files[0], optionObject);
+      if (!data.length) {
         this.savingImport = false;
         this.setAlert({
           show: true,
@@ -1393,6 +1317,9 @@ export default {
           message: 'IMPORT_EMPTY_FILE',
         });
       }
+      this.resetUploadData();
+      this.validateParameter(data);
+      this.$root.$emit('parameterCreation', true);
     },
     async addTags(uploadedParameter) {
       await this.getParameterListRecords(this.parameterListQuery());
@@ -1407,7 +1334,9 @@ export default {
         const responseMessages = [];
         let isError = false;
         if (productionCategory.length) {
-          const traceabilityElementDetails = await this.getElementDetails('traceability');
+          const traceabilityElementDetails = await this.getElementDetails(
+            'traceability',
+          );
           const traceabilityTags = [];
           if (!traceabilityElementDetails) {
             const elementProperties = {
@@ -1422,7 +1351,12 @@ export default {
             tagDetails.emgTagType = 'String';
             tagDetails.elementId = elementId;
             traceabilityTags.push(tagDetails);
-            const traceabilityParameterTags = this.generateTagsData(uploadedParameter, elementId, productionCategory, 'production');
+            const traceabilityParameterTags = this.generateTagsData(
+              uploadedParameter,
+              elementId,
+              productionCategory,
+              'production',
+            );
             if (traceabilityParameterTags && traceabilityParameterTags.length) {
               traceabilityTags.push(...traceabilityParameterTags);
             }
@@ -1449,7 +1383,9 @@ export default {
           } else {
             responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
           }
-          const productionSubstationDetails = await this.getElementDetails(`production_${this.substationValue}`);
+          const productionSubstationDetails = await this.getElementDetails(
+            `production_${this.substationValue}`,
+          );
           const productionElementId = productionSubstationDetails.element.id;
           const productionTags = [];
           const productionParameterTags = this.generateTagsData(
@@ -1477,7 +1413,9 @@ export default {
           responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
         }
         if (processCategory.length) {
-          const processSubstationDetails = await this.getElementDetails(`process_${this.substationValue}`);
+          const processSubstationDetails = await this.getElementDetails(
+            `process_${this.substationValue}`,
+          );
           const processElementId = processSubstationDetails.element.id;
           const processTags = [];
           const processParameterTags = this.generateTagsData(
@@ -1532,8 +1470,9 @@ export default {
           tagDetails.elementId = elementId;
           tagDetails.tagName = tagName;
           tagDetails.tagDescription = tagDescription;
-          const dataTypeName = this.datatypeList
-            .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0].name;
+          const dataTypeName = this.datatypeList.filter(
+            (datatype) => Number(datatype.id) === Number(item.datatype),
+          )[0].name;
           let dataType = 'Double';
           if (dataTypeName === 'String') {
             dataType = 'String';

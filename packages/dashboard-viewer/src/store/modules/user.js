@@ -19,30 +19,8 @@ export default ({
     setMySolutions: set('mySolutions'),
     setMyDevices: set('myDevices'),
     setLicenses: set('licenses'),
-    setRoles: set('roles'),
   },
   actions: {
-    getUserRoles: async ({ commit }) => {
-      try {
-        const { data } = await UserService.getRoles();
-        if (data && data.results) {
-          commit('setRoles', data.results);
-        } else if (data && data.errors) {
-          commit('helper/setAlert', {
-            show: true,
-            type: 'error',
-            message: data.errors.errorCode,
-          }, {
-            root: true,
-          });
-          return false;
-        }
-      } catch (e) {
-        return false;
-      }
-      return true;
-    },
-
     getMe: async ({ commit }) => {
       try {
         const { data } = await UserService.getMe();
@@ -154,7 +132,6 @@ export default ({
                   icon: detail.iconURL,
                   to: detail.webAppLink,
                   title: detail.webAppName,
-                  description: detail.webAppDescription,
                 });
               });
             }

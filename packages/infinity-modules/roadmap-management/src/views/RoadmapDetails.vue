@@ -350,7 +350,7 @@ export default {
       rmdetailStName: [(v) => !!v || 'Station Name Required'],
       rmdetailSstName: [(v) => !!v || 'Sub-Station Name Required'],
       rmdProcesscode: [(v) => !!v || 'Process Code Required',
-        (v) => (v && v.length <= 6) || 'Name must be less than 10 characters'],
+        (v) => (v && v.length <= 6) || 'Maximum allowed characters are 6.'],
     };
   },
   async created() {
