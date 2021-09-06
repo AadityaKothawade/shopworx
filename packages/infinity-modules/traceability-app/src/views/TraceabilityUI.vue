@@ -620,7 +620,7 @@ export default {
               }
             }
           });
-          await this.getParametersList(`?query=substationid=="${s.id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")`);
+          await this.getParametersList(`?query=substationid=="${s.id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
           this.$refs.partstatus.partStatusList.forEach(async (f) => {
             const processData = await this.getProcessParameters({
               elementname: s.id,

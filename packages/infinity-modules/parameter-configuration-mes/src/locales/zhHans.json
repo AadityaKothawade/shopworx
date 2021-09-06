@@ -19,7 +19,9 @@
     "DELETE_PARAMETER": "参数删除时遇到未知错误",
     "CREATE_PARAMETER": "参数创建时出错",
     "UPLOAD_ONLY_CSV": "只允许上传CSV格式文件",
-    "IMPORT_EMPTY_FILE": "上传文件不能为空文件"
+    "IMPORT_EMPTY_FILE": "上传文件不能为空文件",
+    "NO_PARAMETER_CATEGORY_MASTER": "未找到主数据。请上传“参数类别”的主数据。",
+    "NO_DATA_TYPE_MASTER": "未找到主数据。请上传“数据类型”的主数据。"
   },
   "validationError": [
     "通讯协议与所选不符",

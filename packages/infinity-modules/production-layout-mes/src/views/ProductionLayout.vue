@@ -16,9 +16,10 @@
             >
             </v-select>
           </v-col>
-          <template v-if="selectedLine">
+          <template>
             <v-col cols="2" md="2" lg="2">
               <v-text-field
+                v-if="selectedLine"
                 label="Line Name"
                 v-model="selectedLine.name"
                 readonly
@@ -26,12 +27,13 @@
             </v-col>
             <v-col cols="2" md="2" lg="2">
               <v-text-field
+                v-if="selectedLine"
                 label="Line Description"
                 v-model="selectedLine.description"
               ></v-text-field>
             </v-col>
             <v-col class="mt-4" cols="1" md="1" lg="1">
-              <SelectedLineUpdate :saveEnabled="saveEnabled" />
+              <SelectedLineUpdate v-if="selectedLine" :saveEnabled="saveEnabled" />
             </v-col>
             <v-col class="mt-4" cols="1" md="1" lg="1">
               <AddLine />
@@ -337,11 +339,13 @@ export default {
       this.setStations([]);
       this.setProcesses([]);
       this.setSubStations([]);
-      await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
-      await this.getStations('');
-      await this.getSubStations('');
-      await this.getProcesses('');
-      this.setSelectedLine(this.selectedLine);
+      if (this.selectedLine && this.selectedLine.id) {
+        await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
+        await this.getStations('');
+        await this.getSubStations('');
+        await this.getProcesses('');
+        this.setSelectedLine(this.selectedLine);
+      }
       this.productionProgressVariable = false;
     },
   },

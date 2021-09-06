@@ -19,7 +19,9 @@
     "DELETE_PARAMETER": "Unknown Error while deleting parameter",
     "CREATE_PARAMETER": "Error while creating parameter",
     "UPLOAD_ONLY_CSV": "Just CSV files allowed",
-    "IMPORT_EMPTY_FILE": "File to be imported is empty"
+    "IMPORT_EMPTY_FILE": "File to be imported is empty",
+    "NO_PARAMETER_CATEGORY_MASTER": "No Master data found. Please upload master data for 'Parameter Category'.",
+    "NO_DATA_TYPE_MASTER": "No Master data found. Please upload master data for 'Data Types'."
   },
   "validationError": [
     "Protocol does not match the selection",
