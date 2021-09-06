@@ -510,7 +510,7 @@ export default {
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
-      const isValidFactoryCode = this.factoryCode && this.factoryCode.toUpperCase() === 'F';
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.length === 1;
       const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
       if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
         this.isValidStrip = true;

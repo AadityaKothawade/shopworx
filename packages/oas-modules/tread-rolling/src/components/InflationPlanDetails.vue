@@ -334,7 +334,7 @@ export default {
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
-      const isValidFactoryCode = this.factoryCode && this.factoryCode.toUpperCase() === 'F';
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.length === 1;
       const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
       if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
         this.isValidStrip = true;
@@ -390,16 +390,13 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await Promise.all([
           this.updatePlan({
             // eslint-disable-next-line
             id: this.selectedPlan._id,
             payload: {
-              actualquantity: this.newQuantity,
-              status,
+              status: 'inProgress',
               actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
-              actualend: status === 'complete' ? this.serverTime : '',
             },
           }),
           this.createNewCycle({
@@ -413,7 +410,7 @@ export default {
         if (result && result.every((e) => e)) {
           this.alert = {
             show: true,
-            text: `${time}: Data saved successfully! Actual quantity = ${this.newQuantity}`,
+            text: `${time}: Data saved successfully!`,
             type: 'success',
           };
           this.newCycleStarted = false;
@@ -449,6 +446,7 @@ export default {
     },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
+      console.log(val);
       this.assignMetalStrip();
     },
     serialNumber() {
