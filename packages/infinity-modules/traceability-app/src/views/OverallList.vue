@@ -262,7 +262,7 @@ export default {
       let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubLine
          && (fromDate || toDate)) {
-        cFlag = 3;
+        cFlag = 4;
         // param = '?';
       }
       // else {
@@ -288,20 +288,24 @@ export default {
           param += '%26%26';
         }
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
-        cFlag = 4;
+        cFlag = 3;
       }
       // console.log(this.selectedSubLine);
       if (fromDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
-        param += `&datefrom=${fromDate}`;
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
         if (param === '?query=') {
           param = '';
+        } else {
+          param += '&';
         }
-        param += `&dateto=${toDate}`;
+        param += `dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       await this.getComponentList(param);
@@ -331,7 +335,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          message: 'GET_RECORDS_BY_SUBSTATION',
         });
       } else if (cFlag === 4) {
         this.setAlert({

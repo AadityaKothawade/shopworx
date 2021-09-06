@@ -260,11 +260,12 @@ export default {
       const fromDate = new Date(this.trecibilityState.fromdate).getTime();
       const toDate = new Date(this.trecibilityState.todate).getTime();
       let param = '?query=';
-      // if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubLine
-      //    && (fromDate || toDate)) {
-      //   cFlag = 3;
-      //   param = '?';
-      // } else {
+      if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubLine
+         && (fromDate || toDate)) {
+        cFlag = 4;
+        // param = '?';
+      }
+      // else {
       //   param = '?query=';
       // }
       if (this.trecibilityState.searchMainID) {
@@ -274,10 +275,13 @@ export default {
         param += `completedproductid=="${this.trecibilityState.searchMainID}"`;
         cFlag = 1;
       }
-      // if (this.trecibilityState.selectedSubStation) {
-      //   param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
-      //   cFlag = 4;
-      // }
+      if (this.trecibilityState.selectedSubStation) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
+        cFlag = 3;
+      }
       if (this.trecibilityState.selectedSubLine) {
         if (param !== '?query=') {
           param += '%26%26';
@@ -299,9 +303,11 @@ export default {
       }
       // param += 'pagenumber=1&pagesize=20';
       if (param === '?query=') {
-        param = '';
+        param = '?';
+      } else {
+        param += '&';
       }
-      param += '&sortquery=modifiedtimestamp==-1';
+      param += 'sortquery=modifiedtimestamp==-1';
       await this.getPartStatus(param);
       this.gridApi = this.gridOptionsPart.api;
       this.gridApi.expandAll();
@@ -321,7 +327,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          message: 'GET_RECORDS_BY_SUBSTATION',
         });
       } else if (cFlag === 4) {
         this.setAlert({
@@ -356,7 +362,7 @@ export default {
       let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubLine
          && (fromDate || toDate)) {
-        cFlag = 3;
+        cFlag = 4;
         // param = '?';
       }
       // else {
@@ -381,20 +387,24 @@ export default {
           param += '%26%26';
         }
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
-        cFlag = 4;
+        cFlag = 3;
       }
       // console.log(this.selectedSubLine);
       if (fromDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
-        param += `&datefrom=${fromDate}`;
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
-        param += `&dateto=${toDate}`;
+        param += `dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       await this.getComponentList(param);
@@ -414,7 +424,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          message: 'GET_RECORDS_BY_SUBSTATION',
         });
       } else if (cFlag === 4) {
         this.setAlert({

@@ -290,14 +290,18 @@ export default {
       if (fromDate) {
         if (param === '?query=') {
           param = '';
+        } else {
+          param += '&';
         }
-        param += `&datefrom=${fromDate}`;
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
-        param += `&dateto=${toDate}`;
+        param += `dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       await this.getCheckOutLists(param);
@@ -312,8 +316,8 @@ export default {
       } else if (cFlag === 2) {
         this.setAlert({
           show: true,
-          type: 'error',
-          message: 'NOT_VALID_INPUT_SUB',
+          type: 'success',
+          message: 'GET_RECORDS_BY_SUBLINEID',
         });
       } else if (cFlag === 3) {
         this.setAlert({
@@ -324,8 +328,8 @@ export default {
       } else if (cFlag === 4) {
         this.setAlert({
           show: true,
-          type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          type: 'error',
+          message: 'NOT_VALID_INPUT',
         });
       } else {
         this.setAlert({

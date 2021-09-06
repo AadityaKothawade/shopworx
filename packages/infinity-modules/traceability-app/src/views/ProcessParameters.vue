@@ -345,17 +345,21 @@ export default {
           param += '%26%26';
         }
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
-        cFlag = 3;
+        cFlag = 2;
       }
       if (fromDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
-        param += `&datefrom=${fromDate}`;
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
         if (param === '?query=') {
-          param = '';
+          param = '?';
+        } else {
+          param += '&';
         }
         param += `&dateto=${toDate}`;
       }
