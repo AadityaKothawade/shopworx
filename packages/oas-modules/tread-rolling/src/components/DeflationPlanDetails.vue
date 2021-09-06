@@ -290,7 +290,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapGetters } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -311,7 +311,7 @@ export default {
       submitted: false,
       yy: '',
       ddd: '',
-      factoryCode: 'F',
+      factoryCode: '',
       serialNumber: '',
       cycletime: {
         metalstrip: '',
@@ -345,7 +345,7 @@ export default {
       ],
       factoryRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.toUpperCase() === 'F')) || 'Invalid',
+        (v) => (v && (v.length === 1)) || 'Invalid',
       ],
       snoRules: [
         (v) => !!v || 'Required',
@@ -372,6 +372,7 @@ export default {
     this.yy = formatDate(new Date(today), 'yy');
     this.ddd = dayOfYear(new Date(today));
     this.ddd = this.ddd.toString().padStart(3, '0');
+    this.factoryCode = this.siteName;
   },
   beforeDestroy() {
     this.alert = {
@@ -381,6 +382,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('treadRolling', ['selectedPlan']),

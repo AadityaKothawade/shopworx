@@ -369,7 +369,7 @@ export default ({
       if (me && me.site && me.site.length) {
         return me.site.map((s) => ({
           id: s.id,
-          name: s.name,
+          name: s.siteName,
           description: s.siteDescription,
         }));
       }
@@ -381,6 +381,16 @@ export default ({
         const site = sites.find((s) => s.id === activeSite);
         if (site) {
           return site.description;
+        }
+      }
+      return '';
+    },
+
+    siteName: ({ activeSite }, { sites }) => {
+      if (sites && sites.length && activeSite) {
+        const site = sites.find((s) => s.id === activeSite);
+        if (site) {
+          return site.name;
         }
       }
       return '';
