@@ -111,5 +111,7 @@ export default {
     curing: 'mdi-bandage',
     treadRolling: 'mdi-air-humidifier',
     tireBuilding: 'mdi-wrench-outline',
+    manpowerLog: 'mdi-account-hard-hat',
+    productionPlanningCamso: 'mdi-calendar-text-outline',
   },
 };

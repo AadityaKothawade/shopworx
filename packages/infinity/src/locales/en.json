@@ -341,7 +341,9 @@
     "tireBuilding": "Tire Building",
     "curing": "Curing",
     "inflation": "Inflation",
-    "deflation": "Deflation"
+    "deflation": "Deflation",
+    "productionPlanningCamso": "Production Planning",
+    "manpowerLog": "Manpower Log"
   },
   "account": {
     "account": "Account",

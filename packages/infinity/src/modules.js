@@ -33,6 +33,8 @@ import Operator from '@shopworx/operator';
 import MaintenancePlan from '@shopworx/maintenance-plan';
 import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
+import ProductionPlanningCamso from '@shopworx/production-planning-camso';
+import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '../../infinity-modules/machine';
 import store from './store';
 import router from './router';
@@ -230,6 +232,18 @@ Vue.use(StockTaking, {
 });
 
 Vue.use(calibrationApp, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionPlanningCamso, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ManpowerLog, {
   router,
   store,
   i18n,
