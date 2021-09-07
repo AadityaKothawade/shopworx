@@ -364,28 +364,6 @@ export default {
         || this.newCycleStarted
         || !this.submitted;
     },
-    weightColor() {
-      let color = 'info';
-      const { weight } = this.cycletime;
-      if (weight) {
-        const { avgweight } = this.selectedPlan;
-        if (weight) {
-          const plusThreePercent = avgweight + (avgweight * 0.03);
-          const minusThreePercent = avgweight - (avgweight * 0.03);
-          const plusTwoPercent = avgweight + (avgweight * 0.02);
-          const minusTwoPercent = avgweight - (avgweight * 0.02);
-          if (weight < minusThreePercent || weight > plusThreePercent) {
-            color = 'error';
-          } else if ((weight > minusThreePercent && weight < minusTwoPercent)
-            || (weight > plusTwoPercent && weight < plusThreePercent)) {
-            color = 'warning';
-          } else if (weight > minusTwoPercent || weight < plusTwoPercent) {
-            color = 'success';
-          }
-        }
-      }
-      return color;
-    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
@@ -401,8 +379,9 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
-        this.isValidStrip = !isCarcassRecord;
+        const defaltionRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'complete');
+        const curingRecord = records.filter((r) => r.assetid === 8).length > 0;
+        this.isValidStrip = !!defaltionRecord && !curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.alert = {
