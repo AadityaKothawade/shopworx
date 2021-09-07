@@ -5,7 +5,7 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <!-- <add-building-material :disabled="loading || submitted" /> -->
+      <view-parameters />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -161,171 +161,53 @@
             </v-row>
             <v-divider class="my-2"></v-divider>
           </v-col>
-          <v-col cols="3" class="my-auto">
-            <v-card flat dark :class="theme.isDark ? 'secondary' : 'primary'">
+          <v-col cols="3">
+            <v-card flat dark>
               <v-card-title>
-                CARCASS WEIGHT (KG)
+                Tires to be produced
               </v-card-title>
-              <v-card-text class="title text-center">
-                <v-row>
-                  <v-col cols="6">
-                    <v-row no-gutters>
-                      <v-col cols="6">
-                        MIN
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.minweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        AVG
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        MAX
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
-                      </v-col>
-                    </v-row>
-                  </v-col>
-                  <v-col cols="6" class="my-auto">
-                    <v-chip
-                      label
-                      class="title"
-                      :color="weightColor"
-                      :text-color="weightColor !== 'warning' ? 'white' : 'black'"
-                    >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
-                    </v-chip>
-                  </v-col>
-                </v-row>
+              <v-card-text>
+                Queue
               </v-card-text>
             </v-card>
-            <v-card flat dark class="mt-2" :class="theme.isDark ? 'secondary' : 'primary'">
-              <v-card-title>
-                CARCASS WEIGHT (KG)
+            <v-card flat dark class="mt-2 grey darken-3">
+              <v-card-title class="justify-space-between">
+                GT Request
+                <create-tire-request />
               </v-card-title>
-              <v-card-text class="title text-center">
-                <v-row>
-                  <v-col cols="6">
-                    <v-row no-gutters>
-                      <v-col cols="6">
-                        MIN
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.minweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        AVG
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        MAX
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
-                      </v-col>
-                    </v-row>
-                  </v-col>
-                  <v-col cols="6" class="my-auto">
-                    <v-chip
-                      label
-                      class="title"
-                      :color="weightColor"
-                      :text-color="weightColor !== 'warning' ? 'white' : 'black'"
-                    >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
-                    </v-chip>
-                  </v-col>
-                </v-row>
+              <v-card-text>
+                Submitted at
+                Stock
+                stock value
               </v-card-text>
             </v-card>
           </v-col>
-          <v-col cols="3" class="my-auto">
-            <v-card flat dark :class="theme.isDark ? 'secondary' : 'primary'">
+          <v-col cols="3">
+            <v-card flat dark :class="theme.isDark ? 'primary' : 'secondary'">
               <v-card-title>
-                CARCASS WEIGHT (KG)
+                {{ cycletime.machinename }}
               </v-card-title>
-              <v-card-text class="title text-center">
-                <v-row>
-                  <v-col cols="6">
-                    <v-row no-gutters>
-                      <v-col cols="6">
-                        MIN
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.minweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        AVG
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        MAX
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
-                      </v-col>
-                    </v-row>
-                  </v-col>
-                  <v-col cols="6" class="my-auto">
-                    <v-chip
-                      label
-                      class="title"
-                      :color="weightColor"
-                      :text-color="weightColor !== 'warning' ? 'white' : 'black'"
-                    >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
-                    </v-chip>
-                  </v-col>
-                </v-row>
+              <v-card-text>
+                Machine card
               </v-card-text>
             </v-card>
             <v-card flat dark class="mt-2" :class="theme.isDark ? 'secondary' : 'primary'">
               <v-card-title>
-                CARCASS WEIGHT (KG)
+                Curing Status
               </v-card-title>
-              <v-card-text class="title text-center">
-                <v-row>
-                  <v-col cols="6">
-                    <v-row no-gutters>
-                      <v-col cols="6">
-                        MIN
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.minweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        AVG
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.avgweight }}
-                      </v-col>
-                      <v-col cols="6">
-                        MAX
-                      </v-col>
-                      <v-col cols="6">
-                        {{ selectedPlan.maxweight }}
-                      </v-col>
-                    </v-row>
-                  </v-col>
-                  <v-col cols="6" class="my-auto">
-                    <v-chip
-                      label
-                      class="title"
-                      :color="weightColor"
-                      :text-color="weightColor !== 'warning' ? 'white' : 'black'"
-                    >
-                      ACT &nbsp;&nbsp;{{ cycletime.weight || '-' }}
-                    </v-chip>
-                  </v-col>
-                </v-row>
+              <v-card-text>
+                <div>
+                  Curing time
+                </div>
+                <div>
+                  Remaining Curing time
+                </div>
+                <div>
+                  Handling time
+                </div>
+                <div>
+                  Remaining Handling time
+                </div>
               </v-card-text>
             </v-card>
           </v-col>
@@ -382,14 +264,16 @@
 <script>
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
-// import AddBuildingMaterial from './AddBuildingMaterial.vue';
+import ViewParameters from './ViewParameters.vue';
+import CreateTireRequest from './CreateTireRequest.vue';
 
 export default {
   name: 'PlanDetails',
   inject: ['theme'],
-  // components: {
-  //   AddBuildingMaterial,
-  // },
+  components: {
+    ViewParameters,
+    CreateTireRequest,
+  },
   data() {
     return {
       isValid: false,
