@@ -540,11 +540,11 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
@@ -586,11 +586,11 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"%7C%7C`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
