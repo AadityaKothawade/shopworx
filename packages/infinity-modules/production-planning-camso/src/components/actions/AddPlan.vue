@@ -94,11 +94,41 @@
                         :loading="fetchingMatrix"
                         item-text="equipmentname"
                         item-value="equipmentname"
-                        v-model="selectedEquipment"
-                        :title="selectedEquipment || ''"
+                        v-model="selectedMold"
+                        :title="selectedMold || ''"
                         @change="setPlanParameters"
                       ></v-autocomplete>
                     </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4" v-if="isCuring">
+                    <validation-provider
+                      name="machine"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        label="Phase"
+                        :items="treadMachines"
+                        :error-messages="errors"
+                        :disabled="saving || !selectedPart"
+                        :loading="fetchingMatrix"
+                        item-text="machinename"
+                        item-value="machinename"
+                        v-model="selectedTreadMachine"
+                        :title="selectedTreadMachine || ''"
+                        @change="setPlanParameters"
+                      ></v-autocomplete>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4" v-if="isCuring">
+                    <v-checkbox
+                      hide-details
+                      label="Shoulder strip required?"
+                      :disabled="saving"
+                      v-model="plan.shoulderstriprequired"
+                    ></v-checkbox>
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
@@ -347,6 +377,7 @@ export default {
     return {
       selectedAsset: null,
       selectedPart: null,
+      selectedTreadMachine: null,
       editParams: false,
       savingAndExit: false,
       savingAndNew: false,
@@ -355,12 +386,18 @@ export default {
       partMatrixList: [],
       plan: null,
       selectedMachine: null,
-      selectedEquipment: null,
+      selectedMold: null,
     };
   },
   computed: {
-    ...mapState('planningCamso', ['parts', 'partMatrix', 'assetList']),
-    ...mapGetters('planningCamso', ['getAssetName', 'partMatrixTags']),
+    ...mapState('planningCamso', [
+      'parts',
+      'machines',
+      'molds',
+      'partMatrix',
+      'assetList',
+    ]),
+    ...mapGetters('planningCamso', ['getAssetName']),
     ...mapGetters('helper', ['locale']),
     ...mapGetters('webApp', ['filters']),
     isCarcass() {
@@ -381,13 +418,18 @@ export default {
       return this.savingAndExit || this.savingAndNew;
     },
     partList() {
-      return sortArray(this.parts, 'partname');
+      return sortArray(this.parts, 'partname').filter((p) => p.assetid === this.selectedAsset);
+    },
+    treadMachines() {
+      const list = this.machines
+        .filter((val) => (val.assetid === 7));
+      return sortArray(list, 'machinename');
     },
     machineList() {
       let list = [...this.partMatrixList];
-      if (this.selectedEquipment) {
+      if (this.selectedMold) {
         list = this.partMatrixList
-          .filter((val) => (val.equipmentname === this.selectedEquipment));
+          .filter((val) => (val.equipmentname === this.selectedMold));
         return sortArray(list, 'machinename');
       }
       return sortArray(list, 'machinename');
@@ -413,20 +455,23 @@ export default {
       return res;
     },
     selectedMatrix() {
-      if (this.selectedPart && this.selectedMachine && this.selectedEquipment) {
+      const isCarcassSelected = this.isCarcass && this.selectedPart && this.selectedMachine;
+      const isCuringSelected = this.isCuring
+        && this.selectedPart && this.selectedMachine && this.selectedMold;
+      if (isCarcassSelected) {
         return this.partMatrixList.find((matrix) => (
           matrix.partnumber === this.selectedPart.partnumber
           && matrix.machinename === this.selectedMachine
-          && (matrix.equipmentname === this.selectedEquipment)
+        ));
+      }
+      if (isCuringSelected) {
+        return this.partMatrixList.find((matrix) => (
+          matrix.partnumber === this.selectedPart.partnumber
+          && matrix.machinename === this.selectedMachine
+          && matrix.moldnumber === this.selectedMold
         ));
       }
       return null;
-    },
-    shots() {
-      if (this.plan.plannedquantity && this.plan.activecavity) {
-        return +this.plan.plannedquantity / +this.plan.activecavity;
-      }
-      return 0;
     },
   },
   created() {
@@ -439,8 +484,7 @@ export default {
       'fetchPartMatrix',
       'getScheduledEnd',
       'fetchLastPlan',
-      'createPlans',
-      'fetchParts',
+      'createPlan',
     ]),
     initPlan() {
       this.plan = {
@@ -448,35 +492,36 @@ export default {
         partname: '',
         partnumber: '',
         machinename: '',
+        moldnumber: '',
         stdcycletime: '',
         curingtime: '',
         handlingtime: '',
         plannedquantity: '',
+        treadMachine: '',
+        shoulderstriprequired: false,
         scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
         scheduledend: '',
         starred: false,
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        comments: '',
       };
     },
     clear() {
       this.initPlan();
-      this.editParams = false;
       this.partMatrixList = [];
       this.selectedMachine = null;
-      this.selectedEquipment = null;
+      this.selectedTreadMachine = null;
+      this.selectedMold = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
     },
     async onAssetSelection() {
+      this.fetchingParts = true;
       this.clear();
-      if (this.selectedAsset) {
-        this.fetchingParts = true;
-        await this.fetchParts(this.selectedAsset);
-        this.fetchingParts = false;
-      }
+      this.fetchingParts = false;
     },
     async onPartSelection() {
       this.clear();
@@ -487,29 +532,38 @@ export default {
       }
     },
     async setPlanParameters() {
-      if (this.selectedMachine && this.selectedEquipment) {
+      if (this.selectedMatrix) {
         const {
           stdcycletime,
           curingtime,
           handlingtime,
           machinename,
+          moldnumber,
         } = this.selectedMatrix;
         this.plan.assetid = this.selectedAsset;
         this.plan.partname = this.selectedPart.partname;
+        this.plan.partnumber = this.selectedPart.partnumber;
         this.plan.machinename = machinename;
         if (this.isCarcass) {
           this.plan.stdcycletime = +stdcycletime;
         }
         if (this.isCuring) {
+          this.plan.moldnumber = moldnumber;
           this.plan.curingtime = +curingtime;
           this.plan.handlingtime = +handlingtime;
+          this.plan.treadMachine = this.selectedTreadMachine;
         }
       }
     },
     async fetchEstimatedEnd() {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
-        const runTime = (+this.plan.plannedquantity / +this.plan.activecavity)
-          * (+this.plan.stdcycletime * 1000);
+        let runTime = 0;
+        if (this.isCarcass) {
+          runTime = +this.plan.plannedquantity * (+this.plan.stdcycletime * 1000);
+        } else if (this.isCuring) {
+          runTime = +this.plan.plannedquantity
+          * ((+this.plan.curingtime * 60 * 1000) + (+this.plan.handlingtime * 60 * 1000));
+        }
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
@@ -529,6 +583,18 @@ export default {
         this.plan.sortindex = 100;
       }
     },
+    sanatizePayload(payload) {
+      // eslint-disable-next-line
+      delete payload._id;
+      delete payload.questions;
+      delete payload.elementId;
+      delete payload.customerId;
+      delete payload.siteId;
+      delete payload.userId;
+      delete payload.modifiedTimestamp;
+      delete payload.createdTimestamp;
+      return payload;
+    },
     exit() {
       this.clear();
       this.selectedPart = null;
@@ -536,17 +602,22 @@ export default {
     },
     async save() {
       await this.setSortIndex();
-      const matrixTags = this.partMatrixTags(this.plan.assetid);
-      const partMatrix = matrixTags.reduce((acc, cur) => {
-        acc[cur.tagName] = this.selectedMatrix[cur.tagName];
-        return acc;
-      }, {});
-      const payload = [{
-        ...partMatrix,
+      const machine = this.machines.find((m) => m.machinename === this.selectedMachine);
+      let payload = {
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
-      }];
-      const created = await this.createPlans(payload);
+        ...this.selectedPart,
+        ...machine,
+      };
+      if (this.isCuring) {
+        const mold = this.molds.find((m) => m.moldnumber === this.selectedMold);
+        payload = {
+          ...mold,
+          ...payload,
+        };
+      }
+      payload = this.sanatizePayload(payload);
+      const created = await this.createPlan(payload);
       if (created) {
         this.setAlert({
           show: true,

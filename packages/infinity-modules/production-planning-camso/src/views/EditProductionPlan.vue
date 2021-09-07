@@ -52,7 +52,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('planningCamso', ['machines', 'parts']),
+    ...mapState('planningCamso', ['machines', 'parts', 'molds']),
     id() {
       return this.$route.params.id;
     },
@@ -60,14 +60,16 @@ export default {
   async created() {
     const machinesNotAvailable = this.machines.length === 0;
     const partsNotAvailable = this.parts.length === 0;
+    const moldsNotAvailable = this.molds.length === 0;
     this.loading = true;
     const plan = await this.fetchPlan(this.id);
     if (plan) {
-      if (machinesNotAvailable || partsNotAvailable) {
+      if (machinesNotAvailable || partsNotAvailable || moldsNotAvailable) {
         this.error = false;
         await Promise.all([
           this.fetchMachines(),
           this.fetchParts(),
+          this.fetchMolds(),
         ]);
       }
     } else {
@@ -80,6 +82,7 @@ export default {
       'fetchPlan',
       'fetchMachines',
       'fetchParts',
+      'fetchMolds',
     ]),
     goBack() {
       this.$router.go(-1);

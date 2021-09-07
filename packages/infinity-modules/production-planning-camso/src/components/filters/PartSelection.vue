@@ -74,7 +74,7 @@ export default {
         this.setPartFilter(this.parts[0].value);
       }
     } else {
-      this.fetchParts(this.filters?.assetid?.value);
+      this.fetchParts();
     }
   },
   methods: {

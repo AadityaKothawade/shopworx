@@ -14,6 +14,7 @@ export default ({
     drawer: false,
     view: 'default',
     assets: [],
+    molds: [],
     machines: [],
     parts: [],
     shifts: [],
@@ -43,6 +44,7 @@ export default ({
     toggleDrawer: toggle('drawer'),
     setView: set('view'),
     setAssets: set('assets'),
+    setMolds: set('molds'),
     setMachines: set('machines'),
     setParts: set('parts'),
     setShifts: set('shifts'),
@@ -70,6 +72,26 @@ export default ({
       );
       if (assets && assets.length) {
         commit('setAssets', assets);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMolds: async ({ commit, dispatch }, assetId = null) => {
+      let query = '';
+      if (assetId) {
+        query = `?query=assetid==${assetId}`;
+      }
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'mold',
+          query,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMolds', records);
         return true;
       }
       return false;
@@ -215,7 +237,7 @@ export default ({
       if (partMatrixRecords && partMatrixRecords.length) {
         return partMatrixRecords.map((matrix) => ({
           ...matrix,
-          equipmentname: matrix.moldname || matrix.toolname,
+          equipmentname: matrix.moldnumber,
         }));
       }
       return [];
@@ -262,9 +284,9 @@ export default ({
       return false;
     },
 
-    createPlans: async ({ dispatch }, payload) => {
+    createPlan: async ({ dispatch }, payload) => {
       const created = await dispatch(
-        'element/postBulkRecords',
+        'element/postRecord',
         {
           elementName: 'planning',
           payload,
@@ -524,24 +546,30 @@ export default ({
       return tags;
     },
 
-    machineList: ({ machines }) => {
+    machineList: ({ machines }, _, __, rootGetters) => {
       let machineList = [];
+      const { assetid } = rootGetters['webApp/filters'];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
-          name: machinename,
-          value: machinename,
-        }));
+        machineList = sortArray(machines, 'machinename')
+          .filter((m) => m.assetid === assetid.value)
+          .map(({ machinename }) => ({
+            name: machinename,
+            value: machinename,
+          }));
       }
       return machineList;
     },
 
-    partList: ({ parts }) => {
+    partList: ({ parts }, _, __, rootGetters) => {
       let partList = [];
+      const { assetid } = rootGetters['webApp/filters'];
       if (parts && parts.length) {
-        partList = sortArray(parts, 'partname').map(({ partname }) => ({
-          name: partname,
-          value: partname,
-        }));
+        partList = sortArray(parts, 'partname')
+          .filter((m) => m.assetid === assetid.value)
+          .map(({ partname }) => ({
+            name: partname,
+            value: partname,
+          }));
       }
       return partList;
     },

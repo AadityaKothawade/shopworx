@@ -44,7 +44,7 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapGetters } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import AddPlan from '../components/actions/AddPlan.vue';
 
 export default {
@@ -58,23 +58,21 @@ export default {
     };
   },
   computed: {
-    ...mapGetters('webApp', ['filters']),
-    ...mapState('planningCamso', ['machines', 'parts', 'assetList']),
+    ...mapState('planningCamso', ['machines', 'parts', 'molds']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
-    },
-    assetId() {
-      return this.filters?.assetid?.value || this.assetList[0].value;
     },
   },
   async created() {
     const machinesNotAvailable = this.machines.length === 0;
     const partsNotAvailable = this.parts.length === 0;
-    if (machinesNotAvailable || partsNotAvailable) {
+    const moldsNotAvailable = this.molds.length === 0;
+    if (machinesNotAvailable || partsNotAvailable || moldsNotAvailable) {
       this.loading = true;
       await Promise.all([
-        this.fetchMachines(this.assetId),
-        this.fetchParts(this.assetId),
+        this.fetchMachines(),
+        this.fetchParts(),
+        this.fetchMolds(),
       ]);
       this.loading = false;
     }
@@ -83,6 +81,7 @@ export default {
     ...mapActions('planningCamso', [
       'fetchMachines',
       'fetchParts',
+      'fetchMolds',
     ]),
     goBack() {
       this.$router.push({ name: 'productionPlanningCamso' });

@@ -74,7 +74,7 @@ export default {
         this.setMachineFilter(this.machines[0].value);
       }
     } else {
-      this.fetchMachines(this.filters?.assetid?.value);
+      this.fetchMachines();
     }
   },
   methods: {
