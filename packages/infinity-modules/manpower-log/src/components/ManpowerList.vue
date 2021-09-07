@@ -1,5 +1,28 @@
 <template>
-  <div style="height:100%">
+  <v-container fluid style="height:100%">
+    <v-row>
+      <v-col cols="4">
+        <v-select
+          outlined
+          label="Shift"
+          :items="[]"
+        ></v-select>
+      </v-col>
+      <v-col cols="4">
+        <v-select
+          outlined
+          label="Hour"
+          :items="[]"
+        ></v-select>
+      </v-col>
+      <v-col cols="4">
+        <v-select
+          outlined
+          label="Cell"
+          :items="[]"
+        ></v-select>
+      </v-col>
+    </v-row>
     <template v-if="loading">
       <manpower-loading />
     </template>
@@ -65,7 +88,7 @@
         </v-data-table>
       </div>
     </template>
-  </div>
+  </v-container>
 </template>
 
 <script>

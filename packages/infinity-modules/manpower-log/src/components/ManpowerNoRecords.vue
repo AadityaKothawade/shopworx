@@ -1,5 +1,5 @@
 <template>
-  <v-container :fill-height="!isMobile">
+  <v-container>
     <v-row
       align="center"
       justify="center"
