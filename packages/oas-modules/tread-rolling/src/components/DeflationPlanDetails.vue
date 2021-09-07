@@ -431,7 +431,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'updateCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -530,30 +530,18 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
-        const result = await Promise.all([
-          this.updatePlan({
-            // eslint-disable-next-line
-            id: this.selectedPlan._id,
-            payload: {
-              actualquantity: this.newQuantity,
-              status,
-              actualend: status === 'complete' ? this.serverTime : '',
-            },
-          }),
-          this.updateCycle({
-            id: this.cycletimeId,
-            payload: {
-              ...this.cycletime,
-              metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-              quantity: this.newQuantity,
-              cycleend: this.serverTime,
-              cyclestatus: 'complete',
-            },
-          }),
-        ]);
+        const result = await this.updateCycle({
+          id: this.cycletimeId,
+          payload: {
+            ...this.cycletime,
+            metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+            quantity: this.newQuantity,
+            cycleend: this.serverTime,
+            cyclestatus: 'complete',
+          },
+        });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
-        if (result && result.every((e) => e)) {
+        if (result) {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully! Actual quantity = ${this.newQuantity}`,

@@ -46,12 +46,17 @@ export default {
       headers: [
         {
           text: 'LINE',
-          value: 'line',
+          value: 'linename',
           sortable: false,
         },
         {
           text: 'OVENS',
-          value: 'oven',
+          value: 'machinename',
+          sortable: false,
+        },
+        {
+          text: 'TIRE SNO',
+          value: 'metalstrip',
           sortable: false,
         },
         {

@@ -63,7 +63,7 @@ export default {
     return {
       headers: [{
         text: 'OVENS',
-        value: 'oven',
+        value: 'machinename',
         sortable: false,
       }, {
         text: 'TIRE SR. NO',

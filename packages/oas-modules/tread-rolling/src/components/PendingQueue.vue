@@ -33,12 +33,12 @@ export default {
       headers: [
         {
           text: 'LINE',
-          value: 'line',
+          value: 'linename',
           sortable: false,
         },
         {
           text: 'OVENS',
-          value: 'oven',
+          value: 'machinename',
           sortable: false,
         },
         {
@@ -80,34 +80,16 @@ export default {
     ...mapActions('treadRolling', ['createPlan']),
     async createTreadPlan(item) {
       const payload = {
-        curingPlan: item.planid,
-        category: item.category,
-        color: item.color,
-        plannedquantity: item.plannedquantity,
-        compoundcolor: item.compoundcolor,
-        compoundtype: item.compoundtype,
-        shoulderstriprequired: item.shoulderstriprequired || false,
-        comments: item.comments || '',
-        gtavgweight: item.gtavgweight,
-        gtmaxweight: item.gtmaxweight,
-        gtminweight: item.gtminweight,
-        trweight: item.trweight,
-        line: item.line,
-        oven: item.oven,
-        partname: item.partname,
-        partnumber: item.partnumber,
-        actualquantity: 0,
-        scheduledstart: item.scheduledstart,
-        scehduledend: item.scheduledstart + (item.stdcycletime * 1000),
-        status: 'notStarted',
+        curingplan: item.planid,
         machinename: item.treadmachine,
+        scheduledstart: item.scheduledstart,
         assetid: 7,
       };
       const plan = await this.createPlan(payload);
       if (plan && plan.planid) {
         this.$router.push({
           name: 'inflation',
-          params: { id: plan.planid },
+          params: { id: item.planid },
         });
       }
     },

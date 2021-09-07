@@ -125,14 +125,33 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        const plans = data.results
-          .sort((a, b) => a.scehduledend - b.scehduledend)
-          .map((p) => ({
-            ...p,
-            remainingtime: Math.ceil((p.scehduledend - new Date().getTime()) / 60000),
-            remainingquantity: p.plannedquantity - p.actualquantity,
-          }))
-          .filter((p) => p.remainingtime <= time);
+        let plans = data.results
+          .sort((a, b) => a.scheduledstart - b.scheduledstart)
+          .map(async (p) => {
+            const result = await dispatch(
+              'element/getRecords',
+              {
+                elementName: 'planning',
+                query: `?query=planid=="${p.curingplan}"`,
+              },
+              { root: true },
+            );
+            let cp = {};
+            if (result && result.length) {
+              [cp] = result;
+            }
+            return {
+              ...p,
+              ...cp,
+              remainingtime: Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000),
+              remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
+            };
+          });
+        plans = await Promise.all(plans);
+        plans = plans.filter((p) => (
+          p.remainingtime <= time
+          && (p.status !== 'complete'
+            || p.status !== 'abort')));
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
@@ -152,20 +171,21 @@ export default ({
       // TODO: Auto populate asset id
       const assetid = 7;
       const { time } = state;
+      console.log(time);
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
-          elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}&status!="notStarted"`,
+          elementName: 'cycletime',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}&cyclestatus=="inProgress"`,
         },
         { root: true },
       );
       if (data && data.results) {
         const plans = data.results
-          .sort((a, b) => a.scehduledend - b.scehduledend)
+          .sort((a, b) => a.scheduledstart - b.scheduledstart)
           .map((p) => ({
             ...p,
-            remainingtime: Math.ceil((p.scehduledend - new Date().getTime()) / 60000),
+            remainingtime: Math.ceil((p.scheduledstart - new Date().getTime()) / 60000),
             remainingquantity: p.plannedquantity - p.actualquantity,
           }))
           .filter((p) => p.remainingtime <= time);
@@ -196,7 +216,22 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        commit('setPendingQueue', data.results.sort((a, b) => a.sortindex - b.sortindex));
+        let inflationResults = data.results.map(async (d) => {
+          const plans = await dispatch(
+            'element/getRecords',
+            {
+              elementName: 'planning',
+              query: `?query=assetid==7%26%26curingplan=="${d.planid}"`,
+            },
+            { root: true },
+          );
+          return {
+            ...d,
+            hidden: plans && plans.length > 0,
+          };
+        });
+        inflationResults = await Promise.all(inflationResults);
+        commit('setPendingQueue', inflationResults.filter((p) => !p.hidden).sort((a, b) => a.sortindex - b.sortindex));
         commit('setPendingError', false);
       } else {
         commit('setPendingQueue', []);

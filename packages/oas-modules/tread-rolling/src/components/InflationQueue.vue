@@ -25,7 +25,7 @@
         @click="
           $router.push({
             name: 'inflation',
-            params: { id: item.planid },
+            params: { id: item.curingplan },
           })
         "
       >
@@ -46,12 +46,12 @@ export default {
       headers: [
         {
           text: 'LINE',
-          value: 'line',
+          value: 'linename',
           sortable: false,
         },
         {
           text: 'OVENS',
-          value: 'oven',
+          value: 'machinename',
           sortable: false,
         },
         {

@@ -527,7 +527,7 @@ export default {
         curingtime: '',
         handlingtime: '',
         plannedquantity: '',
-        treadMachine: '',
+        treadmachine: '',
         shoulderstriprequired: false,
         scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
         scheduledend: '',
@@ -576,7 +576,7 @@ export default {
         curingtime: plan.curingtime,
         handlingtime: plan.handlingtime,
         plannedquantity: plan.plannedquantity,
-        treadMachine: plan.treadMachine,
+        treadmachine: plan.treadmachine,
         shoulderstriprequired: plan.shoulderstriprequired,
         starred: plan.starred,
         trial: plan.trial,
@@ -621,7 +621,7 @@ export default {
           this.plan.moldnumber = moldnumber;
           this.plan.curingtime = +curingtime;
           this.plan.handlingtime = +handlingtime;
-          this.plan.treadMachine = this.selectedTreadMachine;
+          this.plan.treadmachine = this.selectedTreadMachine;
         }
       }
     },

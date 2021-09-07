@@ -21,7 +21,7 @@
                   dense
                   outlined
                   disabled
-                  v-model="cycletime.machinename"
+                  v-model="cycletime.treadmachine"
                   single-line
                   hide-details="auto"
                 ></v-text-field>
@@ -98,7 +98,7 @@
                   dense
                   outlined
                   disabled
-                  v-model="cycletime.oven"
+                  v-model="cycletime.machinename"
                   single-line
                   hide-details="auto"
                 ></v-text-field>
@@ -327,7 +327,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['createNewCycle', 'fetchMetalStripRecords']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -339,7 +339,9 @@ export default {
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
         const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
-        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        const isCarcassRecord = records
+          .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
+          .length === 1;
         this.isValidStrip = isNotTreadRecord && isCarcassRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
@@ -387,25 +389,16 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const result = await Promise.all([
-          this.updatePlan({
-            // eslint-disable-next-line
-            id: this.selectedPlan._id,
-            payload: {
-              status: 'inProgress',
-              actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
-            },
-          }),
-          this.createNewCycle({
-            ...this.cycletime,
-            metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            timestamp: this.serverTime,
-            cyclestart: this.serverTime,
-            cyclestatus: 'inProgress',
-          }),
-        ]);
+        const result = this.createNewCycle({
+          ...this.cycletime,
+          metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+          timestamp: this.serverTime,
+          cyclestart: this.serverTime,
+          cyclestatus: 'inProgress',
+          assetid: 7,
+        });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
-        if (result && result.every((e) => e)) {
+        if (result) {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
@@ -443,7 +436,6 @@ export default {
     },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
-      console.log(val);
       this.assignMetalStrip();
     },
     serialNumber() {
