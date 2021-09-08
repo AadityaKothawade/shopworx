@@ -89,7 +89,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
         },
         { root: true },
       );
@@ -158,6 +158,37 @@ export default ({
         return true;
       }
       return false;
+    },
+
+    updateCycle: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+
+    fetchLastCycle: async ({ dispatch }, { planid, metalstrip }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=planid=="${planid}"%26%26metalstrip=="${metalstrip}"%26%26cyclestatus=="inProgress"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length === 1) {
+        return records[0];
+      }
+      return null;
     },
   },
   getters: {

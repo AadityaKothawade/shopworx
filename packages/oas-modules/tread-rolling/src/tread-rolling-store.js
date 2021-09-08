@@ -171,12 +171,11 @@ export default ({
       // TODO: Auto populate asset id
       const assetid = 7;
       const { time } = state;
-      console.log(time);
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
           elementName: 'cycletime',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}&cyclestatus=="inProgress"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
         },
         { root: true },
       );

@@ -22,7 +22,7 @@
                   dense
                   outlined
                   disabled
-                  v-model="cycletime.line"
+                  v-model="cycletime.linename"
                   single-line
                   hide-details="auto"
                 ></v-text-field>
@@ -135,7 +135,7 @@
                   dense
                   outlined
                   disabled
-                  v-model="cycletime.category"
+                  v-model="cycletime.moldcategory"
                   single-line
                   hide-details="auto"
                 ></v-text-field>
@@ -295,6 +295,7 @@ export default {
         metalstrip: '',
         weight: '',
       },
+      cycletimeId: null,
       newCycleStarted: false,
       newQuantity: 0,
       yyRules: [
@@ -324,6 +325,7 @@ export default {
       ...this.cycletime,
       ...this.selectedPlan,
     };
+    await this.setInProgressCycle();
     // eslint-disable-next-line
     delete this.cycletime._id;
     this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
@@ -353,8 +355,7 @@ export default {
       return this.$route.params.id;
     },
     disableClearBtn() {
-      return (!this.serialNumber
-        && !this.cycletime.weight)
+      return !this.serialNumber
         || this.submitted;
     },
     disableCycleBtn() {
@@ -368,7 +369,28 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle', 'updateCycle']),
+    async setInProgressCycle() {
+      const lastCycle = await this.fetchLastCycle({
+        planid: this.selectedPlan.planid,
+        metalstrip: this.selectedPlan?.lastmetalstrip,
+      });
+      console.log(lastCycle);
+      if (lastCycle) {
+        this.submitted = true;
+        this.cycletime = {
+          ...this.cycletime,
+          metalstrip: lastCycle.metalstrip,
+        };
+        // parse metal strip
+        this.yy = lastCycle.metalstrip.substring(0, 2);
+        this.ddd = lastCycle.metalstrip.substring(2, 5);
+        this.factoryCode = lastCycle.metalstrip.substring(5, 6);
+        this.serialNumber = lastCycle.metalstrip.substring(6, 10);
+        // eslint-disable-next-line
+        this.cycletimeId = this.cycletime._id;
+      }
+    },
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -403,27 +425,11 @@ export default {
     },
     clear() {
       this.serialNumber = '';
-      this.cycletime.weight = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
       });
     },
     async startNewCycle() {
-      const success = await this.getServerTime();
-      if (success) {
-        const time = formatDate(new Date(this.serverTime), 'HH:mm');
-        this.submitted = false;
-        this.newCycleStarted = true;
-        this.alert = {
-          show: true,
-          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
-          type: 'success',
-        };
-        this.clear();
-      }
-    },
-    async submit() {
-      this.loading = true;
       const success = await this.getServerTime();
       if (success) {
         const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
@@ -434,27 +440,68 @@ export default {
             payload: {
               actualquantity: this.newQuantity,
               status,
-              actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+              lastmetalstrip: this.cycletime.metalstrip,
+              lastcycleend: this.serverTime,
               actualend: status === 'complete' ? this.serverTime : '',
+            },
+          }),
+          this.updateCycle({
+            // eslint-disable-next-line
+            id: this.cycletimeId,
+            payload: {
+              ...this.cycletime,
+              metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+              quantity: this.newQuantity,
+              cyclestatus: 'complete',
+            },
+          }),
+        ]);
+        if (result && result.every((e) => e)) {
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          this.alert = {
+            show: true,
+            text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity}`,
+            type: 'success',
+          };
+          this.newQuantity += 1;
+          this.submitted = false;
+          this.newCycleStarted = true;
+          this.clear();
+        }
+      }
+    },
+    async submit() {
+      this.loading = true;
+      const success = await this.getServerTime();
+      if (success) {
+        const result = await Promise.all([
+          this.updatePlan({
+            // eslint-disable-next-line
+            id: this.selectedPlan._id,
+            payload: {
+              status: 'inProgress',
+              lastmetalstrip: this.cycletime.metalstrip,
+              lastcyclestart: this.serverTime,
+              actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
             },
           }),
           this.createNewCycle({
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            quantity: this.newQuantity,
             timestamp: this.serverTime,
+            cyclestatus: 'inProgress',
           }),
         ]);
+        this.setInProgressCycle();
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result && result.every((e) => e)) {
           this.alert = {
             show: true,
-            text: `${time}: Data saved successfully! Actual quantity = ${this.newQuantity}`,
+            text: `${time}: Data saved successfully!`,
             type: 'success',
           };
           this.newCycleStarted = false;
           this.submitted = true;
-          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,

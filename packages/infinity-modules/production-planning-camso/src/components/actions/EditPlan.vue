@@ -559,9 +559,14 @@ export default {
       this.selectedMachine = this.machineList
         .find((m) => m.machinename === plan.machinename)
         .machinename;
-      this.selectedMold = this.equipmentList
-        .find((e) => e.moldnumber === plan.moldnumber)
-        .moldnumber;
+      if (this.isCuring) {
+        this.selectedMold = this.equipmentList
+          .find((e) => e.moldnumber === plan.moldnumber)
+          .moldnumber;
+        this.selectedTreadMachine = this.treadMachines
+          .find((e) => e.machinename === plan.treadmachine)
+          .machinename;
+      }
       await this.setEditParams(plan);
     },
     async setEditParams(plan) {

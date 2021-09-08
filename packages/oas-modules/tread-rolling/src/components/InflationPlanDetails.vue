@@ -319,7 +319,8 @@ export default {
     },
     disableCycleBtn() {
       const { status } = this.selectedPlan;
-      return status !== 'inProgress'
+      return status === 'complete'
+        || status === 'abort'
         || this.newCycleStarted
         || !this.submitted;
     },

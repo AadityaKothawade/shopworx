@@ -423,7 +423,7 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await Promise.all([
           this.updatePlan({
             // eslint-disable-next-line

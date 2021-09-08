@@ -326,7 +326,6 @@ export default {
         diff: 0,
       },
       newCycleStarted: false,
-      newQuantity: 0,
       batchRules: [
         (v) => !!v || 'Required',
       ],
@@ -364,7 +363,6 @@ export default {
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
-    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -399,9 +397,9 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status, actualquantity } = this.selectedPlan;
-      return status !== 'inProgress'
-        || this.newQuantity === actualquantity
+      const { status } = this.selectedPlan;
+      return status === 'complete'
+        || status === 'abort'
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -520,7 +518,7 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          text: `${time}: New cycle initialized!`,
           type: 'success',
         };
         this.clear();
@@ -535,21 +533,20 @@ export default {
           payload: {
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            quantity: this.newQuantity,
             cycleend: this.serverTime,
             cyclestatus: 'complete',
+            assetid: 7,
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           this.alert = {
             show: true,
-            text: `${time}: Data saved successfully! Actual quantity = ${this.newQuantity}`,
+            text: `${time}: Data saved successfully!`,
             type: 'success',
           };
           this.newCycleStarted = false;
           this.submitted = true;
-          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,
