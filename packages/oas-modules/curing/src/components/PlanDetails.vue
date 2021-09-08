@@ -113,14 +113,17 @@
                 </div>
               </v-col>
               <v-col cols="8">
-                <v-text-field
+                <v-select
                   dense
                   outlined
-                  disabled
+                  :items="molds"
+                  item-text="moldnumber"
+                  item-value="moldnumber"
                   v-model="cycletime.moldnumber"
                   single-line
                   hide-details="auto"
-                ></v-text-field>
+                  @change="onMoldChange"
+                ></v-select>
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>
@@ -183,33 +186,8 @@
             </v-card>
           </v-col>
           <v-col cols="3">
-            <v-card flat dark :class="theme.isDark ? 'primary' : 'secondary'">
-              <v-card-title>
-                {{ cycletime.machinename }}
-              </v-card-title>
-              <v-card-text>
-                Machine card
-              </v-card-text>
-            </v-card>
-            <v-card flat dark class="mt-2" :class="theme.isDark ? 'secondary' : 'primary'">
-              <v-card-title>
-                Curing Status
-              </v-card-title>
-              <v-card-text>
-                <div>
-                  Curing time
-                </div>
-                <div>
-                  Remaining Curing time
-                </div>
-                <div>
-                  Handling time
-                </div>
-                <div>
-                  Remaining Handling time
-                </div>
-              </v-card-text>
-            </v-card>
+            <cavity-card :plan="selectedPlan" :theme="theme" />
+            <curing-status :plan="selectedPlan" :theme="theme" />
           </v-col>
           <v-col cols="4">
             <v-btn
@@ -266,6 +244,8 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
 import ViewParameters from './ViewParameters.vue';
 import CreateTireRequest from './CreateTireRequest.vue';
+import CavityCard from './CavityCard.vue';
+import CuringStatus from './CuringStatus.vue';
 
 export default {
   name: 'PlanDetails',
@@ -273,6 +253,8 @@ export default {
   components: {
     ViewParameters,
     CreateTireRequest,
+    CavityCard,
+    CuringStatus,
   },
   data() {
     return {
@@ -350,7 +332,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('curing', ['selectedPlan']),
+    ...mapState('curing', ['selectedPlan', 'molds']),
     id() {
       return this.$route.params.id;
     },
@@ -370,25 +352,31 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle', 'updateCycle']),
+    onMoldChange(e) {
+      this.mold = this.molds.find((m) => m.moldnumber === e);
+      this.cycletime.moldcategory = this.mold?.moldcategory;
+    },
     async setInProgressCycle() {
       const lastCycle = await this.fetchLastCycle({
         planid: this.selectedPlan.planid,
         metalstrip: this.selectedPlan?.lastmetalstrip,
       });
-      console.log(lastCycle);
       if (lastCycle) {
         this.submitted = true;
         this.cycletime = {
           ...this.cycletime,
           metalstrip: lastCycle.metalstrip,
         };
+        if (this.cycletime.curingremainingtime > 0) {
+          this.newCycleStarted = true;
+        }
         // parse metal strip
         this.yy = lastCycle.metalstrip.substring(0, 2);
         this.ddd = lastCycle.metalstrip.substring(2, 5);
         this.factoryCode = lastCycle.metalstrip.substring(5, 6);
         this.serialNumber = lastCycle.metalstrip.substring(6, 10);
         // eslint-disable-next-line
-        this.cycletimeId = this.cycletime._id;
+        this.cycletimeId = lastCycle._id;
       }
     },
     async assignMetalStrip() {

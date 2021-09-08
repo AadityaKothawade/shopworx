@@ -8,6 +8,7 @@ export default ({
     error: false,
     shifts: [],
     lines: [],
+    molds: [],
     line: '',
     planCount: 0,
     curingPlans: [],
@@ -19,6 +20,7 @@ export default ({
     setError: set('error'),
     setShifts: set('shifts'),
     setLines: set('lines'),
+    setMolds: set('molds'),
     setLine: set('line'),
     setPlanCount: set('planCount'),
     setCuringPlans: set('curingPlans'),
@@ -59,6 +61,22 @@ export default ({
       return false;
     },
 
+    fetchMolds: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'mold',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const molds = sortArray(records, 'moldnumber');
+        commit('setMolds', molds);
+        return true;
+      }
+      return false;
+    },
+
     fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
       const records = await dispatch(
         'element/getRecords',
@@ -94,7 +112,38 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        commit('setCuringPlans', data.results.sort((a, b) => a.sortindex - b.sortindex));
+        let plans = data.results
+          .sort((a, b) => a.sortindex - b.sortindex);
+        plans = plans
+          .map(async (p) => {
+            const { status } = p;
+            let curingremainingtime = 0;
+            let handlingremainingtime = 0;
+            if (status === 'notStarted') {
+              curingremainingtime = p.curingtime;
+              handlingremainingtime = p.handlingtime;
+            } else if (status === 'inProgress') {
+              const elapsedTime = new Date().getTime() - p.lastcyclestart;
+              curingremainingtime = p.curingtime - Math.ceil(elapsedTime / 60000);
+              handlingremainingtime = (p.curingtime + p.handlingtime)
+                - Math.ceil(elapsedTime / 60000);
+            }
+            /* const inventory = await dispatch(
+              'getPartInventory',
+              { planid: p.planid, status: p.status },
+            ); */
+            return {
+              ...p,
+              remainingquantity: p.plannedquantity - (p.actualquantity || 0),
+              curingremainingtime,
+              handlingremainingtime,
+            };
+          });
+        plans = await Promise.all(plans);
+        plans = plans
+          .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
+          .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
+        commit('setCuringPlans', plans);
         commit('setPlanCount', data.totalCount);
         commit('setError', false);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
@@ -105,6 +154,21 @@ export default ({
       }
       commit('setLoading', false);
     },
+
+    /* getPartInventory: async ({ dispatch }, { planid, status }) => {
+      let curingQty = 0;
+      if (status !== 'notStarted') {
+        const curingCt = await dispatch(
+          'element/getRecords',
+          {
+            elementName: 'cycletime',
+            query: `?query=planid=="${planid}"%26%26assetid==8%26%26cyclsestatus=="complete"`,
+          },
+          { root: true },
+        );
+        curingQty = (curingCt && curingCt.length) || 0;
+      }
+    }, */
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
       commit('setSelectedPlan', null);
@@ -117,7 +181,23 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        commit('setSelectedPlan', records[0]);
+        const [plan] = records;
+        const { status } = plan;
+        let curingremainingtime = 0;
+        let handlingremainingtime = 0;
+        if (status === 'notStarted') {
+          curingremainingtime = plan.curingtime;
+          handlingremainingtime = plan.handlingtime;
+        } else if (status === 'inProgress') {
+          const elapsedTime = new Date().getTime() - plan.lastcyclestart;
+          curingremainingtime = plan.curingtime - Math.ceil(elapsedTime / 60000);
+          handlingremainingtime = (plan.curingtime + plan.handlingtime)
+            - Math.ceil(elapsedTime / 60000);
+        }
+        plan.remainingquantity = plan.plannedquantity - (plan.actualquantity || 0);
+        plan.curingremainingtime = curingremainingtime;
+        plan.handlingremainingtime = handlingremainingtime;
+        commit('setSelectedPlan', plan);
         return true;
       }
       commit('setSelectedPlan', null);

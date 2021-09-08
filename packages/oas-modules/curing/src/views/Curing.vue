@@ -33,12 +33,20 @@
       </v-container>
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.actualstart="{ item }">
-      {{ getFormattedDate(item.actualstart) }}
+    <template #item.curingremainingtime="{ item }">
+      <v-chip label :color="getDurationColor(item.curingremainingtime)">
+        {{ item.curingremainingtime }}
+      </v-chip>
     </template>
     <!-- eslint-disable-next-line -->
-    <template #item.actualend="{ item }">
-      {{ getFormattedDate(item.actualend) }}
+    <template #item.handlingremainingtime="{ item }">
+      <v-chip label :color="getDurationColor(item.handlingremainingtime)">
+        {{ item.handlingremainingtime }}
+      </v-chip>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.lastcyclestart="{ item }">
+      {{ getFormattedDate(item.lastcyclestart) }}
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
@@ -83,7 +91,7 @@ export default {
         width: '5%',
       }, {
         text: 'CURING START TIME',
-        value: 'actualstart',
+        value: 'lastcyclestart',
         sortable: false,
       }, {
         text: 'CURING TIME',
@@ -100,7 +108,7 @@ export default {
         sortable: false,
       }, {
         text: 'REMAINING HANDLING TIME',
-        value: 'hamdlingremainingtime',
+        value: 'handlingremainingtime',
         sortable: false,
         align: 'right',
       }, {
@@ -140,10 +148,21 @@ export default {
       if (datetime) {
         return formatDate(
           new Date(datetime),
-          'MMM d, HH:mm',
+          'HH:mm:ss',
         );
       }
       return '-';
+    },
+    getDurationColor(duration) {
+      let color = '';
+      if (duration > 20) {
+        color = 'success';
+      } else if (duration <= 20 && duration > 0) {
+        color = 'warning';
+      } else {
+        color = 'error';
+      }
+      return color;
     },
   },
 };

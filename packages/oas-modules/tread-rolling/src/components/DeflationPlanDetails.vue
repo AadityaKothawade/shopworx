@@ -430,6 +430,12 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords']),
+    roundOff(val) {
+      if (val) {
+        return Math.round((val + Number.EPSILON) * 100) / 100;
+      }
+      return 0;
+    },
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -488,7 +494,8 @@ export default {
     setTrWeight() {
       this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
       let diff = this.cycletime.acttrweight - this.selectedPlan.trweight;
-      diff = Math.round((diff + Number.EPSILON) * 100) / 100;
+      diff = this.roundOff(diff);
+      this.cycletime.acttrweight = this.roundOff(this.cycletime.acttrweight);
       if (diff === 0) {
         this.trWeightDiff = {
           inference: 'okay',

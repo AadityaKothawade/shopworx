@@ -63,6 +63,7 @@ export default {
     this.fetching = true;
     await this.fetchShifts();
     await this.fetchLines();
+    await this.fetchMolds();
     const line = localStorage.getItem('curingLine');
     if (line && this.lines.includes(line)) {
       this.setLine(line);
@@ -84,7 +85,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchCuringPlans']),
+    ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
     ...mapMutations('curing', ['setLine', 'setTime']),
   },
   watch: {

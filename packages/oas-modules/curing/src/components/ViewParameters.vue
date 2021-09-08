@@ -13,7 +13,7 @@
         v-bind="attrs"
         class="text-none white--text"
       >
-        View parameters
+        View temperature specification
       </v-btn>
     </template>
     <v-card>
