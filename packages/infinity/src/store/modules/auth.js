@@ -219,7 +219,7 @@ export default ({
           if (isWebView || isIos) {
             if (isIos) {
               try {
-                window.webkit.messageHandlers.onLogout.postMessage();
+                window.webkit.messageHandlers.onLogout.postMessage({ clearCredentials: true });
               } catch (err) {
                 console.log('The iOS native context does not exist yet while logging out');
               }
