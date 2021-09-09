@@ -162,11 +162,11 @@
                 :class="['parts-status-group-item',
                 !Number(packagerecord.point1) ? 'completed' : '']"
                 >
-                  <p>物料1</p>
+                  <p>需包装</p>
                   <p>{{Number(packagerecord.point1) ? '已完成' : '请拿取'}}</p>
                 </div>
               </v-col>
-              <v-col>
+              <!-- <v-col>
                 <div
                 :class="['parts-status-group-item',
                 !Number(packagerecord.point2) ? 'completed' : '']"
@@ -174,7 +174,7 @@
                   <p>物料2</p>
                   <p>{{Number(packagerecord.point2) ? '已完成' : '请拿取'}}</p>
                 </div>
-              </v-col>
+              </v-col> -->
             </v-row>
           </div>
           <v-btn
@@ -331,7 +331,9 @@ export default {
       barcode: '',
       mainidstatus: 0,
       detailMessege: '',
-      packagerecord: {},
+      packagerecord: {
+        point1: 1,
+      },
       loading: false,
       show: true,
       packageDialog: false,
@@ -360,7 +362,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('packagingManagement', ['getLabelFile', 'getPackageRecord', 'getLabelRule', 'getOrderList', 'getPackageLabelRecord', 'updatePackageRecord', 'updatePackageLabelRecord', 'updateLabelRule', 'getSubstationList', 'getCheckout', 'getPartStatus', 'getNgConfig', 'updatePartStatus', 'addRework']),
+    ...mapActions('packagingManagement', ['getLabelFile', 'getPackageRecord', 'getLabelRule', 'getOrderList', 'getPackageLabelRecord', 'updatePackageRecord', 'updatePackageLabelRecord', 'updateLabelRule', 'getSubstationList', 'getCheckout', 'getPartStatus', 'getNgConfig', 'updatePartStatus', 'addRework', 'addCheckout']),
     async handleChangeTotalNUmber() {
       if (this.inputTotalNumber > 0) {
         // this.totalNumber = this.inputTotalNumber;
@@ -406,7 +408,7 @@ export default {
       labelruleList = labelruleList.filter((i) => i.type === 'barcode');
       if (labelruleList.length > 0 && orderList.length > 0) {
         [this.currentOrder] = orderList;
-        const labelrule = labelruleList.find((i) => i.productname === orderList[0].productnumber);
+        const labelrule = labelruleList.find((i) => i.productname === orderList[0].productname);
         this.labelrule = labelrule;
         this.totalNumber = labelrule.quantity;
         this.getOrderCount(orderList[0]);
@@ -442,8 +444,8 @@ export default {
       this.orderCount = orderList.length;
     },
     initSoket() {
-      // const socket = socketioclient.connect('192.168.8.158:10190');
       const socket = socketioclient.connect(`${window.location.host}:10190`);
+      // const socket = socketioclient.connect('192.168.8.129:10190');
       socket.on('connect', () => {
         console.log('socket connected successfully');
       });
@@ -463,12 +465,25 @@ export default {
                 this.reset();
               }
             }
+            const postData = {
+              sublineid: 'subline-294',
+              substationid: 'substation-256',
+              substationname: 'OP80',
+              substationresult: 1,
+              checkoutngcode: 0,
+              mainid: data.mainid,
+              assetid: 4,
+            };
+            await this.addCheckout(postData);
           } else {
             this.packagerecord = {
               ...data,
               point1: Number(data.point1),
-              point2: Number(data.point2),
+              // point2: Number(data.point2),
             };
+            if (Number(data.status) === 1) {
+              this.packagerecord.point1 = 0;
+            }
           }
         }
       });
@@ -476,20 +491,17 @@ export default {
     async getNGInfo(mainid) {
       let substationList = await this.getSubstationList();
       if (substationList.length) {
-        let op801k = 0;
-        substationList.forEach((item, k) => {
-          console.log(k);
-          if (item.name === 'OP80-1') {
-            op801k = k;
-          }
-        });
-        substationList.splice(op801k, 1);
-        console.log(substationList, 'substationList');
+        // let op801k = 0;
+        // substationList.forEach((item, k) => {
+        //   if (item.name === 'OP80-1') {
+        //     op801k = k;
+        //   }
+        // });
+        // substationList.splice(op801k, 1);
         const checkoutList = await Promise.all(substationList.map((substation) => this.getCheckout(
-          `?query=substationid==%22${substation.id}%22%26%26mainid==%22${mainid}%22&`
+          `?query=substationid==%22${substation.id}%22%26%26mainid==%22${encodeURIComponent(mainid)}%22&`
           + 'sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
         )));
-        console.log(checkoutList, 'checkoutList');
         substationList = substationList.map((item, key) => {
           const obj = {
             id: item.id,
@@ -505,25 +517,25 @@ export default {
           }
           return obj;
         }).reverse();
-        if (
-          substationList.some((i) => i.name === 'OP100-1' && i.status === 1)
-          || substationList.some((i) => i.name === 'OP100-2' && i.status === 1)
-        ) {
-          substationList.forEach((item) => {
-            if (item.name === 'OP100-1' || item.name === 'OP100-2') {
-              item.status = 1;
-            }
-          });
-        } else if (
-          substationList.some((i) => i.name === 'OP100-1' && i.status === 3)
-          && substationList.some((i) => i.name === 'OP100-2' && i.status === 2)
-        ) {
-          substationList.forEach((item) => {
-            if (item.name === 'OP100-1') {
-              item.status = 1;
-            }
-          });
-        }
+        // if (
+        //   substationList.some((i) => i.name === 'OP100-1' && i.status === 1)
+        //   || substationList.some((i) => i.name === 'OP100-2' && i.status === 1)
+        // ) {
+        //   substationList.forEach((item) => {
+        //     if (item.name === 'OP100-1' || item.name === 'OP100-2') {
+        //       item.status = 1;
+        //     }
+        //   });
+        // } else if (
+        //   substationList.some((i) => i.name === 'OP100-1' && i.status === 3)
+        //   && substationList.some((i) => i.name === 'OP100-2' && i.status === 2)
+        // ) {
+        //   substationList.forEach((item) => {
+        //     if (item.name === 'OP100-1') {
+        //       item.status = 1;
+        //     }
+        //   });
+        // }
         if (substationList.some((i) => i.status === 3)) {
           substationList.forEach((item) => {
             if (item.status === 3) {
@@ -547,7 +559,6 @@ export default {
         //   }
         // });
       }
-      console.log(substationList, 'substationList');
       this.stationinfolist = substationList;
       this.ngConfigList = await this.getNgConfig();
     },
@@ -563,9 +574,8 @@ export default {
       const packagerecordlist = await this.getPackageRecord();
       const packagerecordObj = packagerecordlist
         .find((item) => item.mainid === mainid);
-      console.log(packagerecordObj, 'packagerecordObj');
       this.getNGInfo(mainid);
-      const partStatusList = await this.getPartStatus(`?query=mainid==%22${mainid}%22`);
+      const partStatusList = await this.getPartStatus(`?query=mainid==%22${encodeURIComponent(mainid)}%22`);
       if (partStatusList.length > 0) {
         [this.partStatus] = partStatusList;
         if (partStatusList[0].overallresult !== 7) {
@@ -575,13 +585,12 @@ export default {
             const postData = {
               id: packagerecordObj._id,
               payload: {
-                status: 5,
+                status: 4,
               },
             };
             await this.updatePackageRecord(postData);
           }
           this.loading = false;
-          console.log(partStatusList, 'partStatusList');
           return false;
         }
       } else {
@@ -591,7 +600,6 @@ export default {
         this.loading = false;
         return false;
       }
-      console.log(packagerecordObj, 'packagerecordObj');
       if (packagerecordObj) {
         // this.barcode = packagerecordObj.barcode;
         this.packagerecord = packagerecordObj;
@@ -610,6 +618,7 @@ export default {
           this.mainidstatus = 2;
           this.detailMessege = '当前条码已报废';
         } else if (Number(packagerecordObj.status) === 0 || Number(packagerecordObj.status) === 1) {
+          this.packagerecord.point1 = 0;
           if (Number(packagerecordObj.status) === 0) {
             const packagerecordlistnotstart = packagerecordlist
               .filter((packagerecord) => Number(packagerecord.status) === 0);
@@ -638,7 +647,8 @@ export default {
             this.detailMessege = '';
           }
           const packageLabelRecordList = await this.getPackageLabelRecord(
-            '?query=status==0',
+            // '?query=status==0',
+            `?query=barcode=="${packagerecordObj.barcode}"`,
           );
           if (packageLabelRecordList.length > 0) {
             [this.packageLabelRecord] = packageLabelRecordList;
@@ -677,13 +687,25 @@ export default {
       this.loading = false;
     },
     async scrapPackage() {
-      console.log(this.packagerecord, 'this.packagerecord');
       this.loading = true;
+      if (Number(this.packagerecord.status) === 1) {
+        const packageLabelRecordList = await this.getPackageLabelRecord(
+          '?query=status==0',
+        );
+        if (packageLabelRecordList.length > 0) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: '存在未完成包装的箱记录!',
+          });
+          return;
+        }
+      }
       if (this.packagerecord && this.packagerecord._id) {
         const postData1 = {
           id: this.packagerecord._id,
           payload: {
-            status: 5,
+            status: 4,
           },
         };
         await this.updatePackageRecord(postData1);
@@ -722,6 +744,16 @@ export default {
       const result2 = await this.updatePartStatus(postData2);
       const result3 = await this.addRework(postData3);
       if (result2 && result3) {
+        if (Number(this.packagerecord.status) === 1) {
+          const postData4 = {
+            id: this.packageLabelRecord._id,
+            payload: {
+              status: 0,
+              qty: Number(this.packageLabelRecord.qty) - 1,
+            },
+          };
+          await this.updatePackageLabelRecord(postData4);
+        }
         this.setAlert({
           show: true,
           type: 'success',
@@ -817,7 +849,9 @@ export default {
       this.mainid = '';
       this.mainidstatus = 0;
       this.detailMessege = '';
-      this.packagerecord = {};
+      this.packagerecord = {
+        point1: 1,
+      };
       this.partStatus = {};
       this.inputDisabled = false;
       // this.packageLabelRecord = {};

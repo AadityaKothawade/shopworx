@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 
 export default ({
   namespaced: true,
@@ -9,13 +10,13 @@ export default ({
     setPackageRecordlist: set('packagerecordlist'),
   },
   actions: {
-    getLabelFile: async ({ dispatch }) => {
-      const data = await dispatch(
-        'file/getFile',
+    getLabelFile: async () => {
+      const { data } = await FileService.getFile(
         // '/lingzhong.prn',
         '/infinity/lingzhong.prn',
-        { root: true },
+        { responseType: 'text' },
       );
+      console.log(data, 'data');
       if (data) {
         return data;
       }
@@ -76,6 +77,20 @@ export default ({
       }
       return [];
     },
+    addCheckout: async ({ dispatch }, payload) => {
+      const result = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'checkout',
+          payload,
+        },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
     getPartStatus: async ({ dispatch }, query) => {
       const list = await dispatch(
         'element/getRecords',
@@ -102,6 +117,19 @@ export default ({
       const { id, payload } = postData;
       const putPackageRecord = await dispatch(
         'element/updateRecordById',
+        {
+          elementName: 'package',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      return putPackageRecord;
+    },
+    deletePackageRecord: async ({ dispatch }, postData) => {
+      const { id, payload } = postData;
+      const putPackageRecord = await dispatch(
+        'element/deleteRecordById',
         {
           elementName: 'package',
           id,
