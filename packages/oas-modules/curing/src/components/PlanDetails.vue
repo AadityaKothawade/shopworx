@@ -120,6 +120,7 @@
                   item-text="moldnumber"
                   item-value="moldnumber"
                   v-model="cycletime.moldnumber"
+                  :disabled="saving || (submitted && newCycleStarted)"
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
