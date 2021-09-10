@@ -145,7 +145,7 @@
         height="600px"
         >
           <div style="width:400px; margin:0 auto;position:relative;">
-            <img src="../asset/production.svg" width="100%"/>
+            <img src="../asset/production.jpg" width="100%"/>
             <!-- <span
             :class="['production-part', packagerecord.point1 ? 'completed' : '']"
             style="top:43%;left:82%;"
@@ -491,13 +491,13 @@ export default {
     async getNGInfo(mainid) {
       let substationList = await this.getSubstationList();
       if (substationList.length) {
-        // let op801k = 0;
-        // substationList.forEach((item, k) => {
-        //   if (item.name === 'OP80-1') {
-        //     op801k = k;
-        //   }
-        // });
-        // substationList.splice(op801k, 1);
+        let op05k = 0;
+        substationList.forEach((item, k) => {
+          if (item.name === 'OP05') {
+            op05k = k;
+          }
+        });
+        substationList.splice(op05k, 1);
         const checkoutList = await Promise.all(substationList.map((substation) => this.getCheckout(
           `?query=substationid==%22${substation.id}%22%26%26mainid==%22${encodeURIComponent(mainid)}%22&`
           + 'sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
@@ -796,8 +796,8 @@ export default {
           productnumber,
           supplier,
           description,
-          // internalcode,
-          // pkginfo,
+          internalcode,
+          pkginfo,
           remark,
         } = labelrule;
         const {
@@ -808,8 +808,8 @@ export default {
         const {
           createdTimestamp,
         } = this.currentOrder;
-        const pkginfo = '48';
-        const internalcode = '1118100XEB07';
+        // const pkginfo = '48';
+        // const internalcode = '1118100XEB07';
         const labelprn = this.labelprn.replace(/description/g, description)
           .replace(/partnumber/g, productnumber)
           .replace(/quality/g, qty)
