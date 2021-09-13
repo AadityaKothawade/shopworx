@@ -30,6 +30,8 @@
     </portal>
     <manpower-log-loading v-if="loading" />
     <template v-else>
+      <manpower-toolbar />
+      <manpower-drawer />
       <manpower-list />
     </template>
   </div>
@@ -38,12 +40,16 @@
 <script>
 import { mapMutations, mapActions, mapState } from 'vuex';
 import ManpowerLogLoading from './ManpowerLogLoading.vue';
+import ManpowerToolbar from '../components/ManpowerToolbar.vue';
+import ManpowerDrawer from '../components/ManpowerDrawer.vue';
 import ManpowerList from '../components/ManpowerList.vue';
 
 export default {
   name: 'ManpowerLog',
   components: {
     ManpowerLogLoading,
+    ManpowerToolbar,
+    ManpowerDrawer,
     ManpowerList,
   },
   data() {
@@ -63,13 +69,13 @@ export default {
     } else {
       this.resetConfig();
     }
-    await Promise.all([
-      this.getAppSchema(),
-    ]);
+    await this.getAppSchema();
+    this.setExtendedHeader(true);
     this.loading = false;
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
+    ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('webApp', ['getAppSchema']),
     ...mapActions('manpowerLog', [
       'fetchManpowerList',

@@ -1,10 +1,11 @@
-import { set } from '@shopworx/services/util/store.helper';
+import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
   state: {
-    machines: [],
+    drawer: true,
+    cells: [],
     shifts: [],
     manpowerList: [],
     loading: false,
@@ -13,7 +14,9 @@ export default ({
     lastRefreshedAt: null,
   },
   mutations: {
-    setMachines: set('machines'),
+    setDrawer: set('drawer'),
+    toggleDrawer: toggle('drawer'),
+    setCells: set('cells'),
     setShifts: set('shifts'),
     setLoading: set('loading'),
     setError: set('error'),
@@ -22,16 +25,16 @@ export default ({
     setLastRefreshedAt: set('lastRefreshedAt'),
   },
   actions: {
-    fetchMachines: async ({ commit, dispatch }) => {
+    fetchCells: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'machine',
+          elementName: 'cell',
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setMachines', records);
+        commit('setCells', records);
         return true;
       }
       return false;
@@ -47,9 +50,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        const allShifts = records.filter((rec) => rec.type === 'shift');
-        const shiftList = [...new Set(allShifts.map((item) => item.name))];
-        commit('setShifts', shiftList);
+        commit('setShifts', records);
         return true;
       }
       return false;
@@ -125,24 +126,26 @@ export default ({
     },
   },
   getters: {
-    machineList: ({ machines }) => {
-      let machineList = [];
-      if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
-          name: machinename,
-          value: machinename,
+    cellList: ({ cells }) => {
+      let cellList = [];
+      if (cells && cells.length) {
+        cellList = sortArray(cells, 'cellname').map(({ cellname }) => ({
+          text: cellname,
+          value: cellname,
         }));
       }
-      return machineList;
+      return cellList;
     },
 
     shiftList: ({ shifts }) => {
       let shiftList = [];
       if (shifts && shifts.length) {
-        shiftList = shifts.map((s) => ({
-          name: s,
-          value: s,
-        }));
+        const allShifts = shifts.filter((rec) => rec.type === 'shift');
+        shiftList = [...new Set(allShifts.map((item) => ({
+          ...item,
+          text: item.name,
+          value: item.name,
+        })))];
       }
       return shiftList;
     },
