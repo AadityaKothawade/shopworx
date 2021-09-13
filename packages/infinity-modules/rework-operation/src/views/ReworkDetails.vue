@@ -212,7 +212,7 @@
                       :items="componantList"
                       item-key="_id"
                       >
-                      <template v-slot:item.rework="{ item }">
+                      <template v-slot:[`item.rework`]="{ item }">
                         <v-checkbox
                             v-if="item.boundstatus === 1"
                             primary
@@ -221,7 +221,7 @@
                             @change="checkBoxRework($event, item)"
                             ></v-checkbox>
                       </template>
-                      <template v-slot:item.quality="{ item }">
+                      <template v-slot:[`item.quality`]="{ item }">
                         <v-checkbox
                             v-if="item.boundstatus === 1 && item.reworkstatus !== 1"
                             primary
@@ -230,7 +230,7 @@
                             @change="checkBoxQuality($event, item)"
                             ></v-checkbox>
                       </template>
-                      <template v-slot:item.qualitystatus="{ item }">
+                      <template v-slot:[`item.qualitystatus`]="{ item }">
                         <v-select
                           hide-details
                           :items="setQualityStatusList"
@@ -238,7 +238,7 @@
                           item-text="name"
                           v-model="item.qualitystatus"/>
                       </template>
-                      <template v-slot:item.isbind="{ item }">
+                      <template v-slot:[`item.isbind`]="{ item }">
                         <v-select
                           hide-details
                           :items="bindStatus"
@@ -246,10 +246,10 @@
                           item-text="name"
                           v-model="item.isbind"/>
                       </template>
-                      <template v-slot:item.bound>
+                      <template v-slot:[`item.bound`]>
                         <span>1</span>
                       </template>
-                      <template v-slot:item.checkquality="{ item }">
+                      <template v-slot:[`item.checkquality`]="{ item }">
                         <span v-if="item.checkquality">{{ qualityStatusList
                           .find((f) => f.value === item.checkquality).name }}</span>
                         <span v-else> Default </span>
