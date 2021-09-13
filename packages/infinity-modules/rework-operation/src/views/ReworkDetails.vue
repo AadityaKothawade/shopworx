@@ -513,13 +513,13 @@ export default {
       }
     },
     async submitMainid() {
-      await this.getPartStatusLastEntry(`?query=mainid=="${this.rework.enterManinId}"&pagesize=1`);
+      await this.getPartStatusLastEntry(`?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"&pagesize=1`);
       await this.getNormalRoadMapDetails(`?query=roadmapid=="${this.runningOrderList[0].roadmapid}"`);
       this.checkMainId = this.reworkList
         .filter((i) => i.mainid === this.rework.enterManinId);
       if (this.checkMainId.length > 0) {
         // await this.getReworkList(`?query=mainid=="${this.rework.enterManinId}"`);
-        await this.getComponentRecords(`?query=mainid=="${this.rework.enterManinId}"%26%26isbind!=2`);
+        await this.getComponentRecords(`?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"%26%26isbind!=2`);
         const sublineid = this.componantList
           .map((sb) => sb.sublineid);
         const pList = await this.getParametersList(`?query=sublineid=="${sublineid[0]}"`);

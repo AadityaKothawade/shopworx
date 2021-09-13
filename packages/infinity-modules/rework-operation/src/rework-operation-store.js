@@ -371,7 +371,7 @@ export default ({
         'element/deleteRecordByQuery',
         {
           elementName: 'partstatus',
-          queryParam: `?query=mainid=="${mainid}"`,
+          queryParam: `?query=mainid=="${encodeURIComponent(mainid)}"`,
         },
         { root: true },
       );
