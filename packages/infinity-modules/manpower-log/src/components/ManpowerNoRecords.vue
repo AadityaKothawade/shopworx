@@ -16,7 +16,7 @@
           {{ $t('manpower.noRecords') }}
         </span>
       </v-col>
-      <v-col cols="12" align="center">
+      <!-- <v-col cols="12" align="center">
         <v-btn
           color="primary"
           class="text-none"
@@ -24,7 +24,7 @@
         >
           {{ $t('manpower.resetFilters') }}
         </v-btn>
-      </v-col>
+      </v-col> -->
     </v-row>
   </v-container>
 </template>
