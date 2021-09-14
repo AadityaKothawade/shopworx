@@ -564,11 +564,11 @@ export default ({
       let partList = [];
       const { assetid } = rootGetters['webApp/filters'];
       if (parts && parts.length) {
-        partList = sortArray(parts, 'partname')
+        partList = sortArray(parts, 'partnumber')
           .filter((m) => m.assetid === assetid.value)
-          .map(({ partname }) => ({
-            name: partname,
-            value: partname,
+          .map(({ partnumber }) => ({
+            name: partnumber,
+            value: partnumber,
           }));
       }
       return partList;

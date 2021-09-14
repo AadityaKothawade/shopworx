@@ -30,7 +30,7 @@ import {
   mapActions,
 } from 'vuex';
 
-const FIELD_NAME = 'partname';
+const FIELD_NAME = 'partnumber';
 
 export default {
   name: 'PartSelection',
