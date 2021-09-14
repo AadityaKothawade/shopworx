@@ -13,6 +13,7 @@
     "@shopworx/assets": "^4.4.0-alpha.2",
     "@shopworx/curing": "^4.4.0-alpha.2",
     "@shopworx/report-viewer": "^4.4.0-alpha.2",
+    "@shopworx/rework": "^4.4.0-alpha.2",
     "@shopworx/services": "^4.4.0-alpha.2",
     "@shopworx/tire-building": "^4.4.0-alpha.2",
     "@shopworx/tread-rolling": "^4.4.0-alpha.2",

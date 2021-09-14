@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import ReportViewer from '@shopworx/report-viewer';
+import Rework from '@shopworx/rework';
 import Curing from '@shopworx/curing';
 import TreadRolling from '@shopworx/tread-rolling';
 import TireBuilding from '@shopworx/tire-building';
@@ -14,6 +15,12 @@ Vue.use(ReportViewer, {
 });
 
 Vue.use(Curing, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Rework, {
   router,
   store,
   i18n,

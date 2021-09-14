@@ -280,7 +280,9 @@
     "performance": "Performance",
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
-    "curing": "Curing"
+    "curing": "Curing",
+    "rework": "Rework",
+    "scrap": "Scrap"
   },
   "account": {
     "account": "Account",
