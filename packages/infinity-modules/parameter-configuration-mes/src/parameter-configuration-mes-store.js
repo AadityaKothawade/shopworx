@@ -172,15 +172,17 @@ export default {
       );
       return element;
     },
-    getSubStationIdElement: async ({ commit, dispatch }, elementName) => {
+    getSubStationIdElement: async ({ dispatch }, elementName) => {
       const element = await dispatch(
         'element/getElement',
         elementName,
         { root: true },
       );
       if (element) {
-        commit('setSubStationIdDetails', element);
+        // commit('setSubStationIdDetails', element);
+        return element;
       }
+      return false;
     },
     updateTagStatus: async ({ dispatch }, request) => {
       const putTagstatus = await dispatch(
@@ -770,7 +772,6 @@ export default {
         Object.keys(item).forEach((key) => (!item[key]
           && !reqProtocolTagsNames.includes(key) ? delete item[key] : {}));
       });
-      console.log(uploadParameters);
       /* Following: Duplicate Check */
       /* Check: Duplicate Names within substation */
       const parameterNames = uploadParameters.map((item) => item.name);
@@ -820,7 +821,6 @@ export default {
       commit('setDuplicateNameFromDB', duplicateNameFromDB);
       commit('setDuplicateCombinationinList', duplicateCombinationinList);
       commit('setDuplicateCombination', duplicateCombination);
-      console.log(uploadParameters);
       commit('setParametersToUpload', uploadParameters);
     },
     resetUploadData({ commit }) {
