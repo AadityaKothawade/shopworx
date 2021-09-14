@@ -308,6 +308,7 @@ export default {
         text: '',
         type: '',
       },
+      part: null,
       submitted: false,
       yy: '',
       ddd: '',
@@ -366,6 +367,7 @@ export default {
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
+    this.part = await this.fetchPart(this.cycletime.partnumber);
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
@@ -429,7 +431,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -547,6 +549,15 @@ export default {
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
+          // get part and update part
+          const inventory = this.part.gtinventory || 0;
+          await this.updatePart({
+            // eslint-disable-next-line no-underscore-dangle
+            id: this.part._id,
+            payload: {
+              gtinventory: inventory + 1,
+            },
+          });
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,

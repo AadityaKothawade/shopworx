@@ -337,7 +337,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle', 'updateCycle']),
+    ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle', 'updateCycle', 'updatePart']),
     onMoldChange(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;
@@ -464,6 +464,12 @@ export default {
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             timestamp: this.serverTime,
             cyclestatus: 'inProgress',
+          }),
+          this.updatePart({
+            partnumber: this.cycletime.partnumber,
+            payload: {
+              gtinventory: this.cycletime.gtinventory - 1,
+            },
           }),
         ]);
         this.setInProgressCycle();

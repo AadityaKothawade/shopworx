@@ -346,6 +346,37 @@ export default ({
       }
       return false;
     },
+
+    fetchPart: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    updatePart: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'part',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
   },
   getters: {
     getDateRange: ({ shifts }) => ([start, end]) => {

@@ -30,6 +30,12 @@
           -
         </span>
       </div>
+      <div class="title mt-1">
+        PID {{ plan.partnumber }}
+      </div>
+      <div>
+        Stock: {{ plan.gtinventory }}
+      </div>
     </v-card-text>
   </v-card>
 </template>

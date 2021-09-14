@@ -113,7 +113,7 @@ export default {
         align: 'right',
       }, {
         text: 'GT READY',
-        value: 'isgtready',
+        value: 'gtReady',
         sortable: false,
       }, {
         text: 'COMMENTS',

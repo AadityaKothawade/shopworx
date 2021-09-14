@@ -128,12 +128,13 @@ export default ({
               handlingremainingtime = (p.curingtime + p.handlingtime)
                 - Math.ceil(elapsedTime / 60000);
             }
-            /* const inventory = await dispatch(
+            const gtinventory = await dispatch(
               'getPartInventory',
-              { planid: p.planid, status: p.status },
-            ); */
+              p.partnumber,
+            );
             return {
               ...p,
+              gtReady: gtinventory && gtinventory > 0 ? 'YES' : 'NO',
               remainingquantity: p.plannedquantity - (p.actualquantity || 0),
               curingremainingtime,
               handlingremainingtime,
@@ -155,20 +156,22 @@ export default ({
       commit('setLoading', false);
     },
 
-    /* getPartInventory: async ({ dispatch }, { planid, status }) => {
-      let curingQty = 0;
-      if (status !== 'notStarted') {
-        const curingCt = await dispatch(
-          'element/getRecords',
-          {
-            elementName: 'cycletime',
-            query: `?query=planid=="${planid}"%26%26assetid==8%26%26cyclsestatus=="complete"`,
-          },
-          { root: true },
-        );
-        curingQty = (curingCt && curingCt.length) || 0;
+    getPartInventory: async ({ dispatch }, partnumber) => {
+      let qty = 0;
+      const parts = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (parts && parts.length) {
+        const [part] = parts;
+        qty = part.gtinventory || 0;
       }
-    }, */
+      return qty;
+    },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
       commit('setSelectedPlan', null);
@@ -194,6 +197,11 @@ export default ({
           handlingremainingtime = (plan.curingtime + plan.handlingtime)
             - Math.ceil(elapsedTime / 60000);
         }
+        const gtinventory = await dispatch(
+          'getPartInventory',
+          plan.partnumber,
+        );
+        plan.gtinventory = gtinventory;
         plan.remainingquantity = plan.plannedquantity - (plan.actualquantity || 0);
         plan.curingremainingtime = curingremainingtime;
         plan.handlingremainingtime = handlingremainingtime;
@@ -220,6 +228,42 @@ export default ({
           ...selectedPlan,
           ...payload,
         });
+        return true;
+      }
+      return false;
+    },
+
+    fetchPart: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    updatePart: async ({ dispatch }, { partnumber, payload }) => {
+      const part = await dispatch(
+        'fetchPart',
+        partnumber,
+      );
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'part',
+          // eslint-disable-next-line
+          id: part._id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
         return true;
       }
       return false;
