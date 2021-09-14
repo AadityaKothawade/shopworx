@@ -120,7 +120,7 @@
                   item-text="moldnumber"
                   item-value="moldnumber"
                   v-model="cycletime.moldnumber"
-                  :disabled="saving || (submitted && newCycleStarted)"
+                  :disabled="loading || (submitted && newCycleStarted)"
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
@@ -166,25 +166,8 @@
             <v-divider class="my-2"></v-divider>
           </v-col>
           <v-col cols="3">
-            <v-card flat dark>
-              <v-card-title>
-                Tires to be produced
-              </v-card-title>
-              <v-card-text>
-                Queue
-              </v-card-text>
-            </v-card>
-            <v-card flat dark class="mt-2 grey darken-3">
-              <v-card-title class="justify-space-between">
-                GT Request
-                <create-tire-request />
-              </v-card-title>
-              <v-card-text>
-                Submitted at
-                Stock
-                stock value
-              </v-card-text>
-            </v-card>
+            <pending-queue :plan="selectedPlan" />
+            <gt-request :plan="selectedPlan" />
           </v-col>
           <v-col cols="3">
             <cavity-card :plan="selectedPlan" :theme="theme" />
@@ -244,18 +227,20 @@
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
 import ViewParameters from './ViewParameters.vue';
-import CreateTireRequest from './CreateTireRequest.vue';
 import CavityCard from './CavityCard.vue';
 import CuringStatus from './CuringStatus.vue';
+import GtRequest from './GtRequest.vue';
+import PendingQueue from './PendingQueue.vue';
 
 export default {
   name: 'PlanDetails',
   inject: ['theme'],
   components: {
     ViewParameters,
-    CreateTireRequest,
     CavityCard,
     CuringStatus,
+    GtRequest,
+    PendingQueue,
   },
   data() {
     return {

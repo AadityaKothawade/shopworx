@@ -225,6 +225,52 @@ export default ({
       return false;
     },
 
+    createPlan: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'planning',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        const plan = await dispatch(
+          'fetchPlanById',
+          created.id,
+        );
+        return plan;
+      }
+      return false;
+    },
+
+    fetchPlanById: async ({ dispatch }, id) => {
+      const plan = await dispatch(
+        'element/getRecordById',
+        {
+          elementName: 'planning',
+          id,
+        },
+        { root: true },
+      );
+      return plan;
+    },
+
+    fetchTreadPlan: async ({ dispatch }, curingPlanId) => {
+      const plan = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=curingplan=="${curingPlanId}"`,
+        },
+        { root: true },
+      );
+      if (plan && plan.length) {
+        return plan[0];
+      }
+      return null;
+    },
+
     createNewCycle: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',

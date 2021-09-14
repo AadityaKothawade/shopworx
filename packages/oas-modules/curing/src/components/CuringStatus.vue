@@ -9,25 +9,35 @@
     <v-card-text>
       <div class="mb-2">
         Curing time
-        <v-chip small class="float-right transparent">
+        <v-chip small label class="float-right transparent" style="font-size:18px">
           {{ plan.curingtime }}
         </v-chip>
       </div>
       <div class="mb-2">
         Remaining Curing time
-        <v-chip small class="float-right" :color="getDurationColor(plan.curingremainingtime)">
+        <v-chip
+          small label
+          class="float-right"
+          :color="getDurationColor(plan.curingremainingtime)"
+          style="font-size:18px"
+        >
           {{ plan.curingremainingtime }}
         </v-chip>
       </div>
       <div class="mb-2">
         Handling time
-        <v-chip small class="float-right transparent">
+        <v-chip small label class="float-right transparent" style="font-size:18px">
           {{ plan.handlingtime }}
         </v-chip>
       </div>
       <div class="mb-2">
         Remaining Handling time
-        <v-chip small class="float-right" :color="getDurationColor(plan.handlingremainingtime)">
+        <v-chip
+          small label
+          class="float-right"
+          :color="getDurationColor(plan.handlingremainingtime)"
+          style="font-size:18px"
+        >
           {{ plan.handlingremainingtime }}
         </v-chip>
       </div>

@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid style="height: calc(100vh - 100px)">
+  <v-container fluid>
     <portal to="app-header">
       <template v-if="!id">
         Cavity Status ({{ line }})

@@ -140,10 +140,16 @@ export default ({
             if (result && result.length) {
               [cp] = result;
             }
+            let remainingtime = cp.lastcyclestart
+              ? Math.ceil((cp.lastcyclestart - new Date().getTime()) / 60000)
+              : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
+            if (p.requestedtime) {
+              remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+            }
             return {
               ...p,
               ...cp,
-              remainingtime: Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000),
+              remainingtime,
               remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
             };
           });
@@ -182,11 +188,20 @@ export default ({
       if (data && data.results) {
         const plans = data.results
           .sort((a, b) => a.scheduledstart - b.scheduledstart)
-          .map((p) => ({
-            ...p,
-            remainingtime: Math.ceil((p.scheduledstart - new Date().getTime()) / 60000),
-            remainingquantity: p.plannedquantity - p.actualquantity,
-          }))
+          .map((p) => {
+            let remainingtime = p.lastcyclestart
+              ? Math.ceil((p.lastcyclestart - new Date().getTime()) / 60000)
+              : Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+            if (p.requestedtime) {
+              remainingtime = Math.ceil((p.treadscheduledstart - new Date().getTime()) / 60000);
+            }
+            return {
+              ...p,
+              remainingtime,
+              cycletime: parseFloat(p.curingtime, 10) + parseFloat(p.handlingtime, 10),
+              remainingquantity: p.plannedquantity - p.actualquantity,
+            };
+          })
           .filter((p) => p.remainingtime <= time);
         commit('setDeflationQueue', plans);
         commit('setDeflationError', false);

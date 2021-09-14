@@ -18,6 +18,10 @@
       </v-chip>
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.requestedtime="{ item }">
+      {{ getFormattedDate(item.requestedtime) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn
         small
@@ -38,6 +42,7 @@
 
 <script>
 import { mapState } from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
   name: 'DeflationQueue',
@@ -76,12 +81,12 @@ export default {
         },
         {
           text: 'REQUESTED TIME',
-          value: 'createdTimestamp',
+          value: 'requestedtime',
           sortable: false,
         },
         {
           text: 'CYCLE TIME',
-          value: 'stdcycletime',
+          value: 'cycletime',
           sortable: false,
           align: 'right',
         },
@@ -106,6 +111,15 @@ export default {
     ]),
   },
   methods: {
+    getFormattedDate(datetime) {
+      if (datetime) {
+        return formatDate(
+          new Date(datetime),
+          'HH:mm:ss',
+        );
+      }
+      return '-';
+    },
     getRowColor(plan) {
       const { remainingtime } = plan;
       if (remainingtime < 10) {
