@@ -2,7 +2,7 @@ const routes = [
   {
     path: 'rework',
     name: 'rework',
-    component: () => import(/* webpackChunkName: "rework" */ './views/Quality.vue'),
+    component: () => import(/* webpackChunkName: "quality" */ './views/Quality.vue'),
     meta: {
       permissionRequired: true,
     },
@@ -10,7 +10,7 @@ const routes = [
   {
     path: 'scrap',
     name: 'scrap',
-    component: () => import(/* webpackChunkName: "scrap" */ './views/Quality.vue'),
+    component: () => import(/* webpackChunkName: "quality" */ './views/Quality.vue'),
     meta: {
       permissionRequired: true,
     },
