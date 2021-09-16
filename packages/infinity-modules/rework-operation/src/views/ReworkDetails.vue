@@ -246,7 +246,7 @@
                           item-text="name"
                           v-model="item.isbind"/>
                       </template>
-                      <template v-slot:[`item.bound`]>
+                      <template v-slot:item.bound>
                         <span>1</span>
                       </template>
                       <template v-slot:[`item.checkquality`]="{ item }">
