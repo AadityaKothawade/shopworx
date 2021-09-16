@@ -136,8 +136,8 @@ export default {
   },
   watch: {
     orderList: {
-      handler(val) {
-        if (val) {
+      handler(newVal, oldVal) {
+        if (newVal.length !== oldVal.length) {
           const { start, end } = this;
           this.updateRange({ start, end });
         }
@@ -200,8 +200,12 @@ export default {
           events.push(object);
         }
       }
-      this.start = start;
-      this.end = end;
+      if (start) {
+        this.start = start;
+      }
+      if (end) {
+        this.end = end;
+      }
       this.events = events;
     },
     planStatusClass(planstatus) {

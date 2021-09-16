@@ -106,14 +106,14 @@ export default {
             ordernumber,
             status: 0,
           },
-          query: `?query=mainid=="${mainid}"%26%26ordernumber=="${ordernumber}"`,
+          query: `?query=mainid=="${encodeURIComponent(mainid)}"%26%26ordernumber=="${ordernumber}"`,
         };
         await this.createOrUpdateManidStore({
           payload: payloadMainidstore,
         });
       } else {
         const payload = {
-          query: `?query=mainid=="${this.rework.enterManinId}"&pagesize=1`,
+          query: `?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"&pagesize=1`,
           payload: {
             overallresult: 2,
           },
