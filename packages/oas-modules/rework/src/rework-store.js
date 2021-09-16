@@ -39,5 +39,17 @@ export default ({
       }
       return [];
     },
+
+    createDefects: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'defect',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
   },
 });

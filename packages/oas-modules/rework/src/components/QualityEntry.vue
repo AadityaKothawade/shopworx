@@ -109,12 +109,12 @@
             <v-row class="pl-4">
               <v-col
                 cols="4"
-                v-for="(reason, n) in majorReasons"
+                v-for="(defect, n) in majorDefects"
                 :key="n"
               >
                 <v-row>
                   <v-col cols="4" class="my-auto">
-                    <v-chip label full-width color="primary">{{reason}}</v-chip>
+                    <v-chip label full-width color="primary">{{defect.reasonname}}</v-chip>
                   </v-col>
                   <v-col cols="8">
                     <v-text-field
@@ -122,6 +122,7 @@
                       dense
                       outlined
                       single-line
+                      v-model.number="defect.quantity"
                       hide-details="auto"
                       type="number"
                     ></v-text-field>
@@ -137,13 +138,14 @@
                 </div>
               </v-col>
               <v-col cols="8">
-                <v-row>
+                <v-row v-for="(defect, n) in minorDefects" :key="n">
                   <v-col cols="4">
                     <v-text-field
                       label="QTY"
                       dense
                       outlined
                       single-line
+                      v-model.number="defect.quantity"
                       hide-details="auto"
                       type="number"
                     ></v-text-field>
@@ -154,15 +156,21 @@
                       dense
                       label="Reason"
                       single-line
+                      hide-details="auto"
+                      v-model="defect.reasonname"
                       outlined
                     ></v-select>
                   </v-col>
                   <v-col cols="3">
-                    <v-btn icon>
-                      <v-icon>mdi-plus</v-icon>
+                    <v-btn icon @click="addDefect">
+                      <v-icon v-text="'$add'"></v-icon>
                     </v-btn>
-                    <v-btn icon>
-                      <v-icon>mdi-minus</v-icon>
+                    <v-btn
+                      icon
+                      @click="removeDefect(n)"
+                      :disabled="minorDefects.length === 1"
+                    >
+                      <v-icon v-text="'$remove'"></v-icon>
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -287,11 +295,14 @@ export default {
         (v) => !!v || 'Required',
         (v) => (v && v.length === 4) || 'Invalid',
       ],
+      majorDefects: [],
+      minorDefects: [],
     };
   },
   async created() {
     this.fetching = true;
     this.setOperation();
+    this.setDefects();
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
@@ -322,11 +333,6 @@ export default {
     disableCycleBtn() {
       return false;
     },
-    majorReasons() {
-      return this.defectReasons
-        .filter((r) => r.major)
-        .map((r) => r.reasonname);
-    },
     minorReasons() {
       return this.defectReasons
         .filter((r) => !r.major)
@@ -336,7 +342,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('rework', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('rework', ['createDefects', 'fetchMetalStripRecords']),
     setOperation() {
       if (this.isRework) {
         this.operations = ['Rework', 'DOK Rejection', 'Rework Rejection'];
@@ -344,6 +350,27 @@ export default {
         this.operations = ['Scrap'];
       }
       [this.operation] = this.operations;
+    },
+    setDefects() {
+      this.majorDefects = this.defectReasons
+        .filter((r) => r.major)
+        .map((r) => ({
+          reasonname: r.reasonname,
+          quantity: '',
+        }));
+      this.minorDefects = [{
+        reasonname: '',
+        quantity: '',
+      }];
+    },
+    addDefect() {
+      this.minorDefects.push({
+        reasonname: '',
+        quantity: '',
+      });
+    },
+    removeDefect(index) {
+      this.minorDefects.splice(index, 1);
     },
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
@@ -384,6 +411,7 @@ export default {
       this.pid = '';
       this.pidDescription = '';
       this.serialNumber = '';
+      this.setDefects();
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
       });
@@ -406,16 +434,22 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const result = await Promise.all([
-          this.createNewCycle({
-            ...this.cycletime,
-            ...this.buildingMaterial,
-            metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-            timestamp: this.serverTime,
-          }),
-        ]);
+        let payload = [
+          ...this.majorDefects.filter((d) => typeof d.quantity === 'number' && d.quantity > 0),
+          ...this.minorDefects.filter((d) => typeof d.quantity === 'number' && d.quantity > 0),
+        ];
+        payload = payload.map((p) => ({
+          ...p,
+          operation: this.operation,
+          partnumber: this.pid,
+          partname: this.pidDescription,
+          timestamp: this.serverTime,
+          metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
+          assetid: 8,
+        }));
+        const result = await this.createDefects(payload);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
-        if (result && result.every((e) => e)) {
+        if (result) {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
@@ -442,6 +476,7 @@ export default {
         type: '',
       };
       this.setOperation();
+      this.setDefects();
       this.clear();
     },
     alert: {
