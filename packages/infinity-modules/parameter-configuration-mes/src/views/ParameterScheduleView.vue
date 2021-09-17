@@ -308,6 +308,106 @@
           depressed
         ></v-select>
       </template>
+
+      <template v-slot:[`item.min`]="props">
+        <v-edit-dialog
+          :return-value.sync="props.item.min"
+          @save="saveTableParameter(props.item, 'min')"
+        >
+          {{ props.item.min }}
+          <v-icon
+            small
+            color="primary"
+            :disabled="substationValue ? false : true"
+          >
+            mdi-pencil
+          </v-icon>
+          <template v-slot:input>
+            <v-text-field
+              :disabled="substationValue ? false : true"
+              v-model="props.item.min"
+              label="Edit"
+              single-line
+              type="number"
+            ></v-text-field>
+          </template>
+        </v-edit-dialog>
+      </template>
+
+       <template v-slot:[`item.criticalmin`]="props">
+        <v-edit-dialog
+          :return-value.sync="props.item.criticalmin"
+          @save="saveTableParameter(props.item, 'criticalmin')"
+        >
+          {{ props.item.criticalmin }}
+          <v-icon
+            small
+            color="primary"
+            :disabled="substationValue ? false : true"
+          >
+            mdi-pencil
+          </v-icon>
+          <template v-slot:input>
+            <v-text-field
+              :disabled="substationValue ? false : true"
+              v-model="props.item.criticalmin"
+              label="Edit"
+              single-line
+              type="number"
+            ></v-text-field>
+          </template>
+        </v-edit-dialog>
+      </template>
+       <template v-slot:[`item.criticalmax`]="props">
+        <v-edit-dialog
+          :return-value.sync="props.item.criticalmax"
+          @save="saveTableParameter(props.item, 'criticalmax')"
+        >
+          {{ props.item.criticalmax }}
+          <v-icon
+            small
+            color="primary"
+            :disabled="substationValue ? false : true"
+          >
+            mdi-pencil
+          </v-icon>
+          <template v-slot:input>
+            <v-text-field
+              :disabled="substationValue ? false : true"
+              v-model="props.item.criticalmax"
+              label="Edit"
+              single-line
+              type="number"
+            ></v-text-field>
+          </template>
+        </v-edit-dialog>
+      </template>
+
+       <template v-slot:[`item.max`]="props">
+        <v-edit-dialog
+          :return-value.sync="props.item.max"
+          @save="saveTableParameter(props.item, 'max')"
+        >
+          {{ props.item.max }}
+          <v-icon
+            small
+            color="primary"
+            :disabled="substationValue ? false : true"
+          >
+            mdi-pencil
+          </v-icon>
+          <template v-slot:input>
+            <v-text-field
+              :disabled="substationValue ? false : true"
+              v-model="props.item.max"
+              label="Edit"
+              single-line
+              type="number"
+            ></v-text-field>
+          </template>
+        </v-edit-dialog>
+      </template>
+
       <template v-slot:[`item.bitnumber`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.bitnumber"
@@ -584,6 +684,30 @@ export default {
         {
           text: 'Parameter Unit',
           value: 'parameterunit',
+          width: 80,
+          csv: true,
+        },
+        {
+          text: 'Min',
+          value: 'min',
+          width: 80,
+          csv: true,
+        },
+        {
+          text: 'Critical Min',
+          value: 'criticalmin',
+          width: 80,
+          csv: true,
+        },
+        {
+          text: 'Critical Max',
+          value: 'criticalmax',
+          width: 80,
+          csv: true,
+        },
+        {
+          text: 'Max',
+          value: 'max',
           width: 80,
           csv: true,
         },
@@ -1248,6 +1372,10 @@ export default {
         1 /* MULTIPLICATION FACTOR */,
         3 /* MAX DECIMAL */,
         1 /* PARAMETER UNIT */,
+        1 /* Min */,
+        2 /* Critical Min */,
+        8 /* Critical Max */,
+        10 /* Max */,
       ];
       if (this.protocol === 'ETHERNET') {
         csvContent.splice(3, 0, 'ETHERNET');
@@ -1334,13 +1462,13 @@ export default {
       await this.getParameterListRecords(this.parameterListQuery());
       if (uploadedParameter && uploadedParameter.length) {
         this.savingImport = true;
-        // const processCategory = this.categoryList
-        //   .filter((category) => category.createprocesstags)
-        //   .map((cat) => +cat.id);
+        const tagCreationCategory = this.categoryList
+          .filter((category) => category.createprocesstags)
+          .map((cat) => +cat.id);
         // const productionCategory = this.categoryList
         //   .filter((category) => category.createproductiontags)
         //   .map((cat) => +cat.id);
-        const tagCreationCategory = [15, 17, 18];
+        // const tagCreationCategory = [15, 17, 18];
         const responseMessages = [];
         let isError = false;
         if (tagCreationCategory.length) {
