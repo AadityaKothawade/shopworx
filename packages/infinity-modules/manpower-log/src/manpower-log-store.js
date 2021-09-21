@@ -182,6 +182,7 @@ export default ({
         let endMins = '30';
         let currentDay = day;
         for (let i = 1; i <= diff * 2; i += 1) {
+          endHour = startHour;
           if (startHour === 24) {
             startHour = 0;
             currentDay = parseInt(currentDay, 10) + 1;

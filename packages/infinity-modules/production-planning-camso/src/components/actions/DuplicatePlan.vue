@@ -169,7 +169,7 @@
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
                         :suffix="$t('planning.secs')"
-                        v-model="plan.stdcycletime"
+                        v-model.number="plan.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>
@@ -191,7 +191,7 @@
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
                         suffix="mins"
-                        v-model="plan.curingtime"
+                        v-model.number="plan.curingtime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>
@@ -213,7 +213,7 @@
                         prepend-inner-icon="mdi-cached"
                         outlined
                         suffix="mins"
-                        v-model="plan.handlingtime"
+                        v-model.number="plan.handlingtime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>

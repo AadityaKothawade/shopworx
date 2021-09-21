@@ -36,7 +36,10 @@ export default {
     },
   },
   methods: {
-    ...mapActions('planningCamso', ['updatePlanByPlanId']),
+    ...mapActions('planningCamso', [
+      'updatePlanByPlanId',
+      'updateCuringSummary',
+    ]),
     async updatePlan() {
       if (await this.$root.$confirm.open(
         this.$t('planning.confirmAbortTitle'),
@@ -49,6 +52,16 @@ export default {
             actualend: new Date().getTime(),
           },
           listType: this.listType,
+        });
+        await this.updateCuringSummary({
+          planId: this.planId,
+          payload: {
+            status: 'abort',
+            cyclestatus: 'abort',
+            validcycle: false,
+            timestamp: new Date().getTime(),
+            lastupdatedtime: new Date().getTime(),
+          },
         });
       }
     },

@@ -202,7 +202,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: '?query=status=="notStarted"&sortquery=sortindex==1',
+          query: '?query=status=="notStarted"%26%26assetid!=7&sortquery=sortindex==1',
         },
         { root: true },
       );
@@ -432,6 +432,32 @@ export default ({
         { root: true },
       );
       return updated;
+    },
+
+    updateCuringSummary: async ({ dispatch }, { planId, payload }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'curingsummary',
+          query: `?query=planid=="${planId}"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records && records.length === 1) {
+        const { _id: id } = records[0];
+        const updated = await dispatch(
+          'element/updateRecordById',
+          {
+            elementName: 'curingsummary',
+            id,
+            payload,
+          },
+          { root: true },
+        );
+        return updated;
+      }
+      return true;
     },
 
     deletePlanById: async ({ dispatch }, id) => {

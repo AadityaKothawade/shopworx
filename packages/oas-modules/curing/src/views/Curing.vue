@@ -97,6 +97,7 @@ export default {
         text: 'CURING TIME',
         value: 'curingtime',
         sortable: false,
+        align: 'right',
       }, {
         text: 'REMAINING CURING TIME',
         value: 'curingremainingtime',
@@ -106,6 +107,7 @@ export default {
         text: 'HANDLING TIME',
         value: 'handlingtime',
         sortable: false,
+        align: 'right',
       }, {
         text: 'REMAINING HANDLING TIME',
         value: 'handlingremainingtime',

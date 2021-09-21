@@ -141,7 +141,7 @@ export default ({
               [cp] = result;
             }
             let remainingtime = cp.lastcyclestart
-              ? Math.ceil((cp.lastcyclestart - new Date().getTime()) / 60000)
+              ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
               : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
             if (p.requestedtime) {
               remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
@@ -190,7 +190,7 @@ export default ({
           .sort((a, b) => a.scheduledstart - b.scheduledstart)
           .map((p) => {
             let remainingtime = p.lastcyclestart
-              ? Math.ceil((p.lastcyclestart - new Date().getTime()) / 60000)
+              ? Math.ceil(((p.lastcyclestart - new Date().getTime()) / 60000) + p.curingtime)
               : Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
             if (p.requestedtime) {
               remainingtime = Math.ceil((p.treadscheduledstart - new Date().getTime()) / 60000);

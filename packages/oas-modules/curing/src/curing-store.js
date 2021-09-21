@@ -319,7 +319,7 @@ export default ({
       const created = await dispatch(
         'element/postRecord',
         {
-          elementName: 'cycletime',
+          elementName: 'curingsummary',
           payload,
         },
         { root: true },
@@ -359,6 +359,24 @@ export default ({
         return records[0];
       }
       return null;
+    },
+
+    fetchMachinePlans: async ({ dispatch }, { planid, machinename, status }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=machinename=="${machinename}"%26%26status=="${status}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const otherPlans = records.findIndex((r) => r.planid !== planid);
+        if (otherPlans > -1) {
+          return true;
+        }
+      }
+      return false;
     },
   },
   getters: {
