@@ -200,9 +200,9 @@
               block
               depressed
               class="error"
-              readonly
+              @click="abortPlan"
             >
-              Stop Tire (DUMMY)
+              Stop Tire
             </v-btn>
           </v-col>
         </v-row>
@@ -416,48 +416,6 @@ export default {
         this.$refs.form.resetValidation();
       });
     },
-    /* async startNewCycle() {
-      const success = await this.getServerTime();
-      if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity
-          ? 'complete' : 'inProgress';
-        const result = await Promise.all([
-          this.updatePlan({
-            // eslint-disable-next-line
-            id: this.selectedPlan._id,
-            payload: {
-              actualquantity: this.newQuantity,
-              status,
-              lastmetalstrip: this.cycletime.metalstrip,
-              lastcycleend: this.serverTime,
-              actualend: status === 'complete' ? this.serverTime : '',
-            },
-          }),
-          this.updateCycle({
-            // eslint-disable-next-line
-            id: this.cycletimeId,
-            payload: {
-              ...this.cycletime,
-              metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-              quantity: this.newQuantity,
-              cyclestatus: 'complete',
-            },
-          }),
-        ]);
-        if (result && result.every((e) => e)) {
-          const time = formatDate(new Date(this.serverTime), 'HH:mm');
-          this.alert = {
-            show: true,
-            text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity}`,
-            type: 'success',
-          };
-          this.newQuantity += 1;
-          this.submitted = false;
-          this.newCycleStarted = true;
-          this.clear();
-        }
-      }
-    }, */
     async submit() {
       this.loading = true;
       const success = await this.getServerTime();
@@ -506,6 +464,33 @@ export default {
         }
       }
       this.loading = false;
+    },
+    async abortPlan() {
+      if (await this.$root.$confirm.open(
+        'Stop Tire',
+        `Are you sure you want to stop ${this.selectedPlan.partnumber}?`,
+      )) {
+        await this.updatePlan({
+          // eslint-disable-next-line
+          id: this.selectedPlan._id,
+          payload: {
+            status: 'abort',
+            actualend: new Date().getTime(),
+          },
+          listType: this.listType,
+        });
+        await this.updateCycle({
+          planId: this.selectedPlan.planid,
+          payload: {
+            status: 'abort',
+            cyclestatus: 'abort',
+            validcycle: false,
+            timestamp: new Date().getTime(),
+            lastupdatedtime: new Date().getTime(),
+          },
+        });
+        this.$router.replace({ name: 'curing' });
+      }
     },
   },
   watch: {

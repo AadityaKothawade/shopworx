@@ -65,7 +65,6 @@ export default {
   methods: {
     ...mapActions('curing', ['fetchTreadPlan']),
     onRequestCreated(plan) {
-      console.log(plan);
       this.requestedTime = plan.requestedtime;
     },
     getFormattedDate(datetime) {

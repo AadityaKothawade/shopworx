@@ -41,13 +41,10 @@ export default {
     this.loading = false;
   },
   beforeMount() {
-    this.sseInit();
+    // this.sseInit();
   },
   beforeDestroy() {
-    this.setSelectedSSESubstation('');
-    if (this.sseClient) {
-      this.sseClient.close();
-    }
+    this.sseClient.close();
   },
   watch: {
     async selectedSSESubstation() {
@@ -55,7 +52,7 @@ export default {
       if (this.sseClient) {
         this.sseClient.close();
       }
-      this.sseInit();
+      // this.sseInit();
       this.loading = false;
     },
   },

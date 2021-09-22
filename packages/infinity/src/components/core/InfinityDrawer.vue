@@ -24,7 +24,7 @@
           <img
             :src="require(`@shopworx/assets/logo/${logoName}.png`)"
             contain
-            height="52"
+            height="34"
           />
         </v-list-item-title>
         <v-list-item-action v-if="$vuetify.breakpoint.mdAndUp">
@@ -249,8 +249,8 @@ export default {
     },
     logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-dark';
+        ? 'hitachi-dark'
+        : 'hitachi-dark';
     },
     drawer: {
       get() {

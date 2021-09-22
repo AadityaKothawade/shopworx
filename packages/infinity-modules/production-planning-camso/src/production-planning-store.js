@@ -132,7 +132,7 @@ export default ({
       );
       if (records && records.length) {
         commit('setParts', records);
-        return true;
+        return records;
       }
       return false;
     },
@@ -287,6 +287,18 @@ export default ({
     createPlan: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
+        {
+          elementName: 'planning',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
+    createPlans: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
         {
           elementName: 'planning',
           payload,

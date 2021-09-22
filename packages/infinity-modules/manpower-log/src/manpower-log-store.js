@@ -166,53 +166,55 @@ export default ({
     hourList: (_, { shiftList }, ___, rootGetters) => {
       const hours = [];
       const { shiftName, date } = rootGetters['webApp/filters'];
-      const shiftVal = shiftName.value;
-      const dateVal = date.value;
-      const selectedShift = shiftList.find((s) => s.name === shiftVal);
-      if (selectedShift) {
-        const [year, month, day] = dateVal.split('-');
-        const { starttime, endtime } = selectedShift;
-        let startHour = parseInt(starttime.split(':')[0], 10);
-        let endHour = parseInt(endtime.split(':')[0], 10);
-        let diff = endHour - startHour;
-        if (diff <= 0) {
-          diff += 24;
-        }
-        let startMins = '00';
-        let endMins = '30';
-        let currentDay = day;
-        for (let i = 1; i <= diff * 2; i += 1) {
-          endHour = startHour;
-          if (startHour === 24) {
-            startHour = 0;
-            currentDay = parseInt(currentDay, 10) + 1;
+      const shiftVal = shiftName?.value;
+      const dateVal = date?.value;
+      if (shiftVal && dateVal) {
+        const selectedShift = shiftList.find((s) => s.name === shiftVal);
+        if (selectedShift) {
+          const [year, month, day] = dateVal.split('-');
+          const { starttime, endtime } = selectedShift;
+          let startHour = parseInt(starttime.split(':')[0], 10);
+          let endHour = parseInt(endtime.split(':')[0], 10);
+          let diff = endHour - startHour;
+          if (diff <= 0) {
+            diff += 24;
           }
-          if (i % 2 === 0) {
-            endHour = startHour + 1;
-            startMins = '30';
-            endMins = '00';
-          } else {
-            startMins = '00';
-            endMins = '30';
-          }
-          if (endHour === 24) {
-            endHour = 0;
-          }
-          const st = `0${startHour}`.slice(-2);
-          const et = `0${endHour}`.slice(-2);
-          hours.push({
-            key: `${st}:${startMins} - ${et}:${endMins}`,
-            timestamp: new Date(
-              year,
-              month - 1,
-              currentDay,
-              parseInt(st, 10),
-              parseInt(startMins, 10),
-              0,
-            ).getTime(),
-          });
-          if (i % 2 === 0) {
-            startHour += 1;
+          let startMins = '00';
+          let endMins = '30';
+          let currentDay = day;
+          for (let i = 1; i <= diff * 2; i += 1) {
+            endHour = startHour;
+            if (startHour === 24) {
+              startHour = 0;
+              currentDay = parseInt(currentDay, 10) + 1;
+            }
+            if (i % 2 === 0) {
+              endHour = startHour + 1;
+              startMins = '30';
+              endMins = '00';
+            } else {
+              startMins = '00';
+              endMins = '30';
+            }
+            if (endHour === 24) {
+              endHour = 0;
+            }
+            const st = `0${startHour}`.slice(-2);
+            const et = `0${endHour}`.slice(-2);
+            hours.push({
+              key: `${st}:${startMins} - ${et}:${endMins}`,
+              timestamp: new Date(
+                year,
+                month - 1,
+                currentDay,
+                parseInt(st, 10),
+                parseInt(startMins, 10),
+                0,
+              ).getTime(),
+            });
+            if (i % 2 === 0) {
+              startHour += 1;
+            }
           }
         }
       }
