@@ -16,7 +16,7 @@
     <v-container fluid class="py-0">
       <v-row justify="center">
         <v-col cols="12" md="7" justify="start">
-            <div style="float:left;width: 246px;">
+            <div style="float:left;width: 500px;">
               <v-text-field class="text-none ml-2"
                 :label="$t('Main ID')"
                 v-on:keyup.enter="submitMainid"
@@ -26,9 +26,9 @@
         </v-col>
         <v-col cols="12" md="5" justify="end">
          <div style="float:right;" class="mt-5">
-          <ConfirmRework :rework="rework" v-if="disableSave"/>
-          <ConfirmOk :rework="rework" v-if="disableSave"/>
-          <ConfirmNG :rework="rework" v-if="disableSave"/>
+          <ConfirmRework :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
+          <ConfirmOk :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
+          <ConfirmNG :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
          </div>
         </v-col>
       </v-row>

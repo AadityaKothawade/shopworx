@@ -133,6 +133,7 @@ export default {
       });
       this.dialog = false;
       // eslint-disable-next-line vue/no-mutating-props
+      this.$emit('callback');
       this.rework = [];
       this.setDisableSave(false);
       this.setSingleNgCodeConfig([]);

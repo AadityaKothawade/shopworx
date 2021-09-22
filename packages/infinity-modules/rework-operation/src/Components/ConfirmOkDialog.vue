@@ -97,6 +97,7 @@ export default {
       await this.updateOverAllResult(payloadRework);
       await this.getReworkList('?query=overallresult!="1"');
       this.dialog = false;
+      this.$emit('callback');
       this.rework = [];
       this.setDisableSave(false);
       this.setSingleNgCodeConfig([]);
