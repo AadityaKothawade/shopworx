@@ -11,7 +11,7 @@
       tile
     >
       <v-card-text class="py-1 white--text text-right">
-        Powered by ShopWorx ®
+        <span v-html="text"></span>
       </v-card-text>
     </v-card>
   </v-footer>
@@ -20,5 +20,6 @@
 <script>
 export default {
   name: 'InfinityFooter',
+  props: ['text'],
 };
 </script>

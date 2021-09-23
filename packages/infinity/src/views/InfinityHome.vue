@@ -14,7 +14,7 @@
         <router-view />
       </v-fade-transition>
     </v-main>
-    <infinity-footer v-if="showFooter" />
+    <infinity-footer :text="footer.text" v-if="showFooter" />
     <infinity-bottom v-if="$vuetify.breakpoint.smAndDown" />
   </v-app>
 </template>
@@ -78,6 +78,7 @@ export default {
   computed: {
     ...mapState('helper', ['infinityLoading']),
     ...mapState('user', ['me', 'mySolutions']),
+    ...mapGetters('helper', ['footer']),
     ...mapGetters('user', [
       'modules',
       'isAccountUpdated',
@@ -95,7 +96,7 @@ export default {
         : [];
     },
     showFooter() {
-      return this.me.customer.alarmStatus;
+      return this.footer?.display;
     },
   },
   methods: {

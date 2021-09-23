@@ -22,9 +22,10 @@
         </v-list-item-icon>
         <v-list-item-title>
           <img
-            :src="require(`@shopworx/assets/logo/${logoName}.png`)"
+            :src="`/assets/logo/${logoName}.png`"
             contain
-            height="34"
+            :alt="altText"
+            :height="logoSize"
           />
         </v-list-item-title>
         <v-list-item-action v-if="$vuetify.breakpoint.mdAndUp">
@@ -238,6 +239,18 @@ export default {
   },
   computed: {
     ...mapGetters('helper', ['isIos']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-dark`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
+    },
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
@@ -246,11 +259,6 @@ export default {
     },
     isMini() {
       return this.miniVariant && this.$vuetify.breakpoint.lgAndUp;
-    },
-    logoName() {
-      return this.$vuetify.theme.dark
-        ? 'hitachi-dark'
-        : 'hitachi-dark';
     },
     drawer: {
       get() {
