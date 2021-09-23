@@ -2,6 +2,16 @@ import UserService from '@shopworx/services/api/user.service';
 import SiteService from '@shopworx/services/api/site.service';
 import { set } from '@shopworx/services/util/store.helper';
 
+const isValidHttpUrl = (string) => {
+  let url;
+  try {
+    url = new URL(string);
+  } catch (_) {
+    return false;
+  }
+  return url.protocol === 'http:' || url.protocol === 'https:';
+};
+
 export default ({
   state: {
     me: null,
@@ -406,13 +416,16 @@ export default ({
               module.details.forEach((detail) => {
                 const isExternal = detail.webAppLink.includes('/#');
                 const isOasApp = detail.webAppLink.includes('/oas/#/');
+                const isHttpLink = isValidHttpUrl(detail.webAppLink);
                 if (!isOasApp) {
                   modules.items.push({
                     id: detail.id,
                     icon: detail.iconURL,
                     to: detail.webAppLink,
                     title: detail.webAppName,
+                    description: detail.webAppDescription,
                     external: isExternal,
+                    http: isHttpLink,
                   });
                 }
               });
