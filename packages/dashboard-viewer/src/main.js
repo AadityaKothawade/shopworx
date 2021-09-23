@@ -12,12 +12,22 @@ import './plugins/portal';
 
 import './dashboards';
 
-Vue.config.productionTip = false;
+fetch('/assets/config.json').then((res) => {
+  res.json().then((d) => {
+    const {
+      icons,
+      theme,
+      ...config
+    } = d;
+    store.commit('helper/setAppConfig', config);
+    new Vue({
+      router,
+      store,
+      vuetify: vuetify(icons, theme),
+      i18n,
+      render: (h) => h(App),
+    }).$mount('#app');
+  });
+});
 
-new Vue({
-  router,
-  store,
-  vuetify,
-  i18n,
-  render: (h) => h(App),
-}).$mount('#app');
+Vue.config.productionTip = false;

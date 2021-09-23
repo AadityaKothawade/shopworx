@@ -7,9 +7,10 @@
       :color="$vuetify.theme.dark ? '#121212' : 'white'"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp
@@ -98,10 +99,17 @@ export default {
     ...mapState('helper', ['dashboardLoading']),
     ...mapState('user', ['me']),
     ...mapGetters('user', ['myDashboards', 'isOnboardingComplete']),
-    shopworxLogo() {
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
     illustration() {
       return this.$vuetify.theme.dark

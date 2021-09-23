@@ -8,9 +8,10 @@
       style="z-index: 99"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         v-if="$vuetify.breakpoint.smAndUp"
@@ -350,11 +351,19 @@ export default {
   },
 
   computed: {
-    ...mapGetters('helper', ['isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['mySolutions', 'roles']),
-    shopworxLogo() {
-      return this.$vuetify.theme.dark ? 'shopworx-dark' : 'shopworx-light';
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
     widgetLength() {
       return this.widgets.filter((widget) => widget.available === false).length;
