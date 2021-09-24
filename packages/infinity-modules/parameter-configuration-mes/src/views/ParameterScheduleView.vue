@@ -582,6 +582,21 @@ export default {
           hasSize: true,
         },
         {
+          name: 'MODBUS',
+          id: 'MODBUS',
+          tagNames: [
+            'size',
+            'startaddress',
+            'bitnumber',
+            'isbigendian',
+            'isswapped',
+            'plcaddress',
+          ],
+          hasStartAddress: true,
+          hasBitnumber: true,
+          hasSize: true,
+        },
+        {
           name: 'OPCUA',
           id: 'OPCUA',
           tagNames: ['nodeid', 'endpointurl'],
@@ -735,6 +750,26 @@ export default {
           text: 'DB Address',
           value: 'dbaddress',
           width: 130,
+          csv: true,
+        },
+        {
+          text: 'Start Address',
+          value: 'startaddress',
+          width: 140,
+          csv: true,
+        },
+        {
+          text: 'Boolean Bit',
+          value: 'bitnumber',
+          width: 120,
+          csv: true,
+        },
+      ],
+      headersModbus: [
+        {
+          text: 'Size',
+          value: 'size',
+          width: 80,
           csv: true,
         },
         {
@@ -1002,6 +1037,8 @@ export default {
           this.headers.push(...this.headersOPCUA);
         } else if (value === 'ETHERNET') {
           this.headers.push(...this.headersEthernet);
+        } else if (value === 'MODBUS') {
+          this.headers.push(...this.headersModbus);
         }
         this.headers.push(...this.dataMonitorHeaders);
 
@@ -1397,6 +1434,11 @@ export default {
         csvContent.splice(3, 0, 'SNAP7');
         csvContent.push(2); /* SIZE */
         csvContent.push(1002); /* DB ADDRESS */
+        csvContent.push(1001); /* START ADDRESS */
+        csvContent.push(1); /* BIT NUMBER */
+      } else if (this.protocol === 'MODBUS') {
+        csvContent.splice(3, 0, 'MODBUS');
+        csvContent.push(2); /* SIZE */
         csvContent.push(1001); /* START ADDRESS */
         csvContent.push(1); /* BIT NUMBER */
       }
