@@ -450,12 +450,15 @@ export default ({
               modules.items.push({ header: module.moduleName });
               module.details.forEach((detail) => {
                 const isExternal = detail.webAppLink.includes('/#');
+                const isHttpLink = isValidHttpUrl(detail.webAppLink);
                 modules.items.push({
                   id: detail.id,
                   icon: detail.iconURL,
                   to: detail.webAppLink,
                   title: detail.webAppName,
+                  description: detail.webAppDescription,
                   external: isExternal,
+                  http: isHttpLink,
                 });
               });
             }

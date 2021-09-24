@@ -54,6 +54,7 @@
         </v-row>
       </v-container>
     </v-main>
+    <dashboard-footer :text="footer.text" v-if="showFooter" />
   </v-app>
 </template>
 
@@ -65,11 +66,13 @@ import {
   mapGetters,
 } from 'vuex';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
+import DashboardFooter from '../components/DashboardFooter.vue';
 
 export default {
   name: 'Home',
   components: {
     DashboardConnectionStatus,
+    DashboardFooter,
   },
   data() {
     return {
@@ -99,7 +102,7 @@ export default {
     ...mapState('helper', ['dashboardLoading']),
     ...mapState('user', ['me']),
     ...mapGetters('user', ['myDashboards', 'isOnboardingComplete']),
-    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'footer']),
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
@@ -110,6 +113,9 @@ export default {
     },
     altText() {
       return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
     illustration() {
       return this.$vuetify.theme.dark
