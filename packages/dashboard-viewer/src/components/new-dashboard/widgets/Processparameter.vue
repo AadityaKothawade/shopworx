@@ -153,6 +153,8 @@ export default {
       const max = this.parameter[0].max;
       const criticalmax = this.parameter[0].criticalmax;
       const criticalmin = this.parameter[0].criticalmin;
+      const minScale = min ? min - (min * 0.05) : 0;
+      const maxScale = max ? max + (min * 0.05) : 100;
       if (this.data.config.chart_type.value === 'line') {
         const seriesData = val.
           map((e) => (
@@ -170,6 +172,8 @@ export default {
             type: 'category',
           },
           yAxis: [{
+            min: minScale,
+            max: maxScale,
             labels: {
               format: '{value}',
             },
@@ -227,8 +231,6 @@ export default {
           ],
         };
       } else {
-        const minScale = min ? min - (min * 0.05) : 0;
-        const maxScale = max ? max + (min * 0.05) : 100;
         this.options = {
           chart: {
             type: 'gauge',
