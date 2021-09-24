@@ -139,7 +139,8 @@ export default {
       'partStatusList',
       'componentData',
       'trecibilityState',
-      'parametersList']),
+      'parametersList',
+      'searchOkParts']),
     currentLocale: {
       get() {
         return this.$i18n.locale;
@@ -282,6 +283,12 @@ export default {
         }
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
+      }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'qualitystatus==1';
       }
       if (this.trecibilityState.selectedSubStation) {
         if (param !== '?query=') {

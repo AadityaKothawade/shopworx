@@ -22,6 +22,7 @@ export default ({
     bomDetailsList: [],
     subStationListData: [],
     elements: [],
+    searchOkParts: false,
   },
   mutations: {
     setLineList: set('lineList'),
@@ -42,6 +43,7 @@ export default ({
     setBOMDetailsList: set('bomDetailsList'),
     setSubStationListData: set('subStationListData'),
     setElements: set('elements'),
+    setSearchOkParts: set('searchOkParts'),
   },
   actions: {
     getElements: async ({ commit, rootState, dispatch }) => {

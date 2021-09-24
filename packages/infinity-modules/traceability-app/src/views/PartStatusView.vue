@@ -147,7 +147,8 @@ export default {
       'partStatusList',
       'componentData',
       'recipeViewState',
-      'trecibilityState']),
+      'trecibilityState',
+      'searchOkParts']),
   },
   async created() {
     // await this.fetchRecords();
@@ -288,6 +289,12 @@ export default {
         }
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
+      }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'overallresult==1';
       }
       if (fromDate) {
         if (param !== '?query=') {

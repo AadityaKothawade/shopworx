@@ -123,7 +123,8 @@ export default {
       'checkOutList',
       'partStatusList',
       'subStationInfo',
-      'trecibilityState']),
+      'trecibilityState',
+      'searchOkParts']),
   },
   async created() {
     await this.getSubStations();
@@ -279,6 +280,12 @@ export default {
         }
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
+      }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'substationresult==1';
       }
       if (this.trecibilityState.selectedSubStation) {
         if (param !== '?query=') {
