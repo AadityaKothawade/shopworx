@@ -125,6 +125,42 @@
             min="0"
             required
           ></v-text-field>
+          <v-text-field
+            prepend-icon="mdi-arrow-expand-down"
+            :disabled="saving"
+            label="Min *"
+            v-model="parameterObj.min"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-collapse-down"
+            :disabled="saving"
+            label="Critical Min *"
+            v-model="parameterObj.criticalmin"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-expand-up"
+            :disabled="saving"
+            label="Critical Max *"
+            v-model="parameterObj.criticalmax"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-collapse-up"
+            :disabled="saving"
+            label="Max *"
+            v-model="parameterObj.max"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
           <v-subheader>Protocol Specific</v-subheader>
           <div v-for="(item, index) in this.protocolList" :key="index">
             <v-text-field
