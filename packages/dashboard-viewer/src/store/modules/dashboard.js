@@ -9,16 +9,20 @@ const ELEMENTS = {
 
 export default ({
   state: {
-    readyState: 0,
     deviceId: '',
-    isDeviceElemAvailable: false,
     machines: [],
+    elements: [],
+    readyState: 0,
+    parameter: [],
+    isDeviceElemAvailable: false,
   },
   mutations: {
-    setReadyState: set('readyState'),
     setDeviceId: set('deviceId'),
-    setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
+    setElements: set('elements'),
     setMachines: set('machines'),
+    setParameter: set('parameter'),
+    setReadyState: set('readyState'),
+    setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
   },
   actions: {
     getDeviceElement: async ({ commit, dispatch }) => {
@@ -186,6 +190,7 @@ export default ({
       }
       return false;
     },
+
     fetchMachines: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -196,6 +201,36 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    getElements: async ({ commit, rootState, dispatch }) => {
+      const { activeSite } = rootState.user;
+      const elements = await dispatch(
+        'element/getElementsBySite',
+        activeSite,
+        { root: true },
+      );
+      if (elements && elements.length) {
+        const defaultElements = elements
+          .filter((elem) => elem.element.elementType === 'DEFAULT');
+        commit('setElements', defaultElements);
+      }
+    },
+
+    getParameter: async ({ commit, dispatch }, { query }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'parameters',
+          query,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setParameter', records);
         return true;
       }
       return false;

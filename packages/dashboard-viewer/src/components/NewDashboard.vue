@@ -370,6 +370,10 @@ export default {
           name: 'Machine Quality',
           value: 'machinequality-widget',
         },
+        {
+          name: 'Process Parameter',
+          value: 'processparameter-widget',
+        },
       ],
       titlesForValidation: [],
     };
@@ -411,13 +415,11 @@ export default {
     await this.getUserRoles();
     this.setTitlesForValidation();
   },
-
   watch: {
     isFullscreen() {
       this.onResize();
     },
   },
-
   methods: {
     ...mapMutations('helper', ['setIsFullscreen', 'setAlert']),
     ...mapActions('dashboard', ['createNewDashboard']),
