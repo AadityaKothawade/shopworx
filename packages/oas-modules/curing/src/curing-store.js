@@ -315,11 +315,43 @@ export default ({
       return null;
     },
 
+    fetchPartPlans: async ({
+      dispatch, state, rootState, getters,
+    }, { pid, planid }) => {
+      const { line } = state;
+      const { calendar: { businessTime: { date } } } = rootState;
+      const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+      const [min, max] = getters.getDateRange([today, today]);
+      // TODO: Auto populate asset id
+      const assetid = 8;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26partnumber=="${pid}"%26%26status=="notStarted"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const plans = await Promise.all(records.map(async (r) => {
+          const treadPlan = await dispatch('fetchTreadPlan', r.planid);
+          return {
+            ...r,
+            requestedtime: treadPlan?.requestedtime,
+          };
+        }));
+        return plans
+          .filter((p) => p.planid !== planid)
+          .sort((a, b) => a.sortindex - b.sortindex);
+      }
+      return [];
+    },
+
     createNewCycle: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
-          elementName: 'cycletime',
+          elementName: 'curingsummary',
           payload,
         },
         { root: true },
@@ -330,20 +362,30 @@ export default ({
       return false;
     },
 
-    updateCycle: async ({ dispatch }, { id, payload }) => {
-      const updated = await dispatch(
-        'element/updateRecordById',
+    updateCycle: async ({ dispatch }, { planId, payload }) => {
+      const records = await dispatch(
+        'element/getRecords',
         {
-          elementName: 'cycletime',
-          id,
+          elementName: 'curingsummary',
+          query: `?query=planid=="${planId}"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
           payload,
         },
         { root: true },
       );
-      if (updated) {
-        return true;
+      if (records && records.length === 1) {
+        const { _id: id } = records[0];
+        const updated = await dispatch(
+          'element/updateRecordById',
+          {
+            elementName: 'curingsummary',
+            id,
+            payload,
+          },
+          { root: true },
+        );
+        return updated;
       }
-      return false;
+      return true;
     },
 
     fetchLastCycle: async ({ dispatch }, { planid, metalstrip }) => {
@@ -359,6 +401,24 @@ export default ({
         return records[0];
       }
       return null;
+    },
+
+    fetchMachinePlans: async ({ dispatch }, { planid, machinename, status }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=machinename=="${machinename}"%26%26status=="${status}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const otherPlans = records.findIndex((r) => r.planid !== planid);
+        if (otherPlans > -1) {
+          return true;
+        }
+      }
+      return false;
     },
   },
   getters: {

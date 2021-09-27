@@ -11,6 +11,13 @@ module.exports = {
           '^/server': '',
         },
       },
+      '/assets': {
+        target: 'http://192.168.1.183/assets',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/assets': '',
+        },
+      },
       '/api': {
         target: 'https://sandbox-api-idap.infinite-uptime.com/api',
         changeOrigin: true,

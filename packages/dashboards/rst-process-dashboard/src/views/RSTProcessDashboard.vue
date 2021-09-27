@@ -3,6 +3,11 @@
     <portal to="dashboard-title">
       {{ $t(`rstProcessDashboard.title`) }}
     </portal>
+    <portal to="dashboard-footer">
+      <span class="headline font-weight-medium">
+        {{ now }}
+      </span>
+    </portal>
     <v-container
       fluid
       class="py-0"
@@ -45,33 +50,11 @@
         </v-card>
       </template>
     </v-container>
-    <v-app-bar
-      flat
-      v-if="isTV || isFullscreen"
-      :color="theme.isDark ? '#121212' : 'grey lighten-5'"
-    >
-      <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
-        contain
-        height="52"
-      />
-      <v-toolbar-title
-        :class="$vuetify.breakpoint.mdAndUp
-          ? 'headline font-weight-medium ml-4'
-          : 'title pl-0'"
-      >
-        {{ $t(`rstProcessDashboard.title`) }}
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
-      <span class="headline font-weight-medium">
-        {{ now }}
-      </span>
-    </v-app-bar>
   </div>
 </template>
 
 <script>
-import { mapMutations, mapState, mapGetters } from 'vuex';
+import { mapMutations, mapState } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import TemperatureWidget from '../components/widgets/TemperatureWidget.vue';
 import PressureWidget from '../components/widgets/PressureWidget.vue';
@@ -101,16 +84,9 @@ export default {
     }
   },
   computed: {
-    ...mapGetters('helper', ['isTV']),
-    ...mapState('helper', ['isFullscreen']),
     ...mapState('rstProcessDashboard', [
       'currentTime',
     ]),
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
-    },
   },
   watch: {
     currentTime(val) {

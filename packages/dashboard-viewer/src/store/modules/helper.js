@@ -3,6 +3,7 @@ import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
   state: {
+    appConfig: null,
     version: process.env.VUE_APP_VERSION || '0',
     alert: {
       show: false,
@@ -41,6 +42,7 @@ export default ({
     isConnected: true,
   },
   mutations: {
+    setAppConfig: set('appConfig'),
     setAlert: set('alert'),
     setIsSessionValid: set('isSessionValid'),
     setIsDark: set('isDark'),
@@ -69,6 +71,12 @@ export default ({
     },
   },
   getters: {
+    primaryLogo: ({ appConfig }) => appConfig.primaryLogo,
+
+    footer: ({ appConfig }) => appConfig.footer,
+
+    primaryText: ({ appConfig }) => appConfig.primaryText,
+
     isAndroid: ({ userAgent }) => userAgent.includes('wv'),
 
     isTV: (_, { isAndroid }, rootState) => {

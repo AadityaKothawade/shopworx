@@ -120,7 +120,7 @@
                   item-text="moldnumber"
                   item-value="moldnumber"
                   v-model="cycletime.moldnumber"
-                  :disabled="loading || (submitted && newCycleStarted)"
+                  :disabled="loading || submitted"
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
@@ -190,7 +190,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted || !isValidStrip"
+              :disabled="!isValid || submitted || runningPlans || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -199,11 +199,10 @@
             <v-btn
               block
               depressed
-              class="success"
-              @click="startNewCycle"
-              :disabled="disableCycleBtn || loading"
+              class="error"
+              @click="abortPlan"
             >
-              New cycle
+              Stop Tire
             </v-btn>
           </v-col>
         </v-row>
@@ -263,8 +262,8 @@ export default {
         metalstrip: '',
         weight: '',
       },
+      runningPlans: false,
       cycletimeId: null,
-      newCycleStarted: false,
       newQuantity: 0,
       yyRules: [
         (v) => !!v || 'Required',
@@ -326,26 +325,34 @@ export default {
       return !this.serialNumber
         || this.submitted;
     },
-    disableCycleBtn() {
-      const { status, actualquantity } = this.selectedPlan;
-      return status !== 'inProgress'
-        || this.newQuantity === actualquantity
-        || this.newCycleStarted
-        || !this.submitted;
-    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('curing', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle', 'updateCycle', 'updatePart']),
+    ...mapActions('curing', [
+      'updatePlan',
+      'createNewCycle',
+      'fetchMetalStripRecords',
+      'fetchLastCycle',
+      'updateCycle',
+      'updatePart',
+      'fetchMachinePlans',
+    ]),
     onMoldChange(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;
     },
     async setInProgressCycle() {
+      this.submitted = false;
+      this.runningPlans = false;
       const lastCycle = await this.fetchLastCycle({
         planid: this.selectedPlan.planid,
         metalstrip: this.selectedPlan?.lastmetalstrip,
+      });
+      const runningPlans = await this.fetchMachinePlans({
+        planid: this.selectedPlan.planid,
+        machinename: this.selectedPlan.machinename,
+        status: 'inProgress',
       });
       if (lastCycle) {
         this.submitted = true;
@@ -353,8 +360,8 @@ export default {
           ...this.cycletime,
           metalstrip: lastCycle.metalstrip,
         };
-        if (this.cycletime.curingremainingtime > 0) {
-          this.newCycleStarted = true;
+        if (this.cycletime.curingremainingtime < 0) {
+          this.submitted = false;
         }
         // parse metal strip
         this.yy = lastCycle.metalstrip.substring(0, 2);
@@ -363,6 +370,9 @@ export default {
         this.serialNumber = lastCycle.metalstrip.substring(6, 10);
         // eslint-disable-next-line
         this.cycletimeId = lastCycle._id;
+      }
+      if (runningPlans) {
+        this.runningPlans = true;
       }
     },
     async assignMetalStrip() {
@@ -375,7 +385,10 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const defaltionRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'complete');
+        const defaltionRecord = records.find((r) => (
+          r.assetid === 7
+          && r.cyclestatus === 'complete'
+          && r.partnumber === this.cycletime.partnumber));
         const curingRecord = records.filter((r) => r.assetid === 8).length > 0;
         this.isValidStrip = !!defaltionRecord && !curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -403,47 +416,6 @@ export default {
         this.$refs.form.resetValidation();
       });
     },
-    async startNewCycle() {
-      const success = await this.getServerTime();
-      if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
-        const result = await Promise.all([
-          this.updatePlan({
-            // eslint-disable-next-line
-            id: this.selectedPlan._id,
-            payload: {
-              actualquantity: this.newQuantity,
-              status,
-              lastmetalstrip: this.cycletime.metalstrip,
-              lastcycleend: this.serverTime,
-              actualend: status === 'complete' ? this.serverTime : '',
-            },
-          }),
-          this.updateCycle({
-            // eslint-disable-next-line
-            id: this.cycletimeId,
-            payload: {
-              ...this.cycletime,
-              metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-              quantity: this.newQuantity,
-              cyclestatus: 'complete',
-            },
-          }),
-        ]);
-        if (result && result.every((e) => e)) {
-          const time = formatDate(new Date(this.serverTime), 'HH:mm');
-          this.alert = {
-            show: true,
-            text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity}`,
-            type: 'success',
-          };
-          this.newQuantity += 1;
-          this.submitted = false;
-          this.newCycleStarted = true;
-          this.clear();
-        }
-      }
-    },
     async submit() {
       this.loading = true;
       const success = await this.getServerTime();
@@ -463,7 +435,9 @@ export default {
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             timestamp: this.serverTime,
+            lastupdatedtime: this.serverTime,
             cyclestatus: 'inProgress',
+            validcycle: true,
           }),
           this.updatePart({
             partnumber: this.cycletime.partnumber,
@@ -480,7 +454,6 @@ export default {
             text: `${time}: Data saved successfully!`,
             type: 'success',
           };
-          this.newCycleStarted = false;
           this.submitted = true;
         } else {
           this.alert = {
@@ -491,6 +464,33 @@ export default {
         }
       }
       this.loading = false;
+    },
+    async abortPlan() {
+      if (await this.$root.$confirm.open(
+        'Stop Tire',
+        `Are you sure you want to stop ${this.selectedPlan.partnumber}?`,
+      )) {
+        await this.updatePlan({
+          // eslint-disable-next-line
+          id: this.selectedPlan._id,
+          payload: {
+            status: 'abort',
+            actualend: new Date().getTime(),
+          },
+          listType: this.listType,
+        });
+        await this.updateCycle({
+          planId: this.selectedPlan.planid,
+          payload: {
+            status: 'abort',
+            cyclestatus: 'abort',
+            validcycle: false,
+            timestamp: new Date().getTime(),
+            lastupdatedtime: new Date().getTime(),
+          },
+        });
+        this.$router.replace({ name: 'curing' });
+      }
     },
   },
   watch: {

@@ -10,9 +10,10 @@
         class="d-flex align-center"
       >
         <img
+          :alt="altText"
           style="height: 80%;"
           class="mr-2 ml-0 mt-1 mb-3"
-          :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+          :src="`/assets/logo/${logoName}.png`"
         />
         {{ data.title }}
       </div>
@@ -32,6 +33,7 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
 /* eslint-disable */
 export default {
   name: 'footer-widget',
@@ -47,10 +49,14 @@ export default {
   },
 
   computed: {
-    shopworxLogo() {
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
   },
 

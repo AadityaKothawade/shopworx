@@ -94,18 +94,13 @@ export default {
       invalidDataTypes: null,
       invalidPartMatrix: null,
       masterTags: [{
-        tagName: 'partname',
-        tagDescription: 'Part name',
+        tagName: 'partnumber',
+        tagDescription: 'Part number',
         required: true,
         emgTagType: 'string',
       }, {
         tagName: 'machinename',
         tagDescription: 'Machine name',
-        required: true,
-        emgTagType: 'string',
-      }, {
-        tagName: 'equipmentname',
-        tagDescription: 'Equipment name',
         required: true,
         emgTagType: 'string',
       }, {
@@ -131,6 +126,7 @@ export default {
       'fetchLastPlan',
       'getScheduledEnd',
       'createPlans',
+      'fetchParts',
     ]),
     async importRecords() {
       this.saving = true;
@@ -140,11 +136,14 @@ export default {
         const [hr, min] = time.split(':');
         return new Date(year, month - 1, day, hr, min, 0).getTime();
       };
-      const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => ({
-        ...rec,
-        scheduledstart: dateTime(rec.scheduledstart),
-        scheduledend: await this.fetchEstimatedEnd(rec),
-      })));
+      const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => {
+        const scheduledstart = dateTime(rec.scheduledstart);
+        return {
+          ...rec,
+          scheduledstart,
+          scheduledend: await this.fetchEstimatedEnd(rec, scheduledstart),
+        };
+      }));
       const created = await this.createPlans(payload);
       if (created) {
         this.setAlert({
@@ -164,15 +163,14 @@ export default {
       }
       this.saving = false;
     },
-    async fetchEstimatedEnd(plan) {
+    async fetchEstimatedEnd(plan, scheduledstart) {
       const {
-        plannedquantity, scheduledstart, activecavity, stdcycletime,
+        plannedquantity, stdcycletime,
       } = plan;
       if (plannedquantity && scheduledstart) {
-        const runTime = (+plannedquantity / +activecavity)
-          * (+stdcycletime * 1000);
+        const runTime = +plannedquantity * (+stdcycletime * 1000);
         return this.getScheduledEnd({
-          start: new Date(scheduledstart).getTime(),
+          start: scheduledstart,
           duration: runTime,
         });
       }
@@ -359,20 +357,23 @@ export default {
     },
     async validatePartMatrix() {
       const res = [];
+      const parts = await this.fetchParts();
       await Promise.all(this.records.map(async (rec, index) => {
-        const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
+        const partMatrixList = await this.fetchPartMatrix({ partnumber: rec.partnumber });
         if (partMatrixList && partMatrixList.length) {
           const selectedMatrix = partMatrixList.find((m) => (
-            m.partname === rec.partname
+            m.partnumber === rec.partnumber
             && m.machinename === rec.machinename
-            && (m.equipmentname === rec.equipmentname)
           ));
           if (selectedMatrix) {
-            const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
+            /* const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
             const partMatrix = matrixTags.reduce((acc, cur) => {
               acc[cur.tagName] = selectedMatrix[cur.tagName];
               return acc;
-            }, {});
+            }, {}); */
+            const part = parts.find((p) => p.partnumber === rec.partnumber);
+            // eslint-disable-next-line
+            delete part._id;
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
@@ -381,10 +382,10 @@ export default {
             }
             this.records[index] = {
               ...rec,
-              ...partMatrix,
+              ...part,
               sortindex,
               assetid: selectedMatrix.assetid,
-              activecavity: partMatrix.cavity,
+              stdcycletime: selectedMatrix.stdcycletime,
               starred: false,
               trial: false,
               status: 'notStarted',

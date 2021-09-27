@@ -14,6 +14,7 @@
         <router-view />
       </v-fade-transition>
     </v-main>
+    <infinity-footer :text="footer.text" v-if="showFooter" />
     <infinity-bottom v-if="$vuetify.breakpoint.smAndDown" />
   </v-app>
 </template>
@@ -29,6 +30,7 @@ import InfinityConnectionStatus from '@/components/core/InfinityConnectionStatus
 import InfinityHeader from '@/components/core/InfinityHeader.vue';
 import InfinityDrawer from '@/components/core/InfinityDrawer.vue';
 import InfinityBottom from '@/components/core/InfinityBottom.vue';
+import InfinityFooter from '@/components/core/InfinityFooter.vue';
 import InfinityInsights from '@/components/insights/Insights.vue';
 
 export default {
@@ -38,6 +40,7 @@ export default {
     InfinityHeader,
     InfinityDrawer,
     InfinityBottom,
+    InfinityFooter,
     InfinityInsights,
   },
   async created() {
@@ -75,6 +78,7 @@ export default {
   computed: {
     ...mapState('helper', ['infinityLoading']),
     ...mapState('user', ['me', 'mySolutions']),
+    ...mapGetters('helper', ['footer']),
     ...mapGetters('user', [
       'modules',
       'isAccountUpdated',
@@ -90,6 +94,9 @@ export default {
       return this.modules && this.modules.adminItems
         ? this.modules.adminItems
         : [];
+    },
+    showFooter() {
+      return this.footer?.display;
     },
   },
   methods: {

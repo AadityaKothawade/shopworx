@@ -47,10 +47,10 @@
                   <plan-id-template :planid="item.planid" :trial="item.trial" />
                 </td>
                 <td>
-                  {{ item.partname }}
+                  {{ item.partnumber }}
                 </td>
                 <td>
-                  {{ item.equipmentname }}
+                  {{ item.partname }}
                 </td>
                 <td>
                   {{ item.plannedquantity }}
@@ -108,13 +108,11 @@ export default {
         { text: this.$t('planning.plan'), value: 'planid' },
         {
           text: this.$t('planning.part'),
-          value: 'partname',
-          width: '25%',
+          value: 'partnumber',
         },
         {
-          text: this.$t('planning.equipment'),
-          value: 'equipmentname',
-          width: '25%',
+          text: this.$t('planning.partname'),
+          value: 'partname',
         },
         {
           text: this.$t('planning.plannedQty'),
