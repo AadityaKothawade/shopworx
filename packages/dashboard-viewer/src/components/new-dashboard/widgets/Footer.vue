@@ -1,32 +1,35 @@
 <template>
-  <div>
+  <div
+    style="height: 100%;"
+    :style="`font-size: calc(${scale} * 1rem);`"
+    class="d-flex justify-space-between align-center px-3"
+  >
     <div
       style="height: 100%;"
-      :style="`font-size: calc(${scale} * 1rem);`"
-      class="d-flex justify-space-between align-center px-2"
+      class="d-flex align-center"
     >
-      <div
-        style="height: 100%;"
-        class="d-flex align-center"
-      >
-        <img
-          :alt="altText"
-          style="height: 80%;"
-          class="mr-2 ml-0 mt-1 mb-3"
-          :src="`/assets/logo/${logoName}.png`"
-        />
-        {{ data.title }}
+      <img
+        style="height: 80%;"
+        class="mr-2 ml-0 mt-1 mb-3"
+        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+      />
+      {{ data.title }}
+    </div>
+    <div class="d-flex align-center">
+      <div v-if="data.config.showDate">
+        {{ date }}
       </div>
-      <div class="d-flex align-center">
-        <div v-if="data.config.showDate" class="mx-1">
-          {{ date }}
-          <span v-if="data.config.showTime || data.config.showShift">|</span>
-        </div>
-        <div v-if="data.config.showTime" class="mx-1">
-          {{ time }}
-          <span v-if="data.config.showShift">|</span>
-        </div>
-        <div v-if="data.config.showShift" class="mx-1">Shift 1</div>
+      <div v-if="data.config.showDate" class="px-2">
+        <template v-if="data.config.showTime || data.config.showShift">| </template>
+      </div>
+      <div v-if="data.config.showTime">
+        {{ time }}
+      </div>
+      <div v-if="data.config.showTime" class="px-2">
+        <template v-if="data.config.showShift">| </template>
+      </div>
+      <div v-if="data.config.showShift">
+        Shift 1
       </div>
     </div>
   </div>
