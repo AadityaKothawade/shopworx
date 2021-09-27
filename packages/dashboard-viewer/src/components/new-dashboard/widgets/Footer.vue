@@ -10,8 +10,8 @@
     >
       <img
         style="height: 80%;"
-        class="mr-2 ml-0 mt-1 mb-3"
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        class="mr-2 ml-0"
+        :src="require(`@shopworx/assets/logo/${logoName}.png`)"
       />
       {{ data.title }}
     </div>
@@ -20,13 +20,13 @@
         {{ date }}
       </div>
       <div v-if="data.config.showDate" class="px-2">
-        <template v-if="data.config.showTime || data.config.showShift">| </template>
+        <template v-if="data.config.showTime || data.config.showShift">|</template>
       </div>
       <div v-if="data.config.showTime">
         {{ time }}
       </div>
       <div v-if="data.config.showTime" class="px-2">
-        <template v-if="data.config.showShift">| </template>
+        <template v-if="data.config.showShift">|</template>
       </div>
       <div v-if="data.config.showShift">
         Shift 1
