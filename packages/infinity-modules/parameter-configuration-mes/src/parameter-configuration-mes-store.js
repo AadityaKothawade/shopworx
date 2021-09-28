@@ -651,7 +651,7 @@ export default {
             row: index + 2,
             datatype: item.datatype,
           });
-        } else if (item.protocol === 'SNAP7') {
+        } else if (item.protocol === 'SNAP7' || item.protocol === 'MODBUS') {
           const dataTypeDetails = datatypeList
             .filter((datatype) => Number(datatype.id) === Number(item.datatype));
           item.isbigendian = Boolean(dataTypeDetails[0].isbigendian);
