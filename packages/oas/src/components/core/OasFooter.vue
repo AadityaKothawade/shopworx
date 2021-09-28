@@ -12,6 +12,13 @@
         class="d-inline-block"
       >
         <v-chip
+          label
+          v-if="footer.display"
+          class="transparent mr-2"
+          style="font-size:18px"
+          v-html="footer.text"
+        ></v-chip>
+        <v-chip
           :color="color"
           label
           class="font-weight-medium"
@@ -27,7 +34,7 @@
           style="font-size:18px"
         >
           {{ date }}
-          <span class="warning--text mx-4">{{ shiftName }}</span>
+          <span class="warning--text ml-4">{{ shiftName }}</span>
         </v-chip>
       </div>
       <div>
@@ -67,7 +74,7 @@ export default {
   computed: {
     ...mapState('calendar', ['businessTime']),
     ...mapState('helper', ['isConnected', 'isSessionValid']),
-    ...mapGetters('helper', ['locale']),
+    ...mapGetters('helper', ['locale', 'footer']),
     ...mapGetters('user', ['fullName', 'sites', 'currentSite', 'customer', 'role']),
   },
   watch: {
