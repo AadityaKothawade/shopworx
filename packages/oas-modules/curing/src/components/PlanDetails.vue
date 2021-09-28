@@ -10,7 +10,7 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <view-parameters />
+      <view-parameters :plan="selectedPlan" />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">

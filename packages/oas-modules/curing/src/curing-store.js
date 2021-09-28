@@ -441,6 +441,21 @@ export default ({
       return null;
     },
 
+    fetchParameters: async ({ dispatch }, pid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pidparameters',
+          query: `?query=partnumber=="${pid}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchDowntimeReasons: async ({ dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

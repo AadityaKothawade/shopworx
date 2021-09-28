@@ -36,10 +36,18 @@
           <v-icon left>mdi-arrow-left</v-icon>
           Home
         </v-btn>
+        <v-btn
+          depressed
+          class="text-none ml-2"
+          @click="fetchPlanDetails"
+        >
+          <v-icon left>mdi-refresh</v-icon>
+          Refresh
+        </v-btn>
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <router-view v-if="!fetching" />
+      <router-view ref="view" v-if="!fetching" />
       <div v-else>Fetching...</div>
     </v-fade-transition>
   </v-container>
@@ -93,6 +101,10 @@ export default {
   methods: {
     ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
     ...mapMutations('curing', ['setLine', 'setDuration']),
+    fetchPlanDetails() {
+      console.log(this.$refs.view);
+      this.$refs.view.init();
+    },
   },
   watch: {
     line() {

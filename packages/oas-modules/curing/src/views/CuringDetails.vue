@@ -24,7 +24,7 @@
       </v-row>
     </v-container>
     <plan-not-found v-else-if="!loading && error" />
-    <plan-details v-else />
+    <plan-details ref="planDetails" v-else />
   </div>
 </template>
 
@@ -60,6 +60,9 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchPlan']),
+    init() {
+      this.$refs.planDetails.init();
+    },
   },
 };
 </script>
