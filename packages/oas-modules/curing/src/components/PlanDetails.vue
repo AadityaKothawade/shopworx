@@ -1,5 +1,10 @@
 <template>
   <v-card flat class="transparent" style="height:100%">
+    <downtime-dialog
+      v-model="downtime"
+      :record="downtimeRecord"
+      @updated="fetchDowntimes"
+    />
     <v-card-title
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
@@ -230,6 +235,7 @@ import CavityCard from './CavityCard.vue';
 import CuringStatus from './CuringStatus.vue';
 import GtRequest from './GtRequest.vue';
 import PendingQueue from './PendingQueue.vue';
+import DowntimeDialog from './DowntimeDialog.vue';
 
 export default {
   name: 'PlanDetails',
@@ -240,6 +246,7 @@ export default {
     CuringStatus,
     GtRequest,
     PendingQueue,
+    DowntimeDialog,
   },
   data() {
     return {
@@ -262,6 +269,8 @@ export default {
         metalstrip: '',
         weight: '',
       },
+      downtime: false,
+      downtimeRecord: null,
       runningPlans: false,
       cycletimeId: null,
       newQuantity: 0,
@@ -287,24 +296,8 @@ export default {
       ],
     };
   },
-  async created() {
-    this.cycletime = {
-      ...this.cycletime,
-      ...this.selectedPlan,
-    };
-    await this.setInProgressCycle();
-    // eslint-disable-next-line
-    delete this.cycletime._id;
-    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
-    if (!this.businessTime) {
-      await this.getBusinessTime();
-    }
-    const { date } = this.businessTime;
-    const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
-    this.yy = formatDate(new Date(today), 'yy');
-    this.ddd = dayOfYear(new Date(today));
-    this.ddd = this.ddd.toString().padStart(3, '0');
-    this.factoryCode = this.siteName;
+  created() {
+    this.init();
   },
   beforeDestroy() {
     this.alert = {
@@ -337,7 +330,36 @@ export default {
       'updateCycle',
       'updatePart',
       'fetchMachinePlans',
+      'fetchMachineDowntime',
     ]),
+    async init() {
+      this.cycletime = {
+        ...this.cycletime,
+        ...this.selectedPlan,
+      };
+      await this.setInProgressCycle();
+      await this.fetchDowntimes();
+      // eslint-disable-next-line
+      delete this.cycletime._id;
+      this.newQuantity = this.selectedPlan.actualquantity
+        ? this.selectedPlan.actualquantity + 1
+        : 1;
+      if (!this.businessTime) {
+        await this.getBusinessTime();
+      }
+      const { date } = this.businessTime;
+      const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+      this.yy = formatDate(new Date(today), 'yy');
+      this.ddd = dayOfYear(new Date(today));
+      this.ddd = this.ddd.toString().padStart(3, '0');
+      this.factoryCode = this.siteName;
+    },
+    async fetchDowntimes() {
+      this.downtimeRecord = await this.fetchMachineDowntime({
+        machinename: this.cycletime.machinename,
+      });
+      this.downtime = !!this.downtimeRecord;
+    },
     onMoldChange(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;

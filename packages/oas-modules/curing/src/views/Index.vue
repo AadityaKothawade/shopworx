@@ -65,10 +65,16 @@ export default {
     await this.fetchLines();
     await this.fetchMolds();
     const line = localStorage.getItem('curingLine');
+    const duration = localStorage.getItem('downtimeDuration');
     if (line && this.lines.includes(line)) {
       this.setLine(line);
     } else {
       this.setLine(this.lines[0]);
+    }
+    if (duration) {
+      this.setDuration(duration);
+    } else {
+      this.setDuration(20);
     }
     this.fetching = false;
   },
@@ -78,7 +84,7 @@ export default {
       'lastRefreshedAt',
       'lines',
       'line',
-      'time',
+      'duration',
     ]),
     id() {
       return this.$route.params.id;
@@ -86,11 +92,14 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine', 'setTime']),
+    ...mapMutations('curing', ['setLine', 'setDuration']),
   },
   watch: {
     line() {
       localStorage.setItem('curingLine', this.line);
+    },
+    duration() {
+      localStorage.setItem('downtimeDuration', this.duration);
     },
   },
 };

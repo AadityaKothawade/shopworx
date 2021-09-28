@@ -21,6 +21,12 @@
           v-model="selectedLine"
           label="Select line"
         ></v-select>
+        <v-text-field
+          label="Downtime duration (greater than)"
+          type="number"
+          v-model.number="downtimeDuration"
+          suffix="mins"
+        ></v-text-field>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -40,25 +46,26 @@ export default {
     return {
       menu: false,
       selectedLine: '',
-      duration: 0,
+      downtimeDuration: 0,
     };
   },
   computed: {
-    ...mapState('curing', ['line', 'time', 'lines']),
+    ...mapState('curing', ['line', 'duration', 'lines']),
   },
   watch: {
     menu(val) {
       if (val) {
         this.selectedLine = this.line;
-        this.duration = this.time;
+        this.downtimeDuration = this.duration;
       }
     },
   },
   methods: {
     ...mapActions('curing', ['fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine']),
+    ...mapMutations('curing', ['setLine', 'setDuration']),
     save() {
       this.setLine(this.selectedLine);
+      this.setDuration(this.downtimeDuration);
       this.fetchCuringPlans();
       this.menu = false;
     },

@@ -10,6 +10,7 @@ export default ({
     lines: [],
     molds: [],
     line: '',
+    duration: 0,
     planCount: 0,
     curingPlans: [],
     selectedPlan: null,
@@ -21,6 +22,7 @@ export default ({
     setShifts: set('shifts'),
     setLines: set('lines'),
     setMolds: set('molds'),
+    setDuration: set('duration'),
     setLine: set('line'),
     setPlanCount: set('planCount'),
     setCuringPlans: set('curingPlans'),
@@ -419,6 +421,52 @@ export default ({
         }
       }
       return false;
+    },
+
+    fetchMachineDowntime: async ({ dispatch, state }, { machinename }) => {
+      const { duration } = state;
+      const durationInMs = duration * 60000;
+      const starttime = new Date().getTime() - durationInMs;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'downtime',
+          query: `?query=machinename=="${machinename}"%26%26downtimestart<=${starttime}%26%26reasonname=="Unassigned"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    fetchDowntimeReasons: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'downtimereasons',
+          query: '?sortquery=sortindex==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+
+    updateReason: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'downtime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      return updated;
     },
   },
   getters: {
