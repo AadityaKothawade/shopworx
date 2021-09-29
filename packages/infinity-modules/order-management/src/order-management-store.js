@@ -159,7 +159,7 @@ export default ({
             // item.actualcount = actualUpdatecount[0].ordercount;
             // console.log(substationInfo);
             const stresult = substationInfo
-              .filter((sr) => sr.substationresult === 7 || sr.substationresult === 1);
+              .filter((sr) => sr.substationresult === 7);
             const stationInfo = stations
               .filter((s) => s.id === substationInfo[0].stationid);
             // console.log(stationInfo);
@@ -525,14 +525,14 @@ export default ({
           const okUpdatecount = partStatus
             .filter((mc) => mc.ordernumber === item.ordernumber);
           const over = okUpdatecount
-            .filter((ov) => ov.overallresult === 1 || ov.overallresult === 7);
-          const modes = over
-            .filter((ms) => ms.modestatus === 0);
+            .filter((ov) => ov.overallresult === 7);
+          // const modes = over
+          //   .filter((ms) => ms.modestatus === 0);
           const ngOverall = okUpdatecount
             .filter((ms) => ms.overallresult !== 1);
           const modesNg = ngOverall
             .filter((ms) => ms.modestatus === 0);
-          item.okcount = modes.length;
+          item.okcount = over.length;
           item.ngcount = modesNg.length;
         }
       });
@@ -588,14 +588,14 @@ export default ({
           const okUpdatecount = partStatus
             .filter((mc) => mc.ordernumber === item.ordernumber);
           const over = okUpdatecount
-            .filter((ov) => ov.overallresult === 1 || ov.overallresult === 7);
-          const modes = over
-            .filter((ms) => ms.modestatus === 0);
+            .filter((ov) => ov.overallresult === 7);
+          // const modes = over
+          //   .filter((ms) => ms.modestatus === 0);
           const ngOverall = okUpdatecount
             .filter((ms) => ms.overallresult !== 1 && ms.overallresult !== 7);
           const modesNg = ngOverall
             .filter((ms) => ms.modestatus === 0);
-          item.okcount = modes.length;
+          item.okcount = over.length;
           item.ngcount = modesNg.length;
         }
       });
