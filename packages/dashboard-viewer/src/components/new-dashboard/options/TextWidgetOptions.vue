@@ -1,8 +1,9 @@
 <template>
   <v-text-field
     label="Message"
-    v-model="config.message"
     @input="sendData"
+    v-model="config.message"
+    :rules="[() => !!config.message || 'Message field is required']"
   ></v-text-field>
 </template>
 
@@ -18,18 +19,13 @@ export default {
     };
   },
 
-  watch: {
-    data() {
-      this.config = { ...this.data };
-    },
-  },
-
   mounted() {
     if (this.data) {
       this.config = { ...this.data };
     } else {
       this.config = {};
     }
+    this.$emit('resetValidation');
   },
   methods: {
     sendData() {

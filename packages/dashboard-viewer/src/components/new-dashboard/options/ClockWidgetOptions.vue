@@ -1,23 +1,24 @@
 <template>
 <div>
-  <v-radio-group
-      v-model="config.clocktype"
-      @change="sendData"
+    <v-radio-group
       row
+      @change="sendData"
+      v-model="config.clocktype"
+      :rules="[() => !!config.clocktype || 'Select clock type']"
     >
       <v-radio
-        label="24 hour"
         value="24"
+        label="24 hour"
       ></v-radio>
       <v-radio
-        label="12 hour"
         value="12"
+        label="12 hour"
       ></v-radio>
     </v-radio-group>
     <v-checkbox
-      v-model="config.showDate"
       label="Show date"
       @change="sendData"
+      v-model="config.showDate"
     ></v-checkbox>
     </div>
 </template>
@@ -29,27 +30,18 @@ export default {
   data() {
     return {
       config: {
-        clocktype: '24',
-        showDate: false,
+        clocktype: '12',
+        showDate: true,
       },
     };
   },
 
   mounted() {
-    if (this.data) {
+    if (Object.keys(this.data).length !== 0) {
       this.config = { ...this.data };
     } else {
-      this.config = {
-        clocktype: '24',
-        showDate: false,
-      };
+      this.sendData();
     }
-  },
-
-  watch: {
-    // data() {
-    //   this.config = { ...this.data };
-    // },
   },
 
   methods: {

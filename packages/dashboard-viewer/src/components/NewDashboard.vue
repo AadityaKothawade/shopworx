@@ -196,35 +196,41 @@
                 </v-card-title>
 
                 <v-card-text class="pb-0">
-                  <v-select
-                    item-text="name"
-                    item-value="value"
-                    v-model="selected"
-                    label="Widget type"
-                    :items="widgetTypes"
-                    @change="onTypeSelect"
-                    return-object
-                    required
-                    v-if="!isFooterWidget"
-                  ></v-select>
-
-                  <v-text-field
-                    label="Title"
-                    v-model="newWidget.title"
-                    required
-                  ></v-text-field>
-
-                  <template
-                    v-if="Object.keys(selected).length !== 0"
+                  <v-form
+                    ref="widgetform"
+                    v-model="validWidgetForm"
                   >
-                    <component
-                      :is="widgetOptions"
-                      :key="selected.value"
-                      :data="newWidget.config"
-                      @getData="setConfigData"
-                      v-if="selected != {}"
-                    />
-                  </template>
+                    <v-select
+                      item-text="name"
+                      item-value="value"
+                      v-model="selected"
+                      :rules="[() => !!selected.name || 'Widget type is required']"
+                      label="Widget type"
+                      :items="widgetTypes"
+                      @change="onTypeSelect"
+                      return-object
+                      required
+                      v-if="!isFooterWidget"
+                    ></v-select>
+
+                    <v-text-field
+                      label="Title"
+                      v-model="newWidget.title"
+                      :rules="[() => !!newWidget.title || 'Widget title is required']"
+                      required
+                    ></v-text-field>
+
+                    <template v-if="Object.keys(selected).length !== 0">
+                      <component
+                        :is="widgetOptions"
+                        :key="selected.value"
+                        :data="newWidget.config"
+                        @getData="setConfigData"
+                        @resetValidation="resetValidation"
+                        v-if="selected != {}"
+                      />
+                    </template>
+                  </v-form>
                 </v-card-text>
 
                 <v-card-actions>
@@ -234,34 +240,41 @@
                   </v-btn>
                   <v-btn
                     text
-                    @click="updateWidget"
                     color="blue darken-1"
+                    @click="updateWidget"
+                    :disabled="!validWidgetForm"
                     v-if="newWidget.edit"
                   >
                     Update
                   </v-btn>
-                  <v-btn text @click="addWidget" color="blue darken-1" v-else>
+                  <v-btn
+                    text
+                    @click="addWidget"
+                    color="blue darken-1"
+                    :disabled="!validWidgetForm"
+                    v-else
+                  >
                     Add
                   </v-btn>
                 </v-card-actions>
               </v-card>
             </v-dialog>
             <widget-chooser
+              :theme="theme"
               :widgets="widgets"
               :dragging="dragging"
               @delete-widget="deleteWidget"
-              :theme="theme"
             />
           </div>
         </div>
         <template v-else>
           <dashboard-layout
+            :theme="theme"
             :scale="scale"
             :width="width"
             :height="height"
             :layout="layout"
             :widgets="widgets"
-            :theme="theme"
           />
         </template>
       </v-container>
@@ -271,10 +284,10 @@
 
 <script>
 import {
-  mapMutations,
-  mapGetters,
   mapState,
+  mapGetters,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import WidgetChooser from '@/components/new-dashboard/WidgetChooser.vue';
 import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
@@ -295,6 +308,7 @@ export default {
     return {
       selectedRoles: [],
       valid: true,
+      validWidgetForm: false,
       saving: false,
       scale: 0,
       width: 100,
@@ -497,6 +511,7 @@ export default {
       const widget = { ...this.newWidget };
       this.widgets.push(widget);
       this.dialog = false;
+      this.$refs.widgetform.resetValidation();
       this.newWidget = {
         x: 0,
         y: 0,
@@ -568,6 +583,7 @@ export default {
 
     closeForm() {
       this.dialog = false;
+      this.$refs.widgetform.reset();
       this.isFooterWidget = false;
       this.newWidget = {
         x: 0,
@@ -580,6 +596,10 @@ export default {
         available: true,
       };
       this.selected = {};
+    },
+
+    resetValidation() {
+      this.$refs.widgetform.resetValidation();
     },
 
     deleteWidget(index) {

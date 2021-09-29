@@ -1,15 +1,16 @@
 <template>
   <v-row>
     <v-col>
-    <v-select
-      return-object
-      item-text="name"
-      :items="machineList"
-      item-value="value"
-      @change="sendData"
-      label="Select machine"
-      v-model="config.machine"
-    ></v-select>
+      <v-select
+        return-object
+        item-text="name"
+        item-value="value"
+        @change="sendData"
+        :items="machineList"
+        label="Select machine"
+        v-model="config.machine"
+        :rules="[() => !!config.machine || 'Machine field is required']"
+      ></v-select>
     </v-col>
   </v-row>
 </template>
@@ -34,21 +35,12 @@ export default {
   },
 
   mounted() {
-    if (this.data) {
+    if (Object.keys(this.data).length !== 0) {
       this.config = { ...this.data };
     } else {
-      this.config = {
-        machine: '',
-        selected: 0,
-        time: null,
-      };
+      this.sendData();
     }
-  },
-
-  watch: {
-    // data() {
-    //   this.config = { ...this.data };
-    // },
+    this.$emit('resetValidation');
   },
 
   methods: {

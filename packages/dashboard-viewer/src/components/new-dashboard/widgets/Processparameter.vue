@@ -196,7 +196,7 @@ export default {
                 dashStyle: 'shortdash',
                 width: 2,
                 label: {
-                  text: 'Maximum',
+                  text: 'Critical max',
                 },
               },
               {
