@@ -42,7 +42,6 @@
           <v-form
             ref="form"
             v-model="valid"
-            lazy-validation
           >
           <v-card-title>
             <span class="headline">Dashboard information</span>
@@ -58,21 +57,26 @@
 
           <v-card-text class="pb-0">
             <v-radio-group
-              v-model="saveFor"
               row
+              v-model="saveFor"
             >
               <v-radio
-                label="Save for all"
                 value="all"
+                label="Save for all"
               ></v-radio>
               <v-radio
-                label="Save for specific roles"
                 value="specific"
+                label="Save for specific roles"
               ></v-radio>
             </v-radio-group>
           </v-card-text>
           <v-card-text class="pb-0" v-if="saveFor === 'specific'">
-            <h3>Select roles</h3>
+            <div class="d-flex align-end">
+              <h3>Select role</h3>
+              <span class="text-caption blue-grey--text lighten-2 ml-2" v-if="!validateSaveButton">
+                (Select at least one role)
+              </span>
+            </div>
             <template v-for="role in roles" >
               <v-checkbox
                 v-model="selectedRoles"
@@ -97,7 +101,7 @@
               color="primary"
               @click="saveDashboard"
               :loading="saving"
-              :disabled="!valid"
+              :disabled="!valid || !validateSaveButton"
             >
               Save
             </v-btn>
@@ -426,8 +430,19 @@ export default {
         // eslint-disable-next-line
         v => !!v || 'Title is required',
         // eslint-disable-next-line
+        v => /^[^-\s][a-zA-Z0-9_\s-]+$/.test(v) || 'Enter valid title',
+        // eslint-disable-next-line
         v => !this.titlesForValidation.includes(this.toKebabCase(v)) || 'Dashboard title already exists.',
       ];
+    },
+    validateSaveButton() {
+      if (this.saveFor === 'all') {
+        return true;
+      }
+      if (this.saveFor === 'specific' && this.selectedRoles.length > 0) {
+        return true;
+      }
+      return false;
     },
   },
   async created() {
