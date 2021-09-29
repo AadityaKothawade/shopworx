@@ -7,6 +7,7 @@ import AG_GRID_LOCALE_CN from '../../plugins/ag-grid-locale/locale.cn';
 
 export default ({
   state: {
+    appConfig: null,
     version: process.env.VUE_APP_VERSION || '0',
     alert: {
       show: false,
@@ -50,9 +51,9 @@ export default ({
     extendedHeader: false,
     oasLoading: false,
     isConnected: true,
-    serverTime: new Date().getTime(),
   },
   mutations: {
+    setAppConfig: set('appConfig'),
     setAlert: set('alert'),
     setIsSessionValid: set('isSessionValid'),
     setIsDark: set('isDark'),
@@ -64,7 +65,6 @@ export default ({
     setIsConnected: set('isConnected'),
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
-    setServerTime: set('serverTime'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {
@@ -72,8 +72,6 @@ export default ({
       try {
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
-          commit('setServerTime', data.results);
-          commit('setIsConnected', true);
           return true;
         }
       } catch (e) {
@@ -85,6 +83,12 @@ export default ({
     },
   },
   getters: {
+    primaryLogo: ({ appConfig }) => appConfig.primaryLogo,
+
+    footer: ({ appConfig }) => appConfig.footer,
+
+    primaryText: ({ appConfig }) => appConfig.primaryText,
+
     isWebView: ({ userAgent }) => userAgent.includes('wv'),
 
     isIos: ({ userAgent }) => {

@@ -340,8 +340,9 @@
     "rstProcessDashboard": "Process Dashboard",
     "tireBuilding": "Tire Building",
     "curing": "Curing",
-    "inflation": "Inflation",
-    "deflation": "Deflation",
+    "treadRolling": "Tread Rolling",
+    "scrap": "Scrap",
+    "rework": "Rework",
     "productionPlanningCamso": "Production Planning",
     "manpowerLog": "Manpower Log"
   },
