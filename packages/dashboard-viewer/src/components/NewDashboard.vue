@@ -188,15 +188,18 @@
           </div>
 
           <div class="widget-chooser">
-            <v-dialog width="500" v-model="dialog">
+            <v-dialog width="500" v-model="dialog" persistent>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn block v-on="on" v-bind="attrs" color="primary">
                   Add new widget
                 </v-btn>
               </template>
               <v-card>
-                <v-card-title>
-                  <span class="headline">Add widget</span>
+                <v-card-title class="d-flex justify-space-between">
+                  <h1 class="headline">Add widget</h1>
+                  <v-btn icon @click="closeForm">
+                    <v-icon>mdi-close</v-icon>
+                  </v-btn>
                 </v-card-title>
 
                 <v-card-text class="pb-0">
