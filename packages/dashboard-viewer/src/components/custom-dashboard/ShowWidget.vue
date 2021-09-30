@@ -3,14 +3,14 @@
     :is="component"
     :data="widget"
     :scale="scale"
-    class="dash-widget"
+    class="show-widget"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>
 
 <script>
 export default {
-  name: 'dash-widget',
+  name: 'show-widget',
   props: ['widget', 'scale', 'theme'],
 
   computed: {
@@ -24,7 +24,7 @@ export default {
 </script>
 
 <style lang="scss">
-.dash-widget {
+.show-widget {
   width: 100%;
   height: 100%;
   padding: 10px;

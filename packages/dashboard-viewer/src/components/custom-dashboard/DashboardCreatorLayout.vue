@@ -17,7 +17,7 @@
       </template>
     </template>
     <template v-for="widget in widgets">
-      <widget
+      <edit-widget
         :scale="scale"
         :units="units"
         :layout="layout"
@@ -43,13 +43,15 @@
 </template>
 <script>
 /* eslint-disable */
-import Widget from './Widget.vue';
+import EditWidget from './EditWidget.vue';
 
 export default {
   name: 'dashboard-creator-layout',
-  components: { Widget },
   props: ['layout', 'widgets', 'dragging', 'scale', 'theme'],
 
+  components: {
+    EditWidget,
+  },
   data() {
     return {
       placeholder: {

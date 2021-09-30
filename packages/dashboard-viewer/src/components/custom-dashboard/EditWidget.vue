@@ -10,7 +10,7 @@
         :data="widget"
         :scale="scale"
         :render="render"
-        class="dash-widget"
+        class="edit-widget"
         :class="theme.isDark ? 'dark' : 'lite'"
         @updateConfig="updateConfig"
       />
@@ -60,7 +60,7 @@
 <script>
 /* eslint-disable */
 export default {
-  name: 'widget',
+  name: 'edit-widget',
   props: ['layout', 'widget', 'units', 'scale', 'render', 'theme'],
 
   computed: {
@@ -178,7 +178,7 @@ export default {
     transition-duration: 0.4s;
   }
 }
-.dash-widget {
+.edit-widget {
   width: 100%;
   height: 100%;
   padding: 10px;
