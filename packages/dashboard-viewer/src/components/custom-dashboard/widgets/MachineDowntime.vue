@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative;">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.config.machine.name }} Quality
+      {{ data.config.machine.name }} Downtime
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -23,104 +23,21 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import DateRangeSelector from '@/components/new-dashboard/other/DateRangeSelector.vue';
-import WidgetLoading from '@/components/new-dashboard/other/WidgetLoading.vue';
+import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
-  name: 'machine-quality-widget',
+  name: 'machine-downtime-widget',
   props: ['data', 'scale', 'render'],
   components: {
-    DateRangeSelector,
     WidgetLoading,
+    DateRangeSelector,
   },
   data() {
     return {
       uuid: null,
-      options: {
-        title: {
-          text: "",
-          style: {
-            color: "#333333"
-          }
-        },
-        chart: {
-          type :"column"
-        },
-        tooltip: {
-          shared: true
-        },
-        yAxis: [{
-          title: {
-            text: ""
-          },
-          labels: {
-            style: {
-              color: "#666666"
-            }
-          }
-        },
-        {
-          title: {
-            text: ""
-          },
-          minPadding: 0,
-          maxPadding: 0,
-          max: 100,
-          min: 0,
-          opposite: true,
-          labels: {
-            format: "{value}%",
-            style: {
-              color:"#666666"
-            }
-          }
-        }],
-        xAxis: {
-          categories: [
-            '08: 00 - 09: 00',
-            '09: 00 - 10: 00',
-            '10: 00 - 11: 00',
-            '11: 00 - 12: 00',
-          ],
-          crosshair: true,
-          labels: {
-            style: {
-              color: "#666666",
-            }
-          }
-        },
-        series: [{
-          type: "pareto",
-          showInLegend: false,
-          name: "Pareto",
-          yAxis: 1,
-          zIndex: 10,
-          baseSeries: 1,
-          tooltip: {
-            valueDecimals: 2,
-            valueSuffix: "%",
-          },
-        },
-        {
-          name: "Rejection (in quntity)",
-          type: "column",
-          showInLegend: false,
-          data: [300, 150, 200],
-        },
-        {
-          name: "Scrap (in weight)",
-          type: "column",
-          showInLegend: false,
-          data: [324, 124, 547, 221],
-        },
-        {
-          name: "Rework (in quntity)",
-          type: "column",
-          showInLegend: false,
-          data: [100, 0, 0, 201],
-        }
-      ]},
+      options: {},
       loading: false,
     };
   },
@@ -195,15 +112,15 @@ export default {
       let reportName = '';
 
       if (obj.aggregate === 'HOURLY') {
-        reportName = 'hourlymachinequalitywidget';
+        reportName = 'hourlymachinedowntimewidget';
       } else if (obj.aggregate === 'SHIFTWISE') {
-        reportName = 'shiftwisemachinequalitywidget';
+        reportName = 'shiftwisemachinedowntimewidget';
       } else if (obj.aggregate === 'DAILY') {
-        reportName = 'daywisemachinequalitywidget';
+        reportName = 'daywisemachinedowntimewidget';
       } else if (obj.aggregate === 'WEEKLY') {
-        reportName = 'weekwisemachinequalitywidget';
+        reportName = 'weekwisemachinedowntimewidget';
       } else {
-        reportName = 'monthwisemachinequalitywidget';
+        reportName = 'monthwisemachinedowntimewidget';
       }
       const payload = {
         siteid: this.activeSite,
@@ -218,21 +135,11 @@ export default {
       });
 
       if (response) {
-        const result = JSON.parse(response);
-        let seriesData = [result.chartOptions.series[0]];
-        this.data.config.qualityOption.forEach((obj) => {
-          const seriesFond = result.chartOptions.series.find((item) => {
-            let name = item.name.substring(0, obj.length);
-            return name === obj
-          });
-          seriesData.push(seriesFond);
-        })
-
-        result.chartOptions.series = seriesData;
-        this.options = this.setOptions(result.chartOptions);
+        const data = JSON.parse(response);
+        this.options = this.setOptions(data.chartOptions);
         this.loading = false;
       }
-    },
+    }
   }
 };
 </script>

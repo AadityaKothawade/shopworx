@@ -15,11 +15,9 @@ export default {
 
   computed: {
     component() {
-      const string = this.widget.type.value.replace('-widget', '');
-      const widgetName = string[0].toUpperCase() + string.slice(1);
-
+      const widgetName = this.widget.type.value;
       // eslint-disable-next-line
-      return () => import('@/components/new-dashboard/widgets/' + widgetName + '.vue');
+      return () => import('@/components/custom-dashboard/widgets/' + widgetName + '.vue');
     },
   },
 };

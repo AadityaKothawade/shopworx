@@ -296,9 +296,9 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
-import WidgetChooser from '@/components/new-dashboard/WidgetChooser.vue';
-import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
-import DashboardCreatorLayout from '@/components/new-dashboard/DashboardCreatorLayout.vue';
+import WidgetChooser from '@/components/custom-dashboard/WidgetChooser.vue';
+import DashboardLayout from '@/components/custom-dashboard/DashboardLayout.vue';
+import DashboardCreatorLayout from '@/components/custom-dashboard/DashboardCreatorLayout.vue';
 
 export default {
   name: 'NewDashboard',
@@ -363,38 +363,38 @@ export default {
           title: 'New dashboard',
           type: {
             name: 'Footer',
-            value: 'footer-widget',
+            value: 'Footer',
           },
         },
       ],
       widgetTypes: [
         {
           name: 'Text',
-          value: 'text-widget',
+          value: 'Text',
         },
         {
           name: 'Clock',
-          value: 'clock-widget',
+          value: 'Clock',
         },
         {
           name: 'Machine Production',
-          value: 'machineproduction-widget',
+          value: 'MachineProduction',
         },
         /* {
           name: 'Machine OEE',
-          value: 'machineoee-widget',
+          value: 'MachineOEE',
         }, */
         {
           name: 'Machine Downtime',
-          value: 'machinedowntime-widget',
+          value: 'MachineDowntime',
         },
         {
           name: 'Machine Quality',
-          value: 'machinequality-widget',
+          value: 'MachineQuality',
         },
         {
           name: 'Process Parameter',
-          value: 'processparameter-widget',
+          value: 'MachineProcessParameter',
         },
       ],
       titlesForValidation: [],
@@ -422,9 +422,9 @@ export default {
       return this.$vuetify.breakpoint.smAndDown;
     },
     widgetOptions() {
-      if (this.selected.name) {
+      if (this.selected.value) {
         // eslint-disable-next-line
-        return () => import('@/components/new-dashboard/options/' + this.selected.name.split(" ").join("") + 'WidgetOptions.vue');
+        return () => import('@/components/custom-dashboard/options/' + this.selected.value + 'WidgetOptions.vue');
       }
       return '';
     },

@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative;">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.config.machine.name }} Downtime
+      {{ data.config.machine.name }} Production
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -16,23 +16,27 @@
     <div
       :style="`display: flex; margin-top: calc(${scale} * -3.4rem); border-top: 1px solid #ccc;`"
     >
-      <date-range-selector @selected="fetchData" :scale="scale" :config="data.config" />
+      <date-range-selector
+        :scale="scale"
+        @selected="fetchData"
+        :config="data.config"
+      />
     </div>
   </div>
 </template>
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import DateRangeSelector from '@/components/new-dashboard/other/DateRangeSelector.vue';
-import WidgetLoading from '@/components/new-dashboard/other/WidgetLoading.vue';
+import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
-  name: 'machine-downtime-widget',
+  name: 'machine-production-widget',
   props: ['data', 'scale', 'render'],
   components: {
-    WidgetLoading,
     DateRangeSelector,
+    WidgetLoading,
   },
   data() {
     return {
@@ -112,15 +116,15 @@ export default {
       let reportName = '';
 
       if (obj.aggregate === 'HOURLY') {
-        reportName = 'hourlymachinedowntimewidget';
+        reportName = 'hourlymachineproductionwidget';
       } else if (obj.aggregate === 'SHIFTWISE') {
-        reportName = 'shiftwisemachinedowntimewidget';
+        reportName = 'shiftwisemachineproductionwidget';
       } else if (obj.aggregate === 'DAILY') {
-        reportName = 'daywisemachinedowntimewidget';
+        reportName = 'daywisemachineproductionwidget';
       } else if (obj.aggregate === 'WEEKLY') {
-        reportName = 'weekwisemachinedowntimewidget';
+        reportName = 'weekwisemachineproductionwidget';
       } else {
-        reportName = 'monthwisemachinedowntimewidget';
+        reportName = 'monthwisemachineproductionwidget';
       }
       const payload = {
         siteid: this.activeSite,
@@ -137,8 +141,8 @@ export default {
       if (response) {
         const data = JSON.parse(response);
         this.options = this.setOptions(data.chartOptions);
-        this.loading = false;
       }
+      this.loading = false;
     }
   }
 };

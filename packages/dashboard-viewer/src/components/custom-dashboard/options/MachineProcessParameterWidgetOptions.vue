@@ -53,7 +53,7 @@
 import { mapActions, mapState } from 'vuex';
 
 export default {
-  name: 'process-parameter-widget-options',
+  name: 'machine-process-parameter-widget-options',
   props: ['data'],
   data() {
     return {
