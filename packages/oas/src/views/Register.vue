@@ -20,7 +20,7 @@
               class="transparent"
             >
               <div class="display-1 mb-4 font-weight-medium text-center primary--text">
-                {{ $t('register.updated') }}
+                {{ $t('register.updated', { text: primaryText }) }}
               </div>
               <v-btn
                 block
@@ -69,6 +69,7 @@ export default {
     }
   },
   computed: {
+    ...mapGetters('helper', ['primaryText']),
     ...mapGetters('user', ['isAccountUpdated', 'isPasswordUpdated', 'isOnboardingComplete']),
     registerIllustration() {
       return this.$vuetify.theme.dark

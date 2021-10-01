@@ -36,10 +36,18 @@
           <v-icon left>mdi-arrow-left</v-icon>
           Home
         </v-btn>
+        <v-btn
+          depressed
+          class="text-none ml-2"
+          @click="fetchPlanDetails"
+        >
+          <v-icon left>mdi-refresh</v-icon>
+          Refresh
+        </v-btn>
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <router-view v-if="!fetching" />
+      <router-view ref="view" v-if="!fetching" />
       <div v-else>Fetching...</div>
     </v-fade-transition>
   </v-container>
@@ -65,10 +73,16 @@ export default {
     await this.fetchLines();
     await this.fetchMolds();
     const line = localStorage.getItem('curingLine');
+    const duration = localStorage.getItem('downtimeDuration');
     if (line && this.lines.includes(line)) {
       this.setLine(line);
     } else {
       this.setLine(this.lines[0]);
+    }
+    if (duration) {
+      this.setDuration(duration);
+    } else {
+      this.setDuration(20);
     }
     this.fetching = false;
   },
@@ -78,7 +92,7 @@ export default {
       'lastRefreshedAt',
       'lines',
       'line',
-      'time',
+      'duration',
     ]),
     id() {
       return this.$route.params.id;
@@ -86,11 +100,18 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine', 'setTime']),
+    ...mapMutations('curing', ['setLine', 'setDuration']),
+    fetchPlanDetails() {
+      console.log(this.$refs.view);
+      this.$refs.view.init();
+    },
   },
   watch: {
     line() {
       localStorage.setItem('curingLine', this.line);
+    },
+    duration() {
+      localStorage.setItem('downtimeDuration', this.duration);
     },
   },
 };

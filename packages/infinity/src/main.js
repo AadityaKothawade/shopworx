@@ -16,7 +16,7 @@ import './plugins/portal';
 
 import './modules';
 
-fetch('/assets/config.json').then((res) => {
+fetch(`/assets/config.json?t=${new Date().getTime()}`).then((res) => {
   res.json().then((d) => {
     const {
       icons,

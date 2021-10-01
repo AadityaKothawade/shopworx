@@ -96,7 +96,7 @@
   },
   "login": {
     "title": "Log in to OAS",
-    "subTitle": "Use your SeaHawk Account",
+    "subTitle": "Use your {text} Account",
     "identifier": "Email or phone",
     "password": "Password",
     "otp": "OTP",
@@ -122,7 +122,7 @@
   },
   "register": {
     "account": {
-      "title": "Update your SeaHawk Account",
+      "title": "Update your {text} Account",
       "update": "Update account",
       "firstName": "First name",
       "lastName": "Last name",
@@ -130,12 +130,12 @@
       "phone": "Phone"
     },
     "password": {
-      "title": "Update your SeaHawk Password",
+      "title": "Update your {text} Password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
       "update": "Update password"
     },
-    "updated": "Your SeaHawk account is updated!"
+    "updated": "Your {text} account is updated!"
   },
   "modules": {
     "home": "Home",
