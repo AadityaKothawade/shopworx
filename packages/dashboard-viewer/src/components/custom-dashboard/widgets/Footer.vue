@@ -8,11 +8,12 @@
       style="height: 100%;"
       class="d-flex align-center"
     >
-      <img
-        style="height: 80%;"
-        class="mr-2 ml-0"
-        :src="require(`@shopworx/assets/logo/${logoName}.png`)"
-      />
+       <img
+          :alt="altText"
+          style="height: 80%;"
+          class="mr-2 ml-0"
+          :src="`/assets/logo/${logoName}.png`"
+        />
       {{ data.title }}
     </div>
     <div class="d-flex align-center">

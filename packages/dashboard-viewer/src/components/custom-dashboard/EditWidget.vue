@@ -135,7 +135,7 @@ export default {
   }
 }
 
-.dashboar-creator-layout {
+.dashboard-creator-layout {
   .widget {
     padding: 5px;
     position: absolute;

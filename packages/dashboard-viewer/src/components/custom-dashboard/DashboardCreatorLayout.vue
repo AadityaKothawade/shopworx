@@ -1,5 +1,5 @@
 <template>
-  <div class="dashboar-creator-layout" :class="interactClass">
+  <div class="dashboard-creator-layout" :class="interactClass">
     <template v-for="r in parseInt(layout.rows)">
       <template v-for="c in parseInt(layout.cols)">
         <div
@@ -361,7 +361,7 @@ export default {
 </script>
 
 <style lang="scss">
-.dashboar-creator-layout {
+.dashboard-creator-layout {
   margin: 0;
   height: 100%;
   flex: 1 1 auto;
