@@ -10,7 +10,7 @@
         :data="widget"
         :scale="scale"
         :render="render"
-        class="dash-widget"
+        class="edit-widget"
         :class="theme.isDark ? 'dark' : 'lite'"
         @updateConfig="updateConfig"
       />
@@ -60,7 +60,7 @@
 <script>
 /* eslint-disable */
 export default {
-  name: 'widget',
+  name: 'edit-widget',
   props: ['layout', 'widget', 'units', 'scale', 'render', 'theme'],
 
   computed: {
@@ -73,10 +73,9 @@ export default {
       };
     },
     component() {
-      const string = this.widget.type.value.replace('-widget', '');
-      const widgetName = string[0].toUpperCase() + string.slice(1);
+      const widgetName = this.widget.type.value;
 
-      return () => import('@/components/new-dashboard/widgets/' + widgetName + '.vue');
+      return () => import('@/components/custom-dashboard/widgets/' + widgetName + '.vue');
     }
   },
 
@@ -136,7 +135,7 @@ export default {
   }
 }
 
-.dashboar-creator-layout {
+.dashboard-creator-layout {
   .widget {
     padding: 5px;
     position: absolute;
@@ -179,7 +178,7 @@ export default {
     transition-duration: 0.4s;
   }
 }
-.dash-widget {
+.edit-widget {
   width: 100%;
   height: 100%;
   padding: 10px;

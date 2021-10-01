@@ -5,7 +5,7 @@
         v-for="(widget, index) in activeWidgets"
         :key="index"
       >
-        <dash-widget
+        <show-widget
           :scale="1"
           class="mb-4"
           :widget="widget"
@@ -22,7 +22,7 @@
         :style="style(widget)"
         v-for="(widget, index) in activeWidgets"
       >
-        <dash-widget
+        <show-widget
           :scale="scale"
           :theme="theme"
           :widget="widget"
@@ -34,14 +34,14 @@
 
 <script>
 /* eslint-disable */
-import DashWidget from './DashWidget.vue'
+import ShowWidget from './ShowWidget.vue'
 
 export default {
   name: 'DashboardLayout',
   props: ['layout', 'widgets', 'scale', 'height', 'width', 'theme'],
 
   components: {
-    DashWidget,
+    ShowWidget,
   },
 
   data() {

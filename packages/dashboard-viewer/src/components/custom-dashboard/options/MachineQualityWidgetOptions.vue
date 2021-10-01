@@ -3,45 +3,48 @@
     <v-row>
       <v-col>
         <v-select
+          class="px-1"
           return-object
           item-text="name"
-          :items="machineList"
           @change="sendData"
           item-value="value"
+          :items="machineList"
           label="Select machine"
           v-model="config.machine"
-          class="px-1"
+          :rules="[() => !!config.machine || 'Machine field is required']"
         ></v-select>
       </v-col>
     </v-row>
-    <v-row>
+    <v-row class="qualityoptions">
       <v-col cols="4">
         <v-checkbox
-          v-model="qualityOption"
+          class="mt-0"
           label="Rejection"
           value="Rejection"
           @change="sendData"
-          class="mt-0"
-          hide-details
+          v-model="qualityOption"
+          :rules="qualityOptionValidationRules"
         ></v-checkbox>
       </v-col>
       <v-col cols="4">
         <v-checkbox
-          v-model="qualityOption"
+          class="mt-0"
           label="Rework"
           value="Rework"
           @change="sendData"
-          class="mt-0"
+          v-model="qualityOption"
+          :rules="qualityOptionValidationRules"
           hide-details
         ></v-checkbox>
       </v-col>
       <v-col cols="4">
         <v-checkbox
-          v-model="qualityOption"
+          class="mt-0"
           label="Scrap"
           value="Scrap"
           @change="sendData"
-          class="mt-0"
+          v-model="qualityOption"
+          :rules="qualityOptionValidationRules"
           hide-details
         ></v-checkbox>
       </v-col>
@@ -58,6 +61,7 @@ export default {
   data() {
     return {
       qualityOption: [],
+      checkbox: '',
       config: {
         machine: '',
         qualityOption: [],
@@ -67,6 +71,12 @@ export default {
 
   computed: {
     ...mapGetters('dashboard', ['machineList']),
+    qualityOptionValidationRules() {
+      return [
+        // eslint-disable-next-line
+        v => v.length > 0 || 'select at least one option.',
+      ];
+    },
   },
 
   mounted() {
@@ -81,12 +91,7 @@ export default {
         qualityOption: [],
       };
     }
-  },
-
-  watch: {
-    // data() {
-    //   this.config = { ...this.data };
-    // },
+    this.$emit('resetValidation');
   },
 
   methods: {
@@ -97,3 +102,10 @@ export default {
   },
 };
 </script>
+
+<style>
+.qualityoptions .v-messages div div{
+  position: absolute !important;
+  width: 300px;
+}
+</style>

@@ -42,7 +42,6 @@
           <v-form
             ref="form"
             v-model="valid"
-            lazy-validation
           >
           <v-card-title>
             <span class="headline">Dashboard information</span>
@@ -58,21 +57,26 @@
 
           <v-card-text class="pb-0">
             <v-radio-group
-              v-model="saveFor"
               row
+              v-model="saveFor"
             >
               <v-radio
-                label="Save for all"
                 value="all"
+                label="Save for all"
               ></v-radio>
               <v-radio
-                label="Save for specific roles"
                 value="specific"
+                label="Save for specific roles"
               ></v-radio>
             </v-radio-group>
           </v-card-text>
           <v-card-text class="pb-0" v-if="saveFor === 'specific'">
-            <h3>Select roles</h3>
+            <div class="d-flex align-end">
+              <h3>Select role</h3>
+              <span class="text-caption blue-grey--text lighten-2 ml-2" v-if="!validateSaveButton">
+                (Select at least one role)
+              </span>
+            </div>
             <template v-for="role in roles" >
               <v-checkbox
                 v-model="selectedRoles"
@@ -97,7 +101,7 @@
               color="primary"
               @click="saveDashboard"
               :loading="saving"
-              :disabled="!valid"
+              :disabled="!valid || !validateSaveButton"
             >
               Save
             </v-btn>
@@ -184,47 +188,56 @@
           </div>
 
           <div class="widget-chooser">
-            <v-dialog width="500" v-model="dialog">
+            <v-dialog width="500" v-model="dialog" persistent>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn block v-on="on" v-bind="attrs" color="primary">
                   Add new widget
                 </v-btn>
               </template>
               <v-card>
-                <v-card-title>
-                  <span class="headline">Add widget</span>
+                <v-card-title class="d-flex justify-space-between">
+                  <h1 class="headline">Add widget</h1>
+                  <v-btn icon @click="closeForm">
+                    <v-icon>mdi-close</v-icon>
+                  </v-btn>
                 </v-card-title>
 
                 <v-card-text class="pb-0">
-                  <v-select
-                    item-text="name"
-                    item-value="value"
-                    v-model="selected"
-                    label="Widget type"
-                    :items="widgetTypes"
-                    @change="onTypeSelect"
-                    return-object
-                    required
-                    v-if="!isFooterWidget"
-                  ></v-select>
-
-                  <v-text-field
-                    label="Title"
-                    v-model="newWidget.title"
-                    required
-                  ></v-text-field>
-
-                  <template
-                    v-if="Object.keys(selected).length !== 0"
+                  <v-form
+                    ref="widgetform"
+                    v-model="validWidgetForm"
                   >
-                    <component
-                      :is="widgetOptions"
-                      :key="selected.value"
-                      :data="newWidget.config"
-                      @getData="setConfigData"
-                      v-if="selected != {}"
-                    />
-                  </template>
+                    <v-select
+                      item-text="name"
+                      item-value="value"
+                      v-model="selected"
+                      :rules="[() => !!selected.name || 'Widget type is required']"
+                      label="Widget type"
+                      :items="widgetTypes"
+                      @change="onTypeSelect"
+                      return-object
+                      required
+                      v-if="!isFooterWidget"
+                    ></v-select>
+
+                    <v-text-field
+                      label="Title"
+                      v-model="newWidget.title"
+                      :rules="[() => !!newWidget.title || 'Widget title is required']"
+                      required
+                    ></v-text-field>
+
+                    <template v-if="Object.keys(selected).length !== 0">
+                      <component
+                        :is="widgetOptions"
+                        :key="selected.value"
+                        :data="newWidget.config"
+                        @getData="setConfigData"
+                        @resetValidation="resetValidation"
+                        v-if="selected != {}"
+                      />
+                    </template>
+                  </v-form>
                 </v-card-text>
 
                 <v-card-actions>
@@ -234,34 +247,41 @@
                   </v-btn>
                   <v-btn
                     text
-                    @click="updateWidget"
                     color="blue darken-1"
+                    @click="updateWidget"
+                    :disabled="!validWidgetForm"
                     v-if="newWidget.edit"
                   >
                     Update
                   </v-btn>
-                  <v-btn text @click="addWidget" color="blue darken-1" v-else>
+                  <v-btn
+                    text
+                    @click="addWidget"
+                    color="blue darken-1"
+                    :disabled="!validWidgetForm"
+                    v-else
+                  >
                     Add
                   </v-btn>
                 </v-card-actions>
               </v-card>
             </v-dialog>
             <widget-chooser
+              :theme="theme"
               :widgets="widgets"
               :dragging="dragging"
               @delete-widget="deleteWidget"
-              :theme="theme"
             />
           </div>
         </div>
         <template v-else>
           <dashboard-layout
+            :theme="theme"
             :scale="scale"
             :width="width"
             :height="height"
             :layout="layout"
             :widgets="widgets"
-            :theme="theme"
           />
         </template>
       </v-container>
@@ -271,14 +291,14 @@
 
 <script>
 import {
-  mapMutations,
-  mapGetters,
   mapState,
+  mapGetters,
   mapActions,
+  mapMutations,
 } from 'vuex';
-import WidgetChooser from '@/components/new-dashboard/WidgetChooser.vue';
-import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
-import DashboardCreatorLayout from '@/components/new-dashboard/DashboardCreatorLayout.vue';
+import WidgetChooser from '@/components/custom-dashboard/WidgetChooser.vue';
+import DashboardLayout from '@/components/custom-dashboard/DashboardLayout.vue';
+import DashboardCreatorLayout from '@/components/custom-dashboard/DashboardCreatorLayout.vue';
 
 export default {
   name: 'NewDashboard',
@@ -295,6 +315,7 @@ export default {
     return {
       selectedRoles: [],
       valid: true,
+      validWidgetForm: false,
       saving: false,
       scale: 0,
       width: 100,
@@ -342,38 +363,38 @@ export default {
           title: 'New dashboard',
           type: {
             name: 'Footer',
-            value: 'footer-widget',
+            value: 'Footer',
           },
         },
       ],
       widgetTypes: [
         {
           name: 'Text',
-          value: 'text-widget',
+          value: 'Text',
         },
         {
           name: 'Clock',
-          value: 'clock-widget',
+          value: 'Clock',
         },
         {
           name: 'Machine Production',
-          value: 'machineproduction-widget',
+          value: 'MachineProduction',
         },
         /* {
           name: 'Machine OEE',
-          value: 'machineoee-widget',
+          value: 'MachineOEE',
         }, */
         {
           name: 'Machine Downtime',
-          value: 'machinedowntime-widget',
+          value: 'MachineDowntime',
         },
         {
           name: 'Machine Quality',
-          value: 'machinequality-widget',
+          value: 'MachineQuality',
         },
         {
           name: 'Process Parameter',
-          value: 'processparameter-widget',
+          value: 'MachineProcessParameter',
         },
       ],
       titlesForValidation: [],
@@ -401,9 +422,9 @@ export default {
       return this.$vuetify.breakpoint.smAndDown;
     },
     widgetOptions() {
-      if (this.selected.name) {
+      if (this.selected.value) {
         // eslint-disable-next-line
-        return () => import('@/components/new-dashboard/options/' + this.selected.name.split(" ").join("") + 'WidgetOptions.vue');
+        return () => import('@/components/custom-dashboard/options/' + this.selected.value + 'WidgetOptions.vue');
       }
       return '';
     },
@@ -412,8 +433,19 @@ export default {
         // eslint-disable-next-line
         v => !!v || 'Title is required',
         // eslint-disable-next-line
+        v => /^[^-\s][a-zA-Z0-9_\s-]+$/.test(v) || 'Enter valid title',
+        // eslint-disable-next-line
         v => !this.titlesForValidation.includes(this.toKebabCase(v)) || 'Dashboard title already exists.',
       ];
+    },
+    validateSaveButton() {
+      if (this.saveFor === 'all') {
+        return true;
+      }
+      if (this.saveFor === 'specific' && this.selectedRoles.length > 0) {
+        return true;
+      }
+      return false;
     },
   },
   async created() {
@@ -497,6 +529,7 @@ export default {
       const widget = { ...this.newWidget };
       this.widgets.push(widget);
       this.dialog = false;
+      this.$refs.widgetform.resetValidation();
       this.newWidget = {
         x: 0,
         y: 0,
@@ -568,6 +601,7 @@ export default {
 
     closeForm() {
       this.dialog = false;
+      this.$refs.widgetform.reset();
       this.isFooterWidget = false;
       this.newWidget = {
         x: 0,
@@ -580,6 +614,10 @@ export default {
         available: true,
       };
       this.selected = {};
+    },
+
+    resetValidation() {
+      this.$refs.widgetform.resetValidation();
     },
 
     deleteWidget(index) {

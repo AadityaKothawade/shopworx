@@ -88,7 +88,7 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
-import DashboardLayout from '@/components/new-dashboard/DashboardLayout.vue';
+import DashboardLayout from '@/components/custom-dashboard/DashboardLayout.vue';
 import DashboardLoading from '@/components/DashboardLoading.vue';
 
 export default {

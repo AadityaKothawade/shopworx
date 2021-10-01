@@ -12,6 +12,7 @@
           v-model="config.substation"
           :loading="loading"
           :disabled="loading"
+          :rules="[() => !!config.substation || 'Substation field is required']"
         ></v-select>
       </v-col>
     </v-row>
@@ -27,6 +28,7 @@
           v-model="config.tag"
           :loading="loading"
           :disabled="loading"
+          :rules="[() => !!config.tag || 'Parameter field is required']"
         ></v-select>
       </v-col>
     </v-row>
@@ -40,6 +42,7 @@
           @change="sendData"
           label="Select chart type"
           v-model="config.chart_type"
+          :rules="[() => !!config.chart_type || 'Chart type field is required']"
         ></v-select>
       </v-col>
     </v-row>
@@ -50,7 +53,7 @@
 import { mapActions, mapState } from 'vuex';
 
 export default {
-  name: 'process-parameter-widget-options',
+  name: 'machine-process-parameter-widget-options',
   props: ['data'],
   data() {
     return {
@@ -108,6 +111,7 @@ export default {
         pagesize: 100,
       };
     }
+    this.$emit('resetValidation');
   },
 
   methods: {

@@ -3,30 +3,28 @@
     :is="component"
     :data="widget"
     :scale="scale"
-    class="dash-widget"
+    class="show-widget"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>
 
 <script>
 export default {
-  name: 'dash-widget',
+  name: 'show-widget',
   props: ['widget', 'scale', 'theme'],
 
   computed: {
     component() {
-      const string = this.widget.type.value.replace('-widget', '');
-      const widgetName = string[0].toUpperCase() + string.slice(1);
-
+      const widgetName = this.widget.type.value;
       // eslint-disable-next-line
-      return () => import('@/components/new-dashboard/widgets/' + widgetName + '.vue');
+      return () => import('@/components/custom-dashboard/widgets/' + widgetName + '.vue');
     },
   },
 };
 </script>
 
 <style lang="scss">
-.dash-widget {
+.show-widget {
   width: 100%;
   height: 100%;
   padding: 10px;

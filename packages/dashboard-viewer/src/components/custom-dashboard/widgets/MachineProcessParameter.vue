@@ -18,8 +18,8 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import DateRangeSelector from '@/components/new-dashboard/other/DateRangeSelector.vue';
-import WidgetLoading from '@/components/new-dashboard/other/WidgetLoading.vue';
+import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
@@ -196,7 +196,7 @@ export default {
                 dashStyle: 'shortdash',
                 width: 2,
                 label: {
-                  text: 'Maximum',
+                  text: 'Critical max',
                 },
               },
               {
