@@ -118,7 +118,8 @@ export default {
       });
     },
 
-    dateFormat(date) {
+    dateFormat(time) {
+      const date = new Date(time);
       const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
       const month = new Intl.DateTimeFormat('en', { month: 'numeric' }).format(date);
       const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);

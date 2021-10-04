@@ -37,90 +37,7 @@ export default {
   data() {
     return {
       uuid: null,
-      options: {
-        title: {
-          text: "",
-          style: {
-            color: "#333333"
-          }
-        },
-        chart: {
-          type :"column"
-        },
-        tooltip: {
-          shared: true
-        },
-        yAxis: [{
-          title: {
-            text: ""
-          },
-          labels: {
-            style: {
-              color: "#666666"
-            }
-          }
-        },
-        {
-          title: {
-            text: ""
-          },
-          minPadding: 0,
-          maxPadding: 0,
-          max: 100,
-          min: 0,
-          opposite: true,
-          labels: {
-            format: "{value}%",
-            style: {
-              color:"#666666"
-            }
-          }
-        }],
-        xAxis: {
-          categories: [
-            '08: 00 - 09: 00',
-            '09: 00 - 10: 00',
-            '10: 00 - 11: 00',
-            '11: 00 - 12: 00',
-          ],
-          crosshair: true,
-          labels: {
-            style: {
-              color: "#666666",
-            }
-          }
-        },
-        series: [{
-          type: "pareto",
-          showInLegend: false,
-          name: "Pareto",
-          yAxis: 1,
-          zIndex: 10,
-          baseSeries: 1,
-          tooltip: {
-            valueDecimals: 2,
-            valueSuffix: "%",
-          },
-        },
-        {
-          name: "Rejection (in quntity)",
-          type: "column",
-          showInLegend: false,
-          data: [300, 150, 200],
-        },
-        {
-          name: "Scrap (in weight)",
-          type: "column",
-          showInLegend: false,
-          data: [324, 124, 547, 221],
-        },
-        {
-          name: "Rework (in quntity)",
-          type: "column",
-          showInLegend: false,
-          data: [100, 0, 0, 201],
-        }
-      ]},
+      options: {},
       loading: false,
     };
   },
@@ -179,13 +96,6 @@ export default {
       opt.xAxis.labels.style = {};
       opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#666666';
       return opt;
-    },
-
-    dateFormat(date) {
-      let year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
-      let month = new Intl.DateTimeFormat('en', { month: 'numeric' }).format(date);
-      let day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
-      return `${year}-${month}-${day}`;
     },
 
     async fetchData(value) {
