@@ -98,13 +98,6 @@ export default {
       return opt;
     },
 
-    dateFormat(date) {
-      let year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
-      let month = new Intl.DateTimeFormat('en', { month: 'numeric' }).format(date);
-      let day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
-      return `${year}-${month}-${day}`;
-    },
-
     async fetchData(value) {
       let obj = value.object;
       this.$emit('updateConfig', value.config);
