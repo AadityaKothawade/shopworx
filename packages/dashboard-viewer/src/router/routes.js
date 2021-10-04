@@ -36,7 +36,7 @@ const routes = [
       {
         path: ':id/edit',
         name: 'editDashboard',
-        component: () => import(/* webpackChunkName: "edit-dashboard" */ '@/components/EditDashboard.vue'),
+        component: () => import(/* webpackChunkName: "new-dashboard" */ '@/components/NewDashboard.vue'),
       },
     ],
   },

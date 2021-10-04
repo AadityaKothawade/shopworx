@@ -1,17 +1,17 @@
 <template>
-  <v-app>
+  <v-app v-if="!dashboardLoading">
     <v-app-bar
       app
       flat
+      style="z-index: 99"
       v-if="!isTV && !isFullscreen"
       :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
-      style="z-index: 99"
     >
       <img
-        :src="`/assets/logo/${logoName}.png`"
         contain
         :alt="altText"
         :height="logoSize"
+        :src="`/assets/logo/${logoName}.png`"
       />
       <v-toolbar-title
         v-if="$vuetify.breakpoint.smAndUp"
@@ -21,10 +21,14 @@
             : 'title pl-0'
         "
       >
-        {{ dashboardTitle ? dashboardTitle : 'Untitled' }}
+        {{ dashboardTitle ? dashboardTitle : "Untitled" }}
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <v-dialog width="500" v-model="roleform" v-if="widgetLength > 1 && editmode">
+      <v-dialog
+        width="500"
+        v-model="roleform"
+        v-if="widgetLength > 1 && editmode"
+      >
         <template v-slot:activator="{ on, attrs }">
           <v-btn
             small
@@ -35,77 +39,77 @@
             class="text-none mr-2"
           >
             <v-icon left>mdi-content-save</v-icon>
-            Save
+            {{ $route.params.id ? "Update" : "Save" }}
           </v-btn>
         </template>
         <v-card>
-          <v-form
-            ref="form"
-            v-model="valid"
-          >
-          <v-card-title>
-            <span class="headline">Dashboard information</span>
-          </v-card-title>
-          <v-card-text class="pb-0">
-            <v-text-field
-              label="Dashboard title"
-              v-model="dashboardTitle"
-              :rules="titleValidationRules"
-              required
-            ></v-text-field>
-          </v-card-text>
+          <v-form ref="form" v-model="valid">
+            <v-card-title>
+              <span class="headline">Dashboard information</span>
+            </v-card-title>
+            <v-card-text class="pb-0">
+              <v-text-field
+                label="Dashboard title"
+                v-model="dashboardTitle"
+                :rules="titleValidationRules"
+                required
+              ></v-text-field>
+            </v-card-text>
 
-          <v-card-text class="pb-0">
-            <v-radio-group
-              row
-              v-model="saveFor"
-            >
-              <v-radio
-                value="all"
-                label="Save for all"
-              ></v-radio>
-              <v-radio
-                value="specific"
-                label="Save for specific roles"
-              ></v-radio>
-            </v-radio-group>
-          </v-card-text>
-          <v-card-text class="pb-0" v-if="saveFor === 'specific'">
-            <div class="d-flex align-end">
-              <h3>Select role</h3>
-              <span class="text-caption blue-grey--text lighten-2 ml-2" v-if="!validateSaveButton">
-                (Select at least one role)
-              </span>
-            </div>
-            <template v-for="role in roles" >
-              <v-checkbox
-                v-model="selectedRoles"
-                :key="role.id"
-                :label="role.roleDescription"
-                :value="role.roleId"
-                hide-details
-              ></v-checkbox>
-            </template>
-          </v-card-text>
+            <v-card-text class="pb-0">
+              <v-radio-group row v-model="saveFor">
+                <v-radio value="all" label="Save for all"></v-radio>
+                <v-radio
+                  value="specific"
+                  label="Save for specific roles"
+                ></v-radio>
+              </v-radio-group>
+            </v-card-text>
+            <v-card-text class="pb-0" v-if="saveFor === 'specific'">
+              <div class="d-flex align-end">
+                <h3>Select role</h3>
+                <span
+                  class="text-caption blue-grey--text lighten-2 ml-2"
+                  v-if="!validateSaveButton"
+                >
+                  (Select at least one role)
+                </span>
+              </div>
+              <template v-for="role in roles">
+                <v-checkbox
+                  :key="role.id"
+                  :value="role.roleId"
+                  v-model="selectedRoles"
+                  :label="role.roleDescription"
+                  hide-details
+                ></v-checkbox>
+              </template>
+            </v-card-text>
 
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn
-              text
-              @click="roleform = false"
-              color="blue darken-1"
-            >
-              Cancel
-            </v-btn>
-            <v-btn
-              color="primary"
-              @click="saveDashboard"
-              :loading="saving"
-              :disabled="!valid || !validateSaveButton"
-            >
-              Save
-            </v-btn>
-          </v-card-actions>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn text @click="roleform = false" color="blue darken-1">
+                Cancel
+              </v-btn>
+              <v-btn
+                color="primary"
+                :disabled="!valid"
+                :loading="updating"
+                v-if="$route.params.id"
+                @click="updateDashboardHandle"
+              >
+                Update
+              </v-btn>
+              <v-btn
+                color="primary"
+                :loading="saving"
+                @click="saveDashboard"
+                :disabled="!valid || !validateSaveButton"
+                v-else
+              >
+                Save
+              </v-btn>
+            </v-card-actions>
           </v-form>
         </v-card>
       </v-dialog>
@@ -124,8 +128,8 @@
         small
         outlined
         color="primary"
-        class="text-none mr-2"
         @click="editMode"
+        class="text-none mr-2"
         v-if="!editmode"
       >
         <v-icon left>mdi-pencil-outline</v-icon>
@@ -162,7 +166,7 @@
         style="padding: 0px"
         id="dashboard-container"
         :class="theme.isDark ? '' : 'grey lighten-5'"
-        :style="`${isMobile ? '' : `height: calc(100vh - ${isFullscreen ? 0 : 64}px`});`"
+        :style="isMobile ? '' : `height: calc(100vh - ${isFullscreen ? 0 : 64}px);`"
       >
         <div
           class="custom-dashboard"
@@ -176,13 +180,13 @@
             <div style="height: 100%; width: 100%">
               <dashboard-creator-layout
                 :scale="scale"
+                :theme="theme"
                 :layout="layout"
                 :widgets="widgets"
-                :dragging="dragging"
                 @edit="editWidget"
+                :dragging="dragging"
                 @duplicate="duplicate"
                 @updateConfig="updateConfig"
-                :theme="theme"
               />
             </div>
           </div>
@@ -203,16 +207,13 @@
                 </v-card-title>
 
                 <v-card-text class="pb-0">
-                  <v-form
-                    ref="widgetform"
-                    v-model="validWidgetForm"
-                  >
+                  <v-form ref="widgetform" v-model="validWidgetForm">
                     <v-select
                       item-text="name"
                       item-value="value"
+                      label="Widget type"
                       v-model="selected"
                       :rules="[() => !!selected.name || 'Widget type is required']"
-                      label="Widget type"
                       :items="widgetTypes"
                       @change="onTypeSelect"
                       return-object
@@ -287,6 +288,7 @@
       </v-container>
     </v-main>
   </v-app>
+  <dashboard-loading v-else />
 </template>
 
 <script>
@@ -299,6 +301,7 @@ import {
 import WidgetChooser from '@/components/custom-dashboard/WidgetChooser.vue';
 import DashboardLayout from '@/components/custom-dashboard/DashboardLayout.vue';
 import DashboardCreatorLayout from '@/components/custom-dashboard/DashboardCreatorLayout.vue';
+import DashboardLoading from '@/components/DashboardLoading.vue';
 
 export default {
   name: 'NewDashboard',
@@ -306,6 +309,7 @@ export default {
   components: {
     WidgetChooser,
     DashboardLayout,
+    DashboardLoading,
     DashboardCreatorLayout,
   },
 
@@ -313,21 +317,22 @@ export default {
 
   data() {
     return {
-      selectedRoles: [],
-      valid: true,
-      validWidgetForm: false,
-      saving: false,
       scale: 0,
       width: 100,
       height: 100,
+      valid: true,
       selected: {},
-      saveFor: 'all',
-      dialog: false,
-      roleform: false,
       ratio: 16 / 9,
+      saving: false,
+      updating: false,
+      dialog: false,
       editmode: true,
+      saveFor: 'all',
+      roleform: false,
+      selectedRoles: [],
       indexOfEditing: null,
       isFooterWidget: false,
+      validWidgetForm: false,
       dragging: {
         index: 0,
         active: false,
@@ -398,6 +403,7 @@ export default {
         },
       ],
       titlesForValidation: [],
+      dashboardLoading: false,
     };
   },
   computed: {
@@ -449,11 +455,18 @@ export default {
     },
   },
   async created() {
+    this.dashboardLoading = true;
     if (!this.mySolutions.length) {
       await this.getMySolutions();
     }
-    await this.getUserRoles();
+    if (!this.roles.length) {
+      await this.getUserRoles();
+    }
+    if (this.$route.params.id) {
+      await this.getDashboardHandle();
+    }
     this.setTitlesForValidation();
+    this.dashboardLoading = false;
   },
   watch: {
     isFullscreen() {
@@ -462,8 +475,37 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setIsFullscreen', 'setAlert']),
-    ...mapActions('dashboard', ['createNewDashboard']),
+    ...mapActions('dashboard', ['createNewDashboard', 'updateDashboard', 'getDashboard']),
     ...mapActions('user', ['getMySolutions', 'getUserRoles']),
+
+    async getDashboardHandle() {
+      let details = [];
+      this.mySolutions.forEach((sol) => {
+        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+      });
+
+      const dash = details.find(
+        ({ webAppDescription }) => this.toKebabCase(webAppDescription) === this.$route.params.id,
+      );
+
+      const response = await this.getDashboard(dash.id);
+      this.dashboardId = dash.id;
+
+      if (response) {
+        const dashboard = JSON.parse(response.defaultSchema);
+        this.dashboardTitle = dashboard.title;
+        this.widgets = dashboard.widgets;
+      }
+      // eslint-disable-next-line
+      const titles = details.map(a => this.toKebabCase(a.webAppDescription));
+      const index = titles.indexOf(this.toKebabCase(this.dashboardTitle));
+
+      if (index > -1) {
+        titles.splice(index, 1);
+      }
+
+      this.titlesForValidation = titles;
+    },
 
     async saveDashboard() {
       this.saving = true;
@@ -499,6 +541,51 @@ export default {
         });
       }
       this.roleform = false;
+    },
+
+    async updateDashboardHandle() {
+      this.updating = true;
+      const schema = { title: this.dashboardTitle, widgets: this.widgets };
+      let moduleId = '';
+      // TODO: Update role id when update dashboard.
+      // let roleIds = this.roles.map((role) => role.roleId);
+
+      this.mySolutions.forEach((sol) => {
+        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
+      });
+
+      // if (this.saveFor === 'specific') {
+      //   roleIds = this.selectedRoles;
+      // }
+
+      const dashboardPayload = {
+        webAppName: this.toCamelCase(this.dashboardTitle),
+        webAppDescription: this.dashboardTitle,
+        iconURL: '$customDashboard',
+        webAppLink: `/dashboards/#/custom/${this.toKebabCase(this.dashboardTitle)}`,
+        defaultSchema: JSON.stringify(schema),
+        moduleId,
+      };
+
+      const webAppId = this.dashboardId;
+      const response = await this.updateDashboard({ dashboardPayload, webAppId });
+
+      this.updating = false;
+      this.roleform = false;
+      if (response.errors) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: response.errors.errorCode,
+        });
+      } else {
+        this.$router.push({ name: 'home' });
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'DASHBOARD_UPDATED',
+        });
+      }
     },
 
     toCamelCase(str) {
