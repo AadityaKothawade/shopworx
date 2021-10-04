@@ -166,9 +166,7 @@
         style="padding: 0px"
         id="dashboard-container"
         :class="theme.isDark ? '' : 'grey lighten-5'"
-        :style="`${
-          isMobile ? '' : `height: calc(100vh - ${isFullscreen ? 0 : 64}px`
-        });`"
+        :style="isMobile ? '' : `height: calc(100vh - ${isFullscreen ? 0 : 64}px);`"
       >
         <div
           class="custom-dashboard"
