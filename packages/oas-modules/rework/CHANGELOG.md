@@ -1,0 +1,12 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Features
+
+* **dashboard-viewer:** added process parameter widget ([82e538b](https://bitbucket.org/entrib/shopworx/commits/82e538b8dd630aa293c87208e8ea08c54cf84b5b))
+* **quality:** integrated defect API with rework and scrap ([f704209](https://bitbucket.org/entrib/shopworx/commits/f7042090174bd41edc72fe170e379f7c19084918))
