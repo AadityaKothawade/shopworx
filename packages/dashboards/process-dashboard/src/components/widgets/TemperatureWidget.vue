@@ -3,7 +3,7 @@
     <highcharts
       v-if="options"
       :options="options"
-      ref="pressureChart"
+      ref="temperatureChart"
     ></highcharts>
   </v-card-text>
 </template>
@@ -12,43 +12,45 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'PressureWidget',
+  name: 'TemperatureWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['pressureSeries', 'newPressureData']),
+    ...mapState('processDashboard', ['temperatureSeries', 'newTemperatureData']),
   },
   mounted() {
   },
+  beforeDestroy() {
+  },
   watch: {
-    pressureSeries: {
+    temperatureSeries: {
       deep: true,
       handler() {
-        const { chart } = this.$refs.pressureChart;
-        const [pressure] = chart.series;
-        pressure.setData([]);
-        if (this.pressureSeries && this.pressureSeries.length) {
-          this.pressureSeries.forEach((data) => {
+        const { chart } = this.$refs.temperatureChart;
+        const [temprature] = chart.series;
+        temprature.setData([]);
+        if (this.temperatureSeries && this.temperatureSeries.length) {
+          this.temperatureSeries.forEach((data) => {
             const {
               time,
               value,
             } = data;
-            pressure.addPoint([time, value], true, false);
+            temprature.addPoint([time, value], true, false);
           });
         }
       },
     },
-    newPressureData: {
+    newTemperatureData: {
       deep: true,
       handler(val) {
         if (val && val.length) {
-          const { chart } = this.$refs.pressureChart;
-          const [pressure] = chart.series;
+          const { chart } = this.$refs.temperatureChart;
+          const [temprature] = chart.series;
           const {
             time,
             value,
           } = val[0];
           const shift = chart.series[0].data.length > 100;
-          pressure.addPoint([time, value], true, shift);
+          temprature.addPoint([time, value], true, shift);
         }
       },
     },
@@ -62,7 +64,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Pressure [Bar]',
+          text: 'Temperature [°C]',
         },
         xAxis: {
           type: 'category',
@@ -72,7 +74,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Pressure [Bar]',
+            text: 'Temperature [°C]',
           },
         }],
         tooltip: {
@@ -81,8 +83,8 @@ export default {
         },
         series: [
           {
-            name: 'Pressure',
-            color: 'brown',
+            name: 'Temprature',
+            color: 'green',
             data: [],
           },
         ],

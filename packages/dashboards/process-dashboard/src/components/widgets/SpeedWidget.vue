@@ -3,7 +3,7 @@
     <highcharts
       v-if="options"
       :options="options"
-      ref="temperatureChart"
+      ref="speedChart"
     ></highcharts>
   </v-card-text>
 </template>
@@ -12,45 +12,45 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'TemperatureWidget',
+  name: 'speedWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['temperatureSeries', 'newTemperatureData']),
+    ...mapState('processDashboard', ['speedSeries', 'newSpeedData']),
   },
   mounted() {
   },
   beforeDestroy() {
   },
   watch: {
-    temperatureSeries: {
+    speedSeries: {
       deep: true,
       handler() {
-        const { chart } = this.$refs.temperatureChart;
-        const [temprature] = chart.series;
-        temprature.setData([]);
-        if (this.temperatureSeries && this.temperatureSeries.length) {
-          this.temperatureSeries.forEach((data) => {
+        const { chart } = this.$refs.speedChart;
+        const [speed] = chart.series;
+        speed.setData([]);
+        if (this.speedSeries && this.speedSeries.length) {
+          this.speedSeries.forEach((data) => {
             const {
               time,
               value,
             } = data;
-            temprature.addPoint([time, value], true, false);
+            speed.addPoint([time, value], true, false);
           });
         }
       },
     },
-    newTemperatureData: {
+    newSpeedData: {
       deep: true,
       handler(val) {
         if (val && val.length) {
-          const { chart } = this.$refs.temperatureChart;
-          const [temprature] = chart.series;
+          const { chart } = this.$refs.speedChart;
+          const [speed] = chart.series;
           const {
             time,
             value,
           } = val[0];
           const shift = chart.series[0].data.length > 100;
-          temprature.addPoint([time, value], true, shift);
+          speed.addPoint([time, value], true, shift);
         }
       },
     },
@@ -64,7 +64,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Temperature [°C]',
+          text: 'Speed [U/Min]',
         },
         xAxis: {
           type: 'category',
@@ -74,7 +74,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Temperature [°C]',
+            text: 'Speed [U/Min]',
           },
         }],
         tooltip: {
@@ -83,8 +83,8 @@ export default {
         },
         series: [
           {
-            name: 'Temprature',
-            color: 'green',
+            name: 'speed',
+            color: 'blue',
             data: [],
           },
         ],

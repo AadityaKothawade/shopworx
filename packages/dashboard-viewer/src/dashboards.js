@@ -3,7 +3,7 @@ import LiveShopfloor from '@shopworx/live-shopfloor';
 import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
-import RSTProcessDashboard from '@shopworx/rst-process-dashboard';
+import ProcessDashboard from '@shopworx/process-dashboard';
 
 import store from './store';
 import router from './router';
@@ -33,7 +33,7 @@ Vue.use(PoProductionDashboard, {
   i18n,
 });
 
-Vue.use(RSTProcessDashboard, {
+Vue.use(ProcessDashboard, {
   router,
   store,
   i18n,

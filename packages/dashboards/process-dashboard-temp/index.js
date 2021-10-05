@@ -1,5 +1,5 @@
-import routes from './src/rst-process-dashboard-routes';
-import store from './src/rst-process-dashboard-store';
+import routes from './src/process-dashboard-routes';
+import store from './src/process-dashboard-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/d');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('rstProcessDashboard', store);
+    options.store.registerModule('processDashboard', store);
     loadLocaleMessages(options.i18n);
   },
 };

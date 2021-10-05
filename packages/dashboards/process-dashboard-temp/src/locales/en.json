@@ -1,6 +1,6 @@
 {
-  "rstProcessDashboard": {
-    "title": "Process Dashboard",
+  "processDashboard": {
+    "title": "Shopfloor Dashboard",
     "up": "Running",
     "down": "Down",
     "customize": "Customize",

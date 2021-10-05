@@ -1,7 +1,7 @@
 <template>
   <div>
     <portal to="dashboard-title">
-      {{ $t(`rstProcessDashboard.title`) }}
+      {{ $t(`processDashboard.title`, { substation }) }}
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
@@ -14,7 +14,6 @@
       :class="[
         $vuetify.theme.dark ? '#121212' : 'white',
       ]"
-      id="rst-process-dashboard"
       style="height:100%"
     >
       <template v-if="loading">
@@ -63,7 +62,7 @@ import GaugeWidget from '../components/widgets/GaugeWidget.vue';
 import SubstationSelection from '../components/widgets/SubstationSelection.vue';
 
 export default {
-  name: 'rstProcessDashboard',
+  name: 'ProcessDashboard',
   components: {
     TemperatureWidget,
     GaugeWidget,
@@ -84,9 +83,17 @@ export default {
     }
   },
   computed: {
-    ...mapState('rstProcessDashboard', [
+    ...mapState('processDashboard', [
       'currentTime',
+      'substations',
+      'selectedSubstation',
     ]),
+    substation() {
+      if (this.substations && this.substations.length) {
+        return this.substations.find((s) => s.value === this.selectedSubstation).text;
+      }
+      return '';
+    },
   },
   watch: {
     currentTime(val) {

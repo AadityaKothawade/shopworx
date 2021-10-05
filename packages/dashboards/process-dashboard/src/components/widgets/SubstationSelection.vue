@@ -21,7 +21,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('rstProcessDashboard', ['substations', 'selectedSubstation']),
+    ...mapState('processDashboard', ['substations', 'selectedSubstation']),
     substation: {
       get() {
         return this.selectedSubstation;
@@ -37,8 +37,8 @@ export default {
   created() {
   },
   methods: {
-    ...mapMutations('rstProcessDashboard', ['setSelectedSubstation', 'setSelectedSSESubstation']),
-    ...mapActions('rstProcessDashboard', ['getInitialData']),
+    ...mapMutations('processDashboard', ['setSelectedSubstation', 'setSelectedSSESubstation']),
+    ...mapActions('processDashboard', ['getInitialData']),
   },
 };
 </script>

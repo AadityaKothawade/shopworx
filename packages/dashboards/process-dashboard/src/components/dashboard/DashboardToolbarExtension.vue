@@ -55,13 +55,13 @@ export default {
     clearInterval(this.interval);
   },
   computed: {
-    ...mapState('rstProcessDashboard', ['currentShift', 'currentDate']),
+    ...mapState('processDashboard', ['currentShift', 'currentDate']),
     date() {
       return formatDate(new Date(this.currentDate), 'PP');
     },
   },
   methods: {
-    ...mapActions('rstProcessDashboard', ['getBusinessTime']),
+    ...mapActions('processDashboard', ['getBusinessTime']),
   },
 };
 </script>

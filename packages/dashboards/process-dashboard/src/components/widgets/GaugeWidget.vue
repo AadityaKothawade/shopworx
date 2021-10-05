@@ -16,7 +16,7 @@ export default {
   name: 'ModelPredictions',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['rotation']),
+    ...mapState('processDashboard', ['rotation']),
   },
   mounted() {
   },

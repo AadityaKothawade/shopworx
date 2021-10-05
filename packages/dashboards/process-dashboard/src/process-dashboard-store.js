@@ -1,165 +1,110 @@
 import { set } from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
   state: {
-    loading: false,
+    substations: [],
+    selectedSubstation: null,
+    selectedSSESubstation: null,
     currentShift: null,
-    currentHour: null,
-    displayHour: null,
-    currentDate: null,
-    selectedTheme: null,
-    shifts: [],
-    allWidgets: [
-      {
-        component: 'model-info',
-        title: 'Model details',
-        maxCount: 1,
-        minWidth: 5,
-        minHeight: 7,
-        maxWidth: 6,
-        maxHeight: 7,
-        config: null,
-        configured: true,
-      },
-      {
-        component: 'model-output',
-        title: 'Model output',
-        maxCount: 1,
-        minWidth: 6,
-        minHeight: 18,
-        maxWidth: 7,
-        maxHeight: 18,
-        config: null,
-        configured: true,
-      },
-      {
-        component: 'model-warnings',
-        title: 'Alerts',
-        maxCount: 1,
-        minWidth: 5,
-        minHeight: 10,
-        maxWidth: 6,
-        maxHeight: 10,
-        config: null,
-        configured: true,
-      },
-    ],
-    widgets: [
-      {
-        x: 0,
-        y: 0,
-        w: 5,
-        h: 7,
-        i: 0,
-        definition: {
-          component: 'model-info',
-          title: 'Model details',
-          maxCount: 1,
-          minWidth: 5,
-          minHeight: 7,
-          maxWidth: 6,
-          maxHeight: 7,
-          config: null,
-          configured: true,
-        },
-        moved: false,
-      },
-      {
-        x: 5,
-        y: 0,
-        w: 7,
-        h: 18,
-        i: 1,
-        definition: {
-          component: 'model-output',
-          title: 'Model output',
-          maxCount: 1,
-          minWidth: 6,
-          minHeight: 18,
-          maxWidth: 7,
-          maxHeight: 18,
-          config: null,
-          configured: true,
-        },
-        moved: false,
-      },
-      {
-        x: 0,
-        y: 7,
-        w: 5,
-        h: 10,
-        i: 2,
-        definition: {
-          component: 'model-warnings',
-          title: 'Alerts',
-          maxCount: 1,
-          minWidth: 5,
-          minHeight: 10,
-          maxWidth: 6,
-          maxHeight: 10,
-          config: null,
-          configured: true,
-        },
-        moved: false,
-      },
-    ],
-    parameters: {
-      x: null,
-      c: 0,
-      p: 0,
-      v: 0,
-      s: 0,
-      m: 0,
-    },
+    currentTime: null,
+    temperatureSeries: [],
+    pressureSeries: [],
+    speedSeries: [],
+    rotation: 0,
+    newTemperatureData: [],
+    newPressureData: [],
+    newSpeedData: [],
   },
   mutations: {
-    setLoading: set('loading'),
+    setSubstations: set('substations'),
     setCurrentShift: set('currentShift'),
-    setCurrentHour: set('currentHour'),
-    setDisplayHour: set('displayHour'),
-    setCurrentDate: set('currentDate'),
-    setSelectedTheme: set('selectedTheme'),
-    setShifts: set('shifts'),
-    setAllWidgets: set('allWidgets'),
-    setWidgets: set('widgets'),
-    setParameters: set('parameters'),
+    setCurrentTime: set('currentTime'),
+    setTemperatureSeries: set('temperatureSeries'),
+    setPressureSeries: set('pressureSeries'),
+    setSpeedSeries: set('speedSeries'),
+    setRotation: set('rotation'),
+    setNewTemperatureData: set('newTemperatureData'),
+    setNewPressureData: set('newPressureData'),
+    setNewSpeedData: set('newSpeedData'),
+    setSelectedSubstation: set('selectedSubstation'),
+    setSelectedSSESubstation: set('selectedSSESubstation'),
   },
   actions: {
-    getShifts: async ({ commit, dispatch }) => {
+    getSubstations: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'substation' },
+        { root: true },
+      );
+      if (records && records.length) {
+        let substations = sortArray(records, 'id');
+        substations = substations.map((ss) => ({
+          text: ss.name,
+          value: `process_${ss.id}`,
+        }));
+        commit('setSubstations', substations);
+        commit('setSelectedSubstation', substations[0].value);
+        commit('setSelectedSSESubstation', substations[0].value.split('_')[1]);
+        // dispatch('getInitialData', 'process_substation-258');
+        dispatch('getInitialData', substations[0]);
+        return true;
+      }
+      return false;
+    },
+    getInitialData: async ({ commit, dispatch }, sunstationID) => {
+      commit('setTemperatureSeries', []);
+      commit('setPressureSeries', []);
+      commit('setSpeedSeries', []);
+      commit('setRotation', 0);
+
+      commit('setNewTemperatureData', []);
+      commit('setNewPressureData', []);
+      commit('setNewSpeedData', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'businesshours',
-          query: '?sortquery=sortindex==1',
+          elementName: sunstationID,
+          query: '?sortquery=createdTimestamp==-1&pagenumber=1&pagesize=100',
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setShifts', records);
-        return true;
+        const temperatureSeries = [];
+        const pressureSeries = [];
+        const speedSeries = [];
+        const rotation = +records[0].rpm;
+        records.forEach((row) => {
+          const time = row.createdTimestamp.substring(11, 19);
+          temperatureSeries.unshift({
+            time,
+            value: +row.temperature,
+          });
+          pressureSeries.unshift({
+            time,
+            value: +row.pressure,
+          });
+          speedSeries.unshift({
+            time,
+            value: +row.rpm,
+          });
+        });
+        commit('setTemperatureSeries', temperatureSeries);
+        commit('setPressureSeries', pressureSeries);
+        commit('setSpeedSeries', speedSeries);
+        commit('setRotation', rotation);
       }
-      return false;
     },
 
-    getBusinessTime: async ({ commit, dispatch }) => {
-      const data = await dispatch(
-        'calendar/getBusinessTime',
-        null,
-        { root: true },
-      );
-      if (data) {
-        commit('setCurrentShift', data.shiftName);
-        commit('setCurrentHour', data.hour);
-        commit('setDisplayHour', data.displayHour);
-        commit('setCurrentDate', +data.date);
-        return true;
+    getServerTime: async ({ commit }) => {
+      const { data } = await HourService.getCurrentTime();
+      if (data && data.results) {
+        commit('setCurrentTime', data.results);
+        return data.results;
       }
-      return false;
+      return null;
     },
-  },
-  getters: {
-    getRandomNumber: () => ({ min, max }) => Math
-      .floor(Math.random() * (max * 100 - min * 100) + min * 100) / (min * 100),
   },
 });

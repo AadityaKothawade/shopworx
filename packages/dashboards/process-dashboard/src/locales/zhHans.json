@@ -1,6 +1,6 @@
 {
   "shopfloorDashboard": {
-    "title": "车间仪表板",
+    "title": "车间仪表板 - {substation}",
     "up": "跑步",
     "down": "停",
     "customize": "定制",

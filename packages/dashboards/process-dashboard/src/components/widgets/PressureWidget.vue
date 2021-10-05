@@ -3,7 +3,7 @@
     <highcharts
       v-if="options"
       :options="options"
-      ref="speedChart"
+      ref="pressureChart"
     ></highcharts>
   </v-card-text>
 </template>
@@ -12,45 +12,43 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'speedWidget',
+  name: 'PressureWidget',
   props: {},
   computed: {
-    ...mapState('rstProcessDashboard', ['speedSeries', 'newSpeedData']),
+    ...mapState('processDashboard', ['pressureSeries', 'newPressureData']),
   },
   mounted() {
   },
-  beforeDestroy() {
-  },
   watch: {
-    speedSeries: {
+    pressureSeries: {
       deep: true,
       handler() {
-        const { chart } = this.$refs.speedChart;
-        const [speed] = chart.series;
-        speed.setData([]);
-        if (this.speedSeries && this.speedSeries.length) {
-          this.speedSeries.forEach((data) => {
+        const { chart } = this.$refs.pressureChart;
+        const [pressure] = chart.series;
+        pressure.setData([]);
+        if (this.pressureSeries && this.pressureSeries.length) {
+          this.pressureSeries.forEach((data) => {
             const {
               time,
               value,
             } = data;
-            speed.addPoint([time, value], true, false);
+            pressure.addPoint([time, value], true, false);
           });
         }
       },
     },
-    newSpeedData: {
+    newPressureData: {
       deep: true,
       handler(val) {
         if (val && val.length) {
-          const { chart } = this.$refs.speedChart;
-          const [speed] = chart.series;
+          const { chart } = this.$refs.pressureChart;
+          const [pressure] = chart.series;
           const {
             time,
             value,
           } = val[0];
           const shift = chart.series[0].data.length > 100;
-          speed.addPoint([time, value], true, shift);
+          pressure.addPoint([time, value], true, shift);
         }
       },
     },
@@ -64,7 +62,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Speed [U/Min]',
+          text: 'Pressure [Bar]',
         },
         xAxis: {
           type: 'category',
@@ -74,7 +72,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Speed [U/Min]',
+            text: 'Pressure [Bar]',
           },
         }],
         tooltip: {
@@ -83,8 +81,8 @@ export default {
         },
         series: [
           {
-            name: 'speed',
-            color: 'blue',
+            name: 'Pressure',
+            color: 'brown',
             data: [],
           },
         ],

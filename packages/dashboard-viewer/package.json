@@ -15,7 +15,7 @@
     "@shopworx/live-shopfloor": "^4.4.0-alpha.2",
     "@shopworx/maintenance-dashboard": "^4.4.0-alpha.2",
     "@shopworx/po-production-dashboard": "^4.4.0-alpha.2",
-    "@shopworx/rst-process-dashboard": "^4.4.0-alpha.2",
+    "@shopworx/process-dashboard": "^4.4.0-alpha.2",
     "@shopworx/services": "^4.4.0-alpha.2",
     "@shopworx/ui-components": "^4.4.0-alpha.2",
     "highcharts": "^8.2.2",

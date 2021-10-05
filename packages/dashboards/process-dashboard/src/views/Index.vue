@@ -1,8 +1,7 @@
 <template>
-  <div style="height: 100%">
-    <shopfloor-loading v-if="loading" />
+  <div style="height:100%">
+    <process-dashboard-loading v-if="loading" />
     <template v-else>
-      <config-drawer />
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
@@ -11,77 +10,115 @@
 </template>
 
 <script>
-import {
-  mapActions,
-  mapMutations,
-  mapState,
-  mapGetters,
-} from 'vuex';
-
-import ConfigDrawer from '../components/ConfigDrawer.vue';
-import ShopfloorLoading from '../components/ShopfloorLoading.vue';
+import { mapState, mapMutations, mapActions } from 'vuex';
+import ProcessDashboardLoading from './ProcessDashboardLoading.vue';
 
 export default {
-  name: 'Index',
+  name: 'rstProcessDashboardIndex',
   components: {
-    ConfigDrawer,
-    ShopfloorLoading,
+    ProcessDashboardLoading,
   },
   data() {
     return {
-      interval: null,
-      timeInterval: null,
+      isFullScreen: false,
+      loading: false,
+      sseClient: null,
     };
   },
+  computed: {
+    ...mapState('processDashboard', ['selectedTime', 'selectedSSESubstation']),
+    id() {
+      return this.$route.params.id;
+    },
+  },
   async created() {
-    this.setShowHeaderButtons(true);
-    const self = this;
-    this.setLoading(true);
-    await this.getShifts();
-    await this.getBusinessTime();
-    this.timeInterval = setInterval(async () => {
-      await self.getBusinessTime();
+    this.loading = true;
+    setInterval(async () => {
+      await this.getServerTime();
     }, 60000);
-    this.interval = setInterval(() => {
-      const x = new Date().getTime();
-      const c = this.getRandomNumber({ min: 1, max: 10 });
-      const p = this.getRandomNumber({ min: 1, max: 10 });
-      const v = this.getRandomNumber({ min: 1, max: 10 });
-      const s = this.getRandomNumber({ min: 1, max: 13 });
-      const m = this.getRandomNumber({ min: 1, max: 500 });
-      this.setParameters({
-        x,
-        c,
-        p,
-        v,
-        s,
-        m,
-      });
-    }, 2000);
-    this.setLoading(false);
+    await this.getServerTime();
+    await this.getSubstations();
+    this.loading = false;
+  },
+  beforeMount() {
+    // this.sseInit();
   },
   beforeDestroy() {
-    clearInterval(this.interval);
-    clearInterval(this.timeInterval);
+    this.sseClient.close();
   },
-  computed: {
-    ...mapGetters('processDashboard', ['getRandomNumber']),
-    ...mapState('processDashboard', [
-      'loading',
-    ]),
+  watch: {
+    async selectedSSESubstation() {
+      this.loading = true;
+      if (this.sseClient) {
+        this.sseClient.close();
+      }
+      // this.sseInit();
+      this.loading = false;
+    },
   },
   methods: {
     ...mapMutations('processDashboard', [
-      'setLoading',
-      'setParameters',
+      'setNewTemperatureData',
+      'setNewPressureData',
+      'setNewSpeedData',
+      'setRotation',
     ]),
-    ...mapMutations('helper', [
-      'setShowHeaderButtons',
-    ]),
-    ...mapActions('processDashboard', [
-      'getBusinessTime',
-      'getShifts',
-    ]),
+    ...mapActions('processDashboard', ['getSubstations', 'getServerTime']),
+    sseInit() {
+      this.sseClient = new EventSource('/sse/process');
+      this.readyState = this.sseClient.readyState;
+      this.sseClient.onopen = () => {
+        if (this.timeout != null) {
+          clearTimeout(this.timeout);
+        }
+      };
+      // this.sseClient.addEventListener('substation-258', (e) => {
+      this.sseClient.addEventListener(this.selectedSSESubstation, (e) => {
+        this.readyState = e.target.readyState;
+        const eventData = JSON.parse(JSON.parse(e.data));
+        this.setEventData(eventData);
+      });
+      this.sseClient.onerror = (event) => {
+        this.readyState = event.target.readyState;
+        this.sseClient.close();
+        this.reconnectSse();
+      };
+    },
+    reconnectSse() {
+      let sseOK = false;
+      if (this.sseClient === null) {
+        sseOK = false;
+      } else {
+        sseOK = (this.sseClient.readyState !== EventSource.CLOSED);
+      }
+      this.readyState = this.sseClient.readyState;
+      if (!sseOK) {
+        this.sseInit();
+      }
+    },
+    async setEventData(data) {
+      const newTemperatureData = [];
+      const newPressureData = [];
+      const newSpeedData = [];
+      const rotation = +data.rpm;
+      const time = data.createdTimestamp.substring(11, 19);
+      newTemperatureData.push({
+        time,
+        value: +data.temperature,
+      });
+      newPressureData.push({
+        time,
+        value: +data.pressure,
+      });
+      newSpeedData.push({
+        time,
+        value: +data.rpm,
+      });
+      this.setNewTemperatureData(newTemperatureData);
+      this.setNewPressureData(newPressureData);
+      this.setNewSpeedData(newSpeedData);
+      this.setRotation(rotation);
+    },
   },
 };
 </script>
