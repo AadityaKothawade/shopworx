@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 <template>
   <v-dialog
     v-model="dialog"
@@ -46,6 +47,7 @@
           color="primary"
           class="text-none"
           @click="apply"
+          :loading="applying"
           :disabled="disabled"
         >
           Apply
@@ -61,6 +63,7 @@ export default {
   name: 'ConfigDialog',
   data() {
     return {
+      applying: false,
       substation: null,
       gauge: null,
       lines: [],
@@ -92,14 +95,19 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setConfigDrawer']),
+    ...mapMutations('processDashboard', ['setSelectedSubstation']),
     apply() {
+      this.applying = true;
       this.setSelectedSubstation(this.substation);
       const query = {
         substation: this.substation,
         gauge: this.gauge,
-        lines: this.lines,
+        lines: this.lines.join(','),
       };
-      this.$router.replace({ query });
+      this.$router.replace({ query }).catch(() => {});
+      this.applying = false;
+      this.dialog = false;
+      this.$emit('on-apply');
     },
   },
   watch: {

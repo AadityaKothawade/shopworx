@@ -2,7 +2,7 @@
   <div style="height:100%">
     <process-dashboard-loading v-if="loading" />
     <template v-else>
-      <config-dialog />
+      <config-dialog @on-apply="refreshData" />
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
@@ -49,13 +49,7 @@ export default {
     }, 60000);
     await this.getServerTime();
     await this.getSubstations();
-    if (!this.selectedSubstation) {
-      this.setConfigured(false);
-      this.setConfigDrawer(true);
-    } else {
-      this.setConfigured(true);
-    }
-    // this.setQueryParams();
+    this.setQueryParams();
     this.loading = false;
   },
   beforeDestroy() {
@@ -68,15 +62,13 @@ export default {
     '$route'() {
       this.setQueryParams();
     },
-    async configured(val) {
-      if (val) {
-        this.loading = true;
-        if (this.sseClient) {
-          this.sseClient.close();
+    configured: {
+      immediate: true,
+      async handler(val) {
+        if (val) {
+          this.refreshData();
         }
-        this.sseInit();
-        this.loading = false;
-      }
+      },
     },
   },
   methods: {
@@ -86,14 +78,44 @@ export default {
       'setLine3Data',
       'setGauge',
       'setConfigured',
+      'setSelectedSubstation',
+      'setLine1Param',
+      'setLine2Param',
+      'setLine3Param',
+      'setGaugeParam',
     ]),
     ...mapMutations('helper', ['setConfigDrawer']),
-    ...mapActions('processDashboard', ['getSubstations', 'getServerTime']),
+    ...mapActions('processDashboard', ['getSubstations', 'getServerTime', 'getInitialData']),
+    async refreshData() {
+      this.loading = true;
+      if (this.sseClient) {
+        this.sseClient.close();
+      }
+      await this.getInitialData();
+      this.sseInit();
+      this.loading = false;
+    },
     setQueryParams() {
+      this.setConfigured(false);
       const { query } = this.$route;
-      const { substation } = query;
-      this.$router.replace({ query }).catch(() => {});
-      this.setSelectedSubstation(substation);
+      if (query && Object.keys(query).length) {
+        const { substation, gauge, lines } = query;
+        const allLines = lines.split(',');
+        this.$router.replace({ query }).catch(() => {});
+        this.setSelectedSubstation(substation);
+        this.setGaugeParam(gauge);
+        this.setLine1Param(allLines[0]);
+        this.setLine2Param(allLines[1]);
+        this.setLine3Param(allLines[2]);
+        if (substation && gauge && allLines.length === 3) {
+          this.setConfigured(true);
+        } else {
+          this.setConfigured(false);
+          this.setConfigDrawer(true);
+        }
+      } else {
+        this.setConfigDrawer(true);
+      }
     },
     sseInit() {
       this.sseClient = new EventSource('/sse/process');

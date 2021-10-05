@@ -15,11 +15,18 @@ export default {
   name: 'PressureWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['line2Series', 'line2Data']),
+    ...mapState('processDashboard', ['line2Series', 'line2Data', 'line2Param']),
   },
   mounted() {
   },
   watch: {
+    line2Param: {
+      immediate: true,
+      handler(val) {
+        this.options.title.text = val;
+        this.options.series[0].name = val;
+      },
+    },
     line2Series: {
       deep: true,
       handler() {
@@ -62,7 +69,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Pressure [Bar]',
+          text: '',
         },
         xAxis: {
           type: 'category',
@@ -72,7 +79,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Pressure [Bar]',
+            text: '',
           },
         }],
         tooltip: {

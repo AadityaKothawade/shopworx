@@ -15,16 +15,24 @@ export default {
   name: 'TemperatureWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['line1Series', 'line1Data']),
+    ...mapState('processDashboard', ['line1Series', 'line1Data', 'line1Param']),
   },
   mounted() {
   },
   beforeDestroy() {
   },
   watch: {
+    line1Param: {
+      immediate: true,
+      handler(val) {
+        this.options.title.text = val;
+        this.options.series[0].name = val;
+      },
+    },
     line1Series: {
       deep: true,
       handler() {
+        console.log(this.line1Series);
         const { chart } = this.$refs.temperatureChart;
         const [temprature] = chart.series;
         temprature.setData([]);
@@ -64,7 +72,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Temperature [°C]',
+          text: '',
         },
         xAxis: {
           type: 'category',
@@ -74,7 +82,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Temperature [°C]',
+            text: '',
           },
         }],
         tooltip: {

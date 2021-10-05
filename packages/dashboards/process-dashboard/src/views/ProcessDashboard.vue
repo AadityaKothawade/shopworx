@@ -27,7 +27,7 @@
                 <gauge-widget></gauge-widget>
               </v-col>
               <v-col md="6" xl="6">
-                <speed-widget></speed-widget>
+                <temperature-widget></temperature-widget>
               </v-col>
             </v-row>
             <v-row align="center" no-gutters>
@@ -35,7 +35,7 @@
                 <pressure-widget></pressure-widget>
               </v-col>
               <v-col md="6" xl="6">
-                <temperature-widget></temperature-widget>
+                <speed-widget></speed-widget>
               </v-col>
             </v-row>
           </v-card-text>

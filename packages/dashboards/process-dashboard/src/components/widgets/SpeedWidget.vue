@@ -15,13 +15,20 @@ export default {
   name: 'speedWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['line3Series', 'line3Data']),
+    ...mapState('processDashboard', ['line3Series', 'line3Data', 'line3Param']),
   },
   mounted() {
   },
   beforeDestroy() {
   },
   watch: {
+    line3Param: {
+      immediate: true,
+      handler(val) {
+        this.options.title.text = val;
+        this.options.series[0].name = val;
+      },
+    },
     line3Series: {
       deep: true,
       handler() {
@@ -64,7 +71,7 @@ export default {
           zoomType: 'xy',
         },
         title: {
-          text: 'Speed [U/Min]',
+          text: '',
         },
         xAxis: {
           type: 'category',
@@ -74,7 +81,7 @@ export default {
             format: '{value}',
           },
           title: {
-            text: 'Speed [U/Min]',
+            text: '',
           },
         }],
         tooltip: {

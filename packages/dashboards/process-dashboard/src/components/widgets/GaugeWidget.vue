@@ -16,7 +16,7 @@ export default {
   name: 'ModelPredictions',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['gauge']),
+    ...mapState('processDashboard', ['gauge', 'gaugeParam']),
   },
   mounted() {
   },
@@ -24,8 +24,12 @@ export default {
     clearInterval(this.interval);
   },
   watch: {
-    chartType(val) {
-      this.options.chart.type = val;
+    gaugeParam: {
+      immediate: true,
+      handler(val) {
+        this.options.title.text = val;
+        this.options.series[0].name = val;
+      },
     },
     gauge: {
       handler(val) {

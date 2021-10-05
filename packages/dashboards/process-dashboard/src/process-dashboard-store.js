@@ -32,6 +32,10 @@ export default ({
     setLine2Series: set('line2Series'),
     setLine3Series: set('line3Series'),
     setGauge: set('gauge'),
+    setLine1Param: set('line1Param'),
+    setLine2Param: set('line2Param'),
+    setLine3Param: set('line3Param'),
+    setGaugeParam: set('gaugeParam'),
     setLine1Data: set('line1Data'),
     setLine2Data: set('line2Data'),
     setLine3Data: set('line3Data'),
@@ -73,12 +77,13 @@ export default ({
       }
     },
 
-    getInitialData: async ({ commit, dispatch, state }, substationId) => {
+    getInitialData: async ({ commit, dispatch, state }) => {
       const {
         line1Param,
         line2Param,
         line3Param,
         gaugeParam,
+        selectedSubstation,
       } = state;
       commit('setLine1Series', []);
       commit('setLine2Series', []);
@@ -90,12 +95,13 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: substationId,
+          elementName: selectedSubstation,
           query: '?sortquery=createdTimestamp==-1&pagenumber=1&pagesize=100',
         },
         { root: true },
       );
       if (records && records.length) {
+        console.log(records);
         const line1Series = [];
         const line2Series = [];
         const line3Series = [];
@@ -115,6 +121,7 @@ export default ({
             value: +row[line3Param],
           });
         });
+        console.log(line1Series);
         commit('setLine1Series', line1Series);
         commit('setLine2Series', line2Series);
         commit('setLine3Series', line3Series);
