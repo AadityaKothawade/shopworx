@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 **Note:** Version bump only for package @shopworx/production-process
 
@@ -11,15 +11,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
-
-**Note:** Version bump only for package @shopworx/production-process
-
-
-
-
-
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
 **Note:** Version bump only for package @shopworx/production-process
 
@@ -194,7 +186,6 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
->>>>>>> dev:packages/infinity-modules/parameter-configuration/CHANGELOG.md
 ## [4.1.3](https://bitbucket.org/entrib/shopworx/compare/v4.1.2...v4.1.3) (2020-11-11)
 
 **Note:** Version bump only for package @shopworx/parameter-configuration

@@ -3,6 +3,7 @@ import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
   state: {
+    appConfig: null,
     version: process.env.VUE_APP_VERSION || '0',
     alert: {
       show: false,
@@ -39,8 +40,11 @@ export default ({
     configDrawer: false,
     showHeaderButtons: true,
     isConnected: true,
+    serverTime: new Date().getTime(),
+    currentShift: null,
   },
   mutations: {
+    setAppConfig: set('appConfig'),
     setAlert: set('alert'),
     setIsSessionValid: set('isSessionValid'),
     setIsDark: set('isDark'),
@@ -51,13 +55,18 @@ export default ({
     setDashboardLoading: toggle('dashboardLoading'),
     setShowHeaderButtons: set('showHeaderButtons'),
     setIsConnected: set('isConnected'),
+    setServerTime: set('serverTime'),
+    setCurrentShift: set('currentShift'),
   },
   actions: {
-    getServerTime: async ({ commit, rootState }) => {
+    getServerTime: async ({ commit, rootState, dispatch }) => {
       const { sessionId } = rootState.auth;
       try {
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
+          await dispatch('getBusinessTime');
+          commit('setServerTime', data.results);
+          commit('setIsConnected', true);
           return true;
         }
       } catch (e) {
@@ -67,8 +76,30 @@ export default ({
       commit('setIsConnected', false);
       return false;
     },
+
+    getBusinessTime: async ({ commit, state, dispatch }) => {
+      const { serverTime } = state;
+      if (serverTime) {
+        const data = await dispatch(
+          'calendar/getBusinessTime',
+          serverTime,
+          { root: true },
+        );
+        if (data) {
+          commit('setCurrentShift', data.shiftName);
+          return true;
+        }
+      }
+      return false;
+    },
   },
   getters: {
+    primaryLogo: ({ appConfig }) => appConfig.primaryLogo,
+
+    footer: ({ appConfig }) => appConfig.footer,
+
+    primaryText: ({ appConfig }) => appConfig.primaryText,
+
     isAndroid: ({ userAgent }) => userAgent.includes('wv'),
 
     isTV: (_, { isAndroid }, rootState) => {

@@ -32,12 +32,5 @@ export default {
   components: {
     DashboardHeader,
   },
-  computed: {
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
-    },
-  },
 };
 </script>

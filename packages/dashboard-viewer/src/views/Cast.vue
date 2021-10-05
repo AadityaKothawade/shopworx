@@ -11,7 +11,7 @@
       >
         <v-col cols="12" align="center">
           <div class="display-4 font-weight-medium">
-            ShopWorx TV
+            {{ primaryText }} TV
           </div>
           <div class="title font-weight-medium mt-8">
             Dashboards that make you lookup and take notice!
@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapGetters } from 'vuex';
 import DashboardHeader from '../components/DashboardHeader.vue';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
@@ -60,14 +60,10 @@ export default {
     DashboardConnectionStatus,
   },
   computed: {
+    ...mapGetters('helper', ['primaryText']),
     ...mapState('dashboard', ['readyState', 'deviceId']),
     connected() {
       return this.readyState === 1;
-    },
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
     },
   },
   methods: {

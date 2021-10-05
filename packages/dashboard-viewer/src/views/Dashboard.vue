@@ -9,9 +9,10 @@
       style="z-index: 99"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         v-if="$vuetify.breakpoint.smAndUp"
@@ -59,11 +60,33 @@
         Home
       </v-btn>
     </v-app-bar>
-    <v-main>
+    <v-main :style="isTV || isFullscreen ? 'height: calc(100% - 124px)' : ''">
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
     </v-main>
+    <v-app-bar
+      flat
+      v-if="isTV || isFullscreen"
+      :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
+    >
+      <img
+        :src="`/assets/logo/${logoName}.png`"
+        contain
+        :alt="altText"
+        :height="logoSize"
+      />
+      <v-toolbar-title
+        :class="$vuetify.breakpoint.mdAndUp
+          ? 'headline font-weight-medium ml-4'
+          : 'title pl-0'"
+      >
+        <portal-target name="dashboard-title"></portal-target>
+      </v-toolbar-title>
+      <v-spacer></v-spacer>
+        <portal-target name="dashboard-footer"></portal-target>
+    </v-app-bar>
+    <dashboard-footer :text="footer.text" v-if="showFooter" />
   </v-app>
 </template>
 
@@ -71,20 +94,31 @@
 import { mapGetters, mapMutations, mapState } from 'vuex';
 import SendToTv from '../components/SendToTv.vue';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
+import DashboardFooter from '../components/DashboardFooter.vue';
 
 export default {
   name: 'Dashboard',
   components: {
     SendToTv,
     DashboardConnectionStatus,
+    DashboardFooter,
   },
   computed: {
-    ...mapGetters('helper', ['isTV']),
     ...mapState('helper', ['isFullscreen', 'showHeaderButtons']),
-    shopworxLogo() {
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;

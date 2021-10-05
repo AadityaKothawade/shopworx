@@ -3,31 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
-
-
-### Bug Fixes
-
-* **auth:** fixed logout context for iOS ([c879049](https://bitbucket.org/entrib/shopworx/commits/c8790490db51142dbc7f8757581f1e21ee8813da))
-
-
-
-
-
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 
 ### Features
 
-* **auth:** added IDAP and iOS login context ([3ec71d7](https://bitbucket.org/entrib/shopworx/commits/3ec71d798925de15d2222eade806641952a61110))
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
 
 
 
 
 
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
-**Note:** Version bump only for package @shopworx/infinity
+
+### Features
+
+* **IDAP-login:** added IDAP login SSO login functionality ([9249cd7](https://bitbucket.org/entrib/shopworx/commits/9249cd709f08fa059599cd10d11ba6efa328ac24))
 
 
 

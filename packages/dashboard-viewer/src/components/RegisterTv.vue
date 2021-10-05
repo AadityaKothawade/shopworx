@@ -42,7 +42,7 @@
             :rules="idRules"
           ></v-text-field>
           <div class="caption">*Device ID can be found on the homescreen
-            of your ShopWorx TV app.</div>
+            of your {{ primaryText }} TV app.</div>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
@@ -91,6 +91,7 @@ export default {
   },
   computed: {
     ...mapGetters('user', ['myTvs']),
+    ...mapGetters('helper', ['primaryText']),
     deviceNames() {
       return this.myTvs.map((t) => t.devicename);
     },

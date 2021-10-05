@@ -101,7 +101,7 @@
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
-    "NO_LICENSE": "You do not have an active licence. Please contact ShopWorx support.",
+    "NO_LICENSE": "You do not have an active licence. Please contact support.",
     "CANNOT_FETCH_LICENSE": "We are unable to fetch your active licence. Please try again.",
     "INVALID_SESSION": "Session expired: Please login again.",
     "USER_ALREADY_EXIST": "User already exists.",
@@ -227,7 +227,7 @@
   },
   "login": {
     "title": "Log in to OAS",
-    "subTitle": "Use your ShopWorx Account",
+    "subTitle": "Use your {text} Account",
     "identifier": "Email or phone",
     "password": "Password",
     "otp": "OTP",
@@ -253,7 +253,7 @@
   },
   "register": {
     "account": {
-      "title": "Update your ShopWorx Account",
+      "title": "Update your {text} Account",
       "update": "Update account",
       "firstName": "First name",
       "lastName": "Last name",
@@ -261,12 +261,12 @@
       "phone": "Phone (Optional)"
     },
     "password": {
-      "title": "Update your ShopWorx Password",
+      "title": "Update your {text} Password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
       "update": "Update password"
     },
-    "updated": "Your ShopWorx account is updated!"
+    "updated": "Your {text} account is updated!"
   },
   "modules": {
     "home": "Home",
@@ -279,9 +279,10 @@
     "utility": "Utility",
     "performance": "Performance",
     "tireBuilding": "Tire Building",
+    "treadRolling": "Tread Rolling",
     "curing": "Curing",
-    "inflation": "Inflation",
-    "deflation": "Deflation"
+    "rework": "Rework",
+    "scrap": "Scrap"
   },
   "account": {
     "account": "Account",

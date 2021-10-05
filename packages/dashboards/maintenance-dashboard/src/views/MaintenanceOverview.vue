@@ -3,6 +3,11 @@
     <portal to="dashboard-title">
       Maintenance dashboard
     </portal>
+    <portal to="dashboard-footer">
+      <span class="headline font-weight-medium">
+        {{ now }} | {{ currentShift }}
+      </span>
+    </portal>
     <v-container
       grid-list-lg
       fluid
@@ -41,28 +46,6 @@
         </v-row>
       </v-responsive>
     </v-container>
-    <v-app-bar
-      flat
-      v-if="isTV || isFullscreen"
-      :color="theme.isDark ? '#121212' : 'grey lighten-5'"
-    >
-      <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
-        contain
-        height="52"
-      />
-      <v-toolbar-title
-        :class="$vuetify.breakpoint.mdAndUp
-          ? 'headline font-weight-medium ml-4'
-          : 'title pl-0'"
-      >
-        Maintenance dashboard
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
-      <span class="headline font-weight-medium">
-        {{ now }} | {{ currentShift }}
-      </span>
-    </v-app-bar>
   </div>
 </template>
 
@@ -113,11 +96,6 @@ export default {
       'reportData6',
       'reportData7',
     ]),
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
-    },
   },
   methods: {
     onResize() {

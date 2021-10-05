@@ -17,6 +17,10 @@ class SiteService {
     return this.request.post('/server/webapp', payload);
   }
 
+  updateWebapp(payload, webAppId) {
+    return this.request.put(`/server/webapp/${webAppId}`, payload);
+  }
+
   addReport(payload) {
     return this.request.post('/server/addreport', payload);
   }
@@ -65,8 +69,20 @@ class SiteService {
     return this.request.get('/server/webapp');
   }
 
+  getWebAppById(webAppId) {
+    return this.request.get(`/server/webapp/${webAppId}`);
+  }
+
   getInsights() {
     return this.request.get('/server/insightview');
+  }
+
+  deleteWebApp(webAppId) {
+    return this.request.delete(`/server/webapp/${webAppId}`);
+  }
+
+  deleteWebAppAccess(webAppId) {
+    return this.request.delete(`/server/webappaccess/${webAppId}`);
   }
 }
 

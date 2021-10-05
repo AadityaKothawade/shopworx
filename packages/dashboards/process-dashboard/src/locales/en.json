@@ -1,6 +1,6 @@
 {
   "processDashboard": {
-    "title": "Shopfloor Dashboard",
+    "title": "Process Dashboard - {substation}",
     "up": "Running",
     "down": "Down",
     "customize": "Customize",

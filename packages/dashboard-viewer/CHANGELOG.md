@@ -3,25 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
-
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 
+### Features
 
-
-
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
-
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+* **dashboard-viewer:** added machine production widget ([e8affd2](https://bitbucket.org/entrib/shopworx/commits/e8affd2e758f5e035337ff5e9ae4867d74200693))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
 
 
 
 
 
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+### Bug Fixes
+
+* **dashboard-viewer:** added standard as default tab for dashboard list ([71dd341](https://bitbucket.org/entrib/shopworx/commits/71dd341e3d2e7a7d58a47555ed83b72e3fa53d5a))
+
+
+### Features
+
+* **custom-dashboard:** added drag and drop feature ([7d968ef](https://bitbucket.org/entrib/shopworx/commits/7d968ef099a923a03736f17b5bedd02728faafaa))
+* **dashboard-viewer:** added machine quality widget ([0edb65c](https://bitbucket.org/entrib/shopworx/commits/0edb65ce6f6b3b5cc9d855f17e7bb54f4c817d83))
+* **new-dashboard:** added machine downtime widget ([f46523c](https://bitbucket.org/entrib/shopworx/commits/f46523cecb76452010e3235d538c78f18a74db58))
+* **new-dashboard:** added machine rejection widget ([8380829](https://bitbucket.org/entrib/shopworx/commits/8380829786241682eea6718a06393e9342ecd754))
+* **new-dashboard:** added production and footer widgets ([a5c627e](https://bitbucket.org/entrib/shopworx/commits/a5c627e5d195e23806d9d02cde529386ffac8239))
+* **origin:** added maintenace and custom dashboard reports ([67f9b80](https://bitbucket.org/entrib/shopworx/commits/67f9b809e94fff0f32f4ef7f629acb82d61a08ae))
 
 
 

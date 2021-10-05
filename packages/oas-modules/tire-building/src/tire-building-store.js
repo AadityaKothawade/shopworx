@@ -37,6 +37,51 @@ export default ({
       return false;
     },
 
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchRawMaterials: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'rawmaterial',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=planid=="${planid}"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
     fetchCarcassPlans: async ({
       commit, dispatch, getters, rootState,
     }) => {
@@ -51,7 +96,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
         },
         { root: true },
       );

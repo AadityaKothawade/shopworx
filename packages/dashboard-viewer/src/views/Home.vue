@@ -7,9 +7,10 @@
       :color="$vuetify.theme.dark ? '#121212' : 'white'"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp
@@ -53,6 +54,7 @@
         </v-row>
       </v-container>
     </v-main>
+    <dashboard-footer :text="footer.text" v-if="showFooter" />
   </v-app>
 </template>
 
@@ -64,11 +66,13 @@ import {
   mapGetters,
 } from 'vuex';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
+import DashboardFooter from '../components/DashboardFooter.vue';
 
 export default {
   name: 'Home',
   components: {
     DashboardConnectionStatus,
+    DashboardFooter,
   },
   data() {
     return {
@@ -98,10 +102,20 @@ export default {
     ...mapState('helper', ['dashboardLoading']),
     ...mapState('user', ['me']),
     ...mapGetters('user', ['myDashboards', 'isOnboardingComplete']),
-    shopworxLogo() {
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'footer']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
     illustration() {
       return this.$vuetify.theme.dark

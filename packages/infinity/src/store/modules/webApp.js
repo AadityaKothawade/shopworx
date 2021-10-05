@@ -15,6 +15,7 @@ export default ({
       planning: 'planningConfig',
       production: 'productionConfig',
       downtime: 'downtimeConfig',
+      manpower: 'manpowerConfig',
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
     },

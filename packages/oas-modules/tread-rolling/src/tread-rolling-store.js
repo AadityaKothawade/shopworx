@@ -1,0 +1,408 @@
+import { set } from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+
+export default ({
+  namespaced: true,
+  state: {
+    loading: false,
+    time: 0,
+    machine: '',
+    inflationLoading: false,
+    deflationLoading: false,
+    pendingLoading: false,
+    inflationError: false,
+    deflationError: false,
+    pendingError: false,
+    shifts: [],
+    machines: [],
+    inflationQueue: [],
+    deflationQueue: [],
+    pendingQueue: [],
+    selectedPlan: null,
+    lastRefreshedAt: null,
+  },
+  mutations: {
+    setLoading: set('loading'),
+    setMachine: set('machine'),
+    setTime: set('time'),
+    setInflationLoading: set('inflationLoading'),
+    setDeflationLoading: set('deflationLoading'),
+    setPendingLoading: set('pendingLoading'),
+    setInflationError: set('inflationError'),
+    setDeflationError: set('deflationError'),
+    setPendingError: set('pendingError'),
+    setShifts: set('shifts'),
+    setMachines: set('machines'),
+    setInflationQueue: set('inflationQueue'),
+    setDeflationQueue: set('deflationQueue'),
+    setPendingQueue: set('pendingQueue'),
+    setSelectedPlan: set('selectedPlan'),
+    setLastRefreshedAt: set('lastRefreshedAt'),
+  },
+  actions: {
+    fetchShifts: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'businesshours',
+          query: '?sortquery=sortindex==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setShifts', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?query=assetid==7',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const machines = sortArray(records, 'machinename')
+          .map((r) => r.machinename);
+        commit('setMachines', machines);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchQueueData: async ({
+      commit, dispatch, getters, rootState, state,
+    }) => {
+      commit('setLoading', true);
+      const { machine } = state;
+      const { calendar: { businessTime: { date } } } = rootState;
+      const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+      const [min, max] = getters.getDateRange([today, today]);
+      await Promise.all([
+        dispatch('fetchInflationQueue', { machine, min, max }),
+        dispatch('fetchDeflationQueue', { machine, min, max }),
+        dispatch('fetchPendingQueue', { machine, min, max }),
+      ]);
+      commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+      commit('setLoading', false);
+    },
+
+    fetchInflationQueue: async ({ commit, dispatch, state }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setInflationLoading', true);
+      commit('setInflationError', false);
+      // TODO: Auto populate asset id
+      const assetid = 7;
+      const { time } = state;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        let plans = data.results
+          .sort((a, b) => a.scheduledstart - b.scheduledstart)
+          .map(async (p) => {
+            const result = await dispatch(
+              'element/getRecords',
+              {
+                elementName: 'planning',
+                query: `?query=planid=="${p.curingplan}"`,
+              },
+              { root: true },
+            );
+            let cp = {};
+            if (result && result.length) {
+              [cp] = result;
+            }
+            let remainingtime = cp.lastcyclestart
+              ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
+              : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
+            if (p.requestedtime) {
+              remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+            }
+            return {
+              ...p,
+              ...cp,
+              remainingtime,
+              remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
+            };
+          });
+        plans = await Promise.all(plans);
+        plans = plans.filter((p) => (
+          p.remainingtime <= time
+          && (p.status !== 'complete'
+            || p.status !== 'abort')));
+        commit('setInflationQueue', plans);
+        commit('setInflationError', false);
+      } else {
+        commit('setInflationQueue', []);
+        commit('setInflationError', true);
+      }
+      commit('setInflationLoading', false);
+    },
+
+    fetchDeflationQueue: async ({ commit, dispatch, state }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setDeflationLoading', true);
+      commit('setDeflationError', false);
+      // TODO: Auto populate asset id
+      const assetid = 7;
+      const { time } = state;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'cycletime',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        const plans = data.results
+          .sort((a, b) => a.scheduledstart - b.scheduledstart)
+          .map((p) => {
+            let remainingtime = p.lastcyclestart
+              ? Math.ceil(((p.lastcyclestart - new Date().getTime()) / 60000) + p.curingtime)
+              : Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+            if (p.requestedtime) {
+              remainingtime = Math.ceil((p.treadscheduledstart - new Date().getTime()) / 60000);
+            }
+            return {
+              ...p,
+              remainingtime,
+              cycletime: parseFloat(p.curingtime, 10) + parseFloat(p.handlingtime, 10),
+              remainingquantity: p.plannedquantity - p.actualquantity,
+            };
+          })
+          .filter((p) => p.remainingtime <= time);
+        commit('setDeflationQueue', plans);
+        commit('setDeflationError', false);
+      } else {
+        commit('setDeflationQueue', []);
+        commit('setDeflationError', true);
+      }
+      commit('setDeflationLoading', false);
+    },
+
+    fetchPendingQueue: async ({ commit, dispatch }, {
+      machine,
+      min,
+      max,
+    }) => {
+      commit('setPendingLoading', true);
+      commit('setPendingError', false);
+      // TODO: Auto populate asset id
+      const assetid = 8;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        let inflationResults = data.results.map(async (d) => {
+          const plans = await dispatch(
+            'element/getRecords',
+            {
+              elementName: 'planning',
+              query: `?query=assetid==7%26%26curingplan=="${d.planid}"`,
+            },
+            { root: true },
+          );
+          return {
+            ...d,
+            hidden: plans && plans.length > 0,
+          };
+        });
+        inflationResults = await Promise.all(inflationResults);
+        commit('setPendingQueue', inflationResults.filter((p) => !p.hidden).sort((a, b) => a.sortindex - b.sortindex));
+        commit('setPendingError', false);
+      } else {
+        commit('setPendingQueue', []);
+        commit('setPendingError', true);
+      }
+      commit('setPendingLoading', false);
+    },
+
+    fetchPlan: async ({ commit, dispatch }, planId) => {
+      commit('setSelectedPlan', null);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=planid=="${planId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSelectedPlan', records[0]);
+        return true;
+      }
+      commit('setSelectedPlan', null);
+      return false;
+    },
+
+    updatePlan: async ({ dispatch, state, commit }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'planning',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        const { selectedPlan } = state;
+        commit('setSelectedPlan', {
+          ...selectedPlan,
+          ...payload,
+        });
+        return true;
+      }
+      return false;
+    },
+
+    createPlan: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'planning',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        const plan = await dispatch(
+          'element/getRecordById',
+          {
+            elementName: 'planning',
+            id: created.id,
+          },
+          { root: true },
+        );
+        return plan;
+      }
+      return false;
+    },
+
+    createNewCycle: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'cycletime',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+
+    updateCycle: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+
+    fetchPart: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    updatePart: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'part',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+  },
+  getters: {
+    getDateRange: ({ shifts }) => ([start, end]) => {
+      const [shift] = shifts.sort((a, b) => a.sortindex - b.sortindex);
+      const [hr, min] = shift.starttime.split(':');
+      const [sYear, sMonth, sDay] = start.split('-');
+      const [eYear, eMonth, eDay] = end.split('-');
+      const oneDayInMs = 86400000;
+      return [
+        new Date(
+          sYear,
+          sMonth - 1,
+          sDay,
+          parseInt(hr, 10),
+          parseInt(min, 10),
+          0,
+        ).getTime(),
+        new Date(
+          eYear,
+          eMonth - 1,
+          eDay,
+          parseInt(hr, 10),
+          parseInt(min, 10),
+          0,
+        ).getTime() + oneDayInMs,
+      ];
+    },
+  },
+});
