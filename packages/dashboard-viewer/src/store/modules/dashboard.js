@@ -215,7 +215,8 @@ export default ({
       );
       if (elements && elements.length) {
         const defaultElements = elements
-          .filter((elem) => elem.element.elementType === 'DEFAULT');
+          .filter((elem) => (elem.element.elementType === 'DEFAULT'
+          && elem.element.elementName.includes('process')));
         commit('setElements', defaultElements);
       }
     },

@@ -372,40 +372,6 @@ export default {
           },
         },
       ],
-      widgetTypes: [
-        {
-          name: 'Text',
-          value: 'Text',
-        },
-        {
-          name: 'Clock',
-          value: 'Clock',
-        },
-        {
-          name: 'Footer',
-          value: 'Footer',
-        },
-        {
-          name: 'Machine Production',
-          value: 'MachineProduction',
-        },
-        /* {
-          name: 'Machine OEE',
-          value: 'MachineOEE',
-        }, */
-        {
-          name: 'Machine Downtime',
-          value: 'MachineDowntime',
-        },
-        {
-          name: 'Machine Quality',
-          value: 'MachineQuality',
-        },
-        {
-          name: 'Process Parameter',
-          value: 'MachineProcessParameter',
-        },
-      ],
       titlesForValidation: [],
       dashboardLoading: false,
     };
@@ -414,6 +380,13 @@ export default {
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['mySolutions', 'roles', 'me']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
+    widgetTypes() {
+      const { htmlString } = this.me.customer;
+      if (htmlString) {
+        return JSON.parse(htmlString);
+      }
+      return [];
+    },
     logoSize() {
       return this.primaryLogo.size;
     },
