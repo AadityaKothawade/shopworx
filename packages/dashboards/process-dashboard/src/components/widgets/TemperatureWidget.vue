@@ -1,6 +1,5 @@
 <template>
   <v-card-text>
-    {{line1Series}}
     <highcharts
       v-if="options"
       :options="options"
