@@ -16,7 +16,7 @@ export default {
   name: 'ModelPredictions',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['rotation']),
+    ...mapState('processDashboard', ['gauge']),
   },
   mounted() {
   },
@@ -27,7 +27,7 @@ export default {
     chartType(val) {
       this.options.chart.type = val;
     },
-    rotation: {
+    gauge: {
       handler(val) {
         const { chart } = this.$refs.gauge;
         const [point] = chart.series[0].points;

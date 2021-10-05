@@ -15,19 +15,19 @@ export default {
   name: 'PressureWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['pressureSeries', 'newPressureData']),
+    ...mapState('processDashboard', ['line2Series', 'line2Data']),
   },
   mounted() {
   },
   watch: {
-    pressureSeries: {
+    line2Series: {
       deep: true,
       handler() {
         const { chart } = this.$refs.pressureChart;
         const [pressure] = chart.series;
         pressure.setData([]);
-        if (this.pressureSeries && this.pressureSeries.length) {
-          this.pressureSeries.forEach((data) => {
+        if (this.line2Series && this.line2Series.length) {
+          this.line2Series.forEach((data) => {
             const {
               time,
               value,
@@ -37,7 +37,7 @@ export default {
         }
       },
     },
-    newPressureData: {
+    line2Data: {
       deep: true,
       handler(val) {
         if (val && val.length) {

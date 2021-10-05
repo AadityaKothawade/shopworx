@@ -15,21 +15,21 @@ export default {
   name: 'TemperatureWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['temperatureSeries', 'newTemperatureData']),
+    ...mapState('processDashboard', ['line1Series', 'line1Data']),
   },
   mounted() {
   },
   beforeDestroy() {
   },
   watch: {
-    temperatureSeries: {
+    line1Series: {
       deep: true,
       handler() {
         const { chart } = this.$refs.temperatureChart;
         const [temprature] = chart.series;
         temprature.setData([]);
-        if (this.temperatureSeries && this.temperatureSeries.length) {
-          this.temperatureSeries.forEach((data) => {
+        if (this.line1Series && this.line1Series.length) {
+          this.line1Series.forEach((data) => {
             const {
               time,
               value,
@@ -39,7 +39,7 @@ export default {
         }
       },
     },
-    newTemperatureData: {
+    line1Data: {
       deep: true,
       handler(val) {
         if (val && val.length) {

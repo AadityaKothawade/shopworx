@@ -2,6 +2,7 @@
   <div style="height:100%">
     <process-dashboard-loading v-if="loading" />
     <template v-else>
+      <config-dialog />
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
@@ -12,21 +13,31 @@
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
 import ProcessDashboardLoading from './ProcessDashboardLoading.vue';
+import ConfigDialog from '../components/ConfigDialog.vue';
 
 export default {
-  name: 'rstProcessDashboardIndex',
+  name: 'ProcessDashboardIndex',
   components: {
     ProcessDashboardLoading,
+    ConfigDialog,
   },
   data() {
     return {
-      isFullScreen: false,
       loading: false,
       sseClient: null,
     };
   },
   computed: {
-    ...mapState('processDashboard', ['selectedTime', 'selectedSSESubstation']),
+    ...mapState('processDashboard', [
+      'selectedTime',
+      'substations',
+      'selectedSubstation',
+      'line1Param',
+      'line2Param',
+      'line3Param',
+      'gaugeParam',
+      'configured',
+    ]),
     id() {
       return this.$route.params.id;
     },
@@ -38,32 +49,52 @@ export default {
     }, 60000);
     await this.getServerTime();
     await this.getSubstations();
+    if (!this.selectedSubstation) {
+      this.setConfigured(false);
+      this.setConfigDrawer(true);
+    } else {
+      this.setConfigured(true);
+    }
+    // this.setQueryParams();
     this.loading = false;
   },
-  beforeMount() {
-    // this.sseInit();
-  },
   beforeDestroy() {
-    this.sseClient.close();
+    if (this.sseClient) {
+      this.sseClient.close();
+    }
   },
   watch: {
-    async selectedSSESubstation() {
-      this.loading = true;
-      if (this.sseClient) {
-        this.sseClient.close();
+    // eslint-disable-next-line
+    '$route'() {
+      this.setQueryParams();
+    },
+    async configured(val) {
+      if (val) {
+        this.loading = true;
+        if (this.sseClient) {
+          this.sseClient.close();
+        }
+        this.sseInit();
+        this.loading = false;
       }
-      // this.sseInit();
-      this.loading = false;
     },
   },
   methods: {
     ...mapMutations('processDashboard', [
-      'setNewTemperatureData',
-      'setNewPressureData',
-      'setNewSpeedData',
-      'setRotation',
+      'setLine1Data',
+      'setLine2Data',
+      'setLine3Data',
+      'setGauge',
+      'setConfigured',
     ]),
+    ...mapMutations('helper', ['setConfigDrawer']),
     ...mapActions('processDashboard', ['getSubstations', 'getServerTime']),
+    setQueryParams() {
+      const { query } = this.$route;
+      const { substation } = query;
+      this.$router.replace({ query }).catch(() => {});
+      this.setSelectedSubstation(substation);
+    },
     sseInit() {
       this.sseClient = new EventSource('/sse/process');
       this.readyState = this.sseClient.readyState;
@@ -72,8 +103,8 @@ export default {
           clearTimeout(this.timeout);
         }
       };
-      // this.sseClient.addEventListener('substation-258', (e) => {
-      this.sseClient.addEventListener(this.selectedSSESubstation, (e) => {
+      const channel = this.selectedSubstation.split('_')[1];
+      this.sseClient.addEventListener(channel, (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
         this.setEventData(eventData);
@@ -97,27 +128,27 @@ export default {
       }
     },
     async setEventData(data) {
-      const newTemperatureData = [];
-      const newPressureData = [];
-      const newSpeedData = [];
-      const rotation = +data.rpm;
+      const line1Data = [];
+      const line2Data = [];
+      const line3Data = [];
+      const gauge = +data[[this.gaugeParam]];
       const time = data.createdTimestamp.substring(11, 19);
-      newTemperatureData.push({
+      line1Data.push({
         time,
-        value: +data.temperature,
+        value: +data[this.line1Param],
       });
-      newPressureData.push({
+      line2Data.push({
         time,
-        value: +data.pressure,
+        value: +data[this.line2Param],
       });
-      newSpeedData.push({
+      line3Data.push({
         time,
-        value: +data.rpm,
+        value: +data[this.line3Param],
       });
-      this.setNewTemperatureData(newTemperatureData);
-      this.setNewPressureData(newPressureData);
-      this.setNewSpeedData(newSpeedData);
-      this.setRotation(rotation);
+      this.setLine1Data(line1Data);
+      this.setLine2Data(line2Data);
+      this.setLine3Data(line3Data);
+      this.setGauge(gauge);
     },
   },
 };

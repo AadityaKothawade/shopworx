@@ -15,21 +15,21 @@ export default {
   name: 'speedWidget',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['speedSeries', 'newSpeedData']),
+    ...mapState('processDashboard', ['line3Series', 'line3Data']),
   },
   mounted() {
   },
   beforeDestroy() {
   },
   watch: {
-    speedSeries: {
+    line3Series: {
       deep: true,
       handler() {
         const { chart } = this.$refs.speedChart;
         const [speed] = chart.series;
         speed.setData([]);
-        if (this.speedSeries && this.speedSeries.length) {
-          this.speedSeries.forEach((data) => {
+        if (this.line3Series && this.line3Series.length) {
+          this.line3Series.forEach((data) => {
             const {
               time,
               value,
@@ -39,7 +39,7 @@ export default {
         }
       },
     },
-    newSpeedData: {
+    line3Data: {
       deep: true,
       handler(val) {
         if (val && val.length) {

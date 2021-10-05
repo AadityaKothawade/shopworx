@@ -6,31 +6,37 @@ export default ({
   namespaced: true,
   state: {
     substations: [],
+    elements: [],
     selectedSubstation: null,
-    selectedSSESubstation: null,
     currentShift: null,
     currentTime: null,
-    temperatureSeries: [],
-    pressureSeries: [],
-    speedSeries: [],
-    rotation: 0,
-    newTemperatureData: [],
-    newPressureData: [],
-    newSpeedData: [],
+    line1Param: null,
+    line2Param: null,
+    line3Param: null,
+    gaugeParam: null,
+    line1Series: [],
+    line2Series: [],
+    line3Series: [],
+    gauge: 0,
+    line1Data: [],
+    line2Data: [],
+    line3Data: [],
+    configured: false,
   },
   mutations: {
     setSubstations: set('substations'),
+    setElements: set('elements'),
     setCurrentShift: set('currentShift'),
     setCurrentTime: set('currentTime'),
-    setTemperatureSeries: set('temperatureSeries'),
-    setPressureSeries: set('pressureSeries'),
-    setSpeedSeries: set('speedSeries'),
-    setRotation: set('rotation'),
-    setNewTemperatureData: set('newTemperatureData'),
-    setNewPressureData: set('newPressureData'),
-    setNewSpeedData: set('newSpeedData'),
+    setLine1Series: set('line1Series'),
+    setLine2Series: set('line2Series'),
+    setLine3Series: set('line3Series'),
+    setGauge: set('gauge'),
+    setLine1Data: set('line1Data'),
+    setLine2Data: set('line2Data'),
+    setLine3Data: set('line3Data'),
     setSelectedSubstation: set('selectedSubstation'),
-    setSelectedSSESubstation: set('selectedSSESubstation'),
+    setConfigured: set('configured'),
   },
   actions: {
     getSubstations: async ({ commit, dispatch }) => {
@@ -46,55 +52,73 @@ export default ({
           value: `process_${ss.id}`,
         }));
         commit('setSubstations', substations);
-        commit('setSelectedSubstation', substations[0].value);
-        commit('setSelectedSSESubstation', substations[0].value.split('_')[1]);
-        // dispatch('getInitialData', 'process_substation-258');
-        dispatch('getInitialData', substations[0]);
+        await dispatch('getElements');
         return true;
       }
       return false;
     },
-    getInitialData: async ({ commit, dispatch }, sunstationID) => {
-      commit('setTemperatureSeries', []);
-      commit('setPressureSeries', []);
-      commit('setSpeedSeries', []);
-      commit('setRotation', 0);
 
-      commit('setNewTemperatureData', []);
-      commit('setNewPressureData', []);
-      commit('setNewSpeedData', []);
+    getElements: async ({ commit, rootState, dispatch }) => {
+      const { activeSite } = rootState.user;
+      const elements = await dispatch(
+        'element/getElementsBySite',
+        activeSite,
+        { root: true },
+      );
+      if (elements && elements.length) {
+        const defaultElements = elements
+          .filter((elem) => (elem.element.elementType === 'DEFAULT'
+          && elem.element.elementName.includes('process')));
+        commit('setElements', defaultElements);
+      }
+    },
+
+    getInitialData: async ({ commit, dispatch, state }, substationId) => {
+      const {
+        line1Param,
+        line2Param,
+        line3Param,
+        gaugeParam,
+      } = state;
+      commit('setLine1Series', []);
+      commit('setLine2Series', []);
+      commit('setLine3Series', []);
+      commit('setGauge', 0);
+      commit('setLine1Data', []);
+      commit('setLine2Data', []);
+      commit('setLine3Data', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: sunstationID,
+          elementName: substationId,
           query: '?sortquery=createdTimestamp==-1&pagenumber=1&pagesize=100',
         },
         { root: true },
       );
       if (records && records.length) {
-        const temperatureSeries = [];
-        const pressureSeries = [];
-        const speedSeries = [];
-        const rotation = +records[0].rpm;
+        const line1Series = [];
+        const line2Series = [];
+        const line3Series = [];
+        const gauge = +records[0][gaugeParam];
         records.forEach((row) => {
           const time = row.createdTimestamp.substring(11, 19);
-          temperatureSeries.unshift({
+          line1Series.unshift({
             time,
-            value: +row.temperature,
+            value: +row[line1Param],
           });
-          pressureSeries.unshift({
+          line2Series.unshift({
             time,
-            value: +row.pressure,
+            value: +row[line2Param],
           });
-          speedSeries.unshift({
+          line3Series.unshift({
             time,
-            value: +row.rpm,
+            value: +row[line3Param],
           });
         });
-        commit('setTemperatureSeries', temperatureSeries);
-        commit('setPressureSeries', pressureSeries);
-        commit('setSpeedSeries', speedSeries);
-        commit('setRotation', rotation);
+        commit('setLine1Series', line1Series);
+        commit('setLine2Series', line2Series);
+        commit('setLine3Series', line3Series);
+        commit('setGauge', gauge);
       }
     },
 
