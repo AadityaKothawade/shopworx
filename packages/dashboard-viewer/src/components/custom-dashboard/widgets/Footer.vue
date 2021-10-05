@@ -30,14 +30,14 @@
         <template v-if="data.config.showShift">|</template>
       </div>
       <div v-if="data.config.showShift">
-        Shift 1
+        {{ currentShift }}
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 /* eslint-disable */
 export default {
   name: 'footer-widget',
@@ -53,6 +53,7 @@ export default {
   },
 
   computed: {
+    ...mapState('helper', ['currentShift']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText']),
     logoName() {
       return this.$vuetify.theme.dark
@@ -64,7 +65,7 @@ export default {
     },
   },
 
-  mounted() {
+  async mounted() {
     this.updateTime();
     setInterval(this.updateTime, 1000);
   },

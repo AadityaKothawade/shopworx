@@ -2,19 +2,19 @@
   <div>
     <v-checkbox
       v-model="config.showShift"
-      label="Show shift name"
+      label="Display shift name"
       @change="sendData"
       hide-details
     ></v-checkbox>
     <v-checkbox
       v-model="config.showDate"
-      label="show date"
+      label="Display date"
       @change="sendData"
       hide-details
     ></v-checkbox>
     <v-checkbox
       v-model="config.showTime"
-      label="Show time"
+      label="Display time"
       @change="sendData"
       hide-details
     ></v-checkbox>

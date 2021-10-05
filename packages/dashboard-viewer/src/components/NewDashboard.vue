@@ -382,6 +382,10 @@ export default {
           value: 'Clock',
         },
         {
+          name: 'Footer',
+          value: 'Footer',
+        },
+        {
           name: 'Machine Production',
           value: 'MachineProduction',
         },

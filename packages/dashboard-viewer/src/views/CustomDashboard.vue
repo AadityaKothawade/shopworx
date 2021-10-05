@@ -1,16 +1,18 @@
 <template>
   <div>
+    <dashboard-connection-status />
     <router-view />
   </div>
 </template>
 
 <script>
 import { mapActions, mapState } from 'vuex';
+import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
 
 export default {
   name: 'CustomDashboard',
-  data() {
-    return {};
+  components: {
+    DashboardConnectionStatus,
   },
   computed: {
     ...mapState('user', ['me']),
