@@ -87,13 +87,11 @@ export default {
     ...mapMutations('helper', ['setConfigDrawer']),
     ...mapActions('processDashboard', ['getSubstations', 'getServerTime', 'getInitialData']),
     async refreshData() {
-      this.loading = true;
       if (this.sseClient) {
         this.sseClient.close();
       }
       await this.getInitialData();
       this.sseInit();
-      this.loading = false;
     },
     setQueryParams() {
       this.setConfigured(false);
@@ -114,6 +112,11 @@ export default {
           this.setConfigDrawer(true);
         }
       } else {
+        this.setSelectedSubstation('');
+        this.setGaugeParam('');
+        this.setLine1Param('');
+        this.setLine2Param('');
+        this.setLine3Param('');
         this.setConfigDrawer(true);
       }
     },

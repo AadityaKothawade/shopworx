@@ -1,5 +1,6 @@
 <template>
   <v-card-text>
+    {{line1Series}}
     <highcharts
       v-if="options"
       :options="options"
@@ -31,13 +32,12 @@ export default {
     },
     line1Series: {
       deep: true,
-      handler() {
-        console.log(this.line1Series);
-        const { chart } = this.$refs.temperatureChart;
+      handler(val) {
+        const chart = this.$refs?.temperatureChart?.chart;
         const [temprature] = chart.series;
         temprature.setData([]);
-        if (this.line1Series && this.line1Series.length) {
-          this.line1Series.forEach((data) => {
+        if (val && val.length) {
+          val.forEach((data) => {
             const {
               time,
               value,

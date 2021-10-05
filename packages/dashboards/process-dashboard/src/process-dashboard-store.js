@@ -101,7 +101,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        console.log(records);
         const line1Series = [];
         const line2Series = [];
         const line3Series = [];
@@ -121,7 +120,6 @@ export default ({
             value: +row[line3Param],
           });
         });
-        console.log(line1Series);
         commit('setLine1Series', line1Series);
         commit('setLine2Series', line2Series);
         commit('setLine3Series', line3Series);

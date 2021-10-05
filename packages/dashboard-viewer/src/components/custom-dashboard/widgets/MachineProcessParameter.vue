@@ -149,10 +149,10 @@ export default {
     },
 
     setOptions(val) {
-      const min = this.parameter[0].min;
-      const max = this.parameter[0].max;
-      const criticalmax = this.parameter[0].criticalmax;
-      const criticalmin = this.parameter[0].criticalmin;
+      const min = this.parameter?.[0]?.min || 0;
+      const max = this.parameter?.[0]?.max || 0;
+      const criticalmax = this.parameter?.[0]?.criticalmax || 0;
+      const criticalmin = this.parameter?.[0]?.criticalmin || 0;
       const minScale = min ? min - (min * 0.05) : 0;
       const maxScale = max ? max + (min * 0.05) : 100;
       if (this.data.config.chart_type.value === 'line') {
