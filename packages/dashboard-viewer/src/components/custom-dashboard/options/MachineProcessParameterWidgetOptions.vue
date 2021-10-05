@@ -117,10 +117,12 @@ export default {
   methods: {
     ...mapActions('dashboard', ['getElements', 'getParameter']),
     getTags(val) {
+      const tagTypes = ['Int', 'Float', 'Double', 'Long'];
       const element = val.name;
       const elem = this.elements.find((e) => e.element.elementName === element);
       if (elem) {
         this.tags = elem.tags
+          .filter((t) => tagTypes.includes(t.emgTagType))
           .sort((a, b) => a.tagOrder - b.tagOrder)
           .map((t) => ({
             name: t.tagName,
