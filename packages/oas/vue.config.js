@@ -11,6 +11,13 @@ module.exports = {
           '^/server': '',
         },
       },
+      '/assets': {
+        target: 'http://192.168.1.161/assets',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/assets': '',
+        },
+      },
       '/sse': {
         target: 'http://192.168.1.161/sse',
         changeOrigin: true,

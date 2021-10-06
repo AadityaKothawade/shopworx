@@ -3,28 +3,45 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
-
-**Note:** Version bump only for package @shopworx/customer-add-new
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 
 
-
-
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
-
-**Note:** Version bump only for package @shopworx/customer-add-new
-
-
-
-
-
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
 
 
 ### Features
 
-* **origin:** added maintenace dashboard reports ([36d3e19](https://bitbucket.org/entrib/shopworx/commits/36d3e1934cdc4ec9df70ee83adda0ca05c789fa0))
+* **origin:** added production reports for custom dashboard ([ea37087](https://bitbucket.org/entrib/shopworx/commits/ea37087796ebad5f69f5fde3d28e0b7c0d0bde16))
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **origin:** added production reports for custom dashboard ([ea37087](https://bitbucket.org/entrib/shopworx/commits/ea37087796ebad5f69f5fde3d28e0b7c0d0bde16))
+
+
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Features
+
+* **custom-dashboard:** added drag and drop feature ([7d968ef](https://bitbucket.org/entrib/shopworx/commits/7d968ef099a923a03736f17b5bedd02728faafaa))
+* **energy-dashboard:** added machine descriotion as card title ([f766c28](https://bitbucket.org/entrib/shopworx/commits/f766c280a5ea28cad673917e642ff1de080de961))
+* **maintenance-dashboard:** added maintenance dashboard widgets ([2068588](https://bitbucket.org/entrib/shopworx/commits/2068588f1693dfb9251297f41376734aabfd5a81))
+* **origin:** added maintenace and custom dashboard reports ([67f9b80](https://bitbucket.org/entrib/shopworx/commits/67f9b809e94fff0f32f4ef7f629acb82d61a08ae))
 
 
 

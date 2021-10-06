@@ -1,7 +1,7 @@
 <template>
   <v-card flat class="transparent">
     <div class="display-1 mb-4 font-weight-medium text-center primary--text">
-      {{ $t('register.password.title') }}
+      {{ $t('register.password.title', { text: primaryText }) }}
     </div>
     <validation-observer #default="{ handleSubmit }">
       <v-form @submit.prevent="handleSubmit(onUpdatePassword)">
@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   name: 'UpdatePassword',
@@ -73,6 +73,9 @@ export default {
       loading: false,
       confirmPassword: '',
     };
+  },
+  computed: {
+    ...mapGetters('helper', ['primaryText']),
   },
   methods: {
     ...mapActions('user', ['updatePassword']),

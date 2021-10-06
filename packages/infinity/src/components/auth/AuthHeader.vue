@@ -6,8 +6,9 @@
   >
     <v-spacer></v-spacer>
     <img
-      :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+      :src="`/assets/logo/${logoName}.png`"
       contain
+      :alt="altText"
       height="52"
     />
     <v-spacer></v-spacer>
@@ -15,13 +16,19 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
+
 export default {
   name: 'AuthHeader',
   computed: {
-    shopworxLogo() {
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
   },
 };

@@ -3,25 +3,77 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
-
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 
+### Bug Fixes
+
+* **custom dashboard:** show dashboard footer if applicable ([39b1ea8](https://bitbucket.org/entrib/shopworx/commits/39b1ea807685ece9a9e13c19f5a629bb134e2248))
+* **dashboard-viewer:** fix custom date range issue when show dashboard. ([fdef080](https://bitbucket.org/entrib/shopworx/commits/fdef0803cc704ab0a27214b9822beff0bd7d4636))
+* **dashboard-viewer:** QA0-I756 | fixed shiftname alignment for widget ([a8b042a](https://bitbucket.org/entrib/shopworx/commits/a8b042af13ae0638cf10c6b88a6fec8d7f57c747))
+* **dashboard-viewer:** QA0-I757 | Edit functionality issues ([658a7a7](https://bitbucket.org/entrib/shopworx/commits/658a7a7a455f33b1dfcae1cca11741d4102aaf34))
+* **dashboard-viewer:** QA0-I758 - added validation ([3c7e211](https://bitbucket.org/entrib/shopworx/commits/3c7e2110dd5bfd2cb3bf5dbb5baa9d587c1d3c28))
+* **dashboard-viewer:** QA0-I761 | popup should not get closed by clicking outside the popup ([c480e30](https://bitbucket.org/entrib/shopworx/commits/c480e3069865b91a73c0c0085adb41b01f5521cf))
+* **footer widget:** fixed display of current shift in the footer ([bd5b42d](https://bitbucket.org/entrib/shopworx/commits/bd5b42dedae14d4e92dcf104a21f649ee3672dd4))
+* **ktd:** fixed logo + curing pending queue ([b3edfc6](https://bitbucket.org/entrib/shopworx/commits/b3edfc6d0d38e612851a6d140cfb67b28444e638))
+* **process widget:** filter numeric tags ([fabb0fb](https://bitbucket.org/entrib/shopworx/commits/fabb0fb5d2809934a3c05608ceb49f60f9024099))
+* **process widget:** watch data on change ([b0be407](https://bitbucket.org/entrib/shopworx/commits/b0be4076071e0ef941598504c6758244b4425efa))
+
+
+### Features
+
+* **custom dashboard:** fetch widgets from customer table in psql [TEMP] ([9a1f432](https://bitbucket.org/entrib/shopworx/commits/9a1f432d55ae007a5af18d85fe0838f236436c94))
+* **dashboard-viewer:** added process parameter widget ([82e538b](https://bitbucket.org/entrib/shopworx/commits/82e538b8dd630aa293c87208e8ea08c54cf84b5b))
+* **dashboard-viewer:** updated the viewer to work off UI config ([67f77be](https://bitbucket.org/entrib/shopworx/commits/67f77be6f49f5ff1b5ab96ab9258a477f3752ef2))
+* **dashboard-viewer:** updated to work off white labeling config ([3829737](https://bitbucket.org/entrib/shopworx/commits/3829737bf3888e974cf408aa97d8c920923d09a8))
+* **oas:** added white label support ([c5ca66a](https://bitbucket.org/entrib/shopworx/commits/c5ca66a8940a5c2a423835f434e7216768e4b07a))
 
 
 
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
-
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
 
 
+### Features
+
+* **dashboard-viewer:** added machine production widget ([e8affd2](https://bitbucket.org/entrib/shopworx/commits/e8affd2e758f5e035337ff5e9ae4867d74200693))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
 
 
 
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
-**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **dashboard-viewer:** added machine production widget ([e8affd2](https://bitbucket.org/entrib/shopworx/commits/e8affd2e758f5e035337ff5e9ae4867d74200693))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+
+
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** added standard as default tab for dashboard list ([71dd341](https://bitbucket.org/entrib/shopworx/commits/71dd341e3d2e7a7d58a47555ed83b72e3fa53d5a))
+
+
+### Features
+
+* **custom-dashboard:** added drag and drop feature ([7d968ef](https://bitbucket.org/entrib/shopworx/commits/7d968ef099a923a03736f17b5bedd02728faafaa))
+* **dashboard-viewer:** added machine quality widget ([0edb65c](https://bitbucket.org/entrib/shopworx/commits/0edb65ce6f6b3b5cc9d855f17e7bb54f4c817d83))
+* **new-dashboard:** added machine downtime widget ([f46523c](https://bitbucket.org/entrib/shopworx/commits/f46523cecb76452010e3235d538c78f18a74db58))
+* **new-dashboard:** added machine rejection widget ([8380829](https://bitbucket.org/entrib/shopworx/commits/8380829786241682eea6718a06393e9342ecd754))
+* **new-dashboard:** added production and footer widgets ([a5c627e](https://bitbucket.org/entrib/shopworx/commits/a5c627e5d195e23806d9d02cde529386ffac8239))
+* **origin:** added maintenace and custom dashboard reports ([67f9b80](https://bitbucket.org/entrib/shopworx/commits/67f9b809e94fff0f32f4ef7f629acb82d61a08ae))
 
 
 

@@ -1,8 +1,8 @@
 import Vue from 'vue';
 import ReportViewer from '@shopworx/report-viewer';
+import Rework from '@shopworx/rework';
 import Curing from '@shopworx/curing';
-import Inflation from '@shopworx/inflation';
-import Deflation from '@shopworx/deflation';
+import TreadRolling from '@shopworx/tread-rolling';
 import TireBuilding from '@shopworx/tire-building';
 import store from './store';
 import router from './router';
@@ -20,13 +20,13 @@ Vue.use(Curing, {
   i18n,
 });
 
-Vue.use(Deflation, {
+Vue.use(Rework, {
   router,
   store,
   i18n,
 });
 
-Vue.use(Inflation, {
+Vue.use(TreadRolling, {
   router,
   store,
   i18n,

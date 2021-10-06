@@ -49,6 +49,10 @@ class UserService {
     return this.request.post('/server/role', payload);
   }
 
+  createWebAppAccess(payload) {
+    return this.request.post('/server/webappaccess', payload);
+  }
+
   updateRole(payload) {
     return this.request.put('/server/role', payload);
   }

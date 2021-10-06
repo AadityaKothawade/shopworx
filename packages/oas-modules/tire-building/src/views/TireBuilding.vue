@@ -7,7 +7,7 @@
     disable-pagination
     hide-default-footer
     fixed-header
-    height="calc(100vh - 128px)"
+    height="calc(100vh - 112px)"
   >
     <template #loading>
       Fetching Carcass plans...
@@ -43,7 +43,7 @@
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
-          name: 'tirebuildingdetails',
+          name: 'tirebuildingDetails',
           params: { id: item.planid }
         })">
         <v-icon left small>mdi-open-in-new</v-icon>
@@ -108,7 +108,6 @@ export default {
   computed: {
     ...mapState('tireBuilding', [
       'loading',
-      'error',
       'carcassPlans',
     ]),
     notFoundIllustration() {

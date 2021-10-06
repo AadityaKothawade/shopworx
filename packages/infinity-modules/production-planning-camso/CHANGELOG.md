@@ -1,0 +1,22 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **ktd:** fixed logo + curing pending queue ([b3edfc6](https://bitbucket.org/entrib/shopworx/commits/b3edfc6d0d38e612851a6d140cfb67b28444e638))
+* **ktd:** fixed plan execution workflow for curing and tread ([ed1db96](https://bitbucket.org/entrib/shopworx/commits/ed1db967bbb08d10c5b586d9089a53fc0a5b5c65))
+* **ktd:** fixed planning, manpower and oas ([d949801](https://bitbucket.org/entrib/shopworx/commits/d9498015b44c8e4056ba830d282ae084418000c3))
+* **planning:** group plans on pid ([89274cd](https://bitbucket.org/entrib/shopworx/commits/89274cd1d06ac49b1f5924722e79a9577cdf22ac))
+* **planning:** search part on part number ([bf7f92c](https://bitbucket.org/entrib/shopworx/commits/bf7f92c10058adbd906c59ffd61981b242d20afa))
+* **production-planning-camso:** fixed add, edit and duplicate plan ([9b9c3da](https://bitbucket.org/entrib/shopworx/commits/9b9c3da1d9c65900929aac40d0bc4db0f4717ad9))
+* **tread-rolling:** fixed tread status display ([2107f85](https://bitbucket.org/entrib/shopworx/commits/2107f85d6c9afaac44cfa858e4a39f75eb383e3f))
+
+
+### Features
+
+* **dashboard-viewer:** added process parameter widget ([82e538b](https://bitbucket.org/entrib/shopworx/commits/82e538b8dd630aa293c87208e8ea08c54cf84b5b))

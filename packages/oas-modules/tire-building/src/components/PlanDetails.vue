@@ -5,7 +5,12 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
-      <add-building-material :disabled="loading || submitted" />
+      <add-building-material
+        :disabled="loading || submitted"
+        :part="cycletime.partnumber"
+        :buildingMaterial="buildingMaterial"
+        @on-add="onAddMaterial"
+      />
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -43,6 +48,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="yyRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -55,6 +61,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -66,6 +73,7 @@
                   v-model="factoryCode"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="factoryRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -78,6 +86,7 @@
                   type="number"
                   single-line
                   :disabled="loading || submitted"
+                  :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
                 ></v-text-field>
@@ -183,7 +192,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted"
+              :disabled="!isValid || submitted || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -217,7 +226,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapGetters } from 'vuex';
 import { dayOfYear, formatDate } from '@shopworx/services/util/date.service';
 import AddBuildingMaterial from './AddBuildingMaterial.vue';
 
@@ -230,6 +239,8 @@ export default {
   data() {
     return {
       isValid: false,
+      isValidStrip: false,
+      fetching: false,
       loading: false,
       cardHeight: '52px',
       alert: {
@@ -240,12 +251,13 @@ export default {
       submitted: false,
       yy: '',
       ddd: '',
-      factoryCode: 'F',
+      factoryCode: '',
       serialNumber: '',
       cycletime: {
         metalstrip: '',
         weight: '',
       },
+      buildingMaterial: {},
       newCycleStarted: false,
       newQuantity: 0,
       yyRules: [
@@ -258,7 +270,7 @@ export default {
       ],
       factoryRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.toUpperCase() === 'F')) || 'Invalid',
+        (v) => (v && (v.length === 1)) || 'Invalid',
       ],
       snoRules: [
         (v) => !!v || 'Required',
@@ -271,6 +283,7 @@ export default {
     };
   },
   async created() {
+    this.fetching = true;
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
@@ -281,11 +294,21 @@ export default {
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
+    const lastCycle = await this.fetchLastCycle(this.id);
+    this.buildingMaterial = {
+      sapno: lastCycle?.sapno || '',
+      drumwidth: lastCycle?.sapno || '',
+      drumdia: lastCycle?.sapno || '',
+      drumcircum: lastCycle?.sapno || '',
+      rawmaterials: lastCycle?.rawmaterials || [],
+    };
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
     this.ddd = dayOfYear(new Date(today));
     this.ddd = this.ddd.toString().padStart(3, '0');
+    this.factoryCode = this.siteName;
+    this.fetching = false;
   },
   beforeDestroy() {
     this.alert = {
@@ -295,6 +318,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('tireBuilding', ['selectedPlan']),
@@ -339,7 +363,41 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('tireBuilding', ['updatePlan', 'createNewCycle']),
+    ...mapActions('tireBuilding', ['updatePlan', 'createNewCycle', 'fetchMetalStripRecords', 'fetchLastCycle']),
+    onAddMaterial(e) {
+      this.buildingMaterial = e;
+    },
+    async assignMetalStrip() {
+      const isValidYy = this.yy && this.yy.length === 2;
+      const isValidDdd = this.ddd && this.ddd.length === 3;
+      const isValidFactoryCode = this.factoryCode && this.factoryCode.length === 1;
+      const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
+      if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
+        this.isValidStrip = true;
+        this.fetching = true;
+        this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
+        const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        this.isValidStrip = !isCarcassRecord;
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (this.isValidStrip) {
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
+            type: 'success',
+          };
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
+            type: 'error',
+          };
+        }
+        this.fetching = false;
+      } else {
+        this.cycletime.metalstrip = '';
+      }
+    },
     clear() {
       this.serialNumber = '';
       this.cycletime.weight = '';
@@ -365,7 +423,7 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const status = this.newQuantity === this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await Promise.all([
           this.updatePlan({
             // eslint-disable-next-line
@@ -379,6 +437,7 @@ export default {
           }),
           this.createNewCycle({
             ...this.cycletime,
+            ...this.buildingMaterial,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             quantity: this.newQuantity,
             timestamp: this.serverTime,
@@ -416,8 +475,18 @@ export default {
         }
       },
     },
+    yy() {
+      this.assignMetalStrip();
+    },
+    ddd() {
+      this.assignMetalStrip();
+    },
     factoryCode(val) {
       this.factoryCode = val ? val.toUpperCase() : '';
+      this.assignMetalStrip();
+    },
+    serialNumber() {
+      this.assignMetalStrip();
     },
   },
 };

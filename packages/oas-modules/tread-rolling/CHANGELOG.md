@@ -1,0 +1,67 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **ktd:** fixed plan execution workflow for curing and tread ([ed1db96](https://bitbucket.org/entrib/shopworx/commits/ed1db967bbb08d10c5b586d9089a53fc0a5b5c65))
+* **ktd:** fixed planning, manpower and oas ([d949801](https://bitbucket.org/entrib/shopworx/commits/d9498015b44c8e4056ba830d282ae084418000c3))
+* **KTD:** fixed metal strip validation ([aa17b78](https://bitbucket.org/entrib/shopworx/commits/aa17b7895daf759c0d99b5a11f8af27a61b7c060))
+* **KTD:** fixed tr weight ([9ca6c04](https://bitbucket.org/entrib/shopworx/commits/9ca6c046ea3eb8870803daa7d5e65639484d70d5))
+* **oas:** fixed factory code validation ([73bc57c](https://bitbucket.org/entrib/shopworx/commits/73bc57c6f55efcac82dae058ad7b78e0f4a62528))
+* **oas:** fixed gt inventory for curing ([3ce1875](https://bitbucket.org/entrib/shopworx/commits/3ce18756190238eaab897d303e331cc31d0d13fc))
+* **oas:** fixed gt request for curing ([3d52e78](https://bitbucket.org/entrib/shopworx/commits/3d52e7841200feb5171585143fa030e85183d854))
+* **oas-ktd:** fixed time validations for curing ([69d9697](https://bitbucket.org/entrib/shopworx/commits/69d969762cc66dd17d69ceb811b8e4e7caa49851))
+* **tread:** add curing plan id to tread plan ([5645a9f](https://bitbucket.org/entrib/shopworx/commits/5645a9f78bd35288dd5b39167c013e017b151bab))
+* **tread-rolling:** fixed inflation and defaltion cycletime update ([f79ba9e](https://bitbucket.org/entrib/shopworx/commits/f79ba9e2660e104ba3f96ef8a50a525503012b59))
+* **tread-rolling:** fixed tread status display ([2107f85](https://bitbucket.org/entrib/shopworx/commits/2107f85d6c9afaac44cfa858e4a39f75eb383e3f))
+
+
+### Features
+
+* **dashboard-viewer:** added process parameter widget ([82e538b](https://bitbucket.org/entrib/shopworx/commits/82e538b8dd630aa293c87208e8ea08c54cf84b5b))
+* **oas:** updated default factory code to site name ([5f2eb6c](https://bitbucket.org/entrib/shopworx/commits/5f2eb6c8e704a81c28a695daa398e826c5609ef5))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+**Note:** Version bump only for package @shopworx/tread-rolling
+
+
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+**Note:** Version bump only for package @shopworx/tread-rolling
+
+
+
+
+
+## [4.3.11](https://bitbucket.org/entrib/shopworx/compare/v4.3.10...v4.3.11) (2021-08-11)
+
+
+### Features
+
+* **building-tire:** added carcass validations ([d901ef9](https://bitbucket.org/entrib/shopworx/commits/d901ef97b5ff9c890f205fdbf4f051258f25b67a))
+* **tread-rolling:** added cycle submission for carcass ([952b61f](https://bitbucket.org/entrib/shopworx/commits/952b61f55e3ff7cc39f99fa33ea0070b90394478))
+
+
+
+
+
+## [4.3.10](https://bitbucket.org/entrib/shopworx/compare/v4.3.9...v4.3.10) (2021-07-29)
+
+**Note:** Version bump only for package @shopworx/tread-rolling
