@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **auth:** added ios native context for login ([fddce62](https://bitbucket.org/entrib/shopworx/commits/fddce62e021f14b6cf2f6914f325374e0b1c4187))
+* **auth:** fixed logout context for iOS ([d0b25b0](https://bitbucket.org/entrib/shopworx/commits/d0b25b00748d2ce2e647bdaddc2edc5fd6e0666d))
+* **ktd:** fixed logo + curing pending queue ([b3edfc6](https://bitbucket.org/entrib/shopworx/commits/b3edfc6d0d38e612851a6d140cfb67b28444e638))
+* **ktd:** fixed planning, manpower and oas ([d949801](https://bitbucket.org/entrib/shopworx/commits/d9498015b44c8e4056ba830d282ae084418000c3))
+
+
+### Features
+
+* **auth:** enabled login API for iOS ([ff0821e](https://bitbucket.org/entrib/shopworx/commits/ff0821e8cb077b19373935b6d10a44c6de24e54c))
+* **dashboard-viewer:** updated to work off white labeling config ([3829737](https://bitbucket.org/entrib/shopworx/commits/3829737bf3888e974cf408aa97d8c920923d09a8))
+* **infinity:** added dynamic white labeling support ([5fbee45](https://bitbucket.org/entrib/shopworx/commits/5fbee4558d2e87566a72051f176352f6de073869))
+* **infinity:** added KTD planning and manpower app ([c08e83d](https://bitbucket.org/entrib/shopworx/commits/c08e83ddb7ab45a54eb3a521f0b738ac56306a37))
+* **infinity:** added support for apps with absolute href ([3ff6e5c](https://bitbucket.org/entrib/shopworx/commits/3ff6e5ce87fcaf5efe575ce5b5cb7e1f43755640))
+* **oas:** added white label support ([c5ca66a](https://bitbucket.org/entrib/shopworx/commits/c5ca66a8940a5c2a423835f434e7216768e4b07a))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
 # [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 

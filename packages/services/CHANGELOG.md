@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **process widget:** watch data on change ([b0be407](https://bitbucket.org/entrib/shopworx/commits/b0be4076071e0ef941598504c6758244b4425efa))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
 # [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 

@@ -3,6 +3,81 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **auth:** added ios native context for login ([fddce62](https://bitbucket.org/entrib/shopworx/commits/fddce62e021f14b6cf2f6914f325374e0b1c4187))
+* **auth:** fixed logout context for iOS ([d0b25b0](https://bitbucket.org/entrib/shopworx/commits/d0b25b00748d2ce2e647bdaddc2edc5fd6e0666d))
+* **curing:** fixed valid strip check ([5823205](https://bitbucket.org/entrib/shopworx/commits/58232055e6eed62f5d76e57bf0c3b42653188480))
+* **curing:** fixed view parameters display ([1f635e8](https://bitbucket.org/entrib/shopworx/commits/1f635e892fa0373b7137816ff2557e4d0a7db83d))
+* **custom dashboard:** show dashboard footer if applicable ([39b1ea8](https://bitbucket.org/entrib/shopworx/commits/39b1ea807685ece9a9e13c19f5a629bb134e2248))
+* **dashboard-viewer:** fix custom date range issue when show dashboard. ([fdef080](https://bitbucket.org/entrib/shopworx/commits/fdef0803cc704ab0a27214b9822beff0bd7d4636))
+* **dashboard-viewer:** QA0-I756 | fixed shiftname alignment for widget ([a8b042a](https://bitbucket.org/entrib/shopworx/commits/a8b042af13ae0638cf10c6b88a6fec8d7f57c747))
+* **dashboard-viewer:** QA0-I757 | Edit functionality issues ([658a7a7](https://bitbucket.org/entrib/shopworx/commits/658a7a7a455f33b1dfcae1cca11741d4102aaf34))
+* **dashboard-viewer:** QA0-I758 - added validation ([3c7e211](https://bitbucket.org/entrib/shopworx/commits/3c7e2110dd5bfd2cb3bf5dbb5baa9d587c1d3c28))
+* **dashboard-viewer:** QA0-I761 | popup should not get closed by clicking outside the popup ([c480e30](https://bitbucket.org/entrib/shopworx/commits/c480e3069865b91a73c0c0085adb41b01f5521cf))
+* **footer widget:** fixed display of current shift in the footer ([bd5b42d](https://bitbucket.org/entrib/shopworx/commits/bd5b42dedae14d4e92dcf104a21f649ee3672dd4))
+* **ktd:** fixed logo + curing pending queue ([b3edfc6](https://bitbucket.org/entrib/shopworx/commits/b3edfc6d0d38e612851a6d140cfb67b28444e638))
+* **ktd:** fixed plan execution workflow for curing and tread ([ed1db96](https://bitbucket.org/entrib/shopworx/commits/ed1db967bbb08d10c5b586d9089a53fc0a5b5c65))
+* **ktd:** fixed planning, manpower and oas ([d949801](https://bitbucket.org/entrib/shopworx/commits/d9498015b44c8e4056ba830d282ae084418000c3))
+* **KTD:** fixed metal strip validation ([aa17b78](https://bitbucket.org/entrib/shopworx/commits/aa17b7895daf759c0d99b5a11f8af27a61b7c060))
+* **KTD:** fixed tr weight ([9ca6c04](https://bitbucket.org/entrib/shopworx/commits/9ca6c046ea3eb8870803daa7d5e65639484d70d5))
+* **locale:** updated i18n based on primary text ([bf1a192](https://bitbucket.org/entrib/shopworx/commits/bf1a19261ad51ad353711506169cf3d37831ae09))
+* **manpower-log:** create manpower record wrt business time ([cc8e29c](https://bitbucket.org/entrib/shopworx/commits/cc8e29c2616748f80635c0d1c1d290b2ebc1b78a))
+* **oas:** fixed factory code validation ([73bc57c](https://bitbucket.org/entrib/shopworx/commits/73bc57c6f55efcac82dae058ad7b78e0f4a62528))
+* **oas:** fixed gt inventory for curing ([3ce1875](https://bitbucket.org/entrib/shopworx/commits/3ce18756190238eaab897d303e331cc31d0d13fc))
+* **oas:** fixed gt request for curing ([3d52e78](https://bitbucket.org/entrib/shopworx/commits/3d52e7841200feb5171585143fa030e85183d854))
+* **oas-ktd:** fixed time validations for curing ([69d9697](https://bitbucket.org/entrib/shopworx/commits/69d969762cc66dd17d69ceb811b8e4e7caa49851))
+* **parameter-configuration:** fixed modbus validations ([c6482d5](https://bitbucket.org/entrib/shopworx/commits/c6482d587e23d72fe610ac6f5ce633facf848105))
+* **planning:** group plans on pid ([89274cd](https://bitbucket.org/entrib/shopworx/commits/89274cd1d06ac49b1f5924722e79a9577cdf22ac))
+* **planning:** search part on part number ([bf7f92c](https://bitbucket.org/entrib/shopworx/commits/bf7f92c10058adbd906c59ffd61981b242d20afa))
+* **process dashboard:** fixed substation selection ([826c7ca](https://bitbucket.org/entrib/shopworx/commits/826c7ca281d705557ecf81756ffaf4e019d94632))
+* **process widget:** filter numeric tags ([fabb0fb](https://bitbucket.org/entrib/shopworx/commits/fabb0fb5d2809934a3c05608ceb49f60f9024099))
+* **process widget:** watch data on change ([b0be407](https://bitbucket.org/entrib/shopworx/commits/b0be4076071e0ef941598504c6758244b4425efa))
+* **production-planning-camso:** fixed add, edit and duplicate plan ([9b9c3da](https://bitbucket.org/entrib/shopworx/commits/9b9c3da1d9c65900929aac40d0bc4db0f4717ad9))
+* **tread:** add curing plan id to tread plan ([5645a9f](https://bitbucket.org/entrib/shopworx/commits/5645a9f78bd35288dd5b39167c013e017b151bab))
+* **tread-rolling:** fixed inflation and defaltion cycletime update ([f79ba9e](https://bitbucket.org/entrib/shopworx/commits/f79ba9e2660e104ba3f96ef8a50a525503012b59))
+* **tread-rolling:** fixed tread status display ([2107f85](https://bitbucket.org/entrib/shopworx/commits/2107f85d6c9afaac44cfa858e4a39f75eb383e3f))
+
+
+### Features
+
+* **auth:** enabled login API for iOS ([ff0821e](https://bitbucket.org/entrib/shopworx/commits/ff0821e8cb077b19373935b6d10a44c6de24e54c))
+* **curing:** added downtime pop up ([a3c32d3](https://bitbucket.org/entrib/shopworx/commits/a3c32d311c7365996d28ff0cd42f33fd1d648457))
+* **custom dashboard:** fetch widgets from customer table in psql [TEMP] ([9a1f432](https://bitbucket.org/entrib/shopworx/commits/9a1f432d55ae007a5af18d85fe0838f236436c94))
+* **dashboard-viewer:** added process parameter widget ([82e538b](https://bitbucket.org/entrib/shopworx/commits/82e538b8dd630aa293c87208e8ea08c54cf84b5b))
+* **dashboard-viewer:** updated the viewer to work off UI config ([67f77be](https://bitbucket.org/entrib/shopworx/commits/67f77be6f49f5ff1b5ab96ab9258a477f3752ef2))
+* **dashboard-viewer:** updated to work off white labeling config ([3829737](https://bitbucket.org/entrib/shopworx/commits/3829737bf3888e974cf408aa97d8c920923d09a8))
+* **infinity:** added dynamic white labeling support ([5fbee45](https://bitbucket.org/entrib/shopworx/commits/5fbee4558d2e87566a72051f176352f6de073869))
+* **infinity:** added KTD planning and manpower app ([c08e83d](https://bitbucket.org/entrib/shopworx/commits/c08e83ddb7ab45a54eb3a521f0b738ac56306a37))
+* **infinity:** added support for apps with absolute href ([3ff6e5c](https://bitbucket.org/entrib/shopworx/commits/3ff6e5ce87fcaf5efe575ce5b5cb7e1f43755640))
+* **oas:** added white label support ([c5ca66a](https://bitbucket.org/entrib/shopworx/commits/c5ca66a8940a5c2a423835f434e7216768e4b07a))
+* **oas:** updated default factory code to site name ([5f2eb6c](https://bitbucket.org/entrib/shopworx/commits/5f2eb6c8e704a81c28a695daa398e826c5609ef5))
+* **quality:** integrated defect API with rework and scrap ([f704209](https://bitbucket.org/entrib/shopworx/commits/f7042090174bd41edc72fe170e379f7c19084918))
+* **tire-building:** added raw material mapping with cycletime ([c08c8da](https://bitbucket.org/entrib/shopworx/commits/c08c8da5e58060292dd0a2fefea5b6ecacb83988))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **dashboard-viewer:** added machine production widget ([e8affd2](https://bitbucket.org/entrib/shopworx/commits/e8affd2e758f5e035337ff5e9ae4867d74200693))
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+* **origin:** added production reports for custom dashboard ([ea37087](https://bitbucket.org/entrib/shopworx/commits/ea37087796ebad5f69f5fde3d28e0b7c0d0bde16))
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
 # [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 ## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
 

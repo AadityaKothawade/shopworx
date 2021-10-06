@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **ktd:** fixed plan execution workflow for curing and tread ([ed1db96](https://bitbucket.org/entrib/shopworx/commits/ed1db967bbb08d10c5b586d9089a53fc0a5b5c65))
+* **KTD:** fixed metal strip validation ([aa17b78](https://bitbucket.org/entrib/shopworx/commits/aa17b7895daf759c0d99b5a11f8af27a61b7c060))
+* **oas:** fixed factory code validation ([73bc57c](https://bitbucket.org/entrib/shopworx/commits/73bc57c6f55efcac82dae058ad7b78e0f4a62528))
+
+
+### Features
+
+* **oas:** updated default factory code to site name ([5f2eb6c](https://bitbucket.org/entrib/shopworx/commits/5f2eb6c8e704a81c28a695daa398e826c5609ef5))
+* **tire-building:** added raw material mapping with cycletime ([c08c8da](https://bitbucket.org/entrib/shopworx/commits/c08c8da5e58060292dd0a2fefea5b6ecacb83988))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
 # [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
 
 **Note:** Version bump only for package @shopworx/tire-building
