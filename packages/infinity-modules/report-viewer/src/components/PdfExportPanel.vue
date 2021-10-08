@@ -28,11 +28,13 @@ export default {
       PDF_REPORT_SUBTITLE: '',
       CUSTOMER: '',
       SITE: '',
+      PRIMARY_TEXT: '',
     };
   },
   computed: {
     ...mapGetters('user', ['customer', 'currentSite']),
     ...mapGetters('reports', ['reportTitle']),
+    ...mapGetters('helper', ['primaryText', 'primaryLogo']),
     ...mapState('reports', ['reportMapping', 'dateRange']),
     aggType() {
       return this.reportMapping ? this.$i18n.t(`${this.reportMapping.aggregationType}`) : '';
@@ -67,7 +69,8 @@ export default {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
     // eslint-disable-next-line
-    img.src = require('@shopworx/assets/logo/shopworx-light.png');
+    console.log(`/assets/logo/${this.primaryLogo.name}-light.png`);
+    img.src = `/assets/logo/${this.primaryLogo.name}-light.png`;
     img.onload = () => {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -81,6 +84,7 @@ export default {
     this.PDF_REPORT_SUBTITLE = `${start} to ${end}`;
     this.CUSTOMER = this.customer;
     this.SITE = this.currentSite;
+    this.PRIMARY_TEXT = this.primaryText;
   },
 };
 </script>
