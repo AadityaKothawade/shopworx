@@ -19,6 +19,8 @@
             <div style="float:left;width: 500px;">
               <v-text-field class="text-none ml-2"
                 :label="$t('Main ID')"
+                clearable
+                autofocus
                 v-on:keyup.enter="submitMainid"
                 v-model="rework.enterManinId"
               ></v-text-field>
