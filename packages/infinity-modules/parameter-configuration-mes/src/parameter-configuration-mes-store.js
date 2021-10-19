@@ -657,7 +657,7 @@ export default {
           item.isbigendian = Boolean(dataTypeDetails[0].isbigendian);
           item.isswapped = Boolean(dataTypeDetails[0].isswapped);
         }
-        /* Check: PAID */
+        /* Check: PA-ID */
         if (checkPos(item.paid) || checkInt(item.paid)) {
           invalidPaid.push({
             row: index + 2,
