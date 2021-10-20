@@ -116,6 +116,10 @@ class UserService {
   createInsightCategoryAccess(payload) {
     return this.request.post('/server/insightcategoryaccess', payload);
   }
+
+  createkafkaBinding(payload) {
+    return this.request.post('/server/kafkabinding', payload);
+  }
 }
 
 export default new UserService();
