@@ -1,6 +1,6 @@
 <template>
   <v-container id="taskdetail" fluid class="py-0" style="height: calc(100vh - 56px); ">
-    <v-app-bar absolute style="" height="40px">
+    <v-app-bar app height="40px">
       <v-btn icon @click="goback" color="primary">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
@@ -11,7 +11,7 @@
 
       <v-spacer></v-spacer>
     </v-app-bar>
-    <v-row justify="center" style="height:22%;" class="px-2 mb-8 mt-12">
+    <v-row justify="center" class="px-2 mt-4">
       <v-card style="width:100%;">
         <v-card-title
           primary-title
@@ -76,7 +76,41 @@
         </v-card-text>
       </v-card>
     </v-row>
-    <v-row justify="center" style="height:67%;" class="px-2 mb-6">
+    <v-row justify="center" class="px-2 mt-6 mb-2">
+      <v-card style="width:100%;height:100%;">
+        <v-card-title
+          primary-title
+          style="background-color: #59886b;color: white;"
+          class="py-1"
+        >
+          <v-icon color="white" class="mr-2">mdi-file-document</v-icon>
+          Documents
+        </v-card-title>
+        <v-card-text class="pa-0" style="height: calc(100% - 40px)">
+          <v-sheet class="mx-auto" elevation="8" style="height: 100%;width: 100%;">
+            <v-slide-group v-model="model" class="pa-0" active-class="success" show-arrows>
+              <v-slide-item v-for="n in documentList" :key="n._id">
+                <v-card
+                  color="#ebecf1"
+                  class="ma-4"
+                  height="80"
+                  width="80"
+                  @click="prevPDF(n.file, $event)"
+                >
+                  <v-row align="center" justify="center">
+                    <v-icon color="primary" size="56" v-text="'mdi-file-pdf'"></v-icon>
+                  </v-row>
+                  <v-row justify="center">
+                    {{ n.name }}
+                  </v-row>
+                </v-card>
+              </v-slide-item>
+            </v-slide-group>
+          </v-sheet>
+        </v-card-text>
+      </v-card>
+    </v-row>
+    <v-row justify="center" class="px-2">
       <v-card color="primary" style="width:100%;height: 100%;">
         <v-card-title style="color: white;" class="py-1 text-subtitle-1">
           <v-icon color="white" class="mr-2">mdi-clipboard-list-outline</v-icon>
@@ -127,7 +161,7 @@
                 $t('maintenancetask.steps.replacement')
               }}</v-stepper-step>
             </v-stepper-header>
-            <v-stepper-items style="height: calc(100% - 35px);">
+            <v-stepper-items>
               <v-stepper-content step="1" style="height: 100%;" class="pa-0">
                 <v-tabs
                   height="30px"
@@ -141,7 +175,6 @@
                   </v-tab>
                 </v-tabs>
                 <v-tabs-items
-                  style="height: calc(100% - 30px);"
                   id="solutiondetailtab"
                   v-model="tab"
                 >
@@ -165,8 +198,6 @@
                         <v-stepper-content
                           :step="index + 1"
                           :key="item._id"
-                          style="width: calc(100% - 80px);
-                        padding: 8px 0px 16px 23px;margin: -8px 0px -16px 36px;"
                         >
                           <v-card outlined class="mb-2 mr-0" height="100%" width="450px">
                             <v-card-text class="white--text">
@@ -289,7 +320,7 @@
                       <v-icon>mdi-delete</v-icon>
                     </v-btn>
                   </v-card-title>
-                  <v-card-text class="pa-0 mt-2">
+                  <v-card-text class="pa-0">
                     <v-row class="mx-0">
                       <v-col cols="3" class="py-0">
                         <v-subheader style="height: 24px;justify-content: center;">{{
@@ -498,11 +529,45 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <v-dialog
+      v-model="docDialog"
+      scrollable
+      persistent
+      max-width="100%"
+      transition="dialog-transition"
+    >
+      <v-card color="primary" dark v-if="!pdf2prev">
+        <v-card-text>
+          Loading
+          <v-progress-linear indeterminate color="white" class="mb-0"></v-progress-linear>
+        </v-card-text>
+      </v-card>
+      <v-card v-else>
+        <v-card-text>
+          <pdf v-for="i in numPages" :src="pdf2prev" :key="i" :page="i" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="red"
+            text
+            class="text-none"
+            @click="
+              docDialog = false;
+              pdf2prev = null;
+            "
+          >
+            Close
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
 <script>
 import _ from 'lodash';
+import pdf from 'vue-pdf';
 import { mapState, mapActions, mapMutations } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import FileService from '@shopworx/services/api/file.service';
@@ -510,15 +575,22 @@ import WMSService from '@shopworx/services/api/wms.service';
 
 export default {
   name: 'TaskDetail',
+  components: {
+    pdf,
+  },
   data() {
     return {
       e6: null,
       planstarttime: '',
       planendtime: '',
       dialog: false,
+      docDialog: false,
       updatedialog: false,
       confirmdialog: false,
+      pdf2prev: null,
+      model: null,
       tab: null,
+      numPages: 0,
       show: false,
       solutiondetails: [],
       spareparts: [],
@@ -695,6 +767,7 @@ export default {
     ...mapState('auth', ['operator']),
     ...mapState('maintenance', [
       'taskList',
+      'documentList',
       'taskOperatorList',
       'operatorList',
       'assets',
@@ -744,6 +817,7 @@ export default {
     await this.getTaskOperatorList(`?query=taskid=="${this.taskid}"`);
     // await this.getSolutionDetailRecords(`?query=solutionid=="${this.taskInfo.solutionid}"`);
     // await this.getSparepartinplanningRecords(`?query=planid=="${this.taskInfo.planid}"`);
+    await this.getDocumentRecords(`?query=machineid=="${this.taskInfo.machineid}"`);
     await this.getSparepartRecords(`?query=machineid=="${this.taskInfo.machineid}"`);
   },
   methods: {
@@ -767,7 +841,21 @@ export default {
       'updateRecordByQuery',
       'createRepair',
       'deleteRecordById',
+      'getDocumentRecords',
     ]),
+    async prevPDF(filelink) {
+      this.docDialog = true;
+      const response = await FileService.getInlineImage(filelink);
+      const reader = new FileReader();
+      reader.readAsDataURL(response.data);
+      reader.onload = async (event) => {
+        console.log(event);
+        this.pdf2prev = event.target.result;
+
+        const loadingTask = await pdf.createLoadingTask(this.pdf2prev).promise;
+        this.numPages = loadingTask.numPages;
+      };
+    },
     getResult(item) {
       if (item.type === 'value' && item.islimited) {
         if (item.value > item.upper || item.value < item.lower) {
