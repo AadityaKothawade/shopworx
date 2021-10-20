@@ -200,7 +200,7 @@
       :loading="loadingData"
       :loading-text="this.initialMessage"
     >
-      <template v-slot:[`item.name`]="props">
+      <!-- <template v-slot:[`item.name`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.name"
           @save="saveTableParameter(props.item, 'name')"
@@ -222,7 +222,7 @@
             ></v-text-field>
           </template>
         </v-edit-dialog>
-      </template>
+      </template> -->
       <template v-slot:[`item.description`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.description"
@@ -675,7 +675,7 @@ export default {
           csv: true,
         },
         {
-          text: 'Paid',
+          text: 'PA-ID',
           value: 'paid',
           csv: true,
         },
@@ -1210,6 +1210,9 @@ export default {
         id: parameterItem._id,
         payload,
       });
+      if (type === 'description') {
+        await this.updateTagDescription(item, value);
+      }
       this.saving = false;
       if (updateResult) {
         this.setAlert({
@@ -1219,6 +1222,59 @@ export default {
         });
       }
       await this.getParameterListRecords(this.parameterListQuery());
+    },
+    async updateTagDescription(item, value) {
+      let payloadData = [];
+      let subStationElementDeatils = await this.getSubStationIdElement(
+        `production_${item.substationid}`,
+      );
+      if (subStationElementDeatils && subStationElementDeatils.tags) {
+        subStationElementDeatils.tags.forEach((master) => {
+          if (master.tagName === item.name) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      subStationElementDeatils = null;
+      subStationElementDeatils = await this.getSubStationIdElement(`process_${item.substationid}`);
+      payloadData = [];
+      if (subStationElementDeatils && subStationElementDeatils.tags) {
+        subStationElementDeatils.tags.forEach((master) => {
+          if (master.tagName === item.name) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      const listTags = await this.getElementDetails('traceability');
+      payloadData = [];
+      if (listTags && listTags.tags) {
+        listTags.tags.forEach((master) => {
+          if (master.tagName === `${item.substationid}_${item.name}`) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
     },
     async handleDeleteParameter() {
       const results = await Promise.all(
@@ -1404,7 +1460,7 @@ export default {
         '描述文字' /* CHINESE DESCRIPTION */,
         1 /* SEQUENCE */,
         '35' /* PARAMETER CATEGORY */,
-        1 /* PAID */,
+        1 /* PA-ID */,
         5 /* DATA TYPE */,
         1 /* MULTIPLICATION FACTOR */,
         3 /* MAX DECIMAL */,
