@@ -25,6 +25,7 @@ export default {
     repairList: [],
     repairimageList: [],
     faultList: [],
+    documentList: [],
     listfilter: false,
     listlineValue: '',
     listsublineValue: '',
@@ -77,6 +78,7 @@ export default {
     setRepairList: set('repairList'),
     setRepairImageList: set('repairimageList'),
     setFaultList: set('faultList'),
+    setDocumentList: set('documentList'),
     // listfilter
     toggleListFilter: toggle('listfilter'),
     setListFilter: set('listfilter'),
@@ -170,6 +172,28 @@ export default {
         { root: true },
       );
       return created;
+    },
+    getDocumentRecords: async ({ dispatch, commit }, query) => {
+      commit('setDocumentList', []);
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinedocument',
+          query,
+        },
+        { root: true },
+      );
+      let machinedocument = [];
+      if (list && list.length) {
+        machinedocument = list.map((l, index) => ({
+          ...l,
+          selected: false,
+          actions: '',
+          numberIndex: index + 1,
+        }));
+      }
+      commit('setDocumentList', machinedocument);
+      return machinedocument;
     },
     getRecords: async ({ dispatch, commit }, query) => {
       const list = await dispatch(
