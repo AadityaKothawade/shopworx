@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+
+### Bug Fixes
+
+* **report pdf export:** integrated white labelling logo and primary text ([f3bd519](https://bitbucket.org/entrib/shopworx/commits/f3bd519e3091013912f2c8db5180e462c415e5ea))
+
+
+
+
+
 # [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/maintenance-app",
-  "version": "4.4.0",
+  "version": "4.4.1",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
@@ -11,8 +11,8 @@
   "dependencies": {
     "@breejs/later": "^4.0.2",
     "@mdi/font": "^5.9.55",
-    "@shopworx/assets": "^4.4.0",
-    "@shopworx/services": "^4.4.0",
+    "@shopworx/assets": "^4.4.1",
+    "@shopworx/services": "^4.4.1",
     "ag-grid-community": "^23.1.1",
     "ag-grid-enterprise": "^23.1.1",
     "ag-grid-vue": "^23.1.1",
@@ -31,10 +31,10 @@
     "portal-vue": "^2.1.7",
     "register-service-worker": "^1.7.1",
     "sancronos-validator": "^1.2.0",
-    "vue-pdf": "^4.2.0",
     "vee-validate": "^3.4.3",
     "vue": "^2.6.11",
     "vue-i18n": "^8.22.1",
+    "vue-pdf": "^4.2.0",
     "vue-property-decorator": "^8.4.2",
     "vue-router": "^3.4.8",
     "vue2-perfect-scrollbar": "^1.5.0",

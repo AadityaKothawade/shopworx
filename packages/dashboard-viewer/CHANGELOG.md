@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+
+### Features
+
+* **dashboard-viewer:** added machine OEE widget ([5d6dde8](https://bitbucket.org/entrib/shopworx/commits/5d6dde8b085b6a591debfb30a7b639cef0c54f9d))
+* **dashboard-viewer:** added send to TV button for custum dashboard ([d875abd](https://bitbucket.org/entrib/shopworx/commits/d875abd9fc6ec29d05599ab0bea99c5d57c4802a))
+
+
+
+
+
 # [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 
