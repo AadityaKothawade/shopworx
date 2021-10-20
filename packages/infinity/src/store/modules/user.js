@@ -316,6 +316,14 @@ export default ({
       );
       return updated;
     },
+    createkafkaBinding: async (_, payload) => {
+      try {
+        const { data } = await UserService.createkafkaBinding(payload);
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
   },
   getters: {
     isAccountUpdated: ({ userState }) => {
