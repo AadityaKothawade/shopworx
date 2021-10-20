@@ -1,48 +1,66 @@
 <template>
   <div>
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.config.machine.name}} OEE ({{ data.config.trend.name }})
+      {{ data.config.machine.name}} OEE
     </h1>
-    <h1
-      class="text-center"
-      :style="`font-size: calc(${scale} * 1.2rem);`"
+    <widget-loading :scale="scale" v-if="loading" />
+    <template v-else>
+      <h1
+        class="text-center"
+        :style="`font-size: calc(${scale} * 1.2rem);`"
+      >
+        {{ machine.oee }}%
+      </h1>
+      <v-row
+        no-gutters
+        class="text-center"
+        :style="`font-size: calc(${scale} * 1rem);`"
+      >
+        <v-col>
+          {{ machine.a }}%
+          <div>Availability</div>
+        </v-col>
+        <v-col>
+          {{ machine.p }}%
+          <div>Performance</div>
+        </v-col>
+        <v-col>
+          {{ machine.q }}%
+          <div>Quality</div>
+        </v-col>
+      </v-row>
+      <highcharts
+        ref="chart"
+        :key="uuid"
+        :options="options"
+        :style="`height: 100%; padding-bottom: calc(${scale} * 8rem);`"
+      ></highcharts>
+    </template>
+    <div
+      :style="`display: flex; margin-top: calc(${scale} * -8rem); border-top: 1px solid #ccc;`"
     >
-      {{ machine.oee }}%
-    </h1>
-    <v-row
-      no-gutters
-      class="text-center"
-      :style="`font-size: calc(${scale} * 1rem);`"
-    >
-      <v-col>
-        {{ machine.a }}%
-        <div>Availability</div>
-      </v-col>
-      <v-col>
-        {{ machine.p }}%
-        <div>Performance</div>
-      </v-col>
-      <v-col>
-        {{ machine.q }}%
-        <div>Quality</div>
-      </v-col>
-    </v-row>
-    <highcharts
-      ref="chart"
-      :key="uuid"
-      :options="options"
-      :style="`height: 100%; padding-bottom: calc(${scale} * 6rem);`"
-    ></highcharts>
+      <date-range-selector
+        :scale="scale"
+        @selected="fetchData"
+        :config="data.config"
+      />
+    </div>
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
+import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
+import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
 /* eslint-disable */
 export default {
   name: 'machine-oee-widget',
   props: ['data', 'scale', 'render'],
+  components: {
+    DateRangeSelector,
+    WidgetLoading,
+  },
   data() {
     return {
       uuid: null,
@@ -52,57 +70,8 @@ export default {
         p: 88.2,
         q: 99.9,
       },
-      options: {
-        chart: {
-          type: 'column',
-        },
-        title: {
-          text: '',
-          style: {
-            color: '#fff',
-          },
-        },
-        xAxis: {
-          categories: [
-            '08: 00 - 09: 00',
-            '09: 00 - 10: 00',
-            '10: 00 - 11: 00',
-          ],
-          title: {
-            text: '',
-          },
-          labels: {
-            style: {
-              color: '',
-            },
-          },
-        },
-        yAxis: {
-          allowDecimals: false,
-          title: {
-            text: '',
-            style: {
-              color: '',
-            },
-          },
-          labels: {
-            style: {
-              color: '',
-            },
-          },
-        },
-        legend: {
-          itemStyle: {
-            color: '',
-          },
-        },
-        series: [
-          {
-            name: 'OEE',
-            data: [98.2, 92.1, 95.0],
-          },
-        ],
-      },
+      options: {},
+      loading: false,
     };
   },
   watch: {
@@ -117,17 +86,16 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
+    ...mapState('user', ['activeSite']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
   },
   mounted() {
-    this.$set(this.options.chart, 'type', this.data.config.chartType.value);
-    // this.$set(this.options.title, 'text', this.data.config.machine.name);
     this.checkData = JSON.stringify({...this.data});
-    this.options = this.setOptions(this.options);
   },
   methods: {
+    ...mapActions('report', ['executeReport']),
     createUUID() {
       var dt = new Date().getTime();
       var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -139,12 +107,68 @@ export default {
       this.checkData = JSON.stringify({...this.data});
     },
 
+    async fetchData(value) {
+      let obj = value.object;
+      this.$emit('updateConfig', value.config);
+      this.loading = true;
+      let reportName = '';
+
+      if (obj.aggregate === 'HOURLY') {
+        reportName = 'hourlymachineoeewidget';
+      } else if (obj.aggregate === 'SHIFTWISE') {
+        reportName = 'shiftwisemachineoeewidget';
+      } else if (obj.aggregate === 'DAILY') {
+        reportName = 'daywisemachineoeewidget';
+      } else if (obj.aggregate === 'WEEKLY') {
+        reportName = 'weekwisemachineoeewidget';
+      } else {
+        reportName = 'monthwisemachineoeewidget';
+      }
+      const payload = {
+        siteid: this.activeSite,
+        start: parseInt(obj.start),
+        end: parseInt(obj.end),
+        machineVal: this.data.config.machine.name,
+      };
+
+      const response = await this.executeReport({
+        reportName,
+        payload,
+      });
+
+      if (response) {
+        const data = JSON.parse(response);
+        this.machine = {
+          oee: data.oee ? data.oee : 0,
+          a: data.availability ? data.availability : 0,
+          p: data.performance ? data.performance : 0,
+          q: data.quality ? data.quality : 0,
+        };
+        this.options = this.setOptions(data.chartOptions);
+      }
+      this.loading = false;
+    },
+
     setOptions(options) {
       const opt = { ...options };
+      opt.title.style = {};
+      opt.title.text = this.$t(`${options.title.text}`);
       opt.title.style.color = this.isDark ? '#FFFFFF' : '#333333';
-      opt.yAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#333333';
-      opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#333333';
-      opt.legend.itemStyle.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.yAxis = options.yAxis.map((axis) => {
+        const labels = {
+          style: { color: this.isDark ? '#FFFFFF' : '#666666' },
+        };
+        if (axis.labels) {
+          return { ...axis, labels: { ...axis.labels, ...labels } };
+        }
+        return {
+          ...axis,
+          labels,
+        };
+      });
+      opt.xAxis.labels = {};
+      opt.xAxis.labels.style = {};
+      opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#666666';
       return opt;
     },
   }
