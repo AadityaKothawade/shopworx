@@ -34,6 +34,7 @@
         <v-icon left>mdi-pencil-outline</v-icon>
         Edit
       </v-btn>
+      <send-to-tv v-if="!isMobile" />
       <v-btn
         small
         outlined
@@ -90,11 +91,13 @@ import {
 } from 'vuex';
 import DashboardLayout from '@/components/custom-dashboard/DashboardLayout.vue';
 import DashboardLoading from '@/components/DashboardLoading.vue';
+import SendToTv from '@/components/SendToTv.vue';
 
 export default {
   name: 'ShowDashboard',
 
   components: {
+    SendToTv,
     DashboardLayout,
     DashboardLoading,
   },

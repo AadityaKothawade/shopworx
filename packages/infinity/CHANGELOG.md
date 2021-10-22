@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+
+### Bug Fixes
+
+* **shopfloor dashboard:** add fallback as 0 for APQ text ([02af225](https://bitbucket.org/entrib/shopworx/commits/02af225d63df8403c7bde8ec2b48c68c597fb5cc))
+
+
+
+
+
 # [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 

@@ -75,9 +75,28 @@ export default {
             tags,
           };
           await dispatch('element/createElementAndTags', payload, { root: true });
+          // TODO - Enable Kafka binding after platform fix (Restriction - origin user)
+          // if (element.elementName.includes('process_')) {
+          //   await dispatch('createKafkaBinding', element.elementName);
+          // }
         }
       });
       await Promise.all(createElements);
+    },
+    createKafkaBinding: async ({ dispatch }, elementName) =>{
+      const payload = {
+        masterElementName: elementName,
+        operationType: 'WRITE',
+        topics: 'process-operations',
+        enable: true,
+      }
+      let bindingResponse = await dispatch('user/createkafkaBinding', payload, { root: true });
+      payload.operationType = 'UPDATE';
+      bindingResponse = await dispatch('user/createkafkaBinding', payload, { root: true });
+      if (bindingResponse) {
+        return true;
+      }
+      return false;
     },
     getAssets: async ({ commit, dispatch }) => {
       const assets = await dispatch('industry/getAssets', null, { root: true });
