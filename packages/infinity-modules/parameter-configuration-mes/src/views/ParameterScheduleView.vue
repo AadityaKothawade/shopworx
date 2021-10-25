@@ -441,13 +441,15 @@
           <v-icon
             small
             color="primary"
-            :disabled="!substationValue || props.item.datatype !== 11"
+            :disabled="!substationValue ||
+            (selectedProtocol !== 'SQL' && props.item.datatype !== 11)"
           >
             mdi-pencil
           </v-icon>
           <template v-slot:input>
             <v-text-field
-              :disabled="!substationValue || props.item.datatype !== 11"
+              :disabled="!substationValue ||
+              (selectedProtocol !== 'SQL' && props.item.datatype !== 11)"
               v-model="props.item.size"
               label="Edit"
               single-line
@@ -601,6 +603,20 @@ export default {
           id: 'OPCUA',
           tagNames: ['nodeid', 'endpointurl'],
           hasNodeID: true,
+        },
+        {
+          name: 'SQL',
+          id: 'SQL',
+          tagNames: [
+            'startoffset',
+            'size',
+            'divisionfactor',
+            'isconversion',
+          ],
+          hasStartOffset: true,
+          hasDivisionFactor: true,
+          hasIsConversion: true,
+          hasSize: true,
         },
         {
           name: 'SNAP7',
@@ -826,6 +842,20 @@ export default {
           csv: true,
         },
       ],
+      headersSQL: [
+        {
+          text: 'Start Offset', value: 'startoffset', width: 130, csv: true,
+        },
+        {
+          text: 'Size', value: 'size', width: 80, csv: true,
+        },
+        {
+          text: 'Division Factor', value: 'divisionfactor', width: 80, csv: true,
+        },
+        {
+          text: 'Is Conversion', value: 'isconversion', width: 120, csv: true,
+        },
+      ],
       parameterListSave: [],
       confirmDialog: false,
       socket: null,
@@ -1039,6 +1069,8 @@ export default {
           this.headers.push(...this.headersEthernet);
         } else if (value === 'MODBUS') {
           this.headers.push(...this.headersModbus);
+        } else if (value === 'SQL') {
+          this.headers.push(...this.headersSQL);
         }
         this.headers.push(...this.dataMonitorHeaders);
 
@@ -1497,6 +1529,12 @@ export default {
         csvContent.push(2); /* SIZE */
         csvContent.push(1001); /* START ADDRESS */
         csvContent.push(1); /* BIT NUMBER */
+      } else if (this.selectedProtocol === 'SQL') {
+        csvContent.splice(3, 0, 'SQL');
+        csvContent.push(1001); /* START OFFSET */
+        csvContent.push(2); /* SIZE */
+        csvContent.push(1); /* DIVISION FACTOR */
+        csvContent.push(true); /* IS CONVERSION */
       }
       const csvParser = new CSVParser();
       const content = csvParser.unparse({
