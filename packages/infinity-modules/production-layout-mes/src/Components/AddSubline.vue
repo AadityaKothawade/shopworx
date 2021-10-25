@@ -125,6 +125,10 @@ export default {
       type: [Number, String],
       required: true,
     },
+    linename: {
+      type: String,
+      required: true,
+    },
   },
   created() {
     this.getAssets();
@@ -184,6 +188,7 @@ export default {
           this.sublineNew = {
             ...this.newSubLine,
             lineid: this.lineid,
+            linename: this.linename,
             assetid: this.assetId,
             ismainline: this.checked,
           };
