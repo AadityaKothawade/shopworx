@@ -1450,7 +1450,9 @@ export default {
         ...item,
       }));
       const csvContent = [];
-      const column = this.headers.filter((header) => header.csv);
+      const column = this.headers
+        .filter((header) => header.csv)
+        .map((data) => data.value);
       parameterSelected.forEach((parameter) => {
         const arr = [];
         column.forEach((key) => {
