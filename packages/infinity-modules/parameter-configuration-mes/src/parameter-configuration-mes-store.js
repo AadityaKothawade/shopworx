@@ -712,7 +712,7 @@ export default {
           .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0];
         if (('size' in item) && item.size) {
           if (protocol !== 'SQL' && Number(item.datatype) !== 11) {
-            if (dataTypeDetails.size !== Number(item.size)) {
+            if (dataTypeDetails && dataTypeDetails.size !== Number(item.size)) {
               invalidSize.push({
                 row: index + 2,
                 size: item.size,
