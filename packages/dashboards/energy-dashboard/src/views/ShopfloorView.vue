@@ -98,6 +98,27 @@
         </v-col>
       </v-footer>
     </v-container>
+    <v-app-bar
+      flat
+      v-if="isTV || isFullscreen"
+      :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
+    >
+      <img
+        :src="`/assets/logo/${logoName}.png`"
+        contain
+        :alt="altText"
+        :height="logoSize"
+      />
+      <v-toolbar-title
+        :class="$vuetify.breakpoint.mdAndUp
+          ? 'headline font-weight-medium ml-4'
+          : 'title pl-0'"
+      >
+        <portal-target name="dashboard-title"></portal-target>
+      </v-toolbar-title>
+      <v-spacer></v-spacer>
+        <portal-target name="dashboard-footer"></portal-target>
+    </v-app-bar>
   </div>
 </template>
 
@@ -130,7 +151,7 @@ export default {
   },
   computed: {
     ...mapGetters('energyDashboard', ['screens']),
-    ...mapGetters('helper', ['isTV']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('energyDashboard', [
       'currentShift',
@@ -140,6 +161,17 @@ export default {
     ]),
     totalScreens() {
       return this.screens ? Object.keys(this.screens).length : 0;
+    },
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
   },
   methods: {
