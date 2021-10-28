@@ -64,7 +64,7 @@ export default {
         const statusFilter = this.filters && this.filters[FIELD_NAME];
         if (statusFilter) {
           const value = this.statusList.filter((s) => statusFilter.value.includes(s.value));
-          if (value && value.length) {
+          if (value) {
             return value;
           }
         }
