@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.1-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.1...v4.4.1-patch.1) (2021-10-29)
+
+
+### Bug Fixes
+
+* **dashboards:** fixed dashboard height in fullscreen mode ([bada35d](https://bitbucket.org/entrib/shopworx/commits/bada35dd5d523ce050d614dd3550c7191c7eadb5))
+
+
+
+
+
 ## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
 
 **Note:** Version bump only for package @shopworx/energy-dashboard
