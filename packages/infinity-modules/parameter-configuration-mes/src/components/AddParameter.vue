@@ -76,6 +76,7 @@
             :items="datatypeList"
             item-value="id"
             item-text="name"
+            return-object
           >
             <template v-slot:item="{ item }">
               <v-list-item-content>
@@ -174,7 +175,18 @@
               :disabled="saving"
               label="Size *"
               v-model="parameterObj.size"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === 'SQL' && protocol === item.name && item.hasSize"
+              prepend-icon="mdi-ruler"
+              :disabled="saving"
+              label="Size *"
+              v-model="parameterObj.size"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -185,7 +197,7 @@
               :disabled="saving"
               label="DB Address *"
               v-model="parameterObj.dbaddress"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -196,7 +208,7 @@
               :disabled="saving"
               label="Start Address *"
               v-model="parameterObj.startaddress"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -209,7 +221,7 @@
               v-model="parameterObj.booleanbit"
               :rules="[
                 ...rules.required,
-                ...rules.pos,
+                ...rules.positive,
                 ...rules.integer,
                 ...rules.bit,
               ]"
@@ -234,10 +246,40 @@
               label="PLC Parameter Name *"
               prepend-icon="mdi-magnify"
               v-model="parameterObj.plc_parameter"
-              :rules="rules.nodeid"
+              :rules="rules.plcParam"
               type="string"
               required
             ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasStartOffset"
+              prepend-icon="mdi-map-marker"
+              :disabled="saving"
+              label="Start Offset *"
+              v-model="parameterObj.startoffset"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasDivisionFactor"
+              prepend-icon="mdi-division"
+              :disabled="saving"
+              label="Division Factor *"
+              v-model="parameterObj.divisionfactor"
+              :rules="[...rules.required, ...rules.positive]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-checkbox
+              v-if="protocol === item.name && item.hasIsConversion"
+              prepend-icon="mdi-sync"
+              :disabled="saving"
+              label="Is Conversion *"
+              v-model="parameterObj.isconversion"
+              required
+            ></v-checkbox>
           </div>
         </v-card-text>
         <v-card-actions>
@@ -370,6 +412,8 @@ export default {
       this.$refs.form.validate();
       this.resetUploadData();
       this.parameterObj.protocol = this.protocol;
+      this.parameterObj.datatype = this.datatypeList
+        .filter((dt) => dt.name === this.parameterObj.datatype.name)[0].id;
       this.validateParameter([this.parameterObj]);
       this.$root.$emit('parameterCreation', true);
       this.$root.$on('passedFlagOfValidations', (data) => {

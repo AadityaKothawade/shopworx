@@ -156,6 +156,10 @@ export default {
           substationid: this.selectedSubstationLine.id,
           sublineid: this.selectedSubstationLine.sublineid,
           lineid: this.selectedSubstationLine.lineid,
+          linename: this.selectedSubstationLine.linename,
+          sublinename: this.selectedSubstationLine.sublinename,
+          stationname: this.selectedSubstationLine.stationname,
+          substationname: this.selectedSubstationLine.name,
           assetid: this.assetId,
         };
         let created = false;

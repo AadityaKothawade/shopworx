@@ -42,11 +42,32 @@
         </v-card>
       </template>
     </v-container>
+    <v-app-bar
+      flat
+      v-if="isTV || isFullscreen"
+      :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
+    >
+      <img
+        :src="`/assets/logo/${logoName}.png`"
+        contain
+        :alt="altText"
+        :height="logoSize"
+      />
+      <v-toolbar-title
+        :class="$vuetify.breakpoint.mdAndUp
+          ? 'headline font-weight-medium ml-4'
+          : 'title pl-0'"
+      >
+        <portal-target name="dashboard-title"></portal-target>
+      </v-toolbar-title>
+      <v-spacer></v-spacer>
+        <portal-target name="dashboard-footer"></portal-target>
+    </v-app-bar>
   </div>
 </template>
 
 <script>
-import { mapMutations, mapState } from 'vuex';
+import { mapMutations, mapState, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import TemperatureWidget from '../components/widgets/TemperatureWidget.vue';
 import PressureWidget from '../components/widgets/PressureWidget.vue';
@@ -79,11 +100,24 @@ export default {
       'substations',
       'selectedSubstation',
     ]),
+    ...mapState('helper', ['isFullscreen']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
     substation() {
       if (this.substations && this.substations.length && this.selectedSubstation) {
         return this.substations.find((s) => s.value === this.selectedSubstation).text;
       }
       return '';
+    },
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
   },
   watch: {

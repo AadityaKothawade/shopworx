@@ -252,6 +252,9 @@ export default {
             (f) => f.id === this.selectedSubstationLine.sublineid,
           )[0].ismainline,
           lineid: this.selectedSubstationLine.lineid,
+          linename: this.selectedSubstationLine.linename,
+          sublinename: this.selectedSubstationLine.sublinename,
+          stationname: this.selectedSubstationLine.name,
           assetid: this.assetId,
         };
         let created = false;

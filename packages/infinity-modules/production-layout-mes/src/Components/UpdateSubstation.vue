@@ -133,7 +133,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('productionLayoutMes', ['updateSubstation']),
+    ...mapActions('productionLayoutMes', ['updateSubstation', 'updateProcess']),
     isValidJsonString(jsonString) {
       if (!(jsonString && typeof jsonString === 'string')) {
         return false;
@@ -315,6 +315,11 @@ export default {
       };
       created = this.updateSubstation(payload);
       if (created) {
+        payload.query = `?query=substationname=="${this.substation.name}"`;
+        payload.payload = {
+          substationname: this.newSubstation.name,
+        };
+        await this.updateProcess(payload);
         this.setAlert({
           show: true,
           type: 'success',
