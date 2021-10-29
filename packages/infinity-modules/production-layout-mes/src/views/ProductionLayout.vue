@@ -70,7 +70,7 @@
                   tile
                   outlined>
                   Subline
-                  <AddSubline :lineid="selectedLine.id"/>
+                  <AddSubline :lineid="selectedLine.id" :linename="selectedLine.name"/>
                   </v-card>
                 </v-col>
                 <v-col>

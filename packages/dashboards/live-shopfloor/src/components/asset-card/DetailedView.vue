@@ -30,7 +30,7 @@
           </div>
           <span class="float-right">
             <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
-              {{ prod.produced }}</span>
+              {{ prod.produced || 0 }}</span>
               <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
           </span>
           <v-progress-linear

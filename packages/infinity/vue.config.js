@@ -26,7 +26,7 @@ module.exports = {
         },
       },
       '/sse': {
-        target: 'http://192.168.1.183/sse',
+        target: 'http://192.168.1.161/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',

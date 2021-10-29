@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/maintenance-dashboard",
-  "version": "4.4.1",
+  "version": "4.4.1-patch.1",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.4.1",
-    "@shopworx/ui-components": "^4.4.1",
+    "@shopworx/services": "^4.4.1-patch.1",
+    "@shopworx/ui-components": "^4.4.1-patch.1",
     "vue-grid-layout": "^2.3.11",
     "vuex": "^3.5.1"
   },

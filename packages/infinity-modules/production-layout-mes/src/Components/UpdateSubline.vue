@@ -141,6 +141,9 @@ export default {
       'getSublines',
       'updateMainLineFlagToSubStations',
       'getAssets',
+      'updateStation',
+      'updateSubstation',
+      'updateProcess',
     ]),
     // close() {
     //   this.$emit('update:dialog', false);
@@ -210,8 +213,15 @@ export default {
         payload: this.newSubLine,
         lineid: this.subline.lineid,
       };
-      created = this.updateSubline(payload);
+      created = await this.updateSubline(payload);
       if (created) {
+        payload.query = `?query=sublinename=="${this.subline.name}"`;
+        payload.payload = {
+          sublinename: this.newSubLine.name,
+        };
+        await this.updateStation(payload);
+        await this.updateSubstation(payload);
+        await this.updateProcess(payload);
         this.setAlert({
           show: true,
           type: 'success',
