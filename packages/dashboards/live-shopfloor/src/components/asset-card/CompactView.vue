@@ -28,7 +28,7 @@
                     <span
                       :class="`${color}--text text--lighten-4 font-weight-medium`"
                     >
-                      {{ prod.produced }}</span
+                      {{ prod.produced || 0 }}</span
                     >
                     <span :class="`${color}--text text--lighten-4`"
                       >/{{ prod.timeTarget }}

@@ -1,6 +1,12 @@
 import { set } from '@shopworx/services/util/store.helper';
 import ElementService from '@shopworx/services/api/element.service';
 
+const getFormattedDate = (timestamp) => {
+  const pad = (n, s = 2) => (`${new Array(s).fill(0)}${n}`).slice(-s);
+  const d = new Date(timestamp);
+  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -81,7 +87,7 @@ export default ({
       return false;
     },
 
-    getRecords: async ({ dispatch, commit }, {
+    getRecords: async ({ dispatch, commit, state }, {
       elementName,
       tags,
       columns,
@@ -94,6 +100,7 @@ export default ({
       commit('setRecords', null);
       commit('setTotalCount', 0);
       commit('setColumns', columns);
+      const { elements } = state;
       const queryParam = `?datefrom=${dateFrom}&dateto=${dateTo}&pagenumber=${pageNumber}&pagesize=${pageSize}`;
       const data = await dispatch(
         'element/getRecordsByTags',
@@ -105,7 +112,22 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        const records = data.results;
+        const selectedElem = elements.find((e) => e.element.elementName === elementName);
+        const elemTags = selectedElem.tags.reduce((acc, cur) => {
+          acc[cur.tagName] = cur.emgTagType;
+          return acc;
+        }, {});
+        const records = data.results.map((r) => {
+          const val = Object.keys(r).reduce((acc, cur) => {
+            if (elemTags[cur] === 'Timestamp') {
+              acc[cur] = getFormattedDate(r[cur]);
+            } else {
+              acc[cur] = r[cur];
+            }
+            return acc;
+          }, {});
+          return val;
+        });
         commit('setRecords', data.results);
         commit('setTotalCount', data.totalCount);
         commit('setFetching', false);
