@@ -344,7 +344,8 @@
     "scrap": "Scrap",
     "rework": "Rework",
     "productionPlanningCamso": "Production Planning",
-    "manpowerLog": "Manpower Log"
+    "manpowerLog": "Manpower Log",
+    "partstatusManagement": "Part Status"
   },
   "account": {
     "account": "Account",
