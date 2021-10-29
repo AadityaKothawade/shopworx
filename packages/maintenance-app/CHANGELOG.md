@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+
+### Bug Fixes
+
+* **calendar:** fix task display on calendar ([b245e21](https://bitbucket.org/entrib/shopworx/commits/b245e21159a35dcb9da9d140ff5b74773803f38b))
+
+
+### Features
+
+* **tablet app:** added document viewer in task detail view ([e12993c](https://bitbucket.org/entrib/shopworx/commits/e12993ce8573e2e56b6cf8c966114d11a1aefaf8))
+
+
+
+
+
 # [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
 
 

@@ -657,7 +657,7 @@ export default {
           item.isbigendian = Boolean(dataTypeDetails[0].isbigendian);
           item.isswapped = Boolean(dataTypeDetails[0].isswapped);
         }
-        /* Check: PAID */
+        /* Check: PA-ID */
         if (checkPos(item.paid) || checkInt(item.paid)) {
           invalidPaid.push({
             row: index + 2,
@@ -711,8 +711,8 @@ export default {
         const dataTypeDetails = datatypeList
           .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0];
         if (('size' in item) && item.size) {
-          if (Number(item.datatype) !== 11) {
-            if (dataTypeDetails.size !== Number(item.size)) {
+          if (protocol !== 'SQL' && Number(item.datatype) !== 11) {
+            if (dataTypeDetails && dataTypeDetails.size !== Number(item.size)) {
               invalidSize.push({
                 row: index + 2,
                 size: item.size,

@@ -299,6 +299,8 @@ export default {
           ...this.newStation,
           lineid: this.lineid,
           sublineid: this.selectedSubLine.id,
+          linename: this.selectedSubLine.linename,
+          sublinename: this.selectedSubLine.name,
           assetid: this.assetId,
         };
         let created = false;

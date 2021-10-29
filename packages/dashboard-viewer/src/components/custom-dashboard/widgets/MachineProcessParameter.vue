@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.config.substation.description }}
+      {{ data.title }}
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -132,6 +132,7 @@ export default {
       const substationid = this.data.config.substation.name.replace('process_', '');
       const tagName = this.data.config.tag.name;
       const query = `?query=name=="${tagName}"&substationid=="${substationid}"`;
+      console.log(query);
       await this.getParameter({ query });
       await this.fetchParameterValues();
       this.loading = false;
@@ -140,7 +141,7 @@ export default {
     async fetchParameterValues() {
       const elementName = this.data.config.substation.name;
       const pagesize = this.data.config.pagesize;
-      const queryParam = `?pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==1`;
+      const queryParam = `?pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1`;
       const request = {
         "tags": [this.data.config.tag.name]
       };
@@ -149,24 +150,24 @@ export default {
     },
 
     setOptions(val) {
+      console.log(this.parameter[0]);
       const min = this.parameter?.[0]?.min || 0;
       const max = this.parameter?.[0]?.max || 0;
       const criticalmax = this.parameter?.[0]?.criticalmax || 0;
       const criticalmin = this.parameter?.[0]?.criticalmin || 0;
-      const minScale = min ? min - (min * 0.05) : 0;
-      const maxScale = max ? max + (min * 0.05) : 100;
+      const maxScale = max ? max + (max * 0.10) : 100;
+      const minScale = min >= 0 ? min - (maxScale - max) : 0;
       if (this.data.config.chart_type.value === 'line') {
-        const seriesData = val.
-          map((e) => (
+        const reverseData = val.reverse();
+        const seriesData = reverseData.map((e) => (
             [e.createdTimestamp.substring(11, 19), e[this.data.config.tag.name]]
           ));
         this.options = {
           chart: {
             type: 'line',
-            zoomType: 'xy',
           },
           title: {
-            text: this.data.config.tag.name,
+            text: this.data.config.tag.description,
           },
           xAxis: {
             type: 'category',
@@ -180,42 +181,61 @@ export default {
             title: {
               text: '',
             },
-            plotLines: [
+            plotBands: [
               {
-                value: max,
-                color: 'green',
-                dashStyle: 'shortdash',
-                width: 2,
+                from: criticalmin,
+                to: criticalmax,
+                color: 'rgba(143, 255, 146, 0.5)',
                 label: {
-                  text: 'Max',
-                },
+                  text: '',
+                  style: {
+                    color: '#606060',
+                  }
+                }
               },
               {
-                value: criticalmax,
-                color: 'green',
-                dashStyle: 'shortdash',
-                width: 2,
+                from: criticalmin,
+                to: min,
+                color: 'rgba(251, 255, 0, 0.5)',
                 label: {
-                  text: 'Critical max',
-                },
+                  text: `Critical min - ${criticalmin}`,
+                  style: {
+                    color: '#606060'
+                  }
+                }
               },
               {
-                value: criticalmin,
-                color: 'red',
-                dashStyle: 'shortdash',
-                width: 2,
+                from: criticalmax,
+                to: max,
+                color: 'rgba(251, 255, 0, 0.5)',
                 label: {
-                  text: 'Critical min',
-                },
+                  text: `Critical max - ${criticalmax}`,
+                  style: {
+                    color: '#606060'
+                  }
+                }
               },
               {
-                value: min,
-                color: 'red',
-                dashStyle: 'shortdash',
-                width: 2,
+                from: max,
+                to: maxScale,
+                color: 'rgba(255, 123, 123, 0.5)',
                 label: {
-                  text: 'Min',
-                },
+                  text: `Max - ${max}`,
+                  style: {
+                    color: '#606060'
+                  }
+                }
+              },
+              {
+                from: min,
+                to: minScale,
+                color: 'rgba(255, 123, 123, 0.5)',
+                label: {
+                  text: `Min - ${min}`,
+                  style: {
+                    color: '#606060'
+                  }
+                }
               },
             ],
           }],

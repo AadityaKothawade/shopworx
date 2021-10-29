@@ -30,7 +30,7 @@
           </div>
           <span class="float-right">
             <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
-              {{ prod.produced }}</span>
+              {{ prod.produced || 0 }}</span>
               <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
           </span>
           <v-progress-linear
@@ -162,19 +162,19 @@ export default {
       return this.machine.updatedAt;
     },
     production() {
-      return this.machine.production;
+      return this.machine.production || 0;
     },
     availability() {
-      return this.machine.runtime / this.machine.workingTime;
+      return (this.machine.runtime / this.machine.workingTime) || 0;
     },
     performance() {
-      return this.machine.performance;
+      return this.machine.performance || 0;
     },
     quailty() {
-      return this.machine.quality;
+      return this.machine.quality || 0;
     },
     oee() {
-      return ((this.availability * this.performance * this.quailty) / 100) || 0;
+      return (this.availability * this.performance * this.quailty) / 100 || 0;
     },
     qualityText() {
       return `${this.quailty.toFixed(2)}%`;

@@ -200,7 +200,7 @@
       :loading="loadingData"
       :loading-text="this.initialMessage"
     >
-      <template v-slot:[`item.name`]="props">
+      <!-- <template v-slot:[`item.name`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.name"
           @save="saveTableParameter(props.item, 'name')"
@@ -222,7 +222,7 @@
             ></v-text-field>
           </template>
         </v-edit-dialog>
-      </template>
+      </template> -->
       <template v-slot:[`item.description`]="props">
         <v-edit-dialog
           :return-value.sync="props.item.description"
@@ -441,13 +441,15 @@
           <v-icon
             small
             color="primary"
-            :disabled="!substationValue || props.item.datatype !== 11"
+            :disabled="!substationValue ||
+            (selectedProtocol !== 'SQL' && props.item.datatype !== 11)"
           >
             mdi-pencil
           </v-icon>
           <template v-slot:input>
             <v-text-field
-              :disabled="!substationValue || props.item.datatype !== 11"
+              :disabled="!substationValue ||
+              (selectedProtocol !== 'SQL' && props.item.datatype !== 11)"
               v-model="props.item.size"
               label="Edit"
               single-line
@@ -603,6 +605,20 @@ export default {
           hasNodeID: true,
         },
         {
+          name: 'SQL',
+          id: 'SQL',
+          tagNames: [
+            'startoffset',
+            'size',
+            'divisionfactor',
+            'isconversion',
+          ],
+          hasStartOffset: true,
+          hasDivisionFactor: true,
+          hasIsConversion: true,
+          hasSize: true,
+        },
+        {
           name: 'SNAP7',
           id: 'SNAP7',
           tagNames: [
@@ -675,7 +691,7 @@ export default {
           csv: true,
         },
         {
-          text: 'Paid',
+          text: 'PA-ID',
           value: 'paid',
           csv: true,
         },
@@ -824,6 +840,20 @@ export default {
           text: 'Node ID',
           value: 'nodeid',
           csv: true,
+        },
+      ],
+      headersSQL: [
+        {
+          text: 'Start Offset', value: 'startoffset', width: 130, csv: true,
+        },
+        {
+          text: 'Size', value: 'size', width: 80, csv: true,
+        },
+        {
+          text: 'Division Factor', value: 'divisionfactor', width: 80, csv: true,
+        },
+        {
+          text: 'Is Conversion', value: 'isconversion', width: 120, csv: true,
         },
       ],
       parameterListSave: [],
@@ -1039,6 +1069,8 @@ export default {
           this.headers.push(...this.headersEthernet);
         } else if (value === 'MODBUS') {
           this.headers.push(...this.headersModbus);
+        } else if (value === 'SQL') {
+          this.headers.push(...this.headersSQL);
         }
         this.headers.push(...this.dataMonitorHeaders);
 
@@ -1210,6 +1242,9 @@ export default {
         id: parameterItem._id,
         payload,
       });
+      if (type === 'description') {
+        await this.updateTagDescription(item, value);
+      }
       this.saving = false;
       if (updateResult) {
         this.setAlert({
@@ -1219,6 +1254,59 @@ export default {
         });
       }
       await this.getParameterListRecords(this.parameterListQuery());
+    },
+    async updateTagDescription(item, value) {
+      let payloadData = [];
+      let subStationElementDeatils = await this.getSubStationIdElement(
+        `production_${item.substationid}`,
+      );
+      if (subStationElementDeatils && subStationElementDeatils.tags) {
+        subStationElementDeatils.tags.forEach((master) => {
+          if (master.tagName === item.name) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      subStationElementDeatils = null;
+      subStationElementDeatils = await this.getSubStationIdElement(`process_${item.substationid}`);
+      payloadData = [];
+      if (subStationElementDeatils && subStationElementDeatils.tags) {
+        subStationElementDeatils.tags.forEach((master) => {
+          if (master.tagName === item.name) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
+      const listTags = await this.getElementDetails('traceability');
+      payloadData = [];
+      if (listTags && listTags.tags) {
+        listTags.tags.forEach((master) => {
+          if (master.tagName === `${item.substationid}_${item.name}`) {
+            payloadData.push({
+              tagId: master.id,
+              elementId: master.elementId,
+              tagDescription: value,
+            });
+          }
+        });
+        if (payloadData.length) {
+          await this.updateTagStatus(payloadData);
+        }
+      }
     },
     async handleDeleteParameter() {
       const results = await Promise.all(
@@ -1362,7 +1450,9 @@ export default {
         ...item,
       }));
       const csvContent = [];
-      const column = this.headers.filter((header) => header.csv);
+      const column = this.headers
+        .filter((header) => header.csv)
+        .map((data) => data.value);
       parameterSelected.forEach((parameter) => {
         const arr = [];
         column.forEach((key) => {
@@ -1404,7 +1494,7 @@ export default {
         '描述文字' /* CHINESE DESCRIPTION */,
         1 /* SEQUENCE */,
         '35' /* PARAMETER CATEGORY */,
-        1 /* PAID */,
+        1 /* PA-ID */,
         5 /* DATA TYPE */,
         1 /* MULTIPLICATION FACTOR */,
         3 /* MAX DECIMAL */,
@@ -1441,6 +1531,12 @@ export default {
         csvContent.push(2); /* SIZE */
         csvContent.push(1001); /* START ADDRESS */
         csvContent.push(1); /* BIT NUMBER */
+      } else if (this.selectedProtocol === 'SQL') {
+        csvContent.splice(3, 0, 'SQL');
+        csvContent.push(1001); /* START OFFSET */
+        csvContent.push(2); /* SIZE */
+        csvContent.push(1); /* DIVISION FACTOR */
+        csvContent.push(true); /* IS CONVERSION */
       }
       const csvParser = new CSVParser();
       const content = csvParser.unparse({
@@ -1504,16 +1600,16 @@ export default {
       await this.getParameterListRecords(this.parameterListQuery());
       if (uploadedParameter && uploadedParameter.length) {
         this.savingImport = true;
-        const tagCreationCategory = this.categoryList
+        const processTagCategory = this.categoryList
           .filter((category) => category.createprocesstags)
           .map((cat) => +cat.id);
-        // const productionCategory = this.categoryList
-        //   .filter((category) => category.createproductiontags)
-        //   .map((cat) => +cat.id);
-        // const tagCreationCategory = [15, 17, 18];
+        const productionTagCategory = this.categoryList
+          .filter((category) => category.createproductiontags)
+          .map((cat) => +cat.id);
+        // const processTagCategory = [15, 17, 18];
         const responseMessages = [];
         let isError = false;
-        if (tagCreationCategory.length) {
+        if (processTagCategory.length) {
           const processSubstationDetails = await this.getElementDetails(
             `process_${this.substationValue}`,
           );
@@ -1522,7 +1618,7 @@ export default {
           const processParameterTags = this.generateTagsData(
             uploadedParameter,
             processElementId,
-            tagCreationCategory,
+            processTagCategory,
             null,
           );
           if (processParameterTags && processParameterTags.length) {
@@ -1538,6 +1634,35 @@ export default {
             }
           } else {
             responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+          }
+        } else {
+          responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+        }
+        if (productionTagCategory) {
+          const productionSubstationDetails = await this.getElementDetails(
+            `production_${this.substationValue}`,
+          );
+          const productionElementId = productionSubstationDetails.element.id;
+          const productionTags = [];
+          const productionParameterTags = this.generateTagsData(
+            uploadedParameter,
+            productionElementId,
+            productionTagCategory,
+            null,
+          );
+          if (productionParameterTags && productionParameterTags.length) {
+            productionTags.push(...productionParameterTags);
+          }
+          if (productionTags.length) {
+            const response = await this.createTags(productionTags);
+            if (response) {
+              responseMessages.push('PRODUCTION_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PRODUCTION_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
           }
           const traceabilityElementDetails = await this.getElementDetails(
             'traceability',
@@ -1559,7 +1684,7 @@ export default {
             const traceabilityParameterTags = this.generateTagsData(
               uploadedParameter,
               elementId,
-              tagCreationCategory,
+              productionTagCategory,
               this.substationValue,
             );
             if (traceabilityParameterTags && traceabilityParameterTags.length) {
@@ -1570,7 +1695,7 @@ export default {
             const traceabilityParameterTags = this.generateTagsData(
               uploadedParameter,
               elementId,
-              tagCreationCategory,
+              productionTagCategory,
               this.substationValue,
             );
             if (traceabilityParameterTags && traceabilityParameterTags.length) {
@@ -1588,64 +1713,10 @@ export default {
           } else {
             responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
           }
-          // const productionSubstationDetails = await this.getElementDetails(
-          //   `production_${this.substationValue}`,
-          // );
-          // const productionElementId = productionSubstationDetails.element.id;
-          // const productionTags = [];
-          // const productionParameterTags = this.generateTagsData(
-          //   uploadedParameter,
-          //   productionElementId,
-          //   productionCategory,
-          //   null,
-          // );
-          // if (productionParameterTags && productionParameterTags.length) {
-          //   productionTags.push(...productionParameterTags);
-          // }
-          // if (productionTags.length) {
-          //   const response = await this.createTags(productionTags);
-          //   if (response) {
-          //     responseMessages.push('PRODUCTION_TAGS_CREATED');
-          //   } else {
-          //     isError = true;
-          //     responseMessages.push('PRODUCTION_TAGS_CREATION_ERROR');
-          //   }
-          // } else {
-          //   responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
-          // }
         } else {
           responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
           responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
         }
-        // if (processCategory.length) {
-        //   const processSubstationDetails = await this.getElementDetails(
-        //     `process_${this.substationValue}`,
-        //   );
-        //   const processElementId = processSubstationDetails.element.id;
-        //   const processTags = [];
-        //   const processParameterTags = this.generateTagsData(
-        //     uploadedParameter,
-        //     processElementId,
-        //     processCategory,
-        //     null,
-        //   );
-        //   if (processParameterTags && processParameterTags.length) {
-        //     processTags.push(...processParameterTags);
-        //   }
-        //   if (processTags.length) {
-        //     const response = await this.createTags(processTags);
-        //     if (response) {
-        //       responseMessages.push('PROCESS_TAGS_CREATED');
-        //     } else {
-        //       isError = true;
-        //       responseMessages.push('PROCESS_TAGS_CREATION_ERROR');
-        //     }
-        //   } else {
-        //     responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
-        //   }
-        // } else {
-        //   responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
-        // }
         let messageType = 'success';
         if (isError) {
           messageType = 'error';
@@ -1672,7 +1743,7 @@ export default {
             ...elementsAndTags[0].tags,
           };
           let tagName = item.name.toLowerCase().trim();
-          let tagDescription = item.name;
+          let tagDescription = item.description;
           if (prefix) {
             tagName = `${prefix}_${tagName}`;
             tagDescription = `${subStationName}_${tagDescription}`;

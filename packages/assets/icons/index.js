@@ -115,6 +115,6 @@ export default {
     tireBuilding: 'mdi-wrench-outline',
     manpowerLog: 'mdi-account-hard-hat',
     productionPlanningCamso: 'mdi-calendar-text-outline',
-    customDashboard: 'mdi-view-dashboard-outline',
+    customDashboard: 'mdi-monitor-dashboard',
   },
 };
