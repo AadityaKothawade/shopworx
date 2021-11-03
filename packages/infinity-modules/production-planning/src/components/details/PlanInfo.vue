@@ -20,7 +20,7 @@
         {{ $t('planning.equipment') }}
       </div>
       <div class="title white--text">
-        {{ equipment }}
+        {{ equipment || '-' }}
       </div>
       <template v-if="status === 'notStarted'">
         <div class="mt-4">
