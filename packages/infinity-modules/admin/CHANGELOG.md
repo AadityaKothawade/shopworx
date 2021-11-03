@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
+
+
+### Bug Fixes
+
+* **admin:** QA0-I658 | Multiple same holiday gets created after saving ([733435b](https://bitbucket.org/entrib/shopworx/commits/733435b995e8e569f85295e6d30ec307c26fcf88))
+
+
+
+
+
 ## [4.4.1-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.1...v4.4.1-patch.1) (2021-10-29)
 
 **Note:** Version bump only for package @shopworx/admin
