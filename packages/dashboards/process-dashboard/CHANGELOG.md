@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
+
+**Note:** Version bump only for package @shopworx/process-dashboard
+
+
+
+
+
 ## [4.4.1-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.1...v4.4.1-patch.1) (2021-10-29)
 
 

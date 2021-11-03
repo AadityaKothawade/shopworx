@@ -350,7 +350,7 @@ export default ({
       );
       if (data && data.results) {
         const plans = data.results.map((plan) => {
-          const equipmentname = plan.moldname || plan.toolname;
+          const equipmentname = plan.moldname || plan.toolname || '-';
           return {
             ...plan,
             equipmentname,
@@ -382,7 +382,7 @@ export default ({
       );
       if (data && data.results) {
         const plans = data.results.map((plan) => {
-          const equipmentname = plan.moldname || plan.toolname;
+          const equipmentname = plan.moldname || plan.toolname || '-';
           return {
             ...plan,
             equipmentname,
@@ -411,7 +411,7 @@ export default ({
       if (partMatrixRecords && partMatrixRecords.length) {
         return partMatrixRecords.map((matrix) => ({
           ...matrix,
-          equipmentname: matrix.moldname || matrix.toolname,
+          equipmentname: matrix.moldname || matrix.toolname || '-',
         }));
       }
       return [];
