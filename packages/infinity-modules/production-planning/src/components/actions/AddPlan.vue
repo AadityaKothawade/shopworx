@@ -60,7 +60,7 @@
                       ></v-autocomplete>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="4" v-if="!isCnc">
                     <validation-provider
                       name="equipmentname"
                       rules="required"
@@ -418,15 +418,22 @@ export default {
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
       let result = false;
-      if (this.plan && this.plan.assetid) {
-        result = this.selectedAsset(this.plan.assetid) === 'injectionmolding';
+      if (this.selectedPart && this.selectedPart.assetid) {
+        result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
       }
       return result;
     },
     isPress() {
       let result = false;
-      if (this.plan && this.plan.assetid) {
-        result = this.selectedAsset(this.plan.assetid) === 'press';
+      if (this.selectedPart && this.selectedPart.assetid) {
+        result = this.selectedAsset(this.selectedPart.assetid) === 'press';
+      }
+      return result;
+    },
+    isCnc() {
+      let result = false;
+      if (this.selectedPart && this.selectedPart.assetid) {
+        result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
       }
       return result;
     },
@@ -481,11 +488,17 @@ export default {
       return res;
     },
     selectedMatrix() {
-      if (this.selectedPart && this.selectedMachine && this.selectedEquipment) {
+      if (!this.isCnc && this.selectedPart && this.selectedMachine && this.selectedEquipment) {
         return this.partMatrixList.find((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.machinename === this.selectedMachine
           && (matrix.equipmentname === this.selectedEquipment)
+        ));
+      }
+      if (this.isCnc && this.selectedPart && this.selectedMachine) {
+        return this.partMatrixList.find((matrix) => (
+          matrix.partname === this.selectedPart.partname
+          && matrix.machinename === this.selectedMachine
         ));
       }
       return null;
@@ -519,7 +532,7 @@ export default {
         delaytime: '',
         cavity: '',
         activecavity: '',
-        strokes: '',
+        strokes: 1,
         plannedquantity: '',
         scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
         scheduledend: '',
@@ -550,7 +563,8 @@ export default {
       }
     },
     async setPlanParameters() {
-      if (this.selectedMachine && this.selectedEquipment) {
+      if ((this.selectedMachine && this.isCnc)
+          || (!this.isCnc && this.selectedMachine && this.selectedEquipment)) {
         this.familyParts = [];
         this.selectedFamilyParts = [];
         const {
