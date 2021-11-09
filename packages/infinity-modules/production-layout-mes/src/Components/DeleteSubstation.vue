@@ -55,8 +55,8 @@ export default {
     ...mapState('user', ['activeSite']),
   },
   async created() {
-    await this.getParameterList('');
-    this.invoke();
+    // await this.getParameterList('');
+    // this.invoke();
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -65,12 +65,12 @@ export default {
       'getParameterList',
       'getSubStationIdElement',
     ]),
-    async invoke() {
-      const parameterInfo = this.parametersList.filter(
-        (p) => p.substationid === this.substation.id,
-      );
-      this.parameter = parameterInfo;
-    },
+    // async invoke() {
+    //   const parameterInfo = this.parametersList.filter(
+    //     (p) => p.substationid === this.substation.id,
+    //   );
+    //   this.parameter = parameterInfo;
+    // },
     async btnDeleteSubstation() {
       const elementsToDelete = await this.getSubStationIdElement({
         siteId: this.activeSite,

@@ -327,9 +327,11 @@ export default {
           stationcolor: 0,
           // numberIndex: index + 1,
         }));
+        commit('setSubStations', subStations);
+        return true;
+      } else {
+        return false;
       }
-      commit('setSubStations', subStations);
-      return true;
     },
     getSubStationName: async ({ dispatch, commit }, query) => {
       const subStations = await dispatch(
@@ -340,8 +342,12 @@ export default {
         },
         { root: true },
       );
-      commit('setSubStationName', subStations);
-      return true;
+      if (subStations && subStations.length) {
+        commit('setSubStationName', subStations);
+        return true;
+      } else {
+        return false;
+      }
     },
     getProcesses: async ({ dispatch, commit }, query) => {
       const processes = await dispatch(
@@ -352,8 +358,12 @@ export default {
         },
         { root: true },
       );
-      commit('setProcesses', processes);
-      return true;
+      if (processes && processes.length) {
+        commit('setProcesses', processes);
+        return true;
+      } else {
+        return false;
+      }
     },
     createSubline: async ({ dispatch }, payload) => {
       const created = await dispatch(
@@ -549,6 +559,7 @@ export default {
         { root: true },
       );
       if (deleted) {
+        // TODO - call delete station
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -559,6 +570,7 @@ export default {
         );
       }
       if (deleted) {
+        // TODO - call delete substation
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -569,6 +581,7 @@ export default {
         );
       }
       if (deleted) {
+        // TODO - call delete process
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -578,7 +591,7 @@ export default {
           { root: true },
         );
       }
-      if (deleted) {
+      if (deleted && object.roadmapid) {
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -588,7 +601,7 @@ export default {
           { root: true },
         );
       }
-      if (deleted) {
+      if (deleted && object.roadmapid) {
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -598,7 +611,7 @@ export default {
           { root: true },
         );
       }
-      if (deleted) {
+      if (deleted && object.roadmapid) {
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -624,6 +637,7 @@ export default {
         { root: true },
       );
       if (deleted) {
+        // TODO - call delete substation
         await dispatch(
           'element/deleteRecordByQuery',
           {
@@ -634,6 +648,7 @@ export default {
         );
       }
       if (deleted) {
+        // TODO - call delete process
         await dispatch(
           'element/deleteRecordByQuery',
           {

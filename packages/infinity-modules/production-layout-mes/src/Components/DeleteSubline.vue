@@ -48,9 +48,9 @@ export default {
     },
   },
   created() {
-    this.getRoadMapDetailsRecord();
-    this.getRunningOrder();
-    this.getSubStations();
+    // this.getRoadMapDetailsRecord();
+    // this.getRunningOrder();
+    // this.getSubStations();
   },
   computed: {
     ...mapState('productionLayoutMes', ['runningOrderList', 'roadMapDetailsRecord', 'subStations']),
@@ -67,6 +67,7 @@ export default {
     ]),
     async btnDeleteSubline() {
       let compareStation = [];
+      await this.getRoadMapDetailsRecord();
       await this.getRunningOrder();
       if (this.runningOrderList && this.runningOrderList.length) {
         const getroadMapId = this.runningOrderList.map((rmi) => rmi.roadmapid);
@@ -98,22 +99,23 @@ export default {
         // });
         // await Promise.all([matchSubStation]);
         const gotRoadmap = this.roadMapDetailsRecord.filter((s) => s.sublineid === this.subline.id);
-        let sublineObject;
+        const sublineObject = {
+          id: this.subline.id,
+          lineid: this.subline.lineid,
+          roadmapid: null,
+        };
         if (gotRoadmap.length > 0) {
           const deleteRoadmapId = gotRoadmap[0].roadmapid;
-          sublineObject = {
-            id: this.subline.id,
-            lineid: this.subline.lineid,
-            roadmapid: deleteRoadmapId,
-          };
-        } else {
-          const defaultRoadmId = 'roadmap-00';
-          sublineObject = {
-            id: this.subline.id,
-            lineid: this.subline.lineid,
-            roadmapid: defaultRoadmId,
-          };
+          sublineObject.roadmapid = deleteRoadmapId;
         }
+        // else {
+        //   const defaultRoadmId = 'roadmap-00';
+        //   sublineObject = {
+        //     id: this.subline.id,
+        //     lineid: this.subline.lineid,
+        //     roadmapid: defaultRoadmId,
+        //   };
+        // }
         this.deleting = true;
         let deleted = false;
         deleted = await this.deleteSubline(sublineObject);
