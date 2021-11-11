@@ -44,6 +44,12 @@ export default {
   async created() {
     this.setLoading(true);
     this.setShowHeaderButtons(true);
+    const config = localStorage.getItem(this.storageLocation.shopfloorDashboard);
+    if (config) {
+      this.setConfig(JSON.parse(config));
+    } else {
+      this.resetConfig();
+    }
     const self = this;
     await this.getShifts();
     await this.getBusinessTime();
@@ -66,6 +72,12 @@ export default {
     clearInterval(this.timeInterval);
   },
   watch: {
+    config: {
+      deep: true,
+      handler(val) {
+        localStorage.setItem(this.storageLocation.shopfloorDashboard, JSON.stringify(val));
+      },
+    },
     // eslint-disable-next-line
     '$route'() {
       this.setQueryParams();
@@ -85,6 +97,7 @@ export default {
     },
   },
   computed: {
+    ...mapState('webApp', ['config', 'storageLocation']),
     ...mapState('shopfloor', [
       'loading',
       'selectedView',
@@ -99,6 +112,7 @@ export default {
     ]),
   },
   methods: {
+    ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('shopfloor', [
       'setLoading',
       'setMachine',
@@ -197,6 +211,25 @@ export default {
         }
       }
     },
+    computeMachineStats(machine) {
+      const {
+        runtime,
+        workingTime,
+        performance: p,
+        quality: q,
+      } = machine;
+      const availability = (runtime / workingTime) * 100 || 0;
+      const performance = p || 0;
+      const quality = q || 0;
+      const oee = (availability * performance * quality) / 10000 || 0;
+      return {
+        ...machine,
+        availability,
+        performance,
+        quality,
+        oee,
+      };
+    },
     setProduction(data) {
       const {
         machinename,
@@ -215,14 +248,17 @@ export default {
       } = data;
       this.machines.forEach((m, index) => {
         if (m.machinename === machinename) {
+          const stats = this.computeMachineStats({
+            runtime,
+            workingTime,
+            performance,
+            quality,
+          });
           const payload = {
             ...m,
             machinestatus: 'UP',
             updatedAt,
-            runtime,
-            performance,
-            quality,
-            workingTime,
+            ...stats,
           };
           let timeTarget = 0;
           if (this.selectedView === 'shift') {
@@ -302,10 +338,16 @@ export default {
       } = data;
       for (let i = 0; i < this.machines.length; i += 1) {
         if (this.machines[i].machinename === machinename) {
+          const stats = this.computeMachineStats({
+            runtime: this.machines[i].runtime,
+            workingTime: this.machines[i].workingTime,
+            performance: this.machines[i].performance,
+            quality,
+          });
           const payload = {
             ...this.machines[i],
             updatedAt: this.currentTime,
-            quality,
+            ...stats,
           };
           this.setMachine({ index: i, payload });
         }

@@ -7,6 +7,26 @@ const REPORTS = {
   shift: 'shiftliveshopfloor',
 };
 
+const computeMachineStats = (machine) => {
+  const {
+    runtime,
+    workingTime,
+    performance: p,
+    quality: q,
+  } = machine;
+  const availability = (runtime / workingTime) * 100 || 0;
+  const performance = p || 0;
+  const quality = q || 0;
+  const oee = (availability * performance * quality) / 10000 || 0;
+  return {
+    ...machine,
+    availability,
+    performance,
+    quality,
+    oee,
+  };
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -158,11 +178,8 @@ export default ({
             const { planid } = m.production[0];
             machinePayload.planid = planid;
           }
-          return {
-            ...m,
-            ...machinePayload,
-            workingTime,
-          };
+          const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
+          return machineStats;
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
       } else {
@@ -204,14 +221,16 @@ export default ({
 
     screens: (
       { machines, rows, cols },
-      /* rootState,
-      rootGetters, */
+      __,
+      rootState,
+      rootGetters,
     ) => {
       let screens = null;
-      if (machines && machines.length) {
+      const filteredMachines = rootGetters['webApp/filteredRecords'](machines);
+      if (filteredMachines && filteredMachines.length) {
         const cardsPerScreen = rows * cols;
         if (cardsPerScreen) {
-          const nonce = Math.ceil(machines.length / cardsPerScreen);
+          const nonce = Math.ceil(filteredMachines.length / cardsPerScreen);
           const screenArray = [];
           for (let i = 0; i < nonce; i += 1) {
             screenArray.push(i);
@@ -223,7 +242,7 @@ export default ({
                 title: 'Shift-wise shopfloor dashboard',
                 rows,
                 cols,
-                machines: machines.filter((_, index) => (
+                machines: filteredMachines.filter((_, index) => (
                   index >= cardsPerScreen * current
                   && index < (cardsPerScreen * (current + 1))
                 )),
