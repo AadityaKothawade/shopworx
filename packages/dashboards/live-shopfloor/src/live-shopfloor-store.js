@@ -219,14 +219,13 @@ export default ({
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
 
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
+
     screens: (
-      { machines, rows, cols },
-      __,
-      rootState,
-      rootGetters,
+      { rows, cols },
+      { filteredMachines },
     ) => {
       let screens = null;
-      const filteredMachines = rootGetters['webApp/filteredRecords'](machines);
       if (filteredMachines && filteredMachines.length) {
         const cardsPerScreen = rows * cols;
         if (cardsPerScreen) {
