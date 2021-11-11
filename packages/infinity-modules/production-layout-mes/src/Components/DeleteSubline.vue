@@ -35,7 +35,6 @@ export default {
   data() {
     return {
       newSubLine: {},
-      assetId: 4,
       deleting: false,
       default: false,
       dialog: false,
@@ -48,9 +47,6 @@ export default {
     },
   },
   created() {
-    // this.getRoadMapDetailsRecord();
-    // this.getRunningOrder();
-    // this.getSubStations();
   },
   computed: {
     ...mapState('productionLayoutMes', ['runningOrderList', 'roadMapDetailsRecord', 'subStations']),
@@ -108,14 +104,6 @@ export default {
           const deleteRoadmapId = gotRoadmap[0].roadmapid;
           sublineObject.roadmapid = deleteRoadmapId;
         }
-        // else {
-        //   const defaultRoadmId = 'roadmap-00';
-        //   sublineObject = {
-        //     id: this.subline.id,
-        //     lineid: this.subline.lineid,
-        //     roadmapid: defaultRoadmId,
-        //   };
-        // }
         this.deleting = true;
         let deleted = false;
         deleted = await this.deleteSubline(sublineObject);

@@ -33,7 +33,6 @@ export default {
       this.saving = true;
       this.selectedLineNew = { ...this.selectedLine };
       this.newSaveLine = {
-        // name: this.selectedLine.name,
         description: this.selectedLine.description,
       };
       let created = false;
@@ -51,7 +50,6 @@ export default {
         });
         this.saveEnabled = false;
         this.dialog = false;
-        this.assetId = 4;
       } else {
         this.setAlert({
           show: true,

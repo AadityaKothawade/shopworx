@@ -97,7 +97,6 @@ export default {
     return {
       newSubLine: {},
       sublineNew: {},
-      assetId: null,
       default: false,
       dialog: false,
       valid: true,
@@ -131,14 +130,13 @@ export default {
     },
   },
   created() {
-    this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['sublines', 'assets']),
+    ...mapState('productionLayoutMes', ['sublines', 'assetId']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('productionLayoutMes', ['createSubline', 'getSublines', 'getAssets']),
+    ...mapActions('productionLayoutMes', ['createSubline', 'getSublines']),
     async saveSubline() {
       const mainline = this.sublines.filter(
         (m) => m.lineid === parseInt(this.lineid, 10)
@@ -154,20 +152,24 @@ export default {
         });
       } else {
         this.$refs.form.validate();
-        const sublineNameFlag = this.sublines.filter(
-          (o) => o.name
-            .toLowerCase()
-            .split(' ')
-            .join('')
-            === this.newSubLine.name
+        let sublineNameFlag = [];
+        let sublineNumberFlag = [];
+        if (this.sublines && this.sublines.length) {
+          sublineNameFlag = this.sublines.filter(
+            (o) => o.name
               .toLowerCase()
               .split(' ')
-              .join(''),
-        );
-        const sublineNumberFlag = this.sublines.filter(
-          (o) => o.numbers === parseInt(this.newSubLine.numbers, 10),
-        );
-        if (sublineNumberFlag.length > 0) {
+              .join('')
+              === this.newSubLine.name
+                .toLowerCase()
+                .split(' ')
+                .join(''),
+          );
+          sublineNumberFlag = this.sublines.filter(
+            (o) => o.numbers === parseInt(this.newSubLine.numbers, 10),
+          );
+        }
+        if (sublineNumberFlag.length) {
           this.newSubLine.numbers = '';
           this.setAlert({
             show: true,
@@ -183,8 +185,6 @@ export default {
           });
         } else {
           this.saving = true;
-          const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-          this.assetId = getAssetId;
           this.sublineNew = {
             ...this.newSubLine,
             lineid: this.lineid,
@@ -202,7 +202,6 @@ export default {
               message: 'SUBLINE_CREATED',
             });
             this.dialog = false;
-            this.assetId = this.getAssetId;
             this.sublineNew = {};
             this.newSubLine = {};
             this.$refs.form.resetValidation();

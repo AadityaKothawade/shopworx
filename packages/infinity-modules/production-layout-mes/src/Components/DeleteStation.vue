@@ -33,7 +33,7 @@ export default {
   data() {
     return {
       plan: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
       deleting: false,
@@ -50,9 +50,6 @@ export default {
     },
   },
   created() {
-    // this.getRoadMapDetailsRecord();
-    // this.getRunningOrder();
-    // this.getSubStations();
   },
   computed: {
     ...mapState('productionLayoutMes', ['runningOrderList', 'roadMapDetailsRecord', 'subStations']),
@@ -117,18 +114,6 @@ export default {
           const deleteRoadmapId = gotRoadmap[0].roadmapid;
           stationObject.roadmapid = deleteRoadmapId;
         }
-        // else {
-        //   const defaultRoadmId = 'roadmap-00';
-        //   // const deleteRoadmapId;
-        //   // deleteRoadmapId = deleteRoadmapId || defaultRoadmId;
-        //   // deleteRoadmapId = defaultRoadmId;
-        //   stationObject = {
-        //     id: this.station.id,
-        //     lineid: this.station.lineid,
-        //     sublineid: this.station.sublineid,
-        //     roadmapid: defaultRoadmId,
-        //   };
-        // }
         let deleted = false;
         this.deleting = true;
         deleted = await this.deleteStation(stationObject);
