@@ -88,6 +88,7 @@ export default {
     duplicateCombinationinList: [],
     parametersToUpload: [],
     protocolTags: [],
+    assetId: 0,
     // reqProtocolTags: [],
   },
   mutations: {
@@ -141,9 +142,18 @@ export default {
     setDuplicateCombinationinList: set('duplicateCombinationinList'),
     setParametersToUpload: set('parametersToUpload'),
     setProtocolTags: set('protocolTags'),
+    setAssetId: set('assetId'),
     // setReqProtocolTags: set('reqProtocolTags'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     createElement: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/createElement',
@@ -534,6 +544,7 @@ export default {
         stationList,
         parameterList,
         protocolTags,
+        assetId,
         // reqProtocolTags,
       } = state;
       // const missingInformation = [];
@@ -574,7 +585,7 @@ export default {
         item.substationid = substationValue;
         item.protocol = item.protocol.toUpperCase();
         item.name = item.name.toLowerCase();
-        item.assetid = 4;
+        item.assetid = assetId;
         /* Check and add: Endpoint URL & PLC-IP Address */
         const selectedStationDetails = stationList
           .filter((station) => stationValue === station.id)[0];
