@@ -104,6 +104,7 @@
      <base-master
       :assetId="assetId"
       :id="id"
+      v-if="id"
       ref="base"
       :fetchData="fetchData"
       @savebtnshow="visibleSaveBtn"
