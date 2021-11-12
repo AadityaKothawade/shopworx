@@ -79,7 +79,6 @@ export default {
       deep: true,
       handler(val) {
         if (this.status) {
-          console.log(val);
           this.setFilter({
             field: FIELD_NAME,
             value: {
