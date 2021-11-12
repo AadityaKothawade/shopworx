@@ -23,6 +23,13 @@
 </template>
 
 <script>
+import {
+  mapMutations,
+  mapGetters,
+} from 'vuex';
+
+const FIELD_NAME = 'availability';
+
 export default {
   name: 'AvailabilityFilter',
   data() {
@@ -37,6 +44,40 @@ export default {
       }],
       num: '',
     };
+  },
+  created() {
+    if (this.filter) {
+      this.num = this.filter.value;
+      this.operator = this.filter.operation;
+    } else {
+      this.num = 0;
+      this.operator = 'gte';
+    }
+  },
+  computed: {
+    ...mapGetters('webApp', ['filters']),
+    filter() {
+      return this.filters && this.filters[FIELD_NAME];
+    },
+    filterUpdate() {
+      return `${this.num}|${this.operator}`;
+    },
+  },
+  methods: {
+    ...mapMutations('webApp', ['setFilter']),
+  },
+  watch: {
+    filterUpdate() {
+      if ((this.num || this.num === 0) && this.operator) {
+        this.setFilter({
+          field: FIELD_NAME,
+          value: {
+            value: this.num,
+            operation: this.operator,
+          },
+        });
+      }
+    },
   },
 };
 </script>
