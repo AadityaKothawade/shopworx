@@ -44,9 +44,16 @@ export default {
   async created() {
     this.setLoading(true);
     this.setShowHeaderButtons(true);
+    const { query: { config: c } } = this.$route;
     const config = localStorage.getItem(this.storageLocation.shopfloorDashboard);
-    if (config) {
+    if (c) {
+      this.setConfig(JSON.parse(c));
+    } else if (config) {
       this.setConfig(JSON.parse(config));
+      const payload = {
+        config,
+      };
+      this.$router.replace({ query: payload }).catch(() => {});
     } else {
       this.resetConfig();
     }
@@ -76,6 +83,12 @@ export default {
       deep: true,
       handler(val) {
         localStorage.setItem(this.storageLocation.shopfloorDashboard, JSON.stringify(val));
+        const { query } = this.$route;
+        const payload = {
+          ...query,
+          config: JSON.stringify(val),
+        };
+        this.$router.replace({ query: payload }).catch(() => {});
       },
     },
     // eslint-disable-next-line
@@ -130,7 +143,7 @@ export default {
     ]),
     setQueryParams() {
       const { query } = this.$route;
-      let { theme, view } = query;
+      let { theme, view, config } = query;
       const isValidTheme = theme && this.themes.includes(theme);
       const isValidView = view && this.views.includes(view);
       if (!isValidTheme) {
@@ -139,7 +152,12 @@ export default {
       if (!isValidView) {
         [view] = this.views;
       }
+      if (!config) {
+        config = JSON.stringify(this.config);
+      }
       const payload = {
+        ...query,
+        config,
         theme,
         view,
       };
