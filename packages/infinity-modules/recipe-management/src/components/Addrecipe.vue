@@ -200,7 +200,9 @@ export default {
     await this.getSubStations('');
   },
   computed: {
-    ...mapState('recipeManagement', ['recipeList', 'stationList',
+    ...mapState('recipeManagement', [
+      'recipeList',
+      'stationList',
       'lineList',
       'stationList',
       'subStationList',
@@ -211,7 +213,9 @@ export default {
       'sublineInState',
       'stationInState',
       'substationInState',
-      'stationNamebySubline']),
+      'stationNamebySubline',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -395,7 +399,7 @@ export default {
             substationid: this.input.substationname.id,
             substationname: this.input.substationname.name,
             versionnumber: 1,
-            assetid: 4,
+            assetid: this.assetId,
             createdby: this.userName,
           };
           let created = false;
