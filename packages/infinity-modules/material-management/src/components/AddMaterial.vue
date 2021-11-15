@@ -154,7 +154,16 @@ export default {
     };
   },
   computed: {
-    ...mapState('materialManagement', ['addMaterialDialog', 'materialList', 'lineList', 'sublineList', 'lineValue', 'sublineValue', 'categoryList']),
+    ...mapState('materialManagement', [
+      'addMaterialDialog',
+      'materialList',
+      'lineList',
+      'sublineList',
+      'lineValue',
+      'sublineValue',
+      'categoryList',
+      'assetId',
+    ]),
     dialog: {
       get() {
         return this.addMaterialDialog;
@@ -201,7 +210,7 @@ export default {
         }
         const payload = {
           ...materialObj,
-          assetid: 4,
+          assetid: this.assetId,
           materialcategory: materialObj.materialcategory.id,
         };
         this.saving = true;
