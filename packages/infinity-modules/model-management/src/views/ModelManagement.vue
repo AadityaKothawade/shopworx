@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import ModelManagementHeader from '../components/ModelManagementHeader.vue';
 import LineSelection from '../components/LineSelection.vue';
 import LineDetails from '../components/LineDetails.vue';
@@ -44,6 +44,9 @@ export default {
   },
   computed: {
     ...mapState('modelManagement', ['selectedProcess', 'showModelUI']),
+  },
+  methods: {
+    ...mapActions('modelManagement', ['getAssets']),
   },
 };
 </script>

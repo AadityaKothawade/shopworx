@@ -20,7 +20,7 @@ const ELEMENTS = {
   MODEL_TRIGGER: 'modeltrigger',
   MODEL_TRAINING: 'modeltraining',
 };
-const ASSETID = 4;
+// const ASSETID = 4;
 const OPERATION_NAME = 'Deploy Model';
 const DEPLOYMENT_STATUS = 'Pending';
 const formatDate = (input) => {
@@ -162,6 +162,7 @@ export default ({
         moved: false,
       },
     ],
+    assetId: 0,
   },
   mutations: {
     setLines: set('lines'),
@@ -203,8 +204,17 @@ export default ({
     setRecords: set('fileRecords'),
     setTrainingLogs: set('trainingLogs'),
     setCsvRecords: set('csvRecords'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     postStreamRecords: async ({ commit, dispatch }, payload) => {
       const data = await dispatch(
         'element/postStreamRecords',
@@ -780,13 +790,14 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const payload = {
         lineid: selectedLine,
         stationid: selectedStation,
         substationid: selectedSubstation,
         subprocessid: selectedProcess,
-        assetid: ASSETID,
+        assetid: assetId,
         modelid: modelId,
         parameterid: parameterId,
         selectedelementname: selectedElement,
@@ -842,6 +853,7 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const payload = {
         ...request,
@@ -849,7 +861,7 @@ export default ({
         stationid: selectedStation,
         substationid: selectedSubstation,
         subprocessid: selectedProcess,
-        assetid: ASSETID,
+        assetid: assetId,
       };
       const created = await dispatch(
         'element/postMmsStartModelTraining',
@@ -888,13 +900,14 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const payload = {
         lineid: selectedLine,
         stationid: selectedStation,
         substationid: selectedSubstation,
         subprocessid: selectedProcess,
-        assetid: ASSETID,
+        assetid: assetId,
         modelid: request.modelid,
         triggername: request.triggername,
         eventname: request.eventname,
@@ -1016,13 +1029,14 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const payload = {
         lineid: selectedLine,
         stationid: selectedStation,
         substationid: selectedSubstation,
         subprocessid: selectedProcess,
-        assetid: ASSETID,
+        assetid: assetId,
         modelid: modelId,
         parameterid: parameterId,
         parametername: parameterName,
@@ -1169,13 +1183,14 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const payload = {
         lineid: selectedLine,
         stationid: selectedStation,
         substationid: selectedSubstation,
         subprocessid: selectedProcess,
-        assetid: ASSETID,
+        assetid: assetId,
         modelid: modelId,
         mltransformationoutputid: transformationId,
       };
@@ -1276,6 +1291,7 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       const created = await dispatch(
         'element/postRecord',
@@ -1288,7 +1304,7 @@ export default ({
             stationid: selectedStation,
             substationid: selectedSubstation,
             subprocessid: selectedProcess,
-            assetid: ASSETID,
+            assetid: assetId,
             modelupdatestatus: true,
           },
         },
@@ -1382,6 +1398,7 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       await dispatch('fetchModelDetails', modelId);
       const { isDeploymentAllowed } = getters;
@@ -1399,7 +1416,7 @@ export default ({
               status,
               operationname: OPERATION_NAME,
               modelid: modelId,
-              assetid: ASSETID,
+              assetid: assetId,
               deploymode: 1,
               outputpath: '',
             },
@@ -1457,6 +1474,7 @@ export default ({
         selectedStation,
         selectedSubstation,
         selectedProcess,
+        assetId,
       } = state;
       await dispatch('fetchModelDetails', request.modelid);
       const status = DEPLOYMENT_STATUS;
@@ -1472,7 +1490,7 @@ export default ({
             status,
             operationname: OPERATION_NAME,
             modelid: request.modelid,
-            assetid: ASSETID,
+            assetid: assetId,
             deploymode: 2,
             outputpath: request.outputfolder,
           },

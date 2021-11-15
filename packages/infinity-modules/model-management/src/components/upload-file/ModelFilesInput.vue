@@ -72,7 +72,7 @@ export default {
     this.dropzone = this.$refs.fileInput;
   },
   computed: {
-    ...mapState('modelManagement', ['files']),
+    ...mapState('modelManagement', ['files', 'assetId']),
     ...mapState('auth', ['sessionId']),
   },
   methods: {
@@ -115,7 +115,7 @@ export default {
     },
     setUrl(file) {
       const { content, nameWithoutExt, extension } = this.getFileDetails(file);
-      const url = `/server/uploadfile/${content}/${nameWithoutExt}?elementName=modelfiles&extension=${extension}&assetId=4`;
+      const url = `/server/uploadfile/${content}/${nameWithoutExt}?elementName=modelfiles&extension=${extension}&assetId=${this.assetId}`;
       this.dropzone.setOption('url', url);
       this.dropzone.setOption('headers', {
         sessionId: this.sessionId,
