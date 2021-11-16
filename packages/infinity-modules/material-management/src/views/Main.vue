@@ -69,6 +69,7 @@ export default {
   },
   async created() {
     this.loading = true;
+    await this.getAssets();
     this.setExtendedHeader(true);
     const view = localStorage.getItem('materialView');
     this.materialView = view ? JSON.parse(view) : 0;
@@ -90,7 +91,7 @@ export default {
     ...mapMutations('materialManagement', ['setOnboarded']),
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('webApp', ['getAppSchema']),
-    ...mapActions('materialManagement', ['getPlanningElement']),
+    ...mapActions('materialManagement', ['getPlanningElement', 'getAssets']),
   },
 };
 </script>

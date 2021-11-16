@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+
+### Features
+
+* **customer-add-new:** updated reports to latest version ([e2f8efe](https://bitbucket.org/entrib/shopworx/commits/e2f8efe5c3742469bb3eaa73cd4884505140207e))
+
+
+
+
+
 ## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
 
 **Note:** Version bump only for package @shopworx/customer-add-new

@@ -189,7 +189,6 @@ export default {
       stationNew: {},
       usgDateDisabled: true,
       newStation: {},
-      assetId: null,
       selectedSubLine: null,
       default: false,
       dialog: false,
@@ -227,11 +226,9 @@ export default {
     },
   },
   created() {
-    // this.getAllSublines('');
-    this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['stations', 'sublines', 'allSublines', 'assets']),
+    ...mapState('productionLayoutMes', ['stations', 'sublines', 'allSublines', 'assetId']),
   },
   watch: {
     newStation: {
@@ -251,7 +248,6 @@ export default {
       'createSubline',
       'getAllSublines',
       'createStation',
-      'getAssets',
     ]),
     async saveStation() {
       this.$refs.form.validate();
@@ -293,8 +289,6 @@ export default {
         });
       } else {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.stationNew = {
           ...this.newStation,
           lineid: this.lineid,
@@ -320,7 +314,6 @@ export default {
           });
           this.saving = false;
           this.dialog = false;
-          this.assetId = this.getAssetId;
           this.stationNew = {};
           this.selectedSubLine = null;
           this.newStation = {};

@@ -107,7 +107,7 @@ export default {
   data() {
     return {
       newSubstation: {},
-      assetId: null,
+      // assetId: null,
       selectedSubstationLine: null,
       default: false,
       dialog: false,
@@ -141,8 +141,7 @@ export default {
     },
   },
   created() {
-    this.newSubstation = { ...this.substation };
-    this.getAssets();
+    // this.newSubstation = { ...this.substation };
   },
   computed: {
     ...mapState('productionLayoutMes', [
@@ -152,7 +151,7 @@ export default {
       'allStations',
       'stations',
       'subStations',
-      'assets',
+      'assetId',
     ]),
   },
   methods: {
@@ -160,7 +159,6 @@ export default {
     ...mapActions('productionLayoutMes', [
       'createSubstation',
       'getStationbyline',
-      'getAssets',
       'createElementsandTags',
     ]),
     compareValues(val) {
@@ -242,8 +240,6 @@ export default {
         });
       } else {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.newSubstation = {
           ...this.newSubstation,
           stationid: this.selectedSubstationLine.id,

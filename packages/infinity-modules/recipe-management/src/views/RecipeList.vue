@@ -342,7 +342,8 @@ export default {
   computed: {
     ...mapState('recipeManagement', ['recipeList', 'stationList',
       'lineList', 'subLineList', 'filterLine', 'filterSubLine',
-      'filterStation', 'subStationList', 'filterRecipe']),
+      'filterStation', 'subStationList', 'filterRecipe', 'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -442,7 +443,7 @@ export default {
             substationid: this.recipes[0].substationid,
             substationname: this.recipes[0].substationname,
             versionnumber: 1,
-            assetid: 4,
+            assetid: this.assetId,
             createdby: this.userName,
           };
           let created = false;

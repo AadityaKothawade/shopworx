@@ -869,6 +869,7 @@ export default {
     this.setExtendedHeader(true);
     this.zipService = ZipService;
     await this.getPageDataList();
+    await this.getAssets();
     // TODO - Remove below intialization
     this.socket = socketioclient.connect('http://:10190');
     this.socket.on('connect', () => {});
@@ -929,6 +930,7 @@ export default {
       'validationsPassed',
       'protocolTags',
       'protocol',
+      'assetId',
     ]),
     selectedProtocol: {
       get() {
@@ -1023,6 +1025,7 @@ export default {
       'resetUploadData',
       'validateParameter',
       'getProtocolTags',
+      'getAssets',
     ]),
     setHeight() {
       this.height = window.innerHeight - 212;
@@ -1680,6 +1683,7 @@ export default {
             tagDetails.tagDescription = 'mainid';
             tagDetails.emgTagType = 'String';
             tagDetails.elementId = elementId;
+            tagDetails.assetId = this.assetId;
             traceabilityTags.push(tagDetails);
             const traceabilityParameterTags = this.generateTagsData(
               uploadedParameter,
@@ -1761,6 +1765,7 @@ export default {
             dataType = 'Boolean';
           }
           tagDetails.emgTagType = dataType;
+          tagDetails.assetId = this.assetId;
           tagArray.push(tagDetails);
         }
       });
