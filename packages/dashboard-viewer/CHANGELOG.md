@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+
+### Features
+
+* **shopfloor dashboard:** added filters to machine ([85dad3e](https://bitbucket.org/entrib/shopworx/commits/85dad3e0f4ca6fd059348268d8bdd0d642d568fe))
+
+
+
+
+
 ## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer
