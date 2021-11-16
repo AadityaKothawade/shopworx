@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+
+### Bug Fixes
+
+* **masters:** QA0-I790 |  Undefined element records getting called by api ([25269e7](https://bitbucket.org/entrib/shopworx/commits/25269e7917b6e80560b777005998062b77c08313))
+
+
+
+
+
 ## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
 
 **Note:** Version bump only for package @shopworx/masters

@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+
+### Bug Fixes
+
+* **masters:** QA0-I790 |  Undefined element records getting called by api ([25269e7](https://bitbucket.org/entrib/shopworx/commits/25269e7917b6e80560b777005998062b77c08313))
+* **shopfloor dashboard:** fixed filter parsing in the form ([ac59b71](https://bitbucket.org/entrib/shopworx/commits/ac59b71779215c889fc9f1634924cfed312a74e1))
+* **shopfloor-dashboard:** fixed filtering for mobile view ([b61b4ef](https://bitbucket.org/entrib/shopworx/commits/b61b4ef8f5afe2d14f123337412134e840c51a84))
+
+
+### Features
+
+* **customer-add-new:** updated reports to latest version ([e2f8efe](https://bitbucket.org/entrib/shopworx/commits/e2f8efe5c3742469bb3eaa73cd4884505140207e))
+* **shopfloor dashboard:** added filters to machine ([85dad3e](https://bitbucket.org/entrib/shopworx/commits/85dad3e0f4ca6fd059348268d8bdd0d642d568fe))
+* **shopfloor dashboard:** added filters to query param to work on TV ([228e425](https://bitbucket.org/entrib/shopworx/commits/228e425c56a3c33496605e47afc80ee4a2af6eb6))
+
+
+
+
+
 ## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
 
 
