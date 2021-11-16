@@ -92,7 +92,7 @@
       <div class="float-right">
         <v-progress-circular
           size="155"
-          :value="oee"
+          :value="machine.oee"
           rotate="-90"
           width="12"
           class="mt-2 mr-4"
@@ -161,32 +161,33 @@ export default {
     updatedAt() {
       return this.machine.updatedAt;
     },
-    production() {
-      return this.machine.production || 0;
-    },
-    availability() {
-      return (this.machine.runtime / this.machine.workingTime) || 0;
-    },
-    performance() {
-      return this.machine.performance || 0;
-    },
-    quailty() {
-      return this.machine.quality || 0;
-    },
-    oee() {
-      return (this.availability * this.performance * this.quailty) / 100 || 0;
-    },
     qualityText() {
-      return `${this.quailty.toFixed(2)}%`;
+      if (this.machine) {
+        const { quality } = this.machine;
+        return `${quality.toFixed(2)}%`;
+      }
+      return '';
     },
     availabilityText() {
-      return `${(this.availability * 100).toFixed(2)}%`;
+      if (this.machine) {
+        const { availability } = this.machine;
+        return `${availability.toFixed(2)}%`;
+      }
+      return '';
     },
     performanceText() {
-      return `${this.performance.toFixed(2)}%`;
+      if (this.machine) {
+        const { performance } = this.machine;
+        return `${performance.toFixed(2)}%`;
+      }
+      return '';
     },
     oeeText() {
-      return `${(this.oee).toFixed(2)}%`;
+      if (this.machine) {
+        const { oee } = this.machine;
+        return `${oee.toFixed(2)}%`;
+      }
+      return '';
     },
   },
   methods: {
@@ -197,7 +198,7 @@ export default {
       return distanceInWordsToNow(datetime, { addSuffix: true });
     },
     next() {
-      if (this.card + 1 === this.production.length) {
+      if (this.card + 1 === this.machine.production.length) {
         this.card = 0;
       } else {
         this.card += 1;

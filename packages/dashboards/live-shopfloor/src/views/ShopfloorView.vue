@@ -47,7 +47,7 @@
           >
             <compact-view
               :machine="machine"
-              v-for="(machine, i) in machines"
+              v-for="(machine, i) in filteredMachines"
               :key="i" />
           </v-expansion-panels>
         </perfect-scrollbar>
@@ -150,13 +150,12 @@ export default {
     this.onResize();
   },
   computed: {
-    ...mapGetters('shopfloor', ['screens']),
+    ...mapGetters('shopfloor', ['screens', 'filteredMachines']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('shopfloor', [
       'currentShift',
       'selectedView',
-      'machines',
       'currentTime',
     ]),
     totalScreens() {
