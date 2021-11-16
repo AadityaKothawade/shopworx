@@ -55,6 +55,7 @@ export default {
   async created() {
     this.recipeView = 0;
     this.setExtendedHeader(true);
+    await this.getAssets();
     await this.getLines('');
     await this.getSubLines('');
     await this.getStations('');
@@ -68,7 +69,7 @@ export default {
     ...mapGetters('user', ['isAdmin']),
   },
   methods: {
-    ...mapActions('recipeManagement', ['getLines', 'getSubLines', 'getStations']),
+    ...mapActions('recipeManagement', ['getLines', 'getSubLines', 'getStations', 'getAssets']),
     ...mapMutations('helper', ['setExtendedHeader']),
   },
 };
