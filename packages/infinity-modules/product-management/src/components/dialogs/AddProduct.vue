@@ -130,7 +130,7 @@ export default {
     return {
       product: {},
       AddProduct: false,
-      assetId: null,
+      // assetId: null,
       saving: false,
       message: null,
       loadingProducts: false,
@@ -151,7 +151,15 @@ export default {
     };
   },
   computed: {
-    ...mapState('productManagement', ['lineList', 'roadmapsDetails', 'bom', 'productTypeCategory', 'addProductDialog', 'productList']),
+    ...mapState('productManagement', [
+      'lineList',
+      'roadmapsDetails',
+      'bom',
+      'productTypeCategory',
+      'addProductDialog',
+      'productList',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -213,7 +221,7 @@ export default {
             roadmaptype: this.selectedRoadmap.roadmaptype,
             productversionnumber: 1,
             createdby: this.userName,
-            assetid: 4,
+            assetid: this.assetId,
           };
           const payload = this.product;
           const created = await this.createProduct(payload);

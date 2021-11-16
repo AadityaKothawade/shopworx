@@ -47,6 +47,7 @@ export default {
     this.loading = true;
     this.reworkView = 0;
     this.setExtendedHeader(true);
+    await this.getAssets();
     this.loading = false;
     const success = await this.getLines();
     if (success) {
@@ -58,7 +59,12 @@ export default {
     await this.getroadMapsList('');
   },
   methods: {
-    ...mapActions('reworkOperation', ['getLines', 'getSublines', 'getSubStations', 'getroadMapsList']),
+    ...mapActions('reworkOperation', ['getLines',
+      'getSublines',
+      'getSubStations',
+      'getroadMapsList',
+      'getAssets',
+    ]),
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapMutations('reworkOperation', [
       'setLines',

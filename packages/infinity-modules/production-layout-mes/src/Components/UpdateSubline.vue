@@ -108,7 +108,6 @@ export default {
       dialog: false,
       sublineNew: {},
       btnDisable: false,
-      assetId: null,
       valid: true,
       name: '',
       numbers: '',
@@ -128,10 +127,10 @@ export default {
   created() {
     this.sublineNew = {};
     this.sublineNew = { ...this.subline };
-    this.getAssets();
+    // this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['sublines', 'selectedLine', 'assets']),
+    ...mapState('productionLayoutMes', ['sublines', 'selectedLine']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -140,7 +139,7 @@ export default {
       'updateSubline',
       'getSublines',
       'updateMainLineFlagToSubStations',
-      'getAssets',
+      // 'getAssets',
       'updateStation',
       'updateSubstation',
       'updateProcess',
@@ -195,8 +194,8 @@ export default {
     },
     async saveSubline() {
       this.saving = true;
-      const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-      this.assetId = getAssetId;
+      // const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
+      // this.assetId = getAssetId;
       this.newSubLine = {
         name: this.sublineNew.name,
         numbers: this.sublineNew.numbers,
@@ -205,7 +204,7 @@ export default {
         expectedcycletime: this.sublineNew.expectedcycletime,
         ismainline: this.sublineNew.ismainline,
         ipaddress: this.sublineNew.ipaddress,
-        assetid: this.assetId,
+        // assetid: this.assetId,
       };
       let created = false;
       const payload = {
@@ -228,7 +227,7 @@ export default {
           message: 'SUBLINE_UPDATED',
         });
         this.dialog = false;
-        this.assetId = this.getAssetId;
+        // this.assetId = this.getAssetId;
         const object = {
           query: `?query=sublineid=="${this.subline.id}"`,
           payload: {

@@ -69,7 +69,7 @@ export default {
     return {
       product: {},
       AddProduct: false,
-      assetId: null,
+      // assetId: null,
       saving: false,
       message: null,
       loadingProducts: false,
@@ -93,7 +93,12 @@ export default {
     },
   },
   computed: {
-    ...mapState('productManagement', ['productTypeCategory', 'duplicateProductDialog', 'productList']),
+    ...mapState('productManagement', [
+      'productTypeCategory',
+      'duplicateProductDialog',
+      'productList',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -151,7 +156,7 @@ export default {
             bomname: this.products[0].bomname,
             bomid: this.products[0].bomid,
             // TODO asset, check editedtime on value and datatype
-            assetid: 4,
+            assetid: this.assetId,
             editedtime: new Date().getTime(),
           };
           let created = false;

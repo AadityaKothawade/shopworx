@@ -193,6 +193,7 @@ export default {
     this.loading = true;
     const view = localStorage.getItem('planView');
     this.planView = view ? JSON.parse(view) : 0;
+    await this.getAssets();
     this.setOnboarded(true);
     this.setExtendedHeader(true);
     this.loading = false;
@@ -211,6 +212,7 @@ export default {
     ...mapMutations('orderManagement', ['setOnboarded']),
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('webApp', ['getAppSchema']),
+    ...mapActions('orderManagement', ['getAssets']),
   },
 };
 </script>

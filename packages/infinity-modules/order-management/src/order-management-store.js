@@ -34,6 +34,7 @@ export default ({
     roadMapDetailsRecord: [],
     runningOrderList: [],
     subStationWiseOrderCount: [],
+    assetId: 0,
   },
   mutations: {
     setArchive: set('archiveValue'),
@@ -67,8 +68,17 @@ export default ({
     setRoadMapDetailsRecord: set('roadMapDetailsRecord'),
     setrunningOrderList: set('runningOrderList'),
     setSubStationWiseOrderCounts: set('subStationWiseOrderCount'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getSubStationWiseOrderCounts: async ({ dispatch, commit }, payload) => {
       let list = [];
       if (payload.substationlist && payload.substationlist.length) {
@@ -227,18 +237,18 @@ export default ({
       commit('setLineList', line);
       return line;
     },
-    getAssets: async ({ commit, dispatch }) => {
-      const assets = await dispatch(
-        'industry/getAssets',
-        null,
-        { root: true },
-      );
-      if (assets && assets.length) {
-        commit('setAssets', assets);
-        return true;
-      }
-      return false;
-    },
+    // getAssets: async ({ commit, dispatch }) => {
+    //   const assets = await dispatch(
+    //     'industry/getAssets',
+    //     null,
+    //     { root: true },
+    //   );
+    //   if (assets && assets.length) {
+    //     commit('setAssets', assets);
+    //     return true;
+    //   }
+    //   return false;
+    // },
 
     getPorducts: async ({ commit, dispatch }) => {
       const parts = await dispatch(

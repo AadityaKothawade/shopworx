@@ -59,8 +59,6 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 export default {
   data() {
     return {
-      assetId: null,
-      getAssetId: '',
       dialog: false,
       name: '',
       description: '',
@@ -69,7 +67,7 @@ export default {
       rule: {
         lineNameRule: [(v) => !!v || 'Name required',
           (v) => (v && v.length <= 15) || 'Name must be less than 15 characters',
-          (v) => !this.names.includes(v.toLowerCase().split(' ').join('')) || 'Name is already in use',
+          (v) => (v && !this.names.includes(v.toLowerCase().split(' ').join(''))) || 'Name is already in use',
           (v) => /^\S+$/.test(v) || 'Spaces not allowed'],
       },
     };
@@ -77,11 +75,10 @@ export default {
   props: {
   },
   created() {
-    this.getAssets();
     this.getLines();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['selectedLine', 'assets', 'lines']),
+    ...mapState('productionLayoutMes', ['selectedLine', 'assetId', 'lines']),
     names() {
       return this.lines.map((s) => s.name.toLowerCase().split(' ').join(''));
     },
@@ -89,13 +86,11 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionLayoutMes',
-      ['createLine', 'getAssets', 'getLines']),
+      ['createLine', 'getLines']),
     async saveLine() {
       this.$refs.form.validate();
       if (this.$refs.form.validate()) {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.newProcess = {
           name: this.name,
           description: this.description,

@@ -68,13 +68,20 @@ export default {
       [this.selectedLine] = this.lines;
       // await this.onLineChange();
     }
+    await this.getAssets();
     this.setSublines([]);
     await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
     await this.getSubStations('');
     await this.getroadMapsList('');
   },
   methods: {
-    ...mapActions('reworkOperation', ['getLines', 'getSublines', 'getSubStations', 'getroadMapsList']),
+    ...mapActions('reworkOperation', [
+      'getLines',
+      'getSublines',
+      'getSubStations',
+      'getroadMapsList',
+      'getAssets',
+    ]),
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapMutations('reworkOperation', [
       'setLines',
