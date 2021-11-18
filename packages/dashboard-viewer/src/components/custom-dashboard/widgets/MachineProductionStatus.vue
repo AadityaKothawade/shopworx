@@ -83,20 +83,20 @@
               <div class="" style="margin-left: auto">
                 <v-progress-circular
                   value="60"
-                  :rotate="90"
+                  :rotate="-90"
                   color="indigo"
                   :size="scale * 90"
                   :width="scale * 12"
                 >
-                  <span :style="`font-size: calc(${scale} * 1.5rem);`">
-                    60
+                  <span :style="`font-size: calc(${scale} * 1rem);`">
+                    {{ Math.round((plan.actualquantity/plan.plannedquantity) * 100) }}%
                   </span>
                 </v-progress-circular>
                 <div
                   class="text-center"
                   :style="`font-size: calc(${scale} * 0.9rem);`"
                 >
-                  Completed %
+                  Completion %
                 </div>
               </div>
             </div>
@@ -338,7 +338,7 @@ export default {
     },
 
     sseInit() {
-      this.sseClient = new EventSource('/sse/process');
+      this.sseClient = new EventSource('/sse/asm');
       this.readyState = this.sseClient.readyState;
       this.sseClient.onopen = () => {
         if (this.timeout != null) {
