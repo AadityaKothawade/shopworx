@@ -162,6 +162,7 @@ export default {
         view,
       };
       this.$router.replace({ query: payload }).catch(() => {});
+      this.setConfig(JSON.parse(config));
       this.setSelectedTheme(theme);
       this.setSelectedView(view);
     },
