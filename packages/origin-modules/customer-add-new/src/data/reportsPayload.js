@@ -2296,6 +2296,9 @@ export default [
         *##foreach($down in $downtime)#*
         *##set($hour = '"-"')#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
@@ -2381,6 +2384,9 @@ export default [
         *##set($sep = ':')#*
         *##foreach($down in $downtime)#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
@@ -2465,6 +2471,9 @@ export default [
         *##set($sep = ':')#*
         *##foreach($down in $downtime)#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
