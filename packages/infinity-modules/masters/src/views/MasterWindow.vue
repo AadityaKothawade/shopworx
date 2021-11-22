@@ -24,6 +24,8 @@
           @click="saveNewEntry"
           :class="'ml-2'"
           v-if="showSaveBtn"
+          :loading="saving"
+          :disabled="saving"
         >
           {{ $t('save') }}
         </v-btn>
@@ -35,6 +37,8 @@
           @click="deleteEntry"
           :class="'ml-2'"
           v-if="showDeleteBtn"
+          :loading="deleting"
+          :disabled="deleting"
         >
           {{ $t('delete') }}
         </v-btn>
@@ -111,6 +115,7 @@
       @savebtnshow="visibleSaveBtn"
       @deletebtnshow="visibleDeleteBtn"
       @loading="onLoading"
+      @saving="onSaving"
     />
     <import-master-data
       ref="importer"
@@ -138,10 +143,11 @@ export default {
     return {
       base: '',
       tab: 0,
-      showUpdateBtn: false,
       showSaveBtn: false,
       showDeleteBtn: false,
       loading: false,
+      saving: false,
+      deleting: false,
     };
   },
   mounted() {
@@ -170,13 +176,18 @@ export default {
   },
   watch: {
     id(val) {
+      console.log('hi');
       if (val) {
         this.tab = 0;
-        this.base = this.$refs.base;
+        setTimeout(() => {
+          this.base = this.$refs.base;
+        }, 100);
       }
     },
     idOrTab() {
-      this.fetchingData();
+      if (this.base) {
+        this.fetchingData();
+      }
     },
   },
   methods: {
@@ -193,8 +204,8 @@ export default {
       this.loading = e;
       this.$emit('fetching', this.loading);
     },
-    visibleUpdateBtn(value) {
-      this.showUpdateBtn = value;
+    onSaving(e) {
+      this.saving = e;
     },
     visibleSaveBtn(value) {
       this.showSaveBtn = value;
@@ -206,6 +217,7 @@ export default {
       this.base.addRow();
     },
     async deleteEntry() {
+      this.deleting = true;
       if (await this.$root.$confirm.open(
         'Delete record(s)',
         'Are you sure you want to delete?',
@@ -227,7 +239,7 @@ export default {
               type: 'success',
               message: 'DELETE_RECORD',
             });
-            this.base.deleteSelectedRows();
+            await this.base.deleteSelectedRows();
           } else {
             this.setAlert({
               show: true,
@@ -239,6 +251,7 @@ export default {
           this.showSaveBtn = false;
         }
       }
+      this.deleting = false;
     },
     saveNewEntry() {
       this.base.saveModifiedRecords();

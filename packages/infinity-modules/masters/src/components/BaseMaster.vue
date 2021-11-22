@@ -220,6 +220,7 @@ export default {
       }
     },
     async saveModifiedRecords() {
+      this.$emit('saving', true);
       if (this.newData.length && this.updateData.length) {
         const name = this.id;
         this.newData.forEach((data) => {
@@ -254,7 +255,7 @@ export default {
             type: "success",
             message: "CREATED_RECORD",
           });
-          this.fetchRecords();
+          await this.fetchRecords();
           this.$emit("savebtnshow", false);
         } else {
           this.setAlert({
@@ -264,10 +265,11 @@ export default {
           });
         }
       } else if (this.newData.length) {
-        this.saveNewRecord();
+        await this.saveNewRecord();
       } else {
-        this.updateValue();
+        await this.updateValue();
       }
+      this.$emit('saving', false);
     },
     async saveNewRecord() {
       const name = this.id;
