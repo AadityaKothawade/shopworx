@@ -83,11 +83,6 @@ export default {
     },
   },
   watch: {
-    fetchData(value) {
-      if (value) {
-        this.fetchRecords();
-      }
-    },
     records() {
       this.setRowData();
       this.setColumnDefs();
@@ -137,14 +132,15 @@ export default {
     ...mapMutations("helper", ["setAlert"]),
     async fetchRecords() {
       this.loading = true;
+      this.$emit("loading", this.loading);
       this.$emit("savebtnshow", false);
       this.$emit("deletebtnshow", false);
       await this.getRecords({
         elementName: this.id,
         assetId: this.assetId,
       });
-      this.$emit("on-fetch");
       this.loading = false;
+      this.$emit("loading", this.loading);
     },
     setRowData() {
       this.rowData = this.records;

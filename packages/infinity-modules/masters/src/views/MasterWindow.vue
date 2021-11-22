@@ -96,6 +96,7 @@
       <v-tab
         :key="asset.id"
         class="text-none"
+        :disabled="loading"
         v-for="asset in getAssets(id)"
       >
       <span v-text="$t(asset.assetName)"></span>
@@ -106,10 +107,10 @@
       :id="id"
       v-if="id"
       ref="base"
-      :fetchData="fetchData"
+      :fetchData="loading"
       @savebtnshow="visibleSaveBtn"
       @deletebtnshow="visibleDeleteBtn"
-      @on-fetch="fetchedData"
+      @loading="onLoading"
     />
     <import-master-data
       ref="importer"
@@ -140,7 +141,7 @@ export default {
       showUpdateBtn: false,
       showSaveBtn: false,
       showDeleteBtn: false,
-      fetchData: false,
+      loading: false,
     };
   },
   mounted() {
@@ -150,6 +151,9 @@ export default {
     ...mapGetters('masters', ['showTabs', 'getAssets', 'getTags']),
     id() {
       return this.$route.params.id;
+    },
+    idOrTab() {
+      return `${this.id}|${this.tab}`;
     },
     assetId() {
       if (this.showTabs(this.id)) {
@@ -165,11 +169,13 @@ export default {
     },
   },
   watch: {
-    id() {
-      this.tab = 0;
-      this.fetchingData();
+    id(val) {
+      if (val) {
+        this.tab = 0;
+        this.base = this.$refs.base;
+      }
     },
-    tab() {
+    idOrTab() {
       this.fetchingData();
     },
   },
@@ -177,12 +183,15 @@ export default {
     ...mapActions('masters', ['deleteRecord']),
     ...mapMutations('helper', ['setAlert']),
     fetchingData() {
-      this.fetchData = true;
-      this.$emit('fetching', true);
+      this.base.newData = [];
+      this.base.updateData = [];
+      setTimeout(() => {
+        this.base.fetchRecords();
+      }, 100);
     },
-    fetchedData() {
-      this.fetchData = false;
-      this.$emit('fetching', false);
+    onLoading(e) {
+      this.loading = e;
+      this.$emit('fetching', this.loading);
     },
     visibleUpdateBtn(value) {
       this.showUpdateBtn = value;
