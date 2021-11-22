@@ -19,10 +19,6 @@ function checkName(value) {
   const re = /^[a-zA-Z0-9-_]+$/;
   return (!value || String(value).length > 50 || !re.test(String(value)));
 }
-function checkNodeId(value) {
-  const re = /^ns=([0-9]+);(i=([0-9]+)|(s=([a-zA-Z0-9-._]+))|(b=([a-zA-Z0-9-._]+))|(g=([a-zA-Z0-9-._]+)))/;
-  return !value || !re.test(String(value));
-}
 function checkPlcParam(value) {
   const re = /^(?!\.)(?!.*\.$)(?!.*?\.\.)([a-zA-Z]+)([a-zA-Z0-9_.]+$)/;
   return !value || !re.test(String(value));
@@ -742,14 +738,14 @@ export default {
           }
         }
         /* Check: Node ID */
-        if ('nodeid' in item) {
-          if (checkNodeId(item.nodeid)) {
-            invalidNodeId.push({
-              row: index + 2,
-              nodeid: item.nodeid,
-            });
-          }
-        }
+        // if ('nodeid' in item) {
+        //   if (checkNodeId(item.nodeid)) {
+        //     invalidNodeId.push({
+        //       row: index + 2,
+        //       nodeid: item.nodeid,
+        //     });
+        //   }
+        // }
         /* Check: Startaddress */
         if ('startaddress' in item) {
           if (checkPos(item.startaddress) || checkInt(item.startaddress)) {

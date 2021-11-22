@@ -188,7 +188,6 @@
               label="Node ID *"
               prepend-icon="mdi-magnify"
               v-model="parameterObj.nodeid"
-              :rules="rules.nodeid"
               type="string"
               required
             ></v-text-field>
