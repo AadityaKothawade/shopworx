@@ -4,6 +4,7 @@
     :data="widget"
     :scale="scale"
     class="show-widget"
+    :style="`padding: calc(${scale} * 0.56rem);`"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>
@@ -27,7 +28,6 @@ export default {
 .show-widget {
   width: 100%;
   height: 100%;
-  padding: 10px;
   overflow: hidden;
   border-radius: .5rem;
   box-shadow:
