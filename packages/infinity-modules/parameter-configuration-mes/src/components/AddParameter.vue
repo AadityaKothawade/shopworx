@@ -236,7 +236,6 @@
               label="Node ID *"
               prepend-icon="mdi-magnify"
               v-model="parameterObj.nodeid"
-              :rules="rules.nodeid"
               type="string"
               required
             ></v-text-field>
@@ -327,13 +326,6 @@ export default {
         bit: [(v) => !v || v <= 7 || 'Must be smaller or equal 7'],
         unit: [
           (v) => !v || v.length <= 5 || 'Must be smaller or equal 5 characters',
-        ],
-        nodeid: [
-          (v) => !v
-            || /^ns=([0-9]+);(i=([0-9]+)|(s=([a-zA-Z0-9-._]+))|(b=([a-zA-Z0-9-._]+))|(g=([a-zA-Z0-9-._]+)))/.test(
-              v,
-            )
-            || 'Invalid Node ID',
         ],
         plcParam: [
           (v) => !v
