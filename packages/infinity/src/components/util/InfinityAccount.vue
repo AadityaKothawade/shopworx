@@ -142,7 +142,13 @@ export default {
     async logout() {
       const success = await this.logoutUser();
       if (success) {
-        this.$router.replace({ name: 'login' });
+        /** IDAP logout redirect */
+        const src = this.$route.query?.src_url;
+        if (typeof src === 'string' && src.toLowerCase() === 'idap') {
+          window.location.href = 'https://idap.infinite-uptime.com/';
+        } else {
+          this.$router.replace({ name: 'login' });
+        }
       }
     },
     async setActiveSite(id) {

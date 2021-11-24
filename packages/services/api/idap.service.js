@@ -3,7 +3,7 @@ import axios from 'axios';
 class IdapService {
   constructor() {
     this.instance = axios.create({
-      baseURL: '',
+      baseURL: 'https://api-idap.infinite-uptime.com',
     });
   }
 
