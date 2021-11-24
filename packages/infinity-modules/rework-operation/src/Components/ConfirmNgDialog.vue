@@ -4,8 +4,9 @@
       max-width="290"
     >
     <template v-slot:activator="{ on }">
-    <v-btn v-on="on"
-    small color="warning" class="text-none ml-2" @click="checkMainId()">
+    <v-btn v-on="on" :loading="saving"
+          small color="warning"
+          class="text-none ml-2" @click="checkMainId()">
             {{ $t('displayTags.buttons.confirmng') }}
     </v-btn>
     </template>
@@ -24,6 +25,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
+            :loading="saving"
             color="primary"
             class="text-none"
             @click="btnUpdateOverAllResult"
@@ -35,7 +37,7 @@
     </v-dialog>
 </template>
 <script>
-import { mapMutations, mapActions, mapState } from 'vuex';
+import { mapMutations, mapActions } from 'vuex';
 
 export default {
   data() {
@@ -44,6 +46,7 @@ export default {
       assetId: 4,
       default: false,
       dialog: false,
+      saving: false,
     };
   },
   props: {
@@ -51,9 +54,10 @@ export default {
       type: Object,
       required: true,
     },
-  },
-  computed: {
-    ...mapState('reworkOperation', ['componantList']),
+    runningOrderList: {
+      type: Array,
+      required: true,
+    },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -66,73 +70,60 @@ export default {
         'setPartStatusList',
         'setSelectedReworkRoadmap',
       ]),
-    ...mapActions('reworkOperation',
-      ['updateOverAllResultPartStatus',
-        'updateOverAllResult',
-        'updateComponentById',
-        'deletePartStatus',
-        'createOrUpdateManidStore',
-      ]),
-    async checkMainId() {
-      if (this.rework.enterManinId) {
-        this.dialog = true;
-      } else {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'MAINID_EMPTY',
-        });
-      }
-      this.dialog = false;
+    ...mapActions('reworkOperation', ['updateOverAllResultPartStatus', 'updateOverAllResult', 'getReworkList', 'addRework']),
+    checkMainId() {
+      this.dialog = true;
     },
     async btnUpdateOverAllResult() {
       // console.log(this.rework);
+      this.saving = true;
+      if (this.runningOrderList.length === 0) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'No order running!',
+        });
+        this.saving = false;
+        return;
+      }
+      const {
+        customername,
+        ordername,
+        ordernumber,
+        ordertype,
+        productid,
+        productname,
+        producttypename,
+      } = this.runningOrderList[0];
       const payloadRework = {
-        query: this.rework.reworkinfo[0]._id,
+        customername,
+        ordername,
+        ordernumber,
+        ordertype,
+        productid,
+        productname,
+        producttypename,
+        checkoutngcode: 5001,
+        lineid: 1,
+        sublineid: 'subline-294',
+        substationid: 'substation-249',
+        mainid: this.rework.enterManinId,
+        substationresult: 2,
+        assetid: 4,
+      };
+      const payloadPartstatus = {
+        query: `?query=mainid=="${this.rework.enterManinId}"&pagesize=1`,
         payload: {
-          overallresult: 1,
+          overallresult: 2,
         },
       };
-      // console.log(payloadRework);
-      await this.updateOverAllResult(payloadRework);
-      const { productname, mainid, ordernumber } = this.rework.reworkinfo[0];
-      if (productname === '49180-04900') {
-        // Delete PartStatus
-        await this.deletePartStatus(mainid);
-        // Store Mainid
-        const payloadMainidstore = {
-          payload: {
-            mainid,
-            ordernumber,
-            status: 0,
-          },
-          query: `?query=mainid=="${mainid}"%26%26ordernumber=="${ordernumber}"`,
-        };
-        await this.createOrUpdateManidStore({
-          payload: payloadMainidstore,
-        });
-      } else {
-        const payload = {
-          query: `?query=mainid=="${this.rework.enterManinId}"&pagesize=1`,
-          payload: {
-            overallresult: 2,
-          },
-        };
-        // console.log(payload);
-        await this.updateOverAllResultPartStatus(payload);
-      }
-      this.componantList.forEach(async (element) => {
-        const payloadComponent = {
-          query: element._id,
-          payload: {
-            qualitystatus: element.qualitystatus,
-            isbind: element.isbind,
-          },
-        };
-        await this.updateComponentById(payloadComponent);
-      });
+      // if (payloadPartstatus) {
+      //   return;
+      // }
+      await this.addRework(payloadRework);
+      await this.updateOverAllResultPartStatus(payloadPartstatus);
+      await this.getReworkList('?query=overallresult!="1"');
       this.dialog = false;
-      // eslint-disable-next-line vue/no-mutating-props
       this.$emit('callback');
       this.rework = [];
       this.setDisableSave(false);
@@ -141,6 +132,7 @@ export default {
       this.setRoadmapDetailsList([]);
       this.setPartStatusList([]);
       this.setSelectedReworkRoadmap(null);
+      this.saving = false;
     },
   },
 };

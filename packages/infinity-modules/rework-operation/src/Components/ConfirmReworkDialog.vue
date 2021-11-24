@@ -7,7 +7,7 @@
     <v-icon v-on="on" v-text="'$delete'"
     class="float-right" color="error"></v-icon> -->
     <template v-slot:activator="{ on }">
-    <v-btn v-on="on"
+    <v-btn v-on="on" :loading="saving"
     small color="primary"
           class="text-none" @click="checkMainId(true)">
             {{ $t('displayTags.buttons.confirmrework') }}
@@ -28,6 +28,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
+            :loading="saving"
             color="primary"
             class="text-none"
             @click="btnConfirmRework"
@@ -48,6 +49,7 @@ export default {
       assetId: 4,
       default: false,
       dialog: false,
+      saving: false,
     };
   },
   props: {
@@ -88,6 +90,7 @@ export default {
       }
     },
     async btnConfirmRework() {
+      this.saving = true;
       // await this.getRunningOrder('?orderstatus="Running"');
       if (this.runningOrderList[0].productname === this.rework.reworkinfo[0].productname) {
         // let substationidValue = '';
@@ -185,6 +188,7 @@ export default {
           message: 'NO_PRODUCT_TYPE',
         });
       }
+      this.saving = false;
     },
   },
 };

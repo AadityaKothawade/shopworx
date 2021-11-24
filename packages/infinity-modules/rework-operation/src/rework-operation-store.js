@@ -204,6 +204,20 @@ export default ({
       }
       return false;
     },
+    addRework: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'rework',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
     getComponentRecords: async ({ dispatch, commit }, query) => {
       let component = await dispatch(
         'element/getRecords',
@@ -253,7 +267,7 @@ export default ({
       return true;
     },
     getSingleNgCodeDetail: async ({ dispatch, commit }, query) => {
-      const singlengcodeconfig = await dispatch(
+      let singlengcodeconfig = await dispatch(
         'element/getRecords',
         {
           elementName: 'ngcodeconfig',

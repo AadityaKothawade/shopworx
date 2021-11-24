@@ -4,7 +4,7 @@
       max-width="290"
     >
     <template v-slot:activator="{ on }">
-    <v-btn v-on="on"
+    <v-btn v-on="on" :loading="saving"
           small color="primary"
           class="text-none ml-2" @click="checkMainId()">
             {{ $t('displayTags.buttons.confirmok') }}
@@ -25,6 +25,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
+            :loading="saving"
             color="primary"
             class="text-none"
             @click="btnUpdateOverAllResult"
@@ -45,6 +46,7 @@ export default {
       assetId: 4,
       default: false,
       dialog: false,
+      saving: false,
     };
   },
   props: {
@@ -78,6 +80,7 @@ export default {
       this.dialog = false;
     },
     async btnUpdateOverAllResult() {
+      this.saving = true;
       // console.log(this.rework);
       const payload = {
         query: `?query=mainid=="${this.rework.enterManinId}"&pagesize=1`,
@@ -105,6 +108,7 @@ export default {
       this.setRoadmapDetailsList([]);
       this.setPartStatusList([]);
       this.setSelectedReworkRoadmap(null);
+      this.saving = false;
     },
   },
 };
