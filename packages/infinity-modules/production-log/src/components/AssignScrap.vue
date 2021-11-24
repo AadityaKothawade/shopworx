@@ -66,7 +66,7 @@
                 <v-col cols="12" sm="4">
                   <validation-provider
                     name="scrapWeight"
-                    rules="required|min_value:0"
+                    :rules="validateScrapWeigth"
                     #default="{ errors }"
                   >
                     <v-text-field
@@ -179,6 +179,7 @@ export default {
       dialog: false,
       updating: false,
       updated: false,
+      partInfo: {},
       scraps: [],
       newScrap: {
         weight: '',
@@ -201,6 +202,10 @@ export default {
       'productionList',
     ]),
     ...mapGetters('productionLog', ['getShiftStart']),
+    validateScrapWeigth() {
+      const maxVal = this.partInfo[0].netweight * this.production.accepted;
+      return `required|min_value:0|max_value:${maxVal}`;
+    },
   },
   watch: {
     dialog(val) {
@@ -214,6 +219,7 @@ export default {
       'fetchScrap',
       'reFetchProductionList',
       'addScrap',
+      'fetchPartInfo',
     ]),
     ...mapActions('element', ['updateRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
@@ -224,6 +230,9 @@ export default {
         shift: this.production.shift,
         part: this.production.partname,
         planId: this.production.planid,
+      });
+      this.partInfo = await this.fetchPartInfo({
+        partname: this.production.partname,
       });
       this.loading = false;
     },

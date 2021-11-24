@@ -554,6 +554,17 @@ export default ({
       );
       return records;
     },
+    fetchPartInfo: async ({ dispatch }, { partname }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=partname=="${partname}"`,
+        },
+        { root: true },
+      );
+      return records;
+    },
 
     addRejection: async ({ dispatch }, payload) => {
       const record = await dispatch(
