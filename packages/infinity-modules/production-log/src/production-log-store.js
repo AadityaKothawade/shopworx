@@ -559,11 +559,14 @@ export default ({
         'element/getRecords',
         {
           elementName: 'part',
-          query: `?query=partname=="${partname}"`,
+          query: `?query=partname=="${encodeURIComponent(partname)}"`,
         },
         { root: true },
       );
-      return records;
+      if (records && records.length === 1) {
+        return records[0];
+      }
+      return null;
     },
 
     addRejection: async ({ dispatch }, payload) => {

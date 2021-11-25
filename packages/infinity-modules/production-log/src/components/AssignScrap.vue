@@ -179,7 +179,7 @@ export default {
       dialog: false,
       updating: false,
       updated: false,
-      partInfo: {},
+      partInfo: null,
       scraps: [],
       newScrap: {
         weight: '',
@@ -203,8 +203,13 @@ export default {
     ]),
     ...mapGetters('productionLog', ['getShiftStart']),
     validateScrapWeigth() {
-      const maxVal = this.partInfo[0].netweight * this.production.accepted;
-      return `required|min_value:0|max_value:${maxVal}`;
+      if (this.partInfo) {
+        const netWeight = this.partInfo.netweight / 1000;
+        const maxVal = (netWeight * this.production.accepted);
+        console.log(maxVal);
+        return `required|min_value:0.1|max_value:${maxVal}`;
+      }
+      return 'required|min_value:0';
     },
   },
   watch: {
