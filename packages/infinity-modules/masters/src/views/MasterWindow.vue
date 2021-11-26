@@ -24,6 +24,8 @@
           @click="saveNewEntry"
           :class="'ml-2'"
           v-if="showSaveBtn"
+          :loading="saving"
+          :disabled="saving"
         >
           {{ $t('save') }}
         </v-btn>
@@ -35,6 +37,8 @@
           @click="deleteEntry"
           :class="'ml-2'"
           v-if="showDeleteBtn"
+          :loading="deleting"
+          :disabled="deleting"
         >
           {{ $t('delete') }}
         </v-btn>
@@ -96,6 +100,7 @@
       <v-tab
         :key="asset.id"
         class="text-none"
+        :disabled="loading"
         v-for="asset in getAssets(id)"
       >
       <span v-text="$t(asset.assetName)"></span>
@@ -106,10 +111,11 @@
       :id="id"
       v-if="id"
       ref="base"
-      :fetchData="fetchData"
+      :fetchData="loading"
       @savebtnshow="visibleSaveBtn"
       @deletebtnshow="visibleDeleteBtn"
-      @on-fetch="fetchedData"
+      @loading="onLoading"
+      @saving="onSaving"
     />
     <import-master-data
       ref="importer"
@@ -137,10 +143,11 @@ export default {
     return {
       base: '',
       tab: 0,
-      showUpdateBtn: false,
       showSaveBtn: false,
       showDeleteBtn: false,
-      fetchData: false,
+      loading: false,
+      saving: false,
+      deleting: false,
     };
   },
   mounted() {
@@ -150,6 +157,9 @@ export default {
     ...mapGetters('masters', ['showTabs', 'getAssets', 'getTags']),
     id() {
       return this.$route.params.id;
+    },
+    idOrTab() {
+      return `${this.id}|${this.tab}`;
     },
     assetId() {
       if (this.showTabs(this.id)) {
@@ -165,27 +175,37 @@ export default {
     },
   },
   watch: {
-    id() {
-      this.tab = 0;
-      this.fetchingData();
+    id(val) {
+      console.log('hi');
+      if (val) {
+        this.tab = 0;
+        setTimeout(() => {
+          this.base = this.$refs.base;
+        }, 100);
+      }
     },
-    tab() {
-      this.fetchingData();
+    idOrTab() {
+      if (this.base) {
+        this.fetchingData();
+      }
     },
   },
   methods: {
     ...mapActions('masters', ['deleteRecord']),
     ...mapMutations('helper', ['setAlert']),
     fetchingData() {
-      this.fetchData = true;
-      this.$emit('fetching', true);
+      this.base.newData = [];
+      this.base.updateData = [];
+      setTimeout(() => {
+        this.base.fetchRecords();
+      }, 100);
     },
-    fetchedData() {
-      this.fetchData = false;
-      this.$emit('fetching', false);
+    onLoading(e) {
+      this.loading = e;
+      this.$emit('fetching', this.loading);
     },
-    visibleUpdateBtn(value) {
-      this.showUpdateBtn = value;
+    onSaving(e) {
+      this.saving = e;
     },
     visibleSaveBtn(value) {
       this.showSaveBtn = value;
@@ -197,6 +217,7 @@ export default {
       this.base.addRow();
     },
     async deleteEntry() {
+      this.deleting = true;
       if (await this.$root.$confirm.open(
         'Delete record(s)',
         'Are you sure you want to delete?',
@@ -218,7 +239,7 @@ export default {
               type: 'success',
               message: 'DELETE_RECORD',
             });
-            this.base.deleteSelectedRows();
+            await this.base.deleteSelectedRows();
           } else {
             this.setAlert({
               show: true,
@@ -230,6 +251,7 @@ export default {
           this.showSaveBtn = false;
         }
       }
+      this.deleting = false;
     },
     saveNewEntry() {
       this.base.saveModifiedRecords();

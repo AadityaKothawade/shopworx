@@ -1,4 +1,5 @@
 import AuthService from '@shopworx/services/api/auth.service';
+import HourService from '@shopworx/services/api/hour.service';
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
@@ -91,6 +92,14 @@ export default ({
         }
       }
       return false;
+    },
+
+    getScheduledEnd: async (_, { start, duration }) => {
+      const { data } = await HourService.getPlanEndTime(start, duration);
+      if (data && data.results) {
+        return data.results;
+      }
+      return start + duration;
     },
   },
   getters: {
