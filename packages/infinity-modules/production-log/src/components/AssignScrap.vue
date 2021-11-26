@@ -208,7 +208,7 @@ export default {
         const maxVal = (netWeight * this.production.accepted);
         return `required|min_value:0.0001|max_value:${maxVal}`;
       }
-      return 'required|min_value:0';
+      return 'required|min_value:0.0001';
     },
   },
   watch: {
