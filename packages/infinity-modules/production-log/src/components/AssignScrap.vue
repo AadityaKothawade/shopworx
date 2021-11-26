@@ -206,8 +206,7 @@ export default {
       if (this.partInfo) {
         const netWeight = this.partInfo.netweight / 1000;
         const maxVal = (netWeight * this.production.accepted);
-        console.log(maxVal);
-        return `required|min_value:0.1|max_value:${maxVal}`;
+        return `required|min_value:0.0001|max_value:${maxVal}`;
       }
       return 'required|min_value:0';
     },
