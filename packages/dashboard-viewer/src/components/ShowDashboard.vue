@@ -161,8 +161,12 @@ export default {
 
     async getDashboardHandle() {
       let details = [];
+
       this.mySolutions.forEach((sol) => {
-        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+        const found = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (found) {
+          details = found.details;
+        }
       });
 
       const dash = details.find(
