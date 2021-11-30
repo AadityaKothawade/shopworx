@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Bug Fixes
+
+* **shopfloor dashboard:** fixed filtering on TV ([e987fd0](https://bitbucket.org/entrib/shopworx/commits/e987fd03c0a3615af180c2ae614aad35d97eab37))
+
+
+
+
+
 ## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
 
 

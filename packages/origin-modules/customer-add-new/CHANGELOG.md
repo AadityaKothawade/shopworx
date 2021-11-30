@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Bug Fixes
+
+* **reports:** updated payload for downtime reports ([c4571f3](https://bitbucket.org/entrib/shopworx/commits/c4571f37ddcb2a84bd973afa67c7f9225d1aefec))
+
+
+
+
+
 ## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
 
 
