@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Features
+
+* **favicon:** added favicon to config ([c7b6f41](https://bitbucket.org/entrib/shopworx/commits/c7b6f41a693f70dd1ce1c292c7a7b2256704200b))
+* **favicon:** added favicon to white labelling config ([8669d13](https://bitbucket.org/entrib/shopworx/commits/8669d13f26fe51c7652870585cc984d4b115f836))
+* **idap:** added redirection to idap on logout ([41a3f50](https://bitbucket.org/entrib/shopworx/commits/41a3f5082fd199225d4e9f7c1418333906b2bb18))
+
+
+
+
+
 ## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
 
 **Note:** Version bump only for package @shopworx/infinity

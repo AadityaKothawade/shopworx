@@ -72,6 +72,8 @@ export default {
       }
       return res;
     });
+    const linkElement = document.querySelector('link[rel=icon]');
+    linkElement.href = '/assets/favicon.ico';
   },
   watch: {
     isDark() {
