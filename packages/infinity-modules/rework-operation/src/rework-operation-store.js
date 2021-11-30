@@ -267,7 +267,7 @@ export default ({
       return true;
     },
     getSingleNgCodeDetail: async ({ dispatch, commit }, query) => {
-      let singlengcodeconfig = await dispatch(
+      const singlengcodeconfig = await dispatch(
         'element/getRecords',
         {
           elementName: 'ngcodeconfig',
