@@ -224,7 +224,7 @@ export default {
         case 'integer':
           return 'agNumberColumnFilter';
         default:
-          return 'agTextColumnFilter';
+          return 'agSetColumnFilter';
       }
     },
     togglePDF() {
