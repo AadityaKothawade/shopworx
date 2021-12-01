@@ -160,6 +160,8 @@ export default {
               payload: {
                 ...this.selectedPlan[i],
                 ...payload,
+                purged: data.purge_qty || 0,
+                purgedruntime: data.purge_actm_sum || 0,
                 // eslint-disable-next-line
                 scheduledend: await this.getScheduledEnd({
                   start: new Date().getTime(),

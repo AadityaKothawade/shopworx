@@ -143,6 +143,8 @@
     "delayTime": "延迟时间",
     "activeCavity": "主动腔",
     "strokes": "每个部分抚摸",
+    "purgedShots": "清洗镜头",
+    "purgedRuntime": "清除的运行时",
     "quantity": "数量",
     "scheduledStartTime": "预定开始时间*",
     "markAsTrial": "标记为试验",
