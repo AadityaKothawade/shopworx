@@ -11,6 +11,7 @@
         :scale="scale"
         :render="render"
         class="edit-widget"
+        :style="`padding: calc(${scale} * 0.56rem);`"
         :class="theme.isDark ? 'dark' : 'lite'"
         @updateConfig="updateConfig"
       />
@@ -181,7 +182,6 @@ export default {
 .edit-widget {
   width: 100%;
   height: 100%;
-  padding: 10px;
   overflow: hidden;
   border-radius: .5rem;
   box-shadow:

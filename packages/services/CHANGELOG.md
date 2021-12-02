@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Bug Fixes
+
+* **auth:** moved IDAP api url to proxy balancer ([cebb162](https://bitbucket.org/entrib/shopworx/commits/cebb16214c120ab786d27349b94581cb52b35eb7))
+
+
+### Features
+
+* **idap:** added redirection to idap on logout ([41a3f50](https://bitbucket.org/entrib/shopworx/commits/41a3f5082fd199225d4e9f7c1418333906b2bb18))
+
+
+
+
+
 ## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
 
 **Note:** Version bump only for package @shopworx/services

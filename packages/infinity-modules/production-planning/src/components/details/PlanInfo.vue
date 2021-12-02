@@ -91,15 +91,31 @@
         </v-col>
         <v-col cols="4">
           <div>
-        {{ $t('planning.runtime') }}
+            {{ $t('planning.runtime') }}
           </div>
           <div class="title white--text">
             {{ runtime }}
           </div>
         </v-col>
+        <v-col cols="4" v-if="purgedShots">
+          <div>
+            {{ $t('planning.purgedShots') }}
+          </div>
+          <div class="title white--text">
+            {{ purgedShots }}
+          </div>
+        </v-col>
+        <v-col cols="4" v-if="purgedRuntime">
+          <div>
+            {{ $t('planning.purgedRuntime') }}
+          </div>
+          <div class="title white--text">
+            {{ purgedRuntimeText }}
+          </div>
+        </v-col>
         <v-col cols="4" v-if="isPress">
           <div>
-        {{ $t('planning.strokes') }}
+            {{ $t('planning.strokes') }}
           </div>
           <div class="title white--text">
             {{ strokes }}
@@ -205,6 +221,22 @@ export default {
     },
     averageCt() {
       return this.selectedPlan[0].averagecycletime || 0;
+    },
+    purgedShots() {
+      return this.selectedPlan[0].purged;
+    },
+    purgedRuntime() {
+      return this.selectedPlan[0].purgedruntime;
+    },
+    purgedRuntimeText() {
+      if (this.purgedRuntime) {
+        const d = Number(this.purgedRuntime / 1000);
+        const h = Math.floor(d / 3600);
+        const m = Math.floor((d % 3600) / 60);
+        const s = Math.floor((d % 3600) % 60);
+        return `${h}:${m}:${s}`;
+      }
+      return '00:00:00';
     },
     runtime() {
       const { runtime } = this.selectedPlan[0];

@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Bug Fixes
+
+* **master data:** added loading indicators for saving and deleting ([f498a59](https://bitbucket.org/entrib/shopworx/commits/f498a59d8a242ee9b89c82ae865f0e4e03d2b860))
+* **master data:** fixed master data loading ([7688498](https://bitbucket.org/entrib/shopworx/commits/76884982ef287f21e6bc516b387de51553d5346e))
+
+
+
+
+
 ## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
 
 
