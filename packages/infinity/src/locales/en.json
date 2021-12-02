@@ -270,6 +270,7 @@
   },
   "modules": {
     "rawdata": "Data Visualizer",
+    "processdata": "Process Visualizer",
     "apps": "Apps",
     "operation": "Operation",
     "dashboards": "Dashboards",
