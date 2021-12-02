@@ -104,7 +104,7 @@ export default {
           // substationname: substationidName,
           linename: this.rework.ngcodedata[0].linename,
           mainid: this.rework.enterManinId,
-          roadmapid: this.selectedReworkRoadmap.id,
+          roadmapid: this.selectedReworkRoadmap.id || this.selectedReworkRoadmap.roadmap,
           ordername: this.rework.reworkinfo[0].ordername,
           ordernumber: this.rework.reworkinfo[0].ordernumber,
           ordertype: this.rework.reworkinfo[0].ordertype,
