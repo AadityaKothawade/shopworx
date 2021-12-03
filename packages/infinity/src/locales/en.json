@@ -271,6 +271,7 @@
   "modules": {
     "rawdata": "Data Visualizer",
     "processdata": "Process Visualizer",
+    "ganttAnalysis": "Gantt Analysis",
     "apps": "Apps",
     "operation": "Operation",
     "dashboards": "Dashboards",
