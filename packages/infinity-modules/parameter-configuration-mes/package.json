@@ -1,9 +1,9 @@
 {
 	"name": "@shopworx/parameter-configuration-mes",
-	"version": "4.4.4",
+	"version": "4.4.5",
 	"private": true,
 	"dependencies": {
-		"@shopworx/services": "^4.4.4",
+		"@shopworx/services": "^4.4.5",
 		"socket.io-client": "^2.3.0",
 		"vuex": "^3.4.0"
 	},

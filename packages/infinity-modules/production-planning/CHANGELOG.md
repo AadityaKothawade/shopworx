@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
+
+
+### Features
+
+* **production planning:** added purged shots and runtime to plan info widget ([97ce84e](https://bitbucket.org/entrib/shopworx/commits/97ce84e329f085164349a758c5786b2508071a42))
+
+
+
+
+
 ## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
 
 **Note:** Version bump only for package @shopworx/production-planning
