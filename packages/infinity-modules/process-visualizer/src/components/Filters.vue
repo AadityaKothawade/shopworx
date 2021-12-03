@@ -49,6 +49,7 @@
           v-model="selectSubstation"
           multiple
           small-chips
+          class="noOverflow"
         >
         </v-autocomplete>
       </v-col>
@@ -158,6 +159,9 @@ export default {
       'setSelectedSubline',
       'setSelectedStation',
       'setSelectedSubstation',
+      'setSublines',
+      'setStations',
+      'setSubstations',
       'setDateFrom',
       'setDateTo',
     ]),
@@ -168,26 +172,54 @@ export default {
       'getTags',
     ]),
     async lineChanged(line) {
-      const details = {
-        elementName: 'subline',
-        query: `?query=lineid==${line.id}`,
-      };
-      await this.getSublines(details);
+      if (line && line.id) {
+        const details = {
+          elementName: 'subline',
+          query: `?query=lineid==${line.id}`,
+        };
+        await this.getSublines(details);
+      } else {
+        this.setSublines([]);
+        this.setSelectedSubline(null);
+        this.setStations([]);
+        this.setSelectedStation(null);
+        this.setSubstations([]);
+        this.setSelectedSubstation([]);
+      }
     },
     async sublineChanged(subline) {
-      const details = {
-        elementName: 'station',
-        query: `?query=sublineid=="${subline.id}"`,
-      };
-      await this.getStations(details);
+      if (subline && subline.id) {
+        const details = {
+          elementName: 'station',
+          query: `?query=sublineid=="${subline.id}"`,
+        };
+        await this.getStations(details);
+      } else {
+        this.setStations([]);
+        this.setSelectedStation(null);
+        this.setSubstations([]);
+        this.setSelectedSubstation([]);
+      }
     },
     async stationChanged(station) {
-      const details = {
-        elementName: 'substation',
-        query: `?query=stationid=="${station.id}"`,
-      };
-      await this.getSubstations(details);
+      if (station && station.id) {
+        const details = {
+          elementName: 'substation',
+          query: `?query=stationid=="${station.id}"`,
+        };
+        await this.getSubstations(details);
+      } else {
+        this.setSubstations([]);
+        this.setSelectedSubstation([]);
+      }
     },
   },
 };
 </script>
+
+<style>
+.noOverflow .v-select__selections{
+  max-height: 32px !important;
+  overflow: hidden !important;
+}
+</style>
