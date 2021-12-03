@@ -1182,7 +1182,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="plansummary" Description="Plan Summary" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateplan"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; planid in planFilter"/></Pipeline><Pipeline><Group><Key Name="partname" Field="partname" /><Key Name="cavity" Field="cavity" /><GroupField Name="produced" Field="qty" GroupFunction="Sum" /><GroupField Name="cyclesum" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="cyclecount" Field="actm_count" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="updatedAt" Field="updatedAt" GroupFunction="First" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="plansummary" Description="Plan Summary" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateplan"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; planid in planFilter"/></Pipeline><Pipeline><Group><Key Name="partname" Field="partname" /><Key Name="cavity" Field="cavity" /><GroupField Name="produced" Field="qty" GroupFunction="Sum" /><GroupField Name="cyclesum" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="purged" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgedruntime" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="cyclecount" Field="actm_count" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="updatedAt" Field="updatedAt" GroupFunction="First" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `[#*
       *##set($count = 0)#*
       *##set($cycletime = $resultmap.cycletime)#*
@@ -1191,6 +1191,10 @@ export default [
           *#,#* 
         *##end#*
         *#{#*
+            *##set($purged = 0)#*
+            *##set($purgedruntime = 0)#*
+            *##set($purged = $$cycle.get("purged"))#*
+            *##set($purgedruntime = $$cycle.get("purgedruntime"))#*
             *##set($runtime = $$cycle.get("runtime"))#*
             *##set($updatedAt = $$cycle.get("updatedAt"))#*
             *##set($cyclesum = $cycle.get("cyclesum"))#*
@@ -1206,6 +1210,8 @@ export default [
             *#"averagecycletime": $average,#*
             *#"updatedAt": $updatedAt,#*
             *#"cavity": $cavity,#*
+            *#"purged": $purged,#*
+            *#"purgedruntime": $purgedruntime,#*
             *#"actualquantity": $produced#*
         *#}#*
         *##set($count=$count+1)#*

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
+
+
+### Features
+
+* **report viewer:** added selection filter to text and date columns ([e0b288c](https://bitbucket.org/entrib/shopworx/commits/e0b288ce1743398a98621654cbe3d7b6def259dc))
+
+
+
+
+
 ## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
 
 **Note:** Version bump only for package @shopworx/report-viewer
