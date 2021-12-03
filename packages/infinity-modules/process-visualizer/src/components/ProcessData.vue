@@ -172,11 +172,17 @@ export default {
         const cols = [];
         this.filteredParameters.forEach((param) => {
           if (this.selectedParameters.includes(param.name)) {
-            cols.push({
+            const headers = {
               headerName: param.description,
               field: param.name,
               colId: param.name,
-            });
+              pinned: null,
+              filter: true,
+            };
+            if (param.name === 'materialserialnumber') {
+              headers.pinned = 'left';
+            }
+            cols.push(headers);
           }
         });
         this.columnDefs = cols;

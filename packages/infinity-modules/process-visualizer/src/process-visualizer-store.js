@@ -118,7 +118,7 @@ export default ({
     getTags: async ({ dispatch, commit, state }) => {
       const { selectedSubstation } = state;
       // const elementDetails = [];
-      const customTags = [];
+      let customTags = [];
       await Promise.all(selectedSubstation.map(async (ss) => {
         const result = await dispatch(
           'element/getElement',
@@ -145,8 +145,10 @@ export default ({
           });
         }
       }));
+      if (customTags.length) {
+        customTags = [...new Map(customTags.map((v) => [v.name, v])).values()];
+      }
       commit('setParameters', customTags);
-      // dispatch('getData');
     },
     getData: async ({ dispatch, state }) => {
       const { selectedSubstation, dateFrom, dateTo } = state;
@@ -179,7 +181,7 @@ export default ({
         r[materialserialnumber] = { ...r[materialserialnumber], ...rest };
         return r;
       }, {}));
-      console.log('FINAL OUTPUT', result);
+      // console.log('FINAL OUTPUT', result);
       return result || [];
     },
   },
