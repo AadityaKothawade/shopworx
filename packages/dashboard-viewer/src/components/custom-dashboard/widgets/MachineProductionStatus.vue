@@ -311,7 +311,7 @@ export default {
       this.currentPlan = res;
       if (res.length) {
         this.currentPlanInfo.planid = res[0].planid;
-        this.currentPlanInfo.start = this.dateFormat(res[0].scheduledstart);
+        this.currentPlanInfo.start = this.dateFormat(res[0].actualstart);
         this.currentPlanInfo.end = this.dateFormat(res[0].scheduledend);
         let payload = {
           siteid: this.activeSite,
