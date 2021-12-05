@@ -20,19 +20,18 @@
           :style="`margin-bottom: calc(${scale} * 0.4rem)`"
         >
           <div
-            class="
-              green
-              d-flex
-              rounded
-              lighten-1
-              white--text
-              text-center
-              align-center
-            "
-            :style="`font-size: calc(${scale} * 0.8rem); padding: 0 calc(${scale} * 0.8rem);`"
-          >
-            {{ data.config.machine.name }}
-          </div>
+            :class="{
+              'green white--text': machinestatus === 'UP',
+              'red white--text': machinestatus === 'DOWN',
+            }"
+            class="d-flex rounded lighten-1 text-center align-center"
+            :style="`
+              font-size: calc(${scale} * 0.8rem);
+              padding: 0 calc(${scale} * 0.8rem);
+              border: 1px solid #ccc;`"
+            >
+              {{ data.config.machine.name }}
+            </div>
           <div
             class="font-weight-bold"
             :style="`font-size: calc(${scale} * 0.9rem);`"
@@ -239,6 +238,7 @@ export default {
       loading: false,
       interval: null,
       currentPlan: [],
+      machinestatus: '',
       currentActive: 0,
       currentPlanInfo: {
         planid: '',
@@ -372,9 +372,17 @@ export default {
     },
     async setEventData(data) {
       for (let i = 0; i < this.currentPlan.length; i += 1) {
+        let status = '';
+        if (data.elementName === 'cycletime') {
+          status = 'UP';
+        }
+        if (data.elementName === 'downtime') {
+          status = 'DOWN';
+        }
         if (this.currentPlan[i].planid === data.planid &&
           this.currentPlan[i].partname === data.partname) {
           this.currentPlan[i].actualquantity = data.qty;
+          this.machinestatus = status;
           let endTime = await this.getScheduledEnd({
             start: new Date().getTime(),
             duration: data.remainingDuration
