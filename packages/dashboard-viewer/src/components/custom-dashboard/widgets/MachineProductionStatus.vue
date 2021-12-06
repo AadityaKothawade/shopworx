@@ -81,7 +81,7 @@
               </div>
               <div class="" style="margin-left: auto">
                 <v-progress-circular
-                  value="60"
+                  :value="(plan.actualquantity/plan.plannedquantity) * 100"
                   :rotate="-90"
                   color="indigo"
                   :size="scale * 90"
@@ -372,17 +372,14 @@ export default {
     },
     async setEventData(data) {
       for (let i = 0; i < this.currentPlan.length; i += 1) {
-        let status = '';
         if (data.elementName === 'cycletime') {
-          status = 'UP';
+          this.machinestatus = 'UP';
         }
         if (data.elementName === 'downtime') {
-          status = 'DOWN';
+          this.machinestatus = 'DOWN';
         }
-        if (this.currentPlan[i].planid === data.planid &&
-          this.currentPlan[i].partname === data.partname) {
-          this.currentPlan[i].actualquantity = data.qty;
-          this.machinestatus = status;
+        if (this.currentPlan[i].planid === data.planid && this.currentPlan[i].partname === data.partname) {
+          this.currentPlan[i].actualquantity = data.qty || 0;
           let endTime = await this.getScheduledEnd({
             start: new Date().getTime(),
             duration: data.remainingDuration
