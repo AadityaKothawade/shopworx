@@ -65,7 +65,7 @@
         <router-view />
       </v-fade-transition>
     </v-main>
-    <dashboard-footer :text="footer.text" v-if="showFooter" />
+    <dashboard-footer :text="footer.text" v-if="false" />
   </v-app>
 </template>
 
