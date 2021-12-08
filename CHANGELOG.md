@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **custom-dashboard:**  actual start is different than planning details page ([41fd9d3](https://bitbucket.org/entrib/shopworx/commits/41fd9d3165cfe0b85b7caf319f56048b7126217f))
+* **custom-dashboard:** QA0-I802 | Down machine status is not displaying for machine ([98c44ac](https://bitbucket.org/entrib/shopworx/commits/98c44ac63c6dda1b4c38e9548cab414d52f7f57f))
+* **custom-dashboard:** QA0-I803 | widget not showing correct data for purge shots ([48c7559](https://bitbucket.org/entrib/shopworx/commits/48c75592ea6321b177f5f160875ecea78210866d))
+* **dashboards:** fixed footer overlap in browser mode ([142c0b5](https://bitbucket.org/entrib/shopworx/commits/142c0b5537617ee764cd68b4ff5c511c8547613e))
+* **infinity:** fixed I634 and I804 ([84b8dbc](https://bitbucket.org/entrib/shopworx/commits/84b8dbcbcf7b981f7cc5aa69dbae5c2e79f17cde))
+
+
+### Features
+
+* **gantt-analysis:** added actions in gantt-analysis-store.js ([f0ff546](https://bitbucket.org/entrib/shopworx/commits/f0ff5460b62de8b90597ab12433e0f7880c77307))
+* **gantt-analysis:** added new module in infinity-modules and register ([793942b](https://bitbucket.org/entrib/shopworx/commits/793942bf5407a45fb75568d17a1cb53975cd3798))
+* **gantt-analysis:** added structure/layout and logic for gantt analysis. ([a422001](https://bitbucket.org/entrib/shopworx/commits/a42200167af267cb6b3edc2a3aa9b21a8a46da19))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 
