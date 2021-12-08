@@ -20,19 +20,18 @@
           :style="`margin-bottom: calc(${scale} * 0.4rem)`"
         >
           <div
-            class="
-              green
-              d-flex
-              rounded
-              lighten-1
-              white--text
-              text-center
-              align-center
-            "
-            :style="`font-size: calc(${scale} * 0.8rem); padding: 0 calc(${scale} * 0.8rem);`"
-          >
-            {{ data.config.machine.name }}
-          </div>
+            :class="{
+              'green white--text': machinestatus === 'UP',
+              'red white--text': machinestatus === 'DOWN',
+            }"
+            class="d-flex rounded lighten-1 text-center align-center"
+            :style="`
+              font-size: calc(${scale} * 0.8rem);
+              padding: 0 calc(${scale} * 0.8rem);
+              border: 1px solid #ccc;`"
+            >
+              {{ data.config.machine.name }}
+            </div>
           <div
             class="font-weight-bold"
             :style="`font-size: calc(${scale} * 0.9rem);`"
@@ -82,7 +81,7 @@
               </div>
               <div class="" style="margin-left: auto">
                 <v-progress-circular
-                  value="60"
+                  :value="(plan.actualquantity/plan.plannedquantity) * 100"
                   :rotate="-90"
                   color="indigo"
                   :size="scale * 90"
@@ -239,6 +238,7 @@ export default {
       loading: false,
       interval: null,
       currentPlan: [],
+      machinestatus: '',
       currentActive: 0,
       currentPlanInfo: {
         planid: '',
@@ -311,7 +311,7 @@ export default {
       this.currentPlan = res;
       if (res.length) {
         this.currentPlanInfo.planid = res[0].planid;
-        this.currentPlanInfo.start = this.dateFormat(res[0].scheduledstart);
+        this.currentPlanInfo.start = this.dateFormat(res[0].actualstart);
         this.currentPlanInfo.end = this.dateFormat(res[0].scheduledend);
         let payload = {
           siteid: this.activeSite,
@@ -372,9 +372,14 @@ export default {
     },
     async setEventData(data) {
       for (let i = 0; i < this.currentPlan.length; i += 1) {
-        if (this.currentPlan[i].planid === data.planid &&
-          this.currentPlan[i].partname === data.partname) {
-          this.currentPlan[i].actualquantity = data.qty;
+        if (data.elementName === 'cycletime') {
+          this.machinestatus = 'UP';
+        }
+        if (data.elementName === 'downtime') {
+          this.machinestatus = 'DOWN';
+        }
+        if (this.currentPlan[i].planid === data.planid && this.currentPlan[i].partname === data.partname) {
+          this.currentPlan[i].actualquantity = data.qty || 0;
           let endTime = await this.getScheduledEnd({
             start: new Date().getTime(),
             duration: data.remainingDuration

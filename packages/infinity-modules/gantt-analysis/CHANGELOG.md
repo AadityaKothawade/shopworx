@@ -1,0 +1,18 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **custom-dashboard:**  actual start is different than planning details page ([41fd9d3](https://bitbucket.org/entrib/shopworx/commits/41fd9d3165cfe0b85b7caf319f56048b7126217f))
+
+
+### Features
+
+* **gantt-analysis:** added actions in gantt-analysis-store.js ([f0ff546](https://bitbucket.org/entrib/shopworx/commits/f0ff5460b62de8b90597ab12433e0f7880c77307))
+* **gantt-analysis:** added new module in infinity-modules and register ([793942b](https://bitbucket.org/entrib/shopworx/commits/793942bf5407a45fb75568d17a1cb53975cd3798))
+* **gantt-analysis:** added structure/layout and logic for gantt analysis. ([a422001](https://bitbucket.org/entrib/shopworx/commits/a42200167af267cb6b3edc2a3aa9b21a8a46da19))

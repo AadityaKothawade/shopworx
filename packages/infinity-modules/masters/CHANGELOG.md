@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **infinity:** fixed I634 and I804 ([84b8dbc](https://bitbucket.org/entrib/shopworx/commits/84b8dbcbcf7b981f7cc5aa69dbae5c2e79f17cde))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/masters

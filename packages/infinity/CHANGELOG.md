@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Features
+
+* **gantt-analysis:** added new module in infinity-modules and register ([793942b](https://bitbucket.org/entrib/shopworx/commits/793942bf5407a45fb75568d17a1cb53975cd3798))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/infinity

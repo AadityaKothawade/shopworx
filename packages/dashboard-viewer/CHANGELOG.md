@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **custom-dashboard:**  actual start is different than planning details page ([41fd9d3](https://bitbucket.org/entrib/shopworx/commits/41fd9d3165cfe0b85b7caf319f56048b7126217f))
+* **custom-dashboard:** QA0-I802 | Down machine status is not displaying for machine ([98c44ac](https://bitbucket.org/entrib/shopworx/commits/98c44ac63c6dda1b4c38e9548cab414d52f7f57f))
+* **custom-dashboard:** QA0-I803 | widget not showing correct data for purge shots ([48c7559](https://bitbucket.org/entrib/shopworx/commits/48c75592ea6321b177f5f160875ecea78210866d))
+* **dashboards:** fixed footer overlap in browser mode ([142c0b5](https://bitbucket.org/entrib/shopworx/commits/142c0b5537617ee764cd68b4ff5c511c8547613e))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer
