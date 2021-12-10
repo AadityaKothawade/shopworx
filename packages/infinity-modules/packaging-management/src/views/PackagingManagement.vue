@@ -424,7 +424,7 @@ export default {
       } else {
         this.packageLabelRecord = {};
       }
-      const packagerecordlist = await this.getPackageRecord();
+      const packagerecordlist = await this.getPackageRecord('?pagesize=3000&pagenumber=1');
       const packagerecordlistinprogress = packagerecordlist
         .filter((packagerecord) => (packagerecord.status === 1));
       if (packagerecordlistinprogress.length > 0) {
@@ -571,7 +571,7 @@ export default {
       this.partStatus = {};
       // this.packageLabelRecord = {};
       this.stationinfolist = [];
-      const packagerecordlist = await this.getPackageRecord();
+      const packagerecordlist = await this.getPackageRecord('?pagesize=3000&pagenumber=1');
       const packagerecordObj = packagerecordlist
         .find((item) => item.mainid === mainid);
       this.getNGInfo(mainid);

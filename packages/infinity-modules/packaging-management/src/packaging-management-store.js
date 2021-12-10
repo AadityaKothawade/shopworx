@@ -16,7 +16,6 @@ export default ({
         '/infinity/lingzhong.prn',
         { responseType: 'text' },
       );
-      console.log(data, 'data');
       if (data) {
         return data;
       }
