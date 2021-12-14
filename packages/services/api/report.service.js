@@ -9,6 +9,14 @@ class ReportService {
     return this.request.post(`/server/executereport/${reportName}/?all=false`, payload);
   }
 
+  executeReportFile(payload) {
+    return this.request.post('/executereport/exportDataForExcelOrZip', payload);
+  }
+
+  deleteReportFile(query) {
+    return this.request.delete(`/executereport/exportDataForExcelOrZip?${query}`);
+  }
+
   getReportViews(reportCategoryId) {
     return this.request.get(`/server/reportview/reportscategory/${reportCategoryId}`);
   }

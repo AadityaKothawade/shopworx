@@ -14,5 +14,27 @@ export default ({
       }
       return false;
     },
+    executeReportFile: async (_, { payload }) => {
+      try {
+        const { data } = await ReportService.executeReportFile(payload);
+        if (data && data.msg) {
+          return data.msg;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+    deleteReportFile: async (_, { query }) => {
+      try {
+        const { data } = await ReportService.deleteReportFile(query);
+        if (data && data.msg) {
+          return data.msg;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
   },
 });

@@ -36,6 +36,7 @@ import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import ManpowerLog from '@shopworx/manpower-log';
 import PartstatusManagement from '@shopworx/partstatus-management';
+import ReportExport from '@shopworx/report-export';
 import Machine from '../../infinity-modules/machine';
 import store from './store';
 import router from './router';
@@ -251,6 +252,12 @@ Vue.use(ManpowerLog, {
 });
 
 Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReportExport, {
   router,
   store,
   i18n,
