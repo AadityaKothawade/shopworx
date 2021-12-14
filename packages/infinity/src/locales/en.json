@@ -317,6 +317,8 @@
     "ngCodeConfiguration": "NG-Codes",
     "reworkOperation": "Rework",
     "packagingManagement": "Packaging",
+    "packagingManagementEb08": "Packaging",
+    "partstatusManagement": "Part Status",
     "productionProcess": "Production Process",
     "formBuilder": "Form Builder",
     "eLogbook": "e-logbook",

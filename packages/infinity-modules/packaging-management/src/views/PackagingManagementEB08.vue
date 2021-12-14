@@ -599,7 +599,7 @@ export default {
           }
           this.loading = false;
           this.isPrintAble = false;
-          this.reset();
+          // this.reset();
           this.mainidstatus = 2;
           this.detailMessege = '当前条码产品状态值不为7';
           return false;

@@ -97,6 +97,15 @@ export default {
       isValid: false,
     };
   },
+  mounted() {
+    const password = localStorage.getItem('password');
+    if (password) {
+      this.password = password;
+      setTimeout(() => {
+        this.onLogin();
+      }, 0);
+    }
+  },
   watch: {
     password() {
       this.$refs.loginForm.validate();

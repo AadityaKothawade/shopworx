@@ -36,6 +36,7 @@ import MaintenancePlan from '@shopworx/maintenance-plan';
 import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import Machine from '../../infinity-modules/machine';
+import PartstatusManagement from '../../infinity-modules/partstatus-management';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -243,6 +244,12 @@ Vue.use(StockTaking, {
 });
 
 Vue.use(calibrationApp, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PartstatusManagement, {
   router,
   store,
   i18n,
