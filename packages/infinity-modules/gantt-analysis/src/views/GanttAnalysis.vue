@@ -11,6 +11,7 @@
             v-bind="attrs"
             class="ml-2 mb-1"
             @click="fetchData"
+            :disabled="btnDisabled"
           >
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
@@ -26,6 +27,7 @@
             v-bind="attrs"
             class="ml-2 mb-1"
             @click="downloadFile"
+            :disabled="btnDisabled"
           >
             <v-icon>mdi-cloud-download-outline</v-icon>
           </v-btn>
@@ -252,6 +254,12 @@ export default {
   },
   computed: {
     ...mapState('ganttAnalysis', ['currentTime']),
+    btnDisabled() {
+      if (this.selectedStation && this.selectedLine && this.selectedSubLine) {
+        return false;
+      }
+      return true;
+    },
   },
   mounted() {
     this.date = this.dateFormat(new Date());
