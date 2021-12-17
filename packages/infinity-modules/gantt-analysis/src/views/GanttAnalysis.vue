@@ -1,6 +1,38 @@
 <template>
   <div class="h-full">
-    <portal to="app-header"> Gantt Analysis </portal>
+    <portal to="app-header">
+      <span>Gantt Analysis</span>
+       <v-tooltip bottom>
+        <template #activator="{ on, attrs }">
+          <v-btn
+            icon
+            small
+            v-on="on"
+            v-bind="attrs"
+            class="ml-2 mb-1"
+            @click="fetchData"
+          >
+            <v-icon>mdi-refresh</v-icon>
+          </v-btn>
+        </template>
+        Last refreshed at: <strong>{{ lastRefreshedAt }}</strong>
+      </v-tooltip>
+       <v-tooltip bottom>
+        <template #activator="{ on, attrs }">
+          <v-btn
+            icon
+            small
+            v-on="on"
+            v-bind="attrs"
+            class="ml-2 mb-1"
+            @click="downloadFile"
+          >
+            <v-icon>mdi-cloud-download-outline</v-icon>
+          </v-btn>
+        </template>
+        Download CSV
+      </v-tooltip>
+    </portal>
     <v-container fluid v-resize="onResize">
       <v-row>
         <v-col cols="3" class="text-center">
@@ -105,7 +137,7 @@
           <v-row dense v-for="(machine, i) in machineData" :key="i">
             <v-col cols="2">
               <span class="pa-1" :style="
-              `${machine.name === '3MCB06CV0001B' ? 'background: red; color: white;' : ''}`
+              `${machine.machinestatus === 'Fault' ? 'background: #D32F2F; color: white;' : ''}`
               ">
                 {{ machine.name }}
               </span>
@@ -155,12 +187,12 @@
               </div>
             </v-col>
           </v-row>
-          <v-row>
+          <v-row dense>
             <v-col cols="4"></v-col>
             <v-col cols="8">
               <v-row class="text-overline font-weight-bold text-center">
                 <v-col cols="3">
-                  <div class="green darken-2">
+                  <div class="green darken-2 white--text">
                     auto-cycle
                   </div>
                 </v-col>
@@ -170,7 +202,7 @@
                   </div>
                 </v-col>
                 <v-col cols="3">
-                  <div class="red darken-2 text-uppercase">
+                  <div class="red darken-2 text-uppercase white--text">
                     fault
                   </div>
                 </v-col>
@@ -190,6 +222,7 @@
 
 <script>
 import { mapActions, mapState } from 'vuex';
+import CSVParser from '@shopworx/services/util/csv.service';
 
 export default {
   name: 'GanttAnalysis',
@@ -210,6 +243,7 @@ export default {
       timelineWidth: 600,
       selectedStation: '',
       selectedSubLine: '',
+      lastRefreshedAt: '',
     };
   },
   created() {
@@ -217,14 +251,15 @@ export default {
     this.fetchLines();
   },
   computed: {
-    ...mapState('user', ['activeSite']),
+    ...mapState('ganttAnalysis', ['currentTime']),
   },
   mounted() {
     this.date = this.dateFormat(new Date());
     this.$nextTick(() => this.onResize());
+    this.lastRefreshedAt = new Date().toLocaleTimeString('en-GB');
   },
   methods: {
-    ...mapActions('ganttAnalysis', ['fetchRecords']),
+    ...mapActions('ganttAnalysis', ['fetchRecords', 'getServerTime']),
     async getBusinessHours() {
       const businessHours = await this.fetchRecords({ elementName: 'businesshours', query: '?sortquery=sortindex==1' });
       this.startTime = businessHours[0].starttime;
@@ -263,7 +298,9 @@ export default {
       const substationQuery = `?query=stationid=="${this.selectedStation}"`;
       this.substations = await this.fetchRecords({ elementName: 'substation', query: substationQuery });
 
+      await this.getServerTime();
       this.filterData();
+      this.lastRefreshedAt = new Date().toLocaleTimeString('en-GB');
       this.loading = false;
     },
     filterData() {
@@ -279,6 +316,18 @@ export default {
             to: alert.offtime,
             status: alert.alertdescription.split('_')[1],
           }));
+
+          const machinestatus = filteredAlerts.map((alert) => {
+            if (alert.alertdescription.split('_')[1] === 'Fault') {
+              if (
+                this.currentTime > alert.ontime
+                && (this.currentTime < alert.offtime || alert.offtime === undefined)
+              ) {
+                return 'Fault';
+              }
+            }
+            return '';
+          });
 
           const missingData = [];
           for (let i = 0; i <= filteredAlerts.length; i += 1) {
@@ -302,6 +351,7 @@ export default {
           return {
             id: machine.id,
             name: machine.name,
+            machinestatus: machinestatus[0],
             status: {
               fault: this.getStatusCount(machine, 'Fault'),
               waiting: this.getStatusCount(machine, 'Waiting'),
@@ -355,6 +405,52 @@ export default {
       const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
 
       return `${year}-${month}-${day}`;
+    },
+    toDateTime(time) {
+      const date = new Date(time);
+      console.log(time);
+      const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
+      const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
+      const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
+      const hour = date.getHours();
+      const minute = date.getMinutes();
+      const second = date.getSeconds();
+
+      return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+    },
+    downloadFile() {
+      const csvParser = new CSVParser();
+      const column = [
+        'linename',
+        'sublinename',
+        'stationname',
+        'substationname',
+        'alertdescription',
+        'atyped',
+        'agroup',
+        'alertduration',
+        'ontime',
+        'offtime',
+      ];
+      const csvContent = this.alerts.map((alert) => { // eslint-disable-line
+        return {
+          ...alert,
+          ontime: this.toDateTime(alert.ontime),
+          offtime: this.toDateTime(alert.offtime),
+          alertduration: new Date(alert.alertduration).toLocaleTimeString('en-GB'),
+        };
+      });
+      const content = csvParser.unparse({
+        fields: column,
+        data: csvContent,
+      });
+      const csvData = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const csvURL = window.URL.createObjectURL(csvData);
+      const tempLink = document.createElement('a');
+      tempLink.href = csvURL;
+      tempLink.setAttribute('download', 'fileName');
+      tempLink.click();
+      console.log('download file');
     },
   },
 };
