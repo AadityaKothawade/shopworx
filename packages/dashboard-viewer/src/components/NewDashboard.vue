@@ -494,7 +494,10 @@ export default {
       let roleIds = this.roles.map((role) => role.roleId);
 
       this.mySolutions.forEach((sol) => {
-        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
+        const dash = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (dash) {
+          moduleId = dash.id;
+        }
       });
 
       if (this.saveFor === 'specific') {
@@ -531,7 +534,10 @@ export default {
       // let roleIds = this.roles.map((role) => role.roleId);
 
       this.mySolutions.forEach((sol) => {
-        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
+        const dash = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (dash) {
+          moduleId = dash.id;
+        }
       });
 
       // if (this.saveFor === 'specific') {

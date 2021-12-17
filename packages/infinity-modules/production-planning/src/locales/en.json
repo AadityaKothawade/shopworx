@@ -143,7 +143,7 @@
     "delayTime": "Delay time",
     "activeCavity": "Active cavity",
     "strokes": "Strokes per part",
-    "purgedShots": "Purged shots",
+    "purgedShots": "Purged quantity",
     "purgedRuntime": "Purged runtime",
     "quantity": "Quantity",
     "scheduledStartTime": "Scheduled start time*",

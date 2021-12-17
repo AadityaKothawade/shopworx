@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **dashboards:** fixed footer overlap in browser mode ([142c0b5](https://bitbucket.org/entrib/shopworx/commits/142c0b5537617ee764cd68b4ff5c511c8547613e))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/energy-dashboard

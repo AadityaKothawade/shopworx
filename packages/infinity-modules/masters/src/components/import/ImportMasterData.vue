@@ -14,6 +14,7 @@
       <v-card-text>
         <div>{{ message }}</div>
         <review-master-data
+          v-if="file"
           :tags="records"
           :records="masterData"
           :reviewType="reviewType"
