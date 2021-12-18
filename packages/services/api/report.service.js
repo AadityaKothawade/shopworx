@@ -14,7 +14,7 @@ class ReportService {
   }
 
   deleteReportFile(query) {
-    return this.request.delete(`/executereport/exportDataForExcelOrZip?${query}`);
+    return this.request.delete(`/executereport/delFileList?${query}`);
   }
 
   getReportViews(reportCategoryId) {

@@ -67,7 +67,7 @@
       color="primary"
       class="mt-5 mr-2"
       :loading="saving"
-      @click="resetbool = !resetbool, reportexport = [], showParamDialog = true"
+      @click="reportexport = [], showParamDialog = true"
       >
         {{$t('reportexport.createbtn')}}
       </v-btn>
@@ -84,6 +84,8 @@
     </v-row>
     <div class="pa-2">
       <v-data-table
+        height="600"
+        fixed-header
         v-model="reportexport"
         show-select
         :items="reportexportlist"
@@ -144,7 +146,6 @@ export default {
       ],
       reportexportheaders: [],
       reportexportlist: [],
-      resetbool: false,
       saving: false,
       showParamDialog: false,
       statuslist: [
@@ -181,7 +182,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('reportExport', ['getElement', 'postElement', 'deleteElement', 'updateElement', 'fetchLastPlan']),
+    ...mapActions('reportExport', ['getElement', 'postElement', 'deleteElement', 'updateElement', 'deleteReportFile']),
     ...mapActions('user', ['getMe']),
     async init() {
       this.reportexportheaders = this.reportexporttags.map((tag) => ({
@@ -192,6 +193,7 @@ export default {
     },
     async search(payload) {
       let query = '';
+      this.reportexport = [];
       console.log(payload, 'payload');
       if (payload) {
         const {
@@ -224,7 +226,6 @@ export default {
           query += `%26%26reportname=="${this.report.name}"`;
         }
       }
-      this.resetbool = !this.resetbool;
       console.log(query, 'query');
       this.saving = true;
       const reportexportlist = await this.getElement({ elementname: 'reportexport', query });
@@ -241,10 +242,20 @@ export default {
       )) {
         this.saving = true;
         const results = await Promise.all(this.reportexport
-          .map(async (item) => this.deleteElement({
-            elementname: 'reportexport',
-            id: item._id,
-          })));
+          .map(async (item) => {
+            let result = null;
+            if (item.path) {
+              result = await this.deleteReportFile({ query: `links=${item.path}` });
+            }
+            if (result || !item.path) {
+              await this.deleteElement({
+                elementname: 'reportexport',
+                id: item._id,
+              });
+              return true;
+            }
+            return false;
+          }));
         this.saving = false;
         if (results.every((i) => i)) {
           this.setAlert({

@@ -73,5 +73,18 @@ export default ({
       }
       return false;
     },
+    deleteReportFile: async ({ dispatch }, { query }) => {
+      const result = await dispatch(
+        'report/deleteReportFile',
+        {
+          query,
+        },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
   },
 });
