@@ -45,7 +45,7 @@ export default {
   },
   methods: {
     addNew() {
-      this.$router.push({ name: 'addMaintenanceTask' });
+      this.$router.push({ name: 'addSmgMaintenanceTask' });
     },
   },
 };

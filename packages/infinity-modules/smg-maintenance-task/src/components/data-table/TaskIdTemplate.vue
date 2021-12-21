@@ -16,7 +16,7 @@ export default {
   methods: {
     goToTask() {
       this.$router.push({
-        name: 'maintenanceTaskDetails',
+        name: 'smgMaintenanceTaskDetails',
         params: { id: this.plan.id },
       });
     },

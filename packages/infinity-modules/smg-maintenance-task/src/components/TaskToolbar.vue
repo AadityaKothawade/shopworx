@@ -41,7 +41,7 @@
         small
         class="text-none mr-2"
         color="primary"
-        :to="{ name: 'addMaintenanceTask' }"
+        :to="{ name: 'addSmgMaintenanceTask' }"
       >
         <v-icon left small>mdi-plus</v-icon>
         {{ $t('maintenanceTask.addTask') }}

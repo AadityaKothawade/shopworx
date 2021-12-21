@@ -1,7 +1,7 @@
 const routes = [
   {
     path: 'smg-maintenance-task',
-    component: () => import(/* webpackChunkName: "maintenance-task" */ './views/Index.vue'),
+    component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/Index.vue'),
     meta: {
       permissionRequired: true,
     },
@@ -9,17 +9,17 @@ const routes = [
       {
         path: '',
         name: 'smgMaintenanceTask',
-        component: () => import(/* webpackChunkName: "maintenance-task" */ './views/MaintenanceTask.vue'),
+        component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/MaintenanceTask.vue'),
       },
       {
         path: 'task',
-        name: 'addMaintenanceTask',
-        component: () => import(/* webpackChunkName: "maintenance-task" */ './views/AddMaintenanceTask.vue'),
+        name: 'addSmgMaintenanceTask',
+        component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/AddMaintenanceTask.vue'),
       },
       {
         path: 'task/:id',
-        name: 'maintenanceTaskDetails',
-        component: () => import(/* webpackChunkName: "maintenance-task" */ './views/MaintenanceTaskDetails.vue'),
+        name: 'smgMaintenanceTaskDetails',
+        component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/MaintenanceTaskDetails.vue'),
         props: true,
       },
     ],

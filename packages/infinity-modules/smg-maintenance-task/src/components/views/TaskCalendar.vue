@@ -137,7 +137,7 @@ export default {
     },
     showEvent({ event }) {
       this.$router.push({
-        name: 'maintenanceTaskDetails',
+        name: 'smgMaintenanceTaskDetails',
         params: { id: event.id },
       });
     },
