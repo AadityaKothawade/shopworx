@@ -36,7 +36,8 @@ import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import ManpowerLog from '@shopworx/manpower-log';
 import GanttAnalysis from '@shopworx/gantt-analysis';
-import Machine from '../../infinity-modules/machine';
+import Machine from '@shopworx/machine';
+import SmgMaintenanceTask from '@shopworx/smg-maintenance-task';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -251,6 +252,12 @@ Vue.use(ManpowerLog, {
 });
 
 Vue.use(GanttAnalysis, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(SmgMaintenanceTask, {
   router,
   store,
   i18n,

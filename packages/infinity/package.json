@@ -46,6 +46,7 @@
 		"@shopworx/roadmap-management": "^4.4.6",
 		"@shopworx/services": "^4.4.6",
 		"@shopworx/setup": "^4.4.6",
+		"@shopworx/smg-maintenance-task": "^4.4.6",
 		"@shopworx/solution": "^4.4.6",
 		"@shopworx/spc": "^4.4.6",
 		"@shopworx/stock-taking": "^4.4.6",
