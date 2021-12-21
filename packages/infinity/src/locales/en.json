@@ -326,6 +326,7 @@
     "station": "Stations",
     "maintenancePlan": "Maintenance Plan",
     "maintenanceTask": "Maintenance Task",
+    "smgMaintenanceTask": "Maintenance Task",
     "cron": "Cron",
     "machine": "Machine",
     "tpm": "TPM",

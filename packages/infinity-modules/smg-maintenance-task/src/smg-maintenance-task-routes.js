@@ -1,6 +1,6 @@
 const routes = [
   {
-    path: 'maintenance-task',
+    path: 'smg-maintenance-task',
     component: () => import(/* webpackChunkName: "maintenance-task" */ './views/Index.vue'),
     meta: {
       permissionRequired: true,
@@ -8,7 +8,7 @@ const routes = [
     children: [
       {
         path: '',
-        name: 'maintenanceTask',
+        name: 'smgMaintenanceTask',
         component: () => import(/* webpackChunkName: "maintenance-task" */ './views/MaintenanceTask.vue'),
       },
       {
