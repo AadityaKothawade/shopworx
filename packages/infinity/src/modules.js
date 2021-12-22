@@ -35,6 +35,8 @@ import Operator from '@shopworx/operator';
 import MaintenancePlan from '@shopworx/maintenance-plan';
 import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
+import PartstatusManagement from '@shopworx/partstatus-management';
+import ReportExport from '@shopworx/report-export';
 import Machine from '../../infinity-modules/machine';
 import store from './store';
 import router from './router';
@@ -247,3 +249,16 @@ Vue.use(calibrationApp, {
   store,
   i18n,
 });
+
+Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReportExport, {
+  router,
+  store,
+  i18n,
+});
+

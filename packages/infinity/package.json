@@ -51,6 +51,8 @@
     "@shopworx/traceability-app": "^4.3.8-patch.1",
     "@shopworx/ui-components": "^4.3.8-patch.1",
     "@shopworx/user-dashboard": "^4.3.8-patch.1",
+    "@shopworx/partstatus-management": "^4.3.8-patch.1",
+    "@shopworx/report-export": "^4.3.8-patch.1",
     "ag-grid-community": "^25.0.1",
     "ag-grid-enterprise": "^25.0.1",
     "ag-grid-vue": "^25.0.0",

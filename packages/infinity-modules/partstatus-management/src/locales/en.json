@@ -1,0 +1,69 @@
+{
+  "partstatusmanagement": {
+    "title": "Partstatus Management",
+    "edititem": "Edit Item",
+    "additem": "Add Item",
+    "table": {
+      "mainid": "Main Id",
+      "substationid": "Substation Id",
+      "substationname": "Substation Name",
+      "overallresult": "Overall Result",
+      "producttypename": "Product Type Name",
+      "sublineid": "Subline Id",
+      "roadmapid": "Roadmap Id",
+      "createdTimestamp": "Created Time Stamp",
+      "linename": "Line Name",
+      "lineid": "Line Id",
+      "carrierid": "Carrier Id",
+      "producttypename": "Product Type Name",
+      "recipename": "Recipe Name",
+      "productid": "Product Id",
+      "packagebatchid": "Package Batch Id",
+      "ordername": "Order Name",
+      "ordernumber": "Order Number",
+      "ordertype": "Order Type",
+      "sublineid": "Subline Id",
+      "customername": "Customer Name",
+      "checkoutngcode": "Checkout NG Code",
+      "completedproductid": "Completed Product Id",
+      "nexttargetstation": "Next Target Station",
+      "modestatus": "Mode Status"
+    },
+    "label": {
+      "substationname": "Substation Name",
+      "substationid": "Substation Id",
+      "overallresult": "Overall Result",
+      "linename": "Line Name",
+      "lineid": "Line Id",
+      "carrierid": "Carrier Id",
+      "producttypename": "Product Type Name",
+      "recipename": "Recipe Name",
+      "productid": "Product Id",
+      "packagebatchid": "Package Batch Id",
+      "ordername": "Order Name",
+      "ordernumber": "Order Number",
+      "ordertype": "Order Type",
+      "sublineid": "Subline Id",
+      "customername": "Customer Name",
+      "checkoutngcode": "Checkout NG Code",
+      "completedproductid": "Completed Product Id",
+      "nexttargetstation": "Next Target Station",
+      "modestatus": "Mode Status",
+      "roadmapid": "Roadmap Id",
+      "maindid": "Maind Id"
+    },
+    "btn": {
+      "search": "Search",
+      "edit": "Edit",
+      "delete": "Delete",
+      "add": "Add",
+      "duplicateadd": "Duplicate",
+      "cancel": "Cancel",
+      "save": "SAVE"
+    },
+    "alert": {
+      "deletetitle": "Delete record",
+      "deletecontent": "Are you sure. You want to delete this record?"
+    }
+  }
+}
