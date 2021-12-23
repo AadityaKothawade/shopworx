@@ -6,6 +6,7 @@
     "changeover": "Changeover"
   },
   "displayTags": {
+    "batchreowrk": "Batch Rework",
     "reworkList": "Rework List",
     "reworkDetails": "Rework Details",
       "mainid": "Main Id",
@@ -80,5 +81,37 @@
   "Reworked": "Reworked",
   "Set Bind":	"Set Bind",
   "Bind": "Bind",
-  "Unbind": "Unbind"
+  "Unbind": "Unbind",
+  "batchreowrk": {
+    "batchreowrk": "Batch Rework",
+    "roadmaplist": "Roadmap List",
+    "descriptions": "Descriptions",
+    "resetbtn": "Reset",
+    "confirmbtn": "Confirm",
+    "importbtn": "Import",
+    "deletebtn": "Delete",
+    "exportsamplebtn": "Export Sample File",
+    "confirmreworkbtn": "Confirm Rework",
+    "confirmalert": "Do you confirm to rework?",
+    "deletealert": "Do you confirm to delete record(s)?",
+    "successalert": "Action Successfully!",
+    "failedalert": "Action Failed!",
+    "mainidemptyalert": "Main Id is not exist!",
+    "mainidrepeatalert": "Main Id is already exist!",
+    "importemptyalert": "Data imported can not be empty!",
+    "importformatalert": "Error in data imported!",
+    "importrepeatalert": "There are repeated records in data imported!",
+    "importsuccessalert": "Imported Successfully",
+    "norunningorderalert": "No Running Order!",
+    "table": {
+      "roadmap": {
+        "id": "Roadmap Id",
+        "name": "Roadmap Name",
+        "roadmaptype": "Roadmap Type"
+      },
+      "ngcode": "NG Code",
+      "ngdescription": "NG Description",
+      "action": "Action"
+    }
+  }
 }
