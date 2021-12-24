@@ -7,7 +7,7 @@
     item-text="name"
     v-model="status"
     :items="statusList"
-    :label="$t('maintenanceTask.status')"
+    :label="$t('maintenanceTask.failureStatus')"
     prepend-inner-icon="mdi-list-status"
   >
     <template #selection="{ item, attrs, selected }">
@@ -37,16 +37,10 @@ export default {
   data() {
     return {
       statusList: [{
-        name: this.$t('maintenanceTask.inProgress'),
+        name: this.$t('maintenanceTask.finished'),
         value: 'in progress',
       }, {
-        name: this.$t('maintenanceTask.notStarted'),
-        value: 'new',
-      }, {
-        name: this.$t('maintenanceTask.complete'),
-        value: 'completed',
-      }, {
-        name: this.$t('maintenanceTask.assigned'),
+        name: this.$t('maintenanceTask.notFinished'),
         value: 'assigned',
       }],
     };

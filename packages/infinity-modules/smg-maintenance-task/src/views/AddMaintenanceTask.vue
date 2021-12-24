@@ -71,7 +71,7 @@ export default {
       'fetchSolutions',
     ]),
     goBack() {
-      this.$router.push({ name: 'maintenanceTask' });
+      this.$router.push({ name: 'smgMaintenanceTask' });
     },
   },
 };

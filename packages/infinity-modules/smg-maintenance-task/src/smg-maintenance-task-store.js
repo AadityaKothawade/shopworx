@@ -9,7 +9,7 @@ export default ({
     calendarRef: null,
     calendarFocus: '',
     today: new Date().toISOString().substr(0, 10),
-    drawer: false,
+    drawer: true,
     view: 'default',
     assets: [],
     machines: [],

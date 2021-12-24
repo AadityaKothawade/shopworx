@@ -8,12 +8,12 @@
   >
     <perfect-scrollbar style="height: 100%">
       <div class="mt-4 mx-2" >
-        <calendar-date-selection v-if="isCalendarView" />
-        <date-selection v-else />
+        <date-selection />
+        <step-selection />
+        <line-selection />
+        <subline-selection />
         <machine-selection />
-        <type-selection />
         <status-selection />
-        <group-selection v-if="!isCalendarView" />
       </div>
     </perfect-scrollbar>
   </v-navigation-drawer>
@@ -21,22 +21,22 @@
 
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
-import CalendarDateSelection from './filters/CalendarDateSelection.vue';
 import DateSelection from './filters/DateSelection.vue';
 import MachineSelection from './filters/MachineSelection.vue';
+import LineSelection from './filters/LineSelection.vue';
+import SublineSelection from './filters/SublineSelection.vue';
+import StepSelection from './filters/StepSelection.vue';
 import StatusSelection from './filters/StatusSelection.vue';
-import TypeSelection from './filters/TypeSelection.vue';
-import GroupSelection from './filters/GroupSelection.vue';
 
 export default {
   name: 'TaskDrawer',
   components: {
-    CalendarDateSelection,
     DateSelection,
     MachineSelection,
+    LineSelection,
+    SublineSelection,
+    StepSelection,
     StatusSelection,
-    TypeSelection,
-    GroupSelection,
   },
   computed: {
     ...mapState('maintenanceTask', ['drawer']),

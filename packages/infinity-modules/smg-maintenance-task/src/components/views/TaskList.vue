@@ -6,79 +6,90 @@
     <template v-else-if="error">
       <task-error />
     </template>
-    <template v-else-if="!error && !task">
+    <template v-else-if="!error && !tasks">
       <task-no-records />
     </template>
     <template v-else>
-      <div
-        :key="i"
-        :class="i !== 0 ? 'mt-8 mb-2' : 'mb-2'"
-        class="headline ml-4 font-weight-medium"
-        v-for="(groupData, groupKey, i) in task"
-      >
-        <div class="primary--text" v-if="component === 'status-view'">
-          {{ $t(`maintenanceTask.${getTaskStatus(groupKey).text}`) }}
-        </div>
-        <div class="primary--text" v-else>
-          {{ groupKey }}
-        </div>
-        <component :is="component" :items="groupData.values" />
-      </div>
+      <task-list-view :items="tasks" />
     </template>
   </div>
 </template>
 
 <script>
-import {
-  mapState,
-  mapActions,
-  mapGetters,
-} from 'vuex';
+import { mapState } from 'vuex';
 import TaskLoading from '../TaskLoading.vue';
 import TaskError from '../TaskError.vue';
 import TaskNoRecords from '../TaskNoRecords.vue';
-import MachineView from '../data-table/MachineView.vue';
-import TypeView from '../data-table/TypeView.vue';
-import StatusView from '../data-table/StatusView.vue';
+import TaskListView from '../data-table/TaskListView.vue';
 
 export default {
   name: 'TaskList',
+  data() {
+    return {
+      tasks: [
+        {
+          failureStatus: 'Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+        {
+          failureStatus: 'Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+        {
+          failureStatus: 'Not_Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+        {
+          failureStatus: 'Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+        {
+          failureStatus: 'Not_Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+        {
+          failureStatus: 'Not_Fail',
+          machineName: '3CCB02OP00101',
+          typeOfWork: '01 Equipment failure ',
+          executor: '708837   Sumit Kumar',
+          startDate: '10/12/2021',
+        },
+      ],
+    };
+  },
   components: {
     TaskLoading,
     TaskError,
     TaskNoRecords,
-    MachineView,
-    TypeView,
-    StatusView,
+    TaskListView,
   },
   computed: {
     ...mapState('maintenanceTask', [
       'loading',
       'error',
     ]),
-    ...mapGetters('maintenanceTask', ['task', 'taskStatus']),
-    ...mapGetters('webApp', ['group']),
-    component() {
-      const [key] = this.group;
-      let component = '';
-      if (key === 'machinename') {
-        component = 'machine-view';
-      } else if (key === 'type') {
-        component = 'type-view';
-      } else if (key === 'status') {
-        component = 'status-view';
-      }
-      return component;
-    },
+    // ...mapGetters('maintenanceTask', ['tasks']),
   },
-  methods: {
-    ...mapActions('maintenanceTask', ['fetchTaskList']),
-    getTaskStatus(status) {
-      return this.taskStatus(status);
-    },
-  },
-  created() {
-    this.fetchTaskList();
-  },
+  // methods: {
+  //   ...mapActions('maintenanceTask', ['fetchTaskList']),
+  // },
+  // created() {
+  //   this.fetchTaskList();
+  // },
 };
 </script>
