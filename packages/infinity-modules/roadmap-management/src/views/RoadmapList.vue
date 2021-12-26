@@ -83,7 +83,7 @@
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-btn text small v-bind="attrs" v-on="on">{{
-              item.reworkdescription.substring(0, 10) + "..."
+              item.reworkdescription && item.reworkdescription.substring(0, 10) + "..."
             }}</v-btn>
           </template>
           <span>{{ item.reworkdescription }}</span>
@@ -540,11 +540,10 @@ export default {
             });
             this.dialogDup = false;
             this.roadmap = {};
-            this.roadmaps = [];
             this.$refs.formduplicate.reset();
             // duplicate also the details of selected row
             const roadmapDetailsList = await this.getDetailsRecords(
-              `?query=roadmapid=='${this.roadmaps[0].id}'`,
+              `?query=roadmapid=="${this.roadmaps[0].id}"`,
             );
             const payloadDetails = [];
             roadmapDetailsList.forEach((roadmapDetail) => {
@@ -571,6 +570,7 @@ export default {
               });
             });
             await this.createBulkRoadmapDetails(payloadDetails);
+            this.roadmaps = [];
           } else {
             this.setAlert({
               show: true,

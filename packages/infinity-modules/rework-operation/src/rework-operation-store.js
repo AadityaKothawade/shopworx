@@ -204,20 +204,6 @@ export default ({
       }
       return false;
     },
-    addRework: async ({ dispatch }, payload) => {
-      const created = await dispatch(
-        'element/postRecord',
-        {
-          elementName: 'rework',
-          payload,
-        },
-        { root: true },
-      );
-      if (created) {
-        return true;
-      }
-      return false;
-    },
     getComponentRecords: async ({ dispatch, commit }, query) => {
       let component = await dispatch(
         'element/getRecords',
@@ -401,6 +387,50 @@ export default ({
         { root: true },
       );
       return deleteBomdetail;
+    },
+    getElement: async ({ dispatch }, { elementname, query }) => {
+      const list = await dispatch(
+        'element/getRecords',
+        { elementName: elementname, query },
+        { root: true },
+      );
+      if (list) {
+        return list;
+      }
+      return [];
+    },
+    postElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postRecord',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    postBulkElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postBulkRecords',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    deleteElement: async ({ dispatch }, { elementname, id }) => {
+      const result = await dispatch(
+        'element/deleteRecordById',
+        { elementName: elementname, id },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
     },
   },
 });

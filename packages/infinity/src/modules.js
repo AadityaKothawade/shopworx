@@ -261,4 +261,3 @@ Vue.use(ReportExport, {
   store,
   i18n,
 });
-
