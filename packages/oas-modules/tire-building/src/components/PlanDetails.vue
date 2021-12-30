@@ -278,7 +278,7 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v <= this.selectedPlan.netweight * 2) || 'Weight is invalid',
+        (v) => (!!v && v <= this.selectedPlan.netweight * 2 && v >= 1) || 'Weight is invalid',
       ],
     };
   },
