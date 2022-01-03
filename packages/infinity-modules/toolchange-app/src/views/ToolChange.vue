@@ -18,7 +18,9 @@
         </v-col>
       </v-row>
       <v-row no-gutters>
-        <tableview :style="windowHeight" style="border: 2px solid black;"></tableview>
+        <table-view :style="windowHeight"
+          v-if="stationid" style="border: 2px solid black;">
+        </table-view>
       </v-row>
   </v-container>
 </template>
@@ -30,11 +32,11 @@ import TableView from '../components/TableView';
 export default {
   name: 'ToolChange',
   components: {
-    tableview: TableView,
+    TableView,
   },
   data() {
     return {
-      station: '',
+      stationid: '',
       loading: false,
       windowHeight: 0,
       items: [{
@@ -48,8 +50,11 @@ export default {
   methods: {
     ...mapActions('toolChange', ['getStations', 'getToolChangeRequested', 'getToolChangePrepared']),
     async handleChangeStation(id) {
+      this.loading = true;
+      this.stationid = id;
       await this.getToolChangeRequested(`?query=stationid=="${id}"`);
       await this.getToolChangePrepared(`?query=stationid=="${id}"`);
+      this.loading = false;
     },
     onResize() {
       this.windowHeight = `height: ${window.innerHeight - 160}px`;
@@ -59,9 +64,8 @@ export default {
     this.onResize();
   },
   async created() {
-    await this.getStations('');
     this.loading = true;
-
+    await this.getStations('');
     this.loading = false;
   },
 };
