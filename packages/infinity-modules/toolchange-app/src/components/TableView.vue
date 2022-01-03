@@ -53,7 +53,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'tableView1',
+  name: 'TableView',
   date() {
     return {
       toolChangePrepared: [],
@@ -69,14 +69,6 @@ export default {
         i += 1;
       }
       return temp1;
-    },
-    toolTitle() {
-      const toolTitle1 = [];
-      for (let i = 0; i < 32;) {
-        toolTitle1.push({ title: `T${(i + 1)}` });
-        i += 1;
-      }
-      return toolTitle1;
     },
   },
 };

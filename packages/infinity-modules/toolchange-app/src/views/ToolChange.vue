@@ -25,10 +25,10 @@
 
 <script>
 import { mapActions, mapState } from 'vuex';
-import TableView from '../components/tableView';
+import TableView from '../components/TableView';
 
 export default {
-  name: 'toolChange',
+  name: 'ToolChange',
   components: {
     tableview: TableView,
   },
