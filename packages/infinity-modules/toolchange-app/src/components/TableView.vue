@@ -29,7 +29,7 @@
             style="width: 160px !important;">
               <v-row no-gutters>
                 <v-col
-                style="border: 1px solid black;">
+                style="border: 1px solid black; font-weight:bold;">
                   {{item.title}}
                 </v-col>
                 <v-col
