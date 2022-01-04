@@ -26,7 +26,13 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+
+import
+{
+  mapMutations, mapActions, mapState,
+}
+  from 'vuex';
+
 import TableView from '../components/TableView';
 
 export default {
@@ -36,6 +42,7 @@ export default {
   },
   data() {
     return {
+      station: '',
       stationid: '',
       loading: false,
       windowHeight: 0,
@@ -49,9 +56,11 @@ export default {
   },
   methods: {
     ...mapActions('toolChange', ['getStations', 'getToolChangeRequested', 'getToolChangePrepared']),
+    ...mapMutations('toolChange', ['setSelectedStation']),
     async handleChangeStation(id) {
       this.loading = true;
       this.stationid = id;
+      this.setSelectedStation(id);
       await this.getToolChangeRequested(`?query=stationid=="${id}"`);
       await this.getToolChangePrepared(`?query=stationid=="${id}"`);
       this.loading = false;
@@ -66,6 +75,10 @@ export default {
   async created() {
     this.loading = true;
     await this.getStations('');
+    const Obj = this.stations[0];
+    this.station = Obj;
+    this.stationid = Obj.id;
+    this.handleChangeStation(Obj.id);
     this.loading = false;
   },
 };
