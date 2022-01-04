@@ -16,6 +16,34 @@
            @change="handleChangeStation"
           ></v-select>
         </v-col>
+        <v-col cols="3" class="d-flex align-center">
+          <div class="d-flex align-center">
+            <v-row no-gutters>
+          <v-col cols="3" class="d-flex align-center" style="
+            display: inline-block;
+            vertical-align: middle;
+            width: 100px;
+            height: 25px;
+            background-color: green;
+          "></v-col>
+          <v-col class="d-flex align-center" style="margin-left:5px;">Requested</v-col>
+          </v-row>
+          </div>
+        </v-col>
+        <v-col cols="3" class="d-flex align-center">
+          <div class="d-flex align-center">
+            <v-row no-gutters>
+          <v-col cols="3" class="d-flex align-center" style="
+            display: inline-block;
+            vertical-align: middle;
+            width: 100px;
+            height: 25px;
+            background-color: blue;
+          "></v-col>
+          <v-col class="d-flex align-center" style="margin-left:5px;">Prepared</v-col>
+          </v-row>
+          </div>
+        </v-col>
       </v-row>
       <v-row no-gutters>
         <table-view :style="windowHeight"
