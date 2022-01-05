@@ -1,5 +1,5 @@
 import {
-  set, toggle, reactiveSetArray,
+  set, reactiveSetArray,
 } from '@shopworx/services/util/store.helper';
 
 export default ({
