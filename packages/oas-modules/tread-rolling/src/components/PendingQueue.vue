@@ -58,7 +58,7 @@ export default {
           sortable: false,
         },
         {
-          text: 'SPECIAL COMMETNS',
+          text: 'SPECIAL COMMENTS',
           value: 'comments',
           sortable: false,
         },

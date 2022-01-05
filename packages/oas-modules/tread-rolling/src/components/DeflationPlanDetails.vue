@@ -329,12 +329,15 @@ export default {
       newCycleStarted: false,
       batchRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       lotRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       stripRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       yyRules: [
         (v) => !!v || 'Required',
