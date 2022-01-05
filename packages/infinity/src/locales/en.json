@@ -270,6 +270,10 @@
   },
   "modules": {
     "rawdata": "Data Visualizer",
+    "toolChange": "Tool Change",
+    "cycletimeAnalysis": "Cycletime Analysis",
+    "equipmentStopBreakdown": "Equipment Stop Analysis",
+    "sparepartInventory": "Sparepart Inventory",
     "processdata": "Process Visualizer",
     "ganttAnalysis": "Gantt Analysis",
     "apps": "Apps",
