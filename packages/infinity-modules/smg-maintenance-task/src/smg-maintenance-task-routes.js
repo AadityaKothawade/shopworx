@@ -12,9 +12,10 @@ const routes = [
         component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/MaintenanceTask.vue'),
       },
       {
-        path: 'task',
+        path: 'task/:type',
         name: 'addSmgMaintenanceTask',
         component: () => import(/* webpackChunkName: "smg-maintenance-task" */ './views/AddMaintenanceTask.vue'),
+        props: true,
       },
       {
         path: 'task/:id',

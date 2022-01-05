@@ -41,7 +41,7 @@
         small
         class="text-none mr-2"
         color="primary"
-        :to="{ name: 'addSmgMaintenanceTask' }"
+        :to="{ name: 'addSmgMaintenanceTask', params: { type: 'New' } }"
       >
         <v-icon left small>mdi-plus</v-icon>
         {{ $t('maintenanceTask.addTask') }}
@@ -115,7 +115,7 @@ export default {
   },
   computed: {
     ...mapState('maintenanceTask', [
-      'drawer',
+      'smgDrawer',
       'view',
       'today',
       'calendarRef',

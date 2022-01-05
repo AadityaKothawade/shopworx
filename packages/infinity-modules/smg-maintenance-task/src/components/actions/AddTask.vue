@@ -13,7 +13,7 @@
               <v-card-text class="pt-0">
                 <v-row>
                   <v-col cols="12" sm="3">
-                    <v-menu
+                    <!-- <v-menu
                       ref="menu"
                       v-model="menu"
                       :close-on-content-click="false"
@@ -54,6 +54,30 @@
                           OK
                         </v-btn>
                       </v-date-picker>
+                    </v-menu> -->
+                    <v-menu
+                        v-model="menu"
+                        :close-on-content-click="false"
+                        :nudge-right="40"
+                        transition="scale-transition"
+                        offset-y
+                        min-width="auto"
+                      >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="date"
+                          label="Date"
+                          prepend-inner-icon="mdi-calendar"
+                          readonly
+                          v-bind="attrs"
+                          v-on="on"
+                          outlined
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="date"
+                        @input="menu = false"
+                      ></v-date-picker>
                     </v-menu>
                   </v-col>
                   <v-col cols="12" sm="2">
@@ -271,11 +295,18 @@
                     ></v-select>
                   </v-col>
                   <v-col cols="12" sm="12">
+                    <!-- <v-textarea
+                      label="Detailed explanation of machine breakdown / Transfer items, etc."
+                      v-model="detailedExplaination"
+                      outlined
+                    ></v-textarea> -->
                     <v-textarea
-                    label="Detailed explanation of machine breakdown / Transfer items, etc."
-                    v-model="detailedExplaination"
-                    outlined
-                  ></v-textarea>
+                      label="Detailed explanation of machine breakdown / Transfer items, etc."
+                      v-model="detailedExplaination"
+                      no-resize
+                      rows="2"
+                      outlined
+                    ></v-textarea>
                   </v-col>
                 </v-row>
               </v-card-text>
@@ -303,16 +334,7 @@
                     ></v-text-field>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <!-- <v-text-field
-                      label="Scheduled Implementation Date"
-                      type="date"
-                      v-model="implementationDate"
-                      prepend-inner-icon="mdi-calendar-check-outline"
-                      outlined
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field> -->
-                    <v-menu
+                    <!-- <v-menu
                       ref="implementationDateMenu"
                       v-model="implementationDateMenu"
                       :close-on-content-click="false"
@@ -353,27 +375,41 @@
                           OK
                         </v-btn>
                       </v-date-picker>
+                    </v-menu> -->
+                    <v-menu
+                        v-model="implementationDateMenu"
+                        :close-on-content-click="false"
+                        :nudge-right="40"
+                        transition="scale-transition"
+                        offset-y
+                        min-width="auto"
+                      >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="implementationDate"
+                          label="Scheduled Implementation Date"
+                          prepend-inner-icon="mdi-calendar"
+                          readonly
+                          v-bind="attrs"
+                          v-on="on"
+                          outlined
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="implementationDate"
+                        @input="implementationDateMenu = false"
+                      ></v-date-picker>
                     </v-menu>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <!-- <v-text-field
-                      label="Finished Day"
-                      type="date"
-                      v-model="finishedDay"
-                      prepend-inner-icon="mdi-calendar-check-outline"
-                      outlined
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field> -->
                     <v-menu
-                      ref="finishedDayMenu"
-                      v-model="finishedDayMenu"
-                      :close-on-content-click="false"
-                      :return-value.sync="finishedDay"
-                      transition="scale-transition"
-                      offset-y
-                      min-width="auto"
-                    >
+                        v-model="finishedDayMenu"
+                        :close-on-content-click="false"
+                        :nudge-right="40"
+                        transition="scale-transition"
+                        offset-y
+                        min-width="auto"
+                      >
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field
                           v-model="finishedDay"
@@ -387,33 +423,18 @@
                       </template>
                       <v-date-picker
                         v-model="finishedDay"
-                        no-title
-                        scrollable
-                      >
-                        <v-spacer></v-spacer>
-                        <v-btn
-                          text
-                          color="primary"
-                          @click="finishedDayMenu = false"
-                        >
-                          Cancel
-                        </v-btn>
-                        <v-btn
-                          text
-                          color="primary"
-                          @click="$refs.finishedDayMenu.save(finishedDay)"
-                        >
-                          OK
-                        </v-btn>
-                      </v-date-picker>
+                        @input="finishedDayMenu = false"
+                      ></v-date-picker>
                     </v-menu>
                   </v-col>
                   <v-col cols="12" sm="12">
                     <v-textarea
-                    label="Details of recurrence prevention, etc"
-                    v-model="detailsOfRecurrencePrevention"
-                    outlined
-                  ></v-textarea>
+                      label="Details of recurrence prevention, etc"
+                      v-model="detailsOfRecurrencePrevention"
+                      no-resize
+                      rows="2"
+                      outlined
+                    ></v-textarea>
                   </v-col>
                 </v-row>
               </v-card-text>
@@ -422,83 +443,50 @@
             <!-- 5 -->
             <v-card flat class="transparent">
               <v-card-title>Attendants</v-card-title>
-              <v-card-text class="pt-0">
+              <v-card-text class="pt-0" v-for="operator in operators" :key="operator.name">
                 <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
                       filled
                       label="Operator 1"
-                      v-model="op1"
-                      :items="items"
-                      :disabled="saving"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      label="Operator 2"
-                      v-model="op2"
-                      :items="items"
-                      :disabled="saving"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      label="Operator 3"
-                      v-model="op3"
-                      :items="items"
-                      :disabled="saving"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      label="Operator 4"
-                      v-model="op4"
-                      :items="items"
-                      :disabled="saving"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      label="Operator 5"
-                      v-model="op5"
-                      :items="items"
-                      :disabled="saving"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      label="Operator 6"
-                      v-model="op6"
+                      v-model="operator.name"
                       :items="items"
                       :disabled="saving"
                     ></v-autocomplete>
                   </v-col>
                 </v-row>
               </v-card-text>
+              <v-card-actions>
+                <v-btn
+                  absolute
+                  top
+                  right
+                  outlined
+                  text
+                  color="white"
+                  class="text-none bgColor"
+                  :disabled="saving"
+                  @click="addOperator"
+                >
+                  Add Operator
+                  <v-icon right>mdi-plus</v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-divider></v-divider>
             <!-- 6 -->
             <v-card flat class="transparent">
               <v-card-title>Spare Replacement</v-card-title>
-              <v-card-text class="pt-0">
+
+              <v-card-text class="pt-0" v-for="part in spareParts" :key="part.partName">
                 <v-row>
                   <v-col cols="12" sm="3">
                     <v-autocomplete
                       clearable
                       filled
                       label="Spare Part Name"
-                      v-model="partName"
+                      v-model="part.partName"
                       :items="items"
                       :disabled="saving"
                     ></v-autocomplete>
@@ -508,7 +496,7 @@
                       :items="useStatusList"
                       filled
                       label="New/Used"
-                      v-model="useStatus"
+                      v-model="part.useStatus"
                       :disabled="saving"
                     ></v-select>
                   </v-col>
@@ -517,7 +505,7 @@
                       clearable
                       filled
                       label="Maker"
-                      v-model="maker"
+                      v-model="part.maker"
                       :items="items"
                       :disabled="saving"
                     ></v-autocomplete>
@@ -527,7 +515,7 @@
                       clearable
                       filled
                       label="Model No/ Specification"
-                      v-model="modelSpecification"
+                      v-model="part.modelSpecification"
                       :items="items"
                       :disabled="saving"
                     ></v-autocomplete>
@@ -535,7 +523,7 @@
                   <v-col cols="12" sm="3">
                     <v-text-field
                       label="Quantity Used"
-                      v-model="quantityUsed"
+                      v-model="part.quantityUsed"
                       outlined
                     ></v-text-field>
                   </v-col>
@@ -544,7 +532,7 @@
                       clearable
                       filled
                       label="Remaining Quantity"
-                      v-model="remainingQuantity"
+                      v-model="part.remainingQuantity"
                     ></v-text-field>
                   </v-col>
                   <v-col cols="12" sm="2">
@@ -552,26 +540,35 @@
                       clearable
                       filled
                       label="Parts Ordering"
-                      v-model="partsOrdering"
+                      v-model="part.partsOrdering"
                       :items="items"
                       :disabled="saving"
                     ></v-autocomplete>
                   </v-col>
                 </v-row>
               </v-card-text>
+              <v-card-actions>
+                <v-btn
+                  absolute
+                  top
+                  right
+                  outlined
+                  text
+                  color="white"
+                  class="text-none bgColor"
+                  :disabled="saving"
+                  @click="addSpareParts"
+                >
+                  Add Spare Parts
+                  <v-icon right>mdi-plus</v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
           </v-col>
         </v-row>
+        <v-spacer></v-spacer>
         <v-btn
           outlined
-          color="primary"
-          class="text-none"
-          :loading="savingAndExit"
-          type="submit"
-        >
-          Save
-        </v-btn>
-        <v-btn
           text
           color="primary"
           class="text-none"
@@ -580,23 +577,44 @@
         >
           Cancel
         </v-btn>
+        <v-btn
+          absolute
+          bottom
+          right
+          outlined
+          text
+          color="white"
+          class="text-none bgColor"
+          :loading="savingAndExit"
+          type="submit"
+        >
+          Save
+        </v-btn>
       </v-container>
     </v-form>
   </validation-observer>
 </template>
 
 <script>
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapGetters,
+  mapMutations,
+} from 'vuex';
 
 export default {
   name: 'AddTask',
+  props: {
+    taskAction: String,
+  },
   data() {
     return {
       menu: false,
       implementationDateMenu: false,
       finishedDayMenu: false,
       items: [
-        'Click Me 1',
+        '708837   Sumit Kumar',
         'Click Me 2',
         'Click Me 3',
       ],
@@ -645,22 +663,24 @@ export default {
       implementationDate: '',
       finishedDay: '',
       detailsOfRecurrencePrevention: '',
-      op1: '',
-      op2: '',
-      op3: '',
-      op4: '',
-      op5: '',
-      op6: '',
-      partName: '',
-      useStatus: '',
-      maker: '',
-      modelSpecification: '',
-      quantityUsed: '',
-      remainingQuantity: '',
-      partsOrdering: '',
+      operators: [
+        { name: '' },
+      ],
+      spareParts: [
+        {
+          partName: '',
+          useStatus: '',
+          maker: '',
+          modelSpecification: '',
+          quantityUsed: '',
+          remainingQuantity: '',
+          partsOrdering: '',
+        },
+      ],
     };
   },
   computed: {
+    ...mapState('maintenanceTask', ['selectedTask']),
     ...mapGetters('maintenanceTask', [
       'machineList',
       'solutionList',
@@ -673,6 +693,7 @@ export default {
     },
   },
   created() {
+    console.log('taskType______', this.taskAction);
     this.initTask();
   },
   methods: {
@@ -686,10 +707,10 @@ export default {
       'createTaskOperators',
     ]),
     initTask() {
-      this.date = '';
+      this.date = this.taskAction === 'New' ? '' : this.setDate(this.selectedTask.startDate);
       this.shift = '';
-      this.executor = '';
-      this.typeOfWork = '';
+      this.executor = this.taskAction === 'New' ? '' : this.selectedTask.executor;
+      this.typeOfWork = this.taskAction === 'New' ? '' : this.selectedTask.typeOfWork;
       this.startTime = '';
       this.endTime = '';
       this.responseTime = '';
@@ -714,25 +735,35 @@ export default {
       this.implementationDate = '';
       this.finishedDay = '';
       this.detailsOfRecurrencePrevention = '';
-      this.op1 = '';
-      this.op2 = '';
-      this.op3 = '';
-      this.op4 = '';
-      this.op5 = '';
-      this.op6 = '';
-      this.partName = '';
-      this.useStatus = '';
-      this.maker = '';
-      this.modelSpecification = '';
-      this.quantityUsed = '';
-      this.remainingQuantity = '';
-      this.partsOrdering = '';
+    },
+    setDate(prevDate) {
+      return (new Date(prevDate)).toISOString().substr(0, 10);
     },
     clear() {
       this.initTask();
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
+    },
+    addOperator() {
+      this.operators.push(
+        {
+          name: '',
+        },
+      );
+    },
+    addSpareParts() {
+      this.spareParts.push(
+        {
+          partName: '',
+          useStatus: '',
+          maker: '',
+          modelSpecification: '',
+          quantityUsed: '',
+          remainingQuantity: '',
+          partsOrdering: '',
+        },
+      );
     },
     // onMachineSelection(machineId) {
     //   if (machineId) {
@@ -796,3 +827,9 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+  .bgColor{
+    background-color: blue;
+  }
+</style>

@@ -8,7 +8,6 @@
     :label="$t('maintenanceTask.machine')"
     v-model="machine"
     :items="machines"
-    prepend-inner-icon="mdi-crosshairs"
   ></v-select>
   <v-autocomplete
     dense
@@ -19,7 +18,6 @@
     :label="$t('maintenanceTask.machine')"
     v-model="machine"
     :items="machines"
-    prepend-inner-icon="mdi-crosshairs"
   ></v-autocomplete>
 </template>
 

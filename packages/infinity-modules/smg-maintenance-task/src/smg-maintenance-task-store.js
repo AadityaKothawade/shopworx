@@ -9,7 +9,7 @@ export default ({
     calendarRef: null,
     calendarFocus: '',
     today: new Date().toISOString().substr(0, 10),
-    drawer: true,
+    smgDrawer: false,
     view: 'default',
     assets: [],
     machines: [],
@@ -19,7 +19,7 @@ export default ({
     error: false,
     taskCount: 0,
     lastRefreshedAt: null,
-    selectedTask: [],
+    selectedTask: null,
     operators: [],
     taskChecklist: null,
     taskSpareparts: [],
@@ -27,8 +27,8 @@ export default ({
   mutations: {
     setCalendarRef: set('calendarRef'),
     setCalendarFocus: set('calendarFocus'),
-    setDrawer: set('drawer'),
-    toggleDrawer: toggle('drawer'),
+    setDrawer: set('smgDrawer'),
+    toggleDrawer: toggle('smgDrawer'),
     setView: set('view'),
     setAssets: set('assets'),
     setMachines: set('machines'),
@@ -40,14 +40,20 @@ export default ({
     setTask: reactiveSetArray('taskList'),
     setTaskView: reactiveSetArray('selectedTask'),
     setLastRefreshedAt: set('lastRefreshedAt'),
-    setSelectedTask: set('selectedTask'),
+    // setSelectedTask: set('selectedTask'),
     setOperators: set('operators'),
     setTaskChecklist: set('taskChecklist'),
     setTaskSpareparts: set('taskSpareparts'),
     setSparepart: reactiveSetArray('taskSpareparts'),
     removeSparepart: reactiveRemoveArray('taskSpareparts'),
+    setSelectedTask: (state, item) => {
+      state.selectedTask = item;
+    },
   },
   actions: {
+    setTask: ({ commit }, task) => {
+      commit('setSelectedTask', task);
+    },
     fetchAssets: async ({ commit, dispatch }) => {
       const assets = await dispatch(
         'industry/getAssets',

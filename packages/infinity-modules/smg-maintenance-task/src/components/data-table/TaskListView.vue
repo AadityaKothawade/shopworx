@@ -14,14 +14,14 @@
       <v-icon
         small
         class="mr-2"
-        @click="editItem(item)"
+        @click="editTask(item)"
       >
         mdi-pencil
       </v-icon>
       <v-icon
         small
         class="mr-2"
-        @click="copyItem(item)"
+        @click="copyTask(item)"
       >
         mdi-content-copy
       </v-icon>
@@ -30,7 +30,9 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
 import TaskStatusTemplate from './TaskStatusTemplate.vue';
+// import AddTask from '../actions/AddTask.vue';
 
 export default {
   name: 'TaskListView',
@@ -56,11 +58,19 @@ export default {
     };
   },
   methods: {
-    editItem(item) {
-      console.log('item to be edit', item);
+    ...mapActions('maintenanceTask', ['setTask']),
+    setToday() {
+      this.setCalendarFocus(this.today);
     },
-    copyItem(item) {
+    editTask(item) {
+      console.log('item to be edit', item);
+      this.setTask(item);
+      this.$router.push({ name: 'addSmgMaintenanceTask', params: { type: 'Edit' } });
+    },
+    copyTask(item) {
       console.log('item to be copy', item);
+      this.setTask(item);
+      this.$router.push({ name: 'addSmgMaintenanceTask', params: { type: 'Copy' } });
     },
   },
 };

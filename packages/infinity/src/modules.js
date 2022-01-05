@@ -39,6 +39,7 @@ import ManpowerLog from '@shopworx/manpower-log';
 import GanttAnalysis from '@shopworx/gantt-analysis';
 import Machine from '@shopworx/machine';
 import SmgMaintenanceTask from '@shopworx/smg-maintenance-task';
+import SmgInventory from '@shopworx/smg-inventory';
 import EquipmentStopBreakdown from '@shopworx/equipment-stop-breakdown';
 import ToolChange from '@shopworx/toolchange-app';
 import store from './store';
@@ -278,6 +279,12 @@ Vue.use(EquipmentStopBreakdown, {
 });
 
 Vue.use(ToolChange, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(SmgInventory, {
   router,
   store,
   i18n,

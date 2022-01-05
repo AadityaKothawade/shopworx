@@ -8,7 +8,6 @@
     v-model="status"
     :items="statusList"
     :label="$t('maintenanceTask.failureStatus')"
-    prepend-inner-icon="mdi-list-status"
   >
     <template #selection="{ item, attrs, selected }">
       <v-chip

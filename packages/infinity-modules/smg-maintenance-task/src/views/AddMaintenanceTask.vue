@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('maintenanceTask.addTask') }}</span>
+      <span>{{ formTitle }}</span>
     </portal>
     <v-container fill-height v-if="loading">
       <v-row
@@ -29,7 +29,7 @@
         </v-col>
       </v-row>
     </v-container>
-    <add-task v-else />
+    <add-task v-else :taskAction="taskAction" />
   </div>
 </template>
 
@@ -45,12 +45,16 @@ export default {
   data() {
     return {
       loading: false,
+      taskAction: this.$route.params.type,
     };
   },
   computed: {
     ...mapState('maintenanceTask', ['machines', 'solutions']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
+    },
+    formTitle() {
+      return this.taskAction === 'Edit' ? 'Edit task' : 'Add new task';
     },
   },
   async created() {
