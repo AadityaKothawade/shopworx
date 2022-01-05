@@ -28,8 +28,8 @@ export default ({
       toolChangeRequest.forEach((element) => {
         const arr = [];
         Object.keys(element).forEach((key) => {
-          if (key[0] === 't') {
-            const id = key.split('t')[1];
+          const id = key.split('t')[1];
+          if (key[0] === 't' && !Number.isNaN(Number(id))) {
             const obj = { title: `T${id}`, requested: element[key], prepared: 0 };
             if (preparedMap[element.substationid] && preparedMap[element.substationid].length) {
               obj.prepared = preparedMap[element.substationid][0][key];
