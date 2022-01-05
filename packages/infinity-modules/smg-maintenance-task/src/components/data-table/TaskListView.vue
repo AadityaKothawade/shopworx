@@ -32,7 +32,6 @@
 <script>
 import { mapActions } from 'vuex';
 import TaskStatusTemplate from './TaskStatusTemplate.vue';
-// import AddTask from '../actions/AddTask.vue';
 
 export default {
   name: 'TaskListView',
@@ -58,7 +57,7 @@ export default {
     };
   },
   methods: {
-    ...mapActions('maintenanceTask', ['setTask']),
+    ...mapActions('smgMaintenanceStore', ['setTask']),
     setToday() {
       this.setCalendarFocus(this.today);
     },

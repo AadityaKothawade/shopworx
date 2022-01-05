@@ -70,7 +70,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('maintenanceTask', ['fetchTaskList']),
+    ...mapActions('smgMaintenanceStore', ['fetchTaskList']),
     setDateFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

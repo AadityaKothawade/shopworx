@@ -24,7 +24,7 @@
       </v-tooltip>
     </portal>
     <task-toolbar />
-    <task-drawer v-if="smgDrawer"/>
+    <task-drawer v-if="drawer"/>
     <v-progress-linear
       :indeterminate="true"
       v-if="loading"
@@ -54,8 +54,8 @@ export default {
     TaskCalendar,
   },
   computed: {
-    ...mapState('maintenanceTask', ['loading', 'lastRefreshedAt', 'smgDrawer']),
-    ...mapGetters('maintenanceTask', ['isCalendarView']),
+    ...mapState('smgMaintenanceStore', ['loading', 'lastRefreshedAt', 'drawer']),
+    ...mapGetters('smgMaintenanceStore', ['isCalendarView']),
     component() {
       return this.isCalendarView
         ? 'task-calendar'
@@ -70,7 +70,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapActions('maintenanceTask', ['fetchTaskList']),
+    ...mapActions('smgMaintenanceStore', ['fetchTaskList']),
     refreshMaintenanceTasks() {
       this.fetchTaskList();
     },

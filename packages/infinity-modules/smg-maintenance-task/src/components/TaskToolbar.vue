@@ -114,8 +114,8 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenanceTask', [
-      'smgDrawer',
+    ...mapState('smgMaintenanceStore', [
+      'drawer',
       'view',
       'today',
       'calendarRef',
@@ -125,7 +125,7 @@ export default {
     },
     ...mapGetters('webApp', ['filters']),
     ...mapGetters('helper', ['locale']),
-    ...mapGetters('maintenanceTask', ['isCalendarView']),
+    ...mapGetters('smgMaintenanceStore', ['isCalendarView']),
     viewType: {
       get() {
         return this.view;
@@ -164,7 +164,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('maintenanceTask', [
+    ...mapMutations('smgMaintenanceStore', [
       'toggleDrawer',
       'setView',
       'setCalendarFocus',

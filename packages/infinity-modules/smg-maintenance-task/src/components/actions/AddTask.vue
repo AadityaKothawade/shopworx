@@ -449,7 +449,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      label="Operator 1"
+                      label="Operator"
                       v-model="operator.name"
                       :items="items"
                       :disabled="saving"
@@ -680,8 +680,8 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenanceTask', ['selectedTask']),
-    ...mapGetters('maintenanceTask', [
+    ...mapState('smgMaintenanceStore', ['selectedTask']),
+    ...mapGetters('smgMaintenanceStore', [
       'machineList',
       'solutionList',
     ]),
@@ -698,7 +698,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('maintenanceTask', [
+    ...mapActions('smgMaintenanceStore', [
       'createTask',
       'fetchNewlyAddedTask',
       'fetchMachineOperators',

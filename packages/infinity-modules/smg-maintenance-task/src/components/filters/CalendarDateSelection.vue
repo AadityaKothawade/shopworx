@@ -14,7 +14,7 @@ import { mapState, mapMutations, mapGetters } from 'vuex';
 export default {
   name: 'CalendarDateSelection',
   computed: {
-    ...mapState('maintenanceTask', ['today', 'calendarFocus']),
+    ...mapState('smgMaintenanceStore', ['today', 'calendarFocus']),
     ...mapGetters('helper', ['locale']),
     focus: {
       get() {
@@ -26,7 +26,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('maintenanceTask', ['setCalendarFocus']),
+    ...mapMutations('smgMaintenanceStore', ['setCalendarFocus']),
   },
 };
 </script>

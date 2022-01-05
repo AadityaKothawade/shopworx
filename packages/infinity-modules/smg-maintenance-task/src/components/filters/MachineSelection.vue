@@ -34,7 +34,7 @@ export default {
   name: 'MachineSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('maintenanceTask', ['machineList']),
+    ...mapGetters('smgMaintenanceStore', ['machineList']),
     isMachineFilterInactive() {
       return !Object
         .keys(this.filters)
@@ -77,7 +77,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('maintenanceTask', ['fetchMachines']),
+    ...mapActions('smgMaintenanceStore', ['fetchMachines']),
     setMachineFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

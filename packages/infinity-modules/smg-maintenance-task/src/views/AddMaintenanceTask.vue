@@ -49,7 +49,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenanceTask', ['machines', 'solutions']),
+    ...mapState('smgMaintenanceStore', ['machines', 'solutions']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
@@ -70,7 +70,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions('maintenanceTask', [
+    ...mapActions('smgMaintenanceStore', [
       'fetchMachines',
       'fetchSolutions',
     ]),

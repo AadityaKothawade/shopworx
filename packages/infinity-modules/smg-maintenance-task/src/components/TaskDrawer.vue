@@ -39,8 +39,8 @@ export default {
     StatusSelection,
   },
   computed: {
-    ...mapState('maintenanceTask', ['drawer']),
-    ...mapGetters('maintenanceTask', ['isCalendarView']),
+    ...mapState('smgMaintenanceStore', ['drawer']),
+    ...mapGetters('smgMaintenanceStore', ['isCalendarView']),
     model: {
       get() {
         return this.drawer;
@@ -51,7 +51,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('maintenanceTask', ['setDrawer']),
+    ...mapMutations('smgMaintenanceStore', ['setDrawer']),
   },
 };
 </script>

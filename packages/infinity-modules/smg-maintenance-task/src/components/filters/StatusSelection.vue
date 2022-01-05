@@ -46,7 +46,7 @@ export default {
   },
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('maintenanceTask', ['taskStatus']),
+    ...mapGetters('smgMaintenanceStore', ['taskStatus']),
     isStatusFilterInactive() {
       return !Object
         .keys(this.filters)
