@@ -257,6 +257,7 @@
   },
   "modules": {
     "rawdata": "แผนผังภาพข้อมูล",
+    "processdata": "แผนภาพแสดงกระบวนการ",
     "apps": "แอฟ",
     "operation": "ปฎิบัติการ",
     "dashboards": "แดชบอร์ด",
