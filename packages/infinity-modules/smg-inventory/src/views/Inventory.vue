@@ -45,8 +45,8 @@ export default {
     ShowInventory,
   },
   computed: {
-    ...mapState('maintenanceTask', ['loading', 'lastRefreshedAt']),
-    ...mapGetters('maintenanceTask', ['isCalendarView']),
+    ...mapState('sparepartInventoryStore', ['loading', 'lastRefreshedAt']),
+    ...mapGetters('sparepartInventoryStore', ['isCalendarView']),
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },

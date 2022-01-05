@@ -1,14 +1,14 @@
 {
     "inventoryKeys": {
       "lastRefreshed": "Last refreshed at:",
-      "title": "Maintenance Inventory",
+      "title": "Sparepart Inventory",
       "loadingTitle": "Plan your work and work your plan.",
       "loadingSubtitle": "Loading app configurations",
-      "fetching": "Fetching maintenance inventory...",
-      "fetchingError": "Error while fetching maintenance inventory",
+      "fetching": "Fetching sparepart inventory...",
+      "fetchingError": "Error while fetching sparepart inventory",
       "retry": "Retry",
       "taskNotFound": "Task {id} not found",
-      "noRecords": "No maintenance inventory for selected filters",
+      "noRecords": "No spareparts for selected filters",
       "machine": "Machine Name",
       "failureStatus": "Failure Status",
       "workType": "Type of Work",

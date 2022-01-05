@@ -159,8 +159,6 @@
 <script>
 import {
   mapState,
-  mapActions,
-  mapGetters,
   mapMutations,
 } from 'vuex';
 
@@ -184,14 +182,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('maintenanceTask', ['selectedTask']),
-    ...mapGetters('maintenanceTask', [
-      'machineList',
-      'solutionList',
-    ]),
-    ...mapGetters('user', [
-      'fullName',
-    ]),
+    ...mapState('sparepartInventoryStore', ['selectedSparepart']),
     saving() {
       return this.savingAndExit || this.savingAndNew;
     },
@@ -202,43 +193,10 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('maintenanceTask', [
-      'createTask',
-      'fetchNewlyAddedTask',
-      'fetchMachineOperators',
-      'fetchSolutionDetails',
-      'createTaskDetails',
-      'createTaskOperators',
-    ]),
     initTask() {
-      // this.date = this.taskAction === 'New' ? '' : this.setDate(this.selectedTask.startDate);
       // this.shift = '';
-      // this.executor = this.taskAction === 'New' ? '' : this.selectedTask.executor;
-      // this.typeOfWork = this.taskAction === 'New' ? '' : this.selectedTask.typeOfWork;
-      // this.startTime = '';
-      // this.endTime = '';
-      // this.responseTime = '';
-      // this.step = '';
-      // this.line = '';
-      // this.subline = '';
-      // this.machine = '';
-      // this.machineName = '';
-      // this.failureClassification = '';
-      // this.failureLocation = '';
-      // this.faultyParts = '';
-      // this.faultCondition = '';
-      // this.cause = '';
-      // this.treatment = '';
-      // this.faultStopTime = '';
-      // this.productionDowntime = '';
-      // this.postWorkshopStopTime = '';
-      // this.finishStatus = '';
-      // this.detailedExplaination = '';
-      // this.implementation = '';
-      // this.implementationInCharge = '';
-      // this.implementationDate = '';
-      // this.finishedDay = '';
-      // this.detailsOfRecurrencePrevention = '';
+      // this.executor = this.taskAction === 'New' ? '' : this.selectedSparepart.executor;
+      // this.typeOfWork = this.taskAction === 'New' ? '' : this.selectedSparepart.typeOfWork;
     },
     setDate(prevDate) {
       return (new Date(prevDate)).toISOString().substr(0, 10);
@@ -249,29 +207,9 @@ export default {
         this.$refs.form.reset();
       });
     },
-    addOperator() {
-      this.operators.push(
-        {
-          name: '',
-        },
-      );
-    },
-    addSpareParts() {
-      this.spareParts.push(
-        {
-          partName: '',
-          useStatus: '',
-          maker: '',
-          modelSpecification: '',
-          quantityUsed: '',
-          remainingQuantity: '',
-          partsOrdering: '',
-        },
-      );
-    },
     exit() {
       this.clear();
-      this.$router.push({ name: 'smgMaintenanceTask' });
+      this.$router.push({ name: 'sparepartInventory' });
     },
     async onSaveAndExit() {
       const isValid = await this.$refs.form.validate();

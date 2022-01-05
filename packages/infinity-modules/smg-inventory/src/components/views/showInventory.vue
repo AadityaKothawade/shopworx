@@ -17,116 +17,85 @@
         <v-card-title>Search By</v-card-title>
         <v-card-text class="pt-0">
           <v-row>
-            <v-col cols="12" sm="2">
-              <v-select
-                :items="searchByList"
-                filled
-                v-model="searchBy"
-              ></v-select>
+            <v-col cols="12" sm="6">
+              <v-row>
+                <v-col cols="12" sm="4">
+                  <v-select
+                    :items="searchByList"
+                    filled
+                    v-model="searchBy"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" sm="4" v-if="searchBy == 'Part Name'">
+                  <v-select
+                    :items="allParts"
+                    filled
+                    label="Select Part"
+                    v-model="selectedPart"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" sm="4" v-if="searchBy == 'Maker'">
+                  <v-select
+                    :items="makersList"
+                    filled
+                    label="Select Maker"
+                    v-model="selectedMaker"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" sm="4">
+                  <v-btn
+                    style="width: 130px; height: 50px"
+                    outlined
+                    text
+                    color="white"
+                    class="text-none searchBtn"
+                    @click="viewData"
+                  >
+                    Search
+                  </v-btn>
+                </v-col>
+              </v-row>
             </v-col>
-            <v-col cols="12" sm="2" v-if="searchBy == 'Part Name'">
-              <v-select
-                :items="allParts"
-                filled
-                label="Select Part"
-                v-model="selectedPart"
-              ></v-select>
-            </v-col>
-            <v-col cols="12" sm="2" v-if="searchBy == 'Maker'">
-              <v-select
-                :items="makersList"
-                filled
-                label="Select Maker"
-                v-model="selectedMaker"
-              ></v-select>
-            </v-col>
-            <v-col cols="12" sm="2">
-              <v-btn
-                large
-                outlined
-                text
-                color="white"
-                class="text-none searchBtn"
-                @click="viewData"
-              >
-                Search
-              </v-btn>
-            </v-col>
-            <!-- <v-col cols="12" sm="6" class="d-flex">
-              <div >
-                <v-btn
-                  large
-                  outlined
-                  text
-                  color="white"
-                  class="text-none downloadBtn"
-                  @click="viewData"
-                >
-                  Download
-                </v-btn>
-              </div>
-              <div>
-                <v-btn
-                  large
-                  outlined
-                  text
-                  color="white"
-                  class="text-none downloadBtn"
-                  @click="viewData"
-                >
-                  Download
-                </v-btn>
-              </div>
-              <div>
-                <v-btn
-                  large
-                  outlined
-                  text
-                  color="white"
-                  class="text-none downloadBtn"
-                  @click="viewData"
-                >
-                  Download
-                </v-btn>
-              </div>
-            </v-col> -->
-            <v-col cols="12" sm="2" v-if="inventoryData.length > 0">
-              <v-btn
-                large
-                outlined
-                text
-                color="white"
-                class="text-none downloadBtn"
-                @click="downloadIntoExcel"
-              >
-                Download
-              </v-btn>
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-col cols="12" sm="2" v-if="inventoryData.length > 0">
-              <v-btn
-                large
-                outlined
-                text
-                color="white"
-                class="text-none regBtn"
-                :to="{ name: 'AddSparePart', params: { type: 'New' } }"
-              >
-                Registration
-              </v-btn>
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-col cols="12" sm="2" v-if="inventoryData.length > 0">
-              <v-btn
-                large
-                outlined
-                text
-                color="black"
-                class="text-none revisionBtn"
-                @click="revision"
-              >
-                Revision
-              </v-btn>
+            <v-col cols="12" sm="6" v-if="inventoryData.length > 0">
+              <v-row>
+                <v-col cols="12" sm="4" v-if="inventoryData.length > 0">
+                  <v-btn
+                    style="width: 130px; height: 50px"
+                    outlined
+                    text
+                    color="white"
+                    class="text-none downloadBtn"
+                    @click="downloadIntoExcel"
+                  >
+                    Download
+                    <v-icon>mdi-download-outline</v-icon>
+                  </v-btn>
+                </v-col>
+                <v-col cols="12" sm="4" v-if="inventoryData.length > 0">
+                  <v-btn
+                    style="width: 130px; height: 50px"
+                    outlined
+                    text
+                    color="white"
+                    class="text-none regBtn"
+                    :to="{ name: 'AddSparePart', params: { type: 'New' } }"
+                  >
+                    Registration
+                  </v-btn>
+                </v-col>
+                <v-col cols="12" sm="4" v-if="inventoryData.length > 0">
+                  <v-btn
+                    style="width: 130px; height: 50px"
+                    outlined
+                    text
+                    color="black"
+                    class="text-none revisionBtn"
+                    @click="revision"
+                  >
+                    Revision
+                  </v-btn>
+                </v-col>
+              </v-row>
             </v-col>
           </v-row>
         </v-card-text>
@@ -256,7 +225,7 @@ export default {
     InventoryTable,
   },
   computed: {
-    ...mapState('maintenanceTask', [
+    ...mapState('sparepartInventoryStore', [
       'loading',
       'error',
     ]),

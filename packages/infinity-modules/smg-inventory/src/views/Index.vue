@@ -27,7 +27,6 @@ export default {
     ...mapState('webApp', ['config', 'storageLocation']),
   },
   async created() {
-    console.log('created called');
     this.loading = true;
     const config = localStorage.getItem(this.storageLocation.maintenanceTask);
     if (config) {
@@ -42,7 +41,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
-    ...mapActions('maintenanceTask', ['fetchAssets']),
+    ...mapActions('sparepartInventoryStore', ['fetchAssets']),
   },
   watch: {
     config: {

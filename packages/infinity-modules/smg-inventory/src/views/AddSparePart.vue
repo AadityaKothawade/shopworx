@@ -58,7 +58,7 @@ export default {
   },
   methods: {
     goBack() {
-      this.$router.push({ name: 'smgMaintenanceTask' });
+      this.$router.push({ name: 'sparepartInventory' });
     },
   },
 };

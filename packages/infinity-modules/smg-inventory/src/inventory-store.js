@@ -18,6 +18,7 @@ export default ({
     error: false,
     taskCount: 0,
     lastRefreshedAt: null,
+    selectedSparepart: null,
   },
   mutations: {
     setCalendarRef: set('calendarRef'),
@@ -26,6 +27,7 @@ export default ({
     // toggleDrawer: toggle('drawer'),
     setView: set('view'),
     setAssets: set('assets'),
+    setSparepart: set('selectedSparepart'),
     setMachines: set('machines'),
     setSolutions: set('solutions'),
     setLoading: set('loading'),

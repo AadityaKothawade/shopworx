@@ -15,14 +15,14 @@
       <v-icon
         small
         class="mr-2"
-        @click="editItem(item)"
+        @click="editSparepart(item)"
       >
         mdi-pencil
       </v-icon>
       <v-icon
         small
         class="mr-2"
-        @click="copyItem(item)"
+        @click="copySparepart(item)"
       >
         mdi-content-copy
       </v-icon>
@@ -31,13 +31,10 @@
 </template>
 
 <script>
-// import TaskStatusTemplate from './TaskStatusTemplate.vue';
+import { mapMutations } from 'vuex';
 
 export default {
   name: 'InventoryTable',
-  // components: {
-  //  TaskStatusTemplate,
-  // },
   props: {
     items: {
       type: Array,
@@ -74,12 +71,16 @@ export default {
     };
   },
   methods: {
-    editItem(item) {
+    ...mapMutations('sparepartInventoryStore', ['setSparepart']),
+    editSparepart(item) {
       console.log('item to be edit', item);
+      this.setSparepart(item);
+      this.$router.push({ name: 'AddSparePart', params: { type: 'Edit' } });
     },
-    copyItem(item) {
+    copySparepart(item) {
       console.log('item to be copy', item);
-      // this.$router.push({ name: 'addSmgMaintenanceTask' });
+      this.setSparepart(item);
+      this.$router.push({ name: 'AddSparePart', params: { type: 'Copy' } });
     },
   },
 };
