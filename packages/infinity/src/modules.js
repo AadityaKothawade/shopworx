@@ -16,6 +16,7 @@ import ProductionLayoutMes from '@shopworx/production-layout-mes';
 import ProductManagement from '@shopworx/product-management';
 import ReworkOperation from '@shopworx/rework-operation';
 import DataVisualizer from '@shopworx/data-visualizer';
+import ProcessVisualizer from '@shopworx/process-visualizer';
 import TraceabilityApp from '@shopworx/traceability-app';
 import NgCodeConfiguration from '@shopworx/ng-code-configuration';
 import ProductionImage from '@shopworx/production-image';
@@ -36,8 +37,10 @@ import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import ManpowerLog from '@shopworx/manpower-log';
 import GanttAnalysis from '@shopworx/gantt-analysis';
+import EquipmentStopBreakdown from '@shopworx/equipment-stop-breakdown';
 import CycletimeAnalysis from '@shopworx/cycletime-analysis';
 import Machine from '../../infinity-modules/machine';
+import ToolChange from '@shopworx/toolchange-app';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -48,6 +51,11 @@ Vue.use(ParameterConfigurationMes, {
   i18n,
 });
 Vue.use(DataVisualizer, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(ProcessVisualizer, {
   router,
   store,
   i18n,
@@ -257,6 +265,17 @@ Vue.use(GanttAnalysis, {
   i18n,
 });
 
+Vue.use(EquipmentStopBreakdown, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ToolChange, {
+  router,
+  store,
+  i18n,
+});
 Vue.use(CycletimeAnalysis, {
   router,
   store,
