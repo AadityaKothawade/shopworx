@@ -41,6 +41,7 @@ import Machine from '@shopworx/machine';
 import SmgMaintenanceTask from '@shopworx/smg-maintenance-task';
 import SmgInventory from '@shopworx/smg-inventory';
 import EquipmentStopBreakdown from '@shopworx/equipment-stop-breakdown';
+import MaterialFaultAnalysis from '@shopworx/material-fault-analysis';
 import ToolChange from '@shopworx/toolchange-app';
 import store from './store';
 import router from './router';
@@ -273,6 +274,12 @@ Vue.use(SmgMaintenanceTask, {
 });
 
 Vue.use(EquipmentStopBreakdown, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(MaterialFaultAnalysis, {
   router,
   store,
   i18n,
