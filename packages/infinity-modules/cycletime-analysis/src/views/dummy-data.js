@@ -10,18 +10,7 @@ const chartoptions = {
     shared: true,
   },
   xAxis: {
-    categories: [
-      'CR01 OP100',
-      'CR02 OP100',
-      'CR03 OP100',
-      'CR04 OP100',
-      'CR05 OP100',
-      'CR06 OP100',
-      'CR07 OP100',
-      'CR08 OP100',
-      'CR09 OP100',
-      'CR010 OP100',
-    ],
+    type: 'category',
     crosshair: true,
   },
   yAxis: {
@@ -29,23 +18,23 @@ const chartoptions = {
       text: '',
     },
     plotLines: [{
-      value: 200,
+      value: 1.5,
       color: 'red',
       width: 2,
       label: {
-        text: '',
-        align: 'center',
+        text: 'Target cycle time',
+        align: '',
         style: {
           color: 'red',
         },
       },
     }, {
-      value: 250,
+      value: 1.1,
       color: 'green',
       width: 2,
       label: {
-        text: '',
-        align: 'center',
+        text: 'Takt time',
+        align: '',
         style: {
           color: 'red',
         },
@@ -54,10 +43,33 @@ const chartoptions = {
   },
   series: [{
     name: 'Duration',
-    color: '#212121',
-    type: 'column',
     zIndex: 2,
-    data: [300, 240, 200, 200, 200, 200, 200, 200, 100, 100],
+    color: 'yellow',
+    data: [{
+      y: 1.56,
+      color: 'grey',
+      name: 'CR01 OP100',
+    }, {
+      y: 1.1,
+      name: 'CR02 OP100',
+    }, {
+      y: 1,
+      name: 'CR03 OP100',
+    }, {
+      y: 1.7,
+      color: 'grey',
+      name: 'CR04 OP100',
+    }, {
+      y: 1,
+      name: 'CR05 OP100',
+    }, {
+      y: 1,
+      name: 'CR06 OP100',
+    }, {
+      y: 1,
+      name: 'CR07 OP100',
+      drilldown: 'CR07 OP100',
+    }],
   }],
 };
 
