@@ -61,7 +61,7 @@
         <v-row dense>
           <v-col>
             <h3 class="primary--text">Cycletime Analysis</h3>
-            <highcharts ref="chart" :options="barOptions"></highcharts>
+            <highcharts :key="changeKey" ref="chart" :options="barOptions"></highcharts>
           </v-col>
         </v-row>
       </div>
@@ -95,6 +95,7 @@ export default {
       donutsOptions: [],
       firstWorst: {},
       worstData: [],
+      changeKey: '',
     };
   },
   created() {
@@ -102,7 +103,7 @@ export default {
     this.barOptions = chartoptions;
   },
   mounted() {
-    console.log(chartoptions);
+    this.$nextTick(this.changeKey = '2');
   },
   computed: {
     ...mapState('user', ['activeSite']),

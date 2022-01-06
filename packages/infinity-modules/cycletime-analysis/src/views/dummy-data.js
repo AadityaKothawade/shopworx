@@ -24,10 +24,7 @@ const chartoptions = {
       width: 2,
       label: {
         text: 'Target cycle time',
-        align: '',
-        style: {
-          color: 'red',
-        },
+        align: 'left',
       },
     }, {
       value: 1.1,
@@ -36,9 +33,9 @@ const chartoptions = {
       zIndex: 4,
       label: {
         text: 'Takt time',
-        align: '',
+        align: 'left',
         style: {
-          color: 'red',
+          color: '',
         },
       },
     }],
