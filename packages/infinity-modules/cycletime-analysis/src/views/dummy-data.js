@@ -19,6 +19,7 @@ const chartoptions = {
     },
     plotLines: [{
       value: 1.5,
+      zIndex: 4,
       color: 'red',
       width: 2,
       label: {
@@ -32,6 +33,7 @@ const chartoptions = {
       value: 1.1,
       color: 'green',
       width: 2,
+      zIndex: 4,
       label: {
         text: 'Takt time',
         align: '',
@@ -43,7 +45,7 @@ const chartoptions = {
   },
   series: [{
     name: 'Duration',
-    zIndex: 2,
+    zIndex: 0,
     color: 'yellow',
     data: [{
       y: 1.56,
@@ -53,20 +55,20 @@ const chartoptions = {
       y: 1.1,
       name: 'CR02 OP100',
     }, {
-      y: 1,
+      y: 0.9,
       name: 'CR03 OP100',
     }, {
       y: 1.7,
       color: 'grey',
       name: 'CR04 OP100',
     }, {
-      y: 1,
+      y: 0.6,
       name: 'CR05 OP100',
     }, {
       y: 1,
       name: 'CR06 OP100',
     }, {
-      y: 1,
+      y: 0.9,
       name: 'CR07 OP100',
       drilldown: 'CR07 OP100',
     }],
