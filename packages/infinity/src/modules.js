@@ -37,8 +37,10 @@ import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import ManpowerLog from '@shopworx/manpower-log';
 import GanttAnalysis from '@shopworx/gantt-analysis';
+import Machine from '@shopworx/machine';
+import SmgMaintenanceTask from '@shopworx/smg-maintenance-task';
+import SmgInventory from '@shopworx/smg-inventory';
 import EquipmentStopBreakdown from '@shopworx/equipment-stop-breakdown';
-import Machine from '../../infinity-modules/machine';
 import ToolChange from '@shopworx/toolchange-app';
 import store from './store';
 import router from './router';
@@ -264,6 +266,12 @@ Vue.use(GanttAnalysis, {
   i18n,
 });
 
+Vue.use(SmgMaintenanceTask, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(EquipmentStopBreakdown, {
   router,
   store,
@@ -271,6 +279,12 @@ Vue.use(EquipmentStopBreakdown, {
 });
 
 Vue.use(ToolChange, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(SmgInventory, {
   router,
   store,
   i18n,
