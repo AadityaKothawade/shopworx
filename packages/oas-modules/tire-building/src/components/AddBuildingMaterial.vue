@@ -43,7 +43,6 @@
                 single-line
                 v-model="sapno"
                 type="number"
-                :disabled="loading || submitted"
                 :loading="fetching"
                 :rules="sapnoRules"
                 hide-details="auto"
