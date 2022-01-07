@@ -32,7 +32,8 @@
                     {{item.title}}
                   </v-col>
                   <v-col
-                  style="border: 1px solid black; color: green;">
+                  style="border: 1px solid black; color: green;"
+                  :style="[item.requested > item.prepared ? {'background': 'yellow'} : '']">
                     {{item.requested}}
                   </v-col>
                   <v-col
