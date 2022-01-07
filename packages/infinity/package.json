@@ -19,6 +19,8 @@
 		"@shopworx/downtime-log": "^4.4.6",
 		"@shopworx/gantt-analysis": "^4.4.6",
 		"@shopworx/equipment-stop-breakdown": "^4.4.6",
+		"@shopworx/cycletime-analysis": "^4.4.6",
+		"@shopworx/material-fault-analysis": "^4.4.6",
 		"@shopworx/machine": "^4.4.6",
 		"@shopworx/maintenance-plan": "^4.4.6",
 		"@shopworx/maintenance-task": "^4.4.6",
