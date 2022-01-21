@@ -357,6 +357,7 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
+        (v) => (!!v && v <= this.selectedPlan.gtmaxweight && v >= this.cycletime.carcassweight) || 'Weight is invalid',
       ],
     };
   },
