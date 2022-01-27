@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Features
+
+* **toolchange-app:** added toolchange app ui ([f3de00c](https://bitbucket.org/entrib/shopworx/commits/f3de00cccea967243f8c23bff60f1115cfb8efb4))
+
+
+
+
+
 ## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
 
 **Note:** Version bump only for package @shopworx/customer-data
