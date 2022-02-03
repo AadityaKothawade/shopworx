@@ -195,7 +195,7 @@
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted || runningPlans || !isValidStrip"
+              :disabled="!isValid || submitted || !runningPlans || !isValidStrip"
             >
               Submit
             </v-btn>
@@ -448,6 +448,7 @@ export default {
             id: this.selectedPlan._id,
             payload: {
               status: 'inProgress',
+              actualquantity: this.newQuantity,
               lastmetalstrip: this.cycletime.metalstrip,
               lastcyclestart: this.serverTime,
               actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
