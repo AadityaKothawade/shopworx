@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.title }}
+      {{ data.title }} {{ data.config.substation.name }} ({{ data.config.parameter.description }})
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -20,6 +20,7 @@
 import { mapState, mapActions } from 'vuex';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
+// import jsonData from './processdummydata';
 
 /* eslint-disable */
 export default {
@@ -35,6 +36,8 @@ export default {
       options: {},
       loading: false,
       sseClient: null,
+      interval: null,
+      time: '343'
     };
   },
   watch: {
@@ -46,12 +49,6 @@ export default {
     isMobile() {
       this.createUUID();
     },
-    // 'data.config.tag.name': {
-    //   deep: true,
-    //   handler(val){
-    //     console.log(val);
-    //  },
-    // }
   },
   computed: {
     ...mapState('helper', ['isDark']),
@@ -59,10 +56,6 @@ export default {
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
-  },
-
-  beforeMount() {
-    this.sseInit();
   },
 
   beforeDestroy() {
@@ -74,13 +67,13 @@ export default {
   mounted() {
     this.createUUID();
     this.checkData = JSON.stringify({ ...this.data });
-    this.fetchParameter();
+    this.fetchParameterValues();
+    this.sseInit();
   },
 
   methods: {
     ...mapActions('dashboard', ['getParameter']),
-    ...mapActions('element', ['getRecordsByTags']),
-
+    ...mapActions('element', ['getRecords']),
     sseInit() {
       this.sseClient = new EventSource('/sse/process');
       this.readyState = this.sseClient.readyState;
@@ -89,11 +82,15 @@ export default {
           clearTimeout(this.timeout);
         }
       };
-      const substationid = this.data.config.substation.name.replace('process_', '');
+      const substationid = this.data.config.substation.id;
       this.sseClient.addEventListener(substationid, (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
-        this.setEventData(eventData);
+        if (
+          this.data.config.parameter.name === eventData.parametername
+          ) {
+          this.setEventData(eventData);
+        }
       });
 
       this.sseClient.onerror = (event) => {
@@ -118,165 +115,132 @@ export default {
 
     setEventData(data) {
       const { chart } = this.$refs.chart;
-      const [series] = chart.series;
+      const averages = chart.series[0];
+      const range = chart.series[1];
+      const criticalData = chart.series[2];
+      const minMax = chart.series[3];
       const time = data.createdTimestamp.substring(11, 19);
-      if (this.data.config.chart_type.value === 'line') {
-        series.addPoint([time, data[this.data.config.tag.name]], true, true);
-      } else {
-        this.$set(this.options.series[0], 'data', [data[this.data.config.tag.name]]);
-      }
-    },
 
-    async fetchParameter() {
-      this.loading = true;
-      const substationid = this.data.config.substation.name.replace('process_', '');
-      const tagName = this.data.config.tag.name;
-      const query = `?query=name=="${tagName}"&substationid=="${substationid}"`;
-      console.log(query);
-      await this.getParameter({ query });
-      await this.fetchParameterValues();
-      this.loading = false;
+      const criticalMin = data.criticalmin - (data.criticalmin - data.min);
+      const criticalMax = data.criticalmax + (data.max - data.criticalmax);
+
+      const maxScale = data.max ? data.max + (data.max * 0.10) : 100;
+      const minScale = data.min >= 0 ? data.min - (maxScale - data.max) : 0;
+
+      criticalData.addPoint([time, criticalMin, criticalMax], true, true);
+      range.addPoint([time, data.criticalmin, data.criticalmax], true, true);
+      averages.addPoint([time, data.value], true, true);
+      minMax.addPoint([time, minScale, maxScale], true, true);
     },
 
     async fetchParameterValues() {
-      const elementName = this.data.config.substation.name;
-      const pagesize = this.data.config.pagesize;
-      const queryParam = `?pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1`;
-      const request = {
-        "tags": [this.data.config.tag.name]
-      };
-      const res = await this.getRecordsByTags({ elementName, queryParam, payload: request });
-      this.setOptions(res);
+      this.loading = true;
+      const substationid = this.data.config.substation.id;
+      const parametername = this.data.config.parameter.name;
+      const pagesize = 100;
+      const query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
+
+      // shift start, datefrom, step = 300 
+      const res = await this.getRecords({elementName: 'processdata', query });
+      // const arrayUniqueByKey = [...new Map(res.map(item => [item['createdTimestamp'], item])).values()];
+      this.loading = false;
+      this.setOptions(res.reverse());
     },
 
     setOptions(val) {
-      console.log(this.parameter[0]);
-      const min = this.parameter?.[0]?.min || 0;
-      const max = this.parameter?.[0]?.max || 0;
-      const criticalmax = this.parameter?.[0]?.criticalmax || 0;
-      const criticalmin = this.parameter?.[0]?.criticalmin || 0;
-      const maxScale = max ? max + (max * 0.10) : 100;
-      const minScale = min >= 0 ? min - (maxScale - max) : 0;
-      if (this.data.config.chart_type.value === 'line') {
-        const reverseData = val.reverse();
-        const seriesData = reverseData.map((e) => (
-            [e.createdTimestamp.substring(11, 19), e[this.data.config.tag.name]]
-          ));
-        this.options = {
-          chart: {
-            type: 'line',
-          },
+      const averages = val.map((e) => (
+        [e.createdTimestamp.substring(11, 19), e.value]
+      ));
+
+      const range = val.map((e) => (
+        [e.createdTimestamp.substring(11, 19), e.criticalmin, e.criticalmax]
+      ));
+
+      const criticalData = val.map((e) => {
+        const criticalMin = e.criticalmin - (e.criticalmin - e.min);
+        const criticalMax = e.criticalmax + (e.max - e.criticalmax);
+        return [e.createdTimestamp.substring(11, 19), criticalMin, criticalMax];
+      });
+
+      const minMax = val.map((e) => {
+        const maxScale = e.max ? e.max + (e.max * 0.10) : 100;
+        const minScale = e.min >= 0 ? e.min - (maxScale - e.max) : 0;
+        return [e.createdTimestamp.substring(11, 19), minScale, maxScale];
+      });
+
+      this.options = {
+        title: {
+          text: '',
+        },
+        xAxis: {
+          type: 'category',
+        },
+        yAxis: {
           title: {
-            text: this.data.config.tag.description,
+            text: `Unit (${this.data.config.parameter.unit})`,
           },
-          xAxis: {
-            type: 'category',
+        },
+        tooltip: {
+          /* eslint-disable */
+          formatter: function () {
+            return [
+              `${this.points[0].series.name}: ${this.points[0].point.y}<br/>`,
+              `Critical Range: ${this.points[1].point.low} - ${this.points[1].point.high}<br/>`,
+              `Min-Max: ${this.points[2].point.low} - ${this.points[2].point.high}`
+            ];
           },
-          yAxis: [{
-            min: minScale,
-            max: maxScale,
-            labels: {
-              format: '{value}',
+          shared: true,
+        },
+        series: [
+          {
+            name: 'Value',
+            data: averages,
+            zIndex: 4,
+            color: '#333333',
+            marker: {
+              fillColor: 'white',
+              lineWidth: 1,
+              lineColor: '#ccc',
             },
-            title: {
-              text: '',
+          },
+          {
+            name: 'Range',
+            data: range,
+            type: 'arearange',
+            lineWidth: 0,
+            color: '#A4FF8C',
+            fillOpacity: 1,
+            zIndex: 2,
+            marker: {
+              enabled: false,
             },
-            plotBands: [
-              {
-                from: criticalmin,
-                to: criticalmax,
-                color: 'rgba(143, 255, 146, 0.5)',
-                label: {
-                  text: '',
-                  style: {
-                    color: '#606060',
-                  }
-                }
-              },
-              {
-                from: criticalmin,
-                to: min,
-                color: 'rgba(251, 255, 0, 0.5)',
-                label: {
-                  text: `Critical min - ${criticalmin}`,
-                  style: {
-                    color: '#606060'
-                  }
-                }
-              },
-              {
-                from: criticalmax,
-                to: max,
-                color: 'rgba(251, 255, 0, 0.5)',
-                label: {
-                  text: `Critical max - ${criticalmax}`,
-                  style: {
-                    color: '#606060'
-                  }
-                }
-              },
-              {
-                from: max,
-                to: maxScale,
-                color: 'rgba(255, 123, 123, 0.5)',
-                label: {
-                  text: `Max - ${max}`,
-                  style: {
-                    color: '#606060'
-                  }
-                }
-              },
-              {
-                from: min,
-                to: minScale,
-                color: 'rgba(255, 123, 123, 0.5)',
-                label: {
-                  text: `Min - ${min}`,
-                  style: {
-                    color: '#606060'
-                  }
-                }
-              },
-            ],
-          }],
-          tooltip: {
-            shared: true,
-            crosshairs: true,
           },
-          series: [
-            {
-              name: '',
-              data: seriesData,
+          {
+            name: 'Critical Range',
+            data: criticalData,
+            type: 'arearange',
+            lineWidth: 0,
+            color: '#F1FF67',
+            fillOpacity: 1,
+            zIndex: 1,
+            marker: {
+              enabled: false,
             },
-          ],
-        };
-      } else {
-        this.options = {
-          chart: {
-            type: 'gauge',
           },
-          title: {
-            text: this.data.config.tag.name,
-          },
-          pane: {
-            startAngle: -150,
-            endAngle: 150,
-          },
-          yAxis: {
-            min: minScale,
-            max: maxScale,
-          },
-          series: [
-            {
-              name: 'Speed',
-              dial: {
-                backgroundColor: 'orange',
-              },
-              data: [0],
+          {
+            name: 'Min - Max',
+            data: minMax,
+            type: 'arearange',
+            lineWidth: 0,
+            color: '#FFA6A6',
+            fillOpacity: 1,
+            zIndex: 0,
+            marker: {
+              enabled: false,
             },
-          ],
-        };
-      }
+          },
+        ],
+      };
     },
 
     createUUID() {
