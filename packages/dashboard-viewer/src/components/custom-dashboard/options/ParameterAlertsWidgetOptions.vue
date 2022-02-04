@@ -4,27 +4,28 @@
       <v-col>
         <v-select
           return-object
-          item-text="description"
-          :items="detaultElements"
-          item-value="name"
-          @change="getTags"
-          label="Select substation"
-          v-model="config.substation"
+          item-value="id"
+          item-text="name"
           :loading="loading"
           :disabled="loading"
+          :items="substationList"
+          label="Select substation"
+          @change="getParameterData"
+          v-model="config.substation"
         ></v-select>
       </v-col>
     </v-row>
     <v-row>
       <v-col>
         <v-select
+          multiple
           return-object
-          item-text="description"
-          :items="tags"
           item-value="name"
           @change="sendData"
+          :items="parameterList"
+          item-text="description"
           label="Select parameter"
-          v-model="config.tag"
+          v-model="config.parameter"
           :loading="loading"
           :disabled="loading"
         ></v-select>
@@ -34,7 +35,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   name: 'parameter-alerts-widget-options',
@@ -42,31 +43,22 @@ export default {
   data() {
     return {
       loading: false,
-      tags: [],
       config: {
         substation: {},
-        tag: {},
-        pagesize: 100,
+        parameter: [],
       },
     };
   },
 
   computed: {
-    ...mapState('dashboard', ['elements']),
-
-    detaultElements() {
-      return this.elements
-        .map((e) => ({
-          name: e.element.elementName,
-          description: e.element.elementDescription,
-        }))
-        .sort();
-    },
+    ...mapGetters('dashboard', ['substationList', 'parameterList']),
   },
 
   async created() {
     this.loading = true;
-    await this.getElements();
+    if (!this.substationList.length) {
+      await this.getSubstation();
+    }
     this.loading = false;
   },
 
@@ -74,37 +66,26 @@ export default {
     if (this.data) {
       this.config = { ...this.data };
       if (this.config.substation) {
-        this.getTags(this.config.substation);
-      }
-      if (!this.config.pagesize) {
-        this.config.pagesize = 100;
+        this.loading = true;
+        this.getParameter(this.config.substation.id);
+        this.loading = false;
       }
     } else {
       this.config = {
         substation: {},
-        tag: {},
-        chart_type: {},
-        pagesize: 100,
+        parameter: {},
       };
     }
     this.$emit('resetValidation');
   },
 
   methods: {
-    ...mapActions('dashboard', ['getElements', 'getParameter']),
-    getTags(val) {
-      const tagTypes = ['Int', 'Float', 'Double', 'Long'];
-      const element = val.name;
-      const elem = this.elements.find((e) => e.element.elementName === element);
-      if (elem) {
-        this.tags = elem.tags
-          .filter((t) => tagTypes.includes(t.emgTagType))
-          .sort((a, b) => a.tagOrder - b.tagOrder)
-          .map((t) => ({
-            name: t.tagName,
-            description: t.tagDescription,
-          }));
-      }
+    ...mapActions('dashboard', ['getSubstation', 'getParameter']),
+    async getParameterData(val) {
+      const query = `?query=substationid=="${val.id}"`;
+      this.loading = true;
+      await this.getParameter({ query });
+      this.loading = false;
       this.$emit('getData', this.config);
     },
     sendData() {
