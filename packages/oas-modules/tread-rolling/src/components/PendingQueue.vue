@@ -6,6 +6,7 @@
     :loading="pendingLoading"
     disable-pagination
     hide-default-footer
+    style="margin-bottom: 50px;"
   >
     <template #loading> Fetching plans... </template>
     <template #no-data> Nothing in the queue for today! </template>
