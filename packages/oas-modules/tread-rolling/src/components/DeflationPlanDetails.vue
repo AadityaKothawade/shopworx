@@ -585,7 +585,7 @@ export default {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '40px';
         } else {
           this.cardHeight = '52x';
         }
