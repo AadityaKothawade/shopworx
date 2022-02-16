@@ -88,6 +88,7 @@
   "batchreowrk": {
     "batchreowrk": "Batch Rework",
     "roadmaplist": "Roadmap List",
+    "orderplist": "Order List",
     "descriptions": "Descriptions",
     "resetbtn": "Reset",
     "confirmbtn": "Confirm",
@@ -108,9 +109,15 @@
     "norunningorderalert": "No Running Order!",
     "table": {
       "roadmap": {
-        "id": "Roadmap Id",
         "name": "Roadmap Name",
-        "roadmaptype": "Roadmap Type"
+        "roadmaptype": "Roadmap Type",
+        "reworkdescription": "Rework Description"
+      },
+      "order": {
+        "ordername": "Order Name",
+        "customername": "Customer Name",
+        "productname": "Product Name",
+        "orderstatus": "Order Status"
       },
       "ngcode": "NG Code",
       "ngdescription": "NG Description",

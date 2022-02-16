@@ -9,11 +9,24 @@
           </v-btn>
         </div>
         <single-grid
-        :height="'500px'"
+        :height="'200px'"
         :headers="roadmapHeaders"
         :list="roadmapList"
         :reset="resetroadmap"
         @callback="(item)=>{roadmap = item}"
+        />
+        <div class="mt-2">
+          {{$t('batchreowrk.orderlist')}}
+          <v-btn icon small class="ml-4 mb-1" @click="getRoadmapList">
+            <v-icon>mdi-refresh</v-icon>
+          </v-btn>
+        </div>
+        <single-grid
+        :height="'200px'"
+        :headers="orderHeaders"
+        :list="orderList"
+        :reset="resetorder"
+        @callback="(item)=>{order = item}"
         />
         <v-card outlined class="mt-5">
           <v-card-title class="grey--text text--darken-1">
@@ -23,12 +36,6 @@
             <v-row>
               <v-col cols="12" md="4">
                 <div class="grey--blue-grey text--lighten-2">
-                  {{$t('batchreowrk.table.roadmap.id')}}
-                </div>
-                <div class="black--text text-h6">{{roadmapinfo.id || '-'}}</div>
-              </v-col>
-              <v-col cols="12" md="4">
-                <div>
                   {{$t('batchreowrk.table.roadmap.name')}}
                 </div>
                 <div class="black--text text-h6">{{roadmapinfo.name || '-'}}</div>
@@ -38,6 +45,30 @@
                   {{$t('batchreowrk.table.roadmap.roadmaptype')}}
                 </div>
                 <div class="black--text text-h6">{{roadmapinfo.roadmaptype || '-'}}</div>
+              </v-col>
+              <v-col cols="12" md="4">
+                <div>
+                  {{$t('batchreowrk.table.roadmap.reworkdescription')}}
+                </div>
+                <div class="black--text text-h6">{{roadmapinfo.reworkdescription || '-'}}</div>
+              </v-col>
+              <v-col cols="12" md="4">
+                <div class="grey--blue-grey text--lighten-2">
+                  {{$t('batchreowrk.table.order.ordername')}}
+                </div>
+                <div class="black--text text-h6">{{orderinfo.ordername || '-'}}</div>
+              </v-col>
+              <v-col cols="12" md="4">
+                <div>
+                  {{$t('batchreowrk.table.order.customername')}}
+                </div>
+                <div class="black--text text-h6">{{orderinfo.customername || '-'}}</div>
+              </v-col>
+              <v-col cols="12" md="4">
+                <div>
+                  {{$t('batchreowrk.table.order.productname')}}
+                </div>
+                <div class="black--text text-h6">{{orderinfo.productname || '-'}}</div>
               </v-col>
             </v-row>
           </v-card-text>
@@ -57,9 +88,12 @@
               width="80"
               color="primary"
               small
-              :disabled="roadmap.length === 0 || roadmapcomfirmed"
+              :disabled="order.length === 0
+              || roadmap.length === 0
+              || roadmapcomfirmed
+              || ordercomfirmed"
               :loading="saving"
-              @click="handleConformRoadmap"
+              @click="handleConform"
             >
               {{$t('batchreowrk.confirmbtn')}}
             </v-btn>
@@ -77,7 +111,7 @@
               hide-details
               clearable
               autofocus
-              :disabled="!roadmapcomfirmed"
+              :disabled="!roadmapcomfirmed || !ordercomfirmed"
               v-model="mainid"
               :loading="saving"
               @keyup.enter="scanMaid"
@@ -106,7 +140,7 @@
               color="primary"
               v-show="selectedmainids.length === 0"
               :loading="saving"
-              :disabled="!roadmapcomfirmed"
+              :disabled="!roadmapcomfirmed || !ordercomfirmed"
               @click="handleImport"
             >
               {{$t('batchreowrk.importbtn')}}
@@ -136,7 +170,7 @@
               small
               :loading="saving"
               v-show="selectedmainids.length === 0"
-              :disabled="!roadmapcomfirmed || mainidlist.length === 0"
+              :disabled="!roadmapcomfirmed || !ordercomfirmed || mainidlist.length === 0"
               @click="handleConfirmRework"
             >
               {{$t('batchreowrk.confirmreworkbtn')}}
@@ -178,17 +212,29 @@ export default {
   data() {
     return {
       roadmapTags: [
-        'id',
         'name',
         'roadmaptype',
+        'reworkdescription',
       ],
       roadmap: [],
       roadmapList: [],
       roadmapHeaders: [],
       resetroadmap: 0,
       roadmapinfo: {},
+      orderTags: [
+        'ordername',
+        'customername',
+        'productname',
+        'orderstatus',
+      ],
+      order: [],
+      orderList: [],
+      orderHeaders: [],
+      resetorder: 0,
+      orderinfo: {},
       mainid: '',
       roadmapcomfirmed: false,
+      ordercomfirmed: false,
       mainidHeaders: [
         {
           text: 'No.',
@@ -239,18 +285,37 @@ export default {
         field: tag,
         filter: 'agTextColumnFilter',
         checkboxSelection: k === 0 && true,
-        initialSort: k === 0 && 'asc',
+      }));
+      this.orderHeaders = this.orderTags.map((tag, k) => ({
+        headerName: this.$t(`batchreowrk.table.order.${tag}`),
+        field: tag,
+        filter: 'agTextColumnFilter',
+        checkboxSelection: k === 0 && true,
       }));
       await this.getRoadmapList();
+      await this.getOrder();
       await this.getNGconfigList();
       await this.getSublineId();
       this.zipService = ZipService;
       const roadmapid = localStorage.getItem('roadmapid');
+      const orderid = localStorage.getItem('orderid');
       if (roadmapid) {
         this.roadmap = this.roadmapList.filter((item) => item.id === roadmapid);
         if (this.roadmap.length > 0) {
           this.roadmapinfo = { ...this.roadmap[0] };
           this.roadmapcomfirmed = true;
+          this.ordercomfirmed = true;
+          this.$nextTick(() => {
+            this.$refs.mainid.focus();
+          });
+        }
+      }
+      if (orderid) {
+        this.order = this.orderList.filter((item) => item.ordernumber === orderid);
+        if (this.order.length > 0) {
+          this.orderinfo = { ...this.order[0] };
+          this.roadmapcomfirmed = true;
+          this.ordercomfirmed = true;
           this.$nextTick(() => {
             this.$refs.mainid.focus();
           });
@@ -260,6 +325,7 @@ export default {
     async getRoadmapList() {
       this.roadmapList = await this.getElement({
         elementname: 'roadmaplist',
+        query: '?query=roadmaptype=="Rework"',
       });
     },
     async getNGconfigList() {
@@ -273,9 +339,9 @@ export default {
       });
     },
     async getOrder() {
-      this.runningorder = await this.getElement({
+      this.orderList = await this.getElement({
         elementname: 'order',
-        query: '?query=orderstatus=="Running"',
+        query: '?query=visible==true%26%26(orderstatus=="Running"%7C%7Corderstatus=="Interrupted")',
       });
     },
     handleImport() {
@@ -353,20 +419,28 @@ export default {
     addToZip(file) {
       this.zipService.addFile(file);
     },
-    handleConformRoadmap() {
+    handleConform() {
       localStorage.setItem('roadmapid', this.roadmap[0].id);
+      localStorage.setItem('orderid', this.order[0].ordernumber);
       this.roadmapinfo = { ...this.roadmap[0] };
+      this.orderinfo = { ...this.order[0] };
       this.roadmapcomfirmed = true;
+      this.ordercomfirmed = true;
       this.$nextTick(() => {
         this.$refs.mainid.focus();
       });
     },
     handleResetroadmap() {
       this.resetroadmap = !this.resetroadmap;
+      this.resetorder = !this.resetorder;
       this.roadmap = [];
+      this.order = [];
       localStorage.removeItem('roadmapid');
+      localStorage.removeItem('orderid');
       this.roadmapinfo = {};
+      this.orderinfo = {};
       this.roadmapcomfirmed = false;
+      this.ordercomfirmed = false;
     },
     async scanMaid(event) {
       const mainid = event.target.value;
@@ -445,28 +519,17 @@ export default {
       if (!await this.$root.$confirm.open(this.$t('batchreowrk.confirmalert'))) {
         return;
       }
-      const runningorder = await this.getElement({
-        elementname: 'order',
-        query: '?query=orderstatus=="Running"',
-      });
-      if (runningorder.length === 0) {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: this.$t('batchreowrk.norunningorderalert'),
-        });
-        return;
-      }
       const mainidlist = this.mainidlist.map((item) => ({
         ...item,
-        ordername: runningorder[0].ordername,
-        ordernumber: runningorder[0].ordernumber,
-        ordertype: runningorder[0].ordertype,
-        customername: runningorder[0].customername,
-        producttypename: runningorder[0].productname,
-        productid: runningorder[0].productid,
+        ordername: this.orderinfo.ordername,
+        ordernumber: this.orderinfo.ordernumber,
+        ordertype: this.orderinfo.ordertype,
+        customername: this.orderinfo.customername,
+        producttypename: this.orderinfo.productname,
+        productid: this.orderinfo.productid,
         roadmapid: this.roadmapinfo.id,
-        lineid: this.sublinelist[0] ? this.sublinelist[0].lineid : '-',
+        lineid: this.orderinfo.lineid,
+        linename: this.orderinfo.linename,
         sublineid: this.sublinelist[0] ? this.sublinelist[0].id : '-',
       }));
       this.saving = true;
