@@ -18,6 +18,7 @@ export default ({
       manpower: 'manpowerConfig',
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
+      machineDashboard: 'machineDashboardConfig',
     },
   },
   mutations: {

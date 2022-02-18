@@ -1,4 +1,4 @@
-import { set } from '@shopworx/services/util/store.helper';
+import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
 
@@ -6,6 +6,7 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    drawer: false,
     productionLoading: false,
     downtimeLoading: false,
     lastRefreshedAt: null,
@@ -35,6 +36,8 @@ export default ({
   mutations: {
     setLoading: set('loading'),
     setProductionLoading: set('productionLoading'),
+    setDrawer: set('drawer'),
+    toggleDrawer: toggle('drawer'),
     setDowntimeLoading: set('downtimeLoading'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setThisShift: set('thisShift'),
@@ -76,16 +79,31 @@ export default ({
       }
       return false;
     },
-
-    getMachines: async ({ commit, dispatch }) => {
+    getMachines: async ({
+      commit,
+      dispatch,
+      rootState,
+      state,
+    }) => {
+      const { activeSite } = rootState.user;
+      const { currentDate, currentShift } = state;
+      const payload = {
+        siteid: activeSite,
+        dateVal: currentDate,
+        shiftVal: currentShift,
+      };
       const records = await dispatch(
-        'element/getRecords',
-        { elementName: 'machine' },
+        'report/executeReport',
+        {
+          reportName: 'shiftliveshopfloor',
+          payload,
+        },
         { root: true },
       );
       if (records) {
-        const machines = sortArray(records, 'machinename');
-        commit('setMachines', machines);
+        const { machines } = JSON.parse(records);
+        const data = sortArray(machines, 'machinename');
+        commit('setMachines', data);
         return true;
       }
       return false;
@@ -840,5 +858,6 @@ export default ({
       }
       return downtime;
     },
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
   },
 });

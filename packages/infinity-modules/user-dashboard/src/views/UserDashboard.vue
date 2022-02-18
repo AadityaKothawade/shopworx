@@ -13,6 +13,7 @@ import AdminDashboard from '../components/AdminDashboard.vue';
 import PlanHeadDashboard from '../components/PlanHeadDashboard.vue';
 import ProductionPlannerDashboard from '../components/ProductionPlannerDashboard.vue';
 import ProductionSupervisorDashboard from '../components/ProductionSupervisorDashboard.vue';
+import MachineDashboard from '../components/MachineDashboard.vue';
 
 export default {
   name: 'UserDashboard',
@@ -20,6 +21,7 @@ export default {
     AdminDashboard,
     PlanHeadDashboard,
     ProductionPlannerDashboard,
+    MachineDashboard,
     ProductionSupervisorDashboard,
   },
   computed: {
@@ -33,7 +35,7 @@ export default {
         case 'supervisor':
           return 'production-supervisor-dashboard';
         default:
-          return 'production-supervisor-dashboard';
+          return 'machine-dashboard';
       }
     },
   },
