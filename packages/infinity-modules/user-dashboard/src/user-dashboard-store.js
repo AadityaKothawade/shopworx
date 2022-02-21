@@ -1,4 +1,4 @@
-import { set, toggle } from '@shopworx/services/util/store.helper';
+import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
 
@@ -48,6 +48,7 @@ export default ({
     setCurrentDate: set('currentDate'),
     setShifts: set('shifts'),
     setMachines: set('machines'),
+    setMachine: reactiveSetArray('machines'),
     setOperators: set('operators'),
     setRejectionReasons: set('rejectionReasons'),
     setDowntimeReasons: set('downtimeReasons'),

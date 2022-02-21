@@ -16,6 +16,7 @@
         type="number"
         dense
         v-model.number="num"
+        suffix="%"
         hide-details
       ></v-text-field>
     </v-col>

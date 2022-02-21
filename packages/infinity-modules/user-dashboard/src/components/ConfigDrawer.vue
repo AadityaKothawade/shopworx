@@ -1,7 +1,7 @@
 <template>
   <v-navigation-drawer app right temporary width="290" v-model="drawerInput">
     <v-toolbar flat>
-      <v-toolbar-title> Configure </v-toolbar-title>
+      <v-toolbar-title> Filters </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn icon @click="drawerInput = false">
         <v-icon>mdi-close</v-icon>
