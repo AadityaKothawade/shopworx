@@ -1,7 +1,7 @@
 <template>
  <div style="height:100%">
    <portal to="app-header">
-      {{ $t('shiftSummary') }}
+      {{ currentShift }} Dashboard
       <v-btn
         small
         outlined
@@ -91,6 +91,7 @@ export default {
     return {
       sseClient: null,
       timeout: null,
+      timeInterval: null,
       readyState: 0,
       states: [
         { text: 'Connecting', color: 'warning' },
@@ -138,6 +139,10 @@ export default {
     this.fetchingMachines = true;
     await this.getBusinessTime();
     await this.getMachines();
+    const self = this;
+    this.timeInterval = setInterval(async () => {
+      await self.getBusinessTime();
+    }, 60000);
     const config = localStorage.getItem(this.storageLocation.machineDashboard);
     if (config) {
       this.setConfig(JSON.parse(config));
@@ -155,6 +160,7 @@ export default {
       this.sseClient.close();
     }
     clearTimeout(this.timeout);
+    clearInterval(this.timeInterval);
   },
   watch: {
     config: {
@@ -296,7 +302,6 @@ export default {
               avgCycletime: (ctSum / 1000) / ctCount,
             }];
           }
-          console.log(payload);
           this.setMachine({ index, payload });
         }
       });
