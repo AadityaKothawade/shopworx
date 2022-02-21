@@ -79,6 +79,7 @@ export default ({
       }
       return false;
     },
+
     getMachines: async ({
       commit,
       dispatch,
@@ -858,6 +859,29 @@ export default ({
       }
       return downtime;
     },
+
+    cellList: ({ machines }) => {
+      let cells = [];
+      if (machines) {
+        cells = machines.map(({ machinecell }) => ({
+          name: machinecell,
+          value: machinecell,
+        }));
+      }
+      return cells;
+    },
+
+    operationList: ({ machines }) => {
+      let operations = [];
+      if (machines) {
+        operations = machines.map(({ machineoperation }) => ({
+          name: machineoperation || '-',
+          value: machineoperation || '-',
+        }));
+      }
+      return operations;
+    },
+
     filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
   },
 });

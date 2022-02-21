@@ -1,52 +1,64 @@
 <template>
  <div style="height:100%">
-      <config-drawer />
-   <v-data-table
-    :headers="headers"
-    :items="filteredMachines"
-    :loading="fetchingMachines"
-    disable-pagination
-    hide-default-footer
-    fixed-header
-  >
-<!-- eslint-disable-next-line -->
-  <template #item.machinestatus="{ item }">
-    <v-avatar
-      size="16"
-      :color="setColor(item.machinestatus)"
-    ></v-avatar>
-  </template>
+   <portal to="app-header">
+      {{ $t('shiftSummary') }}
+      <v-btn
+        small
+        outlined
+        class="text-none ml-2"
+        @click="drawer = !drawer"
+      >
+        <v-icon small left>mdi-filter-variant</v-icon>
+        Filters
+      </v-btn>
+    </portal>
+    <config-drawer v-model="drawer" />
+    <v-data-table
+      :headers="headers"
+      :items="filteredMachines"
+      :loading="fetchingMachines"
+      disable-pagination
+      hide-default-footer
+      fixed-header
+    >
   <!-- eslint-disable-next-line -->
-  <template #item.partname="{ item }">
-    <span v-if="item.production.length">
-      {{ item.production[0].partname }}
-    </span>
-  </template>
-   <!-- eslint-disable-next-line -->
-  <template #item.produced="{ item }">
-    <span v-if="item.production.length">
-      {{ item.production[0].produced }}
-    </span>
-  </template>
-   <!-- eslint-disable-next-line -->
-  <template #item.targetqty="{ item }">
-    <span v-if="item.production.length">
-      {{ item.production[0].timeTarget }}
-    </span>
-  </template>
-  <!-- eslint-disable-next-line -->
-  <template #item.avgcycletime="{ item }">
-    <span v-if="item.production.length">
-      {{ item.production[0].avgCycletime }}
-    </span>
-  </template>
-  <!-- eslint-disable-next-line -->
-  <template #item.stdcycletime="{ item }">
-    <span v-if="item.production.length">
-      {{ item.production[0].stdCycletime }}
-    </span>
-  </template>
-  </v-data-table>
+    <template #item.machinestatus="{ item }">
+      <v-avatar
+        size="16"
+        :color="setColor(item.machinestatus)"
+      ></v-avatar>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.partname="{ item }">
+      <span v-if="item.production.length">
+        {{ item.production[0].partname || '-' }}
+      </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.produced="{ item }">
+      <span v-if="item.production.length">
+        {{ item.production[0].produced || '-' }}
+      </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.timeTarget="{ item }">
+      <span v-if="item.production.length">
+        {{ item.production[0].timeTarget || '-' }}
+      </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.avgCycletime="{ item }">
+      <span v-if="item.production.length">
+        {{ item.production[0].avgCycletime || '-' }}
+      </span>
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.stdCycletime="{ item }">
+      <span v-if="item.production.length">
+        {{ item.production[0].stdCycletime || '-' }}
+      </span>
+    </template>
+    </v-data-table>
  </div>
 </template>
 
@@ -61,17 +73,19 @@ export default {
   data() {
     return {
       loading: false,
+      drawer: false,
       fetchingMachines: false,
       headers: [
         { text: 'Cell', value: 'machinecell' },
+        { text: 'Operation', value: 'machineoperation' },
         { text: 'Machine', value: 'machinename' },
         { text: 'Part', value: 'partname' },
         { text: 'Produced Qty', value: 'produced' },
-        { text: 'Target Qty', value: 'targetqty' },
-        { text: 'Average Cycle Time', value: 'avgcycletime' },
-        { text: 'Standard Cycle Time', value: 'stdcycletime' },
+        { text: 'Target Qty', value: 'timeTarget' },
+        { text: 'Average Cycle Time (secs)', value: 'avgCycletime' },
+        { text: 'Standard Cycle Time (secs)', value: 'stdCycletime' },
         { text: 'Machine Status', value: 'machinestatus' },
-        { text: 'Performance', value: 'performance' },
+        { text: 'Performance (%)', value: 'performance' },
       ],
     };
   },
