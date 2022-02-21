@@ -23,10 +23,17 @@
     >
   <!-- eslint-disable-next-line -->
     <template #item.machinestatus="{ item }">
-      <v-avatar
-        size="16"
-        :color="setColor(item.machinestatus)"
-      ></v-avatar>
+      <v-tooltip bottom>
+        <template #activator="{ on, attrs }">
+          <v-avatar
+            size="16"
+            v-on="on"
+            v-bind="attrs"
+            :color="getStatusColor(item.machinestatus)"
+          ></v-avatar>
+        </template>
+        <span>{{ getStatusTooltip(item.machinestatus) }}</span>
+      </v-tooltip>
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.partname="{ item }">
@@ -76,15 +83,19 @@ export default {
       drawer: false,
       fetchingMachines: false,
       headers: [
-        { text: 'Cell', value: 'machinecell' },
-        { text: 'Operation', value: 'machineoperation' },
-        { text: 'Machine', value: 'machinename' },
-        { text: 'Part', value: 'partname' },
-        { text: 'Produced Qty', value: 'produced' },
-        { text: 'Target Qty', value: 'timeTarget' },
-        { text: 'Average Cycle Time (secs)', value: 'avgCycletime' },
-        { text: 'Standard Cycle Time (secs)', value: 'stdCycletime' },
-        { text: 'Machine Status', value: 'machinestatus' },
+        { text: 'Cell', value: 'machinecell', sortable: false },
+        { text: 'Operation', value: 'machineoperation', sortable: false },
+        { text: 'Machine', value: 'machinename', sortable: false },
+        { text: 'Part', value: 'partname', sortable: false },
+        { text: 'Produced Qty', value: 'produced', sortable: false },
+        { text: 'Target Qty', value: 'timeTarget', sortable: false },
+        { text: 'Average Cycle Time (secs)', value: 'avgCycletime', sortable: false },
+        { text: 'Standard Cycle Time (secs)', value: 'stdCycletime', sortable: false },
+        {
+          text: 'Machine Status',
+          value: 'machinestatus',
+          align: 'center',
+        },
         { text: 'Performance (%)', value: 'performance' },
       ],
     };
@@ -129,7 +140,7 @@ export default {
     ...mapActions('userDashboard', [
       'getMachines', 'getBusinessTime',
     ]),
-    setColor(val) {
+    getStatusColor(val) {
       if (val === 'UP') {
         return 'success';
       }
@@ -138,6 +149,18 @@ export default {
       }
       if (val === 'NOPLAN') {
         return 'info';
+      }
+      return '';
+    },
+    getStatusTooltip(val) {
+      if (val === 'UP') {
+        return 'Operational';
+      }
+      if (val === 'DOWN') {
+        return 'Stopped';
+      }
+      if (val === 'NOPLAN') {
+        return 'Idle';
       }
       return '';
     },
