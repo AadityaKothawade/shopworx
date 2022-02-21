@@ -11,6 +11,14 @@
         <v-icon small left>mdi-filter-variant</v-icon>
         Filters
       </v-btn>
+      <v-btn
+        icon
+        small
+        class="ml-2"
+        @click="fetchData"
+      >
+        <v-icon>mdi-refresh</v-icon>
+      </v-btn>
     </portal>
     <config-drawer v-model="drawer" />
     <v-data-table
@@ -135,25 +143,8 @@ export default {
       },
     },
   },
-  async created() {
-    this.fetchingMachines = true;
-    await this.getBusinessTime();
-    await this.getMachines();
-    const self = this;
-    this.timeInterval = setInterval(async () => {
-      await self.getBusinessTime();
-    }, 60000);
-    const config = localStorage.getItem(this.storageLocation.machineDashboard);
-    if (config) {
-      this.setConfig(JSON.parse(config));
-    } else {
-      this.resetConfig();
-    }
-    if (this.sseClient) {
-      this.sseClient.close();
-    }
-    this.sseInit();
-    this.fetchingMachines = false;
+  created() {
+    this.fetchData();
   },
   beforeDestroy() {
     if (this.sseClient) {
@@ -179,6 +170,26 @@ export default {
     ...mapMutations('userDashboard', [
       'setMachine',
     ]),
+    async fetchData() {
+      this.fetchingMachines = true;
+      const config = localStorage.getItem(this.storageLocation.machineDashboard);
+      if (config) {
+        this.setConfig(JSON.parse(config));
+      } else {
+        this.resetConfig();
+      }
+      await this.getBusinessTime();
+      await this.getMachines();
+      const self = this;
+      this.timeInterval = setInterval(async () => {
+        await self.getBusinessTime();
+      }, 60000);
+      if (this.sseClient) {
+        this.sseClient.close();
+      }
+      this.sseInit();
+      this.fetchingMachines = false;
+    },
     getStatusColor(val) {
       if (val === 'UP') {
         return 'success';
