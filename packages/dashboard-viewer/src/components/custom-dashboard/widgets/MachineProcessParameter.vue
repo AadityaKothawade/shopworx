@@ -13,6 +13,42 @@
       :style="`height: 100%; padding-bottom: calc(${scale} * 2.8rem);`"
       v-else
     ></highcharts>
+    <div
+      :style="`display: flex; margin-top: calc(${scale} * -3.4rem); border-top: 1px solid #ccc;`"
+      v-if="data.config.dataType === 'selected'"
+      @mousedown.prevent.stop
+    >
+      <date-range-selector
+        @selected="fetchReport"
+        :scale="scale"
+        :config="data.config"
+      />
+      <v-menu class="ml-5">
+        <template v-slot:activator="{ on, attrs }">
+          <div
+            v-bind="attrs"
+            v-on="on"
+            class="d-flex align-center"
+            :style="`font-size: calc(${scale} * 0.9rem); margin-top: 0.2rem;`"
+          >
+            {{ selectedReport.title }}
+              <v-icon>mdi-menu-down</v-icon>
+            </div>
+        </template>
+        <v-list-item-group>
+          <v-list>
+            <v-list-item
+              link
+              :key="index"
+              @click="selectType(item)"
+              v-for="(item, index) in reportType"
+            >
+              <v-list-item-title v-text="item.title"></v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-list-item-group>
+      </v-menu>
+    </div>
   </div>
 </template>
 
@@ -20,7 +56,6 @@
 import { mapState, mapActions } from 'vuex';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
-// import jsonData from './processdummydata';
 
 /* eslint-disable */
 export default {
@@ -37,7 +72,21 @@ export default {
       loading: false,
       sseClient: null,
       interval: null,
-      time: '343'
+      reportType: [{
+          title: 'Hourly',
+          value: 'hourlyprocessparameterwidget'
+        }, {
+          title: 'Shiftwise',
+          value: 'shiftwiseprocessparameterwidget'
+        }, {
+          title: 'Daywise',
+          value: 'daywiseprocessparameterwidget'
+      }],
+      selectedReport: {
+          title: 'Hourly',
+          value: 'hourlyprocessparameterwidget'
+      },
+      selectedDate: null,
     };
   },
   watch: {
@@ -52,28 +101,33 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
+    ...mapState('user', ['activeSite']),
     ...mapState('dashboard', ['parameter']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
   },
-
   beforeDestroy() {
     if (this.sseClient) {
       this.sseClient.close();
     }
   },
-
-  mounted() {
+  async mounted() {
     this.createUUID();
     this.checkData = JSON.stringify({ ...this.data });
-    this.fetchParameterValues();
-    this.sseInit();
+    if (this.data.config.dataType === 'live') {
+      await this.fetchParameterValues();
+      this.sseInit();
+    }
   },
-
   methods: {
     ...mapActions('dashboard', ['getParameter']),
     ...mapActions('element', ['getRecords']),
+    ...mapActions('report', ['executeReport']),
+    selectType(val) {
+      this.selectedReport = val;
+      this.fetchReport();
+    },
     sseInit() {
       this.sseClient = new EventSource('/sse/process');
       this.readyState = this.sseClient.readyState;
@@ -86,6 +140,7 @@ export default {
       this.sseClient.addEventListener(substationid, (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
+        console.log(eventData);
         if (
           this.data.config.parameter.name === eventData.parametername
           ) {
@@ -112,7 +167,6 @@ export default {
         this.sseInit();
       }
     },
-
     setEventData(data) {
       const { chart } = this.$refs.chart;
       const averages = chart.series[0];
@@ -132,7 +186,6 @@ export default {
       averages.addPoint([time, data.value], true, true);
       minMax.addPoint([time, minScale, maxScale], true, true);
     },
-
     async fetchParameterValues() {
       this.loading = true;
       const substationid = this.data.config.substation.id;
@@ -146,7 +199,6 @@ export default {
       this.loading = false;
       this.setOptions(res.reverse());
     },
-
     setOptions(val) {
       const averages = val.map((e) => (
         [e.createdTimestamp.substring(11, 19), e.value]
@@ -242,7 +294,41 @@ export default {
         ],
       };
     },
+    async fetchReport(value) {
+      if (this.data.config.hasOwnProperty('reportType')) {
+        this.selectedReport = this.data.config.reportType;
+      }
+      let newObj = {};
+      if (value) {
+        newObj = { reportType: this.selectedReport, ...value.config }
+      } else {
+        newObj = {
+          reportType: this.selectedReport,
+          time: this.data.config.time,
+          selected: this.data.config.selected
+        }
+      }
+      this.$emit('updateConfig', newObj);
+      if (this.data.config.dataType === 'selected') {
+        let obj = value ? value.object : this.selectedDate.object;
+        this.selectedDate = value ? value : this.selectedDate;
 
+        const payload = {
+          siteid: this.activeSite,
+          start: parseInt(obj.start),
+          end: parseInt(obj.end),
+          substationVal: this.data.config.substation.id,
+          parameterVal: this.data.config.parameter.name,
+        };
+
+        const response = await this.executeReport({
+          reportName: this.selectedReport.value,
+          payload,
+        })
+
+        this.options = JSON.parse(response).chartOptions
+      }
+    },
     createUUID() {
       var dt = new Date().getTime();
       var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(

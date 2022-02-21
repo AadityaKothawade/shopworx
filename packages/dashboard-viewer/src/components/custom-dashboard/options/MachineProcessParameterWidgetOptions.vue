@@ -30,6 +30,24 @@
         ></v-select>
       </v-col>
     </v-row>
+    <v-row>
+      <v-col>
+        <v-radio-group
+          v-model="config.dataType"
+          @change="selectDataType"
+          row
+        >
+          <v-radio
+            label="Live data"
+            value="live"
+          ></v-radio>
+          <v-radio
+            label="Selected Date range"
+            value="selected"
+          ></v-radio>
+        </v-radio-group>
+      </v-col>
+    </v-row>
   </div>
 </template>
 
@@ -46,6 +64,7 @@ export default {
         substation: {},
         parameter: {},
         pagesize: 100,
+        dataType: 'live',
       },
     };
   },
@@ -90,6 +109,9 @@ export default {
       this.loading = true;
       await this.getParameter({ query });
       this.loading = false;
+      this.$emit('getData', this.config);
+    },
+    selectDataType() {
       this.$emit('getData', this.config);
     },
     sendData() {
