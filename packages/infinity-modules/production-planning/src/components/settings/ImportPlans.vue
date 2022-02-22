@@ -156,7 +156,7 @@ export default {
         const scheduledstart = dateTime(rec.scheduledstart);
         return {
           ...rec,
-          sortindex: i === 0 ? rec.sortindex : this.records[i - 1].sortindex + 100,
+          sortindex: this.records[0].sortindex + (i * 100),
           scheduledstart,
           scheduledend: await this.fetchEstimatedEnd(scheduledstart, rec),
         };
