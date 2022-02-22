@@ -13,7 +13,7 @@
             <v-timeline-item
               v-for="item in alerts"
               :color="item.color"
-              :key="item._id"
+              :key="item.id"
               small
               fill-dot
               :style="`padding-bottom: calc(${scale} * 0.1rem);`"
@@ -31,12 +31,7 @@
                   padding: calc(${scale} * 1rem);
                 `"
               >
-                {{ item.parametername }}
-                for substation
-                {{ item.substationName }} has been
-                {{ item.operator | operator }} than
-                {{ item.threshold }} at {{ item.onTime | dateFormat }}.
-                Current value: {{ item.actualvalue }}
+                {{item.template}}
               </v-alert>
             </v-timeline-item>
           </v-slide-x-reverse-transition>
@@ -51,7 +46,7 @@ import { mapState, mapActions } from 'vuex';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
-const COLORS = ['info', 'warning', 'error'];
+// const COLORS = ['info', 'warning', 'error'];
 const ICONS = {
   info: 'mdi-information',
   warning: 'mdi-alert',
@@ -69,24 +64,8 @@ export default {
   data() {
     return {
       uuid: null,
-      alerts: [
-        // {
-        //   id: 1,
-        //   color: 'info',
-        //   icon: ICONS.info,
-        // },
-        // {
-        //   id: 2,
-        //   color: 'warning',
-        //   icon: ICONS.warning,
-        // },
-        // {
-        //   id: 3,
-        //   color: 'error',
-        //   icon: ICONS.error,
-        // },
-      ],
-      nonce: 2,
+      alerts: [],
+      nonce: 1,
       loading: false,
       sseClient: null,
     };
@@ -140,21 +119,21 @@ export default {
   mounted() {
     this.createUUID();
     this.checkData = JSON.stringify({ ...this.data });
-    this.fetchAlerts();
+    // this.fetchAlerts();
     this.sseInit();
   },
 
   methods: {
     ...mapActions('report', ['executeReport']),
     async fetchAlerts() {
-      // const payload = {
-      //   substationVal: this.data.config.substation.id,
-      //   parameterVal: this.data.config.tag.name,
-      // };
       const payload = {
-        substationVal: 1, // Todo: hardcoded need to replace
-        parameterVal: ['temperature'],
+        substationVal: this.data.config.substation.id,
+        parameterVal: this.data.config.tag.name,
       };
+      // const payload = {
+      //   substationVal: 1, // Todo: hardcoded need to replace
+      //   parameterVal: ['temperature'],
+      // };
       const response = await this.executeReport({reportName: 'parameteralertwidget', payload});
       if(response) {
         const parse = JSON.parse(response);
@@ -169,18 +148,17 @@ export default {
       }
     },
     sseInit() {
-      this.sseClient = new EventSource('http://localhost:3000/sse/process');
+      this.sseClient = new EventSource('/notification');
       this.readyState = this.sseClient.readyState;
       this.sseClient.onopen = () => {
         if (this.timeout != null) {
           clearTimeout(this.timeout);
         }
       };
-      const substationid = this.data.config.substation.id;
-      this.sseClient.addEventListener(substationid, (e) => {
+      this.sseClient.addEventListener('notification', (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
-        if (this.data.config.parameter.find((e) => e.name === eventData.parametername)) {
+        if (this.data.config.parameter.find((e) => (e.name === eventData.meta.parametername))) {
           this.setEventData(eventData);
         }
       });
@@ -191,9 +169,22 @@ export default {
         this.reconnectSse();
       };
     },
+    reconnectSse() {
+      let sseOK = false;
+      if (this.sseClient === null) {
+        sseOK = false;
+      } else {
+        sseOK = (this.sseClient.readyState !== EventSource.CLOSED);
+      }
+      this.readyState = this.sseClient.readyState;
+      if (!sseOK) {
+        this.sseInit();
+      }
+    },
     setEventData(data) {
       const value = {
-        substationName: this.data.config.substation.description,
+        id: this.nonce,
+        substationName: this.data.config.substation.name,
         color: 'warning',
         icon: ICONS.warning,
       ...data
@@ -202,6 +193,7 @@ export default {
       if (this.alerts.length > 4) {
         this.alerts.pop();
       }
+      this.nonce++;
     },
 
     // addEvent() {
