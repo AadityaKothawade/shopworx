@@ -31,7 +31,6 @@
 		"@shopworx/order-management": "^4.4.7",
 		"@shopworx/packaging-management": "^4.4.7",
 		"@shopworx/parameter-configuration-mes": "^4.4.7",
-		"@shopworx/process-visualizer": "^4.4.7",
 		"@shopworx/product-management": "^4.4.7",
 		"@shopworx/production-image": "^4.4.7",
 		"@shopworx/production-layout-mes": "^4.4.7",
