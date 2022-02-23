@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Features
+
+* **gantt-analysis:** added download csv and refresh button and improvements ([fdd5c56](https://bitbucket.org/entrib/shopworx/commits/fdd5c56955cd25d581d0999835a6d91493256bf2))
+
+
+
+
+
 ## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
 
 
