@@ -103,7 +103,6 @@ export default {
     ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
     ...mapMutations('curing', ['setLine', 'setDuration']),
     fetchPlanDetails() {
-      console.log(this.$refs.view);
       this.$refs.view.init();
     },
   },

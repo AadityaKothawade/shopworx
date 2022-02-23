@@ -140,7 +140,6 @@ export default {
       this.sseClient.addEventListener(substationid, (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
-        console.log(eventData);
         if (
           this.data.config.parameter.name === eventData.parametername
           ) {

@@ -150,7 +150,6 @@ export default {
       await this.getRecords();
     },
     async saveTableParameter(item, type) {
-      console.log(item, type);
       const payload = {
         // editedby: this.userName,
         editedtime: new Date().getTime(),

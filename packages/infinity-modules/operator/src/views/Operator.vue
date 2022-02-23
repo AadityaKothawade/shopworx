@@ -565,7 +565,6 @@ export default {
       }
     },
     async saveTableParameter(item, type) {
-      console.log(item, type);
       const payload = {
         editedby: this.userName,
         editedtime: new Date().getTime(),
@@ -672,7 +671,6 @@ export default {
       const reader = new FileReader();
       reader.readAsDataURL(e);
       reader.onload = (event) => {
-        console.log(event);
         that.editphoto = event.target.result;
       };
     },

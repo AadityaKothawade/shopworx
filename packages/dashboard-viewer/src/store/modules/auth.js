@@ -30,7 +30,6 @@ export default ({
             const payload = { identifier: data.email, password: data.email };
             const success = await dispatch('authenticate', payload);
             if (success) {
-              console.log(to);
               router.replace({
                 name: to.name,
               });
