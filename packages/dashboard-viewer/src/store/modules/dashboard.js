@@ -13,14 +13,16 @@ export default ({
     machines: [],
     elements: [],
     readyState: 0,
-    parameter: [],
+    parameters: [],
+    substations: [],
     isDeviceElemAvailable: false,
   },
   mutations: {
     setDeviceId: set('deviceId'),
     setElements: set('elements'),
     setMachines: set('machines'),
-    setParameter: set('parameter'),
+    setParameter: set('parameters'),
+    setSubstation: set('substations'),
     setReadyState: set('readyState'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
   },
@@ -180,7 +182,6 @@ export default ({
 
     deleteWebAppAccess: async (_, webAppId) => {
       try {
-        console.log(webAppId);
         const { data } = await SiteService.deleteWebAppAccess(webAppId);
         if (data && data.deleted) {
           return data.deleted;
@@ -221,6 +222,21 @@ export default ({
       }
     },
 
+    getSubstation: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'substation',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSubstation', records);
+        return true;
+      }
+      return false;
+    },
+
     getParameter: async ({ commit, dispatch }, { query }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -246,6 +262,27 @@ export default ({
         }));
       }
       return machineList;
+    },
+    substationList: ({ substations }) => {
+      let substationList = [];
+      if (substations && substations.length) {
+        substationList = substations.map((e) => ({
+          name: e.description ? e.description : e.id,
+          id: e.id,
+        })).sort();
+      }
+      return substationList;
+    },
+    parameterList: ({ parameters }) => {
+      let parameterList = [];
+      if (parameters && parameters.length) {
+        parameterList = parameters.map((e) => ({
+          name: e.name,
+          description: e.description ? e.description : e.name,
+          unit: e.unit,
+        })).sort();
+      }
+      return parameterList;
     },
   },
 });

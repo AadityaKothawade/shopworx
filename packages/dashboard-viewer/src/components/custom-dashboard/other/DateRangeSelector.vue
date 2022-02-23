@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      :style="`font-size: calc(${scale} * 1rem); margin-top: 0.2rem;`"
+      :style="`font-size: calc(${scale} * 0.9rem); margin-top: 0.2rem;`"
       @mousedown.prevent.stop
     >
       <v-menu>
