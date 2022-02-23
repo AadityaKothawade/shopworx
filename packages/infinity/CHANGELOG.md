@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Features
+
+* **infinity:** RSB Dashboard ([3687f6b](https://bitbucket.org/entrib/shopworx/commits/3687f6b0077fd2446a6c2ce8f4e6d32d280dff45))
+
+
+
+
+
 ## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
 
 

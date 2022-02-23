@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Bug Fixes
+
+* **production planning:** fixed import plans for CNC assets ([8508982](https://bitbucket.org/entrib/shopworx/commits/8508982dd089e12b63c089fa3d897d8bc4106979))
+* **production planning:** fixed sortindex while importing plans through CSV ([16756cd](https://bitbucket.org/entrib/shopworx/commits/16756cd2e07abb760c13caede3a6381dc8d57a5d))
+
+
+
+
+
 ## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
 
 **Note:** Version bump only for package @shopworx/production-planning
