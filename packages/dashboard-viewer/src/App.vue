@@ -15,7 +15,6 @@ import {
   mapGetters,
 } from 'vuex';
 import ApiService from '@shopworx/services/api/api.service';
-import SessionService from '@shopworx/services/util/session.service';
 import ConfirmDialog from '@shopworx/ui-components/widgets/other/ConfirmDialog.vue';
 import DashboardSnackbar from '@/components/DashboardSnackbar.vue';
 import DashboardLoading from './components/DashboardLoading.vue';
@@ -136,8 +135,7 @@ export default {
       }
     },
     setDashboard(data) {
-      SessionService.setSession(data.sessionid);
-      this.initAuth();
+      // this.initAuth();
       this.$router.replace({ path: data.dashboardurl });
     },
   },
