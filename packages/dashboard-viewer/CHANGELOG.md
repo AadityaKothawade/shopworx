@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Bug Fixes
+
+* **tv dashboard:** removed session id dependency from webapp ([957dc55](https://bitbucket.org/entrib/shopworx/commits/957dc55c3e7c54520008bf53313c2b6b47f42b82))
+
+
+### Features
+
+* **idap:** added idap SSO ([d64e7df](https://bitbucket.org/entrib/shopworx/commits/d64e7df95b64b1ba0573c415de8a2806394b2a7f))
+
+
+
+
+
 ## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
 
 

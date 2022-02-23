@@ -1,0 +1,18 @@
+{
+  "selectLine":	"Select Line",
+  "selectSubline":	"Select Subline",
+  "selectStation":	"Select Station",
+  "selectSubstation":	"Select Sub-Station",
+  "getTags": "Get Tags",
+  "parameters": "Parameters",
+  "getData": "Get Data",
+  "success": {
+    "DOWNLOADED": "Downloaded the Data in CSV format",
+    "DATA_SAVED": "Data Saved Successfully!",
+    "LOAD_DATA": "Inserted the column from Selection"
+  },
+  "error": {
+    "ERROR_CREATING_RECORD": "Somthing went wrong (Save button used for only creating new record!)",
+    "SELECT_BOTH_DATES": "Select {from} and {to} dates!"
+  }
+}

@@ -262,6 +262,7 @@
   },
   "modules": {
     "rawdata": "数据可视化工具",
+    "processdata": "过程可视化工具",
     "apps": "应用程序",
     "operation": "操作",
     "dashboards": "看板",
