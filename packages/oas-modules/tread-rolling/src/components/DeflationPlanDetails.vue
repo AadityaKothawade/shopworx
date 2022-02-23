@@ -329,12 +329,15 @@ export default {
       newCycleStarted: false,
       batchRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       lotRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       stripRules: [
         (v) => !!v || 'Required',
+        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       yyRules: [
         (v) => !!v || 'Required',
@@ -354,6 +357,7 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
+        (v) => (!!v && v <= this.selectedPlan.gtmaxweight && v >= this.cycletime.carcassweight) || 'Weight is invalid',
       ],
     };
   },
@@ -581,7 +585,7 @@ export default {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '40px';
         } else {
           this.cardHeight = '52x';
         }

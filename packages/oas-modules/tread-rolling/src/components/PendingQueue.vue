@@ -6,6 +6,7 @@
     :loading="pendingLoading"
     disable-pagination
     hide-default-footer
+    style="margin-bottom: 50px;"
   >
     <template #loading> Fetching plans... </template>
     <template #no-data> Nothing in the queue for today! </template>
@@ -58,7 +59,7 @@ export default {
           sortable: false,
         },
         {
-          text: 'SPECIAL COMMETNS',
+          text: 'SPECIAL COMMENTS',
           value: 'comments',
           sortable: false,
         },

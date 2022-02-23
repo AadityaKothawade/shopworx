@@ -16,7 +16,6 @@ import ProductionLayoutMes from '@shopworx/production-layout-mes';
 import ProductManagement from '@shopworx/product-management';
 import ReworkOperation from '@shopworx/rework-operation';
 import DataVisualizer from '@shopworx/data-visualizer';
-import ProcessVisualizer from '@shopworx/process-visualizer';
 import TraceabilityApp from '@shopworx/traceability-app';
 import NgCodeConfiguration from '@shopworx/ng-code-configuration';
 import ProductionImage from '@shopworx/production-image';
@@ -36,14 +35,7 @@ import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import ManpowerLog from '@shopworx/manpower-log';
-import GanttAnalysis from '@shopworx/gantt-analysis';
 import Machine from '@shopworx/machine';
-import SmgMaintenanceTask from '@shopworx/smg-maintenance-task';
-import SmgInventory from '@shopworx/smg-inventory';
-import EquipmentStopBreakdown from '@shopworx/equipment-stop-breakdown';
-import CycletimeAnalysis from '@shopworx/cycletime-analysis';
-import MaterialFaultAnalysis from '@shopworx/material-fault-analysis';
-import ToolChange from '@shopworx/toolchange-app';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -54,11 +46,6 @@ Vue.use(ParameterConfigurationMes, {
   i18n,
 });
 Vue.use(DataVisualizer, {
-  router,
-  store,
-  i18n,
-});
-Vue.use(ProcessVisualizer, {
   router,
   store,
   i18n,
@@ -257,48 +244,6 @@ Vue.use(ProductionPlanningCamso, {
 });
 
 Vue.use(ManpowerLog, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(GanttAnalysis, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(SmgMaintenanceTask, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(EquipmentStopBreakdown, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(MaterialFaultAnalysis, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(ToolChange, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(SmgInventory, {
-  router,
-  store,
-  i18n,
-});
-
-Vue.use(CycletimeAnalysis, {
   router,
   store,
   i18n,

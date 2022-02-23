@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Bug Fixes
+
+* **machine-dashboard:** added sort options ([236f007](https://bitbucket.org/entrib/shopworx/commits/236f007bf6163eca3760fe213f66068ae45deeab))
+* **machine-dashboard:** display current shift ([ca26df7](https://bitbucket.org/entrib/shopworx/commits/ca26df74bf2630da74c399e89cda9e7d705f6b9e))
+
+
+### Features
+
+* **infinity:** RSB Dashboard ([3687f6b](https://bitbucket.org/entrib/shopworx/commits/3687f6b0077fd2446a6c2ce8f4e6d32d280dff45))
+* **machine dashboard:** added cell and operation filters ([5caf3f8](https://bitbucket.org/entrib/shopworx/commits/5caf3f8251362e3f677fee17bc138b304b4c39f4))
+* **machine dashboard:** added refresh button ([434b096](https://bitbucket.org/entrib/shopworx/commits/434b096325265d0998b4a15d4a5129ba6eba401c))
+* **machine-dashboard:** integrated SSE for real time updates ([c310e15](https://bitbucket.org/entrib/shopworx/commits/c310e15299433ce683e87fb09ad2282bae6161af))
+
+
+
+
+
 ## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
 
 **Note:** Version bump only for package @shopworx/user-dashboard

@@ -659,6 +659,9 @@ export default {
       const widget = this.widgets[indexOfEditing];
       widget.config.time = value.config.time;
       widget.config.selected = value.config.selected;
+      if (value.config.reportType) {
+        widget.config.reportType = value.config.reportType;
+      }
       this.$set(this.widgets, indexOfEditing, widget);
     },
 

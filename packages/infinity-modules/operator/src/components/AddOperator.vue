@@ -210,7 +210,6 @@ export default {
       const reader = new FileReader();
       reader.readAsDataURL(e);
       reader.onload = (event) => {
-        console.log(event);
         that.operatorObj.photo = event.target.result;
       };
     },

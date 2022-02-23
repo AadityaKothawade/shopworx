@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Features
+
+* **custom-dashboard:** added machine process parameter widget. ([e7eab4b](https://bitbucket.org/entrib/shopworx/commits/e7eab4b2c6dc232dcdfc6483d2a45523f4eff373))
+* **custom-dashboard:** added parameter alert widget ([3af3b91](https://bitbucket.org/entrib/shopworx/commits/3af3b917cb0df947ab5fd6c29cc3a65b8400424b))
+* **custom-dashboard:** added parameter alerts widget ([cb7b81d](https://bitbucket.org/entrib/shopworx/commits/cb7b81d3bc1c1bd82facab381ef8f0c2f69c4f80))
+
+
+
+
+
 ## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
 
 
