@@ -68,8 +68,6 @@ export default {
   mounted() {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
-    // eslint-disable-next-line
-    console.log(`/assets/logo/${this.primaryLogo.name}-light.png`);
     img.src = `/assets/logo/${this.primaryLogo.name}-light.png`;
     img.onload = () => {
       const canvas = document.createElement('canvas');

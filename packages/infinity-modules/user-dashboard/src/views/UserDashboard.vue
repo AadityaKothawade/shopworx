@@ -8,7 +8,7 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import AdminDashboard from '../components/AdminDashboard.vue';
 import PlanHeadDashboard from '../components/PlanHeadDashboard.vue';
 import ProductionPlannerDashboard from '../components/ProductionPlannerDashboard.vue';
@@ -26,7 +26,14 @@ export default {
   },
   computed: {
     ...mapGetters('user', ['roleName']),
+    ...mapState('user', ['licenses']),
+    isCnc() {
+      return this.licenses.length === 1 && this.licenses[0].assetId === 9;
+    },
     component() {
+      if (this.isCnc) {
+        return 'machine-dashboard';
+      }
       switch (this.roleName) {
         case 'planthead':
           return 'production-supervisor-dashboard';
@@ -35,7 +42,7 @@ export default {
         case 'supervisor':
           return 'production-supervisor-dashboard';
         default:
-          return 'machine-dashboard';
+          return 'production-supervisor-dashboard';
       }
     },
   },
