@@ -1,0 +1,12 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Features
+
+* **equipment-stop-breakdown:** added date range selector component ([757852a](https://bitbucket.org/entrib/shopworx/commits/757852ae0a2492fb983db164fd9b3e38cd32981f))
+* **infinity:** added new module equipment stop breakdown ([2aa2688](https://bitbucket.org/entrib/shopworx/commits/2aa2688699d03addb18516e6f37f53a0eba1640b))
