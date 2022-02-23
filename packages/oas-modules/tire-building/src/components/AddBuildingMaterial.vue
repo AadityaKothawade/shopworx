@@ -40,9 +40,11 @@
               <v-text-field
                 dense
                 outlined
-                required
                 single-line
                 v-model="sapno"
+                type="number"
+                :loading="fetching"
+                :rules="sapnoRules"
                 hide-details="auto"
               ></v-text-field>
             </v-col>
@@ -188,6 +190,7 @@ export default {
     return {
       isValid: false,
       dialog: false,
+      fetching: false,
       loading: false,
       rawMaterialList: null,
       sapno: '',
@@ -195,6 +198,10 @@ export default {
       drumdia: '',
       drumcircum: '',
       rawmaterials: [],
+      sapnoRules: [
+        (v) => !!v || 'Required',
+        (v) => (v && v.length === 4 && v >= 0) || 'invalid',
+      ],
     };
   },
   methods: {

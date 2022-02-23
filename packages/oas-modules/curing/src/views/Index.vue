@@ -65,6 +65,7 @@ export default {
   data() {
     return {
       fetching: false,
+      submitted: false,
     };
   },
   async created() {

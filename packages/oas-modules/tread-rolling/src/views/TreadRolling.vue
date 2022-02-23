@@ -31,7 +31,7 @@ import DeflationQueue from '../components/DeflationQueue.vue';
 import PendingQueue from '../components/PendingQueue.vue';
 
 export default {
-  name: 'TireBuilding',
+  name: 'TreadRolling',
   components: {
     InflationQueue,
     DeflationQueue,
