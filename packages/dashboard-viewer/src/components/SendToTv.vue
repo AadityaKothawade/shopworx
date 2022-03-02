@@ -127,6 +127,7 @@ export default {
         const id = this.selectedTv._id;
         const payload = {
           dashboardurl: this.$route.fullPath,
+          sessionid: this.sessionId,
           status: 'CAST',
           assetid: 0,
         };
