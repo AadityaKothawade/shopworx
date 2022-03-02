@@ -15,10 +15,11 @@ import {
   mapGetters,
 } from 'vuex';
 import ApiService from '@shopworx/services/api/api.service';
+import SessionService from '@shopworx/services/util/session.service';
 import ConfirmDialog from '@shopworx/ui-components/widgets/other/ConfirmDialog.vue';
 import DashboardSnackbar from '@/components/DashboardSnackbar.vue';
 import DashboardLoading from './components/DashboardLoading.vue';
-import { getDeviceId } from './dashboardLoader';
+import { getDeviceId, getIdentifier, getPassword } from './dashboardLoader';
 
 export default {
   components: {
@@ -56,7 +57,7 @@ export default {
       this.sseClient.close();
     }
   },
-  mounted() {
+  async mounted() {
     this.$root.$confirm = this.$refs.confirm;
     const instance = ApiService.getAxiosInstance();
     instance.interceptors.response.use(async (res) => {
@@ -64,7 +65,10 @@ export default {
         this.setIsSessionValid(false);
         await this.logoutUser();
         if (this.isTV) {
-          this.$router.replace({ name: 'cast' });
+          const success = await this.relogin();
+          if (!success) {
+            this.$router.replace({ name: 'cast' });
+          }
         } else {
           this.$router.replace({ name: 'login' });
         }
@@ -93,12 +97,21 @@ export default {
     },
   },
   methods: {
-    ...mapActions('auth', ['initAuth', 'logoutUser']),
+    ...mapActions('auth', ['initAuth', 'logoutUser', 'authenticate']),
     ...mapMutations('dashboard', ['setReadyState', 'setDeviceId']),
     ...mapMutations('helper', [
       'setIsDark',
       'setIsSessionValid',
     ]),
+    async relogin() {
+      const identifier = getIdentifier();
+      const password = getPassword();
+      const authenticated = await this.authenticate({
+        identifier,
+        password,
+      });
+      return authenticated;
+    },
     sseInit() {
       this.sseClient = new EventSource('/sse/device');
       this.setReadyState(this.sseClient.readyState);
@@ -135,7 +148,8 @@ export default {
       }
     },
     setDashboard(data) {
-      // this.initAuth();
+      SessionService.setSession(data.sessionid);
+      this.initAuth();
       this.$router.replace({ path: data.dashboardurl });
     },
   },
