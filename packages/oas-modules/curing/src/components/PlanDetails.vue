@@ -214,15 +214,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+      <v-snackbar
         text
+        absolute
+        top
+        right
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        :timeout="10000"
+        width="40%"
+        :color="alert.color"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+        <v-btn
+        text
+        v-bind="attrs"
+        :color="alert.color"
+        @click="alert.show = false"
+        >
+        <v-icon>
+            mdi-close
+          </v-icon>
+        </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -258,7 +276,8 @@ export default {
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       submitted: false,
       yy: '',
@@ -303,7 +322,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -418,13 +438,15 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
         } else {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -475,14 +497,16 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.submitted = true;
         } else {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }
@@ -521,7 +545,7 @@ export default {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '42px';
         } else {
           this.cardHeight = '52x';
         }

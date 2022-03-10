@@ -276,15 +276,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+     <v-snackbar
         text
+        absolute
+        top
+        right
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        :timeout="10000"
+        width="40%"
+        :color="alert.color"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+        <v-btn
+          text
+          v-bind="attrs"
+          :color="alert.color"
+          @click="alert.show = false"
+        >
+        <v-icon>
+            mdi-close
+          </v-icon>
+        </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -306,7 +324,8 @@ export default {
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       part: null,
       submitted: false,
@@ -383,7 +402,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -465,7 +485,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
@@ -485,7 +506,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -532,7 +554,8 @@ export default {
         this.alert = {
           show: true,
           text: `${time}: New cycle initialized!`,
-          type: 'success',
+          color: 'success',
+          icon: 'mdi-check-circle-outline',
         };
         this.clear();
       }
@@ -565,7 +588,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.newCycleStarted = false;
           this.submitted = true;
@@ -573,7 +597,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }
