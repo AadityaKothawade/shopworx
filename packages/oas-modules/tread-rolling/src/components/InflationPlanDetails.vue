@@ -227,7 +227,7 @@
         v-model="alert.show"
         border="left"
         outlined
-        width="30%"
+        width="40%"
         :color="alert.color"
         :timeout="10000"
       >
@@ -235,7 +235,6 @@
         {{ alert.text }}
         <template #action="{ attrs }">
           <v-btn
-            absolute
             text
             :color="alert.color"
             v-bind="attrs"
