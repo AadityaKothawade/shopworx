@@ -321,6 +321,7 @@ export default {
       fetching: false,
       loading: false,
       cardHeight: '52px',
+      acttrweight: 0,
       alert: {
         show: false,
         text: '',
@@ -376,7 +377,7 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (!!v && v <= this.selectedPlan.gtmaxweight && v >= this.cycletime.carcassweight) || 'Weight is invalid',
+        (v) => (!!v && v >= Math.abs(this.acttrweight)) || 'Weight is invalid',
       ],
     };
   },
@@ -490,6 +491,7 @@ export default {
           };
           let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
+          this.acttrweight = diff;
           if (diff === 0) {
             this.trWeightDiff = {
               inference: 'okay',
