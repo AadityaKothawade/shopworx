@@ -18,6 +18,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   v-model="cycletime.batchnumber"
@@ -34,6 +35,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   v-model="cycletime.lotnumber"
@@ -50,6 +52,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   :disabled="loading || submitted"
@@ -349,15 +352,12 @@ export default {
       newCycleStarted: false,
       batchRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       lotRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       stripRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       yyRules: [
         (v) => !!v || 'Required',
