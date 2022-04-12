@@ -307,6 +307,7 @@ export default {
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
+    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -338,9 +339,9 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status } = this.selectedPlan;
-      return status === 'complete'
-        || status === 'abort'
+      const { status, actualquantity } = this.selectedPlan;
+      return status !== 'inProgress'
+        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -348,7 +349,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['createNewCycle', 'updatePlan', 'fetchMetalStripRecords']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -402,7 +403,7 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized!`,
+          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
           color: 'success',
           icon: 'mdi-check-circle-outline',
         };
@@ -413,6 +414,7 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = this.createNewCycle({
           ...this.cycletime,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
@@ -420,6 +422,16 @@ export default {
           cyclestart: this.serverTime,
           cyclestatus: 'inProgress',
           assetid: 7,
+        });
+        this.updatePlan({
+          // eslint-disable-next-line
+          id: this.selectedPlan._id,
+          payload: {
+            actualquantity: this.newQuantity,
+            status,
+            actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+            actualend: status === 'complete' ? this.serverTime : '',
+          },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
@@ -431,6 +443,7 @@ export default {
           };
           this.newCycleStarted = false;
           this.submitted = true;
+          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,

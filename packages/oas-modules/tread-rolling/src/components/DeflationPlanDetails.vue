@@ -350,6 +350,7 @@ export default {
         diff: 0,
       },
       newCycleStarted: false,
+      newQuantity: 0,
       batchRules: [
         (v) => !!v || 'Required',
       ],
@@ -388,6 +389,7 @@ export default {
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
+    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -424,9 +426,9 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status } = this.selectedPlan;
-      return status === 'complete'
-        || status === 'abort'
+      const { status, actualquantity } = this.selectedPlan;
+      return status !== 'inProgress'
+        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -456,7 +458,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
+    ...mapActions('treadRolling', ['updateCycle', 'updatePlan', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -555,7 +557,7 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized!`,
+          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
           color: 'success',
           icon: 'mdi-check-circle-outline',
         };
@@ -566,6 +568,7 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await this.updateCycle({
           id: this.cycletimeId,
           payload: {
@@ -574,6 +577,16 @@ export default {
             cycleend: this.serverTime,
             cyclestatus: 'complete',
             assetid: 7,
+          },
+        });
+        this.updatePlan({
+          // eslint-disable-next-line
+          id: this.selectedPlan._id,
+          payload: {
+            actualquantity: this.newQuantity,
+            status,
+            actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+            actualend: status === 'complete' ? this.serverTime : '',
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -595,6 +608,7 @@ export default {
           };
           this.newCycleStarted = false;
           this.submitted = true;
+          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,

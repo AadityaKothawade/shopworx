@@ -75,6 +75,7 @@ export default {
     ...mapState('treadRolling', [
       'pendingLoading',
       'pendingQueue',
+      'selectedPlan',
     ]),
   },
   methods: {
@@ -84,6 +85,8 @@ export default {
         curingplan: item.planid,
         machinename: item.treadmachine,
         scheduledstart: item.scheduledstart,
+        plannedQuantity: item.quantity,
+        status: 'inProgress',
         assetid: 7,
       };
       const plan = await this.createPlan(payload);

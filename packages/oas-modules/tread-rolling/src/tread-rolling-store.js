@@ -120,7 +120,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -155,9 +155,10 @@ export default ({
           });
         plans = await Promise.all(plans);
         plans = plans.filter((p) => (
-          p.remainingtime <= time
+          p.remainingtime <= time && p.remainingquantity !== 0
           && (p.status !== 'complete'
-            || p.status !== 'abort')));
+          || (p.status === 'inProgress'
+          || p.status !== 'abort'))));
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
