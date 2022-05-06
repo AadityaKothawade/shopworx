@@ -31,7 +31,7 @@ export default ({
     setPlanCount: set('planCount'),
     setSelectedLine: set('SelectedLine'),
     setSelectedPlan: set('selectedPlan'),
-    setSelectedTheme: set('setSelectedTheme'),
+    setSelectedTheme: set('SelectedTheme'),
   },
   actions: {
     fetchLines: async ({ commit, dispatch }) => {
@@ -128,7 +128,7 @@ export default ({
       return null;
     },
 
-    fetchMachinePlans: async ({ dispatch }, { machinename, status }) => {
+    fetchMachinePlans: async ({ dispatch }, { machinename, status = 'inProgress' }) => {
       const records = await dispatch(
         'element/getRecords',
         {
@@ -138,9 +138,9 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        return records;
+        return records[0];
       }
-      return [];
+      return null;
     },
     fetchMachines: async ({ dispatch }, { linename }) => {
       const assetid = 8;
@@ -152,7 +152,6 @@ export default ({
         },
         { root: true },
       );
-      // console.log(linename, 'ssss');
       if (records && records.length) {
         return records;
       }

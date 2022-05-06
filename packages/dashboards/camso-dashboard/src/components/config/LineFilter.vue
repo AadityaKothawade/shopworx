@@ -45,7 +45,7 @@ export default {
     ...mapState('camsoDashboard', ['line', 'lines', 'curingPlans']),
   },
   created() {
-    this.fetchCuringPlans();
+    // this.fetchCuringPlans();
   },
   watch: {
     menu(val) {
@@ -60,8 +60,8 @@ export default {
     ...mapMutations('camsoDashboard', ['setLine', 'setCuringPlans']),
     save() {
       this.setLine(this.selectedLine);
-      this.fetchCuringPlans();
-      this.fetchMachinePlans();
+      // this.fetchCuringPlans();
+      // this.fetchMachinePlans();
       this.menu = false;
     },
   },

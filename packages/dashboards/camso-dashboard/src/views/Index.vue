@@ -31,29 +31,14 @@ export default {
       loading: false,
       fetching: false,
       submitted: false,
-      timeout: null,
-      timeInterval: null,
-      readyState: 0,
-      states: [
-        { text: 'Connecting', color: 'warning' },
-        { text: 'Open', color: 'success' },
-        { text: 'Closed', color: 'error' },
-      ],
     };
   },
   async created() {
     this.fetching = true;
     await this.fetchLines();
     const line = localStorage.getItem('curingLine');
-    console.log(line);
     if (line && this.lines.includes(line)) {
-      console.log('fff', this.lines[0]);
       this.setLine(this.lines[0]);
-      console.log(this.lines[0], 123);
-    } else {
-      console.log('tanshu');
-      this.setLine(this.lines[1]);
-      console.log(this.lines[1]);
     }
     this.fetching = false;
   },
@@ -86,8 +71,6 @@ export default {
     ...mapState('camsoDashboard', [
       'line',
       'lines',
-      'machines',
-      'loading',
       'selectedTheme',
       'machines',
       'themes',
@@ -97,8 +80,6 @@ export default {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('camsoDashboard', [
       'setLine',
-      'setLines',
-      'setMachines',
       'setLoading',
       'setSelectedTheme',
     ]),

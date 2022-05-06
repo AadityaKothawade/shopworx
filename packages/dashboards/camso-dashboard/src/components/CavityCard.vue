@@ -12,18 +12,21 @@
             Schedule
           </div>
           <div class="mb-4">
-            {{ machine.plannedquantity }}
           </div>
           <div class="text-uppercase">
             Cycle start
           </div>
           <div>
-            {{ getFormattedDate(machine.lastcyclestart) }}
+            {{ machine.plan ? getFormattedDate(machine.plan.lastcyclestart) : '-'}}
           </div>
         </v-col>
-        <v-col md="6">
+        <v-col md="5">
           <div class="text-uppercase text-center mb-1">
-            {{ true || 0 }} / {{ targetQty }}
+            <span v-if="machine.plan">
+              {{ machine.plan.actualquantity || 0 }}
+            / {{ machine.plan.plannedquantity || 0 }}
+            </span>
+            <span v-else>0/0</span>
           </div>
           <div class="text-center">
             <v-progress-circular size="80" width="5" :value="eff" rotate="-90">
@@ -38,32 +41,24 @@
 
 <script>
 import { formatDate } from '@shopworx/services/util/date.service';
+import { mapMutations, mapActions, mapState } from 'vuex';
 
 export default {
   name: 'CavityCard',
-  props: ['machine', 'theme'],
+  props: ['machine'],
   computed: {
-    targetQty() {
-      let target = 0;
-      if (this.machine.status !== 'notStarted') {
-        target = (new Date().getTime() - this.machine.actualstart)
-        / ((this.machine.curingtime + this.machine.handlingtime) * 60000);
-      }
-      return this.roundOff(target);
-    },
+    ...mapState('camsoDashboard', ['curingPlans']),
     eff() {
-      if (true) {
-        return this.roundOff(((true || 0) / this.targetQty) * 100);
+      if (this.machine.plan && this.machine.plan.actualquantity) {
+        return this.roundOff(((this.machine.plan.actualquantity || 0)
+        / this.machine.plan.plannedquantity) * 100);
       }
       return 0;
     },
   },
-  created() {
-    this.fetchMachinePlansData();
-    console.log('xxxx');
-    this.fetchCuringPlans();
-  },
   methods: {
+    ...mapMutations('camsoDashboard', ['setCuringPlans', 'setMachine', 'setMachines']),
+    ...mapActions('camsoDashboard', ['fetchCuringPlans', 'fetchMachinePlans']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -71,10 +66,9 @@ export default {
       return 0;
     },
     async fetchMachinePlansData() {
-      console.log(this.machine.machinename);
       await this.fetchMachinePlans({
         // machinename: this.machinename,
-        machinename: this.machine.machinename,
+        machinename: this.machinename,
         status: 'inProgress',
       });
       console.log('abccc');
@@ -90,11 +84,12 @@ export default {
     },
     getCardColor() {
       let color = '';
-      const { actualquantity } = this.machine;
-      if (!actualquantity || actualquantity === 0) {
+      if (this.machine.plan && this.machine.plan.actualquantity > 0) {
+        color = 'green';
+      } else if (this.machine.plan && this.machine.plan.actualquantity < 1) {
         color = 'purple';
-      } else if (actualquantity > 0) {
-        color = 'success';
+      } else {
+        color = 'grey darken-1';
       }
       return color;
     },
