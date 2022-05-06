@@ -71,7 +71,6 @@ export default {
         machinename: this.machinename,
         status: 'inProgress',
       });
-      console.log('abccc');
     },
     getFormattedDate(datetime) {
       if (datetime) {
@@ -85,12 +84,8 @@ export default {
     getCardColor() {
       const datetime = (this.machine && this.machine.plan && this.machine.plan.actualstart)
         ? new Date(this.machine.plan.actualstart) : undefined;
-      let latestPlanTime;
-      if (datetime) {
-        latestPlanTime = `${datetime.getDate()}/${(datetime.getMonth() + 1)}/${datetime.getFullYear()}` || 0;
-      }
+      const latestPlanTime = datetime ? `${datetime.getDate()}/${(datetime.getMonth() + 1)}/${datetime.getFullYear()}` : 0;
       const currentTime = `${new Date().getDate()}/${(new Date().getMonth() + 1)}/${new Date().getFullYear()}` || 1;
-      console.log('currentTime', currentTime);
       let color = '';
       if (this.machine.plan && (latestPlanTime === currentTime)
       && this.machine.plan.actualquantity > 0) {
