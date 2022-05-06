@@ -83,13 +83,8 @@ export default {
       return '-';
     },
     getCardColor() {
-      let datetime;
-      if (this.machine && this.machine.plan && this.machine.plan.actualstart) {
-        console.log('inside if');
-        datetime = new Date(this.machine.plan.actualstart);
-      } else {
-        datetime = undefined;
-      }
+      const datetime = (this.machine && this.machine.plan && this.machine.plan.actualstart)
+        ? new Date(this.machine.plan.actualstart) : undefined;
       let latestPlanTime;
       if (datetime) {
         latestPlanTime = `${datetime.getDate()}/${(datetime.getMonth() + 1)}/${datetime.getFullYear()}` || 0;
