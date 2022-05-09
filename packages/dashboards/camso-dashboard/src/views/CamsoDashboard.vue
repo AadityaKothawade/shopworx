@@ -28,9 +28,7 @@ export default {
     };
   },
   async created() {
-    // this.fetching = true;
     await this.fetchMachinesData();
-    // await this.fetchCuringPlans();
   },
   computed: {
     ...mapState('camsoDashboard', ['line', 'lines', 'selectedPlan', 'curingPlans', 'machine']),
