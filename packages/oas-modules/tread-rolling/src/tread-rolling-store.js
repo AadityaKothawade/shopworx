@@ -156,9 +156,8 @@ export default ({
         plans = await Promise.all(plans);
         plans = plans.filter((p) => (
           p.remainingtime <= time && p.remainingquantity !== 0
-          && (p.status !== 'complete'
-          || (p.status === 'inProgress'
-          || p.status !== 'abort'))));
+          && (p.status === 'inProgress'
+          || p.status !== 'abort')));
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
