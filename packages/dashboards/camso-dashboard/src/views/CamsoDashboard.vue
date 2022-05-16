@@ -1,7 +1,7 @@
 <template>
   <div>
     <portal to="dashboard-title">
-      {{ $t(`Camso Dashboard`) }}
+      {{ $t(`Curing Dashboard`) }}
     </portal>
     <div>
       <v-row>
