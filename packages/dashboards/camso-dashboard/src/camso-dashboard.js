@@ -129,17 +129,22 @@ export default ({
     },
 
     fetchMachinePlans: async ({ dispatch }, { machinename, status = 'inProgress' }) => {
+      const year = new Date().getFullYear();
+      const month = new Date().getMonth();
+      const day = new Date().getDate();
+      const today = new Date(year, month, day).getTime();
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=machinename=="${machinename}"%26%26status=="${status}"`,
+          query: `?query=machinename=="${machinename}"%26%26status=="${status}"%26%26actualstart>${today}`,
         },
         { root: true },
       );
       if (records && records.length) {
         return records[0];
       }
+      // console.log(this.records);
       return null;
     },
     fetchMachines: async ({ dispatch }, { linename }) => {

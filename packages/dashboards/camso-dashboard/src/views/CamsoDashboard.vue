@@ -31,7 +31,7 @@ export default {
     await this.fetchMachinesData();
   },
   computed: {
-    ...mapState('camsoDashboard', ['line', 'lines', 'selectedPlan', 'curingPlans', 'machine']),
+    ...mapState('camsoDashboard', ['line', 'lines', 'selectedPlan', 'curingPlans']),
   },
   methods: {
     ...mapActions('camsoDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCuringPlans']),
@@ -45,7 +45,6 @@ export default {
           plan,
         };
       }));
-      console.log(this.machines);
     },
   },
   watch: {

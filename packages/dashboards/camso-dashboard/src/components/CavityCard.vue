@@ -82,16 +82,16 @@ export default {
       return '-';
     },
     getCardColor() {
-      const datetime = (this.machine && this.machine.plan && this.machine.plan.actualstart)
-        ? new Date(this.machine.plan.actualstart) : undefined;
-      const latestPlanTime = datetime ? `${datetime.getDate()}/${(datetime.getMonth() + 1)}/${datetime.getFullYear()}` : 0;
-      const currentTime = `${new Date().getDate()}/${(new Date().getMonth() + 1)}/${new Date().getFullYear()}` || 1;
+      // const datetime = (this.machine && this.machine.plan && this.machine.plan.actualstart)
+      //   ? new Date(this.machine.plan.actualstart) : undefined;
+      // const latestPlanTime = datetime ?
+      // `${datetime.getDate()}/${(datetime.getMonth() + 1)}/${datetime.getFullYear()}` : 0;
+      // const currentTime = `${new Date().getDate()}
+      // /${(new Date().getMonth() + 1)}/${new Date().getFullYear()}` || 1;
       let color = '';
-      if (this.machine.plan && (latestPlanTime === currentTime)
-      && this.machine.plan.actualquantity > 0) {
+      if (this.machine.plan && this.machine.plan.actualquantity > 0) {
         color = 'green';
-      } else if (this.machine.plan && (latestPlanTime === currentTime)
-      && this.machine.plan.actualquantity < 1) {
+      } else if (this.machine.plan && this.machine.plan.actualquantity < 1) {
         color = 'purple';
       } else {
         color = 'grey darken-1';
