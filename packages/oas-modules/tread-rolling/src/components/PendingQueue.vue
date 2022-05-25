@@ -50,7 +50,7 @@ export default {
         },
         {
           text: 'PID DESCRIPTION',
-          value: 'partname',
+          value: 'partnumber',
           sortable: false,
         },
         {
@@ -82,13 +82,13 @@ export default {
     ...mapActions('treadRolling', ['createPlan']),
     async createTreadPlan(item) {
       const payload = {
+        ...item,
         curingplan: item.planid,
-        machinename: item.treadmachine,
-        scheduledstart: item.scheduledstart,
-        plannedQuantity: item.quantity,
         status: 'inProgress',
         assetid: 7,
       };
+      console.log(item);
+      console.log(payload);
       const plan = await this.createPlan(payload);
       if (plan && plan.planid) {
         this.$router.push({

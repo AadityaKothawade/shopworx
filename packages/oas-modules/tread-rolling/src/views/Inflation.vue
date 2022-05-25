@@ -55,6 +55,7 @@ export default {
     this.loading = true;
     this.error = false;
     const plan = await this.fetchPlan(this.id);
+    console.log(plan);
     this.error = !plan;
     this.loading = false;
   },

@@ -4,7 +4,8 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
-      {{ selectedPlan.partname }}
+      <!-- {{ selectedPlan.partname }} -->
+      {{ cycletime.partname }}
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -304,7 +305,11 @@ export default {
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
+      ...this.item,
     };
+    console.log(this.cycletime);
+    console.log(this.selectedPlan);
+    console.log(this.item);
     // eslint-disable-next-line
     delete this.cycletime._id;
     this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
@@ -341,7 +346,7 @@ export default {
     disableCycleBtn() {
       const { status, actualquantity } = this.selectedPlan;
       return status !== 'inProgress'
-        || this.newQuantity === actualquantity
+        || this.newQuantity === actualquantity // diff in code
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -349,22 +354,32 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'updatePlan', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['createNewCycle', 'updatePlan', 'fetchMetalStripRecords']), // change in code
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
       const isValidFactoryCode = this.factoryCode && this.factoryCode.length === 1;
+      console.log(this.serialNumber); // Returns sno
       const isValidSerialNumber = this.serialNumber && this.serialNumber.length === 4;
+      console.log(isValidSerialNumber); // Returns true or false for valid sno
       if (isValidYy && isValidDdd && isValidFactoryCode && isValidSerialNumber) {
         this.isValidStrip = true;
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
+        console.log(this.cycletime.metalstrip);
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        console.log(records);
         const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
+        console.log(isNotTreadRecord);
         const isCarcassRecord = records
-          .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
-          .length === 1;
+          .filter((r) => {
+            console.log(r.assetid, r.partnumber, this.cycletime.carcasscode);
+            return r.assetid === 6 && r.partnumber === this.cycletime.carcasscode;
+          })
+          .length === 1; // bug present here
+        console.log(isNotTreadRecord, isCarcassRecord);
         this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        console.log(this.isValidStrip);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           const carcassCT = records.find((r) => r.assetid === 6);
@@ -415,7 +430,7 @@ export default {
       const success = await this.getServerTime();
       if (success) {
         const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
-        const result = this.createNewCycle({
+        const result = await this.createNewCycle({
           ...this.cycletime,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
           timestamp: this.serverTime,
@@ -423,7 +438,7 @@ export default {
           cyclestatus: 'inProgress',
           assetid: 7,
         });
-        this.updatePlan({
+        await this.updatePlan({
           // eslint-disable-next-line
           id: this.selectedPlan._id,
           payload: {

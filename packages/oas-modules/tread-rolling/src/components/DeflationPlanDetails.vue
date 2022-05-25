@@ -175,19 +175,19 @@
                         MIN
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtminweight }}
+                        {{ this.part.gtminweight }}
                       </v-col>
                       <v-col cols="6">
                         AVG
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtavgweight }}
+                        {{ this.part.gtavgweight }}
                       </v-col>
                       <v-col cols="6">
                         MAX
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtmaxweight }}
+                        {{ this.part.gtmaxweight }}
                       </v-col>
                     </v-row>
                   </v-col>
@@ -387,6 +387,7 @@ export default {
       ...this.cycletime,
       ...this.selectedPlan,
     };
+    console.log(this.cycletime);
     // eslint-disable-next-line
     delete this.cycletime._id;
     this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
@@ -394,6 +395,7 @@ export default {
       await this.getBusinessTime();
     }
     this.part = await this.fetchPart(this.cycletime.partnumber);
+    console.log(this.part);
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');

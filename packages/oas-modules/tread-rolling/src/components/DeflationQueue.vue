@@ -29,7 +29,7 @@
         @click="
           $router.push({
             name: 'deflation',
-            params: { id: item.planid },
+            params: { id: item.curingplan },
           })
         "
       >

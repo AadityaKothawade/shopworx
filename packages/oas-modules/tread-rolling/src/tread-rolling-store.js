@@ -120,7 +120,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -260,7 +260,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=curingplan=="${planId}"%26%26assetid==7`,
         },
         { root: true },
       );
