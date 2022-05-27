@@ -587,6 +587,8 @@ export default {
           payload: {
             actualquantity: this.newQuantity,
             status,
+            lastmetalstrip: this.cycletime.metalstrip,
+            lastcyclestart: this.serverTime,
             actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
             actualend: status === 'complete' ? this.serverTime : '',
           },
