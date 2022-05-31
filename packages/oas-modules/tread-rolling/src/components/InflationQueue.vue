@@ -62,7 +62,7 @@ export default {
         },
         {
           text: 'REMAINING TIRES',
-          value: 'remainingquantity',
+          value: 'actualquantity',
           sortable: false,
           align: 'right',
         },

@@ -190,7 +190,6 @@ export default ({
       if (records && records.length) {
         const [plan] = records;
         const { status } = plan;
-        console.log(plan);
         let curingremainingtime = 0;
         let handlingremainingtime = 0;
         if (status === 'notStarted') {
