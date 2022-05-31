@@ -23,7 +23,7 @@
         </v-col>
         <v-col md="6">
           <div class="text-uppercase text-center mb-1">
-            {{ plan.actualquantity || 0 }} / {{ plan.plannedquantity }}
+            {{ plan.actualquantity || 0 }} / {{ targetQty }}
           </div>
           <div class="text-center">
             <v-progress-circular size="80" width="5" :value="eff" rotate="-90">
@@ -43,9 +43,17 @@ export default {
   name: 'CavityCard',
   props: ['plan', 'theme'],
   computed: {
+    targetQty() {
+      let target = 0;
+      if (this.plan.status !== 'notStarted') {
+        target = (new Date().getTime() - this.plan.actualstart)
+        / ((this.plan.curingtime + this.plan.handlingtime) * 60000);
+      }
+      return this.roundOff(target);
+    },
     eff() {
-      if (this.plan.status !== 'notStarted' && this.plan.actualquantity) {
-        return this.roundOff(((this.plan.actualquantity || 0) / this.plan.plannedquantity) * 100);
+      if (this.plan.actualquantity) {
+        return this.roundOff(((this.plan.actualquantity || 0) / this.targetQty) * 100);
       }
       return 0;
     },
