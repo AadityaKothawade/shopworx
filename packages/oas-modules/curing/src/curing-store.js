@@ -119,6 +119,7 @@ export default ({
         plans = plans
           .map(async (p) => {
             const { status } = p;
+            console.log(plans);
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
             if (status === 'notStarted') {
@@ -177,17 +178,19 @@ export default ({
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
       commit('setSelectedPlan', null);
+      const assetid = 8;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=planid=="${planId}"%26%26assetid==${assetid}`,
         },
         { root: true },
       );
       if (records && records.length) {
         const [plan] = records;
         const { status } = plan;
+        console.log(plan);
         let curingremainingtime = 0;
         let handlingremainingtime = 0;
         if (status === 'notStarted') {

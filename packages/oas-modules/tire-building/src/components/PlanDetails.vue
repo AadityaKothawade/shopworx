@@ -32,7 +32,6 @@
                   single-line
                   hide-details="auto"
                 ></v-text-field>
-                {{ selectedPlan.machinename }}
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>

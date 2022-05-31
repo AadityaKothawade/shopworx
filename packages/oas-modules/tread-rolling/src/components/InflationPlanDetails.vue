@@ -307,9 +307,6 @@ export default {
       ...this.selectedPlan,
       ...this.item,
     };
-    console.log(this.cycletime);
-    console.log(this.selectedPlan);
-    console.log(this.item);
     // eslint-disable-next-line
     delete this.cycletime._id;
     this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
@@ -366,16 +363,10 @@ export default {
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
         const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
-        console.log(isNotTreadRecord);
         const isCarcassRecord = records
-          .filter((r) => {
-            console.log(r.assetid, r.partnumber, this.cycletime.carcasscode);
-            return r.assetid === 6 && r.partnumber === this.cycletime.carcasscode;
-          })
-          .length === 1; // bug present here
-        console.log(isNotTreadRecord, isCarcassRecord);
+          .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
+          .length === 1;
         this.isValidStrip = isNotTreadRecord && isCarcassRecord;
-        console.log(this.isValidStrip);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           const carcassCT = records.find((r) => r.assetid === 6);
