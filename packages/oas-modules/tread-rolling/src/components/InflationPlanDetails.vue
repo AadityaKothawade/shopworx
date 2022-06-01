@@ -342,8 +342,12 @@ export default {
     },
     disableCycleBtn() {
       const { status, actualquantity } = this.selectedPlan;
+      console.log('this.newQuantity ', this.newQuantity);
+      console.log('actualquantity ', actualquantity);
+      console.log('this.newCycleStarted ', this.newCycleStarted);
+      console.log('this.submitted ', this.submitted);
       return status !== 'inProgress'
-        || this.newQuantity === actualquantity // diff in code
+        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
