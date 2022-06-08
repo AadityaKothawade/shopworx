@@ -1,6 +1,19 @@
 <template>
   <div>
     <portal to="settings-header">
+      <v-row rows="3" style="height:100%" no-gutters>
+          <v-col class="d-flex" cols="11">
+            <v-select
+            dense
+            outlined
+            class="mt-1"
+            label="Plans"
+            :items="items"
+            v-model="selectedPlan"
+            :loading="loading"
+          ></v-select>
+          </v-col>
+        </v-row>
       <span>
         <v-btn
           small
@@ -76,6 +89,8 @@ export default {
   },
   data() {
     return {
+      items: ['Carcass Plan', 'Curing Plan'],
+      selectedPlan: 'Carcass Plan',
       fileImported: false,
       tags: null,
       file: null,
@@ -93,7 +108,7 @@ export default {
       importedColumns: null,
       invalidDataTypes: null,
       invalidPartMatrix: null,
-      masterTags: [{
+      carcassTags: [{
         tagName: 'partnumber',
         tagDescription: 'Part number',
         required: true,
@@ -114,10 +129,47 @@ export default {
         required: true,
         emgTagType: 'date',
       }],
+      curingTags: [{
+        tagName: 'partnumber',
+        tagDescription: 'Part number',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'machinename',
+        tagDescription: 'Machine name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'mouldnumber',
+        tagDescription: 'Mould',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'phase',
+        tagDescription: 'Phase',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'plannedquantity',
+        tagDescription: 'Quantity',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'scheduledstart',
+        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        required: true,
+        emgTagType: 'date',
+      }],
     };
   },
   computed: {
     ...mapGetters('planningCamso', ['partMatrixTags']),
+    masterTags() {
+      if (this.selectedPlan === 'Carcass Plan') {
+        return this.carcassTags;
+      }
+      return this.curingTags;
+    },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -199,6 +251,7 @@ export default {
     },
     async onFileChanged(e) {
       this.file = e && e !== undefined ? e : null;
+      console.log(this.file);
       if (this.file) {
         this.fileImported = true;
         await this.processFileUpload();
