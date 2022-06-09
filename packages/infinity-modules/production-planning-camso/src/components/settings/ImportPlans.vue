@@ -1,22 +1,20 @@
 <template>
   <div>
     <portal to="settings-header">
-      <v-row rows="3" style="height:100%" no-gutters>
-          <v-col class="d-flex" cols="11">
-            <v-select
-            dense
-            outlined
-            class="mt-1"
-            label="Plans"
-            :items="items"
-            v-model="selectedPlan"
-            :loading="loading"
-          ></v-select>
-          </v-col>
-        </v-row>
-      <span>
+      <div class="d-flex align-center">
+        <v-select
+        hide-details
+        small
+        dense
+        outlined
+        color="primary"
+        class="mt-1"
+        :items="items"
+        v-model="selectedPlan"
+        :loading="loading"
+    ></v-select>
         <v-btn
-          small
+          large
           outlined
           color="primary"
           class="text-none"
@@ -30,7 +28,7 @@
           ></v-icon>
         {{ $t('planning.downloadCsvTemplate') }}
         </v-btn>
-      </span>
+      </div>
     </portal>
     <v-responsive :max-width="400">
       <v-file-input
