@@ -295,7 +295,7 @@ export default {
     },
     async fetchReport(value) {
       if (this.data.config.hasOwnProperty('reportType')) {
-        this.selectedReport = this.data.config.reportType;
+        this.selectedReport = this.selectedReport || this.data.config.reportType;
       }
       let newObj = {};
       if (value) {
