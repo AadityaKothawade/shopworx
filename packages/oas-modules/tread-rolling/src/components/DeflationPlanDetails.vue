@@ -350,7 +350,6 @@ export default {
         diff: 0,
       },
       newCycleStarted: false,
-      newQuantity: 0,
       batchRules: [
         (v) => !!v || 'Required',
       ],
@@ -378,7 +377,8 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (!!v && v >= Math.abs(this.acttrweight)) || 'Weight is invalid',
+        // eslint-disable-next-line
+        (v) => (!!v && v >0 && v <= 2*this.part.gtavgweight) || 'Weight is invalid',
       ],
     };
   },
@@ -390,7 +390,6 @@ export default {
     console.log(this.cycletime);
     // eslint-disable-next-line
     delete this.cycletime._id;
-    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -428,15 +427,16 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status, actualquantity } = this.selectedPlan;
-      return status !== 'inProgress'
-        || this.newQuantity === actualquantity
+      const { status } = this.selectedPlan;
+      return status === 'complete'
+        || status === 'abort'
         || this.newCycleStarted
         || !this.submitted;
     },
     weightColor() {
       let color = 'info';
       const { actgtweight } = this.cycletime;
+      console.log(actgtweight, 'actgtweight');
       if (actgtweight) {
         const { gtavgweight } = this.selectedPlan;
         if (actgtweight) {
@@ -460,7 +460,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'updatePlan', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -495,7 +495,7 @@ export default {
           };
           let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
-          this.acttrweight = diff;
+          // this.acttrweight = diff;
           if (diff === 0) {
             this.trWeightDiff = {
               inference: 'okay',
@@ -559,7 +559,7 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          text: `${time}: New cycle initialized!`,
           color: 'success',
           icon: 'mdi-check-circle-outline',
         };
@@ -570,7 +570,6 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await this.updateCycle({
           id: this.cycletimeId,
           payload: {
@@ -579,18 +578,6 @@ export default {
             cycleend: this.serverTime,
             cyclestatus: 'complete',
             assetid: 7,
-          },
-        });
-        this.updatePlan({
-          // eslint-disable-next-line
-          id: this.selectedPlan._id,
-          payload: {
-            actualquantity: this.newQuantity,
-            status,
-            lastmetalstrip: this.cycletime.metalstrip,
-            lastcyclestart: this.serverTime,
-            actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
-            actualend: status === 'complete' ? this.serverTime : '',
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -612,7 +599,6 @@ export default {
           };
           this.newCycleStarted = false;
           this.submitted = true;
-          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,
