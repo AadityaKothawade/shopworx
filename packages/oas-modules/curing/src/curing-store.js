@@ -448,7 +448,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pidparameters',
-          query: `?query=partnumber=="${pid}`,
+          query: `?query=partnumber=="${pid}"`,
         },
         { root: true },
       );
