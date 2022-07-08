@@ -9,6 +9,7 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
+      {{ this.cycletime.moldcategory }}
       {{ selectedPlan.partname }}
       <view-parameters :plan="selectedPlan" />
     </v-card-title>
@@ -130,6 +131,17 @@
                   hide-details="auto"
                   @change="onMoldChange"
                 ></v-select>
+                <!-- <v-text-field
+                dense
+                outlined
+                v-model="cycletime.moldnumber"
+                disabled
+                single-line
+                hide-details="auto"
+                item-text="moldnumber"
+                item-value="moldnumber">
+                </v-text-field> -->
+                {{ cycletime.moldnumber}}
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>
@@ -149,6 +161,7 @@
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
+              {{ cycletime.moldcategory }}
             </v-row>
             <v-divider class="my-2"></v-divider>
             <v-row class="pl-4">
@@ -394,6 +407,7 @@ export default {
       const runningPlans = await this.fetchMachinePlans({
         planid: this.selectedPlan.planid,
         machinename: this.selectedPlan.machinename,
+        moldnumber: this.selectedPlan.moldnumber,
         status: 'inProgress',
       });
       if (lastCycle) {

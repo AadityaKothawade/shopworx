@@ -12,6 +12,10 @@
             Schedule
           </div>
           <div class="mb-4">
+            <span v-if="machine.plan">
+              {{ machine.plan.plannedquantity }}
+            </span>
+            <span v-else>-</span>
           </div>
           <div class="text-uppercase">
             Cycle start
@@ -24,7 +28,7 @@
           <div class="text-uppercase text-center mb-1">
             <span v-if="machine.plan">
               {{ machine.plan.actualquantity || 0 }}
-            / {{ machine.plan.plannedquantity || 0 }}
+            / {{targetQty || 0 }}
             </span>
             <span v-else>0/0</span>
           </div>
@@ -48,10 +52,18 @@ export default {
   props: ['machine'],
   computed: {
     ...mapState('camsoDashboard', ['curingPlans']),
+    targetQty() {
+      let target = 0;
+      if (this.machine.plan.status !== 'notStarted') {
+        target = (new Date().getTime() - this.machine.plan.actualstart)
+        / ((this.machine.plan.curingtime + this.machine.plan.handlingtime) * 60000);
+      }
+      return this.roundOff(target);
+    },
     eff() {
       if (this.machine.plan && this.machine.plan.actualquantity) {
         return this.roundOff(((this.machine.plan.actualquantity || 0)
-        / this.machine.plan.plannedquantity) * 100);
+        / this.targetQty) * 100);
       }
       return 0;
     },
