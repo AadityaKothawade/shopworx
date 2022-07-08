@@ -1,5 +1,14 @@
 <template>
-  <v-menu
+  <v-container>
+    <v-select
+      :items="lines"
+      label="LINE"
+      v-model="selectedLine"
+      @change="save"
+    >
+    </v-select>
+  </v-container>
+  <!--<v-menu
     v-model="menu"
     :close-on-content-click="false"
     :close-on-click="false"
@@ -27,7 +36,7 @@
         <v-btn class="text-none" color="primary" text @click="save">Save</v-btn>
       </v-card-actions>
     </v-card>
-  </v-menu>
+  </v-menu> -->
 </template>
 
 <script>
