@@ -119,7 +119,7 @@
                 </div>
               </v-col>
               <v-col cols="8">
-                <v-select
+                <!-- <v-select
                   dense
                   outlined
                   :items="molds"
@@ -130,8 +130,8 @@
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
-                ></v-select>
-                <!-- <v-text-field
+                ></v-select> -->
+                <v-text-field
                 dense
                 outlined
                 v-model="cycletime.moldnumber"
@@ -140,8 +140,7 @@
                 hide-details="auto"
                 item-text="moldnumber"
                 item-value="moldnumber">
-                </v-text-field> -->
-                {{ cycletime.moldnumber}}
+                </v-text-field>
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>
@@ -161,7 +160,6 @@
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
-              {{ cycletime.moldcategory }}
             </v-row>
             <v-divider class="my-2"></v-divider>
             <v-row class="pl-4">
@@ -370,6 +368,7 @@ export default {
         ...this.cycletime,
         ...this.selectedPlan,
       };
+      this.getMoldNumber(this.cycletime.moldnumber);
       await this.setInProgressCycle();
       await this.fetchDowntimes();
       // eslint-disable-next-line
@@ -392,6 +391,10 @@ export default {
         machinename: this.cycletime.machinename,
       });
       this.downtime = !!this.downtimeRecord;
+    },
+    getMoldNumber(e) {
+      this.mold = this.molds.find((m) => m.moldname === e);
+      this.cycletime.moldcategory = this.mold?.moldcategory;
     },
     onMoldChange(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);

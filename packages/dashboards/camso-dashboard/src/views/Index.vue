@@ -105,6 +105,10 @@ export default {
       this.$router.replace({ query: payload }).catch(() => {});
       this.setConfig(JSON.parse(config));
       this.setSelectedTheme(theme);
+      if (theme === 'dark') {
+        console.log('inside localstorage ', theme);
+        localStorage.setItem('dark', true);
+      }
       console.log(theme, 'ffff');
     },
   },
