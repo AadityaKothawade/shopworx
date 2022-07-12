@@ -28,19 +28,21 @@ export default {
   },
   data() {
     return {
-      loading: false,
       fetching: false,
       submitted: false,
     };
   },
   async created() {
     this.fetching = true;
+    this.setLoading(true);
     await this.fetchLines();
     const line = localStorage.getItem('curingLine');
     if (line && this.lines.includes(line)) {
       this.setLine(this.lines[0]);
     }
+    this.setQueryParams();
     this.fetching = false;
+    this.setLoading(false);
   },
   watch: {
     line() {
@@ -69,6 +71,7 @@ export default {
   computed: {
     ...mapState('webApp', ['config', 'storageLocation']),
     ...mapState('camsoDashboard', [
+      'loading',
       'line',
       'lines',
       'selectedTheme',
@@ -105,11 +108,6 @@ export default {
       this.$router.replace({ query: payload }).catch(() => {});
       this.setConfig(JSON.parse(config));
       this.setSelectedTheme(theme);
-      if (theme === 'dark') {
-        console.log('inside localstorage ', theme);
-        localStorage.setItem('dark', true);
-      }
-      console.log(theme, 'ffff');
     },
   },
 };

@@ -31,7 +31,7 @@ export default ({
     setPlanCount: set('planCount'),
     setSelectedLine: set('SelectedLine'),
     setSelectedPlan: set('selectedPlan'),
-    setSelectedTheme: set('SelectedTheme'),
+    setSelectedTheme: set('selectedTheme'),
   },
   actions: {
     fetchLines: async ({ commit, dispatch }) => {
@@ -144,7 +144,6 @@ export default ({
       if (records && records.length) {
         return records[0];
       }
-      // console.log(this.records);
       return null;
     },
     fetchMachines: async ({ dispatch }, { linename }) => {
