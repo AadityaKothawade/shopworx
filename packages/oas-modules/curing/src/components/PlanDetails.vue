@@ -393,13 +393,13 @@ export default {
       this.downtime = !!this.downtimeRecord;
     },
     getMoldNumber(e) {
-      this.mold = this.molds.find((m) => m.moldname === e);
-      this.cycletime.moldcategory = this.mold?.moldcategory;
-    },
-    onMoldChange(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;
     },
+    // onMoldChange(e) {
+    //   this.mold = this.molds.find((m) => m.moldnumber === e);
+    //   this.cycletime.moldcategory = this.mold?.moldcategory;
+    // },
     async setInProgressCycle() {
       this.submitted = false;
       this.runningPlans = false;
