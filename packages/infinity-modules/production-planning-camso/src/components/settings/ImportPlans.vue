@@ -141,7 +141,7 @@ export default {
         tagName: 'mouldnumber',
         tagDescription: 'Mould',
         required: true,
-        emgTagType: 'int',
+        emgTagType: 'string',
       }, {
         tagName: 'phase',
         tagDescription: 'Phase',
