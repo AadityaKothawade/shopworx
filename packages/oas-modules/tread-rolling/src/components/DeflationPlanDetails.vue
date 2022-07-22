@@ -387,14 +387,12 @@ export default {
       ...this.cycletime,
       ...this.selectedPlan,
     };
-    console.log(this.cycletime);
     // eslint-disable-next-line
     delete this.cycletime._id;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
     this.part = await this.fetchPart(this.cycletime.partnumber);
-    console.log(this.part);
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
@@ -436,7 +434,6 @@ export default {
     weightColor() {
       let color = 'info';
       const { actgtweight } = this.cycletime;
-      console.log(actgtweight, 'actgtweight');
       if (actgtweight) {
         const { gtavgweight } = this.selectedPlan;
         if (actgtweight) {
@@ -495,7 +492,6 @@ export default {
           };
           let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
-          // this.acttrweight = diff;
           if (diff === 0) {
             this.trWeightDiff = {
               inference: 'okay',

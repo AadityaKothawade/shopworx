@@ -119,7 +119,6 @@ export default ({
         plans = plans
           .map(async (p) => {
             const { status } = p;
-            console.log(plans);
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
             if (status === 'notStarted') {

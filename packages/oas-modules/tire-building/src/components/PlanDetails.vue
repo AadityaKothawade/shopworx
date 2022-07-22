@@ -285,12 +285,10 @@ export default {
   },
   async created() {
     this.fetching = true;
-    console.log(this.cycletime);
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
     };
-    console.log(this.selectedPlan);
     // eslint-disable-next-line
     delete this.cycletime._id;
     this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
