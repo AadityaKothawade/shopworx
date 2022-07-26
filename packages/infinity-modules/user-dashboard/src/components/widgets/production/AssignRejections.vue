@@ -374,7 +374,9 @@ export default {
       const { id, hour } = item;
       let { payload } = item;
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      payload = { ...payload, reason };
+      const { assetid } = this.machines
+        .find((mac) => mac.machinename === this.production.machinename);
+      payload = { ...payload, reason, assetid };
       const updated = await this.updateRecordById({
         elementName: 'rejection',
         id,
