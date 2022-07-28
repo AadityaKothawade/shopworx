@@ -18,6 +18,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   v-model="cycletime.batchnumber"
@@ -34,6 +35,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   v-model="cycletime.lotnumber"
@@ -50,6 +52,7 @@
               </v-col>
               <v-col cols="2">
                 <v-text-field
+                  type="text"
                   dense
                   outlined
                   :disabled="loading || submitted"
@@ -172,19 +175,19 @@
                         MIN
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtminweight }}
+                        {{ this.part.gtminweight }}
                       </v-col>
                       <v-col cols="6">
                         AVG
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtavgweight }}
+                        {{ this.part.gtavgweight }}
                       </v-col>
                       <v-col cols="6">
                         MAX
                       </v-col>
                       <v-col cols="6">
-                        {{ selectedPlan.gtmaxweight }}
+                        {{ this.part.gtmaxweight }}
                       </v-col>
                     </v-row>
                   </v-col>
@@ -276,15 +279,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+     <v-snackbar
         text
+        absolute
+        top
+        right
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        :timeout="10000"
+        width="40%"
+        :color="alert.color"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+        <v-btn
+          text
+          v-bind="attrs"
+          :color="alert.color"
+          @click="alert.show = false"
+        >
+        <v-icon>
+            mdi-close
+          </v-icon>
+        </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -303,10 +324,12 @@ export default {
       fetching: false,
       loading: false,
       cardHeight: '52px',
+      acttrweight: 0,
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       part: null,
       submitted: false,
@@ -329,15 +352,12 @@ export default {
       newCycleStarted: false,
       batchRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       lotRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       stripRules: [
         (v) => !!v || 'Required',
-        (v) => (v && (v.length === 4) && v >= 0) || 'Invalid',
       ],
       yyRules: [
         (v) => !!v || 'Required',
@@ -357,7 +377,8 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (!!v && v <= this.selectedPlan.gtmaxweight && v >= this.cycletime.carcassweight) || 'Weight is invalid',
+        // eslint-disable-next-line
+        (v) => (!!v && v >0 && v <= 2*this.part.gtavgweight) || 'Weight is invalid',
       ],
     };
   },
@@ -383,7 +404,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -465,7 +487,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           let diff = (this.cycletime.acttrweight || 0) - this.selectedPlan.trweight;
           diff = Math.round((diff + Number.EPSILON) * 100) / 100;
@@ -485,7 +508,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -532,7 +556,8 @@ export default {
         this.alert = {
           show: true,
           text: `${time}: New cycle initialized!`,
-          type: 'success',
+          color: 'success',
+          icon: 'mdi-check-circle-outline',
         };
         this.clear();
       }
@@ -565,7 +590,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.newCycleStarted = false;
           this.submitted = true;
@@ -573,7 +599,8 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }

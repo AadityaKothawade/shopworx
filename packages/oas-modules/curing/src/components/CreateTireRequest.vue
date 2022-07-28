@@ -37,6 +37,7 @@
           suffix="mins"
           :disabled="loading"
           v-model.number="readyTime"
+          :rules="gtreadytimeRules"
           autocomplete="off"
           label="GT Ready Time"
         ></v-text-field>
@@ -68,6 +69,10 @@ export default {
       dialog: false,
       loading: false,
       readyTime: 0,
+      gtreadytimeRules: [
+        (v) => !!v || 'Required',
+        (v) => (v && v <= 1000) || 'Invalid',
+      ],
     };
   },
   methods: {

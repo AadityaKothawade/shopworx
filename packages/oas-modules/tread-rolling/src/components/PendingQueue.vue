@@ -50,7 +50,7 @@ export default {
         },
         {
           text: 'PID DESCRIPTION',
-          value: 'partname',
+          value: 'partnumber',
           sortable: false,
         },
         {
@@ -75,15 +75,16 @@ export default {
     ...mapState('treadRolling', [
       'pendingLoading',
       'pendingQueue',
+      'selectedPlan',
     ]),
   },
   methods: {
     ...mapActions('treadRolling', ['createPlan']),
-    async createTreadPlan(item) {
+    async createTreadPlan({ _id, ...item }) {
       const payload = {
+        ...item,
         curingplan: item.planid,
-        machinename: item.treadmachine,
-        scheduledstart: item.scheduledstart,
+        status: 'inProgress',
         assetid: 7,
       };
       const plan = await this.createPlan(payload);

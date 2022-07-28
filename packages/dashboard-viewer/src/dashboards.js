@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import LiveShopfloor from '@shopworx/live-shopfloor';
+import CamsoDashboard from '@shopworx/camso-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
@@ -10,6 +11,12 @@ import router from './router';
 import i18n from './i18n';
 
 Vue.use(LiveShopfloor, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CamsoDashboard, {
   router,
   store,
   i18n,

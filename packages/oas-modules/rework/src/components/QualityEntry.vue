@@ -382,7 +382,7 @@ export default {
         this.fetching = true;
         this.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.metalstrip);
-        const curingRecord = records.find((r) => r.assetid === 8);
+        const curingRecord = records.find((r) => r.assetid === 7);
         this.isValidStrip = !!curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
