@@ -85,6 +85,7 @@
     "qty": "Qty",
     "remark": "Remark",
     "modifiedAt": "Modified at",
+    "modifiedBy": "Modified by",
     "date": "Date",
     "remarksOptional": "Remarks (Optional)",
     "addRejection": "Add rejection",
