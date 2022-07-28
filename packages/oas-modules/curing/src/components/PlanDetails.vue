@@ -9,6 +9,7 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
+      {{ this.cycletime.moldcategory }}
       {{ selectedPlan.partname }}
       <view-parameters :plan="selectedPlan" />
     </v-card-title>
@@ -118,7 +119,7 @@
                 </div>
               </v-col>
               <v-col cols="8">
-                <v-select
+                <!-- <v-select
                   dense
                   outlined
                   :items="molds"
@@ -129,7 +130,17 @@
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
-                ></v-select>
+                ></v-select> -->
+                <v-text-field
+                dense
+                outlined
+                v-model="cycletime.moldnumber"
+                disabled
+                single-line
+                hide-details="auto"
+                item-text="moldnumber"
+                item-value="moldnumber">
+                </v-text-field>
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>
@@ -214,15 +225,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+      <v-snackbar
         text
+        absolute
+        top
+        right
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        :timeout="10000"
+        width="40%"
+        :color="alert.color"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+        <v-btn
+        text
+        v-bind="attrs"
+        :color="alert.color"
+        @click="alert.show = false"
+        >
+        <v-icon>
+            mdi-close
+          </v-icon>
+        </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -258,7 +287,8 @@ export default {
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       submitted: false,
       yy: '',
@@ -303,7 +333,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -337,6 +368,7 @@ export default {
         ...this.cycletime,
         ...this.selectedPlan,
       };
+      this.getMoldNumber(this.cycletime.moldnumber);
       await this.setInProgressCycle();
       await this.fetchDowntimes();
       // eslint-disable-next-line
@@ -360,10 +392,14 @@ export default {
       });
       this.downtime = !!this.downtimeRecord;
     },
-    onMoldChange(e) {
+    getMoldNumber(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;
     },
+    // onMoldChange(e) {
+    //   this.mold = this.molds.find((m) => m.moldnumber === e);
+    //   this.cycletime.moldcategory = this.mold?.moldcategory;
+    // },
     async setInProgressCycle() {
       this.submitted = false;
       this.runningPlans = false;
@@ -374,6 +410,7 @@ export default {
       const runningPlans = await this.fetchMachinePlans({
         planid: this.selectedPlan.planid,
         machinename: this.selectedPlan.machinename,
+        moldnumber: this.selectedPlan.moldnumber,
         status: 'inProgress',
       });
       if (lastCycle) {
@@ -418,13 +455,15 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
         } else {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -475,14 +514,16 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.submitted = true;
         } else {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }
@@ -521,7 +562,7 @@ export default {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '42px';
         } else {
           this.cardHeight = '52x';
         }

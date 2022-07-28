@@ -41,7 +41,7 @@
 import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
-  name: 'TreadFilters',
+  name: 'CuringFilters',
   data() {
     return {
       menu: false,

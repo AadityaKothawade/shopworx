@@ -5,6 +5,7 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
+      <!-- {{ cycletime.partname }} -->
       <add-building-material
         :disabled="loading || submitted"
         :part="cycletime.partnumber"

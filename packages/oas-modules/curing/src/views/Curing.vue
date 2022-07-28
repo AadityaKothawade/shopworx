@@ -78,6 +78,11 @@ export default {
         value: 'lastmetalstrip',
         sortable: false,
       }, {
+        text: 'TIRE DESCRIPTION',
+        value: 'partname',
+        sortable: false,
+      },
+      {
         text: 'PLANNED QTY',
         value: 'plannedquantity',
         sortable: false,

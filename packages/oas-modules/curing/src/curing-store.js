@@ -177,11 +177,12 @@ export default ({
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
       commit('setSelectedPlan', null);
+      const assetid = 8;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=planid=="${planId}"%26%26assetid==${assetid}`,
         },
         { root: true },
       );
@@ -317,9 +318,9 @@ export default ({
       return null;
     },
 
-    fetchPartPlans: async ({
+    fetchPendingMachinePlans: async ({
       dispatch, state, rootState, getters,
-    }, { pid, planid }) => {
+    }, { machinename, planid }) => {
       const { line } = state;
       const { calendar: { businessTime: { date } } } = rootState;
       const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
@@ -330,7 +331,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26partnumber=="${pid}"%26%26status=="notStarted"`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
         },
         { root: true },
       );
@@ -446,7 +447,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pidparameters',
-          query: `?query=partnumber=="${pid}`,
+          query: `?query=partnumber=="${pid}"`,
         },
         { root: true },
       );

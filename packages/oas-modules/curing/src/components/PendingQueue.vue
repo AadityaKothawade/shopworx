@@ -45,13 +45,13 @@ export default {
     };
   },
   async created() {
-    this.plans = await this.fetchPartPlans({
-      pid: this.plan.partnumber,
+    this.plans = await this.fetchPendingMachinePlans({
+      machinename: this.plan.machinename,
       planid: this.plan.planid,
     });
   },
   methods: {
-    ...mapActions('curing', ['fetchPartPlans']),
+    ...mapActions('curing', ['fetchPendingMachinePlans']),
     onRequestCreated(plan, n) {
       this.$set(this.plans, n, {
         ...this.plans[n],
