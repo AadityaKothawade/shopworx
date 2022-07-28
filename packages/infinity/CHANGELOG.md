@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* **Camso-dashboard:** Changing the title from Camso Dashboard to Curing Dashboard ([6f7d14a](https://bitbucket.org/entrib/shopworx/commits/6f7d14a615ee365dbd56ddaa0f7ab0ecf285c60c))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 

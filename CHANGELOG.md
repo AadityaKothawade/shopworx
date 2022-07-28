@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* ** Camso-Dashboard:** Added the fix of displaying the plans of current date in dashboard ([1df9c06](https://bitbucket.org/entrib/shopworx/commits/1df9c064c56497aad07b9c49ccd61d786e313dd3))
+* ** Rework:** Set curing records assetid to 7 ([810d80f](https://bitbucket.org/entrib/shopworx/commits/810d80f96e3f6464ccda1aec1f92637a4b2fc67d))
+* **Camso-dashboard:** Changing the title from Camso Dashboard to Curing Dashboard ([6f7d14a](https://bitbucket.org/entrib/shopworx/commits/6f7d14a615ee365dbd56ddaa0f7ab0ecf285c60c))
+* **Camso-dashboard:** Fixed mold number issue ([5d6b2ce](https://bitbucket.org/entrib/shopworx/commits/5d6b2ce6d1c7799bd547863e66ba6f9596795997))
+* **Cavity-card:** Made some minor code improvements in the code ([a439b71](https://bitbucket.org/entrib/shopworx/commits/a439b710ca59552f7226b693a2c4b5a356ee1bf9))
+* **Curing:** Tires to be produced will get displayed on selection of the same machine ([4c18bbc](https://bitbucket.org/entrib/shopworx/commits/4c18bbc4fe2c94a0fc9679dede04b1096aa837b5))
+* **dashboard-viewer:** fixed sessoin expiry ([a42f68b](https://bitbucket.org/entrib/shopworx/commits/a42f68bf7042f8963698be6a37da1d03a0f4f7b8))
+* **Inflation-Plan-details:** New cycle button was not getting enabled after submit button ([1ce06ca](https://bitbucket.org/entrib/shopworx/commits/1ce06cae71f03ed4d25c7f2d37d1bc72fc327bbd))
+* **ProcessDashboard:** query to report based on selected report name ([69306cf](https://bitbucket.org/entrib/shopworx/commits/69306cf02d037942111a5e0a11e4d35657e208fa))
+* **tread-rolling:** On clicking the stop tire button, the plan gets removed from curing and inflation queue as well ([fc8ac55](https://bitbucket.org/entrib/shopworx/commits/fc8ac552138a3b13dfc6f838660ecd31ddd4a909))
+
+
+### Features
+
+* **ImportPlans:** Added csv download file for carcass and curing plans ([b58e4dd](https://bitbucket.org/entrib/shopworx/commits/b58e4ddf488fb95da6c3fa66e3867c060b3dcef8))
+* **Inflation-queue:** Queue gets empty when remianing tires become 0 ([5ee28e3](https://bitbucket.org/entrib/shopworx/commits/5ee28e31f1c75970ce0e2e5dc636a6d32c682a82))
+* **origin-idap:** added Origin portal for IU ([27f6bed](https://bitbucket.org/entrib/shopworx/commits/27f6bedfcd399d0fdad70584d435fa53d4dfa324))
+* **production-planning-camso:** Aligned the import plans  with csv download button ([fd533eb](https://bitbucket.org/entrib/shopworx/commits/fd533eb0b514fc085eb639cd9f0c946e09755dad))
+* **rework:** updated validation to support min 0 rework qty ([5188085](https://bitbucket.org/entrib/shopworx/commits/5188085514b89bb9d105dc1dd6732804aaf63823))
+
+
+### Reverts
+
+* Revert "Fix(Cavity-card): Fixed the % issue in the cavity card" ([c81ae9e](https://bitbucket.org/entrib/shopworx/commits/c81ae9e5ae0bcc6382d2005a8c3d8b9aec39e120))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 
