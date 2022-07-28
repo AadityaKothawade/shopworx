@@ -43,9 +43,13 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+// eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
 
 export default {
@@ -313,6 +317,7 @@ export default {
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
+          // eslint-disable-next-line
           com.componentname = data[0].chinesedescription;
         }
         return com;
