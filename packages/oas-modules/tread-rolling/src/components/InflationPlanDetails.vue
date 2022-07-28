@@ -4,7 +4,8 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
-      {{ selectedPlan.partname }}
+      <!-- {{ selectedPlan.partname }} -->
+      {{ cycletime.partname }}
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -219,15 +220,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+      <v-snackbar
+        right
+        absolute
+        top
         text
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        width="40%"
+        :color="alert.color"
+        :timeout="10000"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+          <v-btn
+            text
+            :color="alert.color"
+            v-bind="attrs"
+            @click="alert.show = false"
+          >
+          <v-icon>
+            mdi-close
+          </v-icon>
+          </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -249,7 +268,8 @@ export default {
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       submitted: false,
       yy: '',
@@ -285,9 +305,11 @@ export default {
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
+      ...this.item,
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
+    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -302,7 +324,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -318,9 +341,14 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status } = this.selectedPlan;
-      return status === 'complete'
-        || status === 'abort'
+      const { status, actualquantity } = this.selectedPlan;
+      console.log('this.newQuantity ', this.newQuantity);
+      console.log('staus ', status);
+      console.log('actualquantity ', actualquantity);
+      console.log('this.newCycleStarted ', this.newCycleStarted);
+      console.log('this.submitted ', this.submitted);
+      return status !== 'inProgress'
+        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -328,7 +356,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['createNewCycle', 'updatePlan', 'fetchMetalStripRecords']), // change in code
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -351,14 +379,16 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
         } else {
           this.cycletime.carcassweight = '';
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -380,8 +410,9 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized!`,
-          type: 'success',
+          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          color: 'success',
+          icon: 'mdi-check-circle-outline',
         };
         this.clear();
       }
@@ -390,28 +421,46 @@ export default {
       this.loading = true;
       const success = await this.getServerTime();
       if (success) {
-        const result = this.createNewCycle({
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
+        const result = await this.createNewCycle({
           ...this.cycletime,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
           timestamp: this.serverTime,
           cyclestart: this.serverTime,
           cyclestatus: 'inProgress',
+          lastmetalstrip: this.cycletime.metalstrip,
+          lastcyclestart: this.serverTime,
           assetid: 7,
+        });
+        await this.updatePlan({
+          // eslint-disable-next-line
+          id: this.selectedPlan._id,
+          payload: {
+            actualquantity: this.newQuantity,
+            status,
+            lastmetalstrip: this.cycletime.metalstrip,
+            lastcyclestart: this.serverTime,
+            actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+            actualend: status === 'complete' ? this.serverTime : '',
+          },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.newCycleStarted = false;
           this.submitted = true;
+          this.newQuantity += 1;
         } else {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }

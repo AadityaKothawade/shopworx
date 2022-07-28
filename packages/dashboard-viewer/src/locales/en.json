@@ -77,6 +77,7 @@
   },
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
+    "camsoDashboard": "Curing Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",

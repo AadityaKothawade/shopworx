@@ -29,7 +29,7 @@
         @click="
           $router.push({
             name: 'deflation',
-            params: { id: item.planid },
+            params: { id: item.curingplan },
           })
         "
       >
@@ -122,10 +122,10 @@ export default {
     },
     getRowColor(plan) {
       const { remainingtime } = plan;
-      if (remainingtime > -10) {
+      if (remainingtime < 10) {
         return 'error';
       }
-      if (remainingtime <= -10 && remainingtime > -20) {
+      if (remainingtime >= 10 && remainingtime < 20) {
         return 'warning';
       }
       return 'success';
