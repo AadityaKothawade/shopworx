@@ -1,0 +1,11 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Features
+
+* **origin-idap:** added Origin portal for IU ([27f6bed](https://bitbucket.org/entrib/shopworx/commits/27f6bedfcd399d0fdad70584d435fa53d4dfa324))

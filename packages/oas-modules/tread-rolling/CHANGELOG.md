@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* ** Rework:** Set curing records assetid to 7 ([810d80f](https://bitbucket.org/entrib/shopworx/commits/810d80f96e3f6464ccda1aec1f92637a4b2fc67d))
+* **Inflation-Plan-details:** New cycle button was not getting enabled after submit button ([1ce06ca](https://bitbucket.org/entrib/shopworx/commits/1ce06cae71f03ed4d25c7f2d37d1bc72fc327bbd))
+* **tread-rolling:** On clicking the stop tire button, the plan gets removed from curing and inflation queue as well ([fc8ac55](https://bitbucket.org/entrib/shopworx/commits/fc8ac552138a3b13dfc6f838660ecd31ddd4a909))
+
+
+### Features
+
+* **Inflation-queue:** Queue gets empty when remianing tires become 0 ([5ee28e3](https://bitbucket.org/entrib/shopworx/commits/5ee28e31f1c75970ce0e2e5dc636a6d32c682a82))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 
