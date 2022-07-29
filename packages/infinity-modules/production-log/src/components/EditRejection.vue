@@ -23,6 +23,7 @@
         quantity: item.quantity,
         reasonname: item.reasonname,
         remark: item.remark,
+        editedBy: item.editedBy,
       },
     })">
       <v-card>
@@ -42,9 +43,11 @@
             class="mt-1"
             :suffix="$t('production.pieces')"
             :rules="[(v) => (
-              v > 0 &&
+              (v > 0 &&
               Number.isInteger(Number(v)) > 0
-              && parseInt(v, 10) <= acceptedQty
+              && parseInt(v, 10) <= acceptedQty) || (this.isAdmin && v >= 0 &&
+              Number.isInteger(Number(v)) >= 0
+              && parseInt(v, 10) <= acceptedQty)
             )
               || $t('production.validations.quantity')]"
           ></v-text-field>
@@ -99,6 +102,8 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
+
 export default {
   name: 'EditRejection',
   props: {
@@ -134,10 +139,14 @@ export default {
       dialog: false,
     };
   },
+  computed: {
+    ...mapGetters('user', ['fullName', 'isAdmin']),
+  },
   watch: {
     dialog(val) {
       if (val) {
         this.item = { ...this.rejection };
+        this.item.editedBy = this.fullName;
       }
     },
     updated(val) {

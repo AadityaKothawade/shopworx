@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* **Camso-dashboard:** Fixed mold number issue ([5d6b2ce](https://bitbucket.org/entrib/shopworx/commits/5d6b2ce6d1c7799bd547863e66ba6f9596795997))
+* **Curing:** Tires to be produced will get displayed on selection of the same machine ([4c18bbc](https://bitbucket.org/entrib/shopworx/commits/4c18bbc4fe2c94a0fc9679dede04b1096aa837b5))
+
+
+### Reverts
+
+* Revert "Fix(Cavity-card): Fixed the % issue in the cavity card" ([c81ae9e](https://bitbucket.org/entrib/shopworx/commits/c81ae9e5ae0bcc6382d2005a8c3d8b9aec39e120))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 **Note:** Version bump only for package @shopworx/curing

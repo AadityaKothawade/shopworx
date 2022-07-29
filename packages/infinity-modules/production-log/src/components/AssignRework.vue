@@ -67,7 +67,7 @@
                 <v-col cols="12" sm="4">
                   <validation-provider
                     name="reworkQuantity"
-                    :rules="`required|numeric|min_value:1|max_value:${production.accepted}`"
+                    :rules="`required|numeric|min_value:0|max_value:${production.accepted}`"
                     #default="{ errors }"
                   >
                     <v-text-field

@@ -28,6 +28,7 @@ export default {
   },
   data() {
     return {
+      loading: false,
       sseClient: null,
       timeout: null,
       timeInterval: null,

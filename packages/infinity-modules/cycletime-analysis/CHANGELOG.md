@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+**Note:** Version bump only for package @shopworx/cycletime-analysis
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 **Note:** Version bump only for package @shopworx/cycletime-analysis

@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Features
+
+* **ImportPlans:** Added csv download file for carcass and curing plans ([b58e4dd](https://bitbucket.org/entrib/shopworx/commits/b58e4ddf488fb95da6c3fa66e3867c060b3dcef8))
+* **production-planning-camso:** Aligned the import plans  with csv download button ([fd533eb](https://bitbucket.org/entrib/shopworx/commits/fd533eb0b514fc085eb639cd9f0c946e09755dad))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 **Note:** Version bump only for package @shopworx/production-planning-camso

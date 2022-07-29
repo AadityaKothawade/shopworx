@@ -120,7 +120,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -150,14 +150,14 @@ export default ({
               ...p,
               ...cp,
               remainingtime,
-              remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
+              remainingquantity: p.plannedquantity - (p.actualquantity || 0),
             };
           });
         plans = await Promise.all(plans);
         plans = plans.filter((p) => (
-          p.remainingtime <= time
-          && (p.status !== 'complete'
-            || p.status !== 'abort')));
+          p.remainingtime <= time && p.remainingquantity !== 0
+          && (p.status === 'inProgress'
+          || p.status !== 'abort')));
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
@@ -167,7 +167,7 @@ export default ({
       commit('setInflationLoading', false);
     },
 
-    fetchDeflationQueue: async ({ commit, dispatch, state }, {
+    fetchDeflationQueue: async ({ commit, dispatch }, {
       machine,
       min,
       max,
@@ -176,7 +176,7 @@ export default ({
       commit('setDeflationError', false);
       // TODO: Auto populate asset id
       const assetid = 7;
-      const { time } = state;
+      // const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
@@ -201,8 +201,8 @@ export default ({
               cycletime: parseFloat(p.curingtime, 10) + parseFloat(p.handlingtime, 10),
               remainingquantity: p.plannedquantity - p.actualquantity,
             };
-          })
-          .filter((p) => p.remainingtime <= time);
+          });
+          // .filter((p) => p.remainingtime <= time);
         commit('setDeflationQueue', plans);
         commit('setDeflationError', false);
       } else {
@@ -260,7 +260,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=curingplan=="${planId}"%26%26assetid==7`,
         },
         { root: true },
       );
