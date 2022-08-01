@@ -9,9 +9,10 @@
     "packages/oas",
     "packages/oas-modules/*",
     "packages/origin",
+    "packages/origin-idap",
     "packages/origin-modules/*",
     "packages/services",
     "packages/ui-components"
   ],
-  "version": "4.4.8"
+  "version": "4.4.10"
 }

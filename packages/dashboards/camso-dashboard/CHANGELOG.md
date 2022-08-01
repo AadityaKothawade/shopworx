@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* ** Camso-Dashboard:** Added the fix of displaying the plans of current date in dashboard ([1df9c06](https://bitbucket.org/entrib/shopworx/commits/1df9c064c56497aad07b9c49ccd61d786e313dd3))
+* **Camso-dashboard:** Changing the title from Camso Dashboard to Curing Dashboard ([6f7d14a](https://bitbucket.org/entrib/shopworx/commits/6f7d14a615ee365dbd56ddaa0f7ab0ecf285c60c))
+* **Camso-dashboard:** Fixed mold number issue ([5d6b2ce](https://bitbucket.org/entrib/shopworx/commits/5d6b2ce6d1c7799bd547863e66ba6f9596795997))
+* **Cavity-card:** Made some minor code improvements in the code ([a439b71](https://bitbucket.org/entrib/shopworx/commits/a439b710ca59552f7226b693a2c4b5a356ee1bf9))
+
+
+
+
+
 ## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
 
 **Note:** Version bump only for package @shopworx/live-shopfloor
