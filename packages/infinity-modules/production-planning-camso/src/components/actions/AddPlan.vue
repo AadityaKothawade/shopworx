@@ -591,7 +591,7 @@ export default {
       delete payload.customerId;
       delete payload.siteId;
       delete payload.userId;
-      delete payload.modifiedTimestamp;
+      delete payload.modifiedtimestamp;
       delete payload.createdTimestamp;
       return payload;
     },
