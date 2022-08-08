@@ -198,6 +198,7 @@ export default {
         return {
           ...record,
           scheduledstart,
+          plandate: formatDate(scheduledstart, 'yyyyMMdd'),
           scheduledend: await this.fetchEstimatedEnd(rec, scheduledstart),
         };
       }));

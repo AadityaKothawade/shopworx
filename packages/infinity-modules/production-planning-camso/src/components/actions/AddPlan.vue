@@ -606,6 +606,7 @@ export default {
       let payload = {
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+        plandate: formatDate(new Date(this.plan.scheduledstart).getTime(), 'yyyyMMdd'),
         ...this.selectedPart,
         ...machine,
       };
