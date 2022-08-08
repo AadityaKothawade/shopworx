@@ -76,9 +76,12 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import {
+  mapState, mapActions, mapGetters, mapMutations,
+} from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import ReviewPlans from './validate-import/ReviewPlans.vue';
+import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
   name: 'ImportPlans',
@@ -162,6 +165,9 @@ export default {
   },
   computed: {
     ...mapGetters('planningCamso', ['partMatrixTags']),
+    ...mapState('planningCamso', [
+      'machines',
+    ]),
     masterTags() {
       if (this.selectedPlan === 'Carcass Plan') {
         return this.carcassTags;
@@ -172,6 +178,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('planningCamso', [
+      'fetchMachines',
       'fetchPartMatrix',
       'fetchLastPlan',
       'getScheduledEnd',
@@ -188,9 +195,11 @@ export default {
       };
       const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => {
         const scheduledstart = dateTime(rec.scheduledstart);
+        const record = this.sanatizePayload(rec);
         return {
-          ...rec,
+          ...record,
           scheduledstart,
+          plandate: formatDate(scheduledstart, 'yyyyMMdd'),
           scheduledend: await this.fetchEstimatedEnd(rec, scheduledstart),
         };
       }));
@@ -409,6 +418,7 @@ export default {
     async validatePartMatrix() {
       const res = [];
       const parts = await this.fetchParts();
+      await this.fetchMachines();
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partnumber: rec.partnumber });
         if (partMatrixList && partMatrixList.length) {
@@ -423,8 +433,10 @@ export default {
               return acc;
             }, {}); */
             const part = parts.find((p) => p.partnumber === rec.partnumber);
+            const machine = this.machines.find((m) => m.machinename === rec.machinename);
             // eslint-disable-next-line
             delete part._id;
+            delete machine._id;
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
@@ -434,6 +446,7 @@ export default {
             this.records[index] = {
               ...rec,
               ...part,
+              ...machine,
               sortindex,
               assetid: selectedMatrix.assetid,
               stdcycletime: selectedMatrix.stdcycletime,
@@ -499,6 +512,18 @@ export default {
         }
       });
       return res;
+    },
+    sanatizePayload(payload) {
+      // eslint-disable-next-line
+      delete payload._id;
+      delete payload.questions;
+      delete payload.elementId;
+      delete payload.customerId;
+      delete payload.siteId;
+      delete payload.userId;
+      delete payload.modifiedtimestamp;
+      delete payload.createdTimestamp;
+      return payload;
     },
     async processColumnReview(matchedColumns) {
       this.loading = true;

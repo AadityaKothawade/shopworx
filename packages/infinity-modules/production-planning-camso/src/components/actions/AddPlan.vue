@@ -591,7 +591,7 @@ export default {
       delete payload.customerId;
       delete payload.siteId;
       delete payload.userId;
-      delete payload.modifiedTimestamp;
+      delete payload.modifiedtimestamp;
       delete payload.createdTimestamp;
       return payload;
     },
@@ -606,6 +606,7 @@ export default {
       let payload = {
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+        plandate: formatDate(new Date(this.plan.scheduledstart).getTime(), 'yyyyMMdd'),
         ...this.selectedPart,
         ...machine,
       };
