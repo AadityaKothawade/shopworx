@@ -35,6 +35,13 @@ export default {
       }
       return cells;
     },
+    targetManpower() {
+      let targetManpower = [];
+      if (this.manpower && this.manpower.length) {
+        targetManpower = [...this.manpower];
+      }
+      return targetManpower;
+    },
     cell: {
       get() {
         const cellFilter = this.filters && this.filters[FIELD_NAME];
@@ -59,7 +66,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('manpowerLog', ['fetchCells']),
+    ...mapActions('manpowerLog', ['fetchCells', 'fetchManpowerList']),
     setCellFilter(val) {
       this.setFilter({
         field: FIELD_NAME,
