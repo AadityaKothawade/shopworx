@@ -80,8 +80,8 @@ import {
   mapState, mapActions, mapGetters, mapMutations,
 } from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
-import ReviewPlans from './validate-import/ReviewPlans.vue';
 import { formatDate } from '@shopworx/services/util/date.service';
+import ReviewPlans from './validate-import/ReviewPlans.vue';
 
 export default {
   name: 'ImportPlans',
