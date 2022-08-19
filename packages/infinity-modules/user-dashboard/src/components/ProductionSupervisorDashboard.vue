@@ -60,6 +60,7 @@ export default {
   },
   async created() {
     this.fetching = true;
+    await this.getBusinessTime();
     await Promise.all([
       this.getShifts(),
       this.getMachines(),
@@ -67,7 +68,6 @@ export default {
       this.getRejectionReasons(),
       this.getDowntimeReasons(),
     ]);
-    await this.getBusinessTime();
     this.fetching = false;
   },
   computed: {
@@ -82,12 +82,12 @@ export default {
   },
   methods: {
     ...mapActions('userDashboard', [
+      'getBusinessTime',
       'getShifts',
       'getMachines',
       'getOperators',
       'getRejectionReasons',
       'getDowntimeReasons',
-      'getBusinessTime',
       'getDashboardData',
     ]),
   },
