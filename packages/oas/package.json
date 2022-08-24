@@ -18,6 +18,8 @@
     "@shopworx/tire-building": "^4.4.10",
     "@shopworx/tread-rolling": "^4.4.10",
     "@shopworx/ui-components": "^4.4.10",
+    "@shopworx/plan-execution": "^4.4.10",
+    "@shopworx/downtime-log": "^4.4.10",
     "ag-grid-community": "^25.0.1",
     "ag-grid-enterprise": "^25.0.1",
     "ag-grid-vue": "^25.0.0",

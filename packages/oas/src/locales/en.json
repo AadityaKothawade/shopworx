@@ -282,7 +282,9 @@
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
     "rework": "Rework",
-    "scrap": "Scrap"
+    "scrap": "Scrap",
+    "planExecution": "Plan Execution",
+    "downtimeLog": "Downtime Log"
   },
   "account": {
     "account": "Account",
