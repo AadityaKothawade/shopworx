@@ -100,7 +100,7 @@ export default {
     },
   },
   computed: {
-    ...mapState('helper', ['isDark']),
+    // ...mapState('helper', ['isDark']),
     ...mapState('user', ['activeSite']),
     ...mapState('dashboard', ['parameter']),
     isMobile() {
