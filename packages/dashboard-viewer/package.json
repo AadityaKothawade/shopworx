@@ -14,6 +14,7 @@
     "@shopworx/camso-dashboard": "^4.4.10",
     "@shopworx/energy-dashboard": "^4.4.10",
     "@shopworx/live-shopfloor": "^4.4.10",
+    "@shopworx/machine-status-dashboard": "^4.4.10",
     "@shopworx/maintenance-dashboard": "^4.4.10",
     "@shopworx/po-production-dashboard": "^4.4.10",
     "@shopworx/process-dashboard": "^4.4.10",
