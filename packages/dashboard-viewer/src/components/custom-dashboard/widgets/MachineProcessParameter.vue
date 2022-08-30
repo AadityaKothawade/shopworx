@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.title }} {{ data.config.substation.name }} ({{ data.config.parameter.description }})
+      {{ data.title }} {{ substationName }} ({{ data.config.parameter.description }})
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -87,6 +87,7 @@ export default {
           value: 'hourlyprocessparameterwidget'
       },
       selectedDate: null,
+      timeout: null,
     };
   },
   watch: {
@@ -106,6 +107,18 @@ export default {
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
+    substationid() {
+      if(this.$route.query.substationid) {
+        return this.$route.query.substationid;
+      }
+      return this.data.config.substation.id;
+    },
+    substationName() {
+      if(this.$route.query.substationid) {
+        return this.$route.query.substationid;
+      }
+      return this.data.config.substation.name;
+    }
   },
   beforeDestroy() {
     if (this.sseClient) {
@@ -137,7 +150,7 @@ export default {
           clearTimeout(this.timeout);
         }
       };
-      const substationid = this.data.config.substation.id;
+      const substationid = this.substationid;
       this.sseClient.addEventListener(substationid, (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
@@ -174,7 +187,7 @@ export default {
         const range = chart.series[1];
         const criticalData = chart.series[2];
         const minMax = chart.series[3];
-        const time = data.createdTimestamp.substring(11, 19);
+        const time = data.currentdata.createdTimestamp.substring(11, 19);
 
         const criticalMin = data.criticalmin - (data.criticalmin - data.min);
         const criticalMax = data.criticalmax + (data.max - data.criticalmax);
@@ -184,10 +197,10 @@ export default {
 
         criticalData.addPoint([time, criticalMin, criticalMax], true, true);
         range.addPoint([time, data.criticalmin, data.criticalmax], true, true);
-        averages.addPoint([time, data.value], true, true);
+        averages.addPoint([time, data.currentdata.value], true, true);
         minMax.addPoint([time, minScale, maxScale], true, true);
       } else {
-        const newVal = data.actualvalue | 0;
+        const newVal = data.currentdata.value | 0;
         const point = chart.series[0].points[0];
         if (this.data.config.parameter.name === data.parametername) {
           point.update(newVal);
@@ -215,9 +228,13 @@ export default {
         let min = 0;
         let max = 12;
         let valueSuffix = '';
+        let cmin = 8.9;
+        let cmax = 9.2;
         if (this.data.config.parameter.name === 'concentration') {
           max = 10;
           valueSuffix = '%';
+          cmin = 4.9;
+          cmax = 5.5;
         }
         this.options = {
           title: {
@@ -231,8 +248,8 @@ export default {
             plotShadow: false
           },
           pane: {
-            startAngle: -150,
-            endAngle: 150,
+            startAngle: -160,
+            endAngle: 160,
             background: [{
               backgroundColor: {
                 linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
@@ -270,29 +287,29 @@ export default {
             minorTickLength: 10,
             minorTickPosition: 'inside',
             minorTickColor: '#666',
-            tickPixelInterval: 50,
-            tickWidth: 3,
+            tickPixelInterval: 20,
+            tickWidth: 2,
             tickPosition: 'inside',
             tickLength: 10,
             tickColor: '#666',
             labels: {
-              step: 0.5,
+              step: 1,
               rotation: 'auto',
             },
             title: {
-              text: `${this.data.config.parameter.description}`,
+              // text: `${this.data.config.parameter.description}`,
             },
             plotBands: [{
-              from: 0,
-              to: 8.9,
+              from: min,
+              to: cmin,
               color: '#DF5353' // green
             }, {
-              from: 8.9,
-              to: 9.2,
+              from: cmin,
+              to: cmax,
               color: '#55BF3B' // yellow
             }, {
-              from: 9.2,
-              to: 12,
+              from: cmax,
+              to: max,
               color: '#DF5353' // red
             }]
           },
