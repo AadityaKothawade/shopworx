@@ -111,9 +111,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex';
+import { mapState, mapActions, mapGetters } from 'vuex';
 import MachineCard from '../components/MachineCard.vue';
-import subStations from './substatiions';
 
 export default {
   name: 'DashboardView',
@@ -124,6 +123,10 @@ export default {
       screens: null,
       cHeight: window.innerHeight,
       cWidth: window.innerWidth,
+      substations: [],
+      lastDate: [],
+      month: [],
+      week: [],
     };
   },
   components: {
@@ -160,10 +163,14 @@ export default {
       return this.footer?.display;
     },
   },
-  mounted() {
+  async mounted() {
+    await this.fetchData();
+    await this.fetchReports();
+    this.mapDataStatus();
     this.onResize();
   },
   methods: {
+    ...mapActions('machineStatusDashboard', ['getSubstationAlerts', 'getSubstations']),
     onResize() {
       if (this.isTV || this.isFullscreen) {
         this.cHeight = window.innerHeight - 66;
@@ -181,8 +188,8 @@ export default {
       this.setMachines(rows, cols);
     },
     setMachines(rows, cols) {
+      const subStations = this.substations;
       const cardsPerScreen = rows * cols;
-      // const subStations = [{ name: 'substation1' }, { name: 'substation2' }];
       const nonce = Math.ceil(subStations.length / cardsPerScreen);
       const screenArray = [];
       for (let i = 0; i < nonce; i += 1) {
@@ -205,6 +212,41 @@ export default {
       this.screens = screens;
       console.log('screens', screens);
     },
+    async fetchData() {
+      const substations = await this.getSubstations();
+      console.log(substations);
+      this.substations = substations;
+    },
+    async fetchReports() {
+      this.lastDate = await this.getSubstationAlerts({
+        siteid: 18490,
+        start: 20220831,
+        end: 20220831,
+      });
+      this.week = await this.getSubstationAlerts({
+        siteid: 18490,
+        start: 20220825,
+        end: 20220831,
+      });
+      this.month = await this.getSubstationAlerts({
+        siteid: 18490,
+        start: 20220802,
+        end: 20220831,
+      });
+    },
+    mapDataStatus() {
+      const d = this.substations.map((s) => ({
+        id: s.id,
+        name: s.name,
+        status: {
+          lastDay: this.lastDate.substations.length ? 'red' : 'green',
+          week: this.week.substations.length ? 'red' : 'green',
+          month: this.month.substations.length ? 'red' : 'green',
+        },
+      }));
+      this.substations = d;
+      console.log('asdfsdf', d);
+    },
     next() {
       if (this.window + 1 === this.totalScreens) {
         this.window = 0;
@@ -221,6 +263,14 @@ export default {
     },
     toggle(val) {
       this.window = val - 1;
+    },
+    dateFormat(time) {
+      const date = new Date(time);
+      const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
+      const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
+      const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
+
+      return `${year}-${month}-${day}`;
     },
   },
 };
