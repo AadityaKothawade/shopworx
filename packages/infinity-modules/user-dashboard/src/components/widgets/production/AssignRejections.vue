@@ -266,6 +266,7 @@ export default {
     ...mapState('userDashboard', [
       'rejectionReasons',
       'machines',
+      'machinesrecord',
       'productionList',
     ]),
     ...mapGetters('userDashboard', ['getHourStart']),
@@ -301,7 +302,7 @@ export default {
     async addNewRejection(data) {
       this.saving = true;
       const { qty, reason, remark } = data.newRejection;
-      const { assetid } = this.machines
+      const { assetid } = this.machinesrecord
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
@@ -374,7 +375,7 @@ export default {
       const { id, hour } = item;
       let { payload } = item;
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      const { assetid } = this.machines
+      const { assetid } = this.machinesrecord
         .find((mac) => mac.machinename === this.production.machinename);
       payload = { ...payload, reason, assetid };
       const updated = await this.updateRecordById({
