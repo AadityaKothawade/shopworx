@@ -64,6 +64,7 @@ export default {
     await Promise.all([
       this.getShifts(),
       this.getMachines(),
+      this.fetchMachines(),
       this.getOperators(),
       this.getRejectionReasons(),
       this.getDowntimeReasons(),
@@ -85,6 +86,7 @@ export default {
       'getBusinessTime',
       'getShifts',
       'getMachines',
+      'fetchMachines',
       'getOperators',
       'getRejectionReasons',
       'getDowntimeReasons',
