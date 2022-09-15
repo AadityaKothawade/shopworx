@@ -34,6 +34,7 @@ import MaintenancePlan from '@shopworx/maintenance-plan';
 import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
+import AssemblyPlanning from '@shopworx/assembly-planning';
 import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '@shopworx/machine';
 import store from './store';
@@ -244,6 +245,12 @@ Vue.use(ProductionPlanningCamso, {
 });
 
 Vue.use(ManpowerLog, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanning, {
   router,
   store,
   i18n,

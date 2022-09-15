@@ -13,6 +13,7 @@
 		"@mdi/font": "^5.9.55",
 		"@shopworx/admin": "^4.4.10",
 		"@shopworx/assets": "^4.4.10",
+		"@shopworx/assembly-planning": "^4.4.10",
 		"@shopworx/calibration-app": "^4.4.10",
 		"@shopworx/cron": "^4.4.10",
 		"@shopworx/data-visualizer": "^4.4.10",

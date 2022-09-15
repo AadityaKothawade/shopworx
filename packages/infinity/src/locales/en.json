@@ -353,7 +353,8 @@
     "scrap": "Scrap",
     "rework": "Rework",
     "productionPlanningCamso": "Production Planning",
-    "manpowerLog": "Manpower Log"
+    "manpowerLog": "Manpower Log",
+    "assemblyPlanning": "Assembly Planning"
   },
   "account": {
     "account": "Account",
