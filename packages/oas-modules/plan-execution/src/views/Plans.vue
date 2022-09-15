@@ -40,7 +40,7 @@
         Start Plan
       </v-btn>
       <v-btn v-if="item.status === 'inProgress'"
-      small color="secondary" @click="stopPlan(item.planid)">
+      small color="warning" @click="stopPlan(item.planid)">
         <v-icon left small>mdi-stop</v-icon>
         Stop Plan
       </v-btn>
@@ -83,13 +83,11 @@ export default {
     };
   },
   async created() {
-    this.fetchPlans();
+    this.fetchPlans(this.selectedMachine);
   },
   computed: {
-    ...mapState('plan-execution', [
-      'loading',
-      'plans',
-    ]),
+    ...mapState('plan-execution', ['loading', 'plans']),
+    ...mapState('helper', ['selectedMachine']),
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'

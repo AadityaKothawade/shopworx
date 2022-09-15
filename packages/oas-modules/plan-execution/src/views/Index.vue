@@ -10,7 +10,7 @@
               v-on="on"
               v-bind="attrs"
               :disabled="loading"
-              @click="fetchPlans"
+              @click="fetchPlans(selectedMachine)"
             >
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
@@ -66,6 +66,7 @@ export default {
   },
   computed: {
     ...mapState('plan-execution', ['lastRefreshedAt', 'loading']),
+    ...mapState('helper', ['selectedMachine']),
   },
   methods: {
     ...mapActions('plan-execution', ['fetchPlans']),

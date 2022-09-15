@@ -7,22 +7,20 @@ export default ({
     loading: false,
     plans: [],
     lastRefreshedAt: null,
-    selectedMachine: null,
   },
   mutations: {
     setLoading: set('loading'),
     setPlans: set('plans'),
     setLastRefreshedAt: set('lastRefreshedAt'),
-    setSelectedMachine: set('selectedMachine'),
   },
   actions: {
-    fetchPlans: async ({ dispatch, commit }) => {
+    fetchPlans: async ({ dispatch, commit }, selectedMachine) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: '?query=status=="notStarted"%7C%7Cstatus=="inProgress"',
+          query: `?query=machinename=="${selectedMachine}"%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
         },
         { root: true },
       );

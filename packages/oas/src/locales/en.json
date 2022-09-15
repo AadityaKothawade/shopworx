@@ -284,7 +284,8 @@
     "rework": "Rework",
     "scrap": "Scrap",
     "planExecution": "Plan Execution",
-    "downtimeLog": "Downtime Log"
+    "downtimeLog": "Downtime Log",
+    "assemblyDowntimeLog": "Assembly Downtime Log"
   },
   "account": {
     "account": "Account",
