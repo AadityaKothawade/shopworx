@@ -66,44 +66,22 @@
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="machinename"
+                      name="linename"
                       rules="required"
                       #default="{ errors }"
                     >
                       <v-autocomplete
                         clearable
                         filled
-                        :label="$t('planning.machine')"
-                        :items="machineList"
+                        :label="$t('planning.line')"
+                        :items="lineList"
                         :error-messages="errors"
-                        :disabled="saving || !selectedPart || inProgress"
+                        :disabled="saving || !selectedPart"
                         :loading="fetchingMatrix"
-                        item-text="machinename"
-                        item-value="machinename"
-                        v-model="selectedMachine"
-                        :title="selectedMachine || ''"
-                        @change="setPlanParameters"
-                      ></v-autocomplete>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4" v-if="!isCnc">
-                    <validation-provider
-                      name="equipmentname"
-                      rules="required"
-                      #default="{ errors }"
-                    >
-                      <v-autocomplete
-                        clearable
-                        filled
-                        :label="$t('planning.equipment')"
-                        :items="equipmentList"
-                        :error-messages="errors"
-                        :disabled="saving || !selectedPart || inProgress"
-                        :loading="fetchingMatrix"
-                        item-text="equipmentname"
-                        item-value="equipmentname"
-                        v-model="selectedEquipment"
-                        :title="selectedEquipment || ''"
+                        item-text="linename"
+                        item-value="linename"
+                        v-model="selectedLine"
+                        :title="selectedLine || ''"
                         @change="setPlanParameters"
                       ></v-autocomplete>
                     </validation-provider>
@@ -129,8 +107,26 @@
                     </template>
                   </v-btn>
                 </div>
-                <v-row>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                <v-row v-for="macdetails in plan.machinedetails" :key="macdetails.machinename">
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="machinename"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.machine')"
+                        type="name"
+                        disabled
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-clock-fast"
+                        outlined
+                        v-model="macdetails.machinename"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
                     <validation-provider
                       name="cycletime"
                       rules="required|min_value:1"
@@ -144,12 +140,12 @@
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
                         :suffix="$t('planning.secs')"
-                        v-model="plan.stdcycletime"
+                        v-model="macdetails.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" sm="4">
                     <validation-provider
                       name="delaytime"
                       rules="required|min_value:0"
@@ -163,53 +159,13 @@
                         prepend-inner-icon="mdi-cached"
                         outlined
                         :suffix="$t('planning.secs')"
-                        v-model="plan.delaytime"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
-                    <validation-provider
-                      name="activecavity"
-                      :rules="`required|numeric|max_value:${plan.cavity}|min_value:1`"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.activeCavity')"
-                        type="number"
-                        :disabled="!editParams || saving"
-                        :error-messages="errors"
-                        prepend-inner-icon="mdi-tray-full"
-                        outlined
-                        v-model="plan.activecavity"
-                        hide-details="auto"
-                        @change="onCavityChange"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="3">
-                    <validation-provider
-                      name="strokes"
-                      :rules="`${isPress
-                        ? 'required|numeric|min_value:1'
-                        : ''}`"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.strokes')"
-                        type="number"
-                        v-if="isPress"
-                        :disabled="!editParams || saving"
-                        :error-messages="errors"
-                        prepend-inner-icon="mdi-arrow-collapse-vertical"
-                        outlined
-                        v-model="plan.strokes"
+                        v-model="macdetails.delaytime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
                 </v-row>
-                <div class="caption" v-if="areParamsEdited">
+                <!-- <div class="caption" v-if="areParamsEdited">
                   <span class="error--text">
                     {{ $t('planning.paramsEdited') }}
                   </span>
@@ -229,7 +185,7 @@
                     {{ $t('planning.standardStrokes') }}
                     <strong>{{ selectedMatrix.strokes }}</strong>
                   </div>
-                </div>
+                </div> -->
                 <div class="title mt-4 mb-2">
                   {{ $t('planning.planDetails') }}
                 </div>
@@ -326,51 +282,6 @@
                   {{ $t('planning.estimatedEnd') }}
                   <strong>{{ estimatedEndDisplay }}</strong>
                 </div>
-                <template v-if="familyParts.length">
-                  <div class="title mt-4 mb-2">
-                    {{ $t('planning.familyMold') }}
-                  </div>
-                    <v-data-table
-                      :items="familyParts"
-                      :headers="headers"
-                      hide-default-footer
-                      disable-pagination
-                      item-key="_id"
-                      :show-select="notStarted"
-                      dense
-                      v-model="selectedFamilyParts"
-                    >
-                      <!-- eslint-disable-next-line -->
-                      <template #item.activecavity="{ item }">
-                        <v-responsive :max-width="100">
-                          <validation-provider
-                            name="familyactivecavity"
-                            :vid="`cavity-${item._id}`"
-                            :rules="`required|numeric|max_value:${item.cavity}|min_value:1`"
-                            #default="{ errors }"
-                          >
-                            <v-text-field
-                              v-model="item.activecavity"
-                              type="number"
-                              :label="$t('planning.activeCavity')"
-                              :error-messages="errors"
-                              single-line
-                              dense
-                              hide-details="auto"
-                              @change="updateFamilyCavity({
-                                id: item._id,
-                                payload: item.activecavity,
-                              })"
-                            ></v-text-field>
-                        </validation-provider>
-                      </v-responsive>
-                    </template>
-                      <!-- eslint-disable-next-line -->
-                      <template #item.plannedquantity="{ item }">
-                        {{ item.plannedquantity }} {{ $t('planning.pieces') }}
-                    </template>
-                  </v-data-table>
-                </template>
               </v-card-text>
               <v-card-actions>
                 <v-btn
@@ -422,10 +333,10 @@ export default {
       fetchingMatrix: false,
       selectedPart: null,
       partMatrixList: [],
-      familyParts: [],
-      selectedFamilyParts: [],
+      // familyParts: [],
+      // selectedFamilyParts: [],
       plan: null,
-      selectedMachine: null,
+      selectedLine: null,
       selectedEquipment: null,
       familyToEdit: [],
     };
@@ -438,27 +349,27 @@ export default {
     ]),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
-    isInjectionMolding() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
-      }
-      return result;
-    },
-    isPress() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'press';
-      }
-      return result;
-    },
-    isCnc() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
-      }
-      return result;
-    },
+    // isInjectionMolding() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
+    //   }
+    //   return result;
+    // },
+    // isPress() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'press';
+    //   }
+    //   return result;
+    // },
+    // isCnc() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
+    //   }
+    //   return result;
+    // },
     inProgress() {
       return this.selectedPlan[0].status === 'inProgress';
     },
@@ -471,42 +382,37 @@ export default {
     abort() {
       return this.selectedPlan[0].status === 'abort';
     },
-    areParamsEdited() {
-      if (this.selectedMatrix) {
-        const {
-          stdcycletime,
-          delaytime,
-          cavity,
-          strokes,
-        } = this.selectedMatrix;
-        return +this.plan.stdcycletime !== stdcycletime
-          || +this.plan.delaytime !== delaytime
-          || +this.plan.activecavity !== cavity
-          || (this.isPress && +this.plan.strokes !== strokes);
-      }
-      return false;
-    },
+    // areParamsEdited() {
+    //   if (this.selectedMatrix) {
+    //     const {
+    //       stdcycletime,
+    //       delaytime,
+    //       cavity,
+    //       strokes,
+    //     } = this.selectedMatrix;
+    //     return +this.plan.stdcycletime !== stdcycletime
+    //       || +this.plan.delaytime !== delaytime
+    //       || +this.plan.activecavity !== cavity
+    //       || (this.isPress && +this.plan.strokes !== strokes);
+    //   }
+    //   return false;
+    // },
     partList() {
       return sortArray(this.parts, 'partname');
     },
-    machineList() {
-      let list = [...this.partMatrixList];
-      if (this.selectedEquipment) {
-        list = this.partMatrixList
-          .filter((val) => (val.equipmentname === this.selectedEquipment));
-        return sortArray(list, 'machinename');
-      }
-      return sortArray(list, 'machinename');
+    lineList() {
+      const list = [...this.partMatrixList];
+      return sortArray(list, 'linename');
     },
-    equipmentList() {
-      let list = [...this.partMatrixList];
-      if (this.selectedMachine) {
-        list = this.partMatrixList
-          .filter((val) => (val.machinename === this.selectedMachine));
-        return sortArray(list, 'equipmentname');
-      }
-      return sortArray(list, 'equipmentname');
-    },
+    // equipmentList() {
+    //   let list = [...this.partMatrixList];
+    //   if (this.selectedMachine) {
+    //     list = this.partMatrixList
+    //       .filter((val) => (val.machinename === this.selectedMachine));
+    //     return sortArray(list, 'equipmentname');
+    //   }
+    //   return sortArray(list, 'equipmentname');
+    // },
     estimatedEndDisplay() {
       let res = '';
       if (this.plan.scheduledend) {
@@ -519,18 +425,12 @@ export default {
       return res;
     },
     selectedMatrix() {
-      if (!this.isCnc && this.selectedPart && this.selectedMachine && this.selectedEquipment) {
-        return this.partMatrixList.find((matrix) => (
+      if (this.selectedPart && this.selectedLine) {
+        const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
-          && matrix.machinename === this.selectedMachine
-          && (matrix.equipmentname === this.selectedEquipment)
+          && matrix.linename === this.selectedLine
         ));
-      }
-      if (this.isCnc && this.selectedPart && this.selectedMachine) {
-        return this.partMatrixList.find((matrix) => (
-          matrix.partname === this.selectedPart.partname
-          && matrix.machinename === this.selectedMachine
-        ));
+        return partMatrix.sort((a, b) => a.sequence - b.sequence);
       }
       return null;
     },
@@ -552,8 +452,8 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('assemblyPlanning', [
       'fetchPartMatrix',
-      'isFamilyMold',
-      'getFamilyParts',
+      // 'isFamilyMold',
+      // 'getFamilyParts',
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
@@ -562,15 +462,11 @@ export default {
     ]),
     initPlan() {
       this.plan = {
-        id: null,
         assetid: 0,
         partname: '',
-        machinename: '',
-        stdcycletime: '',
-        delaytime: '',
-        cavity: '',
-        activecavity: '',
-        strokes: 1,
+        linename: '',
+        activecavity: 1,
+        machinedetails: [],
         plannedquantity: '',
         scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
         scheduledend: '',
@@ -581,35 +477,24 @@ export default {
       };
     },
     async setPlan() {
-      const [plan, ...family] = this.selectedPlan;
+      const [plan] = this.selectedPlan;
       this.selectedPart = this.partList
         .find((p) => p.partname === plan.partname);
       this.fetchingMatrix = true;
       this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
       this.fetchingMatrix = false;
-      this.selectedMachine = this.machineList
-        .find((m) => m.machinename === plan.machinename)
-        .machinename;
-      if (!this.isCnc) {
-        this.selectedEquipment = this.equipmentList.find((e) => {
-          if (plan.moldname) {
-            return e.equipmentname === plan.moldname;
-          }
-          return e.equipmentname === plan.toolname;
-        }).equipmentname;
-      }
-      await this.setEditParams(plan, family);
+      this.selectedLine = this.lineList
+        .find((m) => m.linename === plan.linename)
+        .linename;
+      await this.setEditParams(plan);
     },
-    async setEditParams(plan, family) {
-      this.familyToEdit = [...family];
+    async setEditParams(plan) {
       this.plan = {
         // eslint-disable-next-line
         assetid: plan.assetid,
         partname: plan.partname,
-        machinename: plan.machinename,
-        stdcycletime: plan.stdcycletime,
-        delaytime: plan.delaytime,
-        cavity: plan.cavity,
+        linename: plan.linename,
+        machinedetails: plan.machinedetails,
         activecavity: plan.activecavity,
         plannedquantity: plan.plannedquantity,
         scheduledstart: formatDate(new Date(plan.scheduledstart), 'yyyy-MM-dd\'T\'HH:mm'),
@@ -619,33 +504,6 @@ export default {
         sortindex: plan.sortindex,
         status: plan.status,
       };
-      if (this.isPress) {
-        this.plan.strokes = plan.strokes || 1;
-      }
-      if (this.isInjectionMolding && this.notStarted) {
-        const isFamily = await this.isFamilyMold(
-          `?query=moldname=="${encodeURIComponent(plan.moldname)}"`,
-        );
-        if (isFamily) {
-          const familyParts = await this.getFamilyParts(
-            `?query=moldname=="${encodeURIComponent(plan.moldname)}"%26%26machinename=="${encodeURIComponent(plan.machinename)}"%26%26partname!="${encodeURIComponent(plan.partname)}"`,
-          );
-          this.familyParts = familyParts.map((p) => ({
-            ...p,
-            activecavity: p.cavity,
-            plannedquantity: +p.cavity * this.shots,
-          }));
-          const partNames = this.familyToEdit.map((f) => f.partname);
-          this.selectedFamilyParts = this.familyParts
-            .filter((f) => partNames.includes(f.partname));
-        }
-      } else if (this.isInjectionMolding && this.familyToEdit.length && this.inProgress) {
-        this.familyParts = this.familyToEdit.map(({ _id, ...p }) => ({
-          ...p,
-          // eslint-disable-next-line
-          id: _id,
-        }));
-      }
     },
     clear() {
       this.initPlan();
@@ -668,51 +526,45 @@ export default {
       }
     },
     async setPlanParameters() {
-      if ((this.selectedMachine && this.isCnc)
-          || (!this.isCnc && this.selectedMachine && this.selectedEquipment)) {
-        this.familyParts = [];
-        this.selectedFamilyParts = [];
-        const {
-          stdcycletime,
-          delaytime,
-          cavity,
-          strokes,
-          moldname,
-          machinename,
-          partname,
-        } = this.selectedMatrix;
+      if (this.selectedPart && this.selectedLine) {
+        // const {
+        //   stdcycletime,
+        //   delaytime,
+        //   cavity,
+        //   strokes,
+        //   moldname,
+        //   linename,
+        //   partname,
+        // } = this.selectedMatrix;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
-        this.plan.machinename = machinename;
-        this.plan.stdcycletime = +stdcycletime;
-        this.plan.delaytime = +delaytime;
-        this.plan.cavity = +cavity;
-        this.plan.activecavity = +cavity;
-        if (this.isPress) {
-          this.plan.strokes = +strokes || 1;
-        }
-        if (this.isInjectionMolding) {
-          const isFamily = await this.isFamilyMold(
-            `?query=moldname=="${encodeURIComponent(moldname)}"`,
-          );
-          if (isFamily) {
-            const familyParts = await this.getFamilyParts(
-              `?query=moldname=="${encodeURIComponent(moldname)}"%26%26machinename=="${encodeURIComponent(machinename)}"%26%26partname!="${encodeURIComponent(partname)}"`,
-            );
-            this.familyParts = familyParts.map((p) => ({
-              ...p,
-              activecavity: p.cavity,
-              plannedquantity: +p.cavity * this.shots,
-            }));
-            this.selectedFamilyParts = [...this.familyParts];
-          }
-        }
+        this.plan.linename = this.selectedLine;
+        this.plan.activecavity = 1;
+        this.plan.machinedetails = [];
+        this.selectedMatrix.forEach((part) => {
+          const {
+            machinename,
+            stdcycletime,
+            linename,
+            delaytime,
+          } = part;
+          this.plan.machinedetails.push({
+            machinename,
+            stdcycletime,
+            linename,
+            delaytime,
+          });
+        });
       }
     },
     async fetchEstimatedEnd() {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
+        const totalStdCycletime = this.plan.machinedetails.reduce((acc, cur) => {
+          acc += (+cur.stdcycletime * 1000);
+          return acc;
+        }, 0);
         const runTime = (+this.plan.plannedquantity / +this.plan.activecavity)
-          * (+this.plan.stdcycletime * 1000);
+          * totalStdCycletime;
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
@@ -721,31 +573,31 @@ export default {
         this.plan.scheduledend = '';
       }
     },
-    onCavityChange() {
-      if (this.familyParts && this.familyParts.length) {
-        this.updateFamilyParams();
-      }
-    },
+    // onCavityChange() {
+    //   if (this.familyParts && this.familyParts.length) {
+    //     this.updateFamilyParams();
+    //   }
+    // },
     onQuantityChange() {
       this.fetchEstimatedEnd();
       if (this.familyParts && this.familyParts.length) {
         this.updateFamilyParams();
       }
     },
-    updateFamilyParams() {
-      this.familyParts = this.familyParts.map((p) => ({
-        ...p,
-        plannedquantity: +p.activecavity * this.shots,
-      }));
-    },
-    updateFamilyCavity({ id, payload }) {
-      // eslint-disable-next-line
-      const index = this.familyParts.findIndex((p) => p._id === id);
-      this.$set(this.familyParts, index, {
-        ...this.familyParts[index],
-        plannedquantity: +payload * this.shots,
-      });
-    },
+    // updateFamilyParams() {
+    //   this.familyParts = this.familyParts.map((p) => ({
+    //     ...p,
+    //     plannedquantity: +p.activecavity * this.shots,
+    //   }));
+    // },
+    // updateFamilyCavity({ id, payload }) {
+    //   // eslint-disable-next-line
+    //   const index = this.familyParts.findIndex((p) => p._id === id);
+    //   this.$set(this.familyParts, index, {
+    //     ...this.familyParts[index],
+    //     plannedquantity: +payload * this.shots,
+    //   });
+    // },
     exit() {
       this.clear();
       this.selectedPart = null;
@@ -757,7 +609,7 @@ export default {
         // eslint-disable-next-line
         this.selectedPlan[0]._id,
         // eslint-disable-next-line
-        ...this.familyToEdit.map((p) => p._id),
+        // ...this.familyToEdit.map((p) => p._id),
       ];
       const deleted = await Promise.all(ids.map((id) => this.deletePlanById(id)));
       if (deleted.every((d) => d)) {
@@ -771,7 +623,7 @@ export default {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
         return acc;
       }, {});
-      let payload = [{
+      const payload = [{
         ...partMatrix,
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
@@ -779,19 +631,19 @@ export default {
         familyName: 'family',
       }];
       // eslint-disable-next-line
-      const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
+      // const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
       // eslint-disable-next-line
-      this.selectedFamilyParts = this.familyParts.filter((p) => ids.includes(p._id));
-      if (this.selectedFamilyParts && this.selectedFamilyParts.length) {
-        const familyPayload = this.selectedFamilyParts.map((p) => ({
-          ...payload[0],
-          cavity: p.cavity,
-          activecavity: p.activecavity,
-          plannedquantity: p.plannedquantity,
-          partname: p.partname,
-        }));
-        payload = [...payload, ...familyPayload];
-      }
+      // this.selectedFamilyParts = this.familyParts.filter((p) => ids.includes(p._id));
+      // if (this.selectedFamilyParts && this.selectedFamilyParts.length) {
+      //   const familyPayload = this.selectedFamilyParts.map((p) => ({
+      //     ...payload[0],
+      //     cavity: p.cavity,
+      //     activecavity: p.activecavity,
+      //     plannedquantity: p.plannedquantity,
+      //     partname: p.partname,
+      //   }));
+      //   payload = [...payload, ...familyPayload];
+      // }
       const created = await this.createPlans(payload);
       if (created) {
         this.setAlert({
@@ -811,26 +663,22 @@ export default {
     setEditPayload(payload) {
       const data = {
         plannedquantity: +payload.plannedquantity,
-        stdcycletime: +payload.stdcycletime,
-        delaytime: +payload.delaytime,
+        machinedetails: payload.machinedetails,
         activecavity: +payload.activecavity,
         starred: this.plan.starred,
       };
-      if (this.isPress) {
-        data.strokes = +payload.strokes;
-      }
       return data;
     },
     async update() {
-      let updatePayload = this.familyParts.map(({ id, ...p }) => ({
-        id,
-        payload: this.setEditPayload(p),
-      }));
-      updatePayload = [{
+      // let updatePayload = this.familyParts.map(({ id, ...p }) => ({
+      //   id,
+      //   payload: this.setEditPayload(p),
+      // }));
+      const updatePayload = [{
         // eslint-disable-next-line
         id: this.selectedPlan[0]._id,
         payload: this.setEditPayload(this.plan),
-      }, ...updatePayload];
+      }];
       const updated = await Promise.all(updatePayload.map((p) => this.updatePlanById(p)));
       if (updated.every((d) => d)) {
         this.setAlert({

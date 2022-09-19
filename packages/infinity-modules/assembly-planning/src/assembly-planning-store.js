@@ -850,9 +850,9 @@ export default ({
       let planning = null;
       if (reorderPlanList && reorderPlanList.length) {
         planning = reorderPlanList.sort((a, b) => a.sortindex - b.sortindex);
-        planning = sortArray(planning, 'machinename');
+        planning = sortArray(planning, 'linename');
         planning = planning.reduce((result, currentValue) => {
-          const key = currentValue.machinename;
+          const key = currentValue.linename;
           if (!result[key]) {
             result[key] = {};
             result[key].values = [];

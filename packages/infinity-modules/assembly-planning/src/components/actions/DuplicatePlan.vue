@@ -319,27 +319,27 @@ export default {
     ]),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
-    isInjectionMolding() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
-      }
-      return result;
-    },
-    isPress() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'press';
-      }
-      return result;
-    },
-    isCnc() {
-      let result = false;
-      if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
-      }
-      return result;
-    },
+    // isInjectionMolding() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
+    //   }
+    //   return result;
+    // },
+    // isPress() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'press';
+    //   }
+    //   return result;
+    // },
+    // isCnc() {
+    //   let result = false;
+    //   if (this.selectedPart && this.selectedPart.assetid) {
+    //     result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
+    //   }
+    //   return result;
+    // },
     // areParamsEdited() {
     //   if (this.selectedMatrix) {
     //     const {
@@ -384,10 +384,11 @@ export default {
     },
     selectedMatrix() {
       if (this.selectedPart && this.selectedLine) {
-        return this.partMatrixList.filter((matrix) => (
+        const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.linename === this.selectedLine
         ));
+        return partMatrix.sort((a, b) => a.sequence - b.sequence);
       }
       return null;
     },

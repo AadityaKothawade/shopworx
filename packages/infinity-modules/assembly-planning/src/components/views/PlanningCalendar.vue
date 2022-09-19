@@ -17,7 +17,7 @@
     <template #event="{ event }">
       <div>
         <strong>{{ event.planid }}</strong>
-        {{ event.machinename }}
+        {{ event.linename }}
         {{ event.partname }}
       </div>
     </template>

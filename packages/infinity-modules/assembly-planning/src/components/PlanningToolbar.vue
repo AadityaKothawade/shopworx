@@ -51,7 +51,7 @@
         outlined
         color="primary"
         v-if="!isMobile"
-        :to="{ name: 'reorderPlans' }"
+        :to="{ name: 'reorderAssemblyPlans' }"
         class="text-none mr-2"
       >
         <v-icon left small>mdi-swap-vertical</v-icon>
@@ -148,6 +148,8 @@ export default {
     showBadge() {
       const isMachineFilter = this.filters.machinename
         && !this.filters.machinename.value.includes('All');
+      const isLineFilter = this.filters.linename
+        && !this.filters.linename.value.includes('All');
       const isPartFilter = this.filters.partname
         && !this.filters.partname.value.includes('All');
       const isStatusFilter = this.filters.status
@@ -156,7 +158,8 @@ export default {
         && this.filters.starred.value;
       const isTrialFilter = this.filters.trial
         && this.filters.trial.value;
-      return isMachineFilter || isPartFilter || isStatusFilter || isStarredFilter || isTrialFilter;
+      return isMachineFilter || isLineFilter || isPartFilter
+        || isStatusFilter || isStarredFilter || isTrialFilter;
     },
     date() {
       let dateText = '';

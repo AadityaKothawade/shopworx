@@ -119,8 +119,8 @@ export default {
     async setEventData(data) {
       const routeName = this.$route.name;
       const isDefaultView = routeName === 'assemblyPlanning';
-      const isReorderView = routeName === 'reorderPlans';
-      const isPlanView = routeName === 'productionPlanDetails';
+      const isReorderView = routeName === 'reorderAssemblyPlans';
+      const isPlanView = routeName === 'assemblyPlanDetails';
       const averagecycletime = (data.actm_sum / 1000) / data.actm_count;
       const payload = {
         runtime: data.actm_sum,

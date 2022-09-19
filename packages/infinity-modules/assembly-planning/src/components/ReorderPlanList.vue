@@ -50,9 +50,6 @@
                   {{ item.partname }}
                 </td>
                 <td>
-                  {{ item.equipmentname }}
-                </td>
-                <td>
                   {{ item.plannedquantity }}
                 </td>
                 <td>
@@ -140,8 +137,8 @@ export default {
     async updateExecutionOrder(evt) {
       const { moved } = evt;
       const { newIndex } = moved;
-      const { planid, machinename } = moved.element;
-      const plans = this.notStartedPlans[machinename].values;
+      const { planid, linename } = moved.element;
+      const plans = this.notStartedPlans[linename].values;
       const end = plans[newIndex].sortindex;
       let newSortIndex = 0;
       if (newIndex === 0) {

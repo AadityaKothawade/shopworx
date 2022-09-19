@@ -23,7 +23,7 @@ const routes = [
       },
       {
         path: 'reorder',
-        name: 'reorderPlans',
+        name: 'reorderAssemblyPlans',
         component: () => import(/* webpackChunkName: "assembly-planning" */ './views/ReorderProductionPlans.vue'),
       },
       {
