@@ -17,6 +17,7 @@ export default ({
     setReportData: set('reportdata'),
   },
   actions: {
+    setLoading: ({ commit }, value) => commit('setLoading', value),
     getSubstations: async ({ dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

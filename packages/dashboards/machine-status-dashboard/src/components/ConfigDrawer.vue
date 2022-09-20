@@ -46,6 +46,9 @@ export default {
       },
     },
   },
+  mounted() {
+    this.$nextTick(() => this.setConfigDrawer(false));
+  },
   methods: {
     ...mapMutations('helper', ['setConfigDrawer', 'toggleConfigDrawer']),
   },

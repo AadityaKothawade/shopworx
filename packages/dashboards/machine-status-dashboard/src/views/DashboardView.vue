@@ -105,13 +105,17 @@
         <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      22:00
+      <!-- 22:00 -->
     </v-app-bar>
   </div>
 </template>
 
 <script>
-import { mapState, mapActions, mapGetters } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapGetters,
+} from 'vuex';
 import MachineCard from '../components/MachineCard.vue';
 
 export default {
@@ -127,6 +131,7 @@ export default {
       lastDate: [],
       month: [],
       week: [],
+      sseClient: null,
     };
   },
   components: {
@@ -145,6 +150,7 @@ export default {
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
+    ...mapState('user', ['activeSite']),
     totalScreens() {
       return this.screens ? Object.keys(this.screens).length : 0;
     },
@@ -162,15 +168,25 @@ export default {
     showFooter() {
       return this.footer?.display;
     },
+    siteId() {
+      if (this.$route.query.site) {
+        return parseInt(this.$route.query.site, 10);
+      }
+      return this.activeSite;
+    },
   },
   async mounted() {
-    await this.fetchData();
+    this.getMe();
+    this.setLoading(true);
     await this.fetchReports();
+    this.sseInit();
     this.mapDataStatus();
     this.onResize();
+    this.setLoading(false);
   },
   methods: {
-    ...mapActions('machineStatusDashboard', ['getSubstationAlerts', 'getSubstations']),
+    ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations']),
+    ...mapActions('user', ['getMe']),
     onResize() {
       if (this.isTV || this.isFullscreen) {
         this.cHeight = window.innerHeight - 66;
@@ -183,8 +199,6 @@ export default {
       const rows = Math.floor(this.cHeight / 230);
       const cols = Math.floor(this.cWidth / 400);
       this.cardPerScreen = rows * cols;
-      console.log('rows', rows);
-      console.log('cols', cols);
       this.setMachines(rows, cols);
     },
     setMachines(rows, cols) {
@@ -210,28 +224,27 @@ export default {
           return result;
         }, {});
       this.screens = screens;
-      console.log('screens', screens);
     },
     async fetchData() {
       const substations = await this.getSubstations();
-      console.log(substations);
       this.substations = substations;
     },
     async fetchReports() {
+      await this.fetchData();
       this.lastDate = await this.getSubstationAlerts({
-        siteid: 18490,
-        start: 20220831,
-        end: 20220831,
+        siteid: this.siteId,
+        start: this.dateFormat(1),
+        end: this.dateFormat(1),
       });
       this.week = await this.getSubstationAlerts({
-        siteid: 18490,
-        start: 20220825,
-        end: 20220831,
+        siteid: this.siteId,
+        start: this.dateFormat(7),
+        end: this.dateFormat(1),
       });
       this.month = await this.getSubstationAlerts({
-        siteid: 18490,
-        start: 20220802,
-        end: 20220831,
+        siteid: this.siteId,
+        start: this.dateFormat(30),
+        end: this.dateFormat(1),
       });
     },
     mapDataStatus() {
@@ -243,9 +256,13 @@ export default {
           week: this.week.substations.length ? 'red' : 'green',
           month: this.month.substations.length ? 'red' : 'green',
         },
+        parameter: {
+          ph: 0,
+          concentration: 0,
+          connected: true,
+        },
       }));
       this.substations = d;
-      console.log('asdfsdf', d);
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -264,13 +281,63 @@ export default {
     toggle(val) {
       this.window = val - 1;
     },
-    dateFormat(time) {
-      const date = new Date(time);
+    dateFormat(days) {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
       const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
       const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
       const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
 
-      return `${year}-${month}-${day}`;
+      return parseInt(`${year}${month}${day}`, 10);
+    },
+    sseInit() {
+      this.sseClient = new EventSource('/sse/site-process');
+      // this.sseClient = new EventSource('http://localhost:3000/sse/process');
+      this.readyState = this.sseClient.readyState;
+      this.sseClient.onopen = () => {
+        if (this.timeout != null) {
+          clearTimeout(this.timeout);
+        }
+      };
+      this.sseClient.addEventListener(`${this.siteId}`, (e) => {
+        this.readyState = e.target.readyState;
+        const eventData = JSON.parse(JSON.parse(e.data));
+        this.setEventData(eventData);
+      });
+
+      this.sseClient.onerror = (event) => {
+        this.readyState = event.target.readyState;
+        this.sseClient.close();
+        this.reconnectSse();
+      };
+    },
+    reconnectSse() {
+      let sseOK = false;
+      if (this.sseClient === null) {
+        sseOK = false;
+      } else {
+        sseOK = (this.sseClient.readyState !== EventSource.CLOSED);
+      }
+      this.readyState = this.sseClient.readyState;
+      if (!sseOK) {
+        this.sseInit();
+      }
+    },
+    setEventData(data) {
+      const substations = [...this.substations];
+      substations.forEach((s, i) => {
+        if (s.id === data.substationid) {
+          const machine = this.screens['0'].machines[i].parameter;
+          const { connected } = machine;
+          this.$set(machine, 'connected', !connected);
+          if (data.parametername === 'concentration') {
+            this.$set(machine, 'concentration', data.currentdata.value);
+          }
+          if (data.parametername === 'ph') {
+            this.$set(machine, 'ph', data.currentdata.value);
+          }
+        }
+      });
     },
   },
 };

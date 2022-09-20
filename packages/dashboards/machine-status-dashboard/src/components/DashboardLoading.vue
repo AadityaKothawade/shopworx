@@ -4,6 +4,7 @@
       align="center"
       justify="center"
       :no-gutters="$vuetify.breakpoint.smAndDown"
+      style="margin-top: -100px;"
     >
       <v-col cols="12" align="center">
         <v-progress-circular
