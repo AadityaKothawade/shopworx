@@ -16,6 +16,19 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **production-planning-camso:** added machine details in importPlans same as addPlan ([25d6120](https://bitbucket.org/entrib/shopworx/commits/25d6120c71ad3122c5345e18b8162d163c0abc1b))
+* **production-planning-camso:** import date service in importplan ([a06ee26](https://bitbucket.org/entrib/shopworx/commits/a06ee2693b15cc1e2c867583e6d1b607b7ba6093))
+* **production-planning-camso:** minor fix ([66e26f7](https://bitbucket.org/entrib/shopworx/commits/66e26f7af93290c49001297ef0013d105a4ac436))
+
+
+
+
+
 ## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
 
 
