@@ -13,6 +13,7 @@
 export default {
   name: 'show-widget',
   props: ['widget', 'scale', 'theme'],
+  inject: ['theme'],
 
   computed: {
     component() {

@@ -5,6 +5,8 @@ import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import ProcessDashboard from '@shopworx/process-dashboard';
+import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
+import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 
 import store from './store';
 import router from './router';
@@ -41,6 +43,18 @@ Vue.use(PoProductionDashboard, {
 });
 
 Vue.use(ProcessDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(MachineStatusDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(MultisiteDashboard, {
   router,
   store,
   i18n,

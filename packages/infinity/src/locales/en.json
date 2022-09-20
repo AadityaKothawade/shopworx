@@ -295,6 +295,8 @@
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
+    "machineStatusDashboard": "Machine Status Dashboard",
+    "multisiteDashboard": "Multisite Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",
