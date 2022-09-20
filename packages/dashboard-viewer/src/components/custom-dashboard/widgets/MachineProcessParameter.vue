@@ -10,7 +10,7 @@
       ref="chart"
       :key="uuid"
       :options="options"
-      :style="`height: 100%; padding-bottom: calc(${scale} * 2.8rem);`"
+      :style="`height: 100%; padding-bottom: calc(${scale} * 2.2rem);`"
       v-else
     ></highcharts>
     <div
@@ -72,19 +72,19 @@ export default {
       loading: false,
       sseClient: null,
       interval: null,
-      reportType: [{
-          title: 'Hourly',
-          value: 'hourlyprocessparameterwidget'
-        }, {
-          title: 'Shiftwise',
-          value: 'shiftwiseprocessparameterwidget'
-        }, {
-          title: 'Daywise',
-          value: 'daywiseprocessparameterwidget'
-      }],
+      // reportType: [{
+      //     title: 'Hourly',
+      //     value: 'hourlyprocessparameterwidget'
+      //   }, {
+      //     title: 'Shiftwise',
+      //     value: 'shiftwiseprocessparameterwidget'
+      //   }, {
+      //     title: 'Daywise',
+      //     value: 'daywiseprocessparameterwidget'
+      // }],
       selectedReport: {
-          title: 'Hourly',
-          value: 'hourlyprocessparameterwidget'
+        title: 'Hourly',
+        value: 'hourlyprocessparameterwidget'
       },
       selectedDate: null,
       timeout: null,
@@ -98,6 +98,9 @@ export default {
     },
     isMobile() {
       this.createUUID();
+    },
+    selectedReport() {
+      this.fetchReport();
     },
   },
   computed: {
@@ -114,11 +117,47 @@ export default {
       return this.data.config.substation.id;
     },
     substationName() {
-      if(this.$route.query.substationid) {
-        return this.$route.query.substationid;
+      if(this.$route.query.substationname) {
+        return this.$route.query.substationname;
       }
       return this.data.config.substation.name;
-    }
+    },
+    reportType() {
+      if(this.selectedDate?.object?.aggregate === 'HOURLY') {
+        this.selectedReport = {
+          title: 'Hourly',
+          value: 'hourlyprocessparameterwidget'
+        }
+        return [{
+          title: 'Hourly',
+          value: 'hourlyprocessparameterwidget'
+        }];
+      }
+      if(this.selectedReport.title === 'Hourly') {
+        this.selectedReport = {
+          title: 'Shiftwise',
+          value: 'shiftwiseprocessparameterwidget'
+        }
+      }
+      return [{
+        title: 'Shiftwise',
+        value: 'shiftwiseprocessparameterwidget'
+      }, {
+        title: 'Daywise',
+        value: 'daywiseprocessparameterwidget'
+      }];
+    },
+    dataFetch() {
+      if(this.selectedReport.title === 'Hourly' &&
+      this.selectedDate?.object?.aggregate === 'HOURLY') {
+        return true;
+      }
+      if(this.selectedReport.title !== 'Hourly' &&
+      this.selectedDate?.object?.aggregate === 'HOURLY') {
+        return false;
+      }
+      return true;
+    },
   },
   beforeDestroy() {
     if (this.sseClient) {
@@ -132,6 +171,9 @@ export default {
       await this.fetchParameterValues();
       this.sseInit();
     }
+    if (this.data.config.hasOwnProperty('reportType')) {
+      this.selectedReport = this.selectedReport || this.data.config.reportType;
+    }
   },
   methods: {
     ...mapActions('dashboard', ['getParameter']),
@@ -139,7 +181,7 @@ export default {
     ...mapActions('report', ['executeReport']),
     selectType(val) {
       this.selectedReport = val;
-      this.fetchReport();
+      // this.fetchReport();
     },
     sseInit() {
       this.sseClient = new EventSource('/sse/process');
@@ -198,9 +240,9 @@ export default {
         criticalData.addPoint([time, criticalMin, criticalMax], true, true);
         range.addPoint([time, data.criticalmin, data.criticalmax], true, true);
         averages.addPoint([time, data.currentdata.value], true, true);
-        minMax.addPoint([time, minScale, maxScale], true, true);
+        // minMax.addPoint([time, minScale, maxScale], true, true);
       } else {
-        const newVal = data.currentdata.value | 0;
+        const newVal = data.currentdata.value;
         const point = chart.series[0].points[0];
         if (this.data.config.parameter.name === data.parametername) {
           point.update(newVal);
@@ -209,7 +251,7 @@ export default {
     },
     async fetchParameterValues() {
       this.loading = true;
-      const substationid = this.data.config.substation.id;
+      const substationid = this.substationid;
       const parametername = this.data.config.parameter.name;
       const pagesize = 100;
       const query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
@@ -242,10 +284,11 @@ export default {
           },
           chart: {
             type: 'gauge',
+            alignTicks: false,
             plotBackgroundColor: null,
             plotBackgroundImage: null,
             plotBorderWidth: 0,
-            plotShadow: false
+            plotShadow: false,
           },
           pane: {
             startAngle: -160,
@@ -316,6 +359,11 @@ export default {
           series: [{
             name: 'Value',
             data: [0],
+            // dataLables: {
+            //   style: {
+            //     fontSize: 20,
+            //   },
+            // },
             tooltip: {
               valueSuffix: valueSuffix,
             }
@@ -336,11 +384,11 @@ export default {
           return [e.createdTimestamp.substring(11, 19), criticalMin, criticalMax];
         });
 
-        const minMax = val.map((e) => {
-          const maxScale = e.max ? e.max + (e.max * 0.10) : 100;
-          const minScale = e.min >= 0 ? e.min - (maxScale - e.max) : 0;
-          return [e.createdTimestamp.substring(11, 19), minScale, maxScale];
-        });
+        // const minMax = val.map((e) => {
+        //   const maxScale = e.max ? e.max + (e.max * 0.10) : 100;
+        //   const minScale = e.min >= 0 ? e.min - (maxScale - e.max) : 0;
+        //   return [e.createdTimestamp.substring(11, 19), minScale, maxScale];
+        // });
         this.options = {
           title: {
             text: '',
@@ -349,6 +397,7 @@ export default {
             type: 'category',
           },
           yAxis: {
+            endOnTick: false,
             title: {
               text: `Unit (${this.data.config.parameter.unit})`,
             },
@@ -393,33 +442,31 @@ export default {
               data: criticalData,
               type: 'arearange',
               lineWidth: 0,
-              color: '#F1FF67',
+              // color: '#F1FF67',
+              color: '#FFA6A6',
               fillOpacity: 1,
               zIndex: 1,
               marker: {
                 enabled: false,
               },
             },
-            {
-              name: 'Min - Max',
-              data: minMax,
-              type: 'arearange',
-              lineWidth: 0,
-              color: '#FFA6A6',
-              fillOpacity: 1,
-              zIndex: 0,
-              marker: {
-                enabled: false,
-              },
-            },
+            // {
+            //   name: 'Min - Max',
+            //   data: minMax,
+            //   type: 'arearange',
+            //   lineWidth: 0,
+            //   color: '#FFA6A6',
+            //   fillOpacity: 1,
+            //   zIndex: 0,
+            //   marker: {
+            //     enabled: false,
+            //   },
+            // },
           ],
         };
       }
     },
     async fetchReport(value) {
-      if (this.data.config.hasOwnProperty('reportType')) {
-        this.selectedReport = this.selectedReport || this.data.config.reportType;
-      }
       let newObj = {};
       if (value) {
         newObj = { reportType: this.selectedReport, ...value.config }
@@ -430,27 +477,38 @@ export default {
           selected: this.data.config.selected
         }
       }
+      this.selectedDate = value ? value : this.selectedDate;
       this.$emit('updateConfig', newObj);
-      if (this.data.config.dataType === 'selected') {
-        let obj = value ? value.object : this.selectedDate.object;
-        this.selectedDate = value ? value : this.selectedDate;
+      const aggregate = this.selectedDate?.object?.aggregate;
+      const reportTitle = this.selectedReport.title;
+      if (
+        aggregate === 'HOURLY' && reportTitle === 'Hourly'
+        || aggregate === 'WEEKLY' && reportTitle !== 'Hourly'
+        || aggregate === 'MONTHLY' && reportTitle !== 'Hourly'
+        || aggregate === 'DAILY' && reportTitle !== 'Hourly'
+      ) {
+        if (this.data.config.dataType === 'selected') {
+          let obj = value ? value.object : this.selectedDate.object;
+          this.selectedDate = value ? value : this.selectedDate;
 
-        const payload = {
-          siteid: this.activeSite,
-          start: parseInt(obj.start),
-          end: parseInt(obj.end),
-          substationVal: this.data.config.substation.id,
-          parameterVal: this.data.config.parameter.name,
-        };
+          const payload = {
+            siteid: this.activeSite,
+            start: parseInt(obj.start),
+            end: parseInt(obj.end),
+            substationVal: this.data.config.substation.id,
+            parameterVal: this.data.config.parameter.name,
+          };
 
-        const response = await this.executeReport({
-          reportName: this.selectedReport.value,
-          payload,
-        })
+          const response = await this.executeReport({
+            reportName: this.selectedReport.value,
+            payload,
+          })
 
-        this.options = JSON.parse(response).chartOptions
+          this.options = JSON.parse(response).chartOptions;
+        }
       }
     },
+
     createUUID() {
       var dt = new Date().getTime();
       var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
