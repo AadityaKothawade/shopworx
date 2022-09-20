@@ -428,7 +428,6 @@ export default {
       await this.fetchMachines();
       await this.fetchMolds();
       await Promise.all(this.records.map(async (rec, index) => {
-        debugger;
         const partMatrixList = await this.fetchPartMatrix({ partnumber: rec.partnumber });
         if (partMatrixList && partMatrixList.length) {
           const selectedMatrix = partMatrixList.find((m) => (
