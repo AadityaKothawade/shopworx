@@ -165,6 +165,7 @@ export default {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapActions('userDashboard', [
       'getMachines',
+      'fetchMachines',
       'getBusinessTime',
     ]),
     ...mapMutations('userDashboard', [
@@ -180,6 +181,7 @@ export default {
       }
       await this.getBusinessTime();
       await this.getMachines();
+      await this.fetchMachines();
       const self = this;
       this.timeInterval = setInterval(async () => {
         await self.getBusinessTime();
