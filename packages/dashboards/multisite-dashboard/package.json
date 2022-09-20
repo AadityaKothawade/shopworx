@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/multisite-dashboard",
-  "version": "4.4.10",
+  "version": "4.4.11",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.4.10",
-    "@shopworx/ui-components": "^4.4.10",
+    "@shopworx/services": "^4.4.11",
+    "@shopworx/ui-components": "^4.4.11",
     "leaflet": "^1.7.1",
     "vue2-leaflet": "^2.7.1",
     "vuex": "^3.5.1"
