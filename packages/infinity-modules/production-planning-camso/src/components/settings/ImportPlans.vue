@@ -141,15 +141,15 @@ export default {
         required: true,
         emgTagType: 'string',
       }, {
-        tagName: 'mouldnumber',
+        tagName: 'moldnumber',
         tagDescription: 'Mould',
         required: true,
         emgTagType: 'string',
       }, {
-        tagName: 'phase',
+        tagName: 'treadmachine',
         tagDescription: 'Phase',
         required: true,
-        emgTagType: 'int',
+        emgTagType: 'string',
       }, {
         tagName: 'plannedquantity',
         tagDescription: 'Quantity',
@@ -167,6 +167,7 @@ export default {
     ...mapGetters('planningCamso', ['partMatrixTags']),
     ...mapState('planningCamso', [
       'machines',
+      'molds',
     ]),
     masterTags() {
       if (this.selectedPlan === 'Carcass Plan') {
@@ -179,6 +180,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('planningCamso', [
       'fetchMachines',
+      'fetchMolds',
       'fetchPartMatrix',
       'fetchLastPlan',
       'getScheduledEnd',
@@ -224,10 +226,15 @@ export default {
     },
     async fetchEstimatedEnd(plan, scheduledstart) {
       const {
-        plannedquantity, stdcycletime,
+        plannedquantity, stdcycletime, curingtime, handlingtime,
       } = plan;
+      let runTime = 0;
+      if (this.selectedPlan === 'Carcass Plan') {
+        runTime = +plannedquantity * (+stdcycletime * 1000);
+      } else {
+        runTime = +plannedquantity * ((curingtime * 60 * 1000) + (handlingtime * 60 * 1000));
+      }
       if (plannedquantity && scheduledstart) {
-        const runTime = +plannedquantity * (+stdcycletime * 1000);
         return this.getScheduledEnd({
           start: scheduledstart,
           duration: runTime,
@@ -419,6 +426,7 @@ export default {
       const res = [];
       const parts = await this.fetchParts();
       await this.fetchMachines();
+      await this.fetchMolds();
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partnumber: rec.partnumber });
         if (partMatrixList && partMatrixList.length) {
@@ -427,33 +435,46 @@ export default {
             && m.machinename === rec.machinename
           ));
           if (selectedMatrix) {
-            /* const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
-            const partMatrix = matrixTags.reduce((acc, cur) => {
-              acc[cur.tagName] = selectedMatrix[cur.tagName];
-              return acc;
-            }, {}); */
             const part = parts.find((p) => p.partnumber === rec.partnumber);
             const machine = this.machines.find((m) => m.machinename === rec.machinename);
+            const mold = this.molds.find((m) => m.moldnumber === rec.moldnumber);
             // eslint-disable-next-line
             delete part._id;
             delete machine._id;
+            delete mold._id;
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
             } else {
               ({ sortindex } = this.records[index - 1]);
             }
-            this.records[index] = {
-              ...rec,
-              ...part,
-              ...machine,
-              sortindex,
-              assetid: selectedMatrix.assetid,
-              stdcycletime: selectedMatrix.stdcycletime,
-              starred: false,
-              trial: false,
-              status: 'notStarted',
-            };
+            if (this.selectedPlan === 'Carcass Plan') {
+              this.records[index] = {
+                ...rec,
+                ...part,
+                ...machine,
+                sortindex,
+                assetid: selectedMatrix.assetid,
+                stdcycletime: +selectedMatrix.stdcycletime,
+                starred: false,
+                trial: false,
+                status: 'notStarted',
+              };
+            } else {
+              this.records[index] = {
+                ...rec,
+                ...part,
+                ...machine,
+                ...mold,
+                sortindex,
+                assetid: selectedMatrix.assetid,
+                curingtime: +selectedMatrix.curingtime,
+                handlingtime: +selectedMatrix.handlingtime,
+                starred: false,
+                trial: false,
+                status: 'notStarted',
+              };
+            }
           } else {
             res.push({ row: index + 1 });
           }
