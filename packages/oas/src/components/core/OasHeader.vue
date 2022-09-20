@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import OasHelp from '@/components/util/OasHelp.vue';
 import OasSetContext from '@/components/util/OasSetContext.vue';
 
@@ -49,10 +49,11 @@ export default {
   },
   computed: {
     ...mapState('helper', ['extendedHeader', 'isContextSet']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
     logoName() {
       return this.$vuetify.theme.dark
-        ? 'hitachi-dark'
-        : 'hitachi-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
     },
   },
 };
