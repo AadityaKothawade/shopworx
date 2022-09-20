@@ -90,9 +90,10 @@ export default {
       'loading',
       'error',
       'toggleSelection',
+      'cells',
     ]),
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('manpowerLog', ['manpower', 'hourList']),
+    ...mapGetters('manpowerLog', ['manpower', 'hourList', 'cellList']),
     cell() {
       return this.filters?.cellname?.value;
     },
@@ -101,6 +102,11 @@ export default {
     ...mapActions('manpowerLog', ['fetchManpowerList', 'createManpower']),
     ...mapActions('element', ['updateRecordById']),
     async saveManpower() {
+      const cellname = JSON.parse(localStorage.getItem('manpowerConfig')).filters.cellname.value;
+      let targetManpower;
+      if (this.cells) {
+        targetManpower = this.cells.find((c) => c.cellname === cellname);
+      }
       this.saving = true;
       if (this.manpower.length === 0) {
         const index = this.hourList.findIndex((h) => h.key === this.hour.key);
@@ -109,6 +115,7 @@ export default {
             sortindex: i,
             hourrange: h.key,
             cellname: this.cell,
+            targetmanpower: targetManpower.targetmanpower,
             timestamp: h.timestamp,
             manpower: i < index ? 0 : this.count,
           };
@@ -120,6 +127,7 @@ export default {
         await Promise.all(list.map(async (h) => {
           const payload = {
             manpower: this.count,
+            targetmanpower: targetManpower.targetmanpower,
             assetid: 0,
           };
           await this.updateRecordById({

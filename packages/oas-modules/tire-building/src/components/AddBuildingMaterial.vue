@@ -200,7 +200,7 @@ export default {
       rawmaterials: [],
       sapnoRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v.length === 4 && v >= 0) || 'invalid',
+        (v) => (v && v.length >= 2 && v.length <= 6 && v >= 0) || 'invalid',
       ],
     };
   },

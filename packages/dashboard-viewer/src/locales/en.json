@@ -82,6 +82,8 @@
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
+    "machineStatusDashboard": "Machine Status Dashboard",
+    "multisiteDashboard": "Multisite Dashboard",
     "poProductionDashboard": "Overall Production Information",
     "rstProcessDashboard": "Process Dashboard",
     "poPredictionDashboard": "Overall Prediction Information"

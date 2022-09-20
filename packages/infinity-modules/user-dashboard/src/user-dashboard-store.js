@@ -18,6 +18,7 @@ export default ({
     currentDate: null,
     shifts: [],
     machines: [],
+    machinesrecord: [],
     operators: [],
     rejectionReasons: [],
     downtimeReasons: [],
@@ -48,6 +49,7 @@ export default ({
     setCurrentDate: set('currentDate'),
     setShifts: set('shifts'),
     setMachines: set('machines'),
+    setMachinesRecord: set('machinesrecord'),
     setMachine: reactiveSetArray('machines'),
     setOperators: set('operators'),
     setRejectionReasons: set('rejectionReasons'),
@@ -80,7 +82,6 @@ export default ({
       }
       return false;
     },
-
     getMachines: async ({
       commit,
       dispatch,
@@ -110,7 +111,20 @@ export default ({
       }
       return false;
     },
-
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachinesRecord', records);
+        return true;
+      }
+      return false;
+    },
     getOperators: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

@@ -12,11 +12,13 @@ export default ({
     error: false,
     manpowerCount: 0,
     lastRefreshedAt: null,
+    targetManpower: null,
   },
   mutations: {
     setDrawer: set('drawer'),
     toggleDrawer: toggle('drawer'),
     setCells: set('cells'),
+    setTargetManpower: set('targetManpower'),
     setShifts: set('shifts'),
     setLoading: set('loading'),
     setError: set('error'),

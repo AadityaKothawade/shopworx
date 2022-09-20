@@ -445,7 +445,7 @@ export default {
           partname: this.pidDescription,
           timestamp: this.serverTime,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-          assetid: 8,
+          assetid: 0,
         }));
         const result = await this.createDefects(payload);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
