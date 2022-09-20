@@ -39,6 +39,24 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
 ## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
 
 

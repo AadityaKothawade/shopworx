@@ -47,6 +47,28 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+* **production-planning-camso:** added machine details in importPlans same as addPlan ([25d6120](https://bitbucket.org/entrib/shopworx/commits/25d6120c71ad3122c5345e18b8162d163c0abc1b))
+* **production-planning-camso:** import date service in importplan ([a06ee26](https://bitbucket.org/entrib/shopworx/commits/a06ee2693b15cc1e2c867583e6d1b607b7ba6093))
+* **production-planning-camso:** minor fix ([66e26f7](https://bitbucket.org/entrib/shopworx/commits/66e26f7af93290c49001297ef0013d105a4ac436))
+* **rework:** Changed asset id 8 to 0 for scrap and rework.. ([46e0994](https://bitbucket.org/entrib/shopworx/commits/46e0994695e247e3e5775008330204bd9b78b7d7))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
 ## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
 
 
