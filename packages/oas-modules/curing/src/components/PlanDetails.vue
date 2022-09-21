@@ -354,6 +354,7 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('curing', [
+      'fetchPlan',
       'updatePlan',
       'createNewCycle',
       'fetchMetalStripRecords',
@@ -368,6 +369,7 @@ export default {
         ...this.cycletime,
         ...this.selectedPlan,
       };
+      console.log(this.selectedPlan);
       this.getMoldNumber(this.cycletime.moldnumber);
       await this.setInProgressCycle();
       await this.fetchDowntimes();
@@ -385,6 +387,18 @@ export default {
       this.ddd = dayOfYear(new Date(today));
       this.ddd = this.ddd.toString().padStart(3, '0');
       this.factoryCode = this.siteName;
+      if (!this.startUp) {
+        this.startUp = true;
+        this.refreshPlan();
+      }
+    },
+    async refreshPlan() {
+      await this.fetchPlan(this.selectedPlan.planid);
+      this.init();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 180 * 1000);
     },
     async fetchDowntimes() {
       this.downtimeRecord = await this.fetchMachineDowntime({

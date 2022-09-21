@@ -176,7 +176,7 @@ export default ({
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
+      // commit('setSelectedPlan', null);
       const assetid = 8;
       const records = await dispatch(
         'element/getRecords',
