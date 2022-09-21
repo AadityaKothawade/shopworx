@@ -230,7 +230,7 @@ export default {
       } = plan;
       let runTime = 0;
       if (this.selectedPlan === 'Carcass Plan') {
-        runTime = +plannedquantity * (+stdcycletime * 1000);
+        runTime = +plannedquantity * (+stdcycletime * 60 * 1000);
       } else {
         runTime = +plannedquantity * ((curingtime * 60 * 1000) + (handlingtime * 60 * 1000));
       }
