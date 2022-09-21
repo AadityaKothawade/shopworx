@@ -3,6 +3,50 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **rework:** Changed asset id 8 to 0 for scrap and rework.. ([46e0994](https://bitbucket.org/entrib/shopworx/commits/46e0994695e247e3e5775008330204bd9b78b7d7))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **rework:** Changed asset id 8 to 0 for scrap and rework.. ([46e0994](https://bitbucket.org/entrib/shopworx/commits/46e0994695e247e3e5775008330204bd9b78b7d7))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **rework:** Changed asset id 8 to 0 for scrap and rework.. ([46e0994](https://bitbucket.org/entrib/shopworx/commits/46e0994695e247e3e5775008330204bd9b78b7d7))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **rework:** Changed asset id 8 to 0 for scrap and rework.. ([46e0994](https://bitbucket.org/entrib/shopworx/commits/46e0994695e247e3e5775008330204bd9b78b7d7))
+
+
+
+
+
 ## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
 
 
