@@ -298,9 +298,9 @@ export default {
     const lastCycle = await this.fetchLastCycle(this.id);
     this.buildingMaterial = {
       sapno: lastCycle?.sapno || '',
-      drumwidth: lastCycle?.sapno || '',
-      drumdia: lastCycle?.sapno || '',
-      drumcircum: lastCycle?.sapno || '',
+      drumwidth: lastCycle?.drumwidth || '',
+      drumdia: lastCycle?.drumdia || '',
+      drumcircum: lastCycle?.drumcircum || '',
       rawmaterials: lastCycle?.rawmaterials || [],
     };
     const { date } = this.businessTime;
