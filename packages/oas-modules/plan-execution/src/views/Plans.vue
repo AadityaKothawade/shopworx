@@ -56,38 +56,39 @@ export default {
   name: 'Plans',
   data() {
     return {
-      headers: [{
-        text: 'Plan ID',
-        value: 'planid',
-        sortable: true,
-      }, {
-        text: 'Line Name',
-        value: 'machinename',
-        sortable: true,
-      }, {
-        text: 'Part',
-        value: 'partname',
-        sortable: true,
-      },
-      {
-        text: 'PLANNED QTY',
-        value: 'plannedquantity',
-        sortable: true,
-        // align: 'right',
-        // width: '5%',
-      }, {
-        text: 'Action',
-        value: 'actions',
-        sortable: true,
-      }],
+      headers: [],
     };
   },
   async created() {
-    this.fetchPlans(this.selectedMachine);
+    this.headers = [{
+      text: 'Plan ID',
+      value: 'planid',
+      sortable: true,
+    }, {
+      text: 'Asset Name',
+      value: `${this.assetKey}`,
+      sortable: true,
+    }, {
+      text: 'Part',
+      value: 'partname',
+      sortable: true,
+    },
+    {
+      text: 'PLANNED QTY',
+      value: 'plannedquantity',
+      sortable: true,
+      // align: 'right',
+      // width: '5%',
+    }, {
+      text: 'Action',
+      value: 'actions',
+      sortable: true,
+    }];
+    this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
     ...mapState('plan-execution', ['loading', 'plans']),
-    ...mapState('helper', ['selectedMachine']),
+    ...mapState('helper', ['selectedAsset', 'assetKey']),
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -95,7 +96,15 @@ export default {
     },
   },
   methods: {
-    ...mapActions('plan-execution', ['fetchPlans']),
+    ...mapActions('plan-execution', ['fetchPlans', 'startPlan', 'completePlan']),
+    async stopPlan(planId) {
+      if (await this.$root.$confirm.open(
+        'Complete Plan',
+        `Are you sure you want to complete plan: ${planId}?`,
+      )) {
+        await this.completePlan(planId);
+      }
+    },
   },
 };
 </script>

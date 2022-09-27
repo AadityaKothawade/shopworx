@@ -52,9 +52,10 @@ export default ({
     oasLoading: false,
     isConnected: true,
     serverTime: new Date().getTime(),
-    selectedMachine: null,
+    selectedAsset: null,
     isContextSet: false,
     contextDialog: true,
+    assetKey: 'linename', // machinename or null
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -70,7 +71,7 @@ export default ({
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
     setServerTime: set('serverTime'),
-    setSelectedMachine: set('selectedMachine'),
+    setSelectedAsset: set('selectedAsset'),
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
   },

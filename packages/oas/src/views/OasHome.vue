@@ -56,12 +56,6 @@ export default {
     OasSetContext,
   },
   async created() {
-    console.log(this.$route.fullPath);
-    if (localStorage.getItem('selectedMachine')) {
-      this.setSelectedMachine(localStorage.getItem('selectedMachine'));
-      this.setContextDialog(false);
-      this.setIsContextSet(true);
-    }
     this.setOasLoading(true);
     if (!this.me) {
       await this.getMe();
@@ -77,6 +71,12 @@ export default {
         await this.getMySolutions();
         // this.$router.replace({ name: 'selection' });
         // this.redirect(this.$route.fullPath);
+      }
+      if (localStorage.getItem(this.assetKey)) {
+        this.setSelectedAsset(localStorage.getItem(this.assetKey));
+        this.setContextDialog(false);
+        this.setIsContextSet(true);
+        this.redirect(this.$route.fullPath);
       }
       // else {
       //   this.redirect(this.$route.fullPath);
@@ -98,7 +98,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('helper', ['oasLoading', 'isContextSet']),
+    ...mapState('helper', ['oasLoading', 'isContextSet', 'assetKey']),
     ...mapState('user', ['me', 'mySolutions']),
     ...mapGetters('user', [
       'modules',
@@ -121,7 +121,7 @@ export default {
       'setOasLoading',
       'setContextDialog',
       'setIsContextSet',
-      'setSelectedMachine',
+      'setSelectedAsset',
     ]),
     ...mapActions('user', ['getMe', 'getMySolutions']),
     redirect(path) {
