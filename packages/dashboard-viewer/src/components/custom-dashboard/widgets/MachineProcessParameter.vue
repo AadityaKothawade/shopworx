@@ -26,34 +26,40 @@
       <v-menu class="ml-5">
         <template v-slot:activator="{ on, attrs }">
           <div
+      <div
+        :style="
+          `font-size: calc(${scale} * 0.9rem);
+          display: flex;
+          align-item: center;
+          margin-top: 0.4rem;`"
+        >
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
+        <!-- <v-btn
+          text
+          :style="`height: calc(${scale} * 1.2rem); display: flex; align-item: center;`"
+          v-bind="attrs"
+          v-on="on"
+        > -->
+          <v-icon
+            :size="scale * 24"
+            style="cursor: pointer;"
             v-bind="attrs"
             v-on="on"
-            class="d-flex align-center"
-            :style="`font-size: calc(${scale} * 0.9rem); margin-top: 0.2rem;`"
-          >
-            {{ selectedReport.title }}
-              <v-icon>mdi-menu-down</v-icon>
-            </div>
+            @click="downloadFile"
+          >mdi-download-circle-outline</v-icon>
+        <!-- </v-btn> -->
         </template>
-        <v-list-item-group>
-          <v-list>
-            <v-list-item
-              link
-              :key="index"
-              @click="selectType(item)"
-              v-for="(item, index) in reportType"
-            >
-              <v-list-item-title v-text="item.title"></v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-list-item-group>
-      </v-menu>
+        <span>Download</span>
+      </v-tooltip>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { mapState, mapActions } from 'vuex';
+import CSVParser from '@shopworx/services/util/csv.service';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
@@ -509,6 +515,48 @@ export default {
       }
     },
 
+    downloadFile() {
+      const newData = this.options.series[0].data.map((s) => ({
+        date: s[0],
+        value: s[1],
+      }));
+      const withRange = [];
+      this.options.series[1].data.forEach((a) => {
+        a[0]
+        newData.forEach((n) => {
+          if (n.date === a[0]) {
+            withRange.push({...n, range: `${a[1]} - ${a[2]}`});
+          }
+        });
+      });
+      const withMinMax = [];
+      this.options.series[2].data.forEach((minmax) => {
+        withRange.forEach((r) => {
+          if (minmax[0] === r.date) {
+            withMinMax.push({ ...r, min: minmax[1], max: minmax[2] });
+          }
+        });
+      });
+      const csvParser = new CSVParser();
+      const column = [
+        'date',
+        'value',
+        'range',
+        'min',
+        'max',
+      ];
+      const csvContent = withMinMax;
+      const content = csvParser.unparse({
+        fields: column,
+        data: csvContent,
+      });
+      const csvData = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const csvURL = window.URL.createObjectURL(csvData);
+      const tempLink = document.createElement('a');
+      tempLink.href = csvURL;
+      tempLink.setAttribute('download', 'process-prameter');
+      tempLink.click();
+    },
     createUUID() {
       var dt = new Date().getTime();
       var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
