@@ -10,50 +10,88 @@
       ref="chart"
       :key="uuid"
       :options="options"
-      :style="`height: 100%; padding-bottom: calc(${scale} * 2.2rem);`"
+      :style="data.config.dataType === 'selected' ?
+      `height: 100%; padding-bottom: calc(${scale} * 2.2rem);` :
+      `height: 100%; padding-bottom: calc(${scale} * 0.7rem);`"
       v-else
     ></highcharts>
     <div
-      :style="`display: flex; margin-top: calc(${scale} * -3.4rem); border-top: 1px solid #ccc;`"
+      :style="
+      `display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: calc(${scale} * -3.4rem);
+      border-top: 1px solid #ccc;`
+      "
       v-if="data.config.dataType === 'selected'"
       @mousedown.prevent.stop
     >
-      <date-range-selector
-        @selected="fetchReport"
-        :scale="scale"
-        :config="data.config"
-      />
-      <v-menu class="ml-5">
-        <template v-slot:activator="{ on, attrs }">
-          <div
+      <div class="d-flex">
+        <date-range-selector
+          @selected="fetchReport"
+          :scale="scale"
+          :config="data.config"
+        />
+        <v-menu class="ml-5">
+          <template v-slot:activator="{ on, attrs }">
+            <div
+              v-bind="attrs"
+              v-on="on"
+              class="d-flex align-center"
+              :style="`font-size: calc(${scale} * 0.9rem); margin-top: 0.2rem;`"
+            >
+              {{ selectedReport.title }}
+                <v-icon>mdi-menu-down</v-icon>
+              </div>
+          </template>
+          <v-list-item-group>
+            <v-list>
+              <v-list-item
+                link
+                :key="index"
+                @click="selectType(item)"
+                v-for="(item, index) in reportType"
+              >
+                <v-list-item-title v-text="item.title"></v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-list-item-group>
+        </v-menu>
+      </div>
+      <div
+        :style="
+          `font-size: calc(${scale} * 0.9rem);
+          display: flex;
+          align-item: center;
+          margin-top: 0.4rem;`"
+        >
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
+        <!-- <v-btn
+          text
+          :style="`height: calc(${scale} * 1.2rem); display: flex; align-item: center;`"
+          v-bind="attrs"
+          v-on="on"
+        > -->
+          <v-icon
+            :size="scale * 24"
+            style="cursor: pointer;"
             v-bind="attrs"
             v-on="on"
-            class="d-flex align-center"
-            :style="`font-size: calc(${scale} * 0.9rem); margin-top: 0.2rem;`"
-          >
-            {{ selectedReport.title }}
-              <v-icon>mdi-menu-down</v-icon>
-            </div>
+            @click="downloadFile"
+          >mdi-download-circle-outline</v-icon>
+        <!-- </v-btn> -->
         </template>
-        <v-list-item-group>
-          <v-list>
-            <v-list-item
-              link
-              :key="index"
-              @click="selectType(item)"
-              v-for="(item, index) in reportType"
-            >
-              <v-list-item-title v-text="item.title"></v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-list-item-group>
-      </v-menu>
+        <span>Download</span>
+      </v-tooltip>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { mapState, mapActions } from 'vuex';
+import CSVParser from '@shopworx/services/util/csv.service';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
 
@@ -284,91 +322,75 @@ export default {
           },
           chart: {
             type: 'gauge',
-            alignTicks: false,
             plotBackgroundColor: null,
             plotBackgroundImage: null,
             plotBorderWidth: 0,
             plotShadow: false,
+            height: '70%',
           },
           pane: {
-            startAngle: -160,
-            endAngle: 160,
-            background: [{
-              backgroundColor: {
-                linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-                stops: [
-                  [0, '#FFF'],
-                  [1, '#333']
-                ]
-              },
-              borderWidth: 0,
-              outerRadius: '109%'
-            }, {
-              backgroundColor: {
-                linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-                stops: [
-                  [0, '#333'],
-                  [1, '#FFF']
-                ]
-              },
-              borderWidth: 1,
-              outerRadius: '107%'
-            }, {
-              // default background
-            }, {
-              backgroundColor: '#DDD',
-              borderWidth: 0,
-              outerRadius: '105%',
-              innerRadius: '103%'
-            }]
+            startAngle: -90,
+            endAngle: 90,
+            background: null,
+            center: ['50%', '50%'],
+            size: '90%'
           },
           yAxis: {
             min: min,
             max: max,
-            minorTickInterval: 'auto',
-            minorTickWidth: 1,
-            minorTickLength: 10,
-            minorTickPosition: 'inside',
-            minorTickColor: '#666',
-            tickPixelInterval: 20,
-            tickWidth: 2,
+            tickPixelInterval: 50,
             tickPosition: 'inside',
-            tickLength: 10,
-            tickColor: '#666',
+            tickColor: '#FFFFFF',
+            tickLength: 20,
+            tickWidth: 2,
+            minorTickInterval: null,
             labels: {
-              step: 1,
-              rotation: 'auto',
-            },
-            title: {
-              // text: `${this.data.config.parameter.description}`,
+              distance: 10,
             },
             plotBands: [{
               from: min,
               to: cmin,
-              color: '#DF5353' // green
+              color: '#ea5252', // green
+              thickness: 20
             }, {
               from: cmin,
               to: cmax,
-              color: '#55BF3B' // yellow
+              color: '#009343', // yellow
+              thickness: 20
             }, {
               from: cmax,
               to: max,
-              color: '#DF5353' // red
+              color: '#ea5252', // red
+              thickness: 20
             }]
           },
           series: [{
             name: 'Value',
             data: [0],
-            // dataLables: {
-            //   style: {
-            //     fontSize: 20,
-            //   },
-            // },
             tooltip: {
               valueSuffix: valueSuffix,
+            },
+            dataLabels: {
+              format: `{y}${valueSuffix}`,
+              borderWidth: 0,
+              color: '#333333',
+              style: {
+                fontSize: '14px',
+              },
+            },
+            dial: {
+              radius: '80%',
+              backgroundColor: '#333333',
+              baseWidth: 12,
+              baseLength: '0%',
+              rearLength: '0%'
+            },
+            pivot: {
+              backgroundColor: '#333333',
+              radius: 6
             }
           }]
-        };
+        }
       } else {
         const averages = val.map((e) => (
           [e.createdTimestamp.substring(11, 19), e.value]
@@ -399,8 +421,9 @@ export default {
           yAxis: {
             endOnTick: false,
             title: {
-              text: `Unit (${this.data.config.parameter.unit})`,
+              text: this.data.config.parameter.unit,
             },
+            showEmpty: true,
           },
           tooltip: {
             /* eslint-disable */
@@ -430,7 +453,7 @@ export default {
               data: range,
               type: 'arearange',
               lineWidth: 0,
-              color: '#A4FF8C',
+              color: '#009343',
               fillOpacity: 1,
               zIndex: 2,
               marker: {
@@ -443,7 +466,7 @@ export default {
               type: 'arearange',
               lineWidth: 0,
               // color: '#F1FF67',
-              color: '#FFA6A6',
+              color: '#ea5252',
               fillOpacity: 1,
               zIndex: 1,
               marker: {
@@ -505,10 +528,52 @@ export default {
           })
 
           this.options = JSON.parse(response).chartOptions;
+          this.options.yAxis.title.text = this.data.config.parameter.unit;
         }
       }
     },
-
+    downloadFile() {
+      const newData = this.options.series[0].data.map((s) => ({
+        date: s[0],
+        value: s[1],
+      }));
+      const withRange = [];
+      this.options.series[1].data.forEach((a) => {
+        a[0]
+        newData.forEach((n) => {
+          if (n.date === a[0]) {
+            withRange.push({...n, range: `${a[1]} - ${a[2]}`});
+          }
+        });
+      });
+      const withMinMax = [];
+      this.options.series[2].data.forEach((minmax) => {
+        withRange.forEach((r) => {
+          if (minmax[0] === r.date) {
+            withMinMax.push({ ...r, min: minmax[1], max: minmax[2] });
+          }
+        });
+      });
+      const csvParser = new CSVParser();
+      const column = [
+        'date',
+        'value',
+        'range',
+        'min',
+        'max',
+      ];
+      const csvContent = withMinMax;
+      const content = csvParser.unparse({
+        fields: column,
+        data: csvContent,
+      });
+      const csvData = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const csvURL = window.URL.createObjectURL(csvData);
+      const tempLink = document.createElement('a');
+      tempLink.href = csvURL;
+      tempLink.setAttribute('download', 'process-prameter');
+      tempLink.click();
+    },
     createUUID() {
       var dt = new Date().getTime();
       var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
