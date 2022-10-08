@@ -369,7 +369,6 @@ export default {
         ...this.cycletime,
         ...this.selectedPlan,
       };
-      console.log(this.selectedPlan);
       this.getMoldNumber(this.cycletime.moldnumber);
       await this.setInProgressCycle();
       await this.fetchDowntimes();

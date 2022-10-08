@@ -168,7 +168,7 @@
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        suffix="mins"
+                        :suffix="$t('planning.mins')"
                         v-model.number="plan.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
