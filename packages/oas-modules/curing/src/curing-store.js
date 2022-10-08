@@ -199,6 +199,14 @@ export default ({
           curingremainingtime = plan.curingtime - Math.ceil(elapsedTime / 60000);
           handlingremainingtime = (plan.curingtime + plan.handlingtime)
             - Math.ceil(elapsedTime / 60000);
+          let actualQuantity = 0;
+          const calculatedActual = elapsedTime / ((plan.curingtime + plan.handlingtime) * 60000);
+          actualQuantity = plan.actualquantity - 1 + calculatedActual;
+          if (actualQuantity >= plan.actualquantity) {
+            plan.actualquantity = Math.round((plan.actualquantity + Number.EPSILON) * 100) / 100;
+          } else {
+            plan.actualquantity = Math.round((actualQuantity + Number.EPSILON) * 100) / 100;
+          }
         }
         const gtinventory = await dispatch(
           'getPartInventory',

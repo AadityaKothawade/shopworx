@@ -398,7 +398,7 @@ export default {
       clearTimeout(this.timeoutInterval);
       this.timeoutInterval = setTimeout(() => {
         this.refreshPlan();
-      }, 180 * 1000);
+      }, 30 * 1000);
     },
     async fetchDowntimes() {
       this.downtimeRecord = await this.fetchMachineDowntime({
