@@ -1,5 +1,5 @@
 <template>
-  <v-container fill-height>
+  <v-container>
     <v-row
       align="center"
       justify="center"
@@ -14,7 +14,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('downtime.fetching') }}
+          {{ $t('manpower.fetching') }}
         </span>
       </v-col>
     </v-row>
@@ -23,6 +23,6 @@
 
 <script>
 export default {
-  name: 'DowntimeLoading',
+  name: 'ManpowerLoading',
 };
 </script>

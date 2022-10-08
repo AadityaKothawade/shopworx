@@ -1,5 +1,5 @@
 {
-  "downtime": {
+  "manpower": {
     "setup": {
       "counter": "ขั้นตอน {current} จาก {total}",
       "importMaster": {
@@ -58,15 +58,15 @@
     "title": "บันทึกเครื่องจักรหยุด",
     "records": "{current} จาก {total} ข้อมูล",
     "machine": "เครื่องจักร",
-    "downtimeStart": "เวลาหยุดเริ่มที่",
-    "downtimeEnd": "เวลาหยุดสิ้นสุดที่",
+    "manpowerStart": "เวลาหยุดเริ่มที่",
+    "manpowerEnd": "เวลาหยุดสิ้นสุดที่",
     "duration": "ระยะเวลา",
     "reason": "เหตุผล",
     "isPlanned": "ได้วางแผนหรือไม่",
     "action": "สิ่งที่ทำได้",
     "lastRefreshed": "รีเฟรชครั้งสุดท้ายเมื่อ:",
     "split": "แยก",
-    "splitDowntime": "แยกเวลาหยุด",
+    "splitManpower": "แยกเวลาหยุด",
     "reset": "รีเซ็ต",
     "shift": "กะ",
     "startTime": "เวลาเริ่ม",
@@ -93,7 +93,7 @@
     "withoutReason": "ไม่มีเหตุผล",
     "status": "สถานะ",
     "completed": "สำเร็จ",
-    "downtimeDuration": "ระยะเวลาเครื่องจักรหยุด",
+    "manpowerDuration": "ระยะเวลาเครื่องจักรหยุด",
     "allDurations": "ระยะเวลาทั้งหมด",
     "orderBy": "เรียงตาม",
     "newest": "ล่าสุดก่อน",

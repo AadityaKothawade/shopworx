@@ -2,9 +2,7 @@
   <v-select
     dense
     outlined
-    item-value="value"
-    item-text="name"
-    :label="$t('downtime.shift')"
+    :label="$t('manpower.shift')"
     v-model="shift"
     :items="shifts"
     prepend-inner-icon="$shiftHours"
@@ -24,7 +22,7 @@ export default {
   name: 'ShiftSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('assemblyDowntimeLog', ['shiftList']),
+    ...mapGetters('machineManpower', ['shiftList']),
     isShiftFilterInactive() {
       return !Object
         .keys(this.filters)
@@ -33,10 +31,7 @@ export default {
     shifts() {
       let shifts = [];
       if (this.shiftList && this.shiftList.length) {
-        shifts = [{
-          name: this.$t('downtime.allShifts'),
-          value: 'All',
-        }, ...this.shiftList];
+        shifts = [...this.shiftList];
       }
       return shifts;
     },
@@ -64,7 +59,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyDowntimeLog', ['fetchShifts']),
+    ...mapActions('machineManpower', ['fetchShifts']),
     setShiftFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

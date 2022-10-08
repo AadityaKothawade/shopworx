@@ -1,5 +1,5 @@
 {
-  "downtime": {
+  "manpower": {
     "setup": {
       "counter": "步骤{current} {total}",
       "importMaster": {
@@ -52,21 +52,21 @@
     "loadingSubtitle": "加载应用配置",
     "fetching": "拿走下降时间......",
     "noRecords": "选择过滤器没有停机记录",
-    "errorFetching": "获取Downtimes时出错",
+    "errorFetching": "获取Manpowers时出错",
     "retry": "重试",
     "resetFilters": "重置过滤器",
     "title": "停机日志",
     "records": "{current}之{total}",
     "machine": "机器",
-    "downtimeStart": "停机时间开始",
-    "downtimeEnd": "停机结束",
+    "manpowerStart": "停机时间开始",
+    "manpowerEnd": "停机结束",
     "duration": "期间",
     "reason": "原因",
     "isPlanned": "是计划的",
     "action": "行动",
     "lastRefreshed": "最后刷新在：",
     "split": "分裂",
-    "splitDowntime": "分裂停机时间",
+    "splitManpower": "分裂停机时间",
     "reset": "重启",
     "shift": "转移",
     "startTime": "开始时间",
@@ -93,7 +93,7 @@
     "withoutReason": "没有原因",
     "status": "地位",
     "completed": "完全的",
-    "downtimeDuration": "停机时间",
+    "manpowerDuration": "停机时间",
     "allDurations": "所有持续时间",
     "orderBy": "订购",
     "newest": "新的先来",

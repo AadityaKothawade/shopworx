@@ -1,5 +1,5 @@
 <template>
-  <v-container :fill-height="!isMobile">
+  <v-container>
     <v-row
       align="center"
       justify="center"
@@ -13,18 +13,18 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('downtime.noRecords') }}
+          {{ $t('manpower.noRecords') }}
         </span>
       </v-col>
-      <v-col cols="12" align="center">
+      <!-- <v-col cols="12" align="center">
         <v-btn
           color="primary"
           class="text-none"
           @click="resetFilters"
         >
-          {{ $t('downtime.resetFilters') }}
+          {{ $t('manpower.resetFilters') }}
         </v-btn>
-      </v-col>
+      </v-col> -->
     </v-row>
   </v-container>
 </template>
@@ -33,7 +33,7 @@
 import { mapState, mapMutations } from 'vuex';
 
 export default {
-  name: 'DowntimeNoRecords',
+  name: 'ManpowerNoRecords',
   computed: {
     ...mapState('webApp', ['storageLocation']),
     notFoundIllustration() {
@@ -48,7 +48,7 @@ export default {
   methods: {
     ...mapMutations('webApp', ['resetConfig']),
     resetFilters() {
-      localStorage.removeItem(this.storageLocation.downtime);
+      localStorage.removeItem(this.storageLocation.manpower);
       this.resetConfig();
       this.$router.go();
     },

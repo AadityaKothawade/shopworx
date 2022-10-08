@@ -1,5 +1,5 @@
 <template>
-  <v-container fill-height>
+  <v-container>
     <v-row
       align="center"
       justify="center"
@@ -13,16 +13,16 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('downtime.errorFetching') }}
+          {{ $t('manpower.errorFetching') }}
         </span>
       </v-col>
       <v-col cols="12" align="center">
         <v-btn
           color="primary"
           class="text-none"
-          @click="getDowntimes"
+          @click="getManpowers"
         >
-          {{ $t('downtime.retry') }}
+          {{ $t('manpower.retry') }}
         </v-btn>
       </v-col>
     </v-row>
@@ -33,7 +33,7 @@
 import { mapState, mapMutations } from 'vuex';
 
 export default {
-  name: 'DowntimeError',
+  name: 'ManpowerError',
   computed: {
     ...mapState('webApp', ['storageLocation']),
     reportViewerIllustration() {
@@ -44,8 +44,8 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['resetConfig']),
-    getDowntimes() {
-      localStorage.removeItem(this.storageLocation.downtime);
+    getManpowers() {
+      localStorage.removeItem(this.storageLocation.manpower);
       this.resetConfig();
       this.$router.go();
     },

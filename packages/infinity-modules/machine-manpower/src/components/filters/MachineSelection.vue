@@ -2,25 +2,11 @@
   <v-select
     dense
     outlined
-    item-value="value"
-    item-text="name"
-    v-if="isMobile"
-    :label="$t('downtime.machine')"
+    label="Machine"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"
   ></v-select>
-  <v-autocomplete
-    dense
-    v-else
-    outlined
-    item-value="value"
-    item-text="name"
-    :label="$t('downtime.machine')"
-    v-model="machine"
-    :items="machines"
-    prepend-inner-icon="mdi-crosshairs"
-  ></v-autocomplete>
 </template>
 
 <script>
@@ -36,24 +22,25 @@ export default {
   name: 'MachineSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('assemblyDowntimeLog', ['machineList']),
+    ...mapGetters('machineManpower', ['machineList']),
     isMachineFilterInactive() {
       return !Object
         .keys(this.filters)
         .includes(FIELD_NAME);
     },
-    isMobile() {
-      return this.$vuetify.breakpoint.smAndDown;
-    },
     machines() {
       let machines = [];
       if (this.machineList && this.machineList.length) {
-        machines = [{
-          name: this.$t('downtime.allMachines'),
-          value: 'All',
-        }, ...this.machineList];
+        machines = [...this.machineList];
       }
       return machines;
+    },
+    targetManpower() {
+      let targetManpower = [];
+      if (this.manpower && this.manpower.length) {
+        targetManpower = [...this.manpower];
+      }
+      return targetManpower;
     },
     machine: {
       get() {
@@ -79,7 +66,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyDowntimeLog', ['fetchMachines']),
+    ...mapActions('machineManpower', ['fetchMachines', 'fetchManpowerList']),
     setMachineFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

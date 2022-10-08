@@ -14,10 +14,10 @@
       </v-col>
       <v-col cols="12" align="center">
         <div class="headline">
-          {{ $t('downtime.loadingTitle') }}
+          {{ $t('manpower.loadingTitle') }}
         </div>
         <div class="title">
-          {{ $t('downtime.loadingSubtitle') }}
+          {{ $t('manpower.loadingSubtitle') }}
         </div>
       </v-col>
     </v-row>
@@ -26,6 +26,6 @@
 
 <script>
 export default {
-  name: 'DowntimeLogLoading',
+  name: 'ManpowerLogLoading',
 };
 </script>

@@ -1,6 +1,6 @@
 import 'ag-grid-enterprise';
-import routes from './src/assembly-downtime-log-routes';
-import store from './src/assembly-downtime-log-store';
+import routes from './src/machine-manpower-routes';
+import store from './src/machine-manpower-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -18,7 +18,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('assemblyDowntimeLog', store);
+    options.store.registerModule('machineManpower', store);
     loadLocaleMessages(options.i18n);
   },
 };

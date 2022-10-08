@@ -290,7 +290,8 @@
     "scrap": "Scrap",
     "planExecution": "Plan Execution",
     "downtimeLog": "Downtime Log",
-    "assemblyDowntimeLog": "Assembly Downtime Log"
+    "productionLog": "Production Log",
+    "machineManpower": "Manpower Log"
   },
   "account": {
     "account": "Account",

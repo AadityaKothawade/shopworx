@@ -44,7 +44,7 @@ export default {
       },
       async set(dateVal) {
         this.setDateFilter(dateVal);
-        await this.fetchDowntimeList();
+        await this.fetchManpowerList();
       },
     },
   },
@@ -55,7 +55,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyDowntimeLog', ['fetchDowntimeList']),
+    ...mapActions('machineManpower', ['fetchManpowerList']),
     setDateFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

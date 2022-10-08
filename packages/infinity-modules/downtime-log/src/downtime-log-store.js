@@ -113,8 +113,9 @@ export default ({
       return downtimeReasonsElement;
     },
 
-    fetchMachines: async ({ commit, dispatch }) => {
-      const records = await dispatch(
+    fetchMachines: async ({ commit, rootState, dispatch }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      let records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
@@ -122,6 +123,12 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        if (assetKey && assetKey === 'linename') {
+          records = records.filter((rec) => rec.linename === selectedAsset
+          && rec.isdowntime === true);
+        } else if (assetKey && assetKey === 'machinename') {
+          records = records.filter((rec) => rec.machinename === selectedAsset);
+        }
         commit('setMachines', records);
         return true;
       }
@@ -159,8 +166,15 @@ export default ({
       return false;
     },
 
-    fetchDowntimeList: async ({ commit, dispatch, rootGetters }) => {
+    fetchDowntimeList: async ({
+      commit,
+      dispatch,
+      state,
+      rootState,
+      rootGetters,
+    }) => {
       const filters = rootGetters['webApp/filters'];
+      const { assetKey } = rootState.helper;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       commit('setLoading', true);
       commit('setDowntimeList', []);
@@ -174,8 +188,13 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
+        if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
+          let { machines } = state;
+          machines = machines.map((mac) => mac.machinename);
+          data.results = data.results.filter((rec) => machines.includes(rec.machinename));
+        }
         commit('setDowntimeList', data.results);
-        commit('setDowntimeCount', data.totalCount);
+        commit('setDowntimeCount', data.results.length);
         commit('setError', false);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB'));
       } else {
