@@ -1,12 +1,12 @@
 <template>
   <div style="height: 100%">
     <dashboard-loading v-if="loading" />
-    <template v-show="!loading">
+    <div v-show="!loading">
       <config-drawer />
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
-    </template>
+    </div>
   </div>
 </template>
 
