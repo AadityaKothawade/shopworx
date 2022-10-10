@@ -1,7 +1,18 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="inflationQueue"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="inflationLoading"
     disable-pagination
@@ -34,6 +45,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -43,6 +55,7 @@ export default {
   name: 'InflationQueue',
   data() {
     return {
+      search: '',
       headers: [
         {
           text: 'LINE',

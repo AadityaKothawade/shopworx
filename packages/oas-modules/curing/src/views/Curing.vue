@@ -1,7 +1,18 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="curingPlans"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="loading"
     disable-pagination
@@ -59,6 +70,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -69,6 +81,7 @@ export default {
   name: 'Curing',
   data() {
     return {
+      search: '',
       headers: [{
         text: 'OVENS',
         value: 'machinename',

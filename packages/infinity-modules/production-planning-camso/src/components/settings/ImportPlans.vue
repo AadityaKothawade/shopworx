@@ -230,7 +230,7 @@ export default {
       } = plan;
       let runTime = 0;
       if (this.selectedPlan === 'Carcass Plan') {
-        runTime = +plannedquantity * (+stdcycletime * 1000);
+        runTime = +plannedquantity * (+stdcycletime * 60 * 1000);
       } else {
         runTime = +plannedquantity * ((curingtime * 60 * 1000) + (handlingtime * 60 * 1000));
       }
@@ -438,10 +438,12 @@ export default {
             const part = parts.find((p) => p.partnumber === rec.partnumber);
             const machine = this.machines.find((m) => m.machinename === rec.machinename);
             const mold = this.molds.find((m) => m.moldnumber === rec.moldnumber);
+            if (mold) {
+              delete mold._id;
+            }
             // eslint-disable-next-line
             delete part._id;
             delete machine._id;
-            delete mold._id;
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
