@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+
+### Bug Fixes
+
+* **Tire-building:** KTD: Add estimated plan end time for Carcass ([17ddb80](https://bitbucket.org/entrib/shopworx/commits/17ddb80bb699918989b9ead8c32afda2ea863524))
+
+
+
+
+
 ## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
 
 
