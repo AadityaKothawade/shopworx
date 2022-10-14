@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
@@ -101,6 +102,14 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
+        data.results.map(async (plan) => {
+          if (plan.actualquantity && plan.actualstart) {
+            const duration = (plan.plannedquantity - plan.actualquantity)
+            * plan.stdcycletime * 60000;
+            const actendtime = await HourService.getPlanEndTime(plan.actualstart, duration);
+            plan.actualend = actendtime.data.results;
+          }
+        });
         commit('setCarcassPlans', data.results.sort((a, b) => a.sortindex - b.sortindex));
         commit('setPlanCount', data.totalCount);
         commit('setError', false);
