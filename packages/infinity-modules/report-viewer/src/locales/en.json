@@ -6,7 +6,8 @@
       "downtime": "Downtime reports",
       "quality": "Quality reports",
       "performance": "Performance reports",
-      "utility": "Utility reports"
+      "utility": "Utility reports",
+      "process": "Process reports"
     }
   },
   "noReports": "No reports found",
