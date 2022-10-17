@@ -11,6 +11,7 @@
   "dependencies": {
     "@mdi/font": "^5.9.55",
     "@shopworx/assets": "^4.4.12",
+    "@shopworx/camso-dashboard": "^4.4.12",
     "@shopworx/energy-dashboard": "^4.4.12",
     "@shopworx/live-shopfloor": "^4.4.12",
     "@shopworx/machine-status-dashboard": "^4.4.12",
@@ -18,8 +19,8 @@
     "@shopworx/multisite-dashboard": "^4.4.12",
     "@shopworx/po-production-dashboard": "^4.4.12",
     "@shopworx/process-dashboard": "^4.4.12",
-    "@shopworx/camso-dashboard": "^4.4.12",
     "@shopworx/services": "^4.4.12",
+    "@shopworx/sop-dashboard": "^4.4.12",
     "@shopworx/ui-components": "^4.4.12",
     "highcharts": "^8.2.2",
     "highcharts-vue": "^1.3.5",
