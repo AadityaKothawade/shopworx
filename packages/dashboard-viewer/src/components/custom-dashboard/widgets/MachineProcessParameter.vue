@@ -281,9 +281,17 @@ export default {
         // minMax.addPoint([time, minScale, maxScale], true, true);
       } else {
         const newVal = data.currentdata.value;
+        console.log(data.currentdata);
         const point = chart.series[0].points[0];
         if (this.data.config.parameter.name === data.parametername) {
           point.update(newVal);
+          console.log(this.options.yAxis.plotBands);
+          this.options.yAxis.plotBands[0].from = data.currentdata.min;
+          this.options.yAxis.plotBands[0].to = data.currentdata.criticalmin;
+          this.options.yAxis.plotBands[1].from = data.currentdata.criticalmin;
+          this.options.yAxis.plotBands[1].to = data.currentdata.criticalmax;
+          this.options.yAxis.plotBands[2].from = data.currentdata.criticalmax;
+          this.options.yAxis.plotBands[2].to = data.currentdata.max;
         }
       }
     },
@@ -298,6 +306,9 @@ export default {
       let res = [];
       if (this.data.config.chartType === 'line') {
         res = await this.getRecords({elementName: 'processdata', query });
+      } else {
+        res = await this.getRecords({elementName: 'parameters' });
+        console.log('res', res);
       }
       // const arrayUniqueByKey = [...new Map(res.map(item => [item['createdTimestamp'], item])).values()];
       this.loading = false;
@@ -305,17 +316,12 @@ export default {
     },
     setOptions(val) {
       if (this.data.config.chartType === 'gauge') {
-        let min = 0;
-        let max = 12;
-        let valueSuffix = '';
-        let cmin = 8.9;
-        let cmax = 9.2;
-        if (this.data.config.parameter.name === 'concentration') {
-          max = 10;
-          valueSuffix = '%';
-          cmin = 4.9;
-          cmax = 5.5;
-        }
+        let obj = val.find(o => o.name === this.data.config.parameter.name);
+        let min = obj.min;
+        let max = obj.max;
+        let valueSuffix = obj.unit ? obj.unit : '';
+        let cmin = obj.criticalmin;
+        let cmax = obj.criticalmax;
         this.options = {
           title: {
             text: '',

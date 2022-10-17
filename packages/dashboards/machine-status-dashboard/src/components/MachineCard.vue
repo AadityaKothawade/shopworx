@@ -120,8 +120,8 @@ export default {
   },
   watch: {
     machine: {
+      // eslint-disable-next-line
       handler(val) {
-        console.log(val);
         this.fetchTime = new Date().getTime();
         this.lastUpdate = this.getDistance(this.fetchTime);
       },
