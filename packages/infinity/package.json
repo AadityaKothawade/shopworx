@@ -18,6 +18,7 @@
 		"@shopworx/cron": "^4.4.12",
 		"@shopworx/data-visualizer": "^4.4.12",
 		"@shopworx/downtime-log": "^4.4.12",
+		"@shopworx/file-manager": "^4.4.12",
 		"@shopworx/machine": "^4.4.12",
 		"@shopworx/maintenance-plan": "^4.4.12",
 		"@shopworx/maintenance-task": "^4.4.12",

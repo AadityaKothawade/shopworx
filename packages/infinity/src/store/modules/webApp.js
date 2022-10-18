@@ -19,6 +19,7 @@ export default ({
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
       machineDashboard: 'machineDashboardConfig',
+      fileManager: 'fileManagerConfig',
     },
   },
   mutations: {

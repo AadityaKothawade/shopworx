@@ -35,6 +35,7 @@ import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import AssemblyPlanning from '@shopworx/assembly-planning';
+import FileManager from '@shopworx/file-manager';
 import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '@shopworx/machine';
 import store from './store';
@@ -251,6 +252,12 @@ Vue.use(ManpowerLog, {
 });
 
 Vue.use(AssemblyPlanning, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(FileManager, {
   router,
   store,
   i18n,
