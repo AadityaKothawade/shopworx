@@ -186,7 +186,6 @@ export default ({
           const startMins = starttime.split(':')[1];
           const endMins = endtime.split(':')[1];
           let currentDay = day;
-          debugger;
           for (let i = 1; i <= diff; i += 1) {
             endHour = startHour;
             if (startHour === 24) {

@@ -289,7 +289,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        debugger;
         if (assetKey && assetKey === 'linename') {
           records = records.filter((rec) => rec.linename === selectedAsset
           && rec.isrejection === true);

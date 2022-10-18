@@ -63,7 +63,6 @@ export default {
   },
   async created() {
     this.loading = true;
-    debugger;
     const config = localStorage.getItem(this.storageLocation.manpower);
     if (config) {
       this.setConfig(JSON.parse(config));
