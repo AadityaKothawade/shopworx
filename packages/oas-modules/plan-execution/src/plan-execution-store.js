@@ -16,6 +16,7 @@ export default ({
   actions: {
     fetchPlans: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
+      commit('setPlans', []);
       const { key, value } = payload;
       const records = await dispatch(
         'element/getRecords',

@@ -37,8 +37,15 @@
             dense
             label="Select Line"
           ></v-autocomplete>
+          <v-autocomplete v-if="assetKey && assetKey === 'linename'"
+            v-model="selectedSubAst"
+            :items="filteredMachine"
+            outlined
+            dense
+            label="Select Machine"
+          ></v-autocomplete>
           <v-autocomplete
-            v-model="selectedOperator"
+            v-model="selectedOptr"
             :items="operators"
             outlined
             dense
@@ -58,7 +65,7 @@
           class="text-none"
           color="primary"
           @click="save"
-          :disabled="!selectedAst && !selectedOperator"
+          :disabled="!selectedAst && !selectedOptr"
         >
           Save
         </v-btn>
@@ -79,13 +86,15 @@ export default {
       machines: [],
       lines: [],
       operators: [],
-      selectedOperator: null,
+      // selectedOperator: null,
+      allMachinesData: [],
     };
   },
   async created() {
     // this.setOasLoading(true);
     const machines = await this.getRecords({ elementName: 'machine' });
     if (machines.length) {
+      this.allMachinesData = machines;
       this.machines = machines.map((mac) => mac.machinename);
       this.lines = [...new Set(machines.map((mac) => mac.linename))];
       if (!this.selectedAst) {
@@ -96,10 +105,21 @@ export default {
         }
       }
     }
+    const operators = await this.getRecords({ elementName: 'operator' });
+    if (operators.length) {
+      this.operators = operators.map((op) => op.operatorname);
+    }
     // this.setOasLoading(false);
   },
   computed: {
-    ...mapState('helper', ['contextDialog', 'selectedAsset', 'isContextSet', 'assetKey']),
+    ...mapState('helper', [
+      'contextDialog',
+      'selectedAsset',
+      'selectedSubAsset',
+      'selectedOperator',
+      'isContextSet',
+      'assetKey',
+    ]),
     dialog: {
       get() {
         return this.contextDialog;
@@ -116,11 +136,44 @@ export default {
         this.setSelectedAsset(val);
       },
     },
+    selectedSubAst: {
+      get() {
+        return this.selectedSubAsset;
+      },
+      set(val) {
+        this.setSelectedSubAsset(val);
+      },
+    },
+    selectedOptr: {
+      get() {
+        return this.selectedOperator;
+      },
+      set(val) {
+        this.setSelectedOperator(val);
+      },
+    },
     buttonName() {
       if (this.isContextSet) {
-        return `${this.selectedAst}, ${this.selectedOperator}`;
+        let btnText = `${this.selectedAst} | ${this.selectedOptr}`;
+        if (this.selectedSubAst && this.selectedSubAst !== 'null') {
+          btnText = `${this.selectedAst} | ${this.selectedSubAst} | ${this.selectedOptr}`;
+        }
+        return btnText;
       }
       return 'Select assets';
+    },
+    filteredMachine: {
+      get() {
+        let filteredMac = [];
+        if (this.assetKey === 'linename' && this.selectedAst) {
+          filteredMac = this.allMachinesData.filter((mac) => mac.linename === this.selectedAsset);
+          filteredMac = [...new Set(filteredMac.map((mac) => mac.machinename))];
+        }
+        if (filteredMac.length) {
+          [this.selectedSubAst] = filteredMac;
+        }
+        return filteredMac;
+      },
     },
   },
   methods: {
@@ -130,9 +183,13 @@ export default {
       'setSelectedAsset',
       'setContextDialog',
       'setIsContextSet',
+      'setSelectedSubAsset',
+      'setSelectedOperator',
     ]),
     save() {
       localStorage.setItem(this.assetKey, this.selectedAst);
+      localStorage.setItem('selectedSubAsset', this.selectedSubAst);
+      localStorage.setItem('selectedOperator', this.selectedOptr);
       // this.setSelectedAsset(this.selectedAsset);
       this.setIsContextSet(true);
       this.$emit('onSuccess');

@@ -53,6 +53,8 @@ export default ({
     isConnected: true,
     serverTime: new Date().getTime(),
     selectedAsset: null,
+    selectedSubAsset: null,
+    selectedOperator: null,
     isContextSet: false,
     contextDialog: true,
     assetKey: 'linename', // machinename or null
@@ -72,6 +74,8 @@ export default ({
     setCurrentAvatar: set('currentAvatar'),
     setServerTime: set('serverTime'),
     setSelectedAsset: set('selectedAsset'),
+    setSelectedSubAsset: set('selectedSubAsset'),
+    setSelectedOperator: set('selectedOperator'),
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
   },
