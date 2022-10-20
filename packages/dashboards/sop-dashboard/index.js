@@ -1,5 +1,5 @@
-import routes from './src/sop-dashboard-routes';
-import store from './src/sop-dashboard-store';
+import routes from './src/sop-dashboards-routes';
+import store from './src/sop-dashboards-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);

@@ -21,6 +21,16 @@
           <theme />
         </v-card-text>
       </v-card>
+      <v-card flat class="transparent">
+        <v-card-text>
+          <stations />
+        </v-card-text>
+      </v-card>
+      <v-card flat class="transparent">
+        <v-card-text>
+          <SlideInterval />
+        </v-card-text>
+      </v-card>
     </perfect-scrollbar>
   </v-navigation-drawer>
 </template>
@@ -28,11 +38,15 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './config/Theme.vue';
+import Stations from './config/Stations.vue';
+import SlideInterval from './config/SlideInterval.vue';
 
 export default {
   name: 'ConfigDrawer',
   components: {
     Theme,
+    Stations,
+    SlideInterval,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),

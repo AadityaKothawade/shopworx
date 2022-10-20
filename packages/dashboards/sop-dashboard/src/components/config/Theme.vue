@@ -20,7 +20,7 @@
 </template>
 
 <script>
-// import { mapState } from 'vuex';
+import { mapState, mapMutations } from 'vuex';
 
 export default {
   name: 'ViewType',
@@ -36,14 +36,14 @@ export default {
     };
   },
   created() {
-    // if (this.queries && this.queries.theme) {
-    //   this.setThemeFromQuery(this.queries.theme);
-    // } else if (!this.selectedTheme) {
-    //   this.setTheme(this.themes[0]);
-    // }
+    if (this.queries && this.queries.theme) {
+      this.setThemeFromQuery(this.queries.theme);
+    } else if (!this.selectedTheme) {
+      this.setTheme(this.themes[0]);
+    }
   },
   computed: {
-    // ...mapState('poProductionDashboard', ['selectedTheme']),
+    ...mapState('sopDashboard', ['selectedTheme']),
     queries() {
       return this.$route.query;
     },
@@ -57,15 +57,15 @@ export default {
     },
   },
   methods: {
-    // ...mapMutations('machineStatusDashboard', ['setSelectedTheme']),
-    // setThemeFromQuery(value) {
-    //   const theme = this.themes.find((v) => v.value === value);
-    //   if (theme) {
-    //     this.setSelectedTheme(theme);
-    //   } else {
-    //     this.setTheme(this.themes[0]);
-    //   }
-    // },
+    ...mapMutations('sopDashboard', ['setSelectedTheme']),
+    setThemeFromQuery(value) {
+      const theme = this.themes.find((v) => v.value === value);
+      if (theme) {
+        this.setSelectedTheme(theme);
+      } else {
+        this.setTheme(this.themes[0]);
+      }
+    },
     setTheme(theme) {
       const query = {
         ...this.queries,

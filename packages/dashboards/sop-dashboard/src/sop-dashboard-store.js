@@ -1,94 +1,89 @@
 import { set } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
   state: {
-    loading: false,
-    currentDate: null,
     shifts: [],
+    loading: false,
     reportdata: null,
-    reportdata258: null,
-    reportdata259: null,
+    currentDate: null,
+    selectedTheme: null,
+    selectedStation: null,
+    stations: [],
+    intervalTime: 10,
   },
   mutations: {
-    setLoading: set('loading'),
     setShifts: set('shifts'),
+    setLoading: set('loading'),
     setReportData: set('reportdata'),
+    setSelectedTheme: set('selectedTheme'),
+    setSelectedStation: set('selectedStation'),
+    setInterval: set('intervalTime'),
+    setStations: set('stations'),
   },
   actions: {
     setLoading: ({ commit }, value) => commit('setLoading', value),
-    getSubstations: async ({ dispatch }) => {
+    getMachines: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
-        { elementName: 'substation' },
+        { elementName: 'machine' },
         { root: true },
       );
-      if (records) {
-        const machines = sortArray(records, 'name');
-        return machines;
+      if (records && records.length) {
+        commit('setStations', records);
       }
       return false;
     },
-    getSubstationAlerts: async ({ dispatch }, payload) => {
-      const reportData = await dispatch(
-        'report/executeReport',
-        {
-          reportName: 'machinestatusdashboard',
-          payload,
-        },
+    getPlan: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'planning', query: '?query=status=="inProgress"' },
         { root: true },
       );
-      return JSON.parse(reportData);
+      if (records && records.length) {
+        return records;
+      }
+      return false;
     },
-    // getShifts: async ({ commit, dispatch }) => {
-    //   const records = await dispatch(
-    //     'element/getRecords',
-    //     {
-    //       elementName: 'businesshours',
-    //       query: '?sortquery=sortindex==1',
-    //     },
-    //     { root: true },
-    //   );
-    //   if (records && records.length) {
-    //     commit('setShifts', records);
-    //     return records;
+    getSOPs: async ({ dispatch }, query) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'filemaster', query },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    getImage: async ({ dispatch }, downloadLink) => {
+      const records = await dispatch(
+        'file/downloadMedia',
+        downloadLink,
+        { root: true },
+      );
+      if (records) {
+        return window.URL.createObjectURL(records);
+      }
+      return false;
+    },
+    // getBusinessTime: async ({ commit, dispatch }) => {
+    //   const serverTime = await dispatch('getServerTime');
+    //   if (serverTime) {
+    //     const data = await dispatch(
+    //       'calendar/getBusinessTime',
+    //       serverTime,
+    //       { root: true },
+    //     );
+    //     if (data) {
+    //       commit('setCurrentShift', data.shiftName);
+    //       commit('setCurrentHour', data.hour);
+    //       commit('setDisplayHour', data.displayHour);
+    //       commit('setCurrentDate', +data.date);
+    //       return true;
+    //     }
     //   }
     //   return false;
     // },
-    // getReportData: async ({ dispatch, commit }, isPrediction) => {
-    //   const shifts = await dispatch('getShifts');
-    //   const [shift] = shifts;
-    //   const currentday = new Date().getDate();
-    //   const currenthour = new Date().getHours();
-    //   const date = currenthour < shift.starttime ? currentday - 1 : currentday;
-    //   const startdate = new Date(`${new Date()
-    // .getFullYear()}-${new Date().getMonth() + 1}-${date} ${shift.starttime}`).getTime();
-    //   const enddate = Date.now();
-    //   const payload = {
-    //     startdate,
-    //     enddate,
-    //   };
-    //   let reportData = await dispatch(
-    //     'report/executeReport',
-    //     {
-    //       reportName: 'dashboardreport',
-    //       payload,
-    //     },
-    //     { root: true },
-    //   );
-    //   reportData = JSON.parse(reportData);
-    //   console.log(reportData, 'reportData');
-    //   commit('setReportData', reportData);
-    //   if (!isPrediction) {
-    //     const { tlabel } = reportData.reportdatacols[0];
-    //     await dispatch('getReportData258', { startdate, enddate, tlabel });
-    //     await dispatch('getReportData259', { startdate, enddate, tlabel });
-    //   }
-    // },
-  },
-  getters: {
-    getRandomNumber: () => ({ min, max }) => Math
-      .floor(Math.random() * (max * 100 - min * 100) + min * 100) / (min * 100),
   },
 });

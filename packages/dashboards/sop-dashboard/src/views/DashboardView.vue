@@ -4,77 +4,84 @@
       SOP Dashboard
     </portal>
     <v-container
-      grid-list-lg
       fluid
-      ref="container"
-      :class="theme.isDark ? '' : 'grey lighten-5'"
       class="py-0"
+      grid-list-lg
+      ref="container"
       v-resize="onResize"
+      :class="theme.isDark ? '' : 'grey lighten-5'"
     >
-      <v-responsive :max-height="cHeight" :min-height="cHeight">
-        <v-window
-          v-model="window"
-          v-if="screens"
-          style="height: 100%"
+      <template v-if="station">
+        <v-responsive
+          :width="width"
+          :min-height="height"
+          :max-height="height"
+          style="margin: 0 auto"
         >
-          <v-window-item style="height: 100%">
-            <v-row>
-              // Dashboard
-            </v-row>
-          </v-window-item>
-        </v-window>
-      </v-responsive>
-      <v-footer padless fixed v-if="!isTV && !isFullscreen">
-        <v-col cols="4" class="text-left py-1">
-        </v-col>
-        <v-col
-          class="text-center py-1"
-          cols="4"
-        >
-          <div v-if="screens">
-            <v-btn
-              icon
-              small
-              class="d-inline-block mr-4"
-              @click="prev"
-            >
-              <v-icon>mdi-chevron-left</v-icon>
-            </v-btn>
-            <v-item-group
-              v-model="window"
-              class="text-center d-inline-block"
-              mandatory
-              v-if="$vuetify.breakpoint.smAndUp"
-            >
-              <v-item
-                v-for="n in totalScreens"
-                :key="`btn-${n}`"
-                #default="{ active }"
+          <StationInfo
+            :scale="scale"
+            :height="height"
+            :station="station"
+            :style="`${isTV || isFullscreen ? 'margin-top: 10px' : ''}`"
+          />
+          <SOPSlider
+            :height="height"
+            :window="window"
+            :station="station"
+          />
+        </v-responsive>
+        <v-footer padless fixed v-if="!isTV && !isFullscreen">
+          <v-col cols="4" class="text-left py-1">
+          </v-col>
+          <v-col
+            cols="4"
+            class="text-center py-1"
+          >
+            <div>
+              <v-btn
+                icon
+                small
+                @click="prev"
+                class="d-inline-block mr-4"
               >
-                <v-btn
-                  :input-value="active"
-                  icon
-                  small
-                  @click="toggle(n)"
+                <v-icon>mdi-chevron-left</v-icon>
+              </v-btn>
+              <v-item-group
+                mandatory
+                v-model="window"
+                class="text-center d-inline-block"
+                v-if="$vuetify.breakpoint.smAndUp"
+              >
+                <v-item
+                  :key="`btn-${n}`"
+                  #default="{ active }"
+                  v-for="n in station.sops.length"
                 >
-                  <v-icon small>mdi-record</v-icon>
-                </v-btn>
-              </v-item>
-            </v-item-group>
-            <v-btn
-              icon
-              small
-              class="d-inline-block ml-4"
-              @click="next"
-            >
-              <v-icon>mdi-chevron-right</v-icon>
-            </v-btn>
-          </div>
-        </v-col>
-        <v-col cols="4" class="text-right py-1">
-          <span v-if="showFooter" v-html="footer.text"></span>
-        </v-col>
-      </v-footer>
+                  <v-btn
+                    icon
+                    small
+                    @click="toggle(n)"
+                    :input-value="active"
+                  >
+                    <v-icon small>mdi-record</v-icon>
+                  </v-btn>
+                </v-item>
+              </v-item-group>
+              <v-btn
+                icon
+                small
+                @click="next"
+                class="d-inline-block ml-4"
+              >
+                <v-icon>mdi-chevron-right</v-icon>
+              </v-btn>
+            </div>
+          </v-col>
+          <v-col cols="4" class="text-right py-1">
+            <span v-if="showFooter" v-html="footer.text" />
+          </v-col>
+        </v-footer>
+      </template>
     </v-container>
     <v-app-bar
       flat
@@ -82,10 +89,10 @@
       :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
     >
       <img
-        :src="`/assets/logo/${logoName}.png`"
         contain
         :alt="altText"
         :height="logoSize"
+        :src="`/assets/logo/${logoName}.png`"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp
@@ -95,7 +102,9 @@
         <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <!-- 22:00 -->
+      <span class="headline font-weight-medium">
+        {{ now }} | {{ currentShift }}
+      </span>
     </v-app-bar>
   </div>
 </template>
@@ -105,42 +114,70 @@ import {
   mapState,
   mapActions,
   mapGetters,
+  mapMutations,
 } from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
+// import json from './reportdata.json';
+import StationInfo from '../components/StationInfo.vue';
+import SOPSlider from '../components/SOPSlider.vue';
 
 export default {
   name: 'SOPDashboard',
   inject: ['theme'],
   data() {
     return {
-      window: 3,
-      screens: null,
-      cHeight: window.innerHeight,
-      cWidth: window.innerWidth,
-      substations: [],
-      lastDate: [],
-      month: [],
+      now: null,
       week: [],
+      month: [],
+      window: 0,
+      lastDate: [],
+      screens: null,
       sseClient: null,
+      scale: 1,
+      width: window.innerWidth,
+      height: window.innerHeight,
+      ratio: 1.87,
+      timeInterval: null,
+      station: null,
+      imageurl: '',
     };
   },
   components: {
+    StationInfo,
+    SOPSlider,
+  },
+  watch: {
+    isFullscreen() {
+      this.onResize();
+    },
+    serverTime(val) {
+      this.now = formatDate(val, 'HH:mm');
+    },
+    currentStation() {
+      this.fetchData();
+    },
+    intervalTime() {
+      this.slideInterval();
+    },
   },
   created() {
-    const self = this;
-    this.interval = setInterval(() => {
-      if (self.isFullscreen || self.isTV) {
-        self.next();
-      }
-    }, 10000);
-  },
-  beforeDestroy() {
+    this.slideInterval();
+    if (this.serverTime) {
+      this.now = formatDate(this.serverTime, 'HH:mm');
+    }
   },
   computed: {
-    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
-    ...mapState('helper', ['isFullscreen']),
-    ...mapState('user', ['activeSite']),
+    ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
+    ...mapState('helper', ['isFullscreen', 'currentShift', 'serverTime']),
+    ...mapState('sopDashboard', ['selectedStation', 'stations', 'intervalTime']),
+    currentStation() {
+      return this.selectedStation;
+    },
     totalScreens() {
-      return this.screens ? Object.keys(this.screens).length : 0;
+      if (this.station) {
+        return this.station.sops.length;
+      }
+      return 0;
     },
     logoName() {
       return this.$vuetify.theme.dark
@@ -156,101 +193,78 @@ export default {
     showFooter() {
       return this.footer?.display;
     },
-    siteId() {
-      if (this.$route.query.site) {
-        return parseInt(this.$route.query.site, 10);
-      }
-      return this.activeSite;
-    },
   },
   async mounted() {
-    this.getMe();
-    this.setLoading(true);
-    // await this.fetchReports();
     // this.sseInit();
-    // this.mapDataStatus();
+    await this.fetchData();
     this.onResize();
-    this.setLoading(false);
   },
   methods: {
-    ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations']),
-    ...mapActions('user', ['getMe']),
-    onResize() {
-      if (this.isTV || this.isFullscreen) {
-        this.cHeight = window.innerHeight - 66;
-      } else if (this.$vuetify.breakpoint.xsOnly) {
-        this.cHeight = window.innerHeight;
-      } else {
-        this.cHeight = window.innerHeight - 66;
-      }
-      this.cWidth = window.innerWidth;
-      const rows = Math.floor(this.cHeight / 230);
-      const cols = Math.floor(this.cWidth / 400);
-      this.cardPerScreen = rows * cols;
-      this.setMachines(rows, cols);
-    },
-    setMachines(rows, cols) {
-      const subStations = this.substations;
-      const cardsPerScreen = rows * cols;
-      const nonce = Math.ceil(subStations.length / cardsPerScreen);
-      const screenArray = [];
-      for (let i = 0; i < nonce; i += 1) {
-        screenArray.push(i);
-      }
-      const screens = screenArray
-        .reduce((result, current) => {
-          // eslint-disable-next-line
-          result[current] = {
-            title: '',
-            rows,
-            cols,
-            machines: subStations.filter((_, index) => (
-              index >= cardsPerScreen * current
-              && index < (cardsPerScreen * (current + 1))
-            )),
-          };
-          return result;
-        }, {});
-      this.screens = screens;
+    ...mapActions('sopDashboard', [
+      'setLoading',
+      'getBusinessTime',
+      'getPlan',
+      'getSOPs',
+      'getImage',
+    ]),
+    ...mapMutations('helper', ['setConfigDrawer']),
+    slideInterval() {
+      clearInterval(this.timeInterval);
+      this.timeInterval = setInterval(() => {
+        if (this.isFullscreen || this.isTV) {
+          this.next();
+        }
+      }, this.intervalTime * 1000);
     },
     async fetchData() {
-      const substations = await this.getSubstations();
-      this.substations = substations;
+      this.setConfigDrawer(false);
+      // let machineDetails = [];
+      this.setLoading(true);
+      let partname = null;
+      const sops = [];
+      let downloadLinks = [];
+      let planedQty = '';
+      const records = await this.getPlan();
+      if (records) {
+        partname = records[0].partname;
+        planedQty = records[0].plannedquantity;
+        const query = `?query=machinename=="${this.selectedStation}"&&partname=="${partname}"`;
+        downloadLinks = await this.getSOPs(query);
+      }
+      if (downloadLinks.length) {
+        await Promise.all(downloadLinks.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          sops.push(result);
+        }));
+      }
+      this.station = {
+        machinename: this.selectedStation,
+        partName: partname,
+        producedQty: 100,
+        planedQty,
+        sops,
+      };
+      this.setLoading(false);
     },
-    async fetchReports() {
-      await this.fetchData();
-      this.lastDate = await this.getSubstationAlerts({
-        siteid: this.siteId,
-        start: this.dateFormat(1),
-        end: this.dateFormat(1),
+    onResize() {
+      const winHeight = window.innerHeight;
+      const winWidth = window.innerWidth;
+      const value = this.isTV || this.isFullscreen;
+      if (winWidth / this.ratio < winHeight - 40) {
+        const height = winWidth / this.ratio - (value ? 100 : 40);
+        const width = height * this.ratio;
+        this.width = width;
+        this.height = height;
+      } else {
+        const width = winHeight * this.ratio - (value ? 110 : 164);
+        const height = width / this.ratio;
+        this.width = width;
+        this.height = height;
+      }
+
+      this.$nextTick(() => {
+        this.scale = this.width / 1100;
       });
-      this.week = await this.getSubstationAlerts({
-        siteid: this.siteId,
-        start: this.dateFormat(7),
-        end: this.dateFormat(1),
-      });
-      this.month = await this.getSubstationAlerts({
-        siteid: this.siteId,
-        start: this.dateFormat(30),
-        end: this.dateFormat(1),
-      });
-    },
-    mapDataStatus() {
-      const d = this.substations.map((s) => ({
-        id: s.id,
-        name: s.name,
-        status: {
-          lastDay: this.lastDate.substations.length ? 'red' : 'green',
-          week: this.week.substations.length ? 'red' : 'green',
-          month: this.month.substations.length ? 'red' : 'green',
-        },
-        parameter: {
-          ph: 0,
-          concentration: 0,
-          connected: true,
-        },
-      }));
-      this.substations = d;
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -312,8 +326,8 @@ export default {
       }
     },
     setEventData(data) {
-      const substations = [...this.substations];
-      substations.forEach((s, i) => {
+      const machines = [...this.machines];
+      machines.forEach((s, i) => {
         if (s.id === data.substationid) {
           const machine = this.screens['0'].machines[i].parameter;
           const { connected } = machine;
@@ -330,29 +344,19 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
-.dashboard-body{
-  background-color: #13253C;
+<style>
+.machineinfo {
+  color: #fff; width: 100%;
+  background: #354493;
+  border-radius: 6px;
+  padding: 0 1% 0 1%;
+  margin-bottom: 10px;
+}
+.sopimg {
+  width: 100%;
   height: 100%;
-  color: #fff;
-  .dashboard-top{
-    width: 100%;
-    height: 30%;
-    >div{
-      background: #283B52;
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    >div:nth-child(1){
-      width: 33%;
-    }
-    >div:nth-child(2){
-      width: 66.5%;
-    }
-  }
-  .dashboard-bottom{
-    width: 100%;
-    height: 68%;
-  }
+  object-fit: contain;
+  border-radius: 2%;
+  overflow: hidden;
 }
 </style>

@@ -42,17 +42,11 @@ export default {
     clearInterval(this.timeInterval);
   },
   computed: {
-    ...mapState('machineStatusDashboard', [
-      'loading',
-    ]),
+    ...mapState('sopDashboard', ['loading']),
   },
   methods: {
-    ...mapMutations('machineStatusDashboard', [
-      'setLoading',
-    ]),
-    ...mapMutations('helper', [
-      'setShowHeaderButtons',
-    ]),
+    ...mapMutations('sopDashboard', ['setLoading']),
+    ...mapMutations('helper', ['setShowHeaderButtons']),
   },
 };
 </script>
