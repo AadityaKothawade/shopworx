@@ -120,7 +120,7 @@ export default {
             targetmanpower: targetManpower.targetmanpower,
             timestamp: h.timestamp,
             manpower: i < index ? 0 : this.count,
-            assetid: 10,
+            assetid: targetManpower.assetid || 0,
           };
           await this.createManpower(payload);
         }));
@@ -131,7 +131,7 @@ export default {
           const payload = {
             manpower: this.count,
             targetmanpower: targetManpower.targetmanpower,
-            assetid: 10,
+            assetid: targetManpower.assetid || 0,
           };
           await this.updateRecordById({
             elementName: 'manpower',
