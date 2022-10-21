@@ -54,7 +54,7 @@
 
 <script>
 /* eslint-disable */
-import { mapState, mapGetters, mapActions } from 'vuex';
+import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import MarkerPosition from '../components/MarkerPosition.vue';
 import { LMap, LTileLayer } from 'vue2-leaflet';
@@ -85,6 +85,7 @@ export default {
     }
   },
   mounted() {
+    this.setShowHomeButton(true);
     if (!this.me) {
       this.getMe();
     }
@@ -127,6 +128,7 @@ export default {
   },
   methods: {
     ...mapActions('user', ['getMe']),
+    ...mapMutations('helper', ['setShowHomeButton']),
     getMydetails() {
       this.getMe();
     },

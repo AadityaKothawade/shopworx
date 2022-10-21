@@ -90,7 +90,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapMutations } from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
@@ -212,11 +212,19 @@ export default {
     if (this.data.config.hasOwnProperty('reportType')) {
       this.selectedReport = this.selectedReport || this.data.config.reportType;
     }
+    if (this.$route.query.substationid) {
+      this.setShowHomeButton(false);
+      this.setShowBackButton(true);
+    } else {
+      this.setShowHomeButton(true);
+      this.setShowBackButton(false);
+    }
   },
   methods: {
     ...mapActions('dashboard', ['getParameter']),
     ...mapActions('element', ['getRecords']),
     ...mapActions('report', ['executeReport']),
+    ...mapMutations('helper', ['setShowHomeButton', 'setShowBackButton']),
     selectType(val) {
       this.selectedReport = val;
       // this.fetchReport();
@@ -308,7 +316,6 @@ export default {
         res = await this.getRecords({elementName: 'processdata', query });
       } else {
         res = await this.getRecords({elementName: 'parameters' });
-        console.log('res', res);
       }
       // const arrayUniqueByKey = [...new Map(res.map(item => [item['createdTimestamp'], item])).values()];
       this.loading = false;
@@ -435,15 +442,18 @@ export default {
             /* eslint-disable */
             formatter: function () {
               return [
+                `Time: ${this.points[0].series.data[this.x].options.name}<br/>`,
                 `${this.points[0].series.name}: ${this.points[0].point.y}<br/>`,
                 `Critical Range: ${this.points[1].point.low} - ${this.points[1].point.high}<br/>`,
                 `Min-Max: ${this.points[2].point.low} - ${this.points[2].point.high}`
               ];
             },
+            enabled: true,
             shared: true,
           },
           series: [
             {
+              findNearestPointBy: 'xy',
               name: 'Value',
               data: averages,
               zIndex: 4,

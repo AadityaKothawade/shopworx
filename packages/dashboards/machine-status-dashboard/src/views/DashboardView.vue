@@ -3,6 +3,20 @@
     <portal to="dashboard-title">
       Machine Status
     </portal>
+    <portal to="dashboard-actions">
+      <v-btn
+        class="text-none mr-2"
+        color="primary"
+        exact
+        small
+        :to="{ name: 'multisiteDashboard' }"
+        outlined
+        v-if="showBackButton"
+      >
+        <v-icon left>mdi-arrow-left</v-icon>
+        Back
+      </v-btn>
+    </portal>
     <v-container
       grid-list-lg
       fluid
@@ -28,7 +42,7 @@
                 :key="n"
                 v-for="(machine, n) in screenData.machines"
               >
-                <machine-card :machine="machine" />
+                <machine-card :machine="machine" :siteId="siteId"/>
               </v-col>
             </v-row>
           </v-window-item>
@@ -115,6 +129,7 @@ import {
   mapState,
   mapActions,
   mapGetters,
+  mapMutations,
 } from 'vuex';
 import MachineCard from '../components/MachineCard.vue';
 
@@ -132,6 +147,7 @@ export default {
       month: [],
       week: [],
       sseClient: null,
+      showBackButton: false,
     };
   },
   components: {
@@ -176,6 +192,13 @@ export default {
     },
   },
   async mounted() {
+    if (this.$route.query.site) {
+      this.setShowHomeButton(false);
+      this.showBackButton = true;
+    } else {
+      this.setShowHomeButton(true);
+      this.showBackButton = false;
+    }
     this.getMe();
     this.setLoading(true);
     await this.fetchReports();
@@ -185,6 +208,7 @@ export default {
     this.setLoading(false);
   },
   methods: {
+    ...mapMutations('helper', ['setShowHomeButton']),
     ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations']),
     ...mapActions('user', ['getMe']),
     onResize() {
