@@ -599,6 +599,18 @@ export default {
           hasSize: true,
         },
         {
+          name: 'MQTT',
+          id: 'MQTT',
+          tagNames: [
+            'devicetagname',
+            'isformula',
+            'formula',
+          ],
+          isformula: true,
+          hasFormula: true,
+          hasDevicetagname: true,
+        },
+        {
           name: 'OPCUA',
           id: 'OPCUA',
           tagNames: ['nodeid', 'endpointurl'],
@@ -832,6 +844,23 @@ export default {
           text: 'PLC Parameter',
           value: 'plc_parameter',
           width: 140,
+          csv: true,
+        },
+      ],
+      headersMQTT: [
+        {
+          text: 'Device Tagname',
+          value: 'devicetagname',
+          csv: true,
+        },
+        {
+          text: 'Is Formula',
+          value: 'isformula',
+          csv: true,
+        },
+        {
+          text: 'Formula',
+          value: 'formula',
           csv: true,
         },
       ],
@@ -1074,6 +1103,8 @@ export default {
           this.headers.push(...this.headersModbus);
         } else if (value === 'SQL') {
           this.headers.push(...this.headersSQL);
+        } else if (value === 'MQTT') {
+          this.headers.push(...this.headersMQTT);
         }
         this.headers.push(...this.dataMonitorHeaders);
 
@@ -1540,6 +1571,11 @@ export default {
         csvContent.push(2); /* SIZE */
         csvContent.push(1); /* DIVISION FACTOR */
         csvContent.push(true); /* IS CONVERSION */
+      } else if (this.selectedProtocol === 'MQTT') {
+        csvContent.splice(3, 0, 'MQTT');
+        csvContent.push('ai1'); /* DEVICE TAGNAME */
+        csvContent.push(false); /* IS FORMULA */
+        csvContent.push('((14 - 0)/(20 - 4))*(val - 4) + 0'); /* FORMULA */
       }
       const csvParser = new CSVParser();
       const content = csvParser.unparse({
