@@ -31,7 +31,7 @@
                   padding: calc(${scale} * 1rem);
                 `"
               >
-                {{item.template}}
+                {{item.message}}
               </v-alert>
             </v-timeline-item>
           </v-slide-x-reverse-transition>
