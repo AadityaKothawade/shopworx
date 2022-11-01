@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **infinity:** SWX4-I1065 | SWX-4.4.12 | Castrol | Report module name should be proper ([e682326](https://bitbucket.org/entrib/shopworx/commits/e68232696c364cd64817d414f85d14dd8323a4e4))
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 **Note:** Version bump only for package @shopworx/infinity

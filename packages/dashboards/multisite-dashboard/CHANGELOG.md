@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** SWX4-I1016 | added back button go to the previous dashboard. ([fa64571](https://bitbucket.org/entrib/shopworx/commits/fa64571b705f90abc8dd4235bf535e4a93848385))
+* **multisite-dashboard:** SWX4-I1053 | fixed issue related to pop up send to TV ([724a28d](https://bitbucket.org/entrib/shopworx/commits/724a28dd7039ab1bc929520a069676da970119d4))
+
+
+### Features
+
+* **sop-dashboard:** added new module for SOP dashboard ([2e55161](https://bitbucket.org/entrib/shopworx/commits/2e55161a9c88f01f14ffaaea9a10da489a1ae773))
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 **Note:** Version bump only for package @shopworx/multisite-dashboard
