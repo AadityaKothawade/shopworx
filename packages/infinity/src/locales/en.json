@@ -360,7 +360,8 @@
     "productionPlanningCamso": "Production Planning",
     "manpowerLog": "Manpower Log",
     "assemblyPlanning": "Assembly Planning",
-    "fileManager": "File Manager"
+    "fileManager": "File Manager",
+    "sopDashboard": "SOP Dashboard"
   },
   "account": {
     "account": "Account",
