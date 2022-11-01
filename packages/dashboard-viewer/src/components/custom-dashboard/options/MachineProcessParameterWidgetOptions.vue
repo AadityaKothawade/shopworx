@@ -126,6 +126,7 @@ export default {
       };
     }
     this.$emit('resetValidation');
+    this.sendData();
   },
 
   methods: {
