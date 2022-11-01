@@ -1,11 +1,12 @@
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
+import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
-    currentDate: null,
+    currentTime: null,
     shifts: [],
     reportdata: null,
     reportdata258: null,
@@ -15,6 +16,7 @@ export default ({
     setLoading: set('loading'),
     setShifts: set('shifts'),
     setReportData: set('reportdata'),
+    setCurrentTime: set('currentTime'),
   },
   actions: {
     setLoading: ({ commit }, value) => commit('setLoading', value),
@@ -40,6 +42,14 @@ export default ({
         { root: true },
       );
       return JSON.parse(reportData);
+    },
+    getServerTime: async ({ commit }) => {
+      const { data } = await HourService.getCurrentTime();
+      if (data && data.results) {
+        commit('setCurrentTime', data.results);
+        return data.results;
+      }
+      return null;
     },
     // getShifts: async ({ commit, dispatch }) => {
     //   const records = await dispatch(

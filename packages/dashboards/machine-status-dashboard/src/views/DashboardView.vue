@@ -119,7 +119,9 @@
         <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <!-- 22:00 -->
+      <span class="headline font-weight-medium">
+        {{ now }}
+      </span>
     </v-app-bar>
   </div>
 </template>
@@ -131,6 +133,7 @@ import {
   mapGetters,
   mapMutations,
 } from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
 import MachineCard from '../components/MachineCard.vue';
 
 export default {
@@ -148,18 +151,43 @@ export default {
       week: [],
       sseClient: null,
       showBackButton: false,
+      now: null,
+      intervalTime: null,
     };
   },
   components: {
     MachineCard,
   },
-  created() {
+  async created() {
     const self = this;
     this.interval = setInterval(() => {
       if (self.isFullscreen || self.isTV) {
         self.next();
       }
     }, 10000);
+    await this.getServerTime();
+    if (this.currentTime) {
+      this.now = formatDate(this.currentTime, 'HH:mm');
+    }
+  },
+  async mounted() {
+    if (this.$route.query.site) {
+      this.setShowHomeButton(false);
+      this.showBackButton = true;
+    } else {
+      this.setShowHomeButton(true);
+      this.showBackButton = false;
+    }
+    this.getMe();
+    this.setLoading(true);
+    await this.fetchReports();
+    this.sseInit();
+    this.mapDataStatus();
+    this.onResize();
+    this.setLoading(false);
+    this.intervalTime = setInterval(() => {
+      this.getServerTime();
+    }, 60000);
   },
   beforeDestroy() {
   },
@@ -167,6 +195,7 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
+    ...mapState('machineStatusDashboard', ['currentTime']),
     totalScreens() {
       return this.screens ? Object.keys(this.screens).length : 0;
     },
@@ -191,25 +220,14 @@ export default {
       return this.activeSite;
     },
   },
-  async mounted() {
-    if (this.$route.query.site) {
-      this.setShowHomeButton(false);
-      this.showBackButton = true;
-    } else {
-      this.setShowHomeButton(true);
-      this.showBackButton = false;
-    }
-    this.getMe();
-    this.setLoading(true);
-    await this.fetchReports();
-    this.sseInit();
-    this.mapDataStatus();
-    this.onResize();
-    this.setLoading(false);
+  watch: {
+    currentTime(val) {
+      this.now = formatDate(val, 'HH:mm');
+    },
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations']),
+    ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       if (this.isTV || this.isFullscreen) {
