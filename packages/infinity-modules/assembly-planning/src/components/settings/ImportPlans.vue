@@ -101,13 +101,8 @@ export default {
         required: true,
         emgTagType: 'string',
       }, {
-        tagName: 'machinename',
-        tagDescription: 'Machine name',
-        required: true,
-        emgTagType: 'string',
-      }, {
-        tagName: 'equipmentname',
-        tagDescription: 'Equipment name',
+        tagName: 'linename',
+        tagDescription: 'Line name',
         required: true,
         emgTagType: 'string',
       }, {
@@ -182,11 +177,16 @@ export default {
     },
     async fetchEstimatedEnd(start, plan) {
       const {
-        plannedquantity, activecavity, stdcycletime,
+        plannedquantity, activecavity, machinedetails,
       } = plan;
+      debugger;
       if (plannedquantity && start) {
+        const totalStdCycletime = machinedetails.reduce((acc, cur) => {
+          acc += (+cur.stdcycletime * 1000);
+          return acc;
+        }, 0);
         const runTime = (+plannedquantity / +activecavity)
-          * (+stdcycletime * 1000);
+          * totalStdCycletime;
         const end = await this.getScheduledEnd({
           start,
           duration: runTime,
@@ -379,23 +379,38 @@ export default {
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
         if (partMatrixList && partMatrixList.length) {
-          let selectedMatrix = partMatrixList.find((m) => (
+          let selectedMatrix = partMatrixList.filter((m) => (
             m.partname === rec.partname
-            && m.machinename === rec.machinename
-            && m.equipmentname === rec.equipmentname
+            && m.linename === rec.linename
           ));
-          if (this.isCnc) {
-            selectedMatrix = partMatrixList.find((m) => (
-              m.partname === rec.partname
-              && m.machinename === rec.machinename
-            ));
-          }
-          if (selectedMatrix) {
-            const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
-            const partMatrix = matrixTags.reduce((acc, cur) => {
-              acc[cur.tagName] = selectedMatrix[cur.tagName];
-              return acc;
-            }, {});
+          selectedMatrix = selectedMatrix.sort((a, b) => a.sequence - b.sequence);
+          debugger;
+          if (selectedMatrix && selectedMatrix.length) {
+            // const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
+            debugger;
+            // const partMatrix = matrixTags.reduce((acc, cur) => {
+            //   acc[cur.tagName] = selectedMatrix[cur.tagName];
+            //   return acc;
+            // }, {});
+            const planDetails = {
+              activecavity: 1,
+              machinedetails: [],
+            };
+            selectedMatrix.forEach((part) => {
+              const {
+                machinename,
+                stdcycletime,
+                linename,
+                delaytime,
+              } = part;
+              planDetails.machinedetails.push({
+                machinename,
+                stdcycletime,
+                linename,
+                delaytime,
+              });
+            });
+
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
@@ -404,10 +419,9 @@ export default {
             }
             this.records[index] = {
               ...rec,
-              ...partMatrix,
+              ...planDetails,
               sortindex,
-              assetid: selectedMatrix.assetid,
-              activecavity: partMatrix.cavity,
+              assetid: selectedMatrix[0].assetid,
               starred: false,
               trial: false,
               status: 'notStarted',
