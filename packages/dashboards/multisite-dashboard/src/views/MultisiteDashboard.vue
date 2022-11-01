@@ -77,9 +77,11 @@ export default {
       center: [22.512557, 79.49707],
       url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
       attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
+      intervalTime: null,
     };
   },
   async created() {
+    await this.getServerTime();
     if (this.currentTime) {
       this.now = formatDate(this.currentTime, 'HH:mm');
     }
@@ -89,6 +91,9 @@ export default {
     if (!this.me) {
       this.getMe();
     }
+    this.intervalTime = setInterval(() => {
+      this.getServerTime();
+    }, 60000);
   },
   computed: {
     ...mapState('helper', ['isFullscreen']),
@@ -129,6 +134,7 @@ export default {
   methods: {
     ...mapActions('user', ['getMe']),
     ...mapMutations('helper', ['setShowHomeButton']),
+    ...mapActions('multisiteDashboard', ['getServerTime']),
     getMydetails() {
       this.getMe();
     },
