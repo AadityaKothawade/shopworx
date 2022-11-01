@@ -12,7 +12,6 @@ export default ({
   actions: {
     getServerTime: async ({ commit }) => {
       const { data } = await HourService.getCurrentTime();
-      console.log('asdfa');
       if (data && data.results) {
         commit('setCurrentTime', data.results);
         return data.results;

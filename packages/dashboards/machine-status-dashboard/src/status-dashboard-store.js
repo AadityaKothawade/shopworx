@@ -51,51 +51,6 @@ export default ({
       }
       return null;
     },
-    // getShifts: async ({ commit, dispatch }) => {
-    //   const records = await dispatch(
-    //     'element/getRecords',
-    //     {
-    //       elementName: 'businesshours',
-    //       query: '?sortquery=sortindex==1',
-    //     },
-    //     { root: true },
-    //   );
-    //   if (records && records.length) {
-    //     commit('setShifts', records);
-    //     return records;
-    //   }
-    //   return false;
-    // },
-    // getReportData: async ({ dispatch, commit }, isPrediction) => {
-    //   const shifts = await dispatch('getShifts');
-    //   const [shift] = shifts;
-    //   const currentday = new Date().getDate();
-    //   const currenthour = new Date().getHours();
-    //   const date = currenthour < shift.starttime ? currentday - 1 : currentday;
-    //   const startdate = new Date(`${new Date()
-    // .getFullYear()}-${new Date().getMonth() + 1}-${date} ${shift.starttime}`).getTime();
-    //   const enddate = Date.now();
-    //   const payload = {
-    //     startdate,
-    //     enddate,
-    //   };
-    //   let reportData = await dispatch(
-    //     'report/executeReport',
-    //     {
-    //       reportName: 'dashboardreport',
-    //       payload,
-    //     },
-    //     { root: true },
-    //   );
-    //   reportData = JSON.parse(reportData);
-    //   console.log(reportData, 'reportData');
-    //   commit('setReportData', reportData);
-    //   if (!isPrediction) {
-    //     const { tlabel } = reportData.reportdatacols[0];
-    //     await dispatch('getReportData258', { startdate, enddate, tlabel });
-    //     await dispatch('getReportData259', { startdate, enddate, tlabel });
-    //   }
-    // },
   },
   getters: {
     getRandomNumber: () => ({ min, max }) => Math

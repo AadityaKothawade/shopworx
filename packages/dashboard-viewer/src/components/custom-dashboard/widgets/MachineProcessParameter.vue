@@ -282,11 +282,9 @@ export default {
         // minMax.addPoint([time, minScale, maxScale], true, true);
       } else {
         const newVal = data.currentdata.value;
-        console.log(data.currentdata);
         const point = chart.series[0].points[0];
         if (this.data.config.parameter.name === data.parametername) {
           point.update(newVal);
-          console.log(this.options.yAxis.plotBands);
           this.options.yAxis.plotBands[0].from = data.currentdata.min;
           this.options.yAxis.plotBands[0].to = data.currentdata.criticalmin;
           this.options.yAxis.plotBands[1].from = data.currentdata.criticalmin;
