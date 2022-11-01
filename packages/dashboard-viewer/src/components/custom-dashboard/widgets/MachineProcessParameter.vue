@@ -67,12 +67,6 @@
         >
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-        <!-- <v-btn
-          text
-          :style="`height: calc(${scale} * 1.2rem); display: flex; align-item: center;`"
-          v-bind="attrs"
-          v-on="on"
-        > -->
           <v-icon
             :size="scale * 24"
             style="cursor: pointer;"
@@ -80,7 +74,6 @@
             v-on="on"
             @click="downloadFile"
           >mdi-download-circle-outline</v-icon>
-        <!-- </v-btn> -->
         </template>
         <span>Download</span>
       </v-tooltip>
@@ -308,22 +301,22 @@ export default {
       const substationid = this.substationid;
       const parametername = this.data.config.parameter.name;
       const pagesize = 100;
-      const query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
+      let query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
 
       // shift start, datefrom, step = 300 
       let res = [];
       if (this.data.config.chartType === 'line') {
         res = await this.getRecords({elementName: 'processdata', query });
       } else {
-        res = await this.getRecords({elementName: 'parameters' });
+        query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${1}&sortquery=createdTimestamp==-1"`;
+        res = await this.getRecords({elementName: 'processdata', query });
       }
-      // const arrayUniqueByKey = [...new Map(res.map(item => [item['createdTimestamp'], item])).values()];
       this.loading = false;
       this.setOptions(res.reverse());
     },
     setOptions(val) {
       if (this.data.config.chartType === 'gauge') {
-        let obj = val.find(o => o.name === this.data.config.parameter.name);
+        let obj = val.find(o => o.parametername === this.data.config.parameter.name);
         let min = obj.min;
         let max = obj.max;
         let valueSuffix = obj.unit ? obj.unit : '';
@@ -379,7 +372,7 @@ export default {
           },
           series: [{
             name: 'Value',
-            data: [0],
+            data: [obj.value],
             tooltip: {
               valueSuffix: valueSuffix,
             },
