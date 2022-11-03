@@ -96,6 +96,21 @@ export default {
       invalidDataTypes: null,
       invalidPartMatrix: null,
       allMasterTags: [{
+        tagName: 'model',
+        tagDescription: 'Model',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'variant',
+        tagDescription: 'Variant',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'customer',
+        tagDescription: 'Customer',
+        required: true,
+        emgTagType: 'string',
+      }, {
         tagName: 'partname',
         tagDescription: 'Part name',
         required: true,
