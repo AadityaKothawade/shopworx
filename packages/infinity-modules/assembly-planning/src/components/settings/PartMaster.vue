@@ -91,9 +91,6 @@ export default {
       headers: [{
         text: this.$t('planning.machine'),
         value: 'machinename',
-      }, {
-        text: this.$t('planning.equipment'),
-        value: 'equipmentname',
       }],
       partMatrixFields: [],
     };
@@ -135,7 +132,7 @@ export default {
       if (this.selectedPart) {
         this.loading = true;
         const matrixTags = this.partMatrixTags(this.selectedPart.assetid);
-        const tagsToRemove = ['partname', 'machinename', 'moldname', 'toolname'];
+        const tagsToRemove = ['partname', 'machinename', 'model', 'variant', 'customer', 'linename'];
         this.partMatrixFields = matrixTags
           .filter((tag) => !tagsToRemove.includes(tag.tagName))
           .map((tag) => ({

@@ -133,10 +133,10 @@ export default {
           title: 'planning.settings.partMaster',
           to: 'parts',
         },
-        {
-          title: 'planning.settings.assetConfig',
-          to: 'assets',
-        },
+        // {
+        //   title: 'planning.settings.assetConfig',
+        //   to: 'assets',
+        // },
         { divider: true },
         {
           header: 'planning.settings.importExport',
