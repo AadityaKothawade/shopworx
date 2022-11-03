@@ -417,6 +417,22 @@ export default ({
       return [];
     },
 
+    fetchModel: async ({ dispatch }, { model }) => {
+      const payload = {
+        elementName: 'partmatrix',
+        query: `?query=model=="${encodeURIComponent(model)}"`,
+      };
+      const partMatrixRecords = await dispatch(
+        'element/getRecords',
+        payload,
+        { root: true },
+      );
+      if (partMatrixRecords && partMatrixRecords.length) {
+        return partMatrixRecords;
+      }
+      return [];
+    },
+
     isFamilyMold: async ({ dispatch }, query) => {
       const payload = {
         elementName: 'mold',

@@ -55,6 +55,21 @@ export default {
       headers: [
         { text: '', value: 'status' },
         { text: this.$t('planning.plan'), value: 'planid' },
+        {
+          text: this.$t('planning.model'),
+          value: 'model',
+          width: '10%',
+        },
+        {
+          text: this.$t('planning.variant'),
+          value: 'variant',
+          width: '10%',
+        },
+        {
+          text: this.$t('planning.customer'),
+          value: 'customer',
+          width: '10%',
+        },
         { text: this.$t('planning.line'), value: 'linename' },
         {
           text: this.$t('planning.part'),

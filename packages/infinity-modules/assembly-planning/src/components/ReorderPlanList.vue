@@ -104,6 +104,21 @@ export default {
         },
         { text: this.$t('planning.plan'), value: 'planid' },
         {
+          text: this.$t('planning.model'),
+          value: 'model',
+          width: '10%',
+        },
+        {
+          text: this.$t('planning.variant'),
+          value: 'variant',
+          width: '10%',
+        },
+        {
+          text: this.$t('planning.customer'),
+          value: 'customer',
+          width: '10%',
+        },
+        {
           text: this.$t('planning.part'),
           value: 'partname',
           width: '25%',

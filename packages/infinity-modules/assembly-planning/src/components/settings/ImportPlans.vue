@@ -179,7 +179,6 @@ export default {
       const {
         plannedquantity, activecavity, machinedetails,
       } = plan;
-      debugger;
       if (plannedquantity && start) {
         const totalStdCycletime = machinedetails.reduce((acc, cur) => {
           acc += (+cur.stdcycletime * 1000);
@@ -384,10 +383,8 @@ export default {
             && m.linename === rec.linename
           ));
           selectedMatrix = selectedMatrix.sort((a, b) => a.sequence - b.sequence);
-          debugger;
           if (selectedMatrix && selectedMatrix.length) {
             // const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
-            debugger;
             // const partMatrix = matrixTags.reduce((acc, cur) => {
             //   acc[cur.tagName] = selectedMatrix[cur.tagName];
             //   return acc;

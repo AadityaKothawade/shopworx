@@ -11,54 +11,72 @@
               <v-card-text class="pt-0">
                 <v-row>
                   <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="partname"
-                      rules="required"
-                      #default="{ errors }"
-                    >
-                      <v-autocomplete
-                        clearable
-                        filled
-                        :label="$t('planning.part')"
-                        :items="partList"
-                        return-object
-                        :error-messages="errors"
-                        :disabled="saving"
-                        item-text="partname"
-                        v-model="selectedPart"
-                        :title="selectedPart ? selectedPart.partname : ''"
-                        @change="onPartSelection"
-                      >
-                        <template #item="{ item }">
-                          <v-list-item-content>
-                            <v-list-item-title v-text="item.partname"></v-list-item-title>
-                            <v-list-item-subtitle v-text="item.partnumber"></v-list-item-subtitle>
-                          </v-list-item-content>
-                        </template>
-                      </v-autocomplete>
-                    </validation-provider>
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.model')"
+                      :items="modelList"
+                      item-text="model"
+                      item-value="model"
+                      v-model="selectedModel"
+                      @change="fetchPartByModel"
+                    ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="linename"
-                      rules="required"
-                      #default="{ errors }"
-                    >
-                      <v-autocomplete
-                        clearable
-                        filled
-                        :label="$t('planning.line')"
-                        :items="lineList"
-                        :error-messages="errors"
-                        :disabled="saving || !selectedPart"
-                        :loading="fetchingMatrix"
-                        item-text="linename"
-                        item-value="linename"
-                        v-model="selectedLine"
-                        :title="selectedLine || ''"
-                        @change="setPlanParameters"
-                      ></v-autocomplete>
-                    </validation-provider>
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.variant')"
+                      :items="variantList"
+                      :disabled="saving || !selectedModel"
+                      :loading="fetchingMatrix"
+                      item-text="variant"
+                      item-value="variant"
+                      v-model="selectedVariant"
+                      @change="filterCustomer"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.customer')"
+                      :items="customerList"
+                      item-text="customer"
+                      item-value="customer"
+                      :disabled="saving || !selectedVariant"
+                      v-model="selectedCustomer"
+                      @change="filterLine"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.line')"
+                      :items="lineList"
+                      item-text="linename"
+                      item-value="linename"
+                      :disabled="saving || !selectedCustomer"
+                      v-model="selectedLine"
+                      @change="filterPart"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="8">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.partname')"
+                      :items="partList"
+                      item-text="partname"
+                      item-value="partname"
+                      :disabled="saving || !selectedLine"
+                      v-model="selectedPart"
+                      return-object
+                      @change="setPlanParameters"
+                    ></v-autocomplete>
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
@@ -139,27 +157,6 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
-                <!-- <div class="caption" v-if="areParamsEdited">
-                  <span class="error--text">
-                    {{ $t('planning.paramsEdited') }}
-                  </span>
-                  <div>
-                    {{ $t('planning.standardCycle') }}
-                    <strong>{{ selectedMatrix.stdcycletime }}</strong> {{ $t('planning.secs') }}
-                  </div>
-                  <div>
-                    {{ $t('planning.standardDelay') }}
-                    <strong>{{ selectedMatrix.delaytime }}</strong> {{ $t('planning.secs') }}
-                  </div>
-                  <div>
-                    {{ $t('planning.standardCavity') }}
-                    <strong>{{ selectedMatrix.cavity }}</strong>
-                  </div>
-                  <div v-if="isPress">
-                    {{ $t('planning.standardStrokes') }}
-                    <strong>{{ selectedMatrix.strokes }}</strong>
-                  </div>
-                </div> -->
                 <div class="title mt-4 mb-2">
                   {{ $t('planning.planDetails') }}
                 </div>
@@ -270,7 +267,7 @@
                   outlined
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndNew"
+                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity"
                   :loading="savingAndExit"
                   @click="onSaveAndExit"
                 >
@@ -279,7 +276,7 @@
                 <v-btn
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndExit"
+                  :disabled="savingAndExit || !selectedPart || !plan.plannedquantity"
                   :loading="savingAndNew"
                   type="submit"
                 >
@@ -298,7 +295,7 @@
 import {
   mapState, mapActions, mapGetters, mapMutations,
 } from 'vuex';
-import { sortArray } from '@shopworx/services/util/sort.service';
+// import { sortArray } from '@shopworx/services/util/sort.service';
 import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -314,74 +311,29 @@ export default {
       savingAndExit: false,
       savingAndNew: false,
       fetchingMatrix: false,
-      selectedPart: null,
+      variantList: [],
+      customerList: [],
+      lineList: [],
+      partList: [],
       partMatrixList: [],
-      // familyParts: [],
-      // selectedFamilyParts: [],
-      plan: null,
+      selectedModel: null,
+      selectedVariant: null,
+      selectedCustomer: null,
       selectedLine: null,
-      selectedEquipment: null,
+      selectedPart: null,
+      plan: null,
     };
   },
   computed: {
     ...mapState('assemblyPlanning', ['parts', 'partMatrix']),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
-    // isInjectionMolding() {
-    //   let result = false;
-    //   if (this.selectedPart && this.selectedPart.assetid) {
-    //     result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
-    //   }
-    //   return result;
-    // },
-    // isPress() {
-    //   let result = false;
-    //   if (this.selectedPart && this.selectedPart.assetid) {
-    //     result = this.selectedAsset(this.selectedPart.assetid) === 'press';
-    //   }
-    //   return result;
-    // },
-    // isCnc() {
-    //   let result = false;
-    //   if (this.selectedPart && this.selectedPart.assetid) {
-    //     result = this.selectedAsset(this.selectedPart.assetid) === 'cnc';
-    //   }
-    //   return result;
-    // },
-    // areParamsEdited() {
-    //   if (this.selectedMatrix) {
-    //     const {
-    //       stdcycletime,
-    //       delaytime,
-    //       cavity,
-    //       strokes,
-    //     } = this.selectedMatrix;
-    //     return +this.plan.stdcycletime !== stdcycletime
-    //       || +this.plan.delaytime !== delaytime
-    //       || +this.plan.activecavity !== cavity
-    //       || (this.isPress && +this.plan.strokes !== strokes);
-    //   }
-    //   return false;
-    // },
     saving() {
       return this.savingAndExit || this.savingAndNew;
     },
-    partList() {
-      return sortArray(this.parts, 'partname');
+    modelList() {
+      return this.parts;
     },
-    lineList() {
-      const list = [...this.partMatrixList];
-      return sortArray(list, 'linename');
-    },
-    // equipmentList() {
-    //   let list = [...this.partMatrixList];
-    //   if (this.selectedLine) {
-    //     list = this.partMatrixList
-    //       .filter((val) => (val.linename === this.selectedLine));
-    //     return sortArray(list, 'equipmentname');
-    //   }
-    //   return sortArray(list, 'equipmentname');
-    // },
     estimatedEndDisplay() {
       let res = '';
       if (this.plan.scheduledend) {
@@ -417,11 +369,10 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('assemblyPlanning', [
       'fetchPartMatrix',
-      // 'isFamilyMold',
-      // 'getFamilyParts',
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
+      'fetchModel',
     ]),
     initPlan() {
       this.plan = {
@@ -430,7 +381,7 @@ export default {
         linename: '',
         activecavity: 1,
         machinedetails: [],
-        plannedquantity: '',
+        plannedquantity: 0,
         scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
         scheduledend: '',
         starred: false,
@@ -442,36 +393,77 @@ export default {
     clear() {
       this.initPlan();
       this.editParams = false;
-      this.partMatrixList = [];
-      // this.familyParts = [];
-      // this.selectedFamilyParts = [];
+      this.variantList = [];
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedModel = null;
+      this.selectedVariant = null;
+      this.selectedCustomer = null;
       this.selectedLine = null;
-      // this.selectedEquipment = null;
+      this.selectedPart = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
     },
-    async onPartSelection() {
-      this.clear();
-      if (this.selectedPart) {
+    async fetchPartByModel() {
+      this.initPlan();
+      this.variantList = [];
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedVariant = null;
+      this.selectedCustomer = null;
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedModel) {
         this.fetchingMatrix = true;
-        this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
+        this.variantList = await this.fetchModel({ model: this.selectedModel });
         this.fetchingMatrix = false;
       }
     },
+    filterCustomer() {
+      this.initPlan();
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedCustomer = null;
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedVariant) {
+        this.customerList = this.variantList
+          .filter((variant) => variant.variant === this.selectedVariant);
+      }
+    },
+    filterLine() {
+      this.initPlan();
+      this.lineList = [];
+      this.partList = [];
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedCustomer) {
+        this.lineList = this.customerList
+          .filter((customer) => customer.customer === this.selectedCustomer);
+      }
+    },
+    filterPart() {
+      this.initPlan();
+      this.partList = [];
+      this.selectedPart = null;
+      if (this.selectedLine) {
+        this.partList = this.lineList
+          .filter((line) => line.linename === this.selectedLine);
+        this.partMatrixList = this.partList;
+      }
+    },
     async setPlanParameters() {
+      this.initPlan();
       if (this.selectedPart && this.selectedLine) {
-        // const {
-        //   stdcycletime,
-        //   delaytime,
-        //   cavity,
-        //   strokes,
-        //   moldname,
-        //   linename,
-        //   partname,
-        // } = this.selectedMatrix;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
+        this.plan.model = this.selectedModel;
+        this.plan.variant = this.selectedVariant;
+        this.plan.customer = this.selectedCustomer;
         this.plan.linename = this.selectedLine;
         this.plan.activecavity = 1;
         this.plan.machinedetails = [];
@@ -507,31 +499,9 @@ export default {
         this.plan.scheduledend = '';
       }
     },
-    // onCavityChange() {
-    //   if (this.familyParts && this.familyParts.length) {
-    //     this.updateFamilyParams();
-    //   }
-    // },
     onQuantityChange() {
       this.fetchEstimatedEnd();
-      // if (this.familyParts && this.familyParts.length) {
-      //   this.updateFamilyParams();
-      // }
     },
-    // updateFamilyParams() {
-    //   this.familyParts = this.familyParts.map((p) => ({
-    //     ...p,
-    //     plannedquantity: +p.activecavity * this.shots,
-    //   }));
-    // },
-    // updateFamilyCavity({ id, payload }) {
-    //   // eslint-disable-next-line
-    //   const index = this.familyParts.findIndex((p) => p._id === id);
-    //   this.$set(this.familyParts, index, {
-    //     ...this.familyParts[index],
-    //     plannedquantity: +payload * this.shots,
-    //   });
-    // },
     async setSortIndex() {
       const lastPlan = await this.fetchLastPlan();
       if (lastPlan) {
@@ -558,20 +528,6 @@ export default {
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
       }];
-      // eslint-disable-next-line
-      // const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
-      // eslint-disable-next-line
-      // this.selectedFamilyParts = this.familyParts.filter((p) => ids.includes(p._id));
-      // if (this.selectedFamilyParts && this.selectedFamilyParts.length) {
-      //   const familyPayload = this.selectedFamilyParts.map((p) => ({
-      //     ...payload[0],
-      //     cavity: p.cavity,
-      //     activecavity: p.activecavity,
-      //     plannedquantity: p.plannedquantity,
-      //     partname: p.partname,
-      //   }));
-      //   payload = [...payload, ...familyPayload];
-      // }
       const created = await this.createPlans(payload);
       if (created) {
         this.setAlert({
