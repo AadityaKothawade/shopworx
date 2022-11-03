@@ -52,6 +52,14 @@
       {{ getFormattedDate(item.actualend) }}
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
           name: 'tirebuildingDetails',
@@ -106,6 +114,14 @@ export default {
       }, {
         text: 'PLAN END TIME',
         value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
         sortable: false,
       }, {
         text: '',

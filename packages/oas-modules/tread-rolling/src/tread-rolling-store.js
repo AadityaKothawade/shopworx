@@ -114,7 +114,7 @@ export default ({
       commit('setInflationLoading', true);
       commit('setInflationError', false);
       // TODO: Auto populate asset id
-      const assetid = 7;
+      const assetid = 8;
       const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
@@ -154,9 +154,10 @@ export default ({
             };
           });
         plans = await Promise.all(plans);
+        console.log(plans, 'plans');
         plans = plans.filter((p) => (
           p.remainingtime <= time && p.remainingquantity !== 0
-          && (p.status === 'inProgress'
+          && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
           || p.status !== 'abort')));
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
@@ -260,7 +261,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=curingplan=="${planId}"%26%26assetid==7`,
+          query: `?query=planid=="${planId}"%26%26assetid==8`,
         },
         { root: true },
       );
@@ -293,12 +294,14 @@ export default ({
       return false;
     },
 
-    createPlan: async ({ dispatch }, payload) => {
+    createPlan: async ({ dispatch }, payload, query) => {
+      console.log(query, 'query');
       const created = await dispatch(
-        'element/postRecord',
+        'element/upsertElementRecordsByQuery',
         {
           elementName: 'planning',
           payload,
+          query,
         },
         { root: true },
       );

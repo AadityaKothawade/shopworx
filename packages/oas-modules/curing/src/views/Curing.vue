@@ -60,6 +60,22 @@
       {{ getFormattedDate(item.lastcyclestart) }}
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.actualstart="{ item }">
+      {{ getFormattedDate(item.actualstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.actualend="{ item }">
+      {{ getFormattedDate(item.actualend) }}
+    </template>
+     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
           name: 'curingDetails',
@@ -110,6 +126,22 @@ export default {
       }, {
         text: 'CURING START TIME',
         value: 'lastcyclestart',
+        sortable: false,
+      }, {
+        text: 'PLAN START TIME',
+        value: 'actualstart',
+        sortable: false,
+      }, {
+        text: 'PLAN END TIME',
+        value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
         sortable: false,
       }, {
         text: 'CURING TIME',

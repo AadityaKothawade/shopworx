@@ -341,9 +341,10 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
+      console.log(this.selectedPlan, 'this.selectedPlan');
       const { status, actualquantity } = this.selectedPlan;
       console.log('this.newQuantity ', this.newQuantity);
-      console.log('staus ', status);
+      console.log('status ', status);
       console.log('actualquantity ', actualquantity);
       console.log('this.newCycleStarted ', this.newCycleStarted);
       console.log('this.submitted ', this.submitted);
@@ -356,7 +357,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'updatePlan', 'fetchMetalStripRecords']), // change in code
+    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords']), // change in code
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -419,6 +420,8 @@ export default {
     },
     async submit() {
       this.loading = true;
+      console.log(this.selectedPlan);
+      // console.log(this.item.planid, 'this.item.planid');
       const success = await this.getServerTime();
       if (success) {
         const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
@@ -432,18 +435,20 @@ export default {
           lastcyclestart: this.serverTime,
           assetid: 7,
         });
-        await this.updatePlan({
+        const currentPlan = this.selectedPlan;
+        delete currentPlan._id;
+        await this.createPlan({
           // eslint-disable-next-line
-          id: this.selectedPlan._id,
-          payload: {
-            actualquantity: this.newQuantity,
-            status,
-            lastmetalstrip: this.cycletime.metalstrip,
-            lastcyclestart: this.serverTime,
-            actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
-            actualend: status === 'complete' ? this.serverTime : '',
-          },
-        });
+          actualquantity: this.newQuantity,
+          status,
+          lastmetalstrip: this.cycletime.metalstrip,
+          lastcyclestart: this.serverTime,
+          actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+          actualend: status === 'complete' ? this.serverTime : '',
+          ...currentPlan,
+          curingplan: this.selectedPlan.planid,
+          assetid: 7,
+        }, '&query=curingplan=="this.selectedPlan.planid"');
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           this.alert = {

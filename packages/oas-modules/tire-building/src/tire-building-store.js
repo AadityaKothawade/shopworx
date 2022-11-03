@@ -97,10 +97,11 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
+      console.log(data, 'data');
       if (data && data.results) {
         data.results.map(async (plan) => {
           if (plan.actualquantity && plan.actualstart) {
@@ -132,6 +133,7 @@ export default ({
         },
         { root: true },
       );
+      console.log(records, 'records');
       if (records && records.length) {
         commit('setSelectedPlan', records[0]);
         return true;
