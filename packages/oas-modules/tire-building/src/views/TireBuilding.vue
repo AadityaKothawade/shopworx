@@ -133,6 +133,10 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchCarcassPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     ...mapState('tireBuilding', [
@@ -156,6 +160,13 @@ export default {
         );
       }
       return '-';
+    },
+    async refreshPlan() {
+      await this.fetchCarcassPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };
