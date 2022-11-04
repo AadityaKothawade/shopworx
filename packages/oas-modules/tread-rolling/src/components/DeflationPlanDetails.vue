@@ -320,6 +320,7 @@ export default {
   data() {
     return {
       isValid: false,
+      gtscrap: true,
       isValidStrip: false,
       fetching: false,
       loading: false,
@@ -574,6 +575,7 @@ export default {
             cycleend: this.serverTime,
             cyclestatus: 'complete',
             assetid: 7,
+            gtscrap: false,
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');

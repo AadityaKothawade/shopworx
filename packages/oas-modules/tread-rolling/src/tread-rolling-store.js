@@ -106,7 +106,7 @@ export default ({
       commit('setLoading', false);
     },
 
-    fetchInflationQueue: async ({ commit, dispatch, state }, {
+    fetchInflationQueue: async ({ commit, dispatch }, {
       machine,
       min,
       max,
@@ -114,8 +114,8 @@ export default ({
       commit('setInflationLoading', true);
       commit('setInflationError', false);
       // TODO: Auto populate asset id
-      const assetid = 8;
-      const { time } = state;
+      const assetid = 7;
+      // const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
@@ -132,7 +132,7 @@ export default ({
               'element/getRecords',
               {
                 elementName: 'planning',
-                query: `?query=planid=="${p.curingplan}"`,
+                query: `?query=planid=="${p.curingplan}"%26%26exists(lastmetalstrip)`,
               },
               { root: true },
             );
@@ -154,9 +154,8 @@ export default ({
             };
           });
         plans = await Promise.all(plans);
-        console.log(plans, 'plans');
         plans = plans.filter((p) => (
-          p.remainingtime <= time && p.remainingquantity !== 0
+          p.remainingquantity !== 0
           && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
           || p.status !== 'abort')));
         commit('setInflationQueue', plans);
@@ -261,11 +260,30 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
+          query: `?query=curingplan=="${planId}"%26%26assetid==7`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSelectedPlan', records[0]);
+        return true;
+      }
+      commit('setSelectedPlan', null);
+      return false;
+    },
+
+    fetchCuringPlan: async ({ commit, dispatch }, planId) => {
+      commit('setSelectedPlan', null);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
           query: `?query=planid=="${planId}"%26%26assetid==8`,
         },
         { root: true },
       );
       if (records && records.length) {
+        records[0].status = 'inProgress';
         commit('setSelectedPlan', records[0]);
         return true;
       }
@@ -293,9 +311,7 @@ export default ({
       }
       return false;
     },
-
-    createPlan: async ({ dispatch }, payload, query) => {
-      console.log(query, 'query');
+    createPlan: async ({ dispatch }, { query, payload }) => {
       const created = await dispatch(
         'element/upsertElementRecordsByQuery',
         {

@@ -95,6 +95,22 @@ export default ({
       return [];
     },
 
+    updategtscrap: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+
     fetchCuringPlans: async ({
       commit, dispatch, getters, rootState, state,
     }) => {

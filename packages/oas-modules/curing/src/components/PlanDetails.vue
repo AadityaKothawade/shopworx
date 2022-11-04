@@ -189,7 +189,7 @@
             <cavity-card :plan="selectedPlan" :theme="theme" />
             <curing-status :plan="selectedPlan" :theme="theme" />
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
             <v-btn
               block
               depressed
@@ -199,19 +199,30 @@
               Clear
             </v-btn>
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
             <v-btn
               block
               depressed
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted || !runningPlans || !isValidStrip"
+              :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
+              || !isValidStrip"
             >
               Submit
             </v-btn>
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
+            <v-btn
+              block
+              depressed
+              @click="gtscrapbutton"
+              :disabled=" submitted || loading"
+            >
+              GT Scrap
+            </v-btn>
+          </v-col>
+          <v-col cols="3">
             <v-btn
               block
               depressed
@@ -280,6 +291,8 @@ export default {
   data() {
     return {
       isValid: false,
+      gtscrap: false,
+      cycleid: null,
       isValidStrip: false,
       fetching: false,
       loading: false,
@@ -350,6 +363,10 @@ export default {
       return !this.serialNumber
         || this.submitted;
     },
+    disableSubmitBtn() {
+      return !this.gtscrap
+        || this.submitted;
+    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
@@ -361,6 +378,7 @@ export default {
       'fetchMetalStripRecords',
       'fetchLastCycle',
       'updateCycle',
+      'updategtscrap',
       'updatePart',
       'fetchMachinePlans',
       'fetchMachineDowntime',
@@ -458,10 +476,12 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
+        console.log(records, 'records');
         const defaltionRecord = records.find((r) => (
           r.assetid === 7
           && r.cyclestatus === 'complete'
-          && r.partnumber === this.cycletime.partnumber));
+          && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
+        this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
         const curingRecord = records.filter((r) => r.assetid === 8).length > 0;
         this.isValidStrip = !!defaltionRecord && !curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -569,6 +589,16 @@ export default {
         });
         this.$router.replace({ name: 'curing' });
       }
+    },
+    async gtscrapbutton() {
+      console.log(this.cycletime, 'this.cycletime');
+      await this.updategtscrap({
+        id: this.cycleid,
+        payload: {
+          gtscrap: true,
+        },
+      });
+      this.assignMetalStrip();
     },
   },
   watch: {

@@ -341,13 +341,7 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      console.log(this.selectedPlan, 'this.selectedPlan');
       const { status, actualquantity } = this.selectedPlan;
-      console.log('this.newQuantity ', this.newQuantity);
-      console.log('status ', status);
-      console.log('actualquantity ', actualquantity);
-      console.log('this.newCycleStarted ', this.newCycleStarted);
-      console.log('this.submitted ', this.submitted);
       return status !== 'inProgress'
         || this.newQuantity === actualquantity
         || this.newCycleStarted
@@ -357,7 +351,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords']), // change in code
+    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -420,13 +414,17 @@ export default {
     },
     async submit() {
       this.loading = true;
-      console.log(this.selectedPlan);
-      // console.log(this.item.planid, 'this.item.planid');
       const success = await this.getServerTime();
+      const currentPlan = this.selectedPlan;
+      const curingplan = currentPlan.curingplan ? currentPlan.curingplan : currentPlan.planid;
+      debugger;
       if (success) {
         const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await this.createNewCycle({
           ...this.cycletime,
+          curingplan,
+          status,
+          actualquantity: this.newQuantity,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
           timestamp: this.serverTime,
           cyclestart: this.serverTime,
@@ -435,20 +433,26 @@ export default {
           lastcyclestart: this.serverTime,
           assetid: 7,
         });
-        const currentPlan = this.selectedPlan;
         delete currentPlan._id;
-        await this.createPlan({
-          // eslint-disable-next-line
+        const actualstart = currentPlan.status === 'notStarted' ? this.serverTime : currentPlan.actualstart;
+        delete currentPlan.status;
+        delete currentPlan.actualquantity;
+        const payload = {
           actualquantity: this.newQuantity,
           status,
           lastmetalstrip: this.cycletime.metalstrip,
           lastcyclestart: this.serverTime,
-          actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
+          actualstart,
           actualend: status === 'complete' ? this.serverTime : '',
           ...currentPlan,
-          curingplan: this.selectedPlan.planid,
+          curingplan,
           assetid: 7,
-        }, '&query=curingplan=="this.selectedPlan.planid"');
+        };
+        const query = `&query=curingplan=="${curingplan}"`;
+        await this.createPlan({
+          query,
+          payload,
+        });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           this.alert = {
@@ -460,6 +464,7 @@ export default {
           this.newCycleStarted = false;
           this.submitted = true;
           this.newQuantity += 1;
+          this.selectedPlan = await this.fetchPlan(curingplan);
         } else {
           this.alert = {
             show: true,
