@@ -296,6 +296,7 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
+        machinename: this.production.machinename,
       });
       this.loading = false;
     },
