@@ -95,7 +95,7 @@
                 v-if="data.rejections.length"
                 class="mb-2"
               >
-                <template #item.modifiedBy="{ item }">
+                <template #[`item.modifiedBy`]="{ item }">
                   <span v-if="item.editedBy">
                     {{ item.editedBy }}
                   </span>
