@@ -72,6 +72,15 @@ export default {
         // this.$router.replace({ name: 'selection' });
         // this.redirect(this.$route.fullPath);
       }
+      if (this.licensedAssets[0] === 10) {
+        this.setAssetKey('linename');
+      } else if (this.licensedAssets[0] === 2
+        || this.licensedAssets[0] === 3
+        || this.licensedAssets[0] === 4) {
+        this.setAssetKey('machinename');
+      } else {
+        this.setAssetKey(null);
+      }
       if (localStorage.getItem(this.assetKey)) {
         this.setSelectedAsset(localStorage.getItem(this.assetKey));
         this.setSelectedSubAsset(localStorage.getItem('selectedSubAsset'));
@@ -107,6 +116,7 @@ export default {
       'isAccountUpdated',
       'isPasswordUpdated',
       'isOnboardingComplete',
+      'licensedAssets',
     ]),
     items() {
       return this.modules.items || [];
@@ -126,6 +136,7 @@ export default {
       'setSelectedAsset',
       'setSelectedSubAsset',
       'setSelectedOperator',
+      'setAssetKey',
     ]),
     ...mapActions('user', ['getMe', 'getMySolutions']),
     redirect(path) {

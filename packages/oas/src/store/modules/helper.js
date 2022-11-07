@@ -57,7 +57,7 @@ export default ({
     selectedOperator: null,
     isContextSet: false,
     contextDialog: true,
-    assetKey: 'linename', // machinename or null
+    assetKey: null,
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -78,6 +78,7 @@ export default ({
     setSelectedOperator: set('selectedOperator'),
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
+    setAssetKey: set('assetKey'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {
