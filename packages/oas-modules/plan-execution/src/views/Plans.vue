@@ -60,30 +60,69 @@ export default {
     };
   },
   async created() {
-    this.headers = [{
-      text: 'Plan ID',
-      value: 'planid',
-      sortable: true,
-    }, {
-      text: 'Asset Name',
-      value: `${this.assetKey}`,
-      sortable: true,
-    }, {
-      text: 'Part',
-      value: 'partname',
-      sortable: true,
-    },
-    {
-      text: 'PLANNED QTY',
-      value: 'plannedquantity',
-      sortable: true,
-      // align: 'right',
-      // width: '5%',
-    }, {
-      text: 'Action',
-      value: 'actions',
-      sortable: true,
-    }];
+    if (this.assetKey === 'linename') {
+      this.headers = [{
+        text: 'Plan ID',
+        value: 'planid',
+        sortable: true,
+      }, {
+        text: 'Asset Name',
+        value: `${this.assetKey}`,
+        sortable: true,
+      }, {
+        text: 'Model',
+        value: 'model',
+        sortable: true,
+      }, {
+        text: 'Variant',
+        value: 'variant',
+        sortable: true,
+      }, {
+        text: 'Customer',
+        value: 'customer',
+        sortable: true,
+      }, {
+        text: 'Part',
+        value: 'partname',
+        sortable: true,
+      },
+      {
+        text: 'PLANNED QTY',
+        value: 'plannedquantity',
+        sortable: true,
+        // align: 'right',
+        // width: '5%',
+      }, {
+        text: 'Action',
+        value: 'actions',
+        sortable: true,
+      }];
+    } else {
+      this.headers = [{
+        text: 'Plan ID',
+        value: 'planid',
+        sortable: true,
+      }, {
+        text: 'Asset Name',
+        value: `${this.assetKey}`,
+        sortable: true,
+      }, {
+        text: 'Part',
+        value: 'partname',
+        sortable: true,
+      },
+      {
+        text: 'PLANNED QTY',
+        value: 'plannedquantity',
+        sortable: true,
+        // align: 'right',
+        // width: '5%',
+      }, {
+        text: 'Action',
+        value: 'actions',
+        sortable: true,
+      }];
+    }
     this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
