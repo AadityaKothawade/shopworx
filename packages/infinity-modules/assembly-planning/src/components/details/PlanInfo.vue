@@ -205,7 +205,10 @@ export default {
       }, 0);
     },
     planCt() {
-      return this.selectedPlan[0].stdcycletime;
+      return this.selectedPlan[0].machinedetails.reduce((acc, cur) => {
+        acc += (+cur.stdcycletime * 1000);
+        return acc;
+      }, 0);
     },
     strokes() {
       return this.selectedPlan[0].strokes;

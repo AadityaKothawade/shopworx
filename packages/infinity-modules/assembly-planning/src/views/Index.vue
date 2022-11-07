@@ -60,7 +60,7 @@ export default {
         this.fetchParts(),
         this.fetchAssets(),
       ]);
-      // this.sseInit();
+      this.sseInit();
     }
     this.loading = false;
   },
@@ -113,7 +113,7 @@ export default {
       }
       this.readyState = this.sseClient.readyState;
       if (!sseOK) {
-        // this.sseInit();
+        this.sseInit();
       }
     },
     async setEventData(data) {
@@ -188,7 +188,7 @@ export default {
           this.fetchParts(),
           this.fetchAssets(),
         ]);
-        // this.sseInit();
+        this.sseInit();
       }
     },
   },
