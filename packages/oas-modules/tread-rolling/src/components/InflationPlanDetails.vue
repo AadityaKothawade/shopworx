@@ -417,7 +417,6 @@ export default {
       const success = await this.getServerTime();
       const currentPlan = this.selectedPlan;
       const curingplan = currentPlan.curingplan ? currentPlan.curingplan : currentPlan.planid;
-      debugger;
       if (success) {
         const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await this.createNewCycle({

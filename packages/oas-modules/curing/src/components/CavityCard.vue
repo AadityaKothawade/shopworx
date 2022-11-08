@@ -49,10 +49,11 @@ export default {
         target = (new Date().getTime() - this.plan.actualstart)
         / ((this.plan.curingtime + this.plan.handlingtime) * 60000);
       }
+      console.log(target);
       return this.roundOff(target);
     },
     eff() {
-      if (!this.targetQty === 0) {
+      if (this.targetQty) {
         return this.roundOff(((this.plan.actualquantity || 0) / this.targetQty) * 100);
       }
       return 0;

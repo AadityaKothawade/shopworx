@@ -172,12 +172,12 @@ export default ({
         plans = plans
           .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
           .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
-        // if (plans.actualquantity && plans.actualstart) {
-        //   const duration = (plans.plannedquantity - plans.actualquantity)
-        //   * plans.stdcycletime * 60000;
-        //   const actendtime = await HourService.getPlanEndTime(plans.actualstart, duration);
-        //   plans.actualend = actendtime.data.results;
-        // }
+        if (plans.actualquantity && plans.actualstart) {
+          const duration = (plans.plannedquantity - plans.actualquantity)
+          * plans.stdcycletime * 60000;
+          const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
+          plans.actualend = actendtime.data.results;
+        }
         commit('setCuringPlans', plans);
         commit('setPlanCount', data.totalCount);
         commit('setError', false);

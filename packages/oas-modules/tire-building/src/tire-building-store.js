@@ -107,7 +107,7 @@ export default ({
           if (plan.actualquantity && plan.actualstart) {
             const duration = (plan.plannedquantity - plan.actualquantity)
             * plan.stdcycletime * 60000;
-            const actendtime = await HourService.getPlanEndTime(plan.actualstart, duration);
+            const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
             plan.actualend = actendtime.data.results;
           }
         });
