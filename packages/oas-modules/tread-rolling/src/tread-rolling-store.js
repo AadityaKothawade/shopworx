@@ -125,6 +125,7 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
+        const tempPlan = [];
         let plans = data.results
           .sort((a, b) => a.scheduledstart - b.scheduledstart)
           .map(async (p) => {
@@ -132,26 +133,26 @@ export default ({
               'element/getRecords',
               {
                 elementName: 'planning',
-                query: `?query=planid=="${p.curingplan}"%26%26exists(lastmetalstrip)`,
+                query: `?query=planid=="${p.curingplan}"`,
               },
               { root: true },
             );
             let cp = {};
-            if (result && result.length) {
-              [cp] = result;
-            }
             let remainingtime;
-            if (cp._id) {
+            if (result && result.length && (result[0].lastmetalstrip || result[0].requestedtime)) {
+              [cp] = result;
               remainingtime = cp.lastcyclestart
                 ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
                 : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
-            } else {
-              remainingtime = p.lastcyclestart
-                ? Math.ceil(((p.lastcyclestart - new Date().getTime()) / 60000) + p.curingtime)
-                : Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
-            }
-            if (p.requestedtime) {
-              remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+              if (p.requestedtime) {
+                remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+              }
+              tempPlan.push({
+                ...p,
+                ...cp,
+                remainingtime,
+                remainingquantity: p.plannedquantity - (p.actualquantity || 0),
+              });
             }
             return {
               ...p,
@@ -161,10 +162,11 @@ export default ({
             };
           });
         plans = await Promise.all(plans);
-        plans = plans.filter((p) => (
+        plans = tempPlan.filter((p) => (
           p.remainingquantity !== 0
           && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
           || p.status !== 'abort')));
+        plans = plans.sort((a, b) => a.remainingtime - b.remainingtime);
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {

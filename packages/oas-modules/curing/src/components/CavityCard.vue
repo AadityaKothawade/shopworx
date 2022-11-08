@@ -52,7 +52,7 @@ export default {
       return this.roundOff(target);
     },
     eff() {
-      if (this.plan.actualquantity) {
+      if (!this.targetQty === 0) {
         return this.roundOff(((this.plan.actualquantity || 0) / this.targetQty) * 100);
       }
       return 0;

@@ -209,7 +209,7 @@
               :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
               || !isValidStrip"
             >
-              {{isValid}} {{submitted}} {{disableSubmitBtn}} {{runningPlans}} {{isValidStrip}}
+              Submit
             </v-btn>
           </v-col>
           <v-col cols="3">
@@ -364,7 +364,7 @@ export default {
         || this.submitted;
     },
     disableSubmitBtn() {
-      return !this.gtscrap
+      return this.gtscrap
         || this.submitted;
     },
   },

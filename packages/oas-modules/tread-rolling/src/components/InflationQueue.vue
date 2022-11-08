@@ -39,7 +39,7 @@
             params: { id: item.curingplan },
           })
         "
-        :disabled="item.remainingtime < time"
+        :disabled="item.remainingtime > time"
       >
         <v-icon left small>mdi-open-in-new</v-icon>
         Open

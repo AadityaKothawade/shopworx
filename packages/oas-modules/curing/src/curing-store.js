@@ -131,7 +131,6 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        console.log(data.results, 'data.results');
         let plans = data.results
           .sort((a, b) => a.sortindex - b.sortindex);
         plans = plans
@@ -155,12 +154,8 @@ export default ({
             );
             // debugger;
             if (p.actualquantity && p.actualstart) {
-              console.log(typeof p.plannedquantity, typeof p.actualquantity);
-              console.log(typeof p.stdcycletime, p.stdcycletime);
               const duration = (p.plannedquantity - p.actualquantity)
               * (p.curingtime + p.handlingtime) * 60000;
-              console.log(p.actualstart, 'p.actualstart');
-              console.log(duration, 'duration');
               const actendtime = await HourService.getPlanEndTime(p.actualstart, duration);
               actualend = actendtime.data.results;
             }
@@ -177,7 +172,6 @@ export default ({
         plans = plans
           .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
           .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
-        console.log(plans, 'plans');
         // if (plans.actualquantity && plans.actualstart) {
         //   const duration = (plans.plannedquantity - plans.actualquantity)
         //   * plans.stdcycletime * 60000;

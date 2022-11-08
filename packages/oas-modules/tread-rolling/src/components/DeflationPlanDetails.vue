@@ -55,7 +55,7 @@
                   type="text"
                   dense
                   outlined
-                  :disabled="loading || submitted || !cycletime.shoulderstrip"
+                  :disabled="loading || submitted || !cycletime.shoulderstriprequired"
                   v-model="cycletime.shoulderstrip"
                   single-line
                   :rules="selectedPlan.shoulderstriprequired ? stripRules: []"
