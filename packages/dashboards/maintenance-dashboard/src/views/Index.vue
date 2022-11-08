@@ -34,6 +34,8 @@ export default {
     }, 60000);
     this.setQueryParams();
     this.setLoading(false);
+    const dark = localStorage.getItem('dark');
+    this.$vuetify.theme.dark = (dark === 'true');
   },
   watch: {
     // eslint-disable-next-line
@@ -76,6 +78,7 @@ export default {
       if (!isValidTheme) {
         [theme] = this.themes;
       }
+      theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       const payload = {
         theme,
       };
