@@ -464,7 +464,7 @@ export default {
           this.newCycleStarted = false;
           this.submitted = true;
           this.newQuantity += 1;
-          this.selectedPlan = await this.fetchPlan(curingplan);
+          await this.fetchPlan(curingplan);
         } else {
           this.alert = {
             show: true,

@@ -140,9 +140,16 @@ export default ({
             if (result && result.length) {
               [cp] = result;
             }
-            let remainingtime = cp.lastcyclestart
-              ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
-              : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
+            let remainingtime;
+            if (cp._id) {
+              remainingtime = cp.lastcyclestart
+                ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
+                : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
+            } else {
+              remainingtime = p.lastcyclestart
+                ? Math.ceil(((p.lastcyclestart - new Date().getTime()) / 60000) + p.curingtime)
+                : Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+            }
             if (p.requestedtime) {
               remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
             }
@@ -255,7 +262,6 @@ export default ({
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -272,8 +278,22 @@ export default ({
       return false;
     },
 
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=curingplan=="${planid}"%26%26cyclestatus=="complete"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
     fetchCuringPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
       const records = await dispatch(
         'element/getRecords',
         {

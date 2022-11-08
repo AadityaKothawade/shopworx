@@ -441,7 +441,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'cycletime',
+          elementName: 'curingsummary',
           query: `?query=planid=="${planid}"%26%26metalstrip=="${metalstrip}"%26%26cyclestatus=="inProgress"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
         },
         { root: true },

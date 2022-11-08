@@ -209,7 +209,7 @@
               :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
               || !isValidStrip"
             >
-              Submit
+              {{isValid}} {{submitted}} {{disableSubmitBtn}} {{runningPlans}} {{isValidStrip}}
             </v-btn>
           </v-col>
           <v-col cols="3">
