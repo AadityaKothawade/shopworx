@@ -10,12 +10,25 @@
         v-for="sop in station.sops"
       >
         <div :style="`height: ${((90/100) * height) - 20}px;`">
+          <div id="pdf" style="height: 100%;" v-if="sop.extension === 'pdf'" ref="layout">
+            <object
+              id="pdf_content"
+              width="100%"
+              height="100%"
+              type="application/pdf"
+              trusted="yes"
+              application="yes"
+              title="Assembly"
+              :data="`${sop.url}#view=Fit&scrollbar=0&toolbar=0&navpanes=0`"
+            />
+          </div>
           <img
-            :src="sop"
+            :src="sop.url"
             alt="layout"
             height="auto"
             class="sopimg"
             ref="layout"
+            v-else
           />
         </div>
       </v-window-item>

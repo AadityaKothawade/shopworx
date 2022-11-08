@@ -234,7 +234,11 @@ export default {
       if (downloadLinks.length) {
         await Promise.all(downloadLinks.map(async (d) => {
           const result = await this.getImage(d.downloadlink);
-          sops.push(result);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
         }));
       }
       this.station = {
