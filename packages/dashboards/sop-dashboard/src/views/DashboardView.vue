@@ -22,6 +22,8 @@
             :scale="scale"
             :height="height"
             :station="station"
+            :planedQty="planedQty"
+            :producedQty="producedQty"
             :style="`${isTV || isFullscreen ? 'margin-top: 10px' : ''}`"
           />
           <SOPSlider
@@ -133,13 +135,22 @@ export default {
       lastDate: [],
       screens: null,
       sseClient: null,
+      readyState: null,
       scale: 1,
       width: window.innerWidth,
       height: window.innerHeight,
       ratio: 1.87,
       timeInterval: null,
-      station: null,
+      station: {
+        machinename: '',
+        partName: '',
+        planid: '',
+        sops: [],
+      },
+      planedQty: null,
+      producedQty: '-',
       imageurl: '',
+      timeout: null,
     };
   },
   components: {
@@ -154,6 +165,7 @@ export default {
       this.now = formatDate(val, 'HH:mm');
     },
     currentStation() {
+      this.setLoading(true);
       this.fetchData();
     },
     intervalTime() {
@@ -169,7 +181,7 @@ export default {
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen', 'currentShift', 'serverTime']),
-    ...mapState('sopDashboard', ['selectedStation', 'stations', 'intervalTime']),
+    ...mapState('sopDashboard', ['selectedStation', 'stations', 'intervalTime', 'selectedLine']),
     currentStation() {
       return this.selectedStation;
     },
@@ -195,9 +207,11 @@ export default {
     },
   },
   async mounted() {
-    // this.sseInit();
-    await this.fetchData();
+    this.setLoading(true);
     this.onResize();
+    setInterval(() => {
+      this.fetchData(false);
+    }, 30000);
   },
   methods: {
     ...mapActions('sopDashboard', [
@@ -216,22 +230,32 @@ export default {
         }
       }, this.intervalTime * 1000);
     },
-    async fetchData() {
+    async fetchData(fetchSOP = true) {
       this.setConfigDrawer(false);
-      // let machineDetails = [];
-      this.setLoading(true);
       let partname = null;
       const sops = [];
       let downloadLinks = [];
-      let planedQty = '';
+      let planid = '';
       const records = await this.getPlan();
-      if (records) {
+      if (records && records.length) {
         partname = records[0].partname;
-        planedQty = records[0].plannedquantity;
+        planid = records[0].planid;
+        this.planedQty = records[0].plannedquantity;
         const query = `?query=machinename=="${this.selectedStation}"&&partname=="${partname}"`;
-        downloadLinks = await this.getSOPs(query);
+        if (fetchSOP) {
+          downloadLinks = await this.getSOPs(query);
+          console.log('downloadLinks', downloadLinks);
+        }
+        if (this.readyState !== 1) {
+          this.sseInit();
+        }
+      } else {
+        if (this.sseClient) {
+          this.sseClient.close();
+        }
+        this.setLoading(false);
       }
-      if (downloadLinks.length) {
+      if (downloadLinks.length && fetchSOP) {
         await Promise.all(downloadLinks.map(async (d) => {
           const result = await this.getImage(d.downloadlink);
           const obj = {
@@ -240,14 +264,13 @@ export default {
           };
           sops.push(obj);
         }));
+        this.station.sops = sops;
+      } else if (fetchSOP) {
+        this.station.sops = sops;
       }
-      this.station = {
-        machinename: this.selectedStation,
-        partName: partname,
-        producedQty: 100,
-        planedQty,
-        sops,
-      };
+      this.station.machinename = this.selectedStation;
+      this.station.partName = partname;
+      this.station.planid = planid;
       this.setLoading(false);
     },
     onResize() {
@@ -297,15 +320,14 @@ export default {
       return parseInt(`${year}${month}${day}`, 10);
     },
     sseInit() {
-      this.sseClient = new EventSource('/sse/site-process');
-      // this.sseClient = new EventSource('http://localhost:3000/sse/process');
+      this.sseClient = new EventSource('/sse/asm');
       this.readyState = this.sseClient.readyState;
       this.sseClient.onopen = () => {
         if (this.timeout != null) {
           clearTimeout(this.timeout);
         }
       };
-      this.sseClient.addEventListener(`${this.siteId}`, (e) => {
+      this.sseClient.addEventListener('assemblyplan', (e) => {
         this.readyState = e.target.readyState;
         const eventData = JSON.parse(JSON.parse(e.data));
         this.setEventData(eventData);
@@ -326,25 +348,20 @@ export default {
       }
       this.readyState = this.sseClient.readyState;
       if (!sseOK) {
-        // this.sseInit();
+        this.sseInit();
       }
     },
     setEventData(data) {
-      const machines = [...this.machines];
-      machines.forEach((s, i) => {
-        if (s.id === data.substationid) {
-          const machine = this.screens['0'].machines[i].parameter;
-          const { connected } = machine;
-          this.$set(machine, 'connected', !connected);
-          if (data.parametername === 'concentration') {
-            this.$set(machine, 'concentration', data.currentdata.value);
-          }
-          if (data.parametername === 'ph') {
-            this.$set(machine, 'ph', data.currentdata.value);
-          }
-        }
-      });
+      if (this.station.planid === data.planid && data.type === 'assemblyplan') {
+        this.producedQty = data.quantity_sum;
+      }
     },
+  },
+  beforeDestroy() {
+    if (this.sseClient) {
+      this.sseClient.close();
+    }
+    clearTimeout(this.timeout);
   },
 };
 </script>
