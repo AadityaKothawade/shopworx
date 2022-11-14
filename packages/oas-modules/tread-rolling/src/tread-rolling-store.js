@@ -106,7 +106,7 @@ export default ({
       commit('setLoading', false);
     },
 
-    fetchInflationQueue: async ({ commit, dispatch, state }, {
+    fetchInflationQueue: async ({ commit, dispatch }, {
       machine,
       min,
       max,
@@ -115,7 +115,7 @@ export default ({
       commit('setInflationError', false);
       // TODO: Auto populate asset id
       const assetid = 7;
-      const { time } = state;
+      // const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
@@ -125,6 +125,7 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
+        const tempPlan = [];
         let plans = data.results
           .sort((a, b) => a.scheduledstart - b.scheduledstart)
           .map(async (p) => {
@@ -137,14 +138,21 @@ export default ({
               { root: true },
             );
             let cp = {};
-            if (result && result.length) {
+            let remainingtime;
+            if (result && result.length && (result[0].lastmetalstrip || result[0].requestedtime)) {
               [cp] = result;
-            }
-            let remainingtime = cp.lastcyclestart
-              ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
-              : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
-            if (p.requestedtime) {
-              remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+              remainingtime = cp.lastcyclestart
+                ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
+                : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
+              if (p.requestedtime) {
+                remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
+              }
+              tempPlan.push({
+                ...p,
+                ...cp,
+                remainingtime,
+                remainingquantity: p.plannedquantity - (p.actualquantity || 0),
+              });
             }
             return {
               ...p,
@@ -154,10 +162,11 @@ export default ({
             };
           });
         plans = await Promise.all(plans);
-        plans = plans.filter((p) => (
-          p.remainingtime <= time && p.remainingquantity !== 0
-          && (p.status === 'inProgress'
+        plans = tempPlan.filter((p) => (
+          p.remainingquantity !== 0
+          && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
           || p.status !== 'abort')));
+        plans = plans.sort((a, b) => a.remainingtime - b.remainingtime);
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
@@ -255,7 +264,6 @@ export default ({
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -265,6 +273,39 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        commit('setSelectedPlan', records[0]);
+        return true;
+      }
+      commit('setSelectedPlan', null);
+      return false;
+    },
+
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=curingplan=="${planid}"%26%26cyclestatus=="complete"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    fetchCuringPlan: async ({ commit, dispatch }, planId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=planid=="${planId}"%26%26assetid==8`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        records[0].status = 'inProgress';
         commit('setSelectedPlan', records[0]);
         return true;
       }
@@ -292,13 +333,13 @@ export default ({
       }
       return false;
     },
-
-    createPlan: async ({ dispatch }, payload) => {
+    createPlan: async ({ dispatch }, { query, payload }) => {
       const created = await dispatch(
-        'element/postRecord',
+        'element/upsertElementRecordsByQuery',
         {
           elementName: 'planning',
           payload,
+          query,
         },
         { root: true },
       );

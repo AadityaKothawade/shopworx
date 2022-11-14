@@ -40,6 +40,10 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchQueueData();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     notFoundIllustration() {
@@ -54,6 +58,13 @@ export default {
         return formatDate(new Date(datetime), 'MMM d, HH:mm');
       }
       return '-';
+    },
+    async refreshPlan() {
+      await this.fetchQueueData();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };
