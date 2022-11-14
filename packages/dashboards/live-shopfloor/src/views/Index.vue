@@ -67,6 +67,8 @@ export default {
     }, 60000);
     this.workingTime = await this.getAvailableTime();
     this.setQueryParams();
+    const dark = localStorage.getItem('dark');
+    this.$vuetify.theme.dark = (dark === 'true');
   },
   beforeMount() {
     this.sseInit();
@@ -156,6 +158,7 @@ export default {
       if (!config) {
         config = JSON.stringify(this.config);
       }
+      theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       const payload = {
         ...query,
         config,
