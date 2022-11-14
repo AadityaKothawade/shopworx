@@ -18,11 +18,15 @@
     disable-pagination
     hide-default-footer
     fixed-header
+    v-model="selected"
+    show-select
     height="calc(100vh - 112px)"
   >
+    <!-- eslint-disable-next-line -->
     <template #loading>
       Fetching Carcass plans...
     </template>
+    <!-- eslint-disable-next-line -->
     <template #no-data>
       <v-container fill-height>
         <v-row
@@ -82,6 +86,7 @@ export default {
   data() {
     return {
       search: '',
+      selected: [],
       headers: [{
         text: 'BUILDING MACHINE',
         value: 'machinename',
@@ -108,11 +113,11 @@ export default {
         align: 'right',
         width: '5%',
       }, {
-        text: 'PLAN START TIME',
+        text: 'ACTUAL START TIME',
         value: 'actualstart',
         sortable: false,
       }, {
-        text: 'PLAN END TIME',
+        text: 'ACTUAL END TIME',
         value: 'actualend',
         sortable: false,
       }, {

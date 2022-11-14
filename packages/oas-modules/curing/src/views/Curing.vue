@@ -181,6 +181,10 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchCuringPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     ...mapState('curing', [
@@ -215,6 +219,13 @@ export default {
         color = 'error';
       }
       return color;
+    },
+    async refreshPlan() {
+      await this.fetchCuringPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };
