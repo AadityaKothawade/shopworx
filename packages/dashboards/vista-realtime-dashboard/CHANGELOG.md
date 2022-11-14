@@ -1,0 +1,52 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/machine-status-dashboard
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
