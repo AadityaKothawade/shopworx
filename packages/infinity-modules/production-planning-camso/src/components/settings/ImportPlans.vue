@@ -126,7 +126,7 @@ export default {
         emgTagType: 'int',
       }, {
         tagName: 'scheduledstart',
-        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        tagDescription: 'Scheduled start (DD-MM-YY HH:mm)',
         required: true,
         emgTagType: 'date',
       }],
@@ -157,7 +157,7 @@ export default {
         emgTagType: 'int',
       }, {
         tagName: 'scheduledstart',
-        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        tagDescription: 'Scheduled start (DD-MM-YY HH:mm)',
         required: true,
         emgTagType: 'date',
       }],
@@ -193,7 +193,9 @@ export default {
         const [date, time] = rec.toString().split(' ');
         const [day, month, year] = date.split('-');
         const [hr, min] = time.split(':');
-        return new Date(year, month - 1, day, hr, min, 0).getTime();
+        const currentYear = new Date().getFullYear();
+        const currentYearInitial = currentYear.toString().substring(0, 2);
+        return new Date(currentYearInitial + year, month - 1, day, hr, min, 0).getTime();
       };
       const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => {
         const scheduledstart = dateTime(rec.scheduledstart);
