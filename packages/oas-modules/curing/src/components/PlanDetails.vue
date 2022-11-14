@@ -376,6 +376,7 @@ export default {
       'updatePlan',
       'createNewCycle',
       'fetchMetalStripRecords',
+      'fetchCuringSummary',
       'fetchLastCycle',
       'updateCycle',
       'updategtscrap',
@@ -405,18 +406,6 @@ export default {
       this.ddd = dayOfYear(new Date(today));
       this.ddd = this.ddd.toString().padStart(3, '0');
       this.factoryCode = this.siteName;
-      if (!this.startUp) {
-        this.startUp = true;
-        this.refreshPlan();
-      }
-    },
-    async refreshPlan() {
-      await this.fetchPlan(this.selectedPlan.planid);
-      this.init();
-      clearTimeout(this.timeoutInterval);
-      this.timeoutInterval = setTimeout(() => {
-        this.refreshPlan();
-      }, 30 * 1000);
     },
     async fetchDowntimes() {
       this.downtimeRecord = await this.fetchMachineDowntime({
@@ -451,9 +440,7 @@ export default {
           ...this.cycletime,
           metalstrip: lastCycle.metalstrip,
         };
-        if (this.cycletime.curingremainingtime < 0) {
-          this.submitted = false;
-        }
+
         // parse metal strip
         this.yy = lastCycle.metalstrip.substring(0, 2);
         this.ddd = lastCycle.metalstrip.substring(2, 5);
@@ -461,6 +448,11 @@ export default {
         this.serialNumber = lastCycle.metalstrip.substring(6, 10);
         // eslint-disable-next-line
         this.cycletimeId = lastCycle._id;
+
+        if (this.cycletime.curingremainingtime < 0) {
+          this.submitted = false;
+          this.serialNumber = '';
+        }
       }
       if (runningPlans) {
         this.runningPlans = true;
@@ -482,7 +474,7 @@ export default {
           && r.cyclestatus === 'complete'
           && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
         this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
-        const curingRecord = records.filter((r) => r.assetid === 8).length > 0;
+        const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
         this.isValidStrip = !!defaltionRecord && !curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {

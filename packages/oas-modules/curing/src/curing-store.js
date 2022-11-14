@@ -94,6 +94,20 @@ export default ({
       }
       return [];
     },
+    fetchCuringSummary: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'curingsummary',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
 
     updategtscrap: async ({ dispatch }, { id, payload }) => {
       const updated = await dispatch(
