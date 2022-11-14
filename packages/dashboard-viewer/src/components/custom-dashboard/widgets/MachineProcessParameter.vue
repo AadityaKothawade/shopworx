@@ -98,6 +98,7 @@ export default {
   },
   data() {
     return {
+      downloadData: {},
       uuid: null,
       options: {},
       loading: false,
@@ -136,7 +137,7 @@ export default {
   },
   computed: {
     // ...mapState('helper', ['isDark']),
-    ...mapState('user', ['activeSite']),
+    ...mapState('user', ['activeSite', 'me']),
     ...mapState('dashboard', ['parameter']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
@@ -409,12 +410,6 @@ export default {
           const criticalMax = e.criticalmax + (e.max - e.criticalmax);
           return [e.createdTimestamp.substring(11, 19), criticalMin, criticalMax];
         });
-
-        // const minMax = val.map((e) => {
-        //   const maxScale = e.max ? e.max + (e.max * 0.10) : 100;
-        //   const minScale = e.min >= 0 ? e.min - (maxScale - e.max) : 0;
-        //   return [e.createdTimestamp.substring(11, 19), minScale, maxScale];
-        // });
         this.options = {
           title: {
             text: '',
@@ -480,18 +475,6 @@ export default {
                 enabled: false,
               },
             },
-            // {
-            //   name: 'Min - Max',
-            //   data: minMax,
-            //   type: 'arearange',
-            //   lineWidth: 0,
-            //   color: '#FFA6A6',
-            //   fillOpacity: 1,
-            //   zIndex: 0,
-            //   marker: {
-            //     enabled: false,
-            //   },
-            // },
           ],
         };
       }
@@ -511,11 +494,13 @@ export default {
       this.$emit('updateConfig', newObj);
       const aggregate = this.selectedDate?.object?.aggregate;
       const reportTitle = this.selectedReport.title;
+      console.log(aggregate);
       if (
         aggregate === 'HOURLY' && reportTitle === 'Hourly'
         || aggregate === 'WEEKLY' && reportTitle !== 'Hourly'
         || aggregate === 'MONTHLY' && reportTitle !== 'Hourly'
         || aggregate === 'DAILY' && reportTitle !== 'Hourly'
+        || aggregate === 'SHIFTWISE' && reportTitle !== 'Hourly'
       ) {
         if (this.data.config.dataType === 'selected') {
           let obj = value ? value.object : this.selectedDate.object;
@@ -528,57 +513,25 @@ export default {
             substationVal: this.data.config.substation.id,
             parameterVal: this.data.config.parameter.name,
           };
-
           const response = await this.executeReport({
             reportName: this.selectedReport.value,
             payload,
           })
 
           this.options = JSON.parse(response).chartOptions;
+          this.downloadData = JSON.parse(response).downloadData;
           this.options.yAxis.title.text = this.data.config.parameter.unit;
         }
       }
     },
     downloadFile() {
-      const newData = this.options.series[0].data.map((s) => ({
-        date: s[0],
-        value: s[1],
-      }));
-      const withRange = [];
-      this.options.series[1].data.forEach((a) => {
-        a[0]
-        newData.forEach((n) => {
-          if (n.date === a[0]) {
-            withRange.push({...n, range: `${a[1]} - ${a[2]}`});
-          }
-        });
-      });
-      const withMinMax = [];
-      this.options.series[2].data.forEach((minmax) => {
-        withRange.forEach((r) => {
-          if (minmax[0] === r.date) {
-            withMinMax.push({ ...r, min: minmax[1], max: minmax[2] });
-          }
-        });
-      });
       const csvParser = new CSVParser();
-      const column = [
-        'date',
-        'value',
-        'range',
-        'min',
-        'max',
-      ];
-      const csvContent = withMinMax;
-      const content = csvParser.unparse({
-        fields: column,
-        data: csvContent,
-      });
+      const content = csvParser.unparse(this.downloadData);
       const csvData = new Blob([content], { type: 'text/csv;charset=utf-8;' });
       const csvURL = window.URL.createObjectURL(csvData);
       const tempLink = document.createElement('a');
       tempLink.href = csvURL;
-      tempLink.setAttribute('download', 'process-prameter');
+      tempLink.setAttribute('download', `${this.data.config.parameter.name} - ${this.me.site[0].siteName}`);
       tempLink.click();
     },
     createUUID() {
