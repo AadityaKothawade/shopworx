@@ -467,7 +467,6 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        console.log(records, 'records');
         const defaltionRecord = records.find((r) => (
           r.assetid === 7
           && r.cyclestatus === 'complete'
@@ -582,7 +581,6 @@ export default {
       }
     },
     async gtscrapbutton() {
-      console.log(this.cycletime, 'this.cycletime');
       await this.updategtscrap({
         id: this.cycleid,
         payload: {
