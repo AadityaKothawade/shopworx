@@ -94,23 +94,10 @@ export default {
   methods: {
     ...mapActions('treadRolling', ['createPlan']),
     async createTreadPlan({ _id, ...item }) {
-      // const payload = {
-      //   ...item,
-      //   curingplan: item.planid,
-      //   status: 'inProgress',
-      //   assetid: 7,
-      // };
       this.$router.push({
         name: 'inflation',
         params: { id: item.planid },
       });
-      // const plan = await this.createPlan(payload);
-      // if (plan && plan.planid) {
-      //   this.$router.push({
-      //     name: 'inflation',
-      //     params: { id: item.planid },
-      //   });
-      // }
     },
   },
 };
