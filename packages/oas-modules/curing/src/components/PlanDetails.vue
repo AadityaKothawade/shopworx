@@ -343,7 +343,6 @@ export default {
     this.init();
   },
   beforeDestroy() {
-    clearTimeout(this.timeoutInterval);
     this.alert = {
       show: false,
       text: '',
