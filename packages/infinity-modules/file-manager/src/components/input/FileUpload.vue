@@ -2,7 +2,7 @@
 <div>
     <v-btn @click="uploadDialog=true">Upload</v-btn>
     <v-dialog v-if="uploadDialog" v-model="uploadDialog" width="600px"  >
-      <form ref="fileform" style="background: #5ab638;">
+      <form ref="fileform">
         <div  class="text-center">
           <v-icon class="icon-class">mdi-upload</v-icon>
         </div>
@@ -11,8 +11,8 @@
           <br>
           <span  class="header" v-text="$t('bodyMsg')" > </span>
         </div>
-        <div  class="text-center .dropdown" >
-        <label class="custom-file-upload" > Select File
+        <div  class="text-center" >
+        <label class="custom-file-upload success" > SELECT FILE
           <input type="file" id="files" ref="files"
             accept=".mp4,.pdf,.png"
             multiple
@@ -46,7 +46,7 @@
         xl="2">
         <v-btn @click="submitFiles()"
           :disabled="!files.length"
-          class="submit-btn">
+          class="submit-btn success">
           Submit
         </v-btn>
       </v-col>
@@ -284,29 +284,31 @@ export default {
     height: calc(100vh - 300px);
   }
  .header{
-    color: white;
+    /* color: black; */
     font-size: 24px;
     padding-left:5px;
     text-align: center;
  }
  .mdi-upload:before{
    font-size: 74px;
-    color: white;
+    /* color: black; */
  }
  input[type="file"] {
     display: none;
 }
 .custom-file-upload {
-    background:white;
+    /* background:white; */
     display: inline-block;
     padding: 6px 12px;
     cursor: pointer;
-    color:#5ab638;
+    color: white;
     margin-left: 5px;
     margin-bottom: 5%;
+    border-radius: 4px;
+    /* letter-spacing: 0.0892857143em */
 }
 .text-name{
-    color: white;
+    /* color: black; */
     font-size: 14px;
     padding-left: 10px;
 }
