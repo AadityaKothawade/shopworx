@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/live-shopfloor",
-  "version": "4.4.12",
+  "version": "4.4.13",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.4.12",
-    "@shopworx/ui-components": "^4.4.12",
+    "@shopworx/services": "^4.4.13",
+    "@shopworx/ui-components": "^4.4.13",
     "vue-grid-layout": "^2.3.11",
     "vuex": "^3.5.1"
   },

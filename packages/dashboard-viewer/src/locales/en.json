@@ -86,7 +86,8 @@
     "multisiteDashboard": "Multisite Dashboard",
     "poProductionDashboard": "Overall Production Information",
     "rstProcessDashboard": "Process Dashboard",
-    "poPredictionDashboard": "Overall Prediction Information"
+    "poPredictionDashboard": "Overall Prediction Information",
+    "sopDashboard": "SOP Dashboard"
   },
   "snackbar": {
     "close": "Close",

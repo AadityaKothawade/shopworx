@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **dashboard-viewer:** SWX4-I1016 | added back button go to the previous dashboard. ([fa64571](https://bitbucket.org/entrib/shopworx/commits/fa64571b705f90abc8dd4235bf535e4a93848385))
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 **Note:** Version bump only for package @shopworx/machine-status-dashboard

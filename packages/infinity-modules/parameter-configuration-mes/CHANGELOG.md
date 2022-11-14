@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **infinity-modules:** SWX4-I897 | Need to add MQTT protocol support ([7009a5b](https://bitbucket.org/entrib/shopworx/commits/7009a5bba23d167898b434037956078bcaf76ad1))
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 **Note:** Version bump only for package @shopworx/parameter-configuration-mes

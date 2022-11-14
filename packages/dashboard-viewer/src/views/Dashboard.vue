@@ -55,6 +55,7 @@
         small
         :to="{ name: 'home' }"
         outlined
+        v-if="showHomeButton"
       >
         <v-icon left>mdi-home-outline</v-icon>
         Home
@@ -83,7 +84,7 @@ export default {
     DashboardFooter,
   },
   computed: {
-    ...mapState('helper', ['isFullscreen', 'showHeaderButtons']),
+    ...mapState('helper', ['isFullscreen', 'showHeaderButtons', 'showHomeButton']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     logoName() {
       return this.$vuetify.theme.dark

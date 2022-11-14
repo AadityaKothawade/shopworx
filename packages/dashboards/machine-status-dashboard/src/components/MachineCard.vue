@@ -9,7 +9,11 @@
       :to="{
         name: 'showDashboard',
         params: { id: 'parameter-dashboard' },
-        query: { substationid: `${machine.id}`, substationname: `${machine.name}`}
+        query: {
+          substationid: `${machine.id}`,
+          substationname: `${machine.name}`,
+          site: siteId
+        }
       }"
     >
     <v-card
@@ -118,10 +122,18 @@ export default {
       fetchTime: '',
     };
   },
+  computed: {
+    siteId() {
+      if (this.$route.query.site) {
+        return parseInt(this.$route.query.site, 10);
+      }
+      return '';
+    },
+  },
   watch: {
     machine: {
+      // eslint-disable-next-line
       handler(val) {
-        console.log(val);
         this.fetchTime = new Date().getTime();
         this.lastUpdate = this.getDistance(this.fetchTime);
       },
