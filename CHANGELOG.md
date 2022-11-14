@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I903 | Dashboard should display generated alerts properly ([f6d69e6](https://bitbucket.org/entrib/shopworx/commits/f6d69e63580c50644ba4855e6dd7f0db0ec9d437))
+* **dashboard-viewer:** SWX4-I1016 | added back button go to the previous dashboard. ([fa64571](https://bitbucket.org/entrib/shopworx/commits/fa64571b705f90abc8dd4235bf535e4a93848385))
+* **infinity:** SWX4-I1065 | SWX-4.4.12 | Castrol | Report module name should be proper ([e682326](https://bitbucket.org/entrib/shopworx/commits/e68232696c364cd64817d414f85d14dd8323a4e4))
+* **Infinity:** SWX4-I901 | Report category name should be properly displayed ([6eb0f6d](https://bitbucket.org/entrib/shopworx/commits/6eb0f6dfdbfc3086722b6ce8226a77eef6695dee))
+* **infinity-modules:** SWX4-I897 | Need to add MQTT protocol support ([7009a5b](https://bitbucket.org/entrib/shopworx/commits/7009a5bba23d167898b434037956078bcaf76ad1))
+* **multisite-dashboard:** SWX4-I1053 | fixed issue related to pop up send to TV ([724a28d](https://bitbucket.org/entrib/shopworx/commits/724a28dd7039ab1bc929520a069676da970119d4))
+
+
+### Features
+
+* **sop-dashboard:** added new module for SOP dashboard ([2e55161](https://bitbucket.org/entrib/shopworx/commits/2e55161a9c88f01f14ffaaea9a10da489a1ae773))
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 

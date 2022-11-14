@@ -1,10 +1,13 @@
 import HourService from '@shopworx/services/api/hour.service';
+import { set } from '@shopworx/services/util/store.helper';
 
 export default ({
   namespaced: true,
   state: {
+    currentTime: null,
   },
   mutations: {
+    setCurrentTime: set('currentTime'),
   },
   actions: {
     getServerTime: async ({ commit }) => {

@@ -67,12 +67,6 @@
         >
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-        <!-- <v-btn
-          text
-          :style="`height: calc(${scale} * 1.2rem); display: flex; align-item: center;`"
-          v-bind="attrs"
-          v-on="on"
-        > -->
           <v-icon
             :size="scale * 24"
             style="cursor: pointer;"
@@ -80,7 +74,6 @@
             v-on="on"
             @click="downloadFile"
           >mdi-download-circle-outline</v-icon>
-        <!-- </v-btn> -->
         </template>
         <span>Download</span>
       </v-tooltip>
@@ -90,7 +83,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapMutations } from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import DateRangeSelector from '@/components/custom-dashboard/other/DateRangeSelector.vue';
 import WidgetLoading from '@/components/custom-dashboard/other/WidgetLoading.vue';
@@ -212,11 +205,19 @@ export default {
     if (this.data.config.hasOwnProperty('reportType')) {
       this.selectedReport = this.selectedReport || this.data.config.reportType;
     }
+    if (this.$route.query.substationid) {
+      this.setShowHomeButton(false);
+      this.setShowBackButton(true);
+    } else {
+      this.setShowHomeButton(true);
+      this.setShowBackButton(false);
+    }
   },
   methods: {
     ...mapActions('dashboard', ['getParameter']),
     ...mapActions('element', ['getRecords']),
     ...mapActions('report', ['executeReport']),
+    ...mapMutations('helper', ['setShowHomeButton', 'setShowBackButton']),
     selectType(val) {
       this.selectedReport = val;
       // this.fetchReport();
@@ -284,6 +285,12 @@ export default {
         const point = chart.series[0].points[0];
         if (this.data.config.parameter.name === data.parametername) {
           point.update(newVal);
+          this.options.yAxis.plotBands[0].from = data.currentdata.min;
+          this.options.yAxis.plotBands[0].to = data.currentdata.criticalmin;
+          this.options.yAxis.plotBands[1].from = data.currentdata.criticalmin;
+          this.options.yAxis.plotBands[1].to = data.currentdata.criticalmax;
+          this.options.yAxis.plotBands[2].from = data.currentdata.criticalmax;
+          this.options.yAxis.plotBands[2].to = data.currentdata.max;
         }
       }
     },
@@ -292,30 +299,27 @@ export default {
       const substationid = this.substationid;
       const parametername = this.data.config.parameter.name;
       const pagesize = 100;
-      const query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
+      let query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${pagesize}&sortquery=createdTimestamp==-1"`;
 
       // shift start, datefrom, step = 300 
       let res = [];
       if (this.data.config.chartType === 'line') {
         res = await this.getRecords({elementName: 'processdata', query });
+      } else {
+        query = `?query=substationid=="${substationid}"%26%26parametername=="${parametername}"&pagenumber=1&pagesize=${1}&sortquery=createdTimestamp==-1"`;
+        res = await this.getRecords({elementName: 'processdata', query });
       }
-      // const arrayUniqueByKey = [...new Map(res.map(item => [item['createdTimestamp'], item])).values()];
       this.loading = false;
       this.setOptions(res.reverse());
     },
     setOptions(val) {
       if (this.data.config.chartType === 'gauge') {
-        let min = 0;
-        let max = 12;
-        let valueSuffix = '';
-        let cmin = 8.9;
-        let cmax = 9.2;
-        if (this.data.config.parameter.name === 'concentration') {
-          max = 10;
-          valueSuffix = '%';
-          cmin = 4.9;
-          cmax = 5.5;
-        }
+        let obj = val.find(o => o.parametername === this.data.config.parameter.name);
+        let min = obj.min;
+        let max = obj.max;
+        let valueSuffix = obj.unit ? obj.unit : '';
+        let cmin = obj.criticalmin;
+        let cmax = obj.criticalmax;
         this.options = {
           title: {
             text: '',
@@ -366,7 +370,7 @@ export default {
           },
           series: [{
             name: 'Value',
-            data: [0],
+            data: [obj.value],
             tooltip: {
               valueSuffix: valueSuffix,
             },
@@ -429,15 +433,18 @@ export default {
             /* eslint-disable */
             formatter: function () {
               return [
+                `Time: ${this.points[0].series.data[this.x].options.name}<br/>`,
                 `${this.points[0].series.name}: ${this.points[0].point.y}<br/>`,
                 `Critical Range: ${this.points[1].point.low} - ${this.points[1].point.high}<br/>`,
                 `Min-Max: ${this.points[2].point.low} - ${this.points[2].point.high}`
               ];
             },
+            enabled: true,
             shared: true,
           },
           series: [
             {
+              findNearestPointBy: 'xy',
               name: 'Value',
               data: averages,
               zIndex: 4,

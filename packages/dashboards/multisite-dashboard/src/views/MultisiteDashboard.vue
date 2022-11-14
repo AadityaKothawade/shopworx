@@ -20,7 +20,7 @@
       </template>
       <template v-else>
         <div :style="`height: ${cHeight}px`">
-          <l-map :zoom="zoom" :center="center">
+          <l-map :zoom="zoom" :center="center" style="z-index: 0;">
             <l-tile-layer :url="url" :attribution="attribution"></l-tile-layer>
             <marker-position v-for="(position, i) in sites" :mark="position" :key="i"/>
           </l-map>
@@ -54,7 +54,7 @@
 
 <script>
 /* eslint-disable */
-import { mapState, mapGetters, mapActions } from 'vuex';
+import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import MarkerPosition from '../components/MarkerPosition.vue';
 import { LMap, LTileLayer } from 'vue2-leaflet';
@@ -77,17 +77,23 @@ export default {
       center: [22.512557, 79.49707],
       url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
       attribution: '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
+      intervalTime: null,
     };
   },
   async created() {
+    await this.getServerTime();
     if (this.currentTime) {
       this.now = formatDate(this.currentTime, 'HH:mm');
     }
   },
   mounted() {
+    this.setShowHomeButton(true);
     if (!this.me) {
       this.getMe();
     }
+    this.intervalTime = setInterval(() => {
+      this.getServerTime();
+    }, 60000);
   },
   computed: {
     ...mapState('helper', ['isFullscreen']),
@@ -127,6 +133,8 @@ export default {
   },
   methods: {
     ...mapActions('user', ['getMe']),
+    ...mapMutations('helper', ['setShowHomeButton']),
+    ...mapActions('multisiteDashboard', ['getServerTime']),
     getMydetails() {
       this.getMe();
     },

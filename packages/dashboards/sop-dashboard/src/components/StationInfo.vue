@@ -1,0 +1,29 @@
+<template>
+  <div
+    class="d-flex align-center justify-space-between machineinfo"
+    :style="`height: ${(10/100) * height}px;`"
+  >
+      <div
+        style="font-weight: 600;"
+        :style="`font-size: calc(${scale} * 1.3rem)`"
+      >
+      {{ station.machinename }}
+    </div>
+    <div
+      :style="`font-size: calc(${scale} * 1.3rem)`"
+      class="d-flex justify-space-between align-center"
+    >
+      <div class="mr-3">
+        {{ station.partName }}
+      </div>
+      <div>{{ station.producedQty }} / {{ station.planedQty }}</div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'StationInfo',
+  props: ['height', 'scale', 'station'],
+};
+</script>

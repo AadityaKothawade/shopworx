@@ -69,11 +69,22 @@ export default {
       dialog: false,
       loading: false,
       readyTime: 0,
-      gtreadytimeRules: [
-        (v) => !!v || 'Required',
-        (v) => (v && v <= 1000) || 'Invalid',
-      ],
     };
+  },
+  computed: {
+    gtreadytimeRules() {
+      return [
+        (v) => !!v || 'Required',
+        (v) => (v && v <= 1000) || 'Add number less than 1000',
+        (v) => (v && this.countdecimal <= 2) || 'Enter number less then 2 decimal places',
+      ];
+    },
+    countdecimal() {
+      if (Math.floor(this.readyTime) === this.readyTime) {
+        return 0;
+      }
+      return this.readyTime.toString().split('.')[1].length || 0;
+    },
   },
   methods: {
     ...mapActions('curing', ['createPlan', 'updatePlan']),

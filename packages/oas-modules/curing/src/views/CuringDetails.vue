@@ -57,11 +57,22 @@ export default {
     const plan = await this.fetchPlan(this.id);
     this.error = !plan;
     this.loading = false;
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   methods: {
     ...mapActions('curing', ['fetchPlan']),
     init() {
       this.$refs.planDetails.init();
+    },
+    async refreshPlan() {
+      await this.fetchPlan(this.selectedPlan.planid);
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };

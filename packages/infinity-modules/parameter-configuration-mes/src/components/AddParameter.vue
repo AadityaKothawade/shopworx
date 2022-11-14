@@ -279,6 +279,32 @@
               v-model="parameterObj.isconversion"
               required
             ></v-checkbox>
+            <v-checkbox
+              v-if="protocol === item.name && item.isformula"
+              prepend-icon="mdi-ab-testing"
+              :disabled="saving"
+              label="Is Formula"
+              v-model="parameterObj.isformula"
+              required
+            ></v-checkbox>
+            <v-text-field
+              v-if="protocol === item.name && item.hasFormula"
+              :disabled="saving"
+              label="Formula"
+              prepend-icon="mdi-calculator-variant"
+              v-model="parameterObj.formula"
+              type="string"
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasDevicetagname"
+              :disabled="saving"
+              label="Device Tagname *"
+              prepend-icon="mdi-devices"
+              v-model="parameterObj.devicetagname"
+              :rules="rules.required"
+              type="string"
+              required
+            ></v-text-field>
           </div>
         </v-card-text>
         <v-card-actions>
