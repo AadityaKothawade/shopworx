@@ -49,7 +49,6 @@ export default {
         target = (new Date().getTime() - this.plan.actualstart)
         / ((this.plan.curingtime + this.plan.handlingtime) * 60000);
       }
-      console.log(target);
       return this.roundOff(target);
     },
     eff() {
