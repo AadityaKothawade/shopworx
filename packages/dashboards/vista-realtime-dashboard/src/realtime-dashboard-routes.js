@@ -1,7 +1,7 @@
 const routes = [
   {
     path: 'realtime-status-dashboard',
-    component: () => import(/* webpackChunkName: "machine-status-dashboard" */ './views/Index.vue'),
+    component: () => import(/* webpackChunkName: "realtime-status-dashboard" */ './views/Index.vue'),
     // meta: {
     //   permissionRequired: true,
     // },
@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'realtimeStatusDashboard',
-        component: () => import(/* webpackChunkName: "process-dashboard" */ './views/DashboardView.vue'),
+        component: () => import(/* webpackChunkName: "realtime-dashboard" */ './views/DashboardView.vue'),
       },
     ],
   },
