@@ -1,6 +1,6 @@
 {
 	"name": "@shopworx/production-process",
-	"version": "4.4.13",
+	"version": "4.5.0",
 	"private": true,
 	"dependencies": {
 		"socket.io-client": "^2.3.0",
