@@ -18,11 +18,15 @@
     disable-pagination
     hide-default-footer
     fixed-header
+    v-model="selected"
+    show-select
     height="calc(100vh - 112px)"
   >
+    <!-- eslint-disable-next-line -->
     <template #loading>
       Fetching Carcass plans...
     </template>
+    <!-- eslint-disable-next-line -->
     <template #no-data>
       <v-container fill-height>
         <v-row
@@ -52,6 +56,14 @@
       {{ getFormattedDate(item.actualend) }}
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
           name: 'tirebuildingDetails',
@@ -74,6 +86,7 @@ export default {
   data() {
     return {
       search: '',
+      selected: [],
       headers: [{
         text: 'BUILDING MACHINE',
         value: 'machinename',
@@ -100,12 +113,20 @@ export default {
         align: 'right',
         width: '5%',
       }, {
-        text: 'PLAN START TIME',
+        text: 'ACTUAL START TIME',
         value: 'actualstart',
         sortable: false,
       }, {
-        text: 'PLAN END TIME',
+        text: 'ACTUAL END TIME',
         value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
         sortable: false,
       }, {
         text: '',
@@ -117,6 +138,10 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchCarcassPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     ...mapState('tireBuilding', [
@@ -140,6 +165,13 @@ export default {
         );
       }
       return '-';
+    },
+    async refreshPlan() {
+      await this.fetchCarcassPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };

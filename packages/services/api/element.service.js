@@ -108,6 +108,14 @@ class ElementService {
   postSocket(functionName, payload) {
     return this.request.post(`/socket.io/linemes/${functionName}`, payload);
   }
+
+  upsertElementRecordsByQuery(elementName, data, query) {
+    let url = `/server/elements/${elementName}/records/createorupdate`;
+    if(query){
+      url += `?${query}`;
+    }
+    return this.request.put(url, data);
+  }
 }
 
 export default new ElementService();

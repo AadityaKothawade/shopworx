@@ -341,7 +341,18 @@ export default ({
         return false;
       }
     },
-
+    upsertElementRecordsByQuery: async (_, { elementName, payload, query }) => {
+      try {
+        const { data } = await
+        ElementService.upsertElementRecordsByQuery(elementName, payload, query);
+        if (data && data.errors) {
+          return false;
+        }
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
     createWebhook: async (_, { payload }) => {
       try {
         const { data } = await ElementService.createWebhook(payload);

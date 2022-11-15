@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+**Note:** Version bump only for package @shopworx/smg-inventory
+
+
+
+
+
 ## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
 
 **Note:** Version bump only for package @shopworx/smg-inventory

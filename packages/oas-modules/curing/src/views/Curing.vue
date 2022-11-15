@@ -60,6 +60,22 @@
       {{ getFormattedDate(item.lastcyclestart) }}
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.actualstart="{ item }">
+      {{ getFormattedDate(item.actualstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.actualend="{ item }">
+      {{ getFormattedDate(item.actualend) }}
+    </template>
+     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
           name: 'curingDetails',
@@ -112,6 +128,22 @@ export default {
         value: 'lastcyclestart',
         sortable: false,
       }, {
+        text: 'PLAN START TIME',
+        value: 'actualstart',
+        sortable: false,
+      }, {
+        text: 'PLAN END TIME',
+        value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
+        sortable: false,
+      }, {
         text: 'CURING TIME',
         value: 'curingtime',
         sortable: false,
@@ -149,6 +181,10 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchCuringPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     ...mapState('curing', [
@@ -183,6 +219,13 @@ export default {
         color = 'error';
       }
       return color;
+    },
+    async refreshPlan() {
+      await this.fetchCuringPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };
