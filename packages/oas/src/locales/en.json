@@ -95,7 +95,9 @@
     "ERROR_NO_PRODUCT_DETAILS": "No Data found in Production Details.",
     "ERROR_NO_ROADMAP_DETAILS": "No Data found in Roadmap Details.",
     "ROLE_CREATED": "Role created successfully!",
-    "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly."
+    "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly.",
+    "PLAN_STARTED": "Plan started successfully.",
+    "PLAN_COMPLETE": "Plan completed successfully."
   },
   "error": {
     "ERROR_CREATING_RECORD": "Error in adding record.",
@@ -140,7 +142,10 @@
     "ROLE_CREATE_RETRY": "Role created successfully but we couldn't define role access. Please update the permissions from the table.",
     "EXPORT_REQUEST": "You are not authorized to export data.",
     "INVALID_STOCK_QTY": "Invalid stock quantity for sparepart. Please correct and retry.",
-    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry."
+    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry.",
+    "PLAN_ALREADY_RUNNING": "Operation not allowed. Please stop the running plan and try again.",
+    "ERROR_PLAN_STARTED": "Error while startig plan.",
+    "ERROR_PLAN_COMPLETE": "Error while completing plan."
   },
   "fields": {
     "email": "Email",
@@ -282,7 +287,11 @@
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
     "rework": "Rework",
-    "scrap": "Scrap"
+    "scrap": "Scrap",
+    "planExecution": "Plan Execution",
+    "downtimeLog": "Downtime Log",
+    "productionLog": "Production Log",
+    "machineManpower": "Manpower Log"
   },
   "account": {
     "account": "Account",

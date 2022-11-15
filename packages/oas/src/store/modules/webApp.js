@@ -17,6 +17,7 @@ export default ({
       downtime: 'downtimeConfig',
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
+      manpower: 'manpowerConfig',
     },
   },
   mutations: {

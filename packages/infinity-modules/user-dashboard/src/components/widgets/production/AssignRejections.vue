@@ -95,7 +95,7 @@
                 v-if="data.rejections.length"
                 class="mb-2"
               >
-                <template #item.modifiedBy="{ item }">
+                <template #[`item.modifiedBy`]="{ item }">
                   <span v-if="item.editedBy">
                     {{ item.editedBy }}
                   </span>
@@ -296,6 +296,7 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
+        machinename: this.production.machinename,
       });
       this.loading = false;
     },

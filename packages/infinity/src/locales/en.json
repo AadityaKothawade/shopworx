@@ -95,7 +95,8 @@
     "ERROR_NO_PRODUCT_DETAILS": "No Data found in Production Details.",
     "ERROR_NO_ROADMAP_DETAILS": "No Data found in Roadmap Details.",
     "ROLE_CREATED": "Role created successfully!",
-    "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly."
+    "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly.",
+    "FILE_UPLOAD_SUCCESS": "File uploaded successfully."
   },
   "error": {
     "ERROR_CREATING_RECORD": "Error in adding record.",
@@ -140,7 +141,9 @@
     "ROLE_CREATE_RETRY": "Role created successfully but we couldn't define role access. Please update the permissions from the table.",
     "EXPORT_REQUEST": "You are not authorized to export data.",
     "INVALID_STOCK_QTY": "Invalid stock quantity for sparepart. Please correct and retry.",
-    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry."
+    "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry.",
+    "INVALID_TEXT": "Invalid File name - Check file name should not contain special characters",
+    "INVALID_SIZE": "Invalid Size - Max limit 7Mb"
   },
   "fields": {
     "email": "Email",
@@ -356,7 +359,10 @@
     "scrap": "Scrap",
     "rework": "Rework",
     "productionPlanningCamso": "Production Planning",
-    "manpowerLog": "Manpower Log"
+    "manpowerLog": "Manpower Log",
+    "assemblyPlanning": "Assembly Planning",
+    "fileManager": "File Manager",
+    "sopDashboard": "SOP Dashboard"
   },
   "account": {
     "account": "Account",

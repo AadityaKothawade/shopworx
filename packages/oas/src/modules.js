@@ -4,6 +4,11 @@ import Rework from '@shopworx/rework';
 import Curing from '@shopworx/curing';
 import TreadRolling from '@shopworx/tread-rolling';
 import TireBuilding from '@shopworx/tire-building';
+import PlanExecution from '@shopworx/plan-execution';
+import DowntimeLog from '@shopworx/downtime-log';
+import ProductionLog from '@shopworx/production-log';
+import MachineManpower from '@shopworx/machine-manpower';
+import UserDashboard from '@shopworx/user-dashboard';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -33,6 +38,36 @@ Vue.use(TreadRolling, {
 });
 
 Vue.use(TireBuilding, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PlanExecution, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DowntimeLog, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionLog, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(MachineManpower, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(UserDashboard, {
   router,
   store,
   i18n,

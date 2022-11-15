@@ -46,7 +46,9 @@ class ElementService {
   }
 
   uploadFiles(elementName, payload) {
-    return this.request.post(`/server/uploadfile/${payload.filecontent}/${payload.filename}?elementName=${elementName}&extension=${payload.fileextension}&assetId=${payload.assetid}`, '');
+    return this.request.post(`/server/uploadfile/${payload.filecontent}/${payload.filename}?elementName=${elementName}&extension=${payload.fileextension}&assetId=${payload.assetid}`, payload.formData, {
+      'Content-Type': 'multipart/form-data',
+    });
   }
 
   downloadData(queryParam, payload) {
