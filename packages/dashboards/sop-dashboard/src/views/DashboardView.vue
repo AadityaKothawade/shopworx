@@ -244,7 +244,6 @@ export default {
         const query = `?query=machinename=="${this.selectedStation}"&&partname=="${partname}"`;
         if (fetchSOP) {
           downloadLinks = await this.getSOPs(query);
-          console.log('downloadLinks', downloadLinks);
         }
         if (this.readyState !== 1) {
           this.sseInit();

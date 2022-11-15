@@ -491,7 +491,6 @@ export default {
       this.$emit('updateConfig', newObj);
       const aggregate = this.selectedDate?.object?.aggregate;
       const reportTitle = this.selectedReport.title;
-      console.log(aggregate);
       if (
         aggregate === 'HOURLY' && reportTitle === 'Hourly'
         || aggregate === 'WEEKLY' && reportTitle !== 'Hourly'
