@@ -5,6 +5,11 @@
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
+    <div
+      class="d-flex"
+      style="height: 100%; align-items: center; justify-content: center;"
+      v-if="error"
+    >Failed to fetch chart data.</div>
 
     <highcharts
       ref="chart"
@@ -104,16 +109,7 @@ export default {
       loading: false,
       sseClient: null,
       interval: null,
-      // reportType: [{
-      //     title: 'Hourly',
-      //     value: 'hourlyprocessparameterwidget'
-      //   }, {
-      //     title: 'Shiftwise',
-      //     value: 'shiftwiseprocessparameterwidget'
-      //   }, {
-      //     title: 'Daywise',
-      //     value: 'daywiseprocessparameterwidget'
-      // }],
+      error: false,
       selectedReport: {
         title: 'Hourly',
         value: 'hourlyprocessparameterwidget'
@@ -480,6 +476,7 @@ export default {
       }
     },
     async fetchReport(value) {
+      this.loading = true;
       let newObj = {};
       if (value) {
         newObj = { reportType: this.selectedReport, ...value.config }
@@ -516,13 +513,18 @@ export default {
           const response = await this.executeReport({
             reportName: this.selectedReport.value,
             payload,
-          })
-
-          this.options = JSON.parse(response).chartOptions;
-          this.downloadData = JSON.parse(response).downloadData;
-          this.options.yAxis.title.text = this.data.config.parameter.unit;
+          });
+          if (response) {
+            this.error = false;
+            this.options = JSON.parse(response).chartOptions;
+            this.downloadData = JSON.parse(response).downloadData;
+            this.options.yAxis.title.text = this.data.config.parameter.unit;
+          } else {
+            this.error = true;
+          }
         }
       }
+      this.loading = false;
     },
     downloadFile() {
       const csvParser = new CSVParser();
