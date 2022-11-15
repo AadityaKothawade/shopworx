@@ -1,0 +1,569 @@
+<template>
+  <validation-observer ref="form" #default="{ handleSubmit }">
+    <v-form @submit.prevent="handleSubmit(onSaveAndAddNew)">
+      <v-container fluid>
+        <v-row
+          justify="center"
+          :no-gutters="$vuetify.breakpoint.smAndDown"
+        >
+          <v-col cols="12" xl="9" class="text-justify">
+            <v-card flat class="transparent">
+              <v-card-text class="pt-0">
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.model')"
+                      :items="modelList"
+                      item-text="model"
+                      item-value="model"
+                      v-model="selectedModel"
+                      @change="fetchPartByModel"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.variant')"
+                      :items="variantList"
+                      :disabled="saving || !selectedModel"
+                      :loading="fetchingMatrix"
+                      item-text="variant"
+                      item-value="variant"
+                      v-model="selectedVariant"
+                      @change="filterCustomer"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.customer')"
+                      :items="customerList"
+                      item-text="customer"
+                      item-value="customer"
+                      :disabled="saving || !selectedVariant"
+                      v-model="selectedCustomer"
+                      @change="filterLine"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.line')"
+                      :items="lineList"
+                      item-text="linename"
+                      item-value="linename"
+                      :disabled="saving || !selectedCustomer"
+                      v-model="selectedLine"
+                      @change="filterPart"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="8">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('planning.partname')"
+                      :items="partList"
+                      item-text="partname"
+                      item-value="partname"
+                      :disabled="saving || !selectedLine"
+                      v-model="selectedPart"
+                      return-object
+                      @change="setPlanParameters"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <div class="title mb-2">
+                  {{ $t('planning.operationalParams') }}
+                  <v-btn
+                    small
+                    outlined
+                    class="text-none"
+                    :disabled="!selectedMatrix || saving"
+                    @click="editParams = !editParams"
+                    color="primary"
+                  >
+                    <template v-if="!editParams">
+                      <v-icon left small>mdi-pencil-outline</v-icon>
+                      {{ $t('planning.editButton') }}
+                    </template>
+                    <template v-else>
+                      <v-icon left small>mdi-check</v-icon>
+                      {{ $t('planning.doneButton') }}
+                    </template>
+                  </v-btn>
+                </div>
+                <v-row v-for="macdetails in plan.machinedetails" :key="macdetails.machinename">
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="machinename"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.machine')"
+                        type="name"
+                        disabled
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-clock-fast"
+                        outlined
+                        v-model="macdetails.machinename"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="cycletime"
+                      rules="required|min_value:1"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.cycletime')"
+                        type="number"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-clock-fast"
+                        outlined
+                        :suffix="$t('planning.secs')"
+                        v-model="macdetails.stdcycletime"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="delaytime"
+                      rules="required|min_value:0"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.delayTime')"
+                        type="number"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-cached"
+                        outlined
+                        :suffix="$t('planning.secs')"
+                        v-model="macdetails.delaytime"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                </v-row>
+                <div class="title mt-4 mb-2">
+                  {{ $t('planning.planDetails') }}
+                </div>
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="quantity"
+                      :rules="`required|numeric|min_value:1|multiple_of:${plan.activecavity}`"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.quantity')"
+                        type="number"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-package-variant-closed"
+                        outlined
+                        :suffix="$t('planning.pieces')"
+                        v-model="plan.plannedquantity"
+                        hide-details="auto"
+                        @change="onQuantityChange"
+                        :hint="`Should be multiple of active cavity(${plan.activecavity})`"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="scheduledstart"
+                      rules="required|greater_than_now"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.scheduledStartTime')"
+                        type="datetime-local"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-calendar-check-outline"
+                        outlined
+                        v-model="plan.scheduledstart"
+                        hide-details="auto"
+                        :disabled="saving"
+                        @change="fetchEstimatedEnd"
+                      >
+                        <template #append-outer>
+                          <v-tooltip bottom>
+                            <template #activator="{ on, attrs }">
+                              <v-icon
+                                v-text="'$info'"
+                                v-on="on"
+                                v-bind="attrs"
+                              ></v-icon>
+                            </template>
+                            <ul>
+                              <li>
+                                Scheduled start time is only used in calculating
+                                planned vs actual performance.
+                              </li>
+                              <li>
+                                Updating scheduled start time will not affect
+                                the execution order of the plan.
+                              </li>
+                              <li>
+                                Plans are picked automatically in FIFO fashion.
+                              </li>
+                              <li>
+                                To update the execution order, please visit
+                                <strong>re-order plans section</strong>.
+                              </li>
+                            </ul>
+                          </v-tooltip>
+                        </template>
+                      </v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="6" sm="2">
+                    <v-checkbox
+                      hide-details
+                      :label="$t('planning.markAsStar')"
+                      :disabled="saving"
+                      v-model="plan.starred"
+                    ></v-checkbox>
+                  </v-col>
+                  <v-col cols="6" sm="2">
+                    <v-checkbox
+                      hide-details
+                      :label="$t('planning.markAsTrial')"
+                      :disabled="saving"
+                      v-model="plan.trial"
+                    ></v-checkbox>
+                  </v-col>
+                </v-row>
+                <div>
+                  {{ $t('planning.estimatedEnd') }}
+                  <strong>{{ estimatedEndDisplay }}</strong>
+                </div>
+              </v-card-text>
+              <v-card-actions>
+                <v-btn
+                  text
+                  color="primary"
+                  class="text-none"
+                  :disabled="saving"
+                  @click="exit"
+                >
+                  {{ $t('planning.exit') }}
+                </v-btn>
+                <v-spacer></v-spacer>
+                <v-btn
+                  outlined
+                  color="primary"
+                  class="text-none"
+                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity"
+                  :loading="savingAndExit"
+                  @click="onSaveAndExit"
+                >
+                  {{ $t('planning.saveExit') }}
+                </v-btn>
+                <v-btn
+                  color="primary"
+                  class="text-none"
+                  :disabled="savingAndExit || !selectedPart || !plan.plannedquantity"
+                  :loading="savingAndNew"
+                  type="submit"
+                >
+                  {{ $t('planning.saveAddNew') }}
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-form>
+  </validation-observer>
+</template>
+
+<script>
+import {
+  mapState, mapActions, mapGetters, mapMutations,
+} from 'vuex';
+// import { sortArray } from '@shopworx/services/util/sort.service';
+import { formatDate } from '@shopworx/services/util/date.service';
+
+export default {
+  name: 'AddPlan',
+  data() {
+    return {
+      headers: [
+        { text: this.$t('planning.part'), value: 'partname' },
+        { text: this.$t('planning.activeCavity'), value: 'activecavity' },
+        { text: this.$t('planning.quantity'), value: 'plannedquantity' },
+      ],
+      editParams: false,
+      savingAndExit: false,
+      savingAndNew: false,
+      fetchingMatrix: false,
+      variantList: [],
+      customerList: [],
+      lineList: [],
+      partList: [],
+      partMatrixList: [],
+      selectedModel: null,
+      selectedVariant: null,
+      selectedCustomer: null,
+      selectedLine: null,
+      selectedPart: null,
+      plan: null,
+    };
+  },
+  computed: {
+    ...mapState('assemblyPlanning', ['parts', 'partMatrix']),
+    ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
+    ...mapGetters('helper', ['locale']),
+    saving() {
+      return this.savingAndExit || this.savingAndNew;
+    },
+    modelList() {
+      return this.parts;
+    },
+    estimatedEndDisplay() {
+      let res = '';
+      if (this.plan.scheduledend) {
+        res = formatDate(
+          new Date(this.plan.scheduledend),
+          'PPpp',
+          { locale: this.locale },
+        );
+      }
+      return res;
+    },
+    selectedMatrix() {
+      if (this.selectedPart && this.selectedLine) {
+        const partMatrix = this.partMatrixList.filter((matrix) => (
+          matrix.partname === this.selectedPart.partname
+          && matrix.linename === this.selectedLine
+        ));
+        return partMatrix.sort((a, b) => a.sequence - b.sequence);
+      }
+      return null;
+    },
+    shots() {
+      if (this.plan.plannedquantity && this.plan.activecavity) {
+        return +this.plan.plannedquantity / +this.plan.activecavity;
+      }
+      return 0;
+    },
+  },
+  created() {
+    this.initPlan();
+  },
+  methods: {
+    ...mapMutations('helper', ['setAlert']),
+    ...mapActions('assemblyPlanning', [
+      'fetchPartMatrix',
+      'getScheduledEnd',
+      'fetchLastPlan',
+      'createPlans',
+      'fetchModel',
+    ]),
+    initPlan() {
+      this.plan = {
+        assetid: 0,
+        partname: '',
+        linename: '',
+        activecavity: 1,
+        machinedetails: [],
+        plannedquantity: 0,
+        scheduledstart: formatDate(new Date(Math.ceil(new Date() / 9e5) * 9e5), 'yyyy-MM-dd\'T\'HH:mm'),
+        scheduledend: '',
+        starred: false,
+        trial: false,
+        sortindex: 0,
+        status: 'notStarted',
+      };
+    },
+    clear() {
+      this.initPlan();
+      this.editParams = false;
+      this.variantList = [];
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedModel = null;
+      this.selectedVariant = null;
+      this.selectedCustomer = null;
+      this.selectedLine = null;
+      this.selectedPart = null;
+      this.$nextTick(() => {
+        this.$refs.form.reset();
+      });
+    },
+    async fetchPartByModel() {
+      this.initPlan();
+      this.variantList = [];
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedVariant = null;
+      this.selectedCustomer = null;
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedModel) {
+        this.fetchingMatrix = true;
+        this.variantList = await this.fetchModel({ model: this.selectedModel });
+        this.fetchingMatrix = false;
+      }
+    },
+    filterCustomer() {
+      this.initPlan();
+      this.customerList = [];
+      this.lineList = [];
+      this.partList = [];
+      this.selectedCustomer = null;
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedVariant) {
+        this.customerList = this.variantList
+          .filter((variant) => variant.variant === this.selectedVariant);
+      }
+    },
+    filterLine() {
+      this.initPlan();
+      this.lineList = [];
+      this.partList = [];
+      this.selectedLine = null;
+      this.selectedPart = null;
+      if (this.selectedCustomer) {
+        this.lineList = this.customerList
+          .filter((customer) => customer.customer === this.selectedCustomer);
+      }
+    },
+    filterPart() {
+      this.initPlan();
+      this.partList = [];
+      this.selectedPart = null;
+      if (this.selectedLine) {
+        this.partList = this.lineList
+          .filter((line) => line.linename === this.selectedLine);
+        this.partMatrixList = this.partList;
+      }
+    },
+    async setPlanParameters() {
+      this.initPlan();
+      if (this.selectedPart && this.selectedLine) {
+        this.plan.assetid = this.selectedPart.assetid;
+        this.plan.partname = this.selectedPart.partname;
+        this.plan.model = this.selectedModel;
+        this.plan.variant = this.selectedVariant;
+        this.plan.customer = this.selectedCustomer;
+        this.plan.linename = this.selectedLine;
+        this.plan.activecavity = 1;
+        this.plan.machinedetails = [];
+        this.selectedMatrix.forEach((part) => {
+          const {
+            machinename,
+            stdcycletime,
+            linename,
+            delaytime,
+          } = part;
+          this.plan.machinedetails.push({
+            machinename,
+            stdcycletime,
+            linename,
+            delaytime,
+          });
+        });
+      }
+    },
+    async fetchEstimatedEnd() {
+      if (this.plan.plannedquantity && this.plan.scheduledstart) {
+        const totalStdCycletime = this.plan.machinedetails.reduce((acc, cur) => {
+          acc += (+cur.stdcycletime * 1000);
+          return acc;
+        }, 0);
+        const runTime = (+this.plan.plannedquantity / +this.plan.activecavity)
+          * totalStdCycletime;
+        this.plan.scheduledend = await this.getScheduledEnd({
+          start: new Date(this.plan.scheduledstart).getTime(),
+          duration: runTime,
+        });
+      } else {
+        this.plan.scheduledend = '';
+      }
+    },
+    onQuantityChange() {
+      this.fetchEstimatedEnd();
+    },
+    async setSortIndex() {
+      const lastPlan = await this.fetchLastPlan();
+      if (lastPlan) {
+        this.plan.sortindex = lastPlan.sortindex + 100;
+      } else {
+        this.plan.sortindex = 100;
+      }
+    },
+    exit() {
+      this.clear();
+      this.selectedPart = null;
+      this.$router.push({ name: 'assemblyPlanning' });
+    },
+    async save() {
+      await this.setSortIndex();
+      const matrixTags = this.partMatrixTags(this.plan.assetid);
+      const partMatrix = matrixTags.reduce((acc, cur) => {
+        acc[cur.tagName] = this.selectedMatrix[cur.tagName];
+        return acc;
+      }, {});
+      const payload = [{
+        ...partMatrix,
+        ...this.plan,
+        scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+        familyName: 'family',
+      }];
+      const created = await this.createPlans(payload);
+      if (created) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'PLAN_CREATED',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_PLAN',
+        });
+      }
+      return created;
+    },
+    async onSaveAndAddNew() {
+      this.savingAndNew = true;
+      const created = await this.save();
+      if (created) {
+        this.clear();
+        this.selectedPart = null;
+      }
+      this.savingAndNew = false;
+    },
+    async onSaveAndExit() {
+      const isValid = await this.$refs.form.validate();
+      if (isValid) {
+        this.savingAndExit = true;
+        const created = await this.save();
+        if (created) {
+          this.exit();
+        }
+        this.savingAndExit = false;
+      }
+    },
+  },
+};
+</script>

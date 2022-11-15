@@ -243,10 +243,11 @@ export default {
     async addNewScrap() {
       this.saving = true;
       const { weight, reason, remark } = this.newScrap;
-      const { assetid } = this.machines
+      const { assetid, linename } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
+        linename,
         planid: this.production.planid,
         partname: this.production.partname,
         machinename: this.production.machinename,

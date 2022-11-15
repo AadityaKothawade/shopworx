@@ -22,6 +22,7 @@
       <portal-target name="app-extension" slim />
     </template>
     <v-spacer></v-spacer>
+    <oas-set-context v-if="isContextSet" />
     <template>
       <oas-help />
       <v-btn
@@ -36,20 +37,23 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import OasHelp from '@/components/util/OasHelp.vue';
+import OasSetContext from '@/components/util/OasSetContext.vue';
 
 export default {
   name: 'OasHeader',
   components: {
     OasHelp,
+    OasSetContext,
   },
   computed: {
-    ...mapState('helper', ['extendedHeader']),
+    ...mapState('helper', ['extendedHeader', 'isContextSet']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText']),
     logoName() {
       return this.$vuetify.theme.dark
-        ? 'hitachi-dark'
-        : 'hitachi-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
     },
   },
 };
