@@ -1,7 +1,7 @@
 <template>
   <div>
     <div>
-      Auto Slide ({{ interval }} sec)
+      AUTO SLIDE ({{ interval }} sec)
     </div>
     <v-slider
       v-model="interval"

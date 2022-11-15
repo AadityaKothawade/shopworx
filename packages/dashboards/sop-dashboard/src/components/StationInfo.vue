@@ -16,7 +16,8 @@
       <div class="mr-3">
         {{ station.partName }}
       </div>
-      <div>{{ station.producedQty }} / {{ station.planedQty }}</div>
+      <div v-if="planedQty">{{ producedQty }} / {{ planedQty }}</div>
+      <div v-else>No in Progress Plan</div>
     </div>
   </div>
 </template>
@@ -24,6 +25,6 @@
 <script>
 export default {
   name: 'StationInfo',
-  props: ['height', 'scale', 'station'],
+  props: ['height', 'scale', 'station', 'planedQty', 'producedQty'],
 };
 </script>
