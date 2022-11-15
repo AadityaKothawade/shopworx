@@ -9,78 +9,53 @@
     class="flex text-uppercase"
   >
     <v-card-title
-      :style="`padding: calc(${scale} * 0.4rem);`"
-      class="font-weight-bold" style="background: #295692; line-height: normal;"
+      :style="`padding: calc(${scale} * 0.4rem)`"
+      class="font-weight-bold d-flex justify-space-between"
+      style="background: #85E783; line-height: normal;"
     >
       <span :style="`font-size: calc(${scale} * 0.7rem);`">
         M78 OEE
       </span>
+      <span :style="`font-size: calc(${scale} * 0.7rem);`">
+        Running
+      </span>
     </v-card-title>
     <v-card-text
-      style="line-height: normal;"
-      :style="`padding: calc(${scale} * 1rem) calc(${scale} * 0.4rem);`"
+      :style="`padding: calc(${scale} * 1rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
-      <div class="d-flex justify-space-between">
-        <div class="d-flex flex-column justify-space-between">
+      <div class="d-flex h-full justify-space-between">
+        <div
+          style="width: 49%;"
+          class="d-flex flex-column justify-space-between h-full"
+          :style="`font-size: calc(${scale} * 0.7rem);`"
+        >
           <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
-              Bach number
-            </div>
+            <div style="margin-bottom: 1%;">Utilization</div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem);`"
               class="font-weight-bold"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #fff; margin-bottom: 5%;`"
             >
-              GDL1234N55
+              98.32%
             </div>
           </div>
           <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
-              Shift Target
-            </div>
+            <div style="margin-bottom: 1%;">Efficiency</div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem);`"
               class="font-weight-bold"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #fff; margin-bottom: 5%;`"
             >
-              8500
+              85.77%
             </div>
           </div>
-        </div>
-        <div class="d-flex flex-column justify-space-between">
           <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
-              Plan Qty / Actual Qty
-            </div>
+            <div style="margin-bottom: 1%;">Quality</div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem);`"
               class="font-weight-bold"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #fff;`"
             >
-              12000 / 9824
+              80.49%
             </div>
           </div>
-          <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
-              Shift Actual
-            </div>
-            <div :style="`font-size: calc(${scale} * 0.8rem);`" class="font-weight-bold">6340</div>
-          </div>
-        </div>
-        <div>
-          <div
-            :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`"
-            class="text-center"
-          >
-            Efficiency
-          </div>
-          <!-- <v-progress-circular
-            :size="100 * scale"
-            :value="81"
-            rotate="-90"
-            width="12"
-            color="success lighten-2"
-            :style="`margin-top: calc(${scale} * 0.1rem);`"
-          >
-            <span class="font-weight-medium">81%</span>
-          </v-progress-circular> -->
         </div>
       </div>
     </v-card-text>
