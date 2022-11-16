@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+
+
+
+
+
 
 
 **Note:** Version bump only for package @shopworx/realtime-status-dashboard

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Features
+
+* (Oas, Curing): 1083, 1084,1085,1084 bugs ([b88df46](https://bitbucket.org/entrib/shopworx/commits/b88df4660e81fb6fb776d82fa04ade64023b553f))
+
+
+
+
+
 # [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
 
 
