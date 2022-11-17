@@ -56,7 +56,7 @@ export default ({
     selectedSubAsset: null,
     selectedOperator: null,
     isContextSet: false,
-    contextDialog: true,
+    contextDialog: false,
     assetKey: null,
   },
   mutations: {

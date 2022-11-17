@@ -22,7 +22,9 @@
       <portal-target name="app-extension" slim />
     </template>
     <v-spacer></v-spacer>
-    <oas-set-context v-if="isContextSet" />
+    <div v-if="assetKey">
+      <oas-set-context v-if="isContextSet" />
+    </div>
     <template>
       <oas-help />
       <v-btn
@@ -48,7 +50,7 @@ export default {
     OasSetContext,
   },
   computed: {
-    ...mapState('helper', ['extendedHeader', 'isContextSet']),
+    ...mapState('helper', ['extendedHeader', 'isContextSet', 'assetKey']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText']),
     logoName() {
       return this.$vuetify.theme.dark
