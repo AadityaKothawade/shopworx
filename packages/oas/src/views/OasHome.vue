@@ -74,12 +74,18 @@ export default {
       }
       if (this.licensedAssets[0] === 10) {
         this.setAssetKey('linename');
+        this.setContextDialog(true);
+        this.setIsContextSet(false);
       } else if (this.licensedAssets[0] === 2
         || this.licensedAssets[0] === 3
-        || this.licensedAssets[0] === 4) {
+        || this.licensedAssets[0] === 9) {
         this.setAssetKey('machinename');
+        this.setContextDialog(true);
+        this.setIsContextSet(false);
       } else {
         this.setAssetKey(null);
+        this.setContextDialog(false);
+        this.setIsContextSet(true);
       }
       if (localStorage.getItem(this.assetKey)) {
         this.setSelectedAsset(localStorage.getItem(this.assetKey));
@@ -88,6 +94,9 @@ export default {
         this.setContextDialog(false);
         this.setIsContextSet(true);
         this.redirect(this.$route.fullPath);
+      } else {
+        this.redirect(this.$route.fullPath);
+        // window.location.reload();
       }
       // else {
       //   this.redirect(this.$route.fullPath);
