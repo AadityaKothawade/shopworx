@@ -1,0 +1,147 @@
+import { set } from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+
+export default ({
+  namespaced: true,
+  state: {
+    partMatrixElement: null,
+    fileData: [],
+    elementdata: [],
+    master: [],
+    loading: null,
+    noResult: null,
+    modules: [],
+    currentModule: null,
+    assetId: null,
+  },
+  mutations: {
+    setPartMatrixElement: set('partMatrixElement'),
+    setFileData: set('fileData'),
+    setElementData: set('elementdata'),
+    setMaster: set('master'),
+    setLoading: set('loading'),
+    setNoResult: set('noResult'),
+    setModules: set('modules'),
+    setCurrentModule: set('currentModule'),
+    setAssetId: set('assetId'),
+  },
+  actions: {
+    postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
+      const records = await dispatch(
+        'element/uploadFiles',
+        {
+          elementName: 'filemaster',
+          payload: filePayload,
+        },
+        { root: true },
+      );
+      if (records && records.id) {
+        dispatch('updateData', { id: records.id, elementData });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_UPLOADING_FILE',
+        }, {
+          root: true,
+        });
+      }
+    },
+    updateData: async ({ commit, dispatch, state }, { id, elementData }) => {
+      const { currentModule } = state;
+      const { attributes } = currentModule;
+      const payload = {};
+      attributes.forEach((atr) => {
+        payload[atr] = elementData[atr];
+      });
+      const records = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'filemaster',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'FILE_UPLOAD_SUCCESS',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_UPDATING_RECORD',
+        }, {
+          root: true,
+        });
+      }
+    },
+    getMaster: async ({ commit, state, dispatch }) => {
+      const { currentModule, assetId } = state;
+      const { masterElement } = currentModule;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: masterElement,
+          query: `?query=assetid==${assetId}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMaster', records);
+        return true;
+      }
+      commit('setNoResult', true);
+      return false;
+    },
+  },
+  getters: {
+    partMatrixTags: ({ partMatrixElement }) => (assetId) => {
+      let tags = [];
+      if (partMatrixElement && assetId) {
+        tags = partMatrixElement.tags.filter((tag) => tag.assetId === assetId && !tag.hide);
+      }
+      return tags;
+    },
+
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          name: machinename,
+          value: machinename,
+        }));
+      }
+      return machineList;
+    },
+    masterList: ({ master, currentModule }) => {
+      if (master && master.length && currentModule) {
+        // const { currentModule } = currentModule;
+        const { groupBy } = currentModule;
+        /** TODO Below code can be further refactored
+         * (Module can be further modified for more generic product)
+         * */
+        /** Filter by unique machine and primary key(part,mould,model)
+           * from config
+           * */
+        master = sortArray(master, groupBy)
+          .filter((thing, index, self) => index === self
+            .findIndex((t) => t.machinename === thing.machinename
+          && t[currentModule.primarykey] === thing[currentModule.primarykey]));
+        /** Accumulating the machines and primary key for file upload card */
+        return master.reduce((acc, curr) => {
+          acc[curr[groupBy]] = acc[curr[groupBy]] || [];
+          acc[curr[groupBy]].push(curr);
+          return acc;
+        }, {});
+        /** End of TODO */
+      }
+      return [];
+    },
+  },
+});

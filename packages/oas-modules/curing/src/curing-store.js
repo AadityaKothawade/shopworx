@@ -1,5 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
+import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
@@ -93,6 +94,36 @@ export default ({
       }
       return [];
     },
+    fetchCuringSummary: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'curingsummary',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    updategtscrap: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
 
     fetchCuringPlans: async ({
       commit, dispatch, getters, rootState, state,
@@ -109,7 +140,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
@@ -121,6 +152,7 @@ export default ({
             const { status } = p;
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
+            let actualend = null;
             if (status === 'notStarted') {
               curingremainingtime = p.curingtime;
               handlingremainingtime = p.handlingtime;
@@ -134,18 +166,32 @@ export default ({
               'getPartInventory',
               p.partnumber,
             );
+            // debugger;
+            if (p.actualquantity && p.actualstart) {
+              const duration = (p.plannedquantity - p.actualquantity)
+              * (p.curingtime + p.handlingtime) * 60000;
+              const actendtime = await HourService.getPlanEndTime(p.actualstart, duration);
+              actualend = actendtime.data.results;
+            }
             return {
               ...p,
               gtReady: gtinventory && gtinventory > 0 ? 'YES' : 'NO',
               remainingquantity: p.plannedquantity - (p.actualquantity || 0),
               curingremainingtime,
               handlingremainingtime,
+              actualend,
             };
           });
         plans = await Promise.all(plans);
         plans = plans
           .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
           .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
+        if (plans.actualquantity && plans.actualstart) {
+          const duration = (plans.plannedquantity - plans.actualquantity)
+          * plans.stdcycletime * 60000;
+          const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
+          plans.actualend = actendtime.data.results;
+        }
         commit('setCuringPlans', plans);
         commit('setPlanCount', data.totalCount);
         commit('setError', false);
@@ -403,7 +449,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'cycletime',
+          elementName: 'curingsummary',
           query: `?query=planid=="${planid}"%26%26metalstrip=="${metalstrip}"%26%26cyclestatus=="inProgress"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
         },
         { root: true },

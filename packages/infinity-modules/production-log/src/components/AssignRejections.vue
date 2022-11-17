@@ -295,16 +295,18 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
+        machineName: this.production.machinename,
       });
       this.loading = false;
     },
     async addNewRejection(data) {
       this.saving = true;
       const { qty, reason, remark } = data.newRejection;
-      const { assetid } = this.machines
+      const { assetid, linename } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
+        linename,
         planid: this.production.planid,
         partname: this.production.partname,
         machinename: this.production.machinename,

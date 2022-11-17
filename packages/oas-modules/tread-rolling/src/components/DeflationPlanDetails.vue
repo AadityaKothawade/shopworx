@@ -55,7 +55,7 @@
                   type="text"
                   dense
                   outlined
-                  :disabled="loading || submitted"
+                  :disabled="loading || submitted || !cycletime.shoulderstriprequired"
                   v-model="cycletime.shoulderstrip"
                   single-line
                   :rules="selectedPlan.shoulderstriprequired ? stripRules: []"
@@ -320,6 +320,7 @@ export default {
   data() {
     return {
       isValid: false,
+      gtscrap: true,
       isValidStrip: false,
       fetching: false,
       loading: false,
@@ -393,6 +394,10 @@ export default {
       await this.getBusinessTime();
     }
     this.part = await this.fetchPart(this.cycletime.partnumber);
+    const lastCycle = await this.fetchLastCycle(this.id);
+    this.cycletime.batchnumber = lastCycle?.batchnumber || '';
+    this.cycletime.lotnumber = lastCycle?.lotnumber || '';
+    this.cycletime.shoulderstrip = lastCycle?.shoulderstrip || '';
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
@@ -457,7 +462,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart', 'fetchLastCycle']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -574,6 +579,7 @@ export default {
             cycleend: this.serverTime,
             cyclestatus: 'complete',
             assetid: 7,
+            gtscrap: false,
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');

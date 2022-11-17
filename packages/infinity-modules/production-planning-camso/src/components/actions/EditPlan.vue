@@ -194,7 +194,7 @@
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        :suffix="$t('planning.secs')"
+                        :suffix="$t('planning.mins')"
                         v-model.number="plan.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
@@ -216,7 +216,7 @@
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        suffix="mins"
+                        :suffix="$t('planning.mins')"
                         v-model.number="plan.curingtime"
                         hide-details="auto"
                       ></v-text-field>
@@ -634,7 +634,7 @@ export default {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
         let runTime = 0;
         if (this.isCarcass) {
-          runTime = +this.plan.plannedquantity * (+this.plan.stdcycletime * 1000);
+          runTime = +this.plan.plannedquantity * (+this.plan.stdcycletime * 60 * 1000);
         } else if (this.isCuring) {
           runTime = +this.plan.plannedquantity
           * ((+this.plan.curingtime * 60 * 1000) + (+this.plan.handlingtime * 60 * 1000));

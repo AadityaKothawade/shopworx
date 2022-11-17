@@ -3,6 +3,66 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I1069 | Castrol | Csv download features issues ([0e6478f](https://bitbucket.org/entrib/shopworx/commits/0e6478facd318e021fe53ba865766c531cdb3df5))
+* **custom-dashboard:** SWX4-I1070 | Castrol | Added error message when data not recieved ([5887fda](https://bitbucket.org/entrib/shopworx/commits/5887fda3657e3373f2fe3a762c7652bca812ff68))
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+* (Oas, Curing): 1083, 1084,1085,1084 bugs ([b88df46](https://bitbucket.org/entrib/shopworx/commits/b88df4660e81fb6fb776d82fa04ade64023b553f))
+
+
+
+
+
+
+
+**Note:** Version bump only for package shopworx
+
+
+
+
+
+
+
+**Note:** Version bump only for package shopworx
+
+
+
+
+
+
+
+**Note:** Version bump only for package shopworx
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I1069 | Castrol | Csv download features issues ([0e6478f](https://bitbucket.org/entrib/shopworx/commits/0e6478facd318e021fe53ba865766c531cdb3df5))
+* **custom-dashboard:** SWX4-I1070 | Castrol | Added error message when data not recieved ([5887fda](https://bitbucket.org/entrib/shopworx/commits/5887fda3657e3373f2fe3a762c7652bca812ff68))
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+* (Oas, Curing): 1083, 1084,1085,1084 bugs ([b88df46](https://bitbucket.org/entrib/shopworx/commits/b88df4660e81fb6fb776d82fa04ade64023b553f))
+
+
+
+
+
 ## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
 
 

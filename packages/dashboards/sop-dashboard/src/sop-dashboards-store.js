@@ -10,6 +10,7 @@ export default ({
     selectedTheme: null,
     selectedStation: null,
     stations: [],
+    selectedLine: null,
     intervalTime: 10,
   },
   mutations: {
@@ -18,11 +19,23 @@ export default ({
     setReportData: set('reportdata'),
     setSelectedTheme: set('selectedTheme'),
     setSelectedStation: set('selectedStation'),
+    setSelectedLine: set('selectedLine'),
     setInterval: set('intervalTime'),
     setStations: set('stations'),
   },
   actions: {
     setLoading: ({ commit }, value) => commit('setLoading', value),
+    getLines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'line' },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLines', records);
+      }
+      return false;
+    },
     getMachines: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -34,10 +47,10 @@ export default ({
       }
       return false;
     },
-    getPlan: async ({ dispatch }) => {
+    getPlan: async ({ dispatch, state }) => {
       const records = await dispatch(
         'element/getRecords',
-        { elementName: 'planning', query: '?query=status=="inProgress"' },
+        { elementName: 'planning', query: `?query=status=="inProgress"&&linename=="${state.selectedLine}"` },
         { root: true },
       );
       if (records && records.length) {

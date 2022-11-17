@@ -52,6 +52,12 @@ export default ({
     oasLoading: false,
     isConnected: true,
     serverTime: new Date().getTime(),
+    selectedAsset: null,
+    selectedSubAsset: null,
+    selectedOperator: null,
+    isContextSet: false,
+    contextDialog: false,
+    assetKey: null,
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -67,6 +73,12 @@ export default ({
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
     setServerTime: set('serverTime'),
+    setSelectedAsset: set('selectedAsset'),
+    setSelectedSubAsset: set('selectedSubAsset'),
+    setSelectedOperator: set('selectedOperator'),
+    setIsContextSet: set('isContextSet'),
+    setContextDialog: set('contextDialog'),
+    setAssetKey: set('assetKey'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {

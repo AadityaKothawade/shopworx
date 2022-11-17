@@ -664,6 +664,7 @@ export default ({
       part,
       shift,
       planId,
+      machinename,
     }) => {
       const { activeSite } = rootState.user;
       const { thisDate } = state;
@@ -678,6 +679,7 @@ export default ({
             shiftVal: shift,
             planVal: planId,
             partVal: part,
+            machineVal: machinename,
           },
         },
         { root: true },
