@@ -1,0 +1,20 @@
+{
+  "title": "Assembly Dashboard",
+  "productionStatus": "Production Status",
+  "product": "Product",
+  "model": "Model",
+  "planned": "Plan Qty.",
+  "taktTime": "Takt Time (in secs.)",
+  "actual": "Actual Qty.",
+  "productionDetail": "Today's Production",
+  "today": "Today",
+  "mtd": "MTD",
+  "lineOEE": "Line OEE",
+  "downtimeSince": "Downtime Since",
+  "downtimeReason": "Downtime Reason",
+  "downtimeAnalysis": "Downtime Analysis - MTD",
+  "lineSummary": "Line Summary",
+  "produced": "Produced Qty.",
+  "cycleTime": "Cycle Time (secs.)",
+  "avgCycleTime": "Avg. Cycle Time (Secs.)"
+}

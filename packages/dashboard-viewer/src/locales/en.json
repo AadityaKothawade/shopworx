@@ -87,7 +87,8 @@
     "poProductionDashboard": "Overall Production Information",
     "rstProcessDashboard": "Process Dashboard",
     "poPredictionDashboard": "Overall Prediction Information",
-    "sopDashboard": "SOP Dashboard"
+    "sopDashboard": "SOP Dashboard",
+    "assemblyDashboard": "Assembly Dashboard"
   },
   "snackbar": {
     "close": "Close",
