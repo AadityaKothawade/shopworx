@@ -195,12 +195,17 @@ export default {
         plannedquantity, activecavity, machinedetails,
       } = plan;
       if (plannedquantity && start) {
+        const machineCount = machinedetails.length;
         const totalStdCycletime = machinedetails.reduce((acc, cur) => {
           acc += (+cur.stdcycletime * 1000);
           return acc;
         }, 0);
-        const runTime = (+plannedquantity / +activecavity)
-          * totalStdCycletime;
+        let ctAvg = 0;
+        if (machineCount !== 0) {
+          ctAvg = Math.floor(totalStdCycletime / machineCount);
+        }
+        const runTime = ((+plannedquantity - 1)
+          * ctAvg) + totalStdCycletime;
         const end = await this.getScheduledEnd({
           start,
           duration: runTime,

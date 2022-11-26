@@ -521,12 +521,17 @@ export default {
     },
     async fetchEstimatedEnd() {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
+        const machineCount = this.plan.machinedetails.length;
         const totalStdCycletime = this.plan.machinedetails.reduce((acc, cur) => {
           acc += (+cur.stdcycletime * 1000);
           return acc;
         }, 0);
-        const runTime = (+this.plan.plannedquantity / +this.plan.activecavity)
-          * totalStdCycletime;
+        let ctAvg = 0;
+        if (machineCount !== 0) {
+          ctAvg = Math.floor(totalStdCycletime / machineCount);
+        }
+        const runTime = ((+this.plan.plannedquantity - 1)
+          * ctAvg) + totalStdCycletime;
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
