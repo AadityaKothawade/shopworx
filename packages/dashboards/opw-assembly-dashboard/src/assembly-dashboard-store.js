@@ -315,7 +315,6 @@ export default ({
       };
       if (lineData && lineData.length) {
         const workingTime = await dispatch('getAvailableTime');
-        debugger;
         const result = lineData.reduce((acc, cur) => {
           acc.actual += cur.actual;
           acc.rejected += cur.rejected;
