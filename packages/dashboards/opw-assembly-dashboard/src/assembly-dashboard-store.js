@@ -161,7 +161,7 @@ export default ({
       const { activeSite } = rootState.user;
       const payload = {
         siteid: activeSite,
-        dateVal: currentDate, //20221110 ,
+        dateVal: currentDate, // 20221110 ,
         shiftVal: currentShift,
         planFilter: planID,
         monthStart,
