@@ -192,7 +192,7 @@ export default {
     },
     async fetchEstimatedEnd(start, plan) {
       const {
-        plannedquantity, activecavity, machinedetails,
+        plannedquantity, machinedetails,
       } = plan;
       if (plannedquantity && start) {
         const machineCount = machinedetails.length;
