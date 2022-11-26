@@ -27,53 +27,53 @@
     <v-row no-gutters>
       <v-col cols="6">
         <v-row no-gutters>
-          <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%;`">
+          <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%;`">
             {{$t('availability')}}
           </div>
         </v-row>
         <v-row no-gutters>
           <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%; color: #ffffff;`">
-            100
+            {{lineOEE.a}} %
           </div>
         </v-row>
         <v-row no-gutters class="mt-2">
-          <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%;`">
+          <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%;`">
             {{$t('performance')}}
           </div>
         </v-row>
         <v-row no-gutters>
           <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%; color: #ffffff;`">
-            100
+            {{lineOEE.p}} %
           </div>
         </v-row>
         <v-row no-gutters class="mt-2">
-          <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%;`">
+          <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%;`">
             {{$t('quality')}}
           </div>
         </v-row>
         <v-row no-gutters>
           <div :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 1%; color: #ffffff;`">
-            100
+            {{lineOEE.q}} %
           </div>
         </v-row>
       </v-col>
       <v-col cols="6">
         <div>
           <div
-            :style="`font-size: calc(${scale} * 0.9rem); margin-bottom: 5%;`"
+            :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 5%;`"
             class="text-left"
           >
             {{$t('oee')}}
           </div>
           <v-progress-circular
             :size="99 * scale"
-            :value="81.05"
+            :value="lineOEE.oee"
             rotate="-90"
             width="12"
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-            <span class="font-weight-medium" style="color: #fff;">81.05%</span>
+            <span class="font-weight-medium" style="color: #fff;">{{lineOEE.oee}}%</span>
           </v-progress-circular>
         </div>
       </v-col>
@@ -83,6 +83,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'LineOEE',
   props: {
@@ -94,7 +96,9 @@ export default {
   data() {
     return {};
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['lineOEE']),
+  },
   watch: {},
   mounted() {},
   methods: {},

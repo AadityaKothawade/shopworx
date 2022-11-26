@@ -42,122 +42,27 @@
           </v-row>
         </v-col>
       </v-row>
-      <v-row no-gutters>
+      <v-row no-gutters v-for="(pd, index) in productionDetails.partdetails" :key="index">
         <v-col cols="6">
           <v-row no-gutters>
             <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;
               white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-              1.4" nozzel ahksssahsajsakjsajsakadsaalkalk
+              {{ pd.partname }}
             </div>
           </v-row>
         </v-col>
         <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              SD
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              1000
-            </div>
-          </v-row>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-col cols="6">
           <v-row no-gutters>
             <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;
-              white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-              1.4" nozzel ahksssahsajsakjsajsakadsaalkalk
+            white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
+              {{ pd.model }}
             </div>
           </v-row>
         </v-col>
         <v-col cols="3">
           <v-row no-gutters>
             <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              SD
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              1000
-            </div>
-          </v-row>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-col cols="6">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;
-              white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-              1.4" nozzel ahksssahsajsakjsajsakadsaalkalk
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              SD
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              1000
-            </div>
-          </v-row>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-col cols="6">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;
-              white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-              1.4" nozzel ahksssahsajsakjsajsakadsaalkalk
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              SD
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              1000
-            </div>
-          </v-row>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-col cols="6">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;
-              white-space: nowrap; width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-              1.4" nozzel ahksssahsajsakjsajsakadsaalkalk
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              SD
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="3">
-          <v-row no-gutters>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-              1000
+              {{ pd.actual }}
             </div>
           </v-row>
         </v-col>
@@ -173,7 +78,7 @@
         </v-col>
         <v-col cols="2">
           <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-            100
+            {{productionDetails.todayqty}}
           </div>
         </v-col>
         <v-spacer></v-spacer>
@@ -184,7 +89,7 @@
         </v-col>
         <v-col cols="2">
           <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 1%; color: #ffffff;`">
-            1000
+            {{productionDetails.mtdqty}}
           </div>
         </v-col>
       </v-row>
@@ -193,12 +98,11 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'OEE',
   props: {
-    machine: {
-      type: Object,
-    },
     scale: {
       type: Number,
       default: 1,
@@ -207,7 +111,9 @@ export default {
   data() {
     return {};
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['productionDetails']),
+  },
   watch: {},
   mounted() {},
   methods: {},

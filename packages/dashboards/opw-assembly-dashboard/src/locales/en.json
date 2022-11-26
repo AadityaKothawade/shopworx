@@ -16,5 +16,11 @@
   "lineSummary": "Line Summary",
   "produced": "Produced Qty.",
   "cycleTime": "Cycle Time (secs.)",
-  "avgCycleTime": "Avg. Cycle Time (Secs.)"
+  "avgCycleTime": "Avg. CT (Secs.)",
+  "machinename": "Machine Name",
+  "quality": "Quality",
+  "performance": "Performance",
+  "availability": "Availability",
+  "oee": "OEE",
+  "downtime": "Downtime"
 }

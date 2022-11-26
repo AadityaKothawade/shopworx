@@ -27,16 +27,29 @@
         </v-col>
         <v-col cols="9">
           <v-progress-linear
-            v-model="availability"
+            v-model="lineSummary.a.percentage"
             height="25"
             background-color="red"
             color="success lighten-2"
           >
-            <strong>{{ Math.ceil(availability) }}%</strong>
           </v-progress-linear>
         </v-col>
       </v-row>
-      <v-row no-gutters class="mt-4">
+      <v-row no-gutters>
+        <v-spacer></v-spacer>
+        <v-col cols="5">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
+            {{lineSummary.a.runtime}} Mins.
+          </span>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="3">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
+            {{lineSummary.a.downTime}} Mins.
+          </span>
+        </v-col>
+      </v-row>
+      <v-row no-gutters class="mt-2">
         <v-col cols="3">
           <span :style="`font-size: calc(${scale} * 0.6rem);`">
             {{$t('performance')}}
@@ -44,16 +57,29 @@
         </v-col>
         <v-col cols="9">
           <v-progress-linear
-            v-model="performance"
+            v-model="lineSummary.p.percentage"
             height="25"
             background-color="red"
             color="success lighten-2"
           >
-            <strong>{{ Math.ceil(performance) }}%</strong>
           </v-progress-linear>
         </v-col>
       </v-row>
-      <v-row no-gutters class="mt-4">
+      <v-row no-gutters>
+        <v-spacer></v-spacer>
+        <v-col cols="5">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
+            {{lineSummary.p.eff}} %
+          </span>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="3">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
+            {{lineSummary.p.remaining}} %
+          </span>
+        </v-col>
+      </v-row>
+      <v-row no-gutters class="mt-2">
         <v-col cols="3">
           <span :style="`font-size: calc(${scale} * 0.6rem);`">
             {{$t('quality')}}
@@ -61,13 +87,26 @@
         </v-col>
         <v-col cols="9">
           <v-progress-linear
-            v-model="quality"
+            v-model="lineSummary.q.percentage"
             height="25"
             background-color="red"
             color="success lighten-2"
           >
-            <strong>{{ Math.ceil(quality) }}%</strong>
           </v-progress-linear>
+        </v-col>
+      </v-row>
+      <v-row no-gutters>
+        <v-spacer></v-spacer>
+        <v-col cols="5">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
+            {{lineSummary.q.accepted}}
+          </span>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="3">
+          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
+            {{lineSummary.q.rejected}}
+          </span>
         </v-col>
       </v-row>
     </v-card-text>
@@ -75,6 +114,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'LineSummary',
   props: {
@@ -93,7 +134,9 @@ export default {
       performance: 95,
     };
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['lineSummary']),
+  },
   watch: {},
   mounted() {},
   methods: {},

@@ -10,48 +10,47 @@
     class="flex text-uppercase"
   >
     <v-card-title
-      :style="`padding: calc(${scale} * 0.4rem)`"
+      :style="`padding: calc(${scale} * 0.1rem)`"
       class="font-weight-bold justify-center text-center"
     >
-      <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        {{$t('machineName')}}
+      <span :style="`font-size: calc(${scale} * 0.6rem);`">
+        {{machine.machinename}}
       </span>
     </v-card-title>
     <v-card-text
-      :style="`padding: 10px 5px; margin: 10px 0px; line-height: 1.8;
+      :style="`padding: 0px 5px; margin: 10px 0px; line-height: 1.8;
       background: #FFFDD0; color: #000;`"
     >
       <v-row no-gutters>
-        <v-col cols="9">
-          <div :style="`font-size: calc(${scale} * 0.69rem); white-space: nowrap;
-              width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-            1.5" nozzel asjjsdalkjla ahskks
-          </div>
-        </v-col>
-        <v-col cols="3">
-          <div :style="`font-size: calc(${scale} * 0.69rem);`" class="text-right">
-            HD
-          </div>
-        </v-col>
+        <div :style="`font-size: calc(${scale} * 0.69rem); white-space: nowrap;
+            width: 100%; overflow: hidden; text-overflow: ellipsis;`">
+          {{machine.partname}}
+        </div>
       </v-row>
-      <v-row no-gutters style="background: #880ED4; color: #fff;">
-        <div :style="`font-size: calc(${scale} * 0.69rem);`">
-          {{$t('planned')}} : 100
+      <v-row no-gutters>
+        <div :style="`font-size: calc(${scale} * 0.69rem); white-space: nowrap;
+            width: 100%; overflow: hidden; text-overflow: ellipsis;`">
+          {{machine.model}}
         </div>
       </v-row>
       <v-row no-gutters style="background: #880ED4; color: #fff;">
         <div :style="`font-size: calc(${scale} * 0.69rem);`">
-          {{$t('produced')}} : 20
+          {{$t('planned')}} : {{machine.plannedquantity}}
+        </div>
+      </v-row>
+      <v-row no-gutters style="background: #880ED4; color: #fff;">
+        <div :style="`font-size: calc(${scale} * 0.69rem);`">
+          {{$t('produced')}} : {{machine.actual}}
         </div>
       </v-row>
       <v-row no-gutters>
         <div :style="`font-size: calc(${scale} * 0.69rem);`">
-          {{$t('cycleTime')}} : 20
+          {{$t('cycleTime')}} : {{machine.actm}}
         </div>
       </v-row>
       <v-row no-gutters>
         <div :style="`font-size: calc(${scale} * 0.69rem);`">
-          {{$t('avgCycleTime')}} : 27
+          {{$t('avgCycleTime')}} : {{machine.ctavg}}
         </div>
       </v-row>
     </v-card-text>

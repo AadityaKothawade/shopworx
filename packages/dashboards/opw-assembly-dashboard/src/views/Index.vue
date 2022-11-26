@@ -13,6 +13,8 @@
 <script>
 import {
   mapState,
+  mapActions,
+  mapMutations,
 } from 'vuex';
 
 import ConfigDrawer from '../components/ConfigDrawer.vue';
@@ -27,11 +29,29 @@ export default {
   data() {
     return {};
   },
-  created() {},
+  async created() {
+    this.setLoading(true);
+    await this.getShifts();
+    await this.getBusinessTime();
+    this.serverTime = this.currentTime;
+    await this.fetchInProgressPlan();
+    this.timeInterval = setInterval(async () => {
+      await this.getBusinessTime();
+      await this.fetchInProgressPlan();
+    }, 60000);
+    this.setLoading(false);
+  },
   beforeDestroy() {},
   computed: {
     ...mapState('assemblyDashboard', ['loading']),
   },
-  methods: {},
+  methods: {
+    ...mapActions('assemblyDashboard', [
+      'getShifts',
+      'getBusinessTime',
+      'fetchInProgressPlan',
+    ]),
+    ...mapMutations('assemblyDashboard', ['setLoading']),
+  },
 };
 </script>

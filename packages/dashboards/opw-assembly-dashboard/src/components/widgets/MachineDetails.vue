@@ -1,27 +1,13 @@
 <template>
   <v-row :style="`padding: calc(${scale} * 0.2rem) calc(${scale} * 0.4rem);`">
-    <v-col cols="2" class="px-1">
-      <machine-card />
-    </v-col>
-    <v-col cols="2" class="px-1">
-      <machine-card />
-    </v-col>
-    <v-col cols="2" class="px-1">
-      <machine-card />
-    </v-col>
-    <v-col cols="2" class="px-1">
-      <machine-card />
-    </v-col>
-    <v-col cols="2" class="px-1">
-      <machine-card />
-    </v-col>
-    <v-col cols="2" class="px-1">
-      <machine-card />
+    <v-col cols="2" class="px-1" v-for="mac in machineData" :key="mac.machinename">
+      <machine-card :machine="mac"/>
     </v-col>
   </v-row>
 </template>
 
 <script>
+import { mapState } from 'vuex';
 import MachineCard from './MachineCard.vue';
 
 export default {
@@ -30,9 +16,6 @@ export default {
     MachineCard,
   },
   props: {
-    machine: {
-      type: Object,
-    },
     scale: {
       type: Number,
       default: 1,
@@ -41,7 +24,9 @@ export default {
   data() {
     return {};
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['machineData']),
+  },
   watch: {},
   mounted() {},
   methods: {},

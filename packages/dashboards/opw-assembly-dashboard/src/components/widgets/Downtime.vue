@@ -20,36 +20,49 @@
       :style="`padding: calc(${scale} * 1rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
       <v-row no-gutters>
-        <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%;`">
-          {{$t('downtimeSince')}}
-        </div>
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%;`">
+            {{$t('machinename')}}
+          </div>
+        </v-col>
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%;`">
+            {{$t('downtimeReason')}}
+          </div>
+        </v-col>
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%;`">
+            {{$t('downtimeSince')}}
+          </div>
+        </v-col>
       </v-row>
-      <v-row no-gutters>
-        <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%; color: #ffffff;`">
-          100
-        </div>
-      </v-row>
-      <v-row no-gutters class="mt-2">
-        <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%;`">
-          {{$t('downtimeReason')}}
-        </div>
-      </v-row>
-      <v-row no-gutters>
-        <div :style="`font-size: calc(${scale} * 0.8rem); margin-bottom: 1%; color: #ffffff;`">
-          No Reason
-        </div>
+      <v-row no-gutters v-for="dt in inProgressDT" :key="dt.machinename">
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%; color: #fff`">
+            {{dt.machinename}}
+          </div>
+        </v-col>
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%; color: #fff`">
+            {{dt.reason}}
+          </div>
+        </v-col>
+        <v-col cols="4">
+          <div :style="`font-size: calc(${scale} * 0.6rem); margin-bottom: 1%; color: #fff`">
+            {{dt.dtstart}}
+          </div>
+        </v-col>
       </v-row>
     </v-card-text>
   </v-card>
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'Downtime',
   props: {
-    machine: {
-      type: Object,
-    },
     scale: {
       type: Number,
       default: 1,
@@ -58,7 +71,9 @@ export default {
   data() {
     return {};
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['inProgressDT']),
+  },
   watch: {},
   mounted() {},
   methods: {},

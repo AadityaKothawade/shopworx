@@ -1,11 +1,10 @@
 <template>
   <v-card-text>
-    <!-- {{windowHeight}} -->
     <highcharts
       v-if="options"
       :options="options"
-      ref="gauge"
-      style="height: 110px; width:350px;"
+      ref="pie"
+      style="height: 110px; width:300px;"
     ></highcharts>
   </v-card-text>
 </template>
@@ -17,25 +16,20 @@ export default {
   name: 'PieChart',
   props: {},
   computed: {
-    ...mapState('processDashboard', ['gauge', 'gaugeParam']),
+    ...mapState('assemblyDashboard', ['dtSummary']),
   },
   beforeDestroy() {
     clearInterval(this.interval);
   },
   watch: {
-    gaugeParam: {
-      immediate: true,
-      handler(val) {
-        this.options.title.text = val;
-        this.options.series[0].name = val;
-      },
-    },
-    gauge: {
-      handler(val) {
-        const { chart } = this.$refs.gauge;
-        const [point] = chart.series[0].points;
-        point.update(val);
-      },
+    dtSummary(val) {
+      if (val.length) {
+        this.chart = this.$refs.pie.chart;
+        this.chart.addSeries({
+          data: val,
+        });
+        this.chart.redraw();
+      }
     },
   },
   data() {
@@ -47,6 +41,18 @@ export default {
           plotShadow: false,
           type: 'pie',
         },
+        // legend: {
+        //   align: 'right',
+        //   layout: 'vertical',
+        //   verticalAlign: 'top',
+        //   x: 40,
+        //   y: 0,
+        //   itemStyle: {
+        //     fontSize: '8px',
+        //     color: '#fff',
+        //     textOverflow: 'none',
+        //   },
+        // },
         title: {
           text: '',
         },
@@ -63,34 +69,19 @@ export default {
             cursor: 'pointer',
             dataLabels: {
               enabled: true,
+              distance: 5,
               format: '<b>{point.name}</b>: {point.percentage:.1f} %',
               style: {
-                fontSize: '10px',
+                fontSize: '8px',
                 color: '#fff',
-                fontWeight: 600,
                 textShadow: false,
                 textOutline: false,
               },
             },
+            showInLegend: false,
           },
         },
-        series: [{
-          name: 'reasons',
-          colorByPoint: true,
-          data: [{
-            name: 'No material',
-            y: 70.67,
-          }, {
-            name: 'Electricity',
-            y: 14.77,
-          }, {
-            name: 'Change Over',
-            y: 4.86,
-          }, {
-            name: 'Manpower',
-            y: 9.7,
-          }],
-        }],
+        series: [],
       },
     };
   },

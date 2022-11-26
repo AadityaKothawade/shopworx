@@ -66,7 +66,7 @@
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <span class="headline font-weight-medium">
-        {{ now }}
+        {{ now }} | {{currentShift}}
       </span>
     </v-app-bar>
   </div>
@@ -94,9 +94,6 @@ export default {
   data() {
     return {
       now: null,
-      lastDate: [],
-      sseClient: null,
-      showBackButton: false,
       width: 100,
       height: 100,
       ratio: 16 / 9,
@@ -122,9 +119,7 @@ export default {
   },
   async mounted() {
     this.getMe();
-    this.setLoading(true);
     this.onResize();
-    this.setLoading(false);
     this.intervalTime = setInterval(() => {
       this.getServerTime();
     }, 60000);
@@ -135,7 +130,7 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
-    ...mapState('machineStatusDashboard', ['currentTime']),
+    ...mapState('assemblyDashboard', ['currentTime', 'currentShift']),
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
@@ -167,7 +162,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('assemblyDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
+    ...mapActions('assemblyDashboard', ['getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       const winHeight = window.innerHeight;
@@ -188,17 +183,6 @@ export default {
       this.$nextTick(() => {
         this.scale = this.width / 1100;
       });
-    },
-    fetchData() {},
-    fetchReports() {},
-    dateFormat(days) {
-      const date = new Date();
-      date.setDate(date.getDate() - days);
-      const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
-      const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
-      const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
-
-      return parseInt(`${year}${month}${day}`, 10);
     },
   },
 };

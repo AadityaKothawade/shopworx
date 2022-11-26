@@ -31,7 +31,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff; white-space: nowrap;
               width: 100%; overflow: hidden; text-overflow: ellipsis;`" class="font-weight-bold"
             >
-              1.5" nozzle asjgdsajsjalkdlk;salk;dassadjhdaskjdasoidaiaudshsadgajd
+              {{productionStatus.partname}}
             </div>
           </v-row>
         </v-col>
@@ -43,10 +43,11 @@
           </v-row>
           <v-row no-gutters>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
+              :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff; white-space: nowrap;
+              width: 100%; overflow: hidden; text-overflow: ellipsis;`"
               class="font-weight-bold"
             >
-              SD
+            {{productionStatus.model}}
             </div>
           </v-row>
         </v-col>
@@ -63,7 +64,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              12000
+            {{productionStatus.planned}}
             </div>
           </v-row>
         </v-col>
@@ -78,7 +79,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              30
+            {{productionStatus.takttime}}
             </div>
           </v-row>
         </v-col>
@@ -95,7 +96,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              100
+            {{productionStatus.actual}}
             </div>
           </v-row>
         </v-col>
@@ -105,12 +106,11 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'ProductionStatus',
   props: {
-    machine: {
-      type: Object,
-    },
     scale: {
       type: Number,
       default: 1,
@@ -119,7 +119,9 @@ export default {
   data() {
     return {};
   },
-  computed: {},
+  computed: {
+    ...mapState('assemblyDashboard', ['productionStatus']),
+  },
   watch: {},
   mounted() {},
   methods: {},
