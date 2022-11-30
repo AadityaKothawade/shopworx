@@ -41,9 +41,9 @@
                 <td
                   class="text-center"
                   style="font-size: 2.5rem; font-weight: bold;"
-                  :style="getColor(machine.parameter.ph, 'ph')"
+                  :style="getColor(machine.ph)"
                 >
-                  {{ machine.parameter.ph }}
+                  {{ machine.ph.value }}
                 </td>
               </tr>
               <tr>
@@ -51,9 +51,9 @@
                 <td
                   class="text-center"
                   style="font-size: 2.5rem; font-weight: bold;"
-                  :style="getColor(machine.parameter.concentration, 'concentration')"
+                  :style="getColor(machine.concentration)"
                 >
-                  {{ machine.parameter.concentration }}
+                  {{ machine.concentration.value }}
                 </td>
               </tr>
             </table>
@@ -96,7 +96,8 @@
       <v-card-actions style="position: absolute; bottom: 0;">
         <div class="caption">
           <span v-if="lastUpdate">Last update {{ lastUpdate }}</span>
-          <span v-else>Connecting...</span>
+          <span v-else-if="updatedTime">{{ updatedTime }}</span>
+          <span v-else>fetching...</span>
         </div>
       </v-card-actions>
     </v-card>
@@ -129,13 +130,22 @@ export default {
       }
       return '';
     },
+    updatedTime() {
+      if (this.machine.updatedat) {
+        const [date, hr, min, sec] = this.machine.updatedat.split(':');
+        return `${date} ${hr}:${min}:${sec}`;
+      }
+      return null;
+    },
   },
   watch: {
     machine: {
       // eslint-disable-next-line
       handler(val) {
-        this.fetchTime = new Date().getTime();
-        this.lastUpdate = this.getDistance(this.fetchTime);
+        if (!this.updatedTime) {
+          this.fetchTime = new Date().getTime();
+          this.lastUpdate = this.getDistance(this.fetchTime);
+        }
       },
       deep: true,
     },
@@ -148,18 +158,13 @@ export default {
     }, 60000);
   },
   methods: {
-    getColor(value, parameter) {
-      let cmin = 8.9;
-      let cmax = 9.2;
-      if (parameter === 'concentration') {
-        cmin = 4.9;
-        cmax = 5.5;
-      }
-      if (value < cmax && value > cmin) {
+    getColor(parameter) {
+      if (parameter.value < parameter.criticalmax && parameter.value > parameter.criticalmin) {
         return { color: '#53AF50' };
       }
       return { color: '#F44336' };
     },
+
     getDistance(datetime) {
       return distanceInWordsToNow(datetime, { addSuffix: true });
     },
