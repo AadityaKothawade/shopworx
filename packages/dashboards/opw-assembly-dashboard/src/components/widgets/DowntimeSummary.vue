@@ -17,7 +17,7 @@
       </span>
     </v-card-title>
     <v-card-text class="d-flex justify-center">
-      <pie-chart/>
+      <pie-chart :scale="scale"/>
     </v-card-text>
   </v-card>
 </template>

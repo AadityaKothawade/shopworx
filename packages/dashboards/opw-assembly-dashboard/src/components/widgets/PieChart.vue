@@ -1,10 +1,10 @@
 <template>
-  <v-card-text>
+  <v-card-text style="padding: 0;">
     <highcharts
       v-if="options"
       :options="options"
       ref="pie"
-      style="height: 110px; width:300px;"
+      :style="`height: calc(${scale} * 8rem); width: calc(${scale} * 18rem);`"
     ></highcharts>
   </v-card-text>
 </template>
@@ -14,22 +14,10 @@ import { mapState } from 'vuex';
 
 export default {
   name: 'PieChart',
-  props: {},
-  computed: {
-    ...mapState('assemblyDashboard', ['dtSummary']),
-  },
-  beforeDestroy() {
-    clearInterval(this.interval);
-  },
-  watch: {
-    dtSummary(val) {
-      if (val.length) {
-        this.chart = this.$refs.pie.chart;
-        this.chart.addSeries({
-          data: val,
-        });
-        this.chart.redraw();
-      }
+  props: {
+    scale: {
+      type: Number,
+      default: 2,
     },
   },
   data() {
@@ -84,6 +72,36 @@ export default {
         series: [],
       },
     };
+  },
+  computed: {
+    ...mapState('assemblyDashboard', ['dtSummary']),
+    ...mapState('helper', ['isFullscreen']),
+  },
+  beforeDestroy() {
+    clearInterval(this.interval);
+  },
+  watch: {
+    dtSummary(val) {
+      if (val.length) {
+        this.chart = this.$refs.pie.chart;
+        this.chart.addSeries({
+          data: val,
+        });
+        this.chart.redraw();
+      }
+    },
+    isFullscreen() {
+      this.chart = this.$refs.pie.chart;
+      this.chart.redraw();
+    },
+    scale() {
+      this.chart = this.$refs.pie.chart;
+      this.chart.redraw();
+    },
+  },
+  mounted() {
+    this.chart = this.$refs.pie.chart;
+    this.chart.redraw();
   },
   methods: {},
 };
