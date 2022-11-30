@@ -178,12 +178,15 @@ export default {
       this.setShowHomeButton(true);
       this.showBackButton = false;
     }
-    this.getMe();
     this.setLoading(true);
+    await this.getMe();
     await this.fetchReports();
-    this.sseInit();
-    this.mapDataStatus();
+    await this.fetchData();
     this.onResize();
+    this.mapDataStatus();
+    this.sseInit();
+    this.onResize();
+    await this.fetchParameterValue();
     this.setLoading(false);
     this.intervalTime = setInterval(() => {
       this.getServerTime();
@@ -229,6 +232,7 @@ export default {
     ...mapMutations('helper', ['setShowHomeButton']),
     ...mapActions('machineStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
     ...mapActions('user', ['getMe']),
+    ...mapActions('element', ['getRecords']),
     onResize() {
       if (this.isTV || this.isFullscreen) {
         this.cHeight = window.innerHeight - 66;
@@ -272,7 +276,6 @@ export default {
       this.substations = substations;
     },
     async fetchReports() {
-      await this.fetchData();
       this.lastDate = await this.getSubstationAlerts({
         siteid: this.siteId,
         start: this.dateFormat(1),
@@ -290,7 +293,7 @@ export default {
       });
     },
     mapDataStatus() {
-      const d = this.substations.map((s) => ({
+      const statusWithValues = this.substations.map((s) => ({
         id: s.id,
         name: s.name,
         status: {
@@ -298,13 +301,19 @@ export default {
           week: this.week.substations.length ? 'red' : 'green',
           month: this.month.substations.length ? 'red' : 'green',
         },
-        parameter: {
-          ph: 0,
-          concentration: 0,
-          connected: true,
+        concentration: {
+          value: 0,
+          criticalmin: 0,
+          criticalmax: 0,
         },
+        ph: {
+          value: 0,
+          criticalmin: 0,
+          criticalmax: 0,
+        },
+        updatedat: null,
       }));
-      this.substations = d;
+      this.substations = statusWithValues;
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -331,6 +340,27 @@ export default {
       const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
 
       return parseInt(`${year}${month}${day}`, 10);
+    },
+    async fetchParameterValue() {
+      this.substations.forEach(async (s, i) => {
+        const queryPh = `?query=substationid=="${s.id}"%26%26parametername=="ph"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1"`;
+
+        const queryConcentration = `?query=substationid=="${s.id}"%26%26parametername=="concentration"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1"`;
+
+        const { concentration, ph } = this.screens['0'].machines[i];
+
+        const resPh = await this.getRecords({ elementName: 'processdata', query: queryPh });
+        this.$set(ph, 'value', resPh[0].value);
+        this.$set(ph, 'criticalmin', resPh[0].criticalmin);
+        this.$set(ph, 'criticalmax', resPh[0].criticalmax);
+        this.screens['0'].machines[i].updatedat = resPh[0].createdTimestamp;
+
+        const resConcentration = await this.getRecords({ elementName: 'processdata', query: queryConcentration });
+        this.$set(concentration, 'value', resConcentration[0].value);
+        this.$set(concentration, 'criticalmin', resConcentration[0].criticalmin);
+        this.$set(concentration, 'criticalmax', resConcentration[0].criticalmax);
+        this.screens['0'].machines[i].updatedat = resConcentration[0].createdTimestamp;
+      });
     },
     sseInit() {
       this.sseClient = new EventSource('/sse/site-process');
@@ -369,14 +399,17 @@ export default {
       const substations = [...this.substations];
       substations.forEach((s, i) => {
         if (s.id === data.substationid) {
-          const machine = this.screens['0'].machines[i].parameter;
-          const { connected } = machine;
-          this.$set(machine, 'connected', !connected);
+          const { concentration, ph } = this.screens['0'].machines[i];
+          this.screens['0'].machines[i].updatedat = null;
           if (data.parametername === 'concentration') {
-            this.$set(machine, 'concentration', data.currentdata.value);
+            this.$set(concentration, 'value', data.currentdata.value);
+            this.$set(concentration, 'criticalmin', data.currentdata.criticalmin);
+            this.$set(concentration, 'criticalmax', data.currentdata.criticalmax);
           }
           if (data.parametername === 'ph') {
-            this.$set(machine, 'ph', data.currentdata.value);
+            this.$set(ph, 'value', data.currentdata.value);
+            this.$set(ph, 'criticalmin', data.currentdata.criticalmin);
+            this.$set(ph, 'criticalmax', data.currentdata.criticalmax);
           }
         }
       });

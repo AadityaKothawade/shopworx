@@ -20,6 +20,7 @@
     "@shopworx/po-production-dashboard": "^4.5.0",
     "@shopworx/process-dashboard": "^4.5.0",
     "@shopworx/realtime-status-dashboard": "^4.5.0",
+    "@shopworx/management-trend-dashboard": "^4.5.0",
     "@shopworx/services": "^4.5.0",
     "@shopworx/sop-dashboard": "^4.5.0",
     "@shopworx/ui-components": "^4.5.0",
