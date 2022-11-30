@@ -1,7 +1,7 @@
 const routes = [
   {
     path: 'sop-dashboard',
-    component: () => import(/* webpackChunkName: "machine-status-dashboard" */ './views/Index.vue'),
+    component: () => import(/* webpackChunkName: "sop-dashboard" */ './views/Index.vue'),
     // meta: {
     //   permissionRequired: true,
     // },
@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'sopDashboard',
-        component: () => import(/* webpackChunkName: "process-dashboard" */ './views/DashboardView.vue'),
+        component: () => import(/* webpackChunkName: "sop-dashboard" */ './views/DashboardView.vue'),
       },
     ],
   },
