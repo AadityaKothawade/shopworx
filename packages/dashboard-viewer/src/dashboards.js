@@ -27,6 +27,12 @@ Vue.use(CamsoDashboard, {
   i18n,
 });
 
+Vue.use(CarcassDashboard, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(EnergyDashboard, {
   router,
   store,
@@ -75,8 +81,3 @@ Vue.use(RealtimeStatusDashboard, {
   i18n,
 });
 
-Vue.use(CarcassDashboard, {
-  router,
-  store,
-  i18n,
-});
