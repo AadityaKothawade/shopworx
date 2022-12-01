@@ -69,6 +69,24 @@ export default ({
       }
       return false;
     },
+    getReportData: async ({ dispatch, rootState }, payload) => {
+      const { activeSite } = rootState.user;
+      const data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'producedqty',
+          payload: {
+            siteid: activeSite,
+            ...payload,
+          },
+        },
+        { root: true },
+      );
+      if (data) {
+        return data;
+      }
+      return false;
+    },
     getImage: async ({ dispatch }, downloadLink) => {
       const records = await dispatch(
         'file/downloadMedia',

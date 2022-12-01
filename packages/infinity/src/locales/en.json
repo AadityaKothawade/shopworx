@@ -364,7 +364,8 @@
     "manpowerLog": "Manpower Log",
     "assemblyPlanning": "Assembly Planning",
     "fileManager": "File Manager",
-    "sopDashboard": "SOP Dashboard"
+    "sopDashboard": "SOP Dashboard",
+    "assemblyDashboard": "Assembly Dashboard"
   },
   "account": {
     "account": "Account",
