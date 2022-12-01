@@ -6,6 +6,7 @@ import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import ProcessDashboard from '@shopworx/process-dashboard';
 import RealtimeStatusDashboard from '@shopworx/realtime-status-dashboard';
+import AssemblyDashboard from '@shopworx/assembly-dashboard';
 import ManagementTrendDashboard from '@shopworx/management-trend-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
@@ -70,6 +71,12 @@ Vue.use(SOPDashboard, {
 });
 
 Vue.use(RealtimeStatusDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyDashboard, {
   router,
   store,
   i18n,

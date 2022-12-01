@@ -16,7 +16,9 @@
       <div class="mr-3">
         {{ station.partName }}
       </div>
-      <div v-if="planedQty">{{ producedQty }} / {{ planedQty }}</div>
+      <div v-if="planedQty">
+        <span>{{ producedQty }} / {{ planedQty }}</span>
+      </div>
       <div v-else>No in Progress Plan</div>
     </div>
   </div>

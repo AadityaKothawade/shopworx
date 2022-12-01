@@ -159,7 +159,7 @@ export default {
   },
   methods: {
     getColor(parameter) {
-      if (parameter.value < parameter.criticalmax && parameter.value > parameter.criticalmin) {
+      if (parameter.value <= parameter.criticalmax && parameter.value >= parameter.criticalmin) {
         return { color: '#53AF50' };
       }
       return { color: '#F44336' };
