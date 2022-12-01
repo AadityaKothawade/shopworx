@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import LiveShopfloor from '@shopworx/live-shopfloor';
 import CamsoDashboard from '@shopworx/camso-dashboard';
+import CarcassDashboard from '@shopworx/carcass-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
@@ -23,6 +24,12 @@ Vue.use(LiveShopfloor, {
 });
 
 Vue.use(CamsoDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CarcassDashboard, {
   router,
   store,
   i18n,
@@ -87,3 +94,5 @@ Vue.use(ManagementTrendDashboard, {
   store,
   i18n,
 });
+
+

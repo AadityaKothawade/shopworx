@@ -12,6 +12,7 @@
     "@mdi/font": "^5.9.55",
     "@shopworx/assets": "^4.5.0",
     "@shopworx/camso-dashboard": "^4.5.0",
+    "@shopworx/carcass-dashboard": "^4.5.0",
     "@shopworx/energy-dashboard": "^4.5.0",
     "@shopworx/live-shopfloor": "^4.5.0",
     "@shopworx/machine-status-dashboard": "^4.5.0",
