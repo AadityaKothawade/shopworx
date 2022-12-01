@@ -1,0 +1,11 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+
+### Features
+
+* **dashboards:** added management trend dashboard UI first screen ([4e7d8be](https://bitbucket.org/entrib/shopworx/commits/4e7d8be117eb3d79ad4fefe25c90365868dea6a6))
