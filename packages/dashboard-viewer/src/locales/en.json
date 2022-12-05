@@ -78,6 +78,8 @@
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
     "camsoDashboard": "Curing Dashboard",
+    "carcassDashboard": "Carcass Dashboard",
+    "carcassWeightVariationDashboard": "Carcass  Weight Variation Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
@@ -87,7 +89,8 @@
     "poProductionDashboard": "Overall Production Information",
     "rstProcessDashboard": "Process Dashboard",
     "poPredictionDashboard": "Overall Prediction Information",
-    "sopDashboard": "SOP Dashboard"
+    "sopDashboard": "SOP Dashboard",
+    "assemblyDashboard": "Assembly Dashboard"
   },
   "snackbar": {
     "close": "Close",

@@ -1,11 +1,14 @@
 import Vue from 'vue';
 import LiveShopfloor from '@shopworx/live-shopfloor';
 import CamsoDashboard from '@shopworx/camso-dashboard';
+import CarcassDashboard from '@shopworx/carcass-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import ProcessDashboard from '@shopworx/process-dashboard';
 import RealtimeStatusDashboard from '@shopworx/realtime-status-dashboard';
+import AssemblyDashboard from '@shopworx/assembly-dashboard';
+import ManagementTrendDashboard from '@shopworx/management-trend-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 import SOPDashboard from '../../dashboards/sop-dashboard';
@@ -21,6 +24,12 @@ Vue.use(LiveShopfloor, {
 });
 
 Vue.use(CamsoDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CarcassDashboard, {
   router,
   store,
   i18n,
@@ -69,6 +78,18 @@ Vue.use(SOPDashboard, {
 });
 
 Vue.use(RealtimeStatusDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ManagementTrendDashboard, {
   router,
   store,
   i18n,

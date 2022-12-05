@@ -294,6 +294,8 @@
     "productionImage": "Production Image",
     "liveShopfloor": "Live Shopfloor",
     "camsoDashboard": "Curing Dashboard",
+    "carcassDashboard": "Carcass Dashboard",
+    "carcassWeightVariationDashboard": "Carcass  Weight Variation Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
@@ -362,7 +364,8 @@
     "manpowerLog": "Manpower Log",
     "assemblyPlanning": "Assembly Planning",
     "fileManager": "File Manager",
-    "sopDashboard": "SOP Dashboard"
+    "sopDashboard": "SOP Dashboard",
+    "assemblyDashboard": "Assembly Dashboard"
   },
   "account": {
     "account": "Account",

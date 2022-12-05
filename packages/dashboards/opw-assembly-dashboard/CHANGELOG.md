@@ -1,0 +1,106 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+**Note:** Version bump only for package @shopworx/assembly-dashboard
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/realtime-status-dashboard
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/realtime-status-dashboard
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/realtime-status-dashboard
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+
+
+
+
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/machine-status-dashboard
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Features
+
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))

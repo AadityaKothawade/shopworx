@@ -101,7 +101,6 @@ export default ({
         },
         { root: true },
       );
-      console.log(data, 'data');
       if (data && data.results) {
         data.results.map(async (plan) => {
           if (plan.actualquantity && plan.actualstart) {
@@ -133,7 +132,6 @@ export default ({
         },
         { root: true },
       );
-      console.log(records, 'records');
       if (records && records.length) {
         commit('setSelectedPlan', records[0]);
         return true;

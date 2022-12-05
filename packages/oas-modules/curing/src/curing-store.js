@@ -104,9 +104,9 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        return records;
+        return true;
       }
-      return [];
+      return false;
     },
 
     updategtscrap: async ({ dispatch }, { id, payload }) => {
