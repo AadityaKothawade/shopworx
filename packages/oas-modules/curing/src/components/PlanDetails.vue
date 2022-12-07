@@ -521,6 +521,7 @@ export default {
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             timestamp: this.serverTime,
+            stdcycletime: this.cycletime.curingtime + this.cycletime.handlingtime,
             lastupdatedtime: this.serverTime,
             cyclestatus: 'inProgress',
             validcycle: true,

@@ -273,6 +273,10 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        console.log(records, 'records');
+        records[0].stdcycletime = records[0].curingtime + records[0].handlingtime;
+        console.log(records[0].stdcycletime, 'standardcycletime');
+        console.log(records[0].curingtime, 'curingtime');
         commit('setSelectedPlan', records[0]);
         return true;
       }
@@ -305,6 +309,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        console.log(records, 'records');
         records[0].status = 'inProgress';
         commit('setSelectedPlan', records[0]);
         return true;
@@ -325,6 +330,7 @@ export default ({
       );
       if (updated) {
         const { selectedPlan } = state;
+        console.log(selectedPlan, 'selectedPlan');
         commit('setSelectedPlan', {
           ...selectedPlan,
           ...payload,
