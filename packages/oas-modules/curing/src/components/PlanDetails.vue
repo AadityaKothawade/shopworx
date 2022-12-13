@@ -429,7 +429,7 @@ export default {
       });
       const runningPlans = await this.fetchMachinePlans({
         planid: this.selectedPlan.planid,
-        machinename: this.selectedPlan.machinename,
+        machinename: this.cycletime.machinename,
         moldnumber: this.selectedPlan.moldnumber,
         status: 'inProgress',
       });
@@ -441,12 +441,12 @@ export default {
         };
 
         // parse metal strip
-        this.yy = lastCycle.metalstrip.substring(0, 2);
-        this.ddd = lastCycle.metalstrip.substring(2, 5);
-        this.factoryCode = lastCycle.metalstrip.substring(5, 6);
-        this.serialNumber = lastCycle.metalstrip.substring(6, 10);
-        // eslint-disable-next-line
-        this.cycletimeId = lastCycle._id;
+        // this.yy = lastCycle.metalstrip.substring(0, 2);
+        // this.ddd = lastCycle.metalstrip.substring(2, 5);
+        // this.factoryCode = lastCycle.metalstrip.substring(5, 6);
+        // this.serialNumber = lastCycle.metalstrip.substring(6, 10);
+        // // eslint-disable-next-line
+        // this.cycletimeId = lastCycle._id;
 
         if (this.cycletime.curingremainingtime < 0) {
           this.submitted = false;
