@@ -94,5 +94,3 @@ Vue.use(ManagementTrendDashboard, {
   store,
   i18n,
 });
-
-

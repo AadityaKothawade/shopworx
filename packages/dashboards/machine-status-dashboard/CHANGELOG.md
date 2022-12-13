@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+
+### Bug Fixes
+
+* **machine-status-dashboard:** SWX4-I1119| Castrol | Machine Dashboard parameter color ([4a137b6](https://bitbucket.org/entrib/shopworx/commits/4a137b6ed7c361af2227e9fbb9f31257832cffc6))
+
+
+
+
+
 # [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
 
 **Note:** Version bump only for package @shopworx/machine-status-dashboard
