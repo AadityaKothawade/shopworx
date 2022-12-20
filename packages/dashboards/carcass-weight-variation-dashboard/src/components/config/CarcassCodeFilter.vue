@@ -2,7 +2,7 @@
   <v-container>
     <v-select
       :items="parts"
-      label="Carcass Code"
+      label="CARCASSCODE"
       v-model="selectedPart"
       @change="save"
     >
@@ -14,7 +14,7 @@
 import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
-  name: 'CellFilter',
+  name: 'CarcassCodeFilter',
   data() {
     return {
       menu: false,
@@ -33,7 +33,6 @@ export default {
       if (val) {
         this.selectedPart = this.part;
         this.fetchPart();
-        this.fetchMachinePlans();
       }
     },
   },

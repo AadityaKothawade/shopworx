@@ -23,7 +23,6 @@ export default {
   },
   data() {
     return {
-      carcassData: [],
     };
   },
   async created() {
@@ -40,10 +39,10 @@ export default {
   },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('carcassWeightVariationDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCarcassReport', 'fetchCarcassPlans', 'getServerTime']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCarcassReport', 'filterReportData', 'fetchCarcassPlans', 'getServerTime', 'fetchPart']),
     ...mapMutations('carcassWeightVariationDashboard', ['setMachines', 'setSelectedPlan', 'setCarcassPlans', 'setShifts', 'setMachine']),
     async fetchReportData() {
-      this.carcassData = await this.fetchCarcassReport();
+      await this.fetchCarcassReport(this.part);
     },
   },
   watch: {
@@ -51,7 +50,7 @@ export default {
       this.now = formatDate(val, 'HH:mm');
     },
     part() {
-      this.fetchReportData();
+      this.filterReportData(this.part);
     },
   },
 };
