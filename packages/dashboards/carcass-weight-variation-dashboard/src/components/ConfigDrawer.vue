@@ -20,7 +20,7 @@
         <v-card-text>
           <theme />
           <v-divider class="mt-4" />
-          <cell-filter class="mt-4" />
+          <date-selection />
           <carcass-code-filter class="mt-4" />
         </v-card-text>
       </v-card>
@@ -32,14 +32,14 @@
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './config/Theme.vue';
 // eslint-disable-next-line
-import CellFilter from './config/CellFilter.vue';
 import CarcassCodeFilter from './config/CarcassCodeFilter.vue';
+import DateSelection from './config/DateSelection.vue';
 
 export default {
   name: 'ConfigDrawer',
   components: {
     Theme,
-    CellFilter,
+    DateSelection,
     CarcassCodeFilter,
   },
   computed: {
