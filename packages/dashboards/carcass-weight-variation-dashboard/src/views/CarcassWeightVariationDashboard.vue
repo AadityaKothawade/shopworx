@@ -5,8 +5,6 @@
     </portal>
     <div>
       <v-row>
-        <v-col cols="3" v-for="(machine, n) in machines" :key="n">
-        </v-col>
         <high-chart />
       </v-row>
     </div>
@@ -15,6 +13,7 @@
 
 <script>
 import { mapMutations, mapActions, mapState } from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
 import HighChart from '../components/HighChart.vue';
 
 export default {
@@ -24,32 +23,35 @@ export default {
   },
   data() {
     return {
-      machines: [],
+      carcassData: [],
     };
   },
   async created() {
-    await this.fetchMachinesData();
+    await this.getServerTime();
+    await this.getBusinessTime();
+    // this.fetchCarcassPlans();
+    if (this.currentTime) {
+      this.now = formatDate(this.currentTime, 'HH:mm');
+    }
+    await this.fetchReportData();
   },
   computed: {
-    ...mapState('carcassWeightVariationDashboard', ['line', 'lines', 'cell', 'cells', 'selectedPlan', 'curingPlans']),
+    ...mapState('carcassWeightVariationDashboard', ['shifts', 'line', 'lines', 'cell', 'cells', 'part', 'parts', 'selectedPlan', 'selectedPart']),
   },
   methods: {
-    ...mapActions('carcassWeightVariationDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCarcassPlans']),
-    ...mapMutations('carcassWeightVariationDashboard', ['setMachines', 'setSelectedPlan', 'setCarcassPlans', 'setMachine']),
-    async fetchMachinesData() {
-      this.machines = await this.fetchMachines({ cellname: this.cell });
-      this.machines = await Promise.all(this.machines.map(async (m) => {
-        const plan = await this.fetchMachinePlans({ machinename: m.machinename });
-        return {
-          ...m,
-          plan,
-        };
-      }));
+    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCarcassReport', 'fetchCarcassPlans', 'getServerTime']),
+    ...mapMutations('carcassWeightVariationDashboard', ['setMachines', 'setSelectedPlan', 'setCarcassPlans', 'setShifts', 'setMachine']),
+    async fetchReportData() {
+      this.carcassData = await this.fetchCarcassReport();
     },
   },
   watch: {
-    cell() {
-      this.fetchMachinesData();
+    currentTime(val) {
+      this.now = formatDate(val, 'HH:mm');
+    },
+    part() {
+      this.fetchReportData();
     },
   },
 };
