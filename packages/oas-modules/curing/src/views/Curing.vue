@@ -186,6 +186,9 @@ export default {
       this.refreshPlan();
     }
   },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
+  },
   computed: {
     ...mapState('curing', [
       'loading',
