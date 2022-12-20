@@ -1,31 +1,83 @@
 <template>
-    <div>
-        <h1>Weight Variation Dashboard</h1>
-    <highcharts
-     ref="chart"
-     :options="chartOptions"
+  <v-card-text>
+      <highcharts
+        v-if="options"
+        ref="carcassChart"
+        :options="options"
     ></highcharts>
-    </div>
+  </v-card-text>
 </template>
 
 <script>
+import { mapState, mapMutations, mapActions } from 'vuex';
+
 export default {
   name: 'HighChart',
   data() {
     return {
-      chartOptions: {
+      options: {
+        chart: {
+          type: 'line',
+        },
+        title: {
+          text: '',
+        },
+        xAxis: {
+          categories: [],
+        },
+        yAxis: [{
+          labels: {
+            title: {
+              text: '',
+            },
+          },
+        }],
+        tooltip: {
+          shared: true,
+          crosshairs: true,
+        },
         series: [
           {
             name: 'Min Weight',
-            data: [1, 2, 3, 4, 5],
+            data: [],
           },
           {
             name: 'Max Weight',
-            data: [6, 7, 8, 9, 10],
-          }],
+            data: [],
+          },
+          {
+            name: 'Avg Weight',
+            data: [],
+          },
+          {
+            name: 'Actual Weight',
+            data: [],
+          },
+
+        ],
       },
       loading: false,
     };
+  },
+  computed: {
+    ...mapState('carcassWeightVariationDashboard', ['minWeightData', 'maxWeightData', 'avgWeightData', 'actualWeightData', 'time', 'carcassPlans']),
+  },
+  methods: {
+    ...mapMutations('carcassWeightVariationDashboard', ['setCell', 'setPart', 'setCarcassPlans']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassPlans', 'fetchMachinePlans', 'fetchPart', 'fetchCells', 'fetchLastCycle']),
+  },
+  watch: {
+    minWeightData: {
+      deep: true,
+      immediate: true,
+      handler() {
+        this.options.xAxis.categories = this.time;
+        this.options.series[0].data = this.minWeightData;
+        this.options.series[1].data = this.maxWeightData;
+        this.options.series[2].data = this.avgWeightData;
+        this.options.series[3].data = this.actualWeightData;
+      },
+    },
   },
 };
 </script>
