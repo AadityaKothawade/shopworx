@@ -95,3 +95,9 @@ Vue.use(CarcassWeightVariationDashboard, {
   store,
   i18n,
 });
+
+Vue.use(ManagementTrendDashboard, {
+  router,
+  store,
+  i18n,
+});
