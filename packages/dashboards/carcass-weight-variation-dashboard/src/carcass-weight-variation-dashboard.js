@@ -269,7 +269,6 @@ export default {
         reportData.forEach((plan) => {
           time.push(plan.createdTimestamp);
         });
-        // debugger;
         const uniqueTime = [...new Set(time)];
         uniqueTime.forEach((t) => {
           reportData.forEach((plan) => {
@@ -278,16 +277,11 @@ export default {
               maxWeightData.push(plan.max);
               avgWeightData.push(plan.avg);
               actualWeightData.push(plan.actual);
-            } else {
-              minWeightData.push(0);
-              maxWeightData.push(0);
-              avgWeightData.push(0);
-              actualWeightData.push(0);
             }
           });
         });
         commit('setreportData', reportData);
-        commit('settime', time);
+        commit('settime', uniqueTime);
         commit('setminWeightData', minWeightData);
         commit('setmaxWeightData', maxWeightData);
         commit('setavgWeightData', avgWeightData);
@@ -315,15 +309,10 @@ export default {
             maxWeightData.push(plan.max);
             avgWeightData.push(plan.avg);
             actualWeightData.push(plan.actual);
-          } else {
-            minWeightData.push(0);
-            maxWeightData.push(0);
-            avgWeightData.push(0);
-            actualWeightData.push(0);
           }
         });
       });
-      commit('settime', time);
+      commit('settime', uniqueTime);
       commit('setminWeightData', minWeightData);
       commit('setmaxWeightData', maxWeightData);
       commit('setavgWeightData', avgWeightData);
