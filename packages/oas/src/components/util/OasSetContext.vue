@@ -169,7 +169,7 @@ export default {
           filteredMac = this.allMachinesData.filter((mac) => mac.linename === this.selectedAsset);
           filteredMac = [...new Set(filteredMac.map((mac) => mac.machinename))];
         }
-        if (filteredMac.length) {
+        if (!this.selectedSubAst && filteredMac.length) {
           [this.selectedSubAst] = filteredMac;
         }
         return filteredMac;
@@ -188,7 +188,7 @@ export default {
     ]),
     save() {
       localStorage.setItem(this.assetKey, this.selectedAst);
-      localStorage.setItem('selectedSubAsset', this.selectedSubAst);
+      localStorage.setItem('selectedSubAsset', this.selectedSubAsset);
       localStorage.setItem('selectedOperator', this.selectedOptr);
       // this.setSelectedAsset(this.selectedAsset);
       this.setIsContextSet(true);
