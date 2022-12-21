@@ -1,12 +1,11 @@
 <template>
   <v-container>
-    <v-select
-      :items="parts"
-      label="CARCASSCODE"
-      v-model="selectedPart"
-      @change="save"
-    >
-    </v-select>
+    <v-autocomplete
+    :items="parts"
+    label="CARCASSCODE"
+    v-model="selectedPart"
+    @change="save"
+  ></v-autocomplete>
   </v-container>
 </template>
 
@@ -17,6 +16,7 @@ export default {
   name: 'CarcassCodeFilter',
   data() {
     return {
+      search: '',
       menu: false,
       selectedPart: '',
     };
