@@ -45,7 +45,7 @@ export default {
     }
     const part = localStorage.getItem('carcassPartNumber');
     if (part && this.parts.includes(part)) {
-      this.setPart(this.parts[0]);
+      // this.setPart(this.parts[0]);
     }
     this.setQueryParams();
     this.fetching = false;

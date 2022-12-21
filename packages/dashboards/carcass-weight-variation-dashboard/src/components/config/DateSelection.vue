@@ -12,6 +12,7 @@
 <script>
 import {
   mapGetters,
+  mapState,
   mapMutations,
   mapActions,
 } from 'vuex';
@@ -29,6 +30,7 @@ export default {
   computed: {
     ...mapGetters('webApp', ['filters']),
     ...mapGetters('helper', ['locale']),
+    ...mapState('carcassWeightVariationDashboard', ['part']),
     isDateFilterInactive() {
       return !Object
         .keys(this.filters)
@@ -57,6 +59,10 @@ export default {
           this.setDateFilter([start, end]);
           const payload = { start, end };
           await this.fetchCarcassReport(payload);
+          console.log(this.part, 'part');
+          if (this.part) {
+            this.filterReportData(this.part);
+          }
         }
       },
     },
@@ -71,7 +77,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassReport']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassReport', 'filterReportData']),
     setDateFilter(val) {
       this.setFilter({
         field: FIELD_NAME,
