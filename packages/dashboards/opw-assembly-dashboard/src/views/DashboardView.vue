@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="theme.isDark ? '' : 'grey lighten-5'">
     <portal to="dashboard-title">
       {{$t('title')}}
     </portal>
@@ -13,7 +13,42 @@
       v-resize="onResize"
     >
       <div :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`">
-        <v-row no-gutters style="height: 66.6666666%;">
+        <v-row no-gutters style="height: 100%;">
+          <v-col style="height: 100%;">
+            <v-row
+              no-gutters
+              class="rowheight"
+              style="margin: 0px -5px 0px; padding: 0px 0px 10px"
+            >
+              <v-col cols="4" style="padding: 0 5px;">
+                <ProductionStatus :scale="scale" />
+              </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <line-OEE :scale="scale" />
+              </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <downtime :scale="scale" />
+              </v-col>
+            </v-row>
+            <v-row
+              no-gutters
+              class="rowheight"
+              style="margin: 0px -5px 0px; padding: 0px 0px 10px"
+            >
+              <v-col cols="4" style="padding: 0 5px;">
+                <production-detail :scale="scale" />
+              </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <line-summary :scale="scale" />
+              </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <downtime-summary :scale="scale" />
+              </v-col>
+            </v-row>
+            <machine-details :scale="scale" />
+          </v-col>
+        </v-row>
+        <!-- <v-row no-gutters style="height: 66.6666666%;">
           <v-col cols="12" style="height: 100%;">
             <v-row no-gutters style="height: 50%;">
               <v-col cols="4" style="padding-bottom: 10px; padding-right: 10px;">
@@ -43,13 +78,14 @@
           <v-col style="padding-bottom: 10px; padding-right: 10px;">
             <machine-details :scale="scale" />
           </v-col>
-        </v-row>
+        </v-row> -->
       </div>
     </v-container>
     <v-app-bar
       flat
       v-if="isTV || isFullscreen"
       :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
+      style="margin-top: 0px;"
     >
       <img
         :src="`/assets/logo/${logoName}.png`"
@@ -171,13 +207,13 @@ export default {
       if (winWidth / this.ratio < winHeight - 40) {
         const height = winWidth / this.ratio;
         const width = height * this.ratio;
-        this.width = width - 5;
-        this.height = height - 69;
+        this.width = width - 22;
+        this.height = height - 20;
       } else {
         const width = winHeight * this.ratio;
         const height = width / this.ratio;
-        this.width = width - 5;
-        this.height = height - (this.isTV || this.isFullscreen ? 69 : 64);
+        this.width = width - (this.isTV || this.isFullscreen ? 10 : 90);
+        this.height = height - (this.isTV || this.isFullscreen ? 80 : 70);
       }
 
       this.$nextTick(() => {
@@ -188,6 +224,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.rowheight {
+  height: 33.3333333%;
+}
 .colheight {
   height: 33.33%;
 }

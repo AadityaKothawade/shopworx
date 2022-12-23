@@ -33,20 +33,17 @@
             color="success lighten-2"
           >
           </v-progress-linear>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-spacer></v-spacer>
-        <v-col cols="5">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
-            {{lineSummary.a.runtime}} Mins.
-          </span>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="3">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
-            {{lineSummary.a.downTime}} Mins.
-          </span>
+          <div
+            class="d-flex justify-space-between"
+            :style="`font-size: calc(${scale} * 0.6rem);`"
+          >
+            <span>
+              {{lineSummary.a.runtime}} Mins.
+            </span>
+            <span>
+              {{lineSummary.a.downTime}} Mins.
+            </span>
+          </div>
         </v-col>
       </v-row>
       <v-row no-gutters class="mt-2">
@@ -63,20 +60,17 @@
             color="success lighten-2"
           >
           </v-progress-linear>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-spacer></v-spacer>
-        <v-col cols="5">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
-            {{lineSummary.p.eff}} %
-          </span>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="3">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
-            {{lineSummary.p.remaining}} %
-          </span>
+          <div
+            class="d-flex justify-space-between"
+            :style="`font-size: calc(${scale} * 0.6rem);`"
+          >
+            <span>
+              {{lineSummary.p.eff}} %
+            </span>
+            <span>
+              {{lineSummary.p.remaining}} %
+            </span>
+          </div>
         </v-col>
       </v-row>
       <v-row no-gutters class="mt-2">
@@ -93,20 +87,17 @@
             color="success lighten-2"
           >
           </v-progress-linear>
-        </v-col>
-      </v-row>
-      <v-row no-gutters>
-        <v-spacer></v-spacer>
-        <v-col cols="5">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:left;`">
-            {{lineSummary.q.accepted}}
-          </span>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="3">
-          <span :style="`font-size: calc(${scale} * 0.6rem); float:right;`">
-            {{lineSummary.q.rejected}}
-          </span>
+          <div
+            class="d-flex justify-space-between"
+            :style="`font-size: calc(${scale} * 0.6rem);`"
+          >
+            <span>
+              {{lineSummary.q.accepted}}
+            </span>
+            <span>
+              {{lineSummary.q.rejected}}
+            </span>
+          </div>
         </v-col>
       </v-row>
     </v-card-text>

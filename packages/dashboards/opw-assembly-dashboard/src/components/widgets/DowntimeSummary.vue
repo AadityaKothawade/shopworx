@@ -16,8 +16,11 @@
         {{$t('downtimeAnalysis')}}
       </span>
     </v-card-title>
-    <v-card-text class="d-flex justify-center">
-      <pie-chart :scale="scale"/>
+    <v-card-text
+      class="d-flex justify-center"
+      :style="`padding: calc(${scale} * 0.5rem) calc(${scale} * 0.4rem); line-height: normal;`"
+    >
+      <pie-chart :scale="scale" />
     </v-card-text>
   </v-card>
 </template>

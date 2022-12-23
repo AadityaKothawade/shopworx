@@ -1,7 +1,11 @@
 <template>
-  <v-row :style="`padding: calc(${scale} * 0.2rem) calc(${scale} * 0.4rem);`">
-    <v-col cols="2" class="px-1" v-for="mac in machineData" :key="mac.machinename">
-      <machine-card :machine="mac"/>
+  <v-row
+    no-gutters
+    class="rowheight"
+    style="margin: 0px -5px 0px; padding: 0px 0px 10px"
+  >
+    <v-col cols="2" style="padding: 0 5px;" v-for="mac in machineData" :key="mac.machinename">
+      <machine-card :machine="mac" :scale="scale"/>
     </v-col>
   </v-row>
 </template>
@@ -33,6 +37,9 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.rowheight {
+  height: 33.3333333%;
+}
 .w-full {
   width: 100%;
 }
