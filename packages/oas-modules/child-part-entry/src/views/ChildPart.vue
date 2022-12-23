@@ -51,6 +51,7 @@
               dense
               v-model="productCode"
               required
+              ref="productInput"
               @keyup.enter="scanChildPart"
               @keyup.tab="scanChildPart"
             ></v-text-field>
@@ -259,6 +260,8 @@ export default {
       this.childPartCode = '';
       this.counter = 0;
       this.childPartData = [];
+      this.$refs.productInput.focus();
+      this.cycleStart = new Date().getTime();
       // this.setNextPart(this.counter);
     },
     async save() {
@@ -304,6 +307,7 @@ export default {
           type: 'success',
           message: 'recordCreated',
         });
+        this.reset();
       } else {
         this.setAlert({
           show: true,
