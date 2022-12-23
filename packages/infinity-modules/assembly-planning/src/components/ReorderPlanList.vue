@@ -119,6 +119,11 @@ export default {
           width: '10%',
         },
         {
+          text: this.$t('planning.remark'),
+          value: 'remark',
+          width: '10%',
+        },
+        {
           text: this.$t('planning.part'),
           value: 'partname',
           width: '25%',
