@@ -8,6 +8,7 @@ import PlanExecution from '@shopworx/plan-execution';
 import DowntimeLog from '@shopworx/downtime-log';
 import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
+import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
 import store from './store';
 import router from './router';
@@ -68,6 +69,12 @@ Vue.use(MachineManpower, {
 });
 
 Vue.use(UserDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ChildPartEntry, {
   router,
   store,
   i18n,

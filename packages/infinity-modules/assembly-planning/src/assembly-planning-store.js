@@ -31,6 +31,7 @@ export default ({
     lastRefreshedAt: null,
     lastRefreshedReorder: null,
     selectedPlan: [],
+    customerList: [],
   },
   mutations: {
     setPartMatrixElement: set('partMatrixElement'),
@@ -63,6 +64,7 @@ export default ({
     setLastRefreshedAt: set('lastRefreshedAt'),
     setLastRefreshedReorder: set('lastRefreshedReorder'),
     setSelectedPlan: set('selectedPlan'),
+    setCustomerList: set('customerList'),
   },
   actions: {
     getOnboardingState: async ({ commit, dispatch, rootGetters }) => {
@@ -291,6 +293,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchCustomerList: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'customers',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCustomerList', records);
         return true;
       }
       return false;
