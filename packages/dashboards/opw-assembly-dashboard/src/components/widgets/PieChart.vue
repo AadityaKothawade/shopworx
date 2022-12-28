@@ -1,12 +1,13 @@
 <template>
-  <v-card-text style="padding: 0;">
+  <div style="padding: 0; height: 100%;">
     <highcharts
       v-if="options"
       :options="options"
+      :key="highchartkey"
       ref="pie"
-      :style="`height: calc(${scale} * 8rem); width: calc(${scale} * 18rem);`"
+      :style="`height: calc(${scale} * 8.7rem); width: calc(${scale} * 18rem);`"
     ></highcharts>
-  </v-card-text>
+  </div>
 </template>
 
 <script>
@@ -22,6 +23,7 @@ export default {
   },
   data() {
     return {
+      highchartkey: 'assdf',
       options: {
         chart: {
           plotBackgroundColor: null,
@@ -91,6 +93,11 @@ export default {
       }
     },
     isFullscreen() {
+      if (this.isFullscreen) {
+        this.highchartkey = 'keysss';
+      } else {
+        this.highchartkey = 'kkkk';
+      }
       this.chart = this.$refs.pie.chart;
       this.chart.redraw();
     },

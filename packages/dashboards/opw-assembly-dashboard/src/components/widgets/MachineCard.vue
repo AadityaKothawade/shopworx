@@ -6,25 +6,26 @@
     fluid
     rounded="lg"
     height="100%"
-    color="#283B52"
+    color="#FFFDD0"
     class="flex text-uppercase"
+    style="border: 1px solid #283B52; border-color: #283B52;"
   >
     <v-card-title
-      :style="`padding: calc(${scale} * 0.1rem)`"
+      :style="`padding: calc(${scale} * 0.1rem); background: #283B52; height: 20%`"
       class="font-weight-bold justify-center text-center"
     >
       <span :style="`font-size: calc(${scale} * 0.6rem);`">
-        {{machine.machinename}}
+       {{ machine.machinename }}
       </span>
     </v-card-title>
     <v-card-text
-      :style="`padding: 0px 5px; margin: 10px 0px; line-height: 1.8;
-      background: #FFFDD0; color: #000;`"
+      style="padding: 0px 5px; margin: 0px 0px; line-height: 1.8; color: #000; height: 80%"
     >
+    <div class="d-flex justify-between flex-column" style="height: 100%;">
       <v-row no-gutters>
         <div :style="`font-size: calc(${scale} * 0.69rem); white-space: nowrap;
             width: 100%; overflow: hidden; text-overflow: ellipsis;`">
-          {{machine.partname}}
+          {{ machine.partname }}
         </div>
       </v-row>
       <v-row no-gutters>
@@ -53,6 +54,7 @@
           {{$t('avgCycleTime')}} : {{machine.ctavg}}
         </div>
       </v-row>
+    </div>
     </v-card-text>
   </v-card>
 </template>
