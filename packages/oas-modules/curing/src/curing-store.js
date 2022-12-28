@@ -290,6 +290,22 @@ export default ({
       return false;
     },
 
+    updateTreadPlan: async ({ dispatch }, { query, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'planning',
+          queryParam: query,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+
     fetchPart: async ({ dispatch }, partnumber) => {
       const records = await dispatch(
         'element/getRecords',
@@ -449,7 +465,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'curingsummary',
+          elementName: 'cycletime',
           query: `?query=planid=="${planid}"%26%26metalstrip=="${metalstrip}"%26%26cyclestatus=="inProgress"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
         },
         { root: true },
@@ -475,7 +491,7 @@ export default ({
           return true;
         }
       }
-      return false;
+      return true;
     },
 
     fetchMachineDowntime: async ({ dispatch, state }, { machinename }) => {

@@ -14,6 +14,7 @@
     "@shopworx/assets": "^4.5.1",
     "@shopworx/camso-dashboard": "^4.5.1",
     "@shopworx/carcass-dashboard": "^4.5.1",
+    "@shopworx/carcass-weight-variation-dashboard": "^4.5.1",
     "@shopworx/energy-dashboard": "^4.5.1",
     "@shopworx/live-shopfloor": "^4.5.1",
     "@shopworx/machine-status-dashboard": "^4.5.1",
