@@ -104,7 +104,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        console.log(records, 'records');
         return true;
       }
       return false;

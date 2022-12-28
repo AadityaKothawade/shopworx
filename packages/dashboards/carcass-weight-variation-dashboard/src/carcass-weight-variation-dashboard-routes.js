@@ -11,12 +11,6 @@ const routes = [
         name: 'carcassWeightVariationDashboard',
         component: () => import(/* webpackChunkName: "carcass-weight-variation-dashboard-" */ './views/CarcassWeightVariationDashboard.vue'),
       },
-      {
-        path: ':id',
-        name: 'assetDetail',
-        component: () => import(/* webpackChunkName: "carcass-weight-variation-dashboard--asset" */ './views/AssetView.vue'),
-        props: true,
-      },
     ],
   },
 ];
