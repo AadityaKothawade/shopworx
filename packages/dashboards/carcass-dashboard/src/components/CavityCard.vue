@@ -58,8 +58,6 @@ export default {
         target = (new Date().getTime() - this.machine.plan.actualstart)
         / (this.machine.plan.stdcycletime * 60000);
       }
-      console.log(target, 'target');
-      console.log(this.machine.plan, 'planss');
       return this.roundOff(target);
     },
     eff() {

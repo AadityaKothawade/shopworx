@@ -59,7 +59,6 @@ export default {
           this.setDateFilter([start, end]);
           const payload = { start, end };
           await this.fetchCarcassReport(payload);
-          console.log(this.part, 'part');
           if (this.part) {
             this.filterReportData(this.part);
           }
