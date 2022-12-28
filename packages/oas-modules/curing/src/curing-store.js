@@ -290,6 +290,22 @@ export default ({
       return false;
     },
 
+    updateTreadPlan: async ({ dispatch }, { query, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'planning',
+          queryParam: query,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
+
     fetchPart: async ({ dispatch }, partnumber) => {
       const records = await dispatch(
         'element/getRecords',

@@ -295,6 +295,7 @@ export default {
       cycleid: null,
       isValidStrip: false,
       fetching: false,
+      isCurrentCycle: false,
       loading: false,
       cardHeight: '52px',
       alert: {
@@ -427,6 +428,9 @@ export default {
         planid: this.selectedPlan.planid,
         metalstrip: this.selectedPlan?.lastmetalstrip,
       });
+      if (lastCycle && lastCycle.currentstatus && lastCycle.currentstatus === 'Curing Start') {
+        this.isCurrentCycle = true;
+      }
       const runningPlans = await this.fetchMachinePlans({
         planid: this.selectedPlan.planid,
         machinename: this.selectedPlan.machinename,
@@ -439,16 +443,13 @@ export default {
           ...this.cycletime,
           metalstrip: lastCycle.metalstrip,
         };
-
         // parse metal strip
-
         this.yy = lastCycle.metalstrip.substring(0, 2);
         this.ddd = lastCycle.metalstrip.substring(2, 5);
         this.factoryCode = lastCycle.metalstrip.substring(5, 6);
         this.serialNumber = lastCycle.metalstrip.substring(6, 10);
         // eslint-disable-next-line
         this.cycletimeId = lastCycle._id;
-
         if (this.cycletime.curingremainingtime < 0) {
           this.submitted = false;
           this.serialNumber = '';
@@ -474,7 +475,11 @@ export default {
           && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
         this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
         const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
-        this.isValidStrip = !!defaltionRecord && !curingRecord;
+        if (!this.isCurrentCycle) {
+          this.isValidStrip = !!defaltionRecord && !curingRecord;
+        } else {
+          this.isValidStrip = true;
+        }
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.alert = {
@@ -522,7 +527,7 @@ export default {
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             timestamp: this.serverTime,
-            stdcycletime: this.cycletime.curingtime + this.cycletime.handlingtime,
+            stdcycletime: (this.cycletime.curingtime + this.cycletime.handlingtime) * 60,
             lastupdatedtime: this.serverTime,
             cyclestatus: 'inProgress',
             validcycle: true,

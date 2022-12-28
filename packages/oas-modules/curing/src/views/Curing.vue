@@ -128,11 +128,11 @@ export default {
         value: 'lastcyclestart',
         sortable: false,
       }, {
-        text: 'PLAN START TIME',
+        text: 'ACTUAL START',
         value: 'actualstart',
         sortable: false,
       }, {
-        text: 'PLAN END TIME',
+        text: 'ACTUAL END',
         value: 'actualend',
         sortable: false,
       }, {

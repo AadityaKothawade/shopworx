@@ -87,29 +87,22 @@ export default {
     },
   },
   methods: {
-    ...mapActions('curing', ['createPlan', 'updatePlan']),
+    ...mapActions('curing', ['updateTreadPlan']),
     async createRequest() {
       this.loading = false;
       const readyTimeInMs = this.readyTime * 60000;
+      // get current tread plan and update it with requested time
       const payload = {
-        curingplan: this.plan.planid,
-        machinename: this.plan.treadmachine,
+        treadmachine: this.plan.treadmachine,
         requestedtime: new Date().getTime(),
-        scheduledstart: new Date().getTime() + readyTimeInMs,
-        assetid: 7,
+        treadscheduledstart: new Date().getTime() + readyTimeInMs,
       };
-      const plan = await Promise.all([
-        this.createPlan(payload),
-        this.updatePlan({
-          // eslint-disable-next-line no-underscore-dangle
-          id: this.plan._id,
-          payload: {
-            requestedtime: new Date().getTime(),
-            treadscheduledstart: new Date().getTime() + readyTimeInMs,
-          },
-        }),
-      ]);
-      this.$emit('on-create', plan[0]);
+
+      const query = `?query=curingplan=="${this.plan.planid}"`;
+
+      const plan = await this.updateTreadPlan({ query, payload });
+
+      this.$emit('on-create', plan);
       this.dialog = false;
       this.loading = true;
     },
