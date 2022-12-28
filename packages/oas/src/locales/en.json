@@ -291,7 +291,8 @@
     "planExecution": "Plan Execution",
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
-    "machineManpower": "Manpower Log"
+    "machineManpower": "Manpower Log",
+    "childPartEntry": "Child Part Entry"
   },
   "account": {
     "account": "Account",
