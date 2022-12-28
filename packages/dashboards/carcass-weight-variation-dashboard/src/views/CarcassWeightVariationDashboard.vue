@@ -28,19 +28,18 @@ export default {
   async created() {
     await this.getServerTime();
     await this.getBusinessTime();
-    // this.fetchCarcassPlans();
     if (this.currentTime) {
       this.now = formatDate(this.currentTime, 'HH:mm');
     }
     await this.fetchReportData();
   },
   computed: {
-    ...mapState('carcassWeightVariationDashboard', ['shifts', 'line', 'lines', 'cell', 'cells', 'part', 'parts', 'selectedPlan', 'selectedPart']),
+    ...mapState('carcassWeightVariationDashboard', ['shifts', 'line', 'lines', 'part', 'parts', 'selectedPlan', 'selectedPart']),
   },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('carcassWeightVariationDashboard', ['fetchMachines', 'fetchMachinePlans', 'fetchCarcassReport', 'filterReportData', 'fetchCarcassPlans', 'getServerTime', 'fetchPart']),
-    ...mapMutations('carcassWeightVariationDashboard', ['setMachines', 'setSelectedPlan', 'setCarcassPlans', 'setShifts', 'setMachine']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassReport', 'filterReportData', 'fetchCarcassPlans', 'getServerTime', 'fetchPart']),
+    ...mapMutations('carcassWeightVariationDashboard', ['setSelectedPlan', 'setCarcassPlans', 'setShifts']),
     async fetchReportData() {
       await this.fetchCarcassReport(this.part);
     },

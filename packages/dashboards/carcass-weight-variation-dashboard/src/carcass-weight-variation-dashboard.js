@@ -395,42 +395,5 @@ export default {
         ).getTime() + oneDayInMs,
       ];
     },
-    shiftStartTime: ({ shifts, currentShift, currentDate }) => {
-      const shift = shifts.find((s) => s.shift === currentShift);
-      const [hr, min] = shift.starttime.split(':');
-      const date = currentDate.toString();
-      const year = date.substring(0, 4);
-      const month = date.substring(6, 4);
-      const day = date.substring(8, 6);
-      return new Date(
-        year,
-        month - 1,
-        day,
-        parseInt(hr, 10),
-        parseInt(min, 10),
-        0,
-      ).getTime();
-    },
-
-    hourStartTime: ({ displayHour, currentDate }) => {
-      const [start] = displayHour.split('-');
-      const [hr, min] = start.split(':');
-      const date = currentDate.toString();
-      const year = date.substring(0, 4);
-      const month = date.substring(6, 4);
-      const day = date.substring(8, 6);
-      return new Date(
-        year,
-        month - 1,
-        day,
-        parseInt(hr, 10),
-        parseInt(min, 10),
-        0,
-      ).getTime();
-    },
-
-    // getdate: () => {
-    //   const date = new Date();
-    // },
   },
 };

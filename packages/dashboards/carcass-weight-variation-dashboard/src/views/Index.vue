@@ -36,28 +36,17 @@ export default {
     await this.fetchShifts();
     this.fetching = true;
     this.setLoading(true);
-    await this.fetchCells();
     await this.fetchPart();
     await this.fetchCarcassPlans();
-    const cell = localStorage.getItem('carcassCell');
-    if (cell && this.cells.includes(cell)) {
-      this.setCell(this.cells[0]);
-    }
-    const part = localStorage.getItem('carcassPartNumber');
-    if (part && this.parts.includes(part)) {
-      // this.setPart(this.parts[0]);
-    }
+    // const part = localStorage.getItem('carcassPartNumber');
+    // if (part && this.parts.includes(part)) {
+    //   // this.setPart(this.parts[0]);
+    // }
     this.setQueryParams();
     this.fetching = false;
     this.setLoading(false);
   },
   watch: {
-    cell() {
-      localStorage.setItem('carcassCell', this.cell);
-    },
-    part() {
-      localStorage.setItem('carcassPartNumber', this.part);
-    },
     config: {
       deep: true,
       handler(val) {
@@ -83,12 +72,9 @@ export default {
     ...mapState('webApp', ['config', 'storageLocation']),
     ...mapState('carcassWeightVariationDashboard', [
       'loading',
-      'cell',
-      'cells',
       'part',
       'parts',
       'selectedTheme',
-      'machines',
       'themes',
       'lastRefreshedAt',
       'carcassPlans',
@@ -97,7 +83,6 @@ export default {
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('carcassWeightVariationDashboard', [
-      'setCell',
       'setPart',
       'setLoading',
       'setSelectedTheme',
@@ -107,7 +92,7 @@ export default {
     ...mapMutations('helper', [
       'setShowHeaderButtons',
     ]),
-    ...mapActions('carcassWeightVariationDashboard', ['fetchCells', 'fetchPart', 'fetchCarcassPlans', 'fetchShifts']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchPart', 'fetchCarcassPlans', 'fetchShifts']),
     setQueryParams() {
       const { query } = this.$route;
       let { theme, config } = query;

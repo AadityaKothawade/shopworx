@@ -63,8 +63,8 @@ export default {
     ...mapState('carcassWeightVariationDashboard', ['minWeightData', 'maxWeightData', 'avgWeightData', 'actualWeightData', 'time', 'carcassPlans']),
   },
   methods: {
-    ...mapMutations('carcassWeightVariationDashboard', ['setCell', 'setPart', 'setCarcassPlans', 'settime']),
-    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassPlans', 'fetchMachinePlans', 'fetchPart', 'fetchCells', 'fetchLastCycle']),
+    ...mapMutations('carcassWeightVariationDashboard', ['setPart', 'setCarcassPlans', 'settime']),
+    ...mapActions('carcassWeightVariationDashboard', ['fetchCarcassPlans', 'fetchPart']),
   },
   watch: {
     minWeightData: {
