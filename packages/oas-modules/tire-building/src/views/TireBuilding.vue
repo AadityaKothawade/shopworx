@@ -143,6 +143,9 @@ export default {
       this.refreshPlan();
     }
   },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
+  },
   computed: {
     ...mapState('tireBuilding', [
       'loading',

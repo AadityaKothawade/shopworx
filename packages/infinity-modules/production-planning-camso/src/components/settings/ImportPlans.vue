@@ -267,7 +267,6 @@ export default {
     },
     async onFileChanged(e) {
       this.file = e && e !== undefined ? e : null;
-      console.log(this.file);
       if (this.file) {
         this.fileImported = true;
         await this.processFileUpload();

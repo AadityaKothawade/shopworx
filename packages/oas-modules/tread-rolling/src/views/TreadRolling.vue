@@ -50,6 +50,9 @@ export default {
       return this.$vuetify.theme.dark ? 'not-found-dark' : 'not-found-light';
     },
   },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
+  },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('treadRolling', ['fetchQueueData']),

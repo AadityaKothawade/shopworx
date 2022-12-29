@@ -67,9 +67,9 @@
                       clearable
                       filled
                       :label="$t('planning.customer')"
-                      :items="customerList"
-                      item-text="customer"
-                      item-value="customer"
+                      :items="customers"
+                      item-text="customername"
+                      item-value="customername"
                       :disabled="saving || !selectedVariant"
                       v-model="selectedCustomer"
                       @change="filterLine"
@@ -91,7 +91,13 @@
                     ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="8">
-                    <v-autocomplete
+                    <v-text-field
+                      :label="$t('planning.remark')"
+                      outlined
+                      v-model="plan.remark"
+                      required
+                    ></v-text-field>
+                    <!-- <v-autocomplete
                       clearable
                       filled
                       :label="$t('planning.partname')"
@@ -102,7 +108,7 @@
                       v-model="selectedPart"
                       return-object
                       @change="setPlanParameters"
-                    ></v-autocomplete>
+                    ></v-autocomplete> -->
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
@@ -294,7 +300,7 @@
                 <v-btn
                   color="primary"
                   class="text-none"
-                  :loading="saving || !selectedPart || !plan.plannedquantity"
+                  :loading="saving || !selectedPart || !plan.plannedquantity  || !plan.remark"
                   type="submit"
                 >
                   {{ $t('planning.saveExit') }}
@@ -329,7 +335,7 @@ export default {
       saving: false,
       fetchingMatrix: false,
       variantList: [],
-      customerList: [],
+      // customerList: [],
       lineList: [],
       partList: [],
       partMatrixList: [],
@@ -338,7 +344,7 @@ export default {
       selectedCustomer: null,
       selectedLine: null,
       selectedPart: null,
-      plan: null,
+      plan: {},
     };
   },
   computed: {
@@ -346,6 +352,7 @@ export default {
       'parts',
       'partMatrix',
       'selectedPlan',
+      'customerList',
     ]),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
@@ -363,6 +370,9 @@ export default {
     },
     modelList() {
       return this.parts;
+    },
+    customers() {
+      return this.customerList;
     },
     estimatedEndDisplay() {
       let res = '';
@@ -392,8 +402,9 @@ export default {
       return 0;
     },
   },
-  created() {
+  async created() {
     this.clear();
+    await this.fetchCustomerList();
     this.setPlan();
     if (this.complete || this.abort) {
       this.dialog = true;
@@ -411,6 +422,7 @@ export default {
       'deletePlanById',
       'updatePlanById',
       'fetchModel',
+      'fetchCustomerList',
     ]),
     initPlan() {
       this.plan = {
@@ -426,21 +438,22 @@ export default {
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        remark: '',
       };
     },
     async setPlan() {
       const [plan] = this.selectedPlan;
       this.selectedModel = this.modelList
-        .find((p) => p.model === plan.model);
+        .find((p) => p.model === plan.model).model;
       this.fetchingMatrix = true;
-      this.variantList = await this.fetchModel({ model: this.selectedModel.model });
+      this.variantList = await this.fetchModel({ model: this.selectedModel });
       this.selectedVariant = this.variantList
         .find((p) => p.variant === plan.variant)
         .variant;
       this.filterCustomer();
-      this.selectedCustomer = this.variantList
-        .find((p) => p.customer === plan.customer)
-        .customer;
+      this.selectedCustomer = this.customers
+        .find((p) => p.customername === plan.customer)
+        .customername;
       this.filterLine();
       this.selectedLine = this.variantList
         .find((m) => m.linename === plan.linename)
@@ -469,13 +482,14 @@ export default {
         trial: plan.trial,
         sortindex: plan.sortindex,
         status: plan.status,
+        remark: plan.remark,
       };
     },
     clear() {
       this.initPlan();
       this.editParams = false;
       this.variantList = [];
-      this.customerList = [];
+      // this.customerList = [];
       this.lineList = [];
       this.partList = [];
       this.selectedModel = null;
@@ -490,7 +504,7 @@ export default {
     async fetchPartByModel() {
       this.initPlan();
       this.variantList = [];
-      this.customerList = [];
+      // this.customerList = [];
       this.lineList = [];
       this.partList = [];
       this.selectedVariant = null;
@@ -505,16 +519,16 @@ export default {
     },
     filterCustomer() {
       this.initPlan();
-      this.customerList = [];
+      // this.customerList = [];
       this.lineList = [];
       this.partList = [];
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
-      if (this.selectedVariant) {
-        this.customerList = this.variantList
-          .filter((variant) => variant.variant === this.selectedVariant);
-      }
+      // if (this.selectedVariant) {
+      //   this.customerList = this.variantList
+      //     .filter((variant) => variant.variant === this.selectedVariant);
+      // }
     },
     filterLine() {
       this.initPlan();
@@ -523,8 +537,9 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       if (this.selectedCustomer) {
-        this.lineList = this.customerList
-          .filter((customer) => customer.customer === this.selectedCustomer);
+        // this.lineList = this.variantList;
+        this.lineList = this.variantList
+          .filter((variant) => variant.variant === this.selectedVariant);
       }
     },
     filterPart() {
@@ -535,6 +550,8 @@ export default {
         this.partList = this.lineList
           .filter((line) => line.linename === this.selectedLine);
         this.partMatrixList = this.partList;
+        [this.selectedPart] = this.partList;
+        this.setPlanParameters();
       }
     },
     async setPlanParameters() {
@@ -577,6 +594,7 @@ export default {
         }
         const runTime = ((+this.plan.plannedquantity - 1)
           * ctAvg) + totalStdCycletime;
+        this.plan.stdcycletime = runTime;
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
@@ -592,9 +610,9 @@ export default {
     // },
     onQuantityChange() {
       this.fetchEstimatedEnd();
-      if (this.familyParts && this.familyParts.length) {
-        this.updateFamilyParams();
-      }
+      // if (this.familyParts && this.familyParts.length) {
+      //   this.updateFamilyParams();
+      // }
     },
     // updateFamilyParams() {
     //   this.familyParts = this.familyParts.map((p) => ({
@@ -630,13 +648,13 @@ export default {
       return false;
     },
     async save() {
-      const matrixTags = this.partMatrixTags(this.plan.assetid);
-      const partMatrix = matrixTags.reduce((acc, cur) => {
-        acc[cur.tagName] = this.selectedMatrix[cur.tagName];
-        return acc;
-      }, {});
+      // const matrixTags = await this.partMatrixTags(this.plan.assetid);
+      // const partMatrix = matrixTags.reduce((acc, cur) => {
+      //   acc[cur.tagName] = this.selectedMatrix[cur.tagName];
+      //   return acc;
+      // }, {});
       const payload = [{
-        ...partMatrix,
+        // ...partMatrix,
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         scheduledend: new Date(this.plan.scheduledend).getTime(),

@@ -2,6 +2,7 @@ import Vue from 'vue';
 import LiveShopfloor from '@shopworx/live-shopfloor';
 import CamsoDashboard from '@shopworx/camso-dashboard';
 import CarcassDashboard from '@shopworx/carcass-dashboard';
+import CarcassWeightVariationDashboard from '@shopworx/carcass-weight-variation-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
@@ -84,6 +85,12 @@ Vue.use(RealtimeStatusDashboard, {
 });
 
 Vue.use(AssemblyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CarcassWeightVariationDashboard, {
   router,
   store,
   i18n,

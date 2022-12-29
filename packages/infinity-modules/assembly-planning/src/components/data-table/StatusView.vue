@@ -70,6 +70,11 @@ export default {
           value: 'customer',
           width: '10%',
         },
+        {
+          text: this.$t('planning.remark'),
+          value: 'remark',
+          width: '10%',
+        },
         { text: this.$t('planning.line'), value: 'linename' },
         {
           text: this.$t('planning.part'),
