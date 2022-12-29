@@ -1,13 +1,13 @@
 {
   "name": "@shopworx/machine-dashboard",
-  "version": "4.5.1",
+  "version": "4.5.3",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.5.1",
-    "@shopworx/ui-components": "^4.5.1",
+    "@shopworx/services": "^4.5.3",
+    "@shopworx/ui-components": "^4.5.3",
     "vue-grid-layout": "^2.3.11",
     "vuex": "^3.5.1"
   },
