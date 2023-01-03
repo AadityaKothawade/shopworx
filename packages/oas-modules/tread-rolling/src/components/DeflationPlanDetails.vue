@@ -332,7 +332,7 @@ export default {
         color: '',
         icon: '',
       },
-      part: null,
+      part: {},
       submitted: false,
       yy: '',
       ddd: '',
@@ -580,6 +580,7 @@ export default {
             cyclestatus: 'complete',
             assetid: 7,
             gtscrap: false,
+            requestedtime: 0,
           },
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
