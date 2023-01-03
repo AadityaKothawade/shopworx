@@ -98,7 +98,7 @@ export default ({
       const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
       const [min, max] = getters.getDateRange([today, today]);
       await Promise.all([
-        dispatch('fetchInflationQueue', { machine }),
+        dispatch('fetchInflationQueue', { machine, min, max }),
         dispatch('fetchDeflationQueue', { machine, min, max }),
         dispatch('fetchPendingQueue', { machine, min, max }),
       ]);
@@ -107,7 +107,7 @@ export default ({
     },
 
     fetchInflationQueue: async ({ commit, dispatch }, {
-      machine,
+      machine, min, max,
     }) => {
       commit('setInflationLoading', true);
       commit('setInflationError', false);
@@ -139,19 +139,6 @@ export default ({
       if (data && data.results) {
         let plans = data.results
           .sort((a, b) => a.scheduledstart - b.scheduledstart);
-        for (let i = 0; i < plans.length; i += 1) {
-          for (let j = 0; j < partMaster.length; j += 1) {
-            if (plans[i].partnumber === partMaster[j].partnumber && partMaster[j].gtinventory > 0) {
-              partMaster[j].gtinventory -= 1;
-              // delete plans
-              deletedPlans.push(i);
-              break;
-            }
-          }
-        }
-        for (let i = deletedPlans.length - 1; i >= 0; i -= 1) {
-          plans.splice(deletedPlans[i], 1);
-        }
         const tempPlan = [];
         plans = plans.map(async (p) => {
           const result = await dispatch(
@@ -165,37 +152,67 @@ export default ({
           let cp = {};
           let remainingtime;
           const currentTime = new Date().getTime();
-          if (result && result.length && (result[0].lastmetalstrip || result[0].requestedtime)) {
+          if (result && result.length) {
             [cp] = result;
+            delete cp.planid;
+          }
+          if (result[0].lastmetalstrip || result[0].requestedtime) {
             remainingtime = cp.lastcyclestart
               ? Math.ceil(((cp.lastcyclestart - currentTime) / 60000) + cp.curingtime)
               : Math.ceil((cp.scheduledstart - currentTime) / 60000);
-            if (p.requestedtime) {
-              remainingtime = Math.ceil((p.scheduledstart - currentTime) / 60000);
-            }
+          }
+          if (p.requestedtime) {
+            remainingtime = Math.ceil((p.scheduledstart - currentTime) / 60000);
+          }
 
-            if (cp.status === 'inProgress' || cp.status === 'notStarted') {
-              tempPlan.push({
-                ...p,
-                ...cp,
-                remainingtime,
-                remainingquantity: p.plannedquantity - (p.actualquantity || 0),
-              });
-            }
+          if (cp.status === 'inProgress' || cp.status === 'notStarted') {
+            tempPlan.push({
+              ...p,
+              ...cp,
+              remainingtime,
+              remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
+            });
           }
           return {
             ...p,
             ...cp,
             remainingtime,
-            remainingquantity: p.plannedquantity - (p.actualquantity || 0),
+            remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
           };
         });
         plans = await Promise.all(plans);
         plans = tempPlan.filter((p) => (
           p.remainingquantity !== 0
           && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
-          || p.status !== 'abort')));
+          || p.status === 'notStarted')));
         plans = plans.sort((a, b) => a.remainingtime - b.remainingtime);
+
+        for (let i = 0; i < plans.length; i += 1) {
+          for (let j = 0; j < partMaster.length; j += 1) {
+            if (plans[i].partnumber === partMaster[j].partnumber && partMaster[j].gtinventory > 0) {
+              partMaster[j].gtinventory -= 1;
+              // delete plans
+              deletedPlans.push(i);
+              break;
+            }
+          }
+        }
+        for (let i = deletedPlans.length - 1; i >= 0; i -= 1) {
+          plans.splice(deletedPlans[i], 1);
+        }
+
+        const cycleData = await dispatch(
+          'element/getRecordsWithCount',
+          {
+            elementName: 'cycletime',
+            query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+          },
+          { root: true },
+        );
+        if (cycleData && cycleData.results) {
+          const cycles = cycleData.results;
+          plans = plans.filter((i) => !cycles.filter((y) => y.planid === i.planid).length);
+        }
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
