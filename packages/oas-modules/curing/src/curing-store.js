@@ -140,7 +140,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
@@ -401,7 +401,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
         },
         { root: true },
       );
