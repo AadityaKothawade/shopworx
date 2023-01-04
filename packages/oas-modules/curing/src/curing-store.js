@@ -291,17 +291,21 @@ export default ({
     },
 
     updateTreadPlan: async ({ dispatch }, { query, payload }) => {
-      const updated = await dispatch(
-        'element/updateRecordByQuery',
+      const created = await dispatch(
+        'element/upsertElementRecordsByQuery',
         {
           elementName: 'planning',
-          queryParam: query,
           payload,
+          query,
         },
         { root: true },
       );
-      if (updated) {
-        return true;
+      if (created && created.id) {
+        const plan = await dispatch(
+          'fetchPlanById',
+          created.id,
+        );
+        return plan;
       }
       return false;
     },

@@ -96,9 +96,30 @@ export default {
         treadmachine: this.plan.treadmachine,
         requestedtime: new Date().getTime(),
         treadscheduledstart: new Date().getTime() + readyTimeInMs,
+        curingplan: this.plan.planid,
+        assetid: 7,
+        status: 'inProgress',
+        machinename: this.plan.machinename,
+        partnumber: this.plan.partnumber,
+        moldnumber: this.plan.moldnumber,
+        plannedquantity: this.plan.plannedquantity,
+        scheduledstart: new Date().getTime() + readyTimeInMs,
+        partname: this.plan.partname,
+        color: this.plan.color,
+        carcasscode: this.plan.carcasscode,
+        carcassminweight: this.plan.carcassminweight,
+        carcassmaxweight: this.plan.carcassmaxweight,
+        gtcode: this.plan.gtcode,
+        gtminweight: this.plan.gtminweight,
+        gtmaxweight: this.plan.gtmaxweight,
+        gtavgweight: this.plan.gtavgweight,
+        trweight: this.plan.trweight,
+        compoundtype: this.plan.compoundtype,
+        compoundcolor: this.plan.compoundcolor,
+        moldname: this.plan.moldname,
+        moldcategory: this.plan.moldcategory,
       };
-
-      const query = `?query=curingplan=="${this.plan.planid}"`;
+      const query = `&query=curingplan=="${this.plan.planid}"`;
 
       const plan = await this.updateTreadPlan({ query, payload });
 
