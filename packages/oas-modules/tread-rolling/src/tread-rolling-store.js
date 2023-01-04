@@ -183,7 +183,7 @@ export default ({
         plans = await Promise.all(plans);
         plans = tempPlan.filter((p) => (
           p.remainingquantity !== 0
-          && p.plannedquantity > p.remainingquantity && (p.status === 'inProgress'
+          && p.plannedquantity >= p.remainingquantity && (p.status === 'inProgress'
           || p.status === 'notStarted')));
         plans = plans.sort((a, b) => a.remainingtime - b.remainingtime);
 
