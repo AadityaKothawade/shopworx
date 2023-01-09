@@ -24,6 +24,8 @@
               required
               ref="productInput"
               :label="$t('productCode')"
+              @keyup.enter="fetchProduct(productCode)"
+              @keyup.tab="fetchProduct(productCode)"
             ></v-text-field>
           </v-col>
           <v-col cols="1">
