@@ -140,7 +140,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
@@ -153,6 +153,7 @@ export default ({
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
             let actualend = null;
+            let lastcycleend = null;
             if (status === 'notStarted') {
               curingremainingtime = p.curingtime;
               handlingremainingtime = p.handlingtime;
@@ -161,6 +162,7 @@ export default ({
               curingremainingtime = p.curingtime - Math.ceil(elapsedTime / 60000);
               handlingremainingtime = (p.curingtime + p.handlingtime)
                 - Math.ceil(elapsedTime / 60000);
+              lastcycleend = p.lastcyclestart + p.curingtime * 60000;
             }
             const gtinventory = await dispatch(
               'getPartInventory',
@@ -170,7 +172,7 @@ export default ({
             if (p.actualquantity && p.actualstart) {
               const duration = (p.plannedquantity - p.actualquantity)
               * (p.curingtime + p.handlingtime) * 60000;
-              const actendtime = await HourService.getPlanEndTime(p.actualstart, duration);
+              const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
               actualend = actendtime.data.results;
             }
             return {
@@ -180,6 +182,7 @@ export default ({
               curingremainingtime,
               handlingremainingtime,
               actualend,
+              lastcycleend,
             };
           });
         plans = await Promise.all(plans);
@@ -291,17 +294,21 @@ export default ({
     },
 
     updateTreadPlan: async ({ dispatch }, { query, payload }) => {
-      const updated = await dispatch(
-        'element/updateRecordByQuery',
+      const created = await dispatch(
+        'element/upsertElementRecordsByQuery',
         {
           elementName: 'planning',
-          queryParam: query,
           payload,
+          query,
         },
         { root: true },
       );
-      if (updated) {
-        return true;
+      if (created && created.id) {
+        const plan = await dispatch(
+          'fetchPlanById',
+          created.id,
+        );
+        return plan;
       }
       return false;
     },
@@ -401,7 +408,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
         },
         { root: true },
       );
