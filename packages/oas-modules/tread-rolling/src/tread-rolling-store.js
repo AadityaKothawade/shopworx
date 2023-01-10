@@ -155,11 +155,11 @@ export default ({
           if (result && result.length) {
             [cp] = result;
             delete cp.planid;
-          }
-          if (result[0].lastmetalstrip || result[0].requestedtime) {
-            remainingtime = cp.lastcyclestart
-              ? Math.ceil(((cp.lastcyclestart - currentTime) / 60000) + cp.curingtime)
-              : Math.ceil((cp.scheduledstart - currentTime) / 60000);
+            if (result[0].lastmetalstrip || result[0].requestedtime) {
+              remainingtime = cp.lastcyclestart
+                ? Math.ceil(((cp.lastcyclestart - currentTime) / 60000) + cp.curingtime)
+                : Math.ceil((cp.scheduledstart - currentTime) / 60000);
+            }
           }
           if (p.requestedtime) {
             remainingtime = Math.ceil((p.scheduledstart - currentTime) / 60000);
