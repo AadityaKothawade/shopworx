@@ -153,6 +153,7 @@ export default ({
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
             let actualend = null;
+            let lastcycleend = null;
             if (status === 'notStarted') {
               curingremainingtime = p.curingtime;
               handlingremainingtime = p.handlingtime;
@@ -161,6 +162,7 @@ export default ({
               curingremainingtime = p.curingtime - Math.ceil(elapsedTime / 60000);
               handlingremainingtime = (p.curingtime + p.handlingtime)
                 - Math.ceil(elapsedTime / 60000);
+              lastcycleend = p.lastcyclestart + p.curingtime * 60000;
             }
             const gtinventory = await dispatch(
               'getPartInventory',
@@ -170,7 +172,7 @@ export default ({
             if (p.actualquantity && p.actualstart) {
               const duration = (p.plannedquantity - p.actualquantity)
               * (p.curingtime + p.handlingtime) * 60000;
-              const actendtime = await HourService.getPlanEndTime(p.actualstart, duration);
+              const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
               actualend = actendtime.data.results;
             }
             return {
@@ -180,6 +182,7 @@ export default ({
               curingremainingtime,
               handlingremainingtime,
               actualend,
+              lastcycleend,
             };
           });
         plans = await Promise.all(plans);
