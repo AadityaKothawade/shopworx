@@ -54,10 +54,10 @@
     <v-card v-if="productDetails" class="mt-1">
       <v-card-text>
         <v-row>
-          <v-col cols="4">
+          <v-col cols="4" class="font-weight-bold subtitle-1">
             {{ $t('model') }} : {{ productDetails.model }}
           </v-col>
-          <v-col cols="4">
+          <v-col cols="4" class="font-weight-bold subtitle-1">
             {{ $t('createdAt') }} : {{ productDetails.createdTimestamp }}
           </v-col>
           <v-spacer></v-spacer>
@@ -146,6 +146,7 @@ export default {
         return this.selectedChecklist;
       },
       set(val) {
+        this.setProductDetails(null);
         this.setSelectedChecklist(val);
       },
     },
