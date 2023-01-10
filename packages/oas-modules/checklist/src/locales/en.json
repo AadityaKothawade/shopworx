@@ -1,0 +1,12 @@
+{
+  "productCode": "Product Code",
+  "search": "Search",
+  "reset": "Reset",
+  "model": "Model",
+  "createdAt": "Created At",
+  "saveChecklist": "Save Checklist",
+  "value": "Value",
+  "error": {
+    "productNotFound": "Product not found."
+  }
+}
