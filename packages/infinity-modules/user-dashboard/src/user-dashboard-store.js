@@ -303,6 +303,7 @@ export default ({
         });
         const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
         const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
         const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setThisShiftSummary', {
@@ -375,6 +376,7 @@ export default ({
         });
         const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
         const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
         const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setPreviousShiftSummary', {

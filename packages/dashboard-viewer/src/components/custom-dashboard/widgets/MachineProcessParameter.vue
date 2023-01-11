@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.title }} {{ substationName }} ({{ data.config.parameter.description }})
+      {{ substationName }}
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -116,6 +116,7 @@ export default {
       },
       selectedDate: null,
       timeout: null,
+      substationName: 'loading...',
     };
   },
   watch: {
@@ -144,12 +145,15 @@ export default {
       }
       return this.data.config.substation.id;
     },
-    substationName() {
-      if(this.$route.query.substationname) {
-        return this.$route.query.substationname;
-      }
-      return this.data.config.substation.name;
+    parameter() {
+      return this.data.config.parameter.description;
     },
+    // substationName() {
+    //   if(this.$route.query.substationname) {
+    //     return this.$route.query.substationname;
+    //   }
+    //   return this.data.config.substation.name;
+    // },
     reportType() {
       if(this.selectedDate?.object?.aggregate === 'HOURLY') {
         this.selectedReport = {
@@ -192,6 +196,9 @@ export default {
       this.sseClient.close();
     }
   },
+  created() {
+    this.fetchWidgetTitle();
+  },
   async mounted() {
     this.createUUID();
     this.checkData = JSON.stringify({ ...this.data });
@@ -215,6 +222,15 @@ export default {
     ...mapActions('element', ['getRecords']),
     ...mapActions('report', ['executeReport']),
     ...mapMutations('helper', ['setShowHomeButton', 'setShowBackButton']),
+    async fetchWidgetTitle() {
+      const query = `?query=substationid=="${this.substationid}`;
+      const [substation] = await this.getRecords({elementName: 'substation', query });
+      if (substation) {
+        this.substationName = `${this.data.title} ${substation.name} (${this.parameter})`;
+      } else {
+        this.substationName = `${this.data.title} ${this.parameter}`;
+      }
+    },
     selectType(val) {
       this.selectedReport = val;
       // this.fetchReport();
