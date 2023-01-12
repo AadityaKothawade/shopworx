@@ -1,7 +1,7 @@
 <template>
   <div style="position: relative">
     <h1 :style="`font-size: calc(${scale} * 1rem);`">
-      {{ data.title }} {{ substationName }} ({{ data.config.parameter.description }})
+      {{ substationName }}
     </h1>
 
     <widget-loading :scale="scale" v-if="loading" />
@@ -116,6 +116,7 @@ export default {
       },
       selectedDate: null,
       timeout: null,
+      substationName: 'loading...',
     };
   },
   watch: {
@@ -144,12 +145,15 @@ export default {
       }
       return this.data.config.substation.id;
     },
-    substationName() {
-      if(this.$route.query.substationname) {
-        return this.$route.query.substationname;
-      }
-      return this.data.config.substation.name;
+    parameter() {
+      return this.data.config.parameter.description;
     },
+    // substationName() {
+    //   if(this.$route.query.substationname) {
+    //     return this.$route.query.substationname;
+    //   }
+    //   return this.data.config.substation.name;
+    // },
     reportType() {
       if(this.selectedDate?.object?.aggregate === 'HOURLY') {
         this.selectedReport = {
@@ -192,6 +196,9 @@ export default {
       this.sseClient.close();
     }
   },
+  created() {
+    this.fetchWidgetTitle();
+  },
   async mounted() {
     this.createUUID();
     this.checkData = JSON.stringify({ ...this.data });
@@ -215,6 +222,15 @@ export default {
     ...mapActions('element', ['getRecords']),
     ...mapActions('report', ['executeReport']),
     ...mapMutations('helper', ['setShowHomeButton', 'setShowBackButton']),
+    async fetchWidgetTitle() {
+      const query = `?query=substationid=="${this.substationid}`;
+      const [substation] = await this.getRecords({elementName: 'substation', query });
+      if (substation) {
+        this.substationName = `${this.data.title} ${substation.name} (${this.parameter})`;
+      } else {
+        this.substationName = `${this.data.title} ${this.parameter}`;
+      }
+    },
     selectType(val) {
       this.selectedReport = val;
       // this.fetchReport();
@@ -397,15 +413,22 @@ export default {
           [e.createdTimestamp.substring(11, 19), e.value]
         ));
 
-        const range = val.map((e) => (
-          [e.createdTimestamp.substring(11, 19), e.criticalmin, e.criticalmax]
-        ));
-
-        const criticalData = val.map((e) => {
-          const criticalMin = e.criticalmin - (e.criticalmin - e.min);
-          const criticalMax = e.criticalmax + (e.max - e.criticalmax);
-          return [e.createdTimestamp.substring(11, 19), criticalMin, criticalMax];
+        const criticalMin = [];
+        const criticalMax = [];
+        const minData = [];
+        const maxData = [];
+        const range = val.map((e) => {
+          criticalMin.push([e.createdTimestamp.substring(11, 19), e.criticalmin]);
+          criticalMax.push([e.createdTimestamp.substring(11, 19), e.criticalmax]);
+          minData.push([e.createdTimestamp.substring(11, 19), e.min]);
+          maxData.push([e.createdTimestamp.substring(11, 19), e.max]);
         });
+
+        // const criticalData = val.map((e) => {
+        //   const criticalMin = e.criticalmin - (e.criticalmin - e.min);
+        //   const criticalMax = e.criticalmax + (e.max - e.criticalmax);
+        //   return [e.createdTimestamp.substring(11, 19), criticalMin, criticalMax];
+        // });
         this.options = {
           title: {
             text: '',
@@ -426,8 +449,8 @@ export default {
               return [
                 `Time: ${this.points[0].series.data[this.x].options.name}<br/>`,
                 `${this.points[0].series.name}: ${this.points[0].point.y}<br/>`,
-                `Critical Range: ${this.points[1].point.low} - ${this.points[1].point.high}<br/>`,
-                `Min-Max: ${this.points[2].point.low} - ${this.points[2].point.high}`
+                `Critical Range: ${this.points[1].point.y} - ${this.points[2].point.y}<br/>`,
+                `Min-Max: ${this.points[3].point.y} - ${this.points[4].point.y}`
               ];
             },
             enabled: true,
@@ -441,35 +464,63 @@ export default {
               zIndex: 4,
               color: '#333333',
               marker: {
-                fillColor: 'white',
-                lineWidth: 1,
-                lineColor: '#ccc',
+                fillColor: '#333333',
+                lineColor: '#333333',
               },
             },
             {
-              name: 'Range',
-              data: range,
-              type: 'arearange',
-              lineWidth: 0,
-              color: '#009343',
-              fillOpacity: 1,
-              zIndex: 2,
+              name: "Critical min",
+              dashStyle: "longdash",
+              showInLegend: false,
+              color: "#009343",
               marker: {
                 enabled: false,
+                symbol: "circle"
               },
+              data: criticalMin,
             },
             {
-              name: 'Critical Range',
-              data: criticalData,
-              type: 'arearange',
-              lineWidth: 0,
-              // color: '#F1FF67',
-              color: '#ea5252',
-              fillOpacity: 1,
-              zIndex: 1,
+              name: "Critical max",
+              dashStyle: "longdash",
+              showInLegend: false,
+              color: "#009343",
               marker: {
                 enabled: false,
+                symbol: "circle"
               },
+              data: criticalMax,
+            },
+            {
+              name: "Min",
+              dashStyle: "longdash",
+              showInLegend: false,
+              color: "#ea5252",
+              marker: {
+                enabled: false,
+                symbol: "square"
+              },
+              data: minData,
+            },
+            {
+              name: "Max",
+              dashStyle: "longdash",
+              showInLegend: false,
+              color: "#ea5252",
+              marker: {
+                enabled: false,
+                symbol: "square"
+              },
+              data: maxData,
+            },
+            {
+              showInLegend: true,
+              name: "Critical Range",
+              color: "#009343",
+            },
+            {
+              showInLegend: true,
+              name: "Min Max",
+              color: "#ea5252",
             },
           ],
         };
@@ -516,6 +567,7 @@ export default {
           if (response) {
             this.error = false;
             this.options = JSON.parse(response).chartOptions;
+            this.createUUID();
             this.downloadData = JSON.parse(response).downloadData;
             this.options.yAxis.title.text = this.data.config.parameter.unit;
           } else {
