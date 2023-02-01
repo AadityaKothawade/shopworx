@@ -292,7 +292,8 @@
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
-    "childPartEntry": "Child Part Entry"
+    "childPartEntry": "Child Part Entry",
+    "checklist": "Checklist"
   },
   "account": {
     "account": "Account",

@@ -10,6 +10,7 @@ import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
 import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
+import Checklist from '@shopworx/checklist';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -75,6 +76,12 @@ Vue.use(UserDashboard, {
 });
 
 Vue.use(ChildPartEntry, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Checklist, {
   router,
   store,
   i18n,

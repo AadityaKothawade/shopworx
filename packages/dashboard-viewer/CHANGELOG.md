@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I893 | added dynamic sub-station name for process parameter widget ([79eb526](https://bitbucket.org/entrib/shopworx/commits/79eb526b3c69772c3e7734544cb13bfc1fe3f60c))
+
+
+### Features
+
+* **custom-dashboard:** SWX4-I1120 | Added new design for process parameter widget. ([d23e1a5](https://bitbucket.org/entrib/shopworx/commits/d23e1a50174c6f2d1f6dbf166bb16064b0b7d7dc))
+
+
+
+
+
 ## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer

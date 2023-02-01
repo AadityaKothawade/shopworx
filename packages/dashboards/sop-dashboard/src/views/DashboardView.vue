@@ -177,11 +177,15 @@ export default {
     if (this.serverTime) {
       this.now = formatDate(this.serverTime, 'HH:mm');
     }
+    this.fetchData();
   },
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen', 'currentShift', 'serverTime']),
     ...mapState('sopDashboard', ['selectedStation', 'stations', 'intervalTime']),
+    queries() {
+      return this.$route.query;
+    },
     currentStation() {
       return this.selectedStation;
     },
@@ -244,12 +248,14 @@ export default {
         partname = records[0].partname;
         planid = records[0].planid;
         this.planedQty = records[0].plannedquantity;
-        const query = `?query=machinename=="${this.selectedStation}"&&partname=="${partname}"`;
+        const station = this.selectedStation ? this.selectedStation : this.queries.station;
+        const query = `?query=machinename=="${station}"&&partname=="${partname}"`;
         if (fetchSOP) {
           this.producedQty = '-';
           downloadLinks = await this.getSOPs(query);
         }
       }
+      this.rec = downloadLinks;
       if (downloadLinks.length && fetchSOP) {
         await Promise.all(downloadLinks.map(async (d) => {
           const result = await this.getImage(d.downloadlink);
@@ -263,7 +269,7 @@ export default {
       } else if (fetchSOP) {
         this.station.sops = sops;
       }
-      this.station.machinename = this.selectedStation;
+      this.station.machinename = this.selectedStation ? this.selectedStation : this.queries.station;
       this.station.partName = partname;
       this.station.planid = planid;
       this.fetchReport();

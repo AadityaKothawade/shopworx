@@ -217,7 +217,8 @@
               block
               depressed
               @click="gtscrapbutton"
-              :disabled=" submitted || loading"
+              :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
+              || !isValidStrip"
             >
               GT Scrap
             </v-btn>
@@ -428,7 +429,7 @@ export default {
         planid: this.selectedPlan.planid,
         metalstrip: this.selectedPlan?.lastmetalstrip,
       });
-      if (lastCycle && lastCycle.currentstatus && lastCycle.currentstatus === 'Curing Start') {
+      if (lastCycle && !lastCycle.curingendtime) {
         this.isCurrentCycle = true;
       }
       const runningPlans = await this.fetchMachinePlans({
@@ -498,7 +499,7 @@ export default {
         }
         this.fetching = false;
       } else {
-        this.cycletime.metalstrip = '';
+        // this.cycletime.metalstrip = '';
       }
     },
     clear() {
@@ -594,6 +595,14 @@ export default {
           gtscrap: true,
         },
       });
+      if (this.cycletime.gtinventory > 0) {
+        await this.updatePart({
+          partnumber: this.cycletime.partnumber,
+          payload: {
+            gtinventory: this.cycletime.gtinventory - 1,
+          },
+        });
+      }
       this.assignMetalStrip();
     },
   },

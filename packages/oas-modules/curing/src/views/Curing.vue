@@ -59,6 +59,9 @@
     <template #item.lastcyclestart="{ item }">
       {{ getFormattedDate(item.lastcyclestart) }}
     </template>
+    <template #item.lastcycleend="{ item }">
+      {{ getFormattedDate(item.lastcycleend) }}
+    </template>
     <!-- eslint-disable-next-line -->
     <template #item.actualstart="{ item }">
       {{ getFormattedDate(item.actualstart) }}
@@ -128,6 +131,11 @@ export default {
         value: 'lastcyclestart',
         sortable: false,
       }, {
+        text: 'CURING END TIME',
+        value: 'lastcycleend',
+        sortable: false,
+      },
+      {
         text: 'ACTUAL START',
         value: 'actualstart',
         sortable: false,

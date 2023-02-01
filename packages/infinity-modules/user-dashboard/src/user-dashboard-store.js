@@ -273,9 +273,9 @@ export default ({
             .availabletimeinms;
         }
         machines = machines.map((m) => {
-          const a = (m.runtime / workingTime) * 100;
-          const p = (m.produced / m.target) * 100;
-          const q = ((m.produced - m.rejected) / m.produced) * 100;
+          const a = workingTime === 0 ? 0 : (m.runtime / workingTime) * 100;
+          const p = m.target === 0 ? 0 : (m.produced / m.target) * 100;
+          const q = m.produced === 0 ? 0 : ((m.produced - m.rejected) / m.produced) * 100;
           const oee = (a * p * q) / 10000;
           return {
             ...m,
@@ -301,9 +301,10 @@ export default ({
           runtime: 0,
           workingTime: 0,
         });
-        const a = (result.runtime / result.workingTime) * 100;
-        const p = (result.produced / result.target) * 100;
-        const q = ((result.produced - result.rejected) / result.produced) * 100;
+        const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
+        const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
+        const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setThisShiftSummary', {
           a,
@@ -345,9 +346,9 @@ export default ({
           .find((s) => s.displayshift === previousShift)
           .availabletimeinms;
         machines = machines.map((m) => {
-          const a = (m.runtime / workingTime) * 100;
-          const p = (m.produced / m.target) * 100;
-          const q = ((m.produced - m.rejected) / m.produced) * 100;
+          const a = workingTime === 0 ? 0 : (m.runtime / workingTime) * 100;
+          const p = m.target === 0 ? 0 : (m.produced / m.target) * 100;
+          const q = m.produced === 0 ? 0 : ((m.produced - m.rejected) / m.produced) * 100;
           const oee = (a * p * q) / 10000;
           return {
             ...m,
@@ -373,9 +374,10 @@ export default ({
           runtime: 0,
           workingTime: 0,
         });
-        const a = (result.runtime / result.workingTime) * 100;
-        const p = (result.produced / result.target) * 100;
-        const q = ((result.produced - result.rejected) / result.produced) * 100;
+        const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
+        const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
+        const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setPreviousShiftSummary', {
           a,
