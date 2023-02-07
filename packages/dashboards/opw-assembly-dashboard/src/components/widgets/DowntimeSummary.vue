@@ -20,18 +20,18 @@
       class="d-flex justify-center"
       :style="`padding: calc(${scale} * 0.5rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
-      <pie-chart :scale="scale" />
+      <ParetoChart :scale="scale" />
     </v-card-text>
   </v-card>
 </template>
 
 <script>
-import PieChart from './PieChart.vue';
+import ParetoChart from './ParetoChart.vue';
 
 export default {
   name: 'DowntimeSummary',
   components: {
-    PieChart,
+    ParetoChart,
   },
   props: {
     machine: {

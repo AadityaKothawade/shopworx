@@ -513,7 +513,7 @@ export default {
         }
         const runTime = ((+this.plan.plannedquantity - 1)
           * ctAvg) + totalStdCycletime;
-        this.plan.stdcycletime = runTime;
+        this.plan.linestdcycletime = (runTime / 1000);
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
