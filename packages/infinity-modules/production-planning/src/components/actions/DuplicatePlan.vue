@@ -104,7 +104,7 @@
                   </v-btn>
                 </div>
                 <v-row>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="cycletime"
                       rules="required|min_value:1"
@@ -123,7 +123,7 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="delaytime"
                       rules="required|min_value:0"
@@ -142,7 +142,7 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="activecavity"
                       :rules="`required|max_value:${plan.cavity}|min_value:0.1`"
@@ -164,7 +164,7 @@
                   <v-col cols="12" sm="3">
                     <validation-provider
                       name="strokes"
-                      :rules="`${isPress
+                      :rules="`${(isPress || isCnc)
                         ? 'required|numeric|min_value:1'
                         : ''}`"
                       #default="{ errors }"
@@ -172,7 +172,7 @@
                       <v-text-field
                         :label="$t('planning.strokes')"
                         type="number"
-                        v-if="isPress"
+                        v-if="(isPress || isCnc)"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-arrow-collapse-vertical"
@@ -199,7 +199,7 @@
                     {{ $t('planning.standardCavity') }}
                     <strong>{{ selectedMatrix.cavity }}</strong>
                   </div>
-                  <div v-if="isPress">
+                  <div v-if="(isPress || isCnc)">
                     {{ $t('planning.standardStrokes') }}
                     <strong>{{ selectedMatrix.strokes }}</strong>
                   </div>
@@ -440,7 +440,8 @@ export default {
         return +this.plan.stdcycletime !== stdcycletime
           || +this.plan.delaytime !== delaytime
           || +this.plan.activecavity !== cavity
-          || (this.isPress && +this.plan.strokes !== strokes);
+          || (this.isPress && +this.plan.strokes !== strokes)
+          || (this.isCnc && +this.plan.strokes !== strokes);
       }
       return false;
     },
@@ -573,6 +574,9 @@ export default {
       if (this.isPress) {
         this.plan.strokes = plan.strokes || 1;
       }
+      if (this.isCnc) {
+        this.plan.strokes = plan.strokes || 1;
+      }
       await this.fetchEstimatedEnd();
       if (this.isInjectionMolding) {
         const isFamily = await this.isFamilyMold(
@@ -635,6 +639,9 @@ export default {
         this.plan.cavity = +cavity;
         this.plan.activecavity = +cavity;
         if (this.isPress) {
+          this.plan.strokes = +strokes || 1;
+        }
+        if (this.isCnc) {
           this.plan.strokes = +strokes || 1;
         }
         if (this.isInjectionMolding) {
