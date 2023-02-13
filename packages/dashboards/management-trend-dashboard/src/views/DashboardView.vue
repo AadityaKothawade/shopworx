@@ -12,52 +12,169 @@
       :style="isFullscreen || isTV ? 'padding: 5px 0px' : 'padding: 0px'"
       v-resize="onResize"
     >
-      <div :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`">
-        <v-row no-gutters style="height: 100%;">
-          <v-col style="height: 100%;">
-            <v-row
-              no-gutters
-              class="rowheight"
-              style="margin: 0px -5px 10px;"
-            >
-              <v-col cols="4" style="padding: 0 5px;">
-                <OEE :scale="scale" />
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-                <LineChart :scale="scale" title="Energy kWh / KG - Current Month" />
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-                <LineChart :scale="scale" title="Energy kWh / KG" />
-              </v-col>
-            </v-row>
-            <v-row
-              no-gutters
-              class="rowheight"
-              style="margin: 0px -5px 10px;"
-            >
-              <v-col cols="4" style="padding: 0 5px;">
-                <LineChart :scale="scale" title="OEE TREND" />
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-                <LineChart :scale="scale" title="Water Consumption - Current Month" />
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-                <LineChart :scale="scale" title="Water Consumption (Kltr)" />
-              </v-col>
-            </v-row>
-            <v-row
-              no-gutters
-              class="rowheight"
-              style="margin: 0px -5px 10px;"
-            >
-              <v-col cols="4" style="padding: 0 5px;">
-                <ProductionStatus :scale="scale" />
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-              </v-col>
-              <v-col cols="4" style="padding: 0 5px;">
-              </v-col>
-            </v-row>
+      <div
+        :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`"
+        v-if="selectedScreen.value === 'first'"
+      >
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 10px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <ProductionTrend
+              :scale="scale"
+              trendType="week"
+              title="Production Trend This Week"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <YieldTrend
+              :scale="scale"
+              trendType="week"
+              title="Yield This Week"
+            />
+            <!-- <LineChart :scale="scale" title="Energy kWh / KG - Current Month" /> -->
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <CapacityUtilisationTrend
+              :scale="scale"
+              trendType="week"
+              title="Capacity Utilisation This Week"
+            />
+            <!-- <LineChart :scale="scale" title="Energy kWh / KG" /> -->
+          </v-col>
+        </v-row>
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 10px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <ProductionTrend
+              :scale="scale"
+              trendType="month"
+              title="Production Trend This Month"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <YieldTrend
+              :scale="scale"
+              trendType="month"
+              title="Yield This Month"
+            />
+            <!-- <LineChart :scale="scale" title="Water Consumption - Current Month" /> -->
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <CapacityUtilisationTrend
+              :scale="scale"
+              trendType="month"
+              title="Capacity Utilisation This Month"
+            />
+            <!-- <LineChart :scale="scale" title="Water Consumption (Kltr)" /> -->
+          </v-col>
+        </v-row>
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 0px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <ProductionTrend
+              :scale="scale"
+              trendType="year"
+              title="Production Trend This Year"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <YieldTrend
+              :scale="scale"
+              trendType="year"
+              title="Yield This Year"
+            />
+            <!-- <ProductionStatus :scale="scale" /> -->
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <CapacityUtilisationTrend
+              :scale="scale"
+              trendType="year"
+              title="Capacity Utilisation This Year"
+            />
+            <!-- <OEE :scale="scale" /> -->
+          </v-col>
+        </v-row>
+      </div>
+      <div
+        :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`"
+        v-else
+      >
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 10px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <OEE :scale="scale" />
+            <!-- <ProductionTrend
+              :scale="scale"
+              trendType="week"
+              title="Production Trend This Week"
+            /> -->
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <Energy
+              :scale="scale"
+              chartType="line"
+              title="Energy kWh / KG - Current Month"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <Energy
+              :scale="scale"
+              chartType="column"
+              title="Energy kWh / KG"
+            />
+            <!-- <LineChart :scale="scale" title="Energy kWh / KG" /> -->
+          </v-col>
+        </v-row>
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 10px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <OEETrend
+              :scale="scale"
+              chartType="line"
+              title="OEE Trend This Year"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <WaterConsumption
+              :scale="scale"
+              chartType="line"
+              title="Water Consumption - Current Month"
+            />
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+            <WaterConsumption
+              :scale="scale"
+              chartType="column"
+              title="Water Consumption (KLtr)"
+            />
+          </v-col>
+        </v-row>
+        <v-row
+          no-gutters
+          class="rowheight"
+          style="margin: 0px -5px 0px;"
+        >
+          <v-col cols="4" style="padding: 0 5px;">
+            <EHSSummary></EHSSummary>
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
+          </v-col>
+          <v-col cols="4" style="padding: 0 5px;">
           </v-col>
         </v-row>
       </div>
@@ -97,9 +214,15 @@ import {
   mapMutations,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
-import ProductionStatus from '../components/widgets/ProductionStatus.vue';
+// import ProductionStatus from '../components/widgets/ProductionStatus.vue';
+import ProductionTrend from '../components/widgets/ProductionTrend.vue';
+import CapacityUtilisationTrend from '../components/widgets/CapacityUtilisationTrend.vue';
+import YieldTrend from '../components/widgets/YieldTrend.vue';
 import OEE from '../components/widgets/OEE.vue';
-import LineChart from '../components/widgets/LineChart.vue';
+import OEETrend from '../components/widgets/OEETrend.vue';
+import Energy from '../components/widgets/Energy.vue';
+import WaterConsumption from '../components/widgets/WaterConsumption.vue';
+import EHSSummary from '../components/widgets/EHSSummary.vue';
 
 export default {
   name: 'DashboardView',
@@ -119,9 +242,15 @@ export default {
     };
   },
   components: {
-    ProductionStatus,
+    // ProductionStatus,
+    ProductionTrend,
+    CapacityUtilisationTrend,
+    YieldTrend,
     OEE,
-    LineChart,
+    OEETrend,
+    Energy,
+    WaterConsumption,
+    EHSSummary,
   },
   async created() {
     await this.getServerTime();
@@ -144,7 +273,8 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
-    ...mapState('machineStatusDashboard', ['currentTime']),
+    ...mapState('managementTrendDashboard', ['selectedScreen']),
+
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
@@ -176,7 +306,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('realtimeStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
+    ...mapActions('managementTrendDashboard', ['setLoading', 'getSubstationAlerts', 'getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       const winHeight = window.innerHeight;

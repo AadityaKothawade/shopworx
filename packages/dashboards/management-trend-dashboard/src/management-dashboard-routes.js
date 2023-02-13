@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'managementTrendDashboard',
-        component: () => import(/* webpackChunkName: "management-dashboard" */ './views/DashboardView.vue'),
+        component: () => import(/* webpackChunkName: "management-trend-dashboard" */ './views/DashboardView.vue'),
       },
     ],
   },

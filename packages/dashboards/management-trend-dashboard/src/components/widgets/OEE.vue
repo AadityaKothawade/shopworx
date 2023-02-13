@@ -13,7 +13,7 @@
       class="font-weight-bold" style="background: #295692; line-height: normal;"
     >
       <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        M78 OEE - September 2022
+        M78 OEE - January 2023
       </span>
     </v-card-title>
     <v-card-text
@@ -22,70 +22,73 @@
       <div class="d-flex justify-space-between">
         <div class="d-flex flex-column justify-space-between">
           <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
+            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 10%;`">
               Utilization
             </div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              98.32%
+              0%
             </div>
           </div>
           <div>
             <div
-              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`"
+              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 10%;`"
             >Efficiency</div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem); color: #ff0000;`"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #ff0000;`"
               class="font-weight-bold"
             >
-              82.77%
+              0%
             </div>
           </div>
         </div>
         <div class="d-flex flex-column justify-space-between">
           <div>
             <div
-              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`"
+              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 10%;`"
             >
             Quality
             </div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              80.49%
+              0%
             </div>
           </div>
           <div>
             <div
-              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`"
+              :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 10%;`"
             >Yield</div>
             <div
-              :style="`font-size: calc(${scale} * 0.8rem); color: #fff;`"
+              :style="`font-size: calc(${scale} * 0.9rem); color: #fff;`"
               class="font-weight-bold"
             >
-              90.22%
+              0%
             </div>
           </div>
         </div>
         <div>
           <div
-            :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`"
+            :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 10%;`"
             class="text-center"
           >
             OEE
           </div>
           <v-progress-circular
             :size="99 * scale"
-            :value="76.35"
+            :value="0"
             rotate="-90"
             width="12"
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-          <span class="font-weight-medium" style="color: #fff;">76.35%</span>
+          <span
+            class="font-weight-medium"
+            :style="`font-size: calc(${scale} * 0.9rem); color: #fff;`"
+          >0%</span>
           </v-progress-circular>
         </div>
       </div>
@@ -94,8 +97,10 @@
 </template>
 
 <script>
+import { mapState, mapActions } from 'vuex';
+
 export default {
-  name: 'OEE',
+  name: 'OEEWidget',
   props: {
     machine: {
       type: Object,
@@ -108,10 +113,34 @@ export default {
   data() {
     return {};
   },
-  computed: {},
-  watch: {},
-  mounted() {},
-  methods: {},
+  computed: {
+    ...mapState('user', ['activeSite']),
+  },
+  watch: {
+    activeSite() {
+      this.fetchData();
+    },
+  },
+  mounted() {
+    if (this.activeSite) {
+      this.fetchData();
+    }
+  },
+  methods: {
+    ...mapActions('report', ['executeReport']),
+    async fetchData(reportName, trendType) {
+      const daterange = this.getDateRange(trendType);
+      const payload = {
+        siteid: this.activeSite,
+        ...daterange,
+      };
+      const response = await this.executeReport({
+        reportName,
+        payload,
+      });
+      return response;
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>

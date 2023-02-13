@@ -27,11 +27,8 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
-
 export default {
   name: 'LineChart',
-
   props: {
     title: {
       type: String,
@@ -56,15 +53,7 @@ export default {
           text: '',
         },
         xAxis: {
-          categories: [
-            '18 Sept',
-            '19 Sept',
-            '20 Sept',
-            '21 Sept',
-            '22 Sept',
-            '23 Sept',
-            '24 Sept',
-          ],
+          categories: [],
           labels: {
             style: {
               color: '#FFFFFF',
@@ -96,7 +85,7 @@ export default {
         },
         series: [{
           showInLegend: false,
-          data: [256, 300, 150, 239, 290, 250, 260],
+          data: [],
         }],
       },
     };
@@ -109,13 +98,9 @@ export default {
   },
   mounted() {},
   methods: {
-    ...mapActions('report', ['executeReport']),
-    async fetchData(payload, reportName) {
-      const response = await this.executeReport({
-        reportName,
-        payload,
-      });
-      console.log(response);
+    assignData(result) {
+      this.options.xAxis.categories = result.categories;
+      this.options.series[0].data = result.data;
       this.createUUID();
     },
     createUUID() {
