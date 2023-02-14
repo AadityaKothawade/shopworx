@@ -11,16 +11,9 @@
       >
         <div :style="`height: ${((90/100) * height) - 20}px;`">
           <div id="pdf" style="height: 100%;" v-if="sop.extension === 'pdf'" ref="layout">
-            <object
-              id="pdf_content"
-              width="100%"
-              height="100%"
-              type="application/pdf"
-              trusted="yes"
-              application="yes"
-              title="Assembly"
-              :data="`${sop.url}#view=Fit&scrollbar=0&toolbar=0&navpanes=0`"
-            />
+              <pdf
+                :src="`${sop.url}`"style="width: 60%; height: 100%; margin: 0 auto;">
+            </pdf>
           </div>
           <img
             :src="sop.url"
@@ -44,11 +37,16 @@
 </template>
 
 <script>
+import pdf from 'vue-pdf';
+
 export default {
   name: 'SOPSlider',
   props: ['height', 'station', 'window'],
   data() {
     return {};
+  },
+  components: {
+    pdf,
   },
   computed: {
     slide() {
