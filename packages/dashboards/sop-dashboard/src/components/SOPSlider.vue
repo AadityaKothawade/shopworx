@@ -12,7 +12,7 @@
         <div :style="`height: ${((90/100) * height) - 20}px;`">
           <div id="pdf" style="height: 100%;" v-if="sop.extension === 'pdf'" ref="layout">
               <pdf
-                :src="`${sop.url}`"style="width: 60%; height: 100%; margin: 0 auto;">
+                :src="`${sop.url}`" style="width: 60%; height: 100%; margin: 0 auto;">
             </pdf>
           </div>
           <img
