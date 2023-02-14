@@ -27,8 +27,6 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
-
 export default {
   name: 'LineChart',
 
@@ -56,7 +54,7 @@ export default {
           text: '',
         },
         xAxis: {
-          categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+          categories: [],
           labels: {
             style: {
               color: '#FFFFFF',
@@ -83,16 +81,12 @@ export default {
           gridLineColor: '#495767',
         },
         legend: {
-          enabled: false,
-        },
-        series: [
-          {
-            name: 'Count',
-            zIndex: 0,
-            color: '#21C77C',
-            data: [256, 300, 150, 239, 290],
+          enabled: true,
+          itemStyle: {
+            color: '#FFFFFF',
           },
-        ],
+        },
+        series: [],
       },
     };
   },
@@ -104,13 +98,9 @@ export default {
   },
   mounted() {},
   methods: {
-    ...mapActions('report', ['executeReport']),
-    async fetchData(payload, reportName) {
-      const response = await this.executeReport({
-        reportName,
-        payload,
-      });
-      console.log(response);
+    assignData(result) {
+      this.options.xAxis.categories = result.categories;
+      this.options.series = result.series;
       this.createUUID();
     },
     createUUID() {

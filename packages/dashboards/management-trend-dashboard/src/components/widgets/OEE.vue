@@ -13,7 +13,7 @@
       class="font-weight-bold" style="background: #295692; line-height: normal;"
     >
       <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        M78 OEE - January 2023
+        M78 OEE - February 2023
       </span>
     </v-card-title>
     <v-card-text

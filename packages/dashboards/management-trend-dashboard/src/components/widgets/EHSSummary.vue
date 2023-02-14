@@ -13,7 +13,7 @@
       class="font-weight-bold" style="background: #295692; line-height: normal;"
     >
       <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        EHS Summary - January 2023
+        EHS Summary - February 2023
       </span>
     </v-card-title>
     <v-card-text
@@ -30,7 +30,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              3
+              0
             </div>
           </div>
           <div>
@@ -41,7 +41,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              4
+              0
             </div>
           </div>
           <div>
@@ -54,7 +54,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              5
+              0
             </div>
           </div>
         </div>
@@ -69,7 +69,7 @@
               :style="`font-size: calc(${scale} * 1.2rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              200
+              0
             </div>
           </div>
         </div>

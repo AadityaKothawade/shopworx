@@ -2,7 +2,7 @@
   <LineChart
     :scale="scale"
     :title="title"
-    ref="linechart"
+    ref="chart"
     :loading="loading"
     unit="KWH/KG"
     v-if="chartType === 'line'"
@@ -10,7 +10,7 @@
   <ColumnChart
     :scale="scale"
     :title="title"
-    ref="linechart"
+    ref="chart"
     :loading="loading"
     unit="KWH/KG"
     v-else
@@ -18,7 +18,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import LineChart from './LineChart.vue';
 import ColumnChart from './ColumnChart.vue';
 
@@ -35,6 +35,9 @@ export default {
     chartType: {
       type: String,
     },
+    trendType: {
+      type: String,
+    },
   },
   components: {
     LineChart,
@@ -49,50 +52,96 @@ export default {
     ...mapState('user', ['activeSite']),
   },
   mounted() {
-    this.getDateRange();
+    if (this.activeSite) {
+      this.fetchData();
+    }
   },
   watch: {
     activeSite() {
-      // this.readyPayload();
+      this.fetchData();
     },
   },
   methods: {
-    readyPayload() {
-      let reportName = '';
-      if (this.trendType === 'week') {
-        reportName = 'daywiseproductiontrend';
-      }
+    ...mapActions('report', ['executeReport']),
+
+    async fetchData() {
       if (this.trendType === 'month') {
-        reportName = 'weekwiseproductiontrend';
+        const response = await this.fetchReport('daywiseenergytrend', 'month');
+        if (response) {
+          const result = JSON.parse(response).reportData;
+          const categories = result.categories.map((d) => this.intToDate(d));
+          result.categories = categories;
+          this.$refs.chart.assignData(result);
+        }
       }
       if (this.trendType === 'year') {
-        reportName = 'monthwiseproductiontrend';
+        const monthlist = [
+          'Jan', 'Feb', 'Mar', 'Apr',
+          'May', 'Jun', 'Jul', 'Aug',
+          'Sep', 'Oct', 'Nov', 'Dec',
+        ];
+        const response = await this.fetchReport('monthwiseenergytrend', 'year');
+        if (response) {
+          const result = JSON.parse(response).reportData;
+          result.categories = result.categories.map((m) => monthlist[m - 1]);
+          result.data = result.consumption;
+          this.$refs.chart.assignData(result);
+        }
       }
+    },
+
+    async fetchReport(reportName, trendType) {
+      const daterange = this.getDateRange(trendType);
       const payload = {
         siteid: this.activeSite,
-        // start: parseInt(obj.start),
-        // end: parseInt(obj.end),
+        ...daterange,
       };
-      this.$refs.linechart.assignData(payload, reportName);
+      const response = await this.executeReport({
+        reportName,
+        payload,
+      });
+      return response;
     },
-    getDateRange() {
+
+    getDateRange(rangetype) {
       const today = new Date();
       const curr = new Date();
-      const first = curr.getDate() - curr.getDay();
-      let firstday = new Date(curr.setDate(first));
-      // const lastday = new Date(curr.setDate(first + 6)).toUTCString();
-      if (firstday.getDate() > new Date().getDate()) {
-        firstday = new Date(today.getFullYear(), today.getMonth(), 1);
+      if (rangetype === 'week') {
+        const first = curr.getDate() - curr.getDay();
+        let firstday = new Date(curr.setDate(first));
+        if (firstday.getDate() > new Date().getDate()) {
+          firstday = new Date(today.getFullYear(), today.getMonth(), 1);
+        }
+        return { start: this.dateToInt(firstday), end: this.dateToInt(today) };
       }
-      console.log(this.dateFormat(firstday), this.dateFormat(today));
+      if (rangetype === 'month') {
+        curr.setDate(1);
+        return { start: this.dateToInt(curr), end: this.dateToInt(today) };
+      }
+      if (rangetype === 'year') {
+        curr.setDate(1);
+        curr.setMonth(0);
+        return { start: this.dateToInt(curr), end: this.dateToInt(today) };
+      }
+      return {};
     },
-    dateFormat(d) {
+
+    dateToInt(d) {
       const date = new Date(d);
       const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
       const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
       const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
 
       return parseInt(`${year}${month}${day}`, 10);
+    },
+
+    intToDate(value) {
+      const str = `${value}`;
+      const day = str.substring(6, 8);
+      const month = str.substring(4, 6);
+      const year = str.substring(0, 4);
+      const date = new Date(year, parseInt(month, 10) - 1, parseInt(day, 10));
+      return `${date.getDate()} ${date.toLocaleString('default', { month: 'short' })}`;
     },
   },
 };

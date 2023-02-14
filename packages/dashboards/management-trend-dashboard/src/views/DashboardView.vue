@@ -124,7 +124,8 @@
           <v-col cols="4" style="padding: 0 5px;">
             <Energy
               :scale="scale"
-              chartType="line"
+              chartType="column"
+              trendType="month"
               title="Energy kWh / KG - Current Month"
             />
           </v-col>
@@ -132,6 +133,7 @@
             <Energy
               :scale="scale"
               chartType="column"
+              trendType="year"
               title="Energy kWh / KG"
             />
             <!-- <LineChart :scale="scale" title="Energy kWh / KG" /> -->
@@ -152,7 +154,8 @@
           <v-col cols="4" style="padding: 0 5px;">
             <WaterConsumption
               :scale="scale"
-              chartType="line"
+              chartType="column"
+              trendType="month"
               title="Water Consumption - Current Month"
             />
           </v-col>
@@ -160,6 +163,7 @@
             <WaterConsumption
               :scale="scale"
               chartType="column"
+              trendType="year"
               title="Water Consumption (KLtr)"
             />
           </v-col>
