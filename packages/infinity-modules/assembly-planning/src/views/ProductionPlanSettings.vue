@@ -127,22 +127,22 @@ export default {
     return {
       items: [
         {
-          header: 'planning.settings.general',
+          header: 'assemblyPlanning.settings.general',
         },
         {
-          title: 'planning.settings.partMaster',
+          title: 'assemblyPlanning.settings.partMaster',
           to: 'parts',
         },
         // {
-        //   title: 'planning.settings.assetConfig',
+        //   title: 'assemblyPlanning.settings.assetConfig',
         //   to: 'assets',
         // },
         { divider: true },
         {
-          header: 'planning.settings.importExport',
+          header: 'assemblyPlanning.settings.importExport',
         },
         {
-          title: 'planning.settings.importPlans',
+          title: 'assemblyPlanning.settings.importPlans',
           to: 'import',
         },
       ],

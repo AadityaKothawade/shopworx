@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('planning.duplicate', { id }) }}</span>
+      <span>{{ $t('assemblyPlanning.duplicate', { id }) }}</span>
     </portal>
     <v-container fill-height v-if="loading">
       <v-row
@@ -21,10 +21,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('planning.loadingTitle') }}
+            {{ $t('assemblyPlanning.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('planning.fetchingPlan') }}
+            {{ $t('assemblyPlanning.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>

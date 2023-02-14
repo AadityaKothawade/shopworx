@@ -4,7 +4,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ $t('planning.totalRejections', { qty: totalRejections }) }}
+      {{ $t('assemblyPlanning.totalRejections', { qty: totalRejections }) }}
     </v-card-title>
     <v-card-text>
       <highcharts

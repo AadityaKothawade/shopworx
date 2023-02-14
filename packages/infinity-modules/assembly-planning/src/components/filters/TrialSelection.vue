@@ -2,7 +2,7 @@
   <v-checkbox
     hide-details
     class="ma-0 pa-0"
-    :label="$t('planning.trialPlans')"
+    :label="$t('assemblyPlanning.trialPlans')"
     v-model="trial"
   ></v-checkbox>
 </template>
