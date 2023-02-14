@@ -127,22 +127,22 @@ export default {
     return {
       items: [
         {
-          header: 'planning.settings.general',
+          header: 'planningCamso.settings.general',
         },
         {
-          title: 'planning.settings.partMaster',
+          title: 'planningCamso.settings.partMaster',
           to: 'parts',
         },
         {
-          title: 'planning.settings.assetConfig',
+          title: 'planningCamso.settings.assetConfig',
           to: 'assets',
         },
         { divider: true },
         {
-          header: 'planning.settings.importExport',
+          header: 'planningCamso.settings.importExport',
         },
         {
-          title: 'planning.settings.importPlans',
+          title: 'planningCamso.settings.importPlans',
           to: 'import',
         },
       ],
