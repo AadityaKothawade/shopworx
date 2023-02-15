@@ -54,20 +54,28 @@ export default {
       if (this.trendType === 'week') {
         const response = await this.fetchReport('daywiseyieldtrend', 'week');
         if (response) {
-          const result = JSON.parse(response).reportData;
-          const categories = result.dates.map((d) => this.intToDate(d));
-          result.categories = categories;
-          result.data = result.weights;
-          this.$refs.chart.assignData(result);
+          try {
+            const result = JSON.parse(response).reportData;
+            const categories = result.dates.map((d) => this.intToDate(d));
+            result.categories = categories;
+            result.data = result.weights;
+            this.$refs.chart.assignData(result);
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
       if (this.trendType === 'month') {
         const response = await this.fetchReport('weekwiseyieldtrend', 'month');
         if (response) {
-          const result = JSON.parse(response).reportData;
-          result.categories = result.weeknumbers.map((w) => `Week ${w}`);
-          result.data = result.weights;
-          this.$refs.chart.assignData(result);
+          try {
+            const result = JSON.parse(response).reportData;
+            result.categories = result.weeknumbers.map((w) => `Week ${w}`);
+            result.data = result.weights;
+            this.$refs.chart.assignData(result);
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
       if (this.trendType === 'year') {
@@ -78,10 +86,14 @@ export default {
         ];
         const response = await this.fetchReport('monthwiseyieldtrend', 'year');
         if (response) {
-          const result = JSON.parse(response).reportData;
-          result.categories = result.months.map((m) => monthlist[m - 1]);
-          result.data = result.weights;
-          this.$refs.chart.assignData(result);
+          try {
+            const result = JSON.parse(response).reportData;
+            result.categories = result.months.map((m) => monthlist[m - 1]);
+            result.data = result.weights;
+            this.$refs.chart.assignData(result);
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
     },

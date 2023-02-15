@@ -55,10 +55,14 @@ export default {
       ];
       const response = await this.fetchReport('monthwiseeoeetrend', 'year');
       if (response) {
-        const result = JSON.parse(response).reportData;
-        result.categories = result.months.map((m) => monthlist[m - 1]);
-        result.data = result.oees;
-        this.$refs.chart.assignData(result);
+        try {
+          const result = JSON.parse(response).reportData;
+          result.categories = result.months.map((m) => monthlist[m - 1]);
+          result.data = result.oees;
+          this.$refs.chart.assignData(result);
+        } catch (e) {
+          console.error(e);
+        }
       }
     },
 

@@ -142,12 +142,16 @@ export default {
     async fetchData() {
       const response = await this.fetchReport('monthoeewidget', 'month');
       if (response) {
-        const result = JSON.parse(response).reportData;
-        this.oee = result.oees;
-        this.efficiency = result.efficiency;
-        this.utilization = result.weighinghmiin / (parseInt(this.currentdate, 10) * 18000);
-        this.quality = result.quality;
-        this.yieldval = result.yield;
+        try {
+          const result = JSON.parse(response).reportData;
+          this.oee = result.oees;
+          this.efficiency = result.efficiency;
+          this.utilization = result.weighinghmiin / (parseInt(this.currentdate, 10) * 18000);
+          this.quality = result.quality;
+          this.yieldval = result.yield;
+        } catch (e) {
+          console.error(e);
+        }
       }
     },
     async fetchReport(reportName, trendType) {

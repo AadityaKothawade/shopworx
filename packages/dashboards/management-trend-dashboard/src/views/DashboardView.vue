@@ -310,7 +310,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('managementTrendDashboard', ['setLoading', 'getSubstationAlerts', 'getServerTime']),
+    ...mapActions('managementTrendDashboard', ['setLoading', 'getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       const winHeight = window.innerHeight;

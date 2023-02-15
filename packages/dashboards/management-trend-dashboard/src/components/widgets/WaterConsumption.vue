@@ -68,10 +68,14 @@ export default {
       if (this.trendType === 'month') {
         const response = await this.fetchReport('daywisewaterconsumption', 'month');
         if (response) {
-          const result = JSON.parse(response).reportData;
-          const categories = result.categories.map((d) => this.intToDate(d));
-          result.categories = categories;
-          this.$refs.chart.assignData(result);
+          try {
+            const result = JSON.parse(response).reportData;
+            const categories = result.categories.map((d) => this.intToDate(d));
+            result.categories = categories;
+            this.$refs.chart.assignData(result);
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
       if (this.trendType === 'year') {
@@ -82,10 +86,14 @@ export default {
         ];
         const response = await this.fetchReport('monthwisewaterconsumption', 'year');
         if (response) {
-          const result = JSON.parse(response).reportData;
-          result.categories = result.categories.map((m) => monthlist[m - 1]);
-          result.data = result.s;
-          this.$refs.chart.assignData(result);
+          try {
+            const result = JSON.parse(response).reportData;
+            result.categories = result.categories.map((m) => monthlist[m - 1]);
+            result.data = result.s;
+            this.$refs.chart.assignData(result);
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
     },

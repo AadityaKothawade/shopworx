@@ -11,13 +11,10 @@ export default ({
     currentTime: null,
     shifts: [],
     reportdata: null,
-    reportdata258: null,
-    reportdata259: null,
   },
   mutations: {
     setLoading: set('loading'),
     setShifts: set('shifts'),
-    setReportData: set('reportdata'),
     setCurrentTime: set('currentTime'),
     setSelectedTheme: set('selectedTheme'),
     setSelectedScreen: set('selectedScreen'),
@@ -50,17 +47,6 @@ export default ({
         return machines;
       }
       return false;
-    },
-    getSubstationAlerts: async ({ dispatch }, payload) => {
-      const reportData = await dispatch(
-        'report/executeReport',
-        {
-          reportName: 'machinestatusdashboard',
-          payload,
-        },
-        { root: true },
-      );
-      return JSON.parse(reportData);
     },
     getServerTime: async ({ commit }) => {
       const { data } = await HourService.getCurrentTime();
