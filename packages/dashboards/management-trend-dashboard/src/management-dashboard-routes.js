@@ -2,9 +2,9 @@ const routes = [
   {
     path: 'management-trend-dashboard',
     component: () => import(/* webpackChunkName: "management-trend-dashboard" */ './views/Index.vue'),
-    // meta: {
-    //   permissionRequired: true,
-    // },
+    meta: {
+      permissionRequired: true,
+    },
     children: [
       {
         path: '',

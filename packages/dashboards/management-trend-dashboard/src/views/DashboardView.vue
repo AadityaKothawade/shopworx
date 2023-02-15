@@ -34,7 +34,6 @@
               trendType="week"
               title="Yield This Week"
             />
-            <!-- <LineChart :scale="scale" title="Energy kWh / KG - Current Month" /> -->
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
             <CapacityUtilisationTrend
@@ -42,7 +41,6 @@
               trendType="week"
               title="Capacity Utilisation This Week"
             />
-            <!-- <LineChart :scale="scale" title="Energy kWh / KG" /> -->
           </v-col>
         </v-row>
         <v-row
@@ -63,7 +61,6 @@
               trendType="month"
               title="Yield This Month"
             />
-            <!-- <LineChart :scale="scale" title="Water Consumption - Current Month" /> -->
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
             <CapacityUtilisationTrend
@@ -71,7 +68,6 @@
               trendType="month"
               title="Capacity Utilisation This Month"
             />
-            <!-- <LineChart :scale="scale" title="Water Consumption (Kltr)" /> -->
           </v-col>
         </v-row>
         <v-row
@@ -92,7 +88,6 @@
               trendType="year"
               title="Yield This Year"
             />
-            <!-- <ProductionStatus :scale="scale" /> -->
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
             <CapacityUtilisationTrend
@@ -100,7 +95,6 @@
               trendType="year"
               title="Capacity Utilisation This Year"
             />
-            <!-- <OEE :scale="scale" /> -->
           </v-col>
         </v-row>
       </div>
@@ -115,11 +109,6 @@
         >
           <v-col cols="4" style="padding: 0 5px;">
             <OEE :scale="scale" />
-            <!-- <ProductionTrend
-              :scale="scale"
-              trendType="week"
-              title="Production Trend This Week"
-            /> -->
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
             <Energy
@@ -136,7 +125,6 @@
               trendType="year"
               title="Energy kWh / KG"
             />
-            <!-- <LineChart :scale="scale" title="Energy kWh / KG" /> -->
           </v-col>
         </v-row>
         <v-row
@@ -218,7 +206,6 @@ import {
   mapMutations,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
-// import ProductionStatus from '../components/widgets/ProductionStatus.vue';
 import ProductionTrend from '../components/widgets/ProductionTrend.vue';
 import CapacityUtilisationTrend from '../components/widgets/CapacityUtilisationTrend.vue';
 import YieldTrend from '../components/widgets/YieldTrend.vue';
@@ -246,7 +233,6 @@ export default {
     };
   },
   components: {
-    // ProductionStatus,
     ProductionTrend,
     CapacityUtilisationTrend,
     YieldTrend,
