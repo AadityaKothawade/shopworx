@@ -13,7 +13,7 @@
       class="font-weight-bold" style="background: #295692; line-height: normal;"
     >
       <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        EHS Summary - February 2023
+        EHS Summary - {{ widgettitle }}
       </span>
     </v-card-title>
     <v-card-text
@@ -30,7 +30,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              0
+              {{ missincidences }}
             </div>
           </div>
           <div>
@@ -41,7 +41,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              0
+              {{ lti }}
             </div>
           </div>
           <div>
@@ -54,7 +54,7 @@
               :style="`font-size: calc(${scale} * 0.9rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              0
+              {{ firstaidcasses }}
             </div>
           </div>
         </div>
@@ -69,7 +69,7 @@
               :style="`font-size: calc(${scale} * 1.2rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              0
+              {{ totalsafehrs }}
             </div>
           </div>
         </div>
@@ -79,6 +79,8 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 export default {
   name: 'EHSSummary',
   props: {
@@ -91,12 +93,37 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      totalsafehrs: '-',
+      firstaidcasses: '-',
+      lti: '-',
+      missincidences: '-',
+    };
   },
-  computed: {},
+  computed: {
+    widgettitle() {
+      const date = new Date();
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+    },
+  },
   watch: {},
-  mounted() {},
-  methods: {},
+  mounted() {
+    this.fetchData();
+  },
+  methods: {
+    ...mapActions('element', ['getRecords']),
+    async fetchData() {
+      const payload = {
+        elementName: 'ehssummary',
+      };
+      const result = await this.getRecords(payload);
+      const data = result[0];
+      this.totalsafehrs = data.totalsafehrs;
+      this.firstaidcasses = data.firstaidcasses;
+      this.lti = data.lti;
+      this.missincidences = data.missincidences;
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>
