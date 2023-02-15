@@ -53,7 +53,6 @@ export default {
     async fetchData() {
       if (this.trendType === 'week') {
         const response = await this.fetchReport('daywisecapacityutilisation', 'week');
-        console.log('response', response);
         if (response) {
           const result = JSON.parse(response).reportData;
           const categories = result.dates.map((d) => this.intToDate(d));

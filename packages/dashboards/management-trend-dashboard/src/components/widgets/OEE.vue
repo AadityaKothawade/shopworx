@@ -148,7 +148,6 @@ export default {
         this.utilization = result.weighinghmiin / (parseInt(this.currentdate, 10) * 18000);
         this.quality = result.quality;
         this.yieldval = result.yield;
-        console.log(result);
       }
     },
     async fetchReport(reportName, trendType) {
