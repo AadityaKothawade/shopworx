@@ -3,16 +3,16 @@
     <template v-if="loading">
       <v-progress-circular indeterminate></v-progress-circular>
       <span>
-        {{ $t('planning.setup.importMaster.fetchMaster') }}
+        {{ $t('assemblyPlanning.setup.importMaster.fetchMaster') }}
       </span>
     </template>
     <template v-else-if="error">
-      {{ $t('planning.setup.importMaster.fetchError') }}
+      {{ $t('assemblyPlanning.setup.importMaster.fetchError') }}
       <a
         @click="fetchMaster"
         class="primary--text font-weight-medium"
       >
-      {{ $t('planning.setup.importMaster.retryFetch') }}
+      {{ $t('assemblyPlanning.setup.importMaster.retryFetch') }}
       </a>
     </template>
     <template v-else>

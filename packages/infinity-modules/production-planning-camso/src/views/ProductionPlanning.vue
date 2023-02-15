@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      <span>{{ $t('planning.title') }}</span>
+      <span>{{ $t('planningCamso.title') }}</span>
       <v-btn icon small class="ml-4 mb-1">
         <v-icon
           v-text="'$info'"
@@ -22,7 +22,7 @@
             ></v-icon>
           </v-btn>
         </template>
-        {{ $t('planning.settingsTitle') }}
+        {{ $t('planningCamso.settingsTitle') }}
       </v-tooltip>
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
@@ -37,7 +37,7 @@
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
         </template>
-        {{ $t('planning.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
+        {{ $t('planningCamso.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
       </v-tooltip>
     </portal>
     <planning-toolbar />

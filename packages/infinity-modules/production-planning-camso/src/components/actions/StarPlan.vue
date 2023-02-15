@@ -14,10 +14,10 @@
       </v-btn>
     </template>
     <span v-if="starred">
-      {{ $t('planning.unmarkAsStar') }}
+      {{ $t('planningCamso.unmarkAsStar') }}
     </span>
     <span v-else>
-      {{ $t('planning.markAsStar') }}
+      {{ $t('planningCamso.markAsStar') }}
     </span>
   </v-tooltip>
 </template>

@@ -18,11 +18,11 @@
     </template>
     <template v-else>
       <div class="headline mb-4">
-        {{ $t('planning.setup.complete.title1') }}
+        {{ $t('assemblyPlanning.setup.complete.title1') }}
         <span class="primary--text font-weight-medium">
-          {{ $t('planning.setup.complete.title2') }}
+          {{ $t('assemblyPlanning.setup.complete.title2') }}
         </span>
-        {{ $t('planning.setup.complete.title3') }}
+        {{ $t('assemblyPlanning.setup.complete.title3') }}
       </div>
       <v-btn
         block
@@ -37,7 +37,7 @@
           left
           v-text="'$forward'"
         ></v-icon>
-        {{ $t('planning.setup.complete.next') }}
+        {{ $t('assemblyPlanning.setup.complete.next') }}
       </v-btn>
     </template>
   </v-card>

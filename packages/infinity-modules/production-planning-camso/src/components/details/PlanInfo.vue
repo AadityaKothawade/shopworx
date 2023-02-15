@@ -17,20 +17,20 @@
     </v-card-title>
     <v-card-text>
       <div>
-        {{ $t('planning.equipment') }}
+        {{ $t('planningCamso.equipment') }}
       </div>
       <div class="title white--text">
         {{ equipment }}
       </div>
       <template v-if="status === 'notStarted'">
         <div class="mt-4">
-        {{ $t('planning.scheduledStart') }}
+        {{ $t('planningCamso.scheduledStart') }}
         </div>
         <div class="title white--text">
           {{ scheduledstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.scheduledEnd') }}
+        {{ $t('planningCamso.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -38,13 +38,13 @@
       </template>
       <template v-else-if="status === 'inProgress'">
         <div class="mt-4">
-        {{ $t('planning.actualStart') }}
+        {{ $t('planningCamso.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.scheduledEnd') }}
+        {{ $t('planningCamso.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -52,13 +52,13 @@
       </template>
       <template v-else>
         <div class="mt-4">
-        {{ $t('planning.actualStart') }}
+        {{ $t('planningCamso.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.actualEnd') }}
+        {{ $t('planningCamso.actualEnd') }}
         </div>
         <div class="title white--text">
           {{ actualend }}
@@ -67,31 +67,31 @@
       <v-row class="mt-4">
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.planCt') }}
+        {{ $t('planningCamso.planCt') }}
           </div>
           <div class="title white--text">
-            {{ planCt }} {{ $t('planning.secs') }}
+            {{ planCt }} {{ $t('planningCamso.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.standardCt') }}
+        {{ $t('planningCamso.standardCt') }}
           </div>
           <div class="title white--text">
-            {{ standardCt }} {{ $t('planning.secs') }}
+            {{ standardCt }} {{ $t('planningCamso.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.averageCt') }}
+        {{ $t('planningCamso.averageCt') }}
           </div>
           <div class="title white--text">
-            {{ averageCt }} {{ $t('planning.secs') }}
+            {{ averageCt }} {{ $t('planningCamso.secs') }}
           </div>
         </v-col>
         <v-col cols="4">
           <div>
-        {{ $t('planning.runtime') }}
+        {{ $t('planningCamso.runtime') }}
           </div>
           <div class="title white--text">
             {{ runtime }}
@@ -99,7 +99,7 @@
         </v-col>
         <v-col cols="4" v-if="isPress">
           <div>
-        {{ $t('planning.strokes') }}
+        {{ $t('planningCamso.strokes') }}
           </div>
           <div class="title white--text">
             {{ strokes }}
@@ -108,7 +108,7 @@
       </v-row>
       <div v-for="(p, n) in selectedPlan" :key="n" class="mt-4">
         <div>
-          {{ $t('planning.cavity') }}
+          {{ $t('planningCamso.cavity') }}
           <span class="title white--text">{{ p.activecavity}}</span>/{{p.cavity }}
         </div>
         <v-progress-linear

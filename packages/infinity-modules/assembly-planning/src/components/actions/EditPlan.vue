@@ -10,10 +10,10 @@
       >
         <v-card>
           <v-card-title>
-            {{ $t('planning.cannotEditTitle') }}
+            {{ $t('assemblyPlanning.cannotEditTitle') }}
           </v-card-title>
           <v-card-text>
-            {{ $t('planning.cannotEditSubtitle') }}
+            {{ $t('assemblyPlanning.cannotEditSubtitle') }}
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
@@ -22,7 +22,7 @@
               color="primary"
               @click="exit"
             >
-              {{ $t('planning.goBack') }}
+              {{ $t('assemblyPlanning.goBack') }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -40,7 +40,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('planning.model')"
+                      :label="$t('assemblyPlanning.model')"
                       :items="modelList"
                       item-text="model"
                       item-value="model"
@@ -52,7 +52,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('planning.variant')"
+                      :label="$t('assemblyPlanning.variant')"
                       :items="variantList"
                       :disabled="saving || !selectedModel"
                       :loading="fetchingMatrix"
@@ -66,7 +66,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('planning.customer')"
+                      :label="$t('assemblyPlanning.customer')"
                       :items="customers"
                       item-text="customername"
                       item-value="customername"
@@ -81,7 +81,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('planning.line')"
+                      :label="$t('assemblyPlanning.line')"
                       :items="lineList"
                       item-text="linename"
                       item-value="linename"
@@ -92,7 +92,7 @@
                   </v-col>
                   <v-col cols="12" sm="8">
                     <v-text-field
-                      :label="$t('planning.remark')"
+                      :label="$t('assemblyPlanning.remark')"
                       outlined
                       v-model="plan.remark"
                       required
@@ -100,7 +100,7 @@
                     <!-- <v-autocomplete
                       clearable
                       filled
-                      :label="$t('planning.partname')"
+                      :label="$t('assemblyPlanning.partname')"
                       :items="partList"
                       item-text="partname"
                       item-value="partname"
@@ -112,7 +112,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
-                  {{ $t('planning.operationalParams') }}
+                  {{ $t('assemblyPlanning.operationalParams') }}
                   <v-btn
                     small
                     outlined
@@ -123,11 +123,11 @@
                   >
                     <template v-if="!editParams">
                       <v-icon left small>mdi-pencil-outline</v-icon>
-                      {{ $t('planning.editButton') }}
+                      {{ $t('assemblyPlanning.editButton') }}
                     </template>
                     <template v-else>
                       <v-icon left small>mdi-check</v-icon>
-                      {{ $t('planning.doneButton') }}
+                      {{ $t('assemblyPlanning.doneButton') }}
                     </template>
                   </v-btn>
                 </div>
@@ -139,7 +139,7 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.machine')"
+                        :label="$t('assemblyPlanning.machine')"
                         type="name"
                         disabled
                         :error-messages="errors"
@@ -157,13 +157,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.cycletime')"
+                        :label="$t('assemblyPlanning.cycletime')"
                         type="number"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        :suffix="$t('planning.secs')"
+                        :suffix="$t('assemblyPlanning.secs')"
                         v-model="macdetails.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
@@ -176,13 +176,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.delayTime')"
+                        :label="$t('assemblyPlanning.delayTime')"
                         type="number"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-cached"
                         outlined
-                        :suffix="$t('planning.secs')"
+                        :suffix="$t('assemblyPlanning.secs')"
                         v-model="macdetails.delaytime"
                         hide-details="auto"
                       ></v-text-field>
@@ -190,7 +190,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mt-4 mb-2">
-                  {{ $t('planning.planDetails') }}
+                  {{ $t('assemblyPlanning.planDetails') }}
                 </div>
                 <v-row>
                   <v-col cols="12" sm="4">
@@ -200,13 +200,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.quantity')"
+                        :label="$t('assemblyPlanning.quantity')"
                         type="number"
                         :disabled="saving || inProgress"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-package-variant-closed"
                         outlined
-                        :suffix="$t('planning.pieces')"
+                        :suffix="$t('assemblyPlanning.pieces')"
                         v-model="plan.plannedquantity"
                         hide-details="auto"
                         @change="onQuantityChange"
@@ -223,7 +223,7 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.scheduledStartTime')"
+                        :label="$t('assemblyPlanning.scheduledStartTime')"
                         type="datetime-local"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-calendar-check-outline"
@@ -267,7 +267,7 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('planning.markAsStar')"
+                      :label="$t('assemblyPlanning.markAsStar')"
                       :disabled="saving"
                       v-model="plan.starred"
                     ></v-checkbox>
@@ -275,14 +275,14 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('planning.markAsTrial')"
+                      :label="$t('assemblyPlanning.markAsTrial')"
                       :disabled="saving || inProgress"
                       v-model="plan.trial"
                     ></v-checkbox>
                   </v-col>
                 </v-row>
                 <div>
-                  {{ $t('planning.estimatedEnd') }}
+                  {{ $t('assemblyPlanning.estimatedEnd') }}
                   <strong>{{ estimatedEndDisplay }}</strong>
                 </div>
               </v-card-text>
@@ -294,7 +294,7 @@
                   :disabled="saving"
                   @click="exit"
                 >
-                  {{ $t('planning.exit') }}
+                  {{ $t('assemblyPlanning.exit') }}
                 </v-btn>
                 <v-spacer></v-spacer>
                 <v-btn
@@ -303,7 +303,7 @@
                   :loading="saving || !selectedPart || !plan.plannedquantity  || !plan.remark"
                   type="submit"
                 >
-                  {{ $t('planning.saveExit') }}
+                  {{ $t('assemblyPlanning.saveExit') }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -327,9 +327,9 @@ export default {
     return {
       dialog: false,
       headers: [
-        { text: this.$t('planning.part'), value: 'partname' },
-        { text: this.$t('planning.activeCavity'), value: 'activecavity' },
-        { text: this.$t('planning.quantity'), value: 'plannedquantity' },
+        { text: this.$t('assemblyPlanning.part'), value: 'partname' },
+        { text: this.$t('assemblyPlanning.activeCavity'), value: 'activecavity' },
+        { text: this.$t('assemblyPlanning.quantity'), value: 'plannedquantity' },
       ],
       editParams: false,
       saving: false,

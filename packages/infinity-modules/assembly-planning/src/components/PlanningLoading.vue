@@ -14,7 +14,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('planning.fetching') }}
+          {{ $t('assemblyPlanning.fetching') }}
         </span>
       </v-col>
     </v-row>

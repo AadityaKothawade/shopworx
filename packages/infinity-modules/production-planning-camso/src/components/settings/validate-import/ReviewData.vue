@@ -6,7 +6,7 @@
     >
       <v-expansion-panel v-if="requiredData">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.requiredData', requiredData.length) }}
+          {{ $tc('planningCamso.setup.importMaster.requiredData', requiredData.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in requiredData" :key="n">{{ data }}</div>
@@ -14,7 +14,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidPartMatrix && invalidPartMatrix.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.invalidPartMatrix', invalidPartMatrix.length) }}
+          {{ $tc('planningCamso.setup.importMaster.invalidPartMatrix', invalidPartMatrix.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in invalidPartMatrix" :key="n">Row: {{ data.row }}</div>
@@ -22,7 +22,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidDataTypes && invalidDataTypes.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.invalidDataType', invalidDataTypes.length) }}
+          {{ $tc('planningCamso.setup.importMaster.invalidDataType', invalidDataTypes.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in invalidDataTypes" :key="n">{{ data }}</div>

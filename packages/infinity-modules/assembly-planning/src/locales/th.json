@@ -1,5 +1,5 @@
 {
-  "planning": {
+  "assemblyPlanning": {
     "setup": {
       "counter": "ขั้นตอน {current} จาก {total}",
       "importMaster": {

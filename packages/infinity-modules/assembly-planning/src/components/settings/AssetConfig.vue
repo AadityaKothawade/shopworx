@@ -8,7 +8,7 @@
       hide-details
       v-model="search"
       prepend-inner-icon="$search"
-      :label="$t('planning.filterAssets')"
+      :label="$t('assemblyPlanning.filterAssets')"
     ></v-text-field>
     <v-data-table
       dense
@@ -23,13 +23,13 @@
       :custom-filter="filterAssets"
     >
       <template #loading>
-        {{ $t('planning.fetchingAsset') }}
+        {{ $t('assemblyPlanning.fetchingAsset') }}
       </template>
       <template #no-data>
-        {{ $t('planning.noAsset') }}
+        {{ $t('assemblyPlanning.noAsset') }}
       </template>
       <template #no-results>
-        {{ $t('planning.noAssetResult', { search }) }}
+        {{ $t('assemblyPlanning.noAssetResult', { search }) }}
       </template>
     <!-- eslint-disable-next-line -->
       <template #item.machinename="{ item }">
@@ -76,17 +76,17 @@ export default {
       loading: false,
       headers: [
         {
-          text: this.$t('planning.asset'),
+          text: this.$t('assemblyPlanning.asset'),
           value: 'machinename',
           width: '60%',
         },
         {
-          text: this.$t('planning.autoPlanStart'),
+          text: this.$t('assemblyPlanning.autoPlanStart'),
           value: 'manualplanstart',
           sortable: false,
         },
         {
-          text: this.$t('planning.autoPlanComplete'),
+          text: this.$t('assemblyPlanning.autoPlanComplete'),
           value: 'manualplanstop',
           sortable: false,
         },
