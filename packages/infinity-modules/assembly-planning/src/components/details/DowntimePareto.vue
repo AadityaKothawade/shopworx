@@ -4,7 +4,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ $t('planning.totalDowntime', { qty: totalDowntime }) }}
+      {{ $t('assemblyPlanning.totalDowntime', { qty: totalDowntime }) }}
     </v-card-title>
     <v-card-text>
       <highcharts

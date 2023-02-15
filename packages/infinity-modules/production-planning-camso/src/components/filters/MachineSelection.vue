@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('planning.machine')"
+    :label="$t('planningCamso.machine')"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('planning.machine')"
+    :label="$t('planningCamso.machine')"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"
@@ -49,7 +49,7 @@ export default {
       let machines = [];
       if (this.machineList && this.machineList.length) {
         machines = [{
-          name: this.$t('planning.allMachines'),
+          name: this.$t('planningCamso.allMachines'),
           value: 'All',
         }, ...this.machineList];
       }

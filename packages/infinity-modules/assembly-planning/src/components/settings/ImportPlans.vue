@@ -15,7 +15,7 @@
             small
             v-text="'mdi-download-outline'"
           ></v-icon>
-        {{ $t('planning.downloadCsvTemplate') }}
+        {{ $t('assemblyPlanning.downloadCsvTemplate') }}
         </v-btn>
       </span>
     </portal>
@@ -25,14 +25,14 @@
         hide-details
         single-line
         ref="fileupload"
-        :label="$t('planning.selectFile')"
+        :label="$t('assemblyPlanning.selectFile')"
         prepend-inner-icon="mdi-upload-outline"
         prepend-icon=""
         @change="onFileChanged"
       ></v-file-input>
     </v-responsive>
     <div class="caption">
-      {{ $t('planning.importHint') }}
+      {{ $t('assemblyPlanning.importHint') }}
     </div>
     <div v-if="fileImported" class="mt-4">
       <div class="mb-2">
@@ -59,7 +59,7 @@
       :disabled="loading || error || !file"
       @click="importRecords"
     >
-      {{ $t('planning.import') }}
+      {{ $t('assemblyPlanning.import') }}
     </v-btn>
   </div>
 </template>
@@ -258,7 +258,7 @@ export default {
       this.loading = false;
     },
     async mapFile() {
-      this.message = this.$i18n.t('planning.setup.importMaster.parsing');
+      this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.parsing');
       if (this.file) {
         const csvParser = new CSVParser();
         try {
@@ -269,24 +269,24 @@ export default {
           if (this.importedColumns && this.importedColumns.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('planning.setup.importMaster.missingHeaders');
+            this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.missingHeaders');
           } else if (this.importedRows && this.importedRows.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('planning.setup.importMaster.missingData');
+            this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.missingData');
           }
         } catch (e) {
           this.error = true;
-          this.message = this.$i18n.t('planning.setup.importMaster.fileUnparsable');
+          this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.fileUnparsable');
         }
       } else {
         this.error = true;
-        this.message = this.$i18n.t('planning.setup.importMaster.fileNotFound', { file: this.expectedFileName });
+        this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.fileNotFound', { file: this.expectedFileName });
         this.message = `File ${this.expectedFileName} not found!`;
       }
     },
     mapColumns() {
-      this.message = this.$i18n.t('planning.setup.importMaster.mapping');
+      this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.mapping');
       this.matchedColumns = this.importedColumns.map((column) => {
         const matchedTag = this.masterTags.find((tag) => tag.tagDescription === column);
         let tagName = null;
