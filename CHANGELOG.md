@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+
+### Bug Fixes
+
+* **opw-assembly-dashboard:** SWX4-I1163 | changed chart pie to pareto chart ([e8ccb77](https://bitbucket.org/entrib/shopworx/commits/e8ccb777fb6a2b1a71e1313ca29f675bd14819d0))
+* **production-planning:** added decimal support for activecavity, familyactivecavity ([77bda8c](https://bitbucket.org/entrib/shopworx/commits/77bda8cd496d1adf3f5d7172dba0b137f2ce39ca))
+* **sop-dashboard:** SWX4-I1172 | OPW | SOP Dashboard | PDF not visible on TV Dashboard (Android) ([1a0defe](https://bitbucket.org/entrib/shopworx/commits/1a0defeb639d235fe69af56586c0384e57ff75d5))
+
+
+### Features
+
+* **management-trend-dashboard:** SWX4-I1073 | Vista OSI : Management Trends Dashboard ([98e49bc](https://bitbucket.org/entrib/shopworx/commits/98e49bc64f59079c3de497232a551ea64b7d0e5d))
+
+
+
+
+
 ## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
 
 
