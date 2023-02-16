@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+
+### Bug Fixes
+
+* **sop-dashboard:** SWX4-I1172 | OPW | SOP Dashboard | PDF not visible on TV Dashboard (Android) ([1a0defe](https://bitbucket.org/entrib/shopworx/commits/1a0defeb639d235fe69af56586c0384e57ff75d5))
+
+
+
+
+
 ## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
 
 

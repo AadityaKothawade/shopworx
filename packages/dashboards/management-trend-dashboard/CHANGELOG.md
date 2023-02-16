@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+
+### Features
+
+* **management-trend-dashboard:** SWX4-I1073 | Vista OSI : Management Trends Dashboard ([98e49bc](https://bitbucket.org/entrib/shopworx/commits/98e49bc64f59079c3de497232a551ea64b7d0e5d))
+
+
+
+
+
 ## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
 
 **Note:** Version bump only for package @shopworx/management-trend-dashboard
