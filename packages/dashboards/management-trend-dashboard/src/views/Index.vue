@@ -11,10 +11,7 @@
 </template>
 
 <script>
-import {
-  mapState,
-} from 'vuex';
-
+import { mapState } from 'vuex';
 import ConfigDrawer from '../components/ConfigDrawer.vue';
 import DashboardLoading from '../components/DashboardLoading.vue';
 

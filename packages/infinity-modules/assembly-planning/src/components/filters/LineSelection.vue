@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('planning.line')"
+    :label="$t('assemblyPlanning.line')"
     v-model="line"
     :items="lines"
     prepend-inner-icon="mdi-crosshairs"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('planning.line')"
+    :label="$t('assemblyPlanning.line')"
     v-model="line"
     :items="lines"
     prepend-inner-icon="mdi-crosshairs"
@@ -52,7 +52,7 @@ export default {
           lines = [...this.lineList];
         } else {
           lines = [{
-            name: this.$t('planning.allLines'),
+            name: this.$t('assemblyPlanning.allLines'),
             value: 'All',
           }, ...this.lineList];
         }

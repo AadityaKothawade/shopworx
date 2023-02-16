@@ -101,26 +101,26 @@ export default {
       headers: [
         { text: '', value: 'drag' },
         {
-          text: this.$t('planning.executionOrder'),
+          text: this.$t('planningCamso.executionOrder'),
           value: 'sortindex',
           width: '5%',
         },
-        { text: this.$t('planning.plan'), value: 'planid' },
+        { text: this.$t('planningCamso.plan'), value: 'planid' },
         {
-          text: this.$t('planning.part'),
+          text: this.$t('planningCamso.part'),
           value: 'partnumber',
         },
         {
-          text: this.$t('planning.partname'),
+          text: this.$t('planningCamso.partname'),
           value: 'partname',
         },
         {
-          text: this.$t('planning.plannedQty'),
+          text: this.$t('planningCamso.plannedQty'),
           value: 'plannedquantity',
         },
-        { text: this.$t('planning.planStart'), value: 'scheduledstart' },
+        { text: this.$t('planningCamso.planStart'), value: 'scheduledstart' },
         {
-          text: this.$t('planning.action'),
+          text: this.$t('planningCamso.action'),
           value: 'action',
           sortable: false,
           width: '15%',

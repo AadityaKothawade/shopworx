@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+
+### Bug Fixes
+
+* **opw-assembly-dashboard:** SWX4-I1163 | changed chart pie to pareto chart ([e8ccb77](https://bitbucket.org/entrib/shopworx/commits/e8ccb777fb6a2b1a71e1313ca29f675bd14819d0))
+
+
+
+
+
 ## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
 
 **Note:** Version bump only for package @shopworx/assembly-dashboard

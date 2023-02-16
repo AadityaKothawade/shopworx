@@ -1,7 +1,7 @@
 <template>
   <v-checkbox
     class="ma-0 pa-0"
-    :label="$t('planning.starredPlans')"
+    :label="$t('assemblyPlanning.starredPlans')"
     v-model="starred"
   ></v-checkbox>
 </template>

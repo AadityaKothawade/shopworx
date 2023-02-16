@@ -25,10 +25,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('planning.loadingTitle') }}
+            {{ $t('planningCamso.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('planning.fetchingPlan') }}
+            {{ $t('planningCamso.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>

@@ -54,21 +54,21 @@ export default {
     return {
       headers: [
         { text: '', value: 'status' },
-        { text: this.$t('planning.plan'), value: 'planid' },
-        { text: this.$t('planning.machine'), value: 'machinename' },
+        { text: this.$t('planningCamso.plan'), value: 'planid' },
+        { text: this.$t('planningCamso.machine'), value: 'machinename' },
         {
-          text: this.$t('planning.partnumber'),
+          text: this.$t('planningCamso.partnumber'),
           value: 'partnumber',
         },
         {
-          text: this.$t('planning.partname'),
+          text: this.$t('planningCamso.partname'),
           value: 'partname',
           width: '20%',
         },
-        { text: this.$t('planning.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('planning.planStart'), value: 'actualstart' },
+        { text: this.$t('planningCamso.plannedQty'), value: 'plannedquantity' },
+        { text: this.$t('planningCamso.planStart'), value: 'actualstart' },
         {
-          text: this.$t('planning.action'),
+          text: this.$t('planningCamso.action'),
           value: 'action',
           sortable: false,
           width: '15%',

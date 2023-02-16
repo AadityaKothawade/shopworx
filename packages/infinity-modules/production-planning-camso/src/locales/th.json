@@ -1,5 +1,5 @@
 {
-  "planning": {
+  "planningCamso": {
     "setup": {
       "counter": "ขั้นตอน {current} จาก {total}",
       "importMaster": {

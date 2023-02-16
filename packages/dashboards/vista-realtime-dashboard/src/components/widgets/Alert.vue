@@ -26,18 +26,6 @@
       >
         Chiller Temperature out of limit: 8.4
       </div>
-      <div
-        class="font-weight-bold"
-        :style="`font-size: calc(${scale} * 0.9rem);`"
-      >
-        Chiller Temperature out of limit: 8.4
-      </div>
-      <div
-        class="font-weight-bold"
-        :style="`font-size: calc(${scale} * 0.9rem);`"
-      >
-        Chiller Temperature out of limit: 8.4
-      </div>
     </v-card-text>
   </v-card>
 </template>

@@ -6,7 +6,7 @@
     >
       <v-expansion-panel v-if="requiredData">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.requiredData', requiredData.length) }}
+          {{ $tc('assemblyPlanning.setup.importMaster.requiredData', requiredData.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in requiredData" :key="n">{{ data }}</div>
@@ -14,7 +14,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="duplicateColumnData && duplicateColumnData.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.duplicateData', duplicateColumnData.length) }}
+          {{ $tc('assemblyPlanning.setup.importMaster.duplicateData', duplicateColumnData.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in duplicateColumnData" :key="n">{{ data }}</div>
@@ -22,7 +22,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidDataTypes && invalidDataTypes.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('planning.setup.importMaster.invalidDataType', invalidDataTypes.length) }}
+          {{ $tc('assemblyPlanning.setup.importMaster.invalidDataType', invalidDataTypes.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in invalidDataTypes" :key="n">{{ data }}</div>

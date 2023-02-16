@@ -31,7 +31,7 @@
             class="text-none"
             color="primary"
           >
-            {{ $t('planning.update') }}
+            {{ $t('assemblyPlanning.update') }}
           </v-btn>
         </v-card-actions>
       </v-card>
