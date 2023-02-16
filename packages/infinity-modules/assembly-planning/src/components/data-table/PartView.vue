@@ -54,36 +54,36 @@ export default {
     return {
       headers: [
         { text: '', value: 'status' },
-        { text: this.$t('planning.plan'), value: 'planid' },
+        { text: this.$t('assemblyPlanning.plan'), value: 'planid' },
         {
-          text: this.$t('planning.model'),
+          text: this.$t('assemblyPlanning.model'),
           value: 'model',
           width: '10%',
         },
         {
-          text: this.$t('planning.variant'),
+          text: this.$t('assemblyPlanning.variant'),
           value: 'variant',
           width: '10%',
         },
         {
-          text: this.$t('planning.customer'),
+          text: this.$t('assemblyPlanning.customer'),
           value: 'customer',
           width: '10%',
         },
         {
-          text: this.$t('planning.remark'),
+          text: this.$t('assemblyPlanning.remark'),
           value: 'remark',
           width: '10%',
         },
         {
-          text: this.$t('planning.line'),
+          text: this.$t('assemblyPlanning.line'),
           value: 'linename',
           width: '15%',
         },
-        { text: this.$t('planning.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('planning.planStart'), value: 'actualstart' },
+        { text: this.$t('assemblyPlanning.plannedQty'), value: 'plannedquantity' },
+        { text: this.$t('assemblyPlanning.planStart'), value: 'actualstart' },
         {
-          text: this.$t('planning.action'),
+          text: this.$t('assemblyPlanning.action'),
           value: 'action',
           sortable: false,
           width: '20%',

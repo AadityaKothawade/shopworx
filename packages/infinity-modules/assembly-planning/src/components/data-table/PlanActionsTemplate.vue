@@ -20,7 +20,7 @@
           <v-icon>mdi-pencil-outline</v-icon>
         </v-btn>
       </template>
-      {{ $t('planning.editPlan') }}
+      {{ $t('assemblyPlanning.editPlan') }}
     </v-tooltip>
     <v-tooltip bottom>
       <template #activator="{ on, attrs }">
@@ -36,7 +36,7 @@
           <v-icon>mdi-content-copy</v-icon>
         </v-btn>
       </template>
-      {{ $t('planning.duplicatePlan') }}
+      {{ $t('assemblyPlanning.duplicatePlan') }}
     </v-tooltip>
     <abort-plan
       v-if="inProgress"

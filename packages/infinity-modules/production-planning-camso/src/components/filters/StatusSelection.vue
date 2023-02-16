@@ -7,7 +7,7 @@
     item-text="name"
     v-model="status"
     :items="statusList"
-    :label="$t('planning.status')"
+    :label="$t('planningCamso.status')"
     prepend-inner-icon="mdi-list-status"
   >
     <template #selection="{ item, attrs, selected }">
@@ -37,16 +37,16 @@ export default {
   data() {
     return {
       statusList: [{
-        name: this.$t('planning.inProgress'),
+        name: this.$t('planningCamso.inProgress'),
         value: 'inProgress',
       }, {
-        name: this.$t('planning.notStarted'),
+        name: this.$t('planningCamso.notStarted'),
         value: 'notStarted',
       }, {
-        name: this.$t('planning.complete'),
+        name: this.$t('planningCamso.complete'),
         value: 'complete',
       }, {
-        name: this.$t('planning.abort'),
+        name: this.$t('planningCamso.abort'),
         value: 'abort',
       }],
     };

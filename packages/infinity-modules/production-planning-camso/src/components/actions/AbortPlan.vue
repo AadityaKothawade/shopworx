@@ -12,7 +12,7 @@
         <v-icon>mdi-close-octagon-outline</v-icon>
       </v-btn>
     </template>
-    {{ $t('planning.abortPlan') }}
+    {{ $t('planningCamso.abortPlan') }}
   </v-tooltip>
 </template>
 
@@ -42,8 +42,8 @@ export default {
     ]),
     async updatePlan() {
       if (await this.$root.$confirm.open(
-        this.$t('planning.confirmAbortTitle'),
-        this.$t('planning.confirmAbortSubtitle', { id: this.planId }),
+        this.$t('planningCamso.confirmAbortTitle'),
+        this.$t('planningCamso.confirmAbortSubtitle', { id: this.planId }),
       )) {
         await this.updatePlanByPlanId({
           planId: this.planId,

@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('planning.part')"
+    :label="$t('planningCamso.part')"
     v-model="part"
     :items="parts"
     prepend-inner-icon="$production"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('planning.part')"
+    :label="$t('planningCamso.part')"
     v-model="part"
     :items="parts"
     prepend-inner-icon="$production"
@@ -49,7 +49,7 @@ export default {
       let parts = [];
       if (this.partList && this.partList.length) {
         parts = [{
-          name: this.$t('planning.allParts'),
+          name: this.$t('planningCamso.allParts'),
           value: 'All',
         }, ...this.partList];
       }

@@ -12,7 +12,7 @@
         <v-icon v-text="'$delete'"></v-icon>
       </v-btn>
     </template>
-    {{ $t('planning.deletePlan') }}
+    {{ $t('assemblyPlanning.deletePlan') }}
   </v-tooltip>
 </template>
 
@@ -39,8 +39,8 @@ export default {
     ...mapActions('assemblyPlanning', ['deletePlanByPlanId']),
     async deletePlan() {
       if (await this.$root.$confirm.open(
-        this.$t('planning.confirmDeleteTitle'),
-        this.$t('planning.confirmDeleteSubtitle', { id: this.planId }),
+        this.$t('assemblyPlanning.confirmDeleteTitle'),
+        this.$t('assemblyPlanning.confirmDeleteSubtitle', { id: this.planId }),
       )) {
         const deleted = await this.deletePlanByPlanId({
           planId: this.planId,

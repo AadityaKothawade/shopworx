@@ -3,7 +3,7 @@
     <v-responsive :max-width="400">
       <v-autocomplete
         filled
-        :label="$t('planning.part')"
+        :label="$t('assemblyPlanning.part')"
         :items="partList"
         item-text="partname"
         return-object
@@ -28,7 +28,7 @@
       class="mt-4"
       v-model="search"
       prepend-inner-icon="$search"
-      :label="$t('planning.filterPartMatrix')"
+      :label="$t('assemblyPlanning.filterPartMatrix')"
     ></v-text-field>
     <v-data-table
       :items="partMatrixList"
@@ -46,13 +46,13 @@
       :custom-filter="filterMatrix"
     >
       <template #loading>
-        {{ $t('planning.fetchingMatrix') }}
+        {{ $t('assemblyPlanning.fetchingMatrix') }}
       </template>
       <template #no-data>
-        {{ $t('planning.noMatrix') }}
+        {{ $t('assemblyPlanning.noMatrix') }}
       </template>
       <template #no-results>
-        {{ $t('planning.noMatrixResult', { search }) }}
+        {{ $t('assemblyPlanning.noMatrixResult', { search }) }}
       </template>
       <template #expanded-item="{ headers, item }">
         <td :colspan="headers.length">
@@ -89,7 +89,7 @@ export default {
       partMatrixList: [],
       loading: false,
       headers: [{
-        text: this.$t('planning.machine'),
+        text: this.$t('assemblyPlanning.machine'),
         value: 'machinename',
       }],
       partMatrixFields: [],

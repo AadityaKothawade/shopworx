@@ -18,13 +18,13 @@
     <v-card-text>
       <template v-if="status === 'notStarted'">
         <div class="mt-4">
-        {{ $t('planning.scheduledStart') }}
+        {{ $t('assemblyPlanning.scheduledStart') }}
         </div>
         <div class="title white--text">
           {{ scheduledstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.scheduledEnd') }}
+        {{ $t('assemblyPlanning.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -32,13 +32,13 @@
       </template>
       <template v-else-if="status === 'inProgress'">
         <div class="mt-4">
-        {{ $t('planning.actualStart') }}
+        {{ $t('assemblyPlanning.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.scheduledEnd') }}
+        {{ $t('assemblyPlanning.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -46,13 +46,13 @@
       </template>
       <template v-else>
         <div class="mt-4">
-        {{ $t('planning.actualStart') }}
+        {{ $t('assemblyPlanning.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('planning.actualEnd') }}
+        {{ $t('assemblyPlanning.actualEnd') }}
         </div>
         <div class="title white--text">
           {{ actualend }}
@@ -61,31 +61,31 @@
       <v-row class="mt-4">
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.planCt') }}
+        {{ $t('assemblyPlanning.planCt') }}
           </div>
           <div class="title white--text">
-            {{ planCt }} {{ $t('planning.secs') }}
+            {{ planCt }} {{ $t('assemblyPlanning.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.standardCt') }}
+        {{ $t('assemblyPlanning.standardCt') }}
           </div>
           <div class="title white--text">
-            {{ standardCt }} {{ $t('planning.secs') }}
+            {{ standardCt }} {{ $t('assemblyPlanning.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('planning.averageCt') }}
+        {{ $t('assemblyPlanning.averageCt') }}
           </div>
           <div class="title white--text">
-            {{ averageCt }} {{ $t('planning.secs') }}
+            {{ averageCt }} {{ $t('assemblyPlanning.secs') }}
           </div>
         </v-col>
         <v-col cols="4">
           <div>
-            {{ $t('planning.runtime') }}
+            {{ $t('assemblyPlanning.runtime') }}
           </div>
           <div class="title white--text">
             {{ runtime }}
@@ -93,7 +93,7 @@
         </v-col>
         <v-col cols="4" v-if="purgedShots">
           <div>
-            {{ $t('planning.purgedShots') }}
+            {{ $t('assemblyPlanning.purgedShots') }}
           </div>
           <div class="title white--text">
             {{ purgedShots }}
@@ -101,7 +101,7 @@
         </v-col>
         <v-col cols="4" v-if="purgedRuntime">
           <div>
-            {{ $t('planning.purgedRuntime') }}
+            {{ $t('assemblyPlanning.purgedRuntime') }}
           </div>
           <div class="title white--text">
             {{ purgedRuntimeText }}
@@ -109,7 +109,7 @@
         </v-col>
         <v-col cols="4" v-if="isPress">
           <div>
-            {{ $t('planning.strokes') }}
+            {{ $t('assemblyPlanning.strokes') }}
           </div>
           <div class="title white--text">
             {{ strokes }}

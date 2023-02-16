@@ -39,18 +39,6 @@
             <td>93.2%</td>
             <td>91.2%</td>
           </tr>
-          <tr style="color: #fff;">
-            <td>GDL1234N52</td>
-            <td>92.8%</td>
-            <td>93.2%</td>
-            <td>91.2%</td>
-          </tr>
-          <tr style="color: #fff;">
-            <td>GDL1234N53</td>
-            <td>92.8%</td>
-            <td>93.2%</td>
-            <td>91.2%</td>
-          </tr>
         </table>
       </div>
     </v-card-text>

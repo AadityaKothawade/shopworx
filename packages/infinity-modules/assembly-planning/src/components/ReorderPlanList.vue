@@ -98,43 +98,43 @@ export default {
       headers: [
         { text: '', value: 'drag' },
         {
-          text: this.$t('planning.executionOrder'),
+          text: this.$t('assemblyPlanning.executionOrder'),
           value: 'sortindex',
           width: '5%',
         },
-        { text: this.$t('planning.plan'), value: 'planid' },
+        { text: this.$t('assemblyPlanning.plan'), value: 'planid' },
         {
-          text: this.$t('planning.model'),
+          text: this.$t('assemblyPlanning.model'),
           value: 'model',
           width: '10%',
         },
         {
-          text: this.$t('planning.variant'),
+          text: this.$t('assemblyPlanning.variant'),
           value: 'variant',
           width: '10%',
         },
         {
-          text: this.$t('planning.customer'),
+          text: this.$t('assemblyPlanning.customer'),
           value: 'customer',
           width: '10%',
         },
         {
-          text: this.$t('planning.remark'),
+          text: this.$t('assemblyPlanning.remark'),
           value: 'remark',
           width: '10%',
         },
         {
-          text: this.$t('planning.part'),
+          text: this.$t('assemblyPlanning.part'),
           value: 'partname',
           width: '25%',
         },
         {
-          text: this.$t('planning.plannedQty'),
+          text: this.$t('assemblyPlanning.plannedQty'),
           value: 'plannedquantity',
         },
-        { text: this.$t('planning.planStart'), value: 'scheduledstart' },
+        { text: this.$t('assemblyPlanning.planStart'), value: 'scheduledstart' },
         {
-          text: this.$t('planning.action'),
+          text: this.$t('assemblyPlanning.action'),
           value: 'action',
           sortable: false,
           width: '20%',

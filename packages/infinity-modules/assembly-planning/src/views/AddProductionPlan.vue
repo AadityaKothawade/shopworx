@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('planning.addPlan') }}</span>
+      <span>{{ $t('assemblyPlanning.addPlan') }}</span>
       <v-btn
         small
         outlined
@@ -13,7 +13,7 @@
         v-if="!isMobile"
         class="text-none ml-2"
       >
-        {{ $t('planning.importPlan') }}
+        {{ $t('assemblyPlanning.importPlan') }}
       </v-btn>
     </portal>
     <v-container fill-height v-if="loading">
@@ -31,10 +31,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('planning.loadingTitle') }}
+            {{ $t('assemblyPlanning.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('planning.fetchingPlan') }}
+            {{ $t('assemblyPlanning.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>

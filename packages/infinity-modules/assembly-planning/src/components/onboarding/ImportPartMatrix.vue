@@ -3,11 +3,11 @@
     <v-window v-model="window">
       <v-window-item :value="0">
         <div class="headline mb-4">
-          {{ $t('planning.setup.importMaster.title1') }}
+          {{ $t('assemblyPlanning.setup.importMaster.title1') }}
           <span class="primary--text font-weight-medium">
-            {{ $t('planning.setup.importMaster.title2') }}
+            {{ $t('assemblyPlanning.setup.importMaster.title2') }}
           </span>
-          {{ $t('planning.setup.importMaster.title3') }}
+          {{ $t('assemblyPlanning.setup.importMaster.title3') }}
         </div>
         <v-btn
           block
@@ -21,7 +21,7 @@
             left
             v-text="'$upload'"
           ></v-icon>
-          {{ $t('planning.setup.importMaster.import') }}
+          {{ $t('assemblyPlanning.setup.importMaster.import') }}
         </v-btn>
         <input
           multiple
@@ -34,25 +34,25 @@
         >
         <div class="subheading my-2" v-if="downloading">
           <v-progress-circular indeterminate></v-progress-circular>
-          {{ $t('planning.setup.importMaster.downloading') }}
+          {{ $t('assemblyPlanning.setup.importMaster.downloading') }}
         </div>
         <div class="subheading my-2" v-else-if="error">
-          {{ $t('planning.setup.importMaster.downloadError') }}
+          {{ $t('assemblyPlanning.setup.importMaster.downloadError') }}
           <a
             @click="downloadZip"
             id="downloadTemplates"
             class="primary--text font-weight-medium"
           >
-            {{ $t('planning.setup.importMaster.retryDownload') }}
+            {{ $t('assemblyPlanning.setup.importMaster.retryDownload') }}
           </a>
         </div>
         <div class="subheading my-2" v-else>
-          {{ $t('planning.setup.importMaster.download') }}
+          {{ $t('assemblyPlanning.setup.importMaster.download') }}
           <a
             @click="downloadZip"
             class="primary--text font-weight-medium"
           >
-            {{ $t('planning.setup.importMaster.downloadLink') }}
+            {{ $t('assemblyPlanning.setup.importMaster.downloadLink') }}
           </a>
         </div>
       </v-window-item>
