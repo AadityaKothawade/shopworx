@@ -365,7 +365,8 @@
     "assemblyPlanning": "Assembly Planning",
     "fileManager": "File Manager",
     "sopDashboard": "SOP Dashboard",
-    "assemblyDashboard": "Assembly Dashboard"
+    "assemblyDashboard": "Assembly Dashboard",
+    "sales": "Sales"
   },
   "account": {
     "account": "Account",
