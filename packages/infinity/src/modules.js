@@ -38,6 +38,7 @@ import AssemblyPlanning from '@shopworx/assembly-planning';
 import FileManager from '@shopworx/file-manager';
 import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '@shopworx/machine';
+import Sales from '@shopworx/sales';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -258,6 +259,12 @@ Vue.use(AssemblyPlanning, {
 });
 
 Vue.use(FileManager, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Sales, {
   router,
   store,
   i18n,

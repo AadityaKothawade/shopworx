@@ -45,6 +45,7 @@
 		"@shopworx/report-viewer": "^4.5.6",
 		"@shopworx/rework-operation": "^4.5.6",
 		"@shopworx/roadmap-management": "^4.5.6",
+		"@shopworx/sales": "^4.5.6",
 		"@shopworx/services": "^4.5.6",
 		"@shopworx/setup": "^4.5.6",
 		"@shopworx/solution": "^4.5.6",
