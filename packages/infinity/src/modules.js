@@ -39,6 +39,7 @@ import FileManager from '@shopworx/file-manager';
 import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '@shopworx/machine';
 import Sales from '@shopworx/sales';
+import Planning from '@shopworx/planning';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -265,6 +266,12 @@ Vue.use(FileManager, {
 });
 
 Vue.use(Sales, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Planning, {
   router,
   store,
   i18n,
