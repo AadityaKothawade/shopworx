@@ -36,6 +36,7 @@ import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import AssemblyPlanning from '@shopworx/assembly-planning';
 import FileManager from '@shopworx/file-manager';
+import ProductionPlanningVista from '@shopworx/production-planning-vista';
 import ManpowerLog from '@shopworx/manpower-log';
 import Machine from '@shopworx/machine';
 import store from './store';
@@ -258,6 +259,12 @@ Vue.use(AssemblyPlanning, {
 });
 
 Vue.use(FileManager, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionPlanningVista, {
   router,
   store,
   i18n,
