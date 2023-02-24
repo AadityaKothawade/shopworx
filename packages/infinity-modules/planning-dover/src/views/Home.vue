@@ -22,10 +22,9 @@
       </v-toolbar>
     </portal>
     <v-row class="pt-4 px-4">
-      <v-col cols="12" xl="9" class="text-justify">
-        <base-loading v-if="loading"></base-loading>
+      <v-col cols="12" class="text-justify">
         <no-result v-if="false"></no-result>
-        <v-form @submit.prevent="search">
+        <v-form @submit.prevent="search" style="position: relative; padding-top: 8px;" class="">
           <div class="d-flex">
             <v-text-field
               label="PO Number"
@@ -39,33 +38,38 @@
               x-large
               depressed
               type="submit"
-              style="height: 56px; position: absolute; right: 16px; top: 16px;"
+              style="height: 56px; position: absolute; right: 0px; top: 8px;"
             >
               Search
             </v-btn>
           </div>
         </v-form>
       </v-col>
+      <v-col cols="12" class="text-justify">
+        <InfoCard :loading="loading" :salesData="salesData"/>
+        <v-card>
+          <v-card-text>Form Here</v-card-text>
+        </v-card>
+      </v-col>
     </v-row>
   </div>
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
-import BaseLoading from '../components/base/loading.vue';
+import { mapActions } from 'vuex';
+import InfoCard from '../components/InfoCard.vue';
 import NoResult from '../components/base/NoResult.vue';
-import { sales } from '../components/salesform.json';
+// import { sales } from '../components/salesform.json';
 
 export default {
   name: 'Home',
   components: {
-    BaseLoading,
     NoResult,
+    InfoCard,
   },
   data() {
     return {
-      headers: [],
-      salesData: {},
+      salesData: null,
       loading: false,
       searchquery: '',
     };
@@ -73,24 +77,19 @@ export default {
   computed: {
   },
   mounted() {
-    this.setHeader();
-    // this.fetchData();
-    // this.setExtendedHeader(true);
   },
   methods: {
     ...mapActions('planning', ['getRecords']),
-    ...mapMutations('helper', ['setExtendedHeader']),
     async search() {
+      this.loading = true;
       const query = `?query=ponumber=="${this.searchquery}"`;
-      this.salesData = await this.getRecords({ element: 'sales', queryparam: query })[0];
-    },
-    setHeader() {
-      const filteredData = sales.fields.filter((v) => !v.hidefromtable);
-      this.headers = filteredData.map((v) => ({
-        text: v.lable,
-        value: v.key,
-        sortable: false,
-      }));
+      const salesData = await this.getRecords({ element: 'sales', queryparam: query });
+      if (salesData.length) {
+        [this.salesData] = salesData;
+      } else {
+        this.salesData = null;
+      }
+      this.loading = false;
     },
   },
 };
