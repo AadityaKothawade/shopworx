@@ -120,6 +120,7 @@ export default {
       delete supplier.createdTimestamp;
       delete supplier.modifiedtimestamp;
       delete supplier.questions;
+      delete supplier.delaytime;
       supplier.suppliername = supplier.suppliername ? supplier.suppliername : supplier.partname;
 
       const formData = {

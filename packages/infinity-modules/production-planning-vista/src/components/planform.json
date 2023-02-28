@@ -7,7 +7,7 @@
 				"key": "suppliername",
 				"inputtype": "select",
 				"element": "partmatrix",
-        		"itemText": "partname",
+        		"itemText": "suppliername",
 				"required": true,
 				"returnObject": true,
 				"cols": 4
