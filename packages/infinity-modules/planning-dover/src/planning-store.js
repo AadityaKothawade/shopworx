@@ -79,7 +79,6 @@ export default ({
       return created;
     },
     getRecords: async ({ dispatch }, { element, queryparam }) => {
-      console.log('adsf', queryparam);
       const records = await dispatch(
         'element/getRecords',
         {
