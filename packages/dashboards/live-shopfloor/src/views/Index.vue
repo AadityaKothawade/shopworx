@@ -125,6 +125,7 @@ export default {
       'currentTime',
       'themes',
       'views',
+      'selectedFields',
     ]),
   },
   methods: {
@@ -159,11 +160,14 @@ export default {
         config = JSON.stringify(this.config);
       }
       theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
+      view = localStorage.getItem('live-shopfloor-view') !== null || '' ? localStorage.getItem('live-shopfloor-view') : view;
+      const fields = localStorage.getItem('selectedFields') !== null || '' ? localStorage.getItem('selectedFields') && localStorage.getItem('selectedFields').split(',') : this.selectedFields;
       const payload = {
         ...query,
         config,
         theme,
         view,
+        fields,
       };
       this.$router.replace({ query: payload }).catch(() => {});
       this.setConfig(JSON.parse(config));

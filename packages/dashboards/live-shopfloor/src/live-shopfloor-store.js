@@ -39,6 +39,8 @@ export default ({
     selectedView: null,
     selectedDisplay: null,
     selectedTheme: null,
+    selectedFields: [],
+    allFields: null,
     machines: [],
     shifts: [],
     themes: [
@@ -62,6 +64,8 @@ export default ({
     setSelectedView: set('selectedView'),
     setSelectedDisplay: set('selectedDisplay'),
     setSelectedTheme: set('selectedTheme'),
+    setAllFields: set('allFields'),
+    setSelectedFields: set('selectedFields'),
     setDashboardType: set('dashboardType'),
     setMachines: set('machines'),
     setShifts: set('shifts'),
@@ -175,13 +179,28 @@ export default ({
             updatedAt: m.updatedAt || currentTime,
           };
           if (m.production.length) {
-            const { planid } = m.production[0];
+            const { planid, operatorname } = m.production[0];
             machinePayload.planid = planid;
+            machinePayload.operatorname = operatorname;
           }
           const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
           return machineStats;
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
+        const allMachines = sortArray(mappedMachines, 'machinename');
+        console.log('machines', allMachines);
+        if (allMachines && allMachines.length > 0) {
+          const customFields = [];
+          Object.keys(allMachines[0]).forEach((element) => {
+            if (element === 'operatorname') {
+              customFields.push({
+                label: element.charAt().toUpperCase() + element.slice(1),
+                value: element,
+              });
+            }
+          });
+          commit('setAllFields', customFields);
+        }
       } else {
         commit('setMachines', []);
       }

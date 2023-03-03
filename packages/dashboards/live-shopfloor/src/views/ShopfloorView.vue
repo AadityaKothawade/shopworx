@@ -22,7 +22,7 @@
         <v-window
           v-model="window"
           v-if="screens"
-          style="height: 100%"
+          style="height: 100%; margin-top: 1%;"
         >
           <v-window-item
             v-for="(screenData, screen) in screens"

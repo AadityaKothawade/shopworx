@@ -8,7 +8,7 @@
       <v-list-item two-line>
         <v-list-item-content>
           <v-list-item-title class="white--text d-flex justify-space-between">
-            {{ machine.machinename }}
+            {{ machine.machinename }} {{ showOperatorName }}
             <span>
               {{ oeeText }}
             </span>
@@ -117,7 +117,20 @@ export default {
     };
   },
   computed: {
-    ...mapState('shopfloor', ['currentTime']),
+    ...mapState('shopfloor', ['selectedFields', 'currentTime']),
+    showOperatorName() {
+      const { operatorname } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'operatorname');
+        if (index >= 0) {
+          const operator = operatorname !== undefined || '' ? operatorname : '';
+          return operator;
+        }
+      }
+      return '';
+    },
     color() {
       let color = '';
       if (this.machine) {
