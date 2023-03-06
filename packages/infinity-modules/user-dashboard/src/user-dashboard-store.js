@@ -825,7 +825,6 @@ export default ({
     production: ({ productionList, machinesrecord }) => {
       let production = null;
       let sequenceWiseProductionData = null;
-      console.log('productionlist', productionList);
       if (productionList && productionList.length) {
         production = productionList.reduce((result, currentValue) => {
           const {
