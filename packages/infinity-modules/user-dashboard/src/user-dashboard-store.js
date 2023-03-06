@@ -822,8 +822,10 @@ export default ({
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
 
-    production: ({ productionList }) => {
+    production: ({ productionList, machinesrecord }) => {
       let production = null;
+      let sequenceWiseProductionData = null;
+      console.log('productionlist', productionList);
       if (productionList && productionList.length) {
         production = productionList.reduce((result, currentValue) => {
           const {
@@ -850,7 +852,40 @@ export default ({
       if (!production || !Object.keys(production).length) {
         production = null;
       }
-      return production;
+      if (production !== null && machinesrecord && machinesrecord.length) {
+        const sequenceProduction = [];
+        // eslint-disable-next-line no-plusplus
+        for (let index = 0; index < Object.keys(production).length; index++) {
+          const obj = Object.keys(production)[index];
+          const findMachine = machinesrecord.find((ele) => ele.machinename === obj);
+          if (findMachine) {
+            const sequence = findMachine.sequence && findMachine.sequence > 0
+              ? findMachine.sequence - 1
+              : findMachine.sequence;
+            sequenceProduction.push({ [sequence]: obj });
+          }
+        }
+        if (sequenceProduction && sequenceProduction.length) {
+          sequenceProduction.sort((a, b) => {
+            const keyA = Object.keys(a)[0];
+            const keyB = Object.keys(b)[0];
+            return keyA - keyB;
+          });
+          const data = [];
+          // eslint-disable-next-line no-plusplus
+          for (let index = 0; index < sequenceProduction.length; index++) {
+            const obj = sequenceProduction[index];
+            const productionData = Object.keys(production).findIndex((ele) => ele
+            === Object.values(obj)[0]);
+            data.push({ [Object.values(obj)[0]]: Object.values(production)[productionData] });
+          }
+          sequenceWiseProductionData = Object.assign({}, ...data);
+        }
+      }
+      if (!sequenceWiseProductionData || !Object.keys(sequenceWiseProductionData).length) {
+        sequenceWiseProductionData = null;
+      }
+      return sequenceWiseProductionData;
     },
 
     downtime: ({ downtimeList, machinesrecord }) => {
@@ -884,26 +919,28 @@ export default ({
           const obj = Object.keys(downtime)[index];
           const findMachine = machinesrecord.find((ele) => ele.machinename === obj);
           if (findMachine) {
-            const sequence = findMachine.sequence > 0
+            const sequence = findMachine.sequence && findMachine.sequence > 0
               ? findMachine.sequence - 1
               : findMachine.sequence;
             sequenceDowntime.push({ [sequence]: obj });
           }
         }
-        sequenceDowntime.sort((a, b) => {
-          const keyA = Object.keys(a)[0];
-          const keyB = Object.keys(b)[0];
-          return keyA - keyB;
-        });
-        const data = [];
-        // eslint-disable-next-line no-plusplus
-        for (let index = 0; index < sequenceDowntime.length; index++) {
-          const obj = sequenceDowntime[index];
-          const downtimeData = Object.keys(downtime).findIndex((ele) => ele
-          === Object.values(obj)[0]);
-          data.push({ [Object.values(obj)[0]]: Object.values(downtime)[downtimeData] });
+        if (sequenceDowntime && sequenceDowntime.length) {
+          sequenceDowntime.sort((a, b) => {
+            const keyA = Object.keys(a)[0];
+            const keyB = Object.keys(b)[0];
+            return keyA - keyB;
+          });
+          const data = [];
+          // eslint-disable-next-line no-plusplus
+          for (let index = 0; index < sequenceDowntime.length; index++) {
+            const obj = sequenceDowntime[index];
+            const downtimeData = Object.keys(downtime).findIndex((ele) => ele
+            === Object.values(obj)[0]);
+            data.push({ [Object.values(obj)[0]]: Object.values(downtime)[downtimeData] });
+          }
+          sequenceWiseDowntimeData = Object.assign({}, ...data);
         }
-        sequenceWiseDowntimeData = Object.assign({}, ...data);
       }
       if (!sequenceWiseDowntimeData || !Object.keys(sequenceWiseDowntimeData).length) {
         sequenceWiseDowntimeData = null;
