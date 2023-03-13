@@ -109,11 +109,16 @@ export default ({
       }
       return false;
     },
-    getRecords: async ({ dispatch }, elementName) => {
+    getRecords: async ({ dispatch }, { elementName, query }) => {
+      let queryParam = '';
+      if (query) {
+        queryParam = query;
+      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName,
+          query: queryParam,
         },
         { root: true },
       );

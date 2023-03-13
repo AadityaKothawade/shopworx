@@ -14,6 +14,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidPartMatrix && invalidPartMatrix.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
+        <!-- eslint-disable-next-line -->
           {{ $tc('assemblyPlanning.setup.importMaster.invalidPartMatrix', invalidPartMatrix.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>

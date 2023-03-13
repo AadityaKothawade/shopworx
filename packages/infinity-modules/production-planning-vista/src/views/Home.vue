@@ -119,7 +119,7 @@ export default {
     ...mapMutations('helper', ['setExtendedHeader']),
     async fetchData() {
       this.loading = true;
-      const res = await this.getRecords(this.element);
+      const res = await this.getRecords({ elementName: 'planning' });
       if (res) {
         this.planData = res;
       }
@@ -128,7 +128,7 @@ export default {
     async AbortPlan(record) {
       const currentTime = new Date().getTime();
       await this.updateRecordById({
-        elementName: this.element,
+        elementName: 'planning',
         payload: {
           status: 'aborted',
           actualend: currentTime,
@@ -138,7 +138,20 @@ export default {
       this.fetchData();
     },
     async deletePlan(item) {
-      await this.deleteRecordById({ elementName: this.element, id: item._id });
+      const res = await this.getRecords({ elementName: 'receivingdataentry' });
+      if (res) {
+        res.map(async (resObj) => {
+          if (item.lotnumber.includes(resObj.lotnumber)) {
+            await this.updateRecordById({
+              elementName: 'receivingdataentry',
+              payload: { status: false },
+              id: resObj._id,
+            });
+          }
+          return {};
+        });
+      }
+      await this.deleteRecordById({ elementName: 'planning', id: item._id });
       this.fetchData();
     },
     setHeader() {

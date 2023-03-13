@@ -1,0 +1,142 @@
+{
+	"newform": {
+		"elementName": "receivingdataentry",
+		"fields": [
+			{
+				"lable": "Supplier Name",
+				"key": "suppliername",
+				"inputtype": "text",
+				"required": false,
+				"cols": 4
+			},
+			{
+				"lable": "Receiving Lot Number",
+				"key": "lotnumber",
+				"inputtype": "text",
+				"required": true,
+				"cols": 4,
+				"rules": [
+					"v => !!v || 'Receiving Lot Number is required'",
+					"value => (value && value.length <= 8) || 'Maximum 8 characters allowed.'",
+					"v => /^[a-zA-Z0-9]*$/.test(v) || 'Receiving Lot Number can only contain alphanumeric characters'"
+				  ]
+			}, {
+				"lable": "DOM",
+				"key": "dom",
+				"inputtype": "date",
+				"required": true,
+				"cols": 4
+			}, {
+				"lable": "Use By",
+				"key": "useby",
+				"inputtype": "date",
+				"required": true,
+				"cols": 4
+			}, {
+			"lable": "Number of Birds",
+			"key": "numberofbirds",
+			"inputtype": "integer",
+			"required": true,
+			"cols": 4,
+			"rules": [
+				"v => !!v || 'Number of Birds is required'",
+				"v => /^[0-9]*$/.test(v) || 'Number of Birds can only contain numeric values'",
+				"v => parseInt(v, 10) >= 0 || 'Number of Birds cannot be a negative value'",
+				"v => parseInt(v, 10) <= 9999 || 'Number of Birds cannot be greater than 9999'"
+			  ]
+		},
+		{
+			"lable": "Received Qty from Supplier in KG",
+			"key": "receivedqtyfromsupplierinkg",
+			"inputtype": "float",
+			"required": true,
+			"cols": 4,
+			"rules": [
+				"v => !!v || 'Received Qty from Supplier in KG is required'",
+				"v => /^[0-9]*\\.?[0-9]{0,2}$/.test(v) || 'Received Qty from Supplier in KG can only contain numeric or float characters with at most 2 decimal places'",
+				"v => parseFloat(v) >= 0 || 'Received Qty from Supplier in KG cannot be a negative value'",
+				"v => parseFloat(v) <= 9999.99 || 'Received Qty from Supplier in KG cannot be greater than 9999.99'"
+			  ]
+		}, {
+			"lable": "Supplier Batch Number",
+			"key": "supplierbatchnumber",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4,
+			"rules": [
+				"v => !!v || 'Supplier Batch Number is required'",
+				"v => /^[a-zA-Z0-9]*$/.test(v) || 'Supplier Batch Number can only contain alphanumeric characters'"
+			  ]
+		}]
+	},
+	"edit": {
+		"elementName": "receivingdataentry",
+		"fields": [
+			{
+				"lable": "Supplier Name",
+				"key": "suppliername",
+				"inputtype": "text",
+				"required": false,
+				"cols": 4
+			},
+			{
+				"lable": "Receiving Lot Number",
+				"key": "lotnumber",
+				"inputtype": "text",
+				"required": true,
+				"disabled": true,
+				"cols": 4,
+				"rules": [
+					"v => !!v || 'Receiving Lot Number is required'",
+					"value => (value && value.length <= 8) || 'Maximum 8 characters allowed.'",
+					"v => /^[a-zA-Z0-9]*$/.test(v) || 'Receiving Lot Number can only contain alphanumeric characters'"
+				  ]
+			}, {
+				"lable": "DOM",
+				"key": "dom",
+				"inputtype": "date",
+				"required": true,
+				"cols": 4
+			}, {
+				"lable": "Use By",
+				"key": "useby",
+				"inputtype": "date",
+				"required": true,
+				"cols": 4
+			}, {
+				"lable": "Number of Birds",
+				"key": "numberofbirds",
+				"inputtype": "integer",
+				"required": true,
+				"cols": 4,
+				"rules": [
+					"v => !!v || 'Number of Birds is required'",
+					"v => /^[0-9]*$/.test(v) || 'Number of Birds can only contain numeric values'",
+					"v => parseInt(v, 10) >= 0 || 'Number of Birds cannot be a negative value'",
+					"v => parseInt(v, 10) <= 9999 || 'Number of Birds cannot be greater than 9999'"
+				  ]
+		}, {
+			"lable": "Received Qty from Supplier in KG",
+			"key": "receivedqtyfromsupplierinkg",
+			"inputtype": "float",
+			"required": true,
+			"cols": 4,
+			"rules": [
+				"v => !!v || 'Received Qty from Supplier in KG is required'",
+				"v => /^[0-9]*\\.?[0-9]{0,2}$/.test(v) || 'Received Qty from Supplier in KG can only contain numeric or float characters with at most 2 decimal places'",
+				"v => parseFloat(v) >= 0 || 'Received Qty from Supplier in KG cannot be a negative value'",
+				"v => parseFloat(v) <= 9999.99 || 'Received Qty from Supplier in KG cannot be greater than 9999.99'"
+			  ]
+		}, {
+			"lable": "Supplier Batch Number",
+			"key": "supplierbatchnumber",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4,
+			"rules": [
+				"v => !!v || 'Supplier Batch Number is required'",
+				"v => /^[a-zA-Z0-9]*$/.test(v) || 'Supplier Batch Number can only contain alphanumeric characters'"
+			  ]
+		}]
+	}
+}

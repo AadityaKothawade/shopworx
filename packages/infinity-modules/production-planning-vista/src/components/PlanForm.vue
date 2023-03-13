@@ -8,12 +8,54 @@
       <v-card flat class="transparent">
         <v-card-text>
           <v-row>
-            <InputField
-              :key="i"
-              :field="field"
-              v-model="formData[field.key]"
-              v-for="(field, i) in formFields"
-            />
+            <v-col cols="12" sm="4">
+               <v-text-field
+                outlined
+                clearable
+                color="blue darken-2"
+                label="Batch Number"
+                v-model="formData.batchnumber"
+                :rules="[v => !!v || `Batch Number is required`,
+                v => /^[a-zA-Z0-9]*$/.test(v)
+                || 'Batch Number can only contain alphanumeric characters']"
+              />
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-autocomplete
+                outlined
+                clearable
+                :items="lotnumberList"
+                label="Receiving Lot Number"
+                v-model="formData.lotnumber"
+                item-text="lotnumber"
+                item-value="lotnumber"
+                multiple
+                :rules="true ? [v => !!v || `Receiving Lot Number is required`] : []"
+                @change="onLotChange"
+              ></v-autocomplete>
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-text-field
+                outlined
+                clearable
+                color="blue darken-2"
+                label="Bird Count"
+                :disabled='true'
+                v-model="numberofbirds"
+                :rules="true ? [v => !!v || `Bird Count is required`] : []"
+              />
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-text-field
+                outlined
+                clearable
+                color="blue darken-2"
+                label="Receiving Weight"
+                :disabled='true'
+                v-model="receivingweight"
+                :rules="true ? [v => !!v || `Receiving Weight is required`] : []"
+              />
+            </v-col>
           </v-row>
         </v-card-text>
         <v-card-actions>
@@ -63,7 +105,6 @@
 
 <script>
 import { mapActions } from 'vuex';
-import InputField from './input/InputField.vue';
 
 export default {
   name: 'PlanningForm',
@@ -80,13 +121,15 @@ export default {
       type: Object,
     },
   },
-  components: {
-    InputField,
-  },
   data() {
     return {
       formData: {},
       valid: false,
+      lotnumberList: [],
+      numberofbirds: 0,
+      receivingweight: 0,
+      ids: [],
+      supplierName: '',
     };
   },
   computed: {
@@ -98,6 +141,7 @@ export default {
     },
   },
   mounted() {
+    this.fetchLotNumber();
     if (this.editdata) {
       this.formData = this.editdata;
     }
@@ -108,27 +152,45 @@ export default {
     }
   },
   methods: {
-    ...mapActions('productionPlanningVista', ['createRecord', 'updateRecordById']),
+    ...mapActions('productionPlanningVista', ['createRecord', 'updateRecordById', 'getRecords']),
+    async fetchLotNumber() {
+      const res = await this.getRecords({ elementName: 'receivingdataentry' });
+      if (res) {
+        this.lotnumberList = res.filter((resObj) => resObj.status === false);
+      }
+    },
     async saveRecord(exit) {
-      const supplier = this.formData.suppliername;
-      delete supplier._id;
-      delete supplier.elementName;
-      delete supplier.siteId;
-      delete supplier.elementId;
-      delete supplier.customerId;
-      delete supplier.userId;
-      delete supplier.createdTimestamp;
-      delete supplier.modifiedtimestamp;
-      delete supplier.questions;
-      delete supplier.delaytime;
-      supplier.suppliername = supplier.suppliername ? supplier.suppliername : supplier.partname;
-
+      const partMatrixRes = await this.getRecords({ elementName: 'partmatrix', query: '?pagenumber=1&pagesize=1' });
+      delete partMatrixRes[0]._id;
+      delete partMatrixRes[0].elementName;
+      delete partMatrixRes[0].siteId;
+      delete partMatrixRes[0].elementId;
+      delete partMatrixRes[0].customerId;
+      delete partMatrixRes[0].userId;
+      delete partMatrixRes[0].createdTimestamp;
+      delete partMatrixRes[0].modifiedtimestamp;
+      delete partMatrixRes[0].questions;
+      delete partMatrixRes[0].suppliername;
       const formData = {
-        ...supplier,
-        ...this.formData,
+        plannedquantity: this.numberofbirds,
+        receivingweight: this.receivingweight,
+        batchnumber: this.formData.batchnumber,
+        lotnumber: this.formData.lotnumber,
         status: 'notStarted',
+        ...partMatrixRes[0],
+        suppliername: this.supplierName,
+        partname: this.formData.batchnumber,
       };
-      await this.createRecord({ payload: formData, elementName: this.element });
+      const createRes = await this.createRecord({ payload: formData, elementName: 'planning' });
+      if (createRes) {
+        this.ids.map(async (id) => {
+          await this.updateRecordById({
+            elementName: 'receivingdataentry',
+            payload: { status: true },
+            id,
+          });
+        });
+      }
       if (exit) {
         this.goBack();
       }
@@ -155,6 +217,23 @@ export default {
     },
     goBack() {
       this.$router.push({ name: 'productionPlanningVista' });
+    },
+    onLotChange(lot) {
+      this.numberofbirds = 0;
+      this.receivingweight = 0;
+      this.ids = [];
+      this.lotnumberList.map((obj) => {
+        if (lot.includes(obj.lotnumber)) {
+          // If it is, convert numberofbirds attribute to a number and add it to the numberofbirds
+          this.numberofbirds += Number(obj.numberofbirds);
+          // Convert receivedqtyfromsupplierinkg attribute to a float and add it to receivingweight
+          this.receivingweight += parseFloat(obj.receivedqtyfromsupplierinkg);
+          this.ids.push(obj._id);
+          this.supplierName = obj.suppliername;
+        }
+        return {
+        };
+      });
     },
   },
 };
