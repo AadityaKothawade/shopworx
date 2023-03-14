@@ -161,6 +161,7 @@ export default {
     },
     async saveRecord(exit) {
       const partMatrixRes = await this.getRecords({ elementName: 'partmatrix', query: '?pagenumber=1&pagesize=1' });
+      const machineRes = await this.getRecords({ elementName: 'machine', query: '?pagenumber=1&pagesize=1' });
       delete partMatrixRes[0]._id;
       delete partMatrixRes[0].elementName;
       delete partMatrixRes[0].siteId;
@@ -180,6 +181,8 @@ export default {
         ...partMatrixRes[0],
         suppliername: this.supplierName,
         partname: this.formData.batchnumber,
+        eaid: machineRes[0].eaid,
+        actualstart: new Date().valueOf(),
       };
       const createRes = await this.createRecord({ payload: formData, elementName: 'planning' });
       if (createRes) {

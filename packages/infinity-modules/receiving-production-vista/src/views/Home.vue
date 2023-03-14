@@ -14,23 +14,33 @@
       <v-btn
         small
         color="primary"
-        class="text-none"
+        class="text-none mr-2"
         :to="{ name: 'create-new-receiving' }"
       >
         Create New
+      </v-btn>
+      <v-btn
+        small
+        outlined
+        color="primary"
+        class="text-none"
+        @click="toggleDrawer(true)"
+      >
+        <v-icon small left>mdi-filter-variant</v-icon>
+        Filters
       </v-btn>
       </v-toolbar>
     </portal>
     <v-row class="pt-4 px-4">
       <v-col cols="12" xl="9" class="text-justify">
         <base-loading v-if="loading"></base-loading>
-        <no-result v-if="!planData.length && !loading"></no-result>
+        <no-result v-if="!receivingList.length && !loading"></no-result>
         <v-data-table
           :headers="headers"
-          :items="planData"
+          :items="receivingList"
           hide-default-footer
           disable-pagination
-          v-if="!loading && planData.length"
+          v-if="!loading && receivingList.length"
         >
         <template v-slot:item.actions="{ item }">
           <v-tooltip bottom>
@@ -79,22 +89,30 @@
           </v-tooltip>
         </template>
       </v-data-table>
+      <planning-drawer />
       </v-col>
     </v-row>
   </div>
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+import {
+  mapActions,
+  mapMutations,
+  mapGetters,
+  mapState,
+} from 'vuex';
 import BaseLoading from '../components/base/loading.vue';
 import NoResult from '../components/base/NoResult.vue';
 import { newform } from '../components/planform.json';
+import PlanningDrawer from '../components/PlanningDrawer.vue';
 
 export default {
   name: 'Home',
   components: {
     BaseLoading,
     NoResult,
+    PlanningDrawer,
   },
   data() {
     return {
@@ -104,6 +122,8 @@ export default {
     };
   },
   computed: {
+    ...mapState('receivingProductionVista', ['receivingList']),
+    ...mapGetters('receivingProductionVista', ['isCalendarView']),
     element() {
       return newform.elementName;
     },
@@ -114,14 +134,16 @@ export default {
     this.setExtendedHeader(true);
   },
   methods: {
-    ...mapActions('receivingProductionVista', ['getRecords', 'updateRecordById', 'deleteRecordById']),
+    ...mapActions('receivingProductionVista', ['getRecords', 'updateRecordById', 'deleteRecordById', 'fetchReceivingList']),
     ...mapMutations('helper', ['setExtendedHeader']),
+    ...mapMutations('receivingProductionVista', ['toggleDrawer']),
     async fetchData() {
       this.loading = true;
-      const res = await this.getRecords(this.element);
-      if (res) {
-        this.planData = res;
-      }
+      // const res = await this.getRecords(this.element);
+      // if (res) {
+      //   this.planData = res;
+      // }
+      await this.fetchReceivingList();
       this.loading = false;
     },
     async AbortPlan(record) {
@@ -155,6 +177,11 @@ export default {
           sortable: false,
         }];
     },
+  },
+  async created() {
+    this.loading = true;
+    await this.fetchReceivingList();
+    this.loading = false;
   },
 };
 </script>

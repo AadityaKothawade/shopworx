@@ -67,6 +67,13 @@
 				"v => !!v || 'Supplier Batch Number is required'",
 				"v => /^[a-zA-Z0-9]*$/.test(v) || 'Supplier Batch Number can only contain alphanumeric characters'"
 			  ]
+		},
+		{
+			"lable": "Remark",
+			"key": "remark",
+			"inputtype": "text",
+			"required": false,
+			"cols": 4
 		}]
 	},
 	"edit": {
@@ -137,6 +144,14 @@
 				"v => !!v || 'Supplier Batch Number is required'",
 				"v => /^[a-zA-Z0-9]*$/.test(v) || 'Supplier Batch Number can only contain alphanumeric characters'"
 			  ]
-		}]
+		},
+		{
+			"lable": "Remark",
+			"key": "remark",
+			"inputtype": "text",
+			"required": false,
+			"cols": 4
+		}
+	]
 	}
 }

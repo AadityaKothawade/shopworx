@@ -14,115 +14,132 @@
       <v-btn
         small
         color="primary"
-        class="text-none"
+        class="text-none mr-2"
         :to="{ name: 'create-new' }"
       >
         Create New
+      </v-btn>
+      <v-btn
+        small
+        outlined
+        color="primary"
+        class="text-none"
+        @click="toggleDrawer(true)"
+      >
+        <v-icon small left>mdi-filter-variant</v-icon>
+        Filters
       </v-btn>
       </v-toolbar>
     </portal>
     <v-row class="pt-4 px-4">
       <v-col cols="12" xl="9" class="text-justify">
         <base-loading v-if="loading"></base-loading>
-        <no-result v-if="!planData.length && !loading"></no-result>
+        <no-result v-if="!planningList.length && !loading"></no-result>
         <v-data-table
           :headers="headers"
-          :items="planData"
+          :items="planningList"
           hide-default-footer
           disable-pagination
-          v-if="!loading && planData.length"
+          v-if="!loading && planningList.length"
         >
-        <template v-slot:item.actions="{ item }">
-          <v-tooltip bottom>
-            <template #activator="{ on, attrs }">
-              <v-btn
-                icon
-                v-on="on"
-                v-bind="attrs"
-                @click="$router.push({
-                  name: 'edit',
-                  params: { id: item._id },
-                })"
-                :disabled="item.status === 'aborted' || item.status === 'completed'"
-              >
-                <v-icon>mdi-pencil-outline</v-icon>
-              </v-btn>
-            </template>
-              Edit
-          </v-tooltip>
-          <v-tooltip bottom>
-            <template #activator="{ on, attrs }">
-              <v-btn
-                icon
-                v-on="on"
-                v-bind="attrs"
-                @click="AbortPlan(item)"
-                :disabled="item.status !== 'inProgress'"
-              >
-                <v-icon color="error">mdi-close-octagon-outline</v-icon>
-              </v-btn>
-            </template>
-              Abort Plan
-          </v-tooltip>
-          <v-tooltip bottom>
-            <template #activator="{ on, attrs }">
-              <v-btn
-                icon
-                v-on="on"
-                v-bind="attrs"
-                @click="deletePlan(item)"
-                :disabled="item.status !== 'notStarted'"
-              >
-                <v-icon color="error">mdi-delete-outline</v-icon>
-              </v-btn>
-            </template>
-              Delete
-          </v-tooltip>
-        </template>
-      </v-data-table>
+          <template v-slot:item.actions="{ item }">
+            <v-tooltip bottom>
+              <template #activator="{ on, attrs }">
+                <v-btn
+                  icon
+                  v-on="on"
+                  v-bind="attrs"
+                  @click="$router.push({
+                    name: 'edit',
+                    params: { id: item._id },
+                  })"
+                  :disabled="item.status === 'aborted' || item.status === 'completed'"
+                >
+                  <v-icon>mdi-pencil-outline</v-icon>
+                </v-btn>
+              </template>
+                Edit
+            </v-tooltip>
+            <v-tooltip bottom>
+              <template #activator="{ on, attrs }">
+                <v-btn
+                  icon
+                  v-on="on"
+                  v-bind="attrs"
+                  @click="AbortPlan(item)"
+                  :disabled="item.status !== 'inProgress'"
+                >
+                  <v-icon color="error">mdi-close-octagon-outline</v-icon>
+                </v-btn>
+              </template>
+                Abort Plan
+            </v-tooltip>
+            <v-tooltip bottom>
+              <template #activator="{ on, attrs }">
+                <v-btn
+                  icon
+                  v-on="on"
+                  v-bind="attrs"
+                  @click="deletePlan(item)"
+                  :disabled="item.status !== 'notStarted'"
+                >
+                  <v-icon color="error">mdi-delete-outline</v-icon>
+                </v-btn>
+              </template>
+                Delete
+            </v-tooltip>
+          </template>
+        </v-data-table>
+        <planning-drawer />
       </v-col>
     </v-row>
   </div>
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+
+import {
+  mapActions,
+  mapMutations,
+  mapGetters,
+  mapState,
+} from 'vuex';
 import BaseLoading from '../components/base/loading.vue';
 import NoResult from '../components/base/NoResult.vue';
 import { newform } from '../components/planform.json';
+import PlanningDrawer from '../components/PlanningDrawer.vue';
 
 export default {
   name: 'Home',
   components: {
     BaseLoading,
     NoResult,
+    PlanningDrawer,
   },
   data() {
     return {
       headers: [],
-      planData: [],
       loading: false,
     };
   },
   computed: {
+    ...mapState('productionPlanningVista', ['planningList']),
+    ...mapGetters('productionPlanningVista', ['isCalendarView']),
     element() {
       return newform.elementName;
     },
   },
   mounted() {
     this.setHeader();
-    this.fetchData();
     this.setExtendedHeader(true);
   },
   methods: {
-    ...mapActions('productionPlanningVista', ['getRecords', 'updateRecordById', 'deleteRecordById']),
+    ...mapActions('productionPlanningVista', ['getRecords', 'updateRecordById', 'deleteRecordById', 'fetchPlanningList']),
     ...mapMutations('helper', ['setExtendedHeader']),
+    ...mapMutations('productionPlanningVista', ['toggleDrawer']),
     async fetchData() {
       this.loading = true;
-      const res = await this.getRecords({ elementName: 'planning' });
-      if (res) {
-        this.planData = res;
-      }
+      await this.fetchPlanningList();
       this.loading = false;
     },
     async AbortPlan(record) {
@@ -169,6 +186,11 @@ export default {
           sortable: false,
         }];
     },
+  },
+  async created() {
+    this.loading = true;
+    await this.fetchPlanningList();
+    this.loading = false;
   },
 };
 </script>

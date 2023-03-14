@@ -114,6 +114,7 @@ export default {
         ...this.formData,
         assetid: 0,
         status: false,
+        scheduledstart: new Date().valueOf(),
       };
       await this.createRecord({ payload: formData, elementName: this.element });
       if (exit) {
