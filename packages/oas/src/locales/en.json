@@ -293,7 +293,8 @@
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
     "childPartEntry": "Child Part Entry",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "listProductionPlans": "List Production Plans"
   },
   "account": {
     "account": "Account",
