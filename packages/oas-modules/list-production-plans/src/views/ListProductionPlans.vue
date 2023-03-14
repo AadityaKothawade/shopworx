@@ -7,112 +7,85 @@
       <v-card-text>
         <v-row>
           <v-col cols="4">
-            <v-autocomplete
-              dense
-              filled
-              v-model="selectedType"
-              :items="checklistType"
-              hide-details
-            ></v-autocomplete>
-          </v-col>
-          <v-col cols="4">
-            <v-text-field
-              autofocus
-              outlined
-              dense
-              v-model="productCode"
-              required
-              ref="productInput"
-              :label="$t('productCode')"
-              @keyup.enter="fetchProduct(productCode)"
-              @keyup.tab="fetchProduct(productCode)"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="1">
-            <v-btn
-              class="text-none"
-              color="primary"
-              @click="fetchProduct(productCode)"
-              :disabled="!productCode"
-            >
-              {{$t('search')}}
-            </v-btn>
-          </v-col>
-          <v-col cols="1">
-            <v-btn
-              class="text-none"
-              color="error"
-              @click="reset"
-              :disabled="!productCode"
-            >
-              {{$t('reset')}}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-    <v-card v-if="productDetails" class="mt-1">
-      <v-card-text>
-        <v-row>
-          <v-col cols="4" class="font-weight-bold subtitle-1">
-            {{ $t('model') }} : {{ productDetails.model }}
-          </v-col>
-          <v-col cols="4" class="font-weight-bold subtitle-1">
-            {{ $t('createdAt') }} : {{ productDetails.createdTimestamp }}
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-col cols="2">
-            <v-btn
-              class="text-none"
-              color="primary"
-              @click="saveData(); productCode = null;"
-              :disabled="!productCode"
-            >
-              {{$t('saveChecklist')}}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-    <v-card v-if="checklistToFill" class="mt-1"
-      style="height:55vh; overflow-y:auto; overflow-x:hidden;">
-      <v-card-text>
-        <v-row v-for="(value, key) in checklistToFill" :key="key">
-          <v-row class="checklistHeader mx-0 my-1">{{ key }}</v-row>
-          <div style="width:100%">
-            <v-row v-for="item in value" :key="item.parameter" class="ma-0">
-              <v-row>
-                <v-col cols="6">
-                  {{ item.parameter }}
-                </v-col>
-                <v-col>
-                  {{ item.standards }}
-                </v-col>
-                <v-col>
-                  {{ item.acceptancecriteria }}
-                </v-col>
-                <v-col>
-                  <div v-if="item.inputtype.toLowerCase() === 'text'">
-                    <v-text-field
-                      outlined
-                      dense
-                      v-model="item.value"
-                      required
-                      :label="$t('value')"
-                      class="inputClass"
-                    ></v-text-field>
-                  </div>
-                  <div v-else>
-                    <v-switch
-                      v-model="item.value"
-                      label="Ok/ Not Ok"
-                      class="ma-0 pa-0"
-                    ></v-switch>
-                  </div>
-                </v-col>
-              </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-menu ref="startDateMenu" v-model="startDateMenu" :close-on-content-click="false"
+                  :return-value.sync="startDate" transition="scale-transition"
+                  offset-y min-width="auto">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="startDate" label="Start Date"
+                    prepend-icon="mdi-calendar" readonly
+                      v-bind="attrs" v-on="on"></v-text-field>
+                  </template>
+                  <v-date-picker v-model="startDate" no-title scrollable>
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="menu = false">
+                      Cancel
+                    </v-btn>
+                    <v-btn text color="primary" @click="$refs.menu.save(startDate)">
+                      OK
+                    </v-btn>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
             </v-row>
-          </div>
+            <v-row>
+              <v-col cols="12">
+                <v-menu ref="endDateMenu" v-model="endDateMenu" :close-on-content-click="false"
+                :return-value.sync="endDate"
+                  transition="scale-transition" offset-y min-width="auto">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="endDate" label="End Date"
+                    prepend-icon="mdi-calendar" readonly
+                    v-bind="attrs" v-on="on"></v-text-field>
+                  </template>
+                  <v-date-picker v-model="endDate" no-title scrollable>
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="menu = false">
+                      Cancel
+                    </v-btn>
+                    <v-btn text color="primary" @click="$refs.menu.save(endDate)">
+                      OK
+                    </v-btn>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-btn block
+                  class="text-none"
+                  color="success"
+                  @click="reset"
+                >
+                  {{$t('applyFilter')}}
+                </v-btn>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="8">
+          <v-card-text>
+        <v-data-table
+          :items="cellProductionList"
+          :headers="headers"
+          disable-pagination
+          hide-default-footer
+          fixed-header
+        >
+          <!-- eslint-disable-next-line -->
+          <template #item.actions="{ item, index }">
+            <v-btn
+              small
+              color="secondary"
+              @click="deleteRow(index)"
+            >
+              <v-icon left small>mdi-cancel</v-icon>
+              {{ $t('remove') }}
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+          </v-col>
         </v-row>
       </v-card-text>
     </v-card>
@@ -126,17 +99,83 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
-// import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
   name: 'Checklist',
+  components: {
+  },
   data() {
     return {
       productCode: null,
+      endDate: (new Date(Date.now() - (new Date())
+        .getTimezoneOffset() * 60000))
+        .toISOString().substr(0, 10),
+      startDate: (new Date(Date.now() - (new Date())
+        .getTimezoneOffset() * 60000))
+        .toISOString().substr(0, 10),
+      startDateMenu: false,
+      endDateMenu: false,
+      headers: [
+      ],
+      cellProductionList: [],
     };
   },
   async created() {
     await this.fetchChecklist();
+    this.headers = [{
+      text: 'Date',
+      value: 'date',
+      sortable: true,
+    }, {
+      text: 'Work order number',
+      value: 'workOrderNumebr',
+      sortable: true,
+    }, {
+      text: 'Type',
+      value: 'type',
+      sortable: true,
+    }, {
+      text: 'Quantity',
+      value: 'quantity',
+      sortable: true,
+    }, {
+      text: 'Produce',
+      value: 'produce',
+      sortable: true,
+    },
+    {
+      text: 'Status',
+      value: 'status',
+      sortable: true,
+      // align: 'right',
+      // width: '5%',
+    }];
+    this.cellProductionList = [
+      {
+        date: '2023-03-01',
+        workOrderNumebr: '126586245',
+        type: 'Chalanger',
+        quantity: 2,
+        produce: 63,
+        status: 'Complete',
+      },
+      {
+        date: '2023-03-02',
+        workOrderNumebr: '126588546',
+        type: 'Limber',
+        quantity: 6,
+        produce: 63,
+        status: 'Complete',
+      },
+      {
+        date: '2023-03-03',
+        workOrderNumebr: '124855471',
+        type: 'spare',
+        quantity: 9,
+        produce: 63,
+        status: 'In Progress',
+      },
+    ];
   },
   computed: {
     ...mapState('checklist', ['loading', 'checklistType', 'selectedChecklist', 'productDetails']),
@@ -173,14 +212,14 @@ export default {
 </script>
 
 <style scoped>
-.checklistHeader{
+.checklistHeader {
   background: green;
   color: #fff;
   width: 100%;
   font-weight: bold;
 }
 
-.inputClass{
+.inputClass {
   height: 45px;
   margin: 0px;
 }
