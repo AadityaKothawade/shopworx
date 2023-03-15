@@ -27,17 +27,11 @@
             <th>LBL %</th>
             <th>Total</th>
           </tr>
-          <tr style="color: #fff;">
-            <td>GDL1234N50</td>
-            <td>92.8%</td>
-            <td>93.2%</td>
-            <td>91.2%</td>
-          </tr>
-          <tr style="color: #fff;">
-            <td>GDL1234N51</td>
-            <td>92.8%</td>
-            <td>93.2%</td>
-            <td>91.2%</td>
+          <tr v-for="(item,index) in yeildToday" :key="index" style="color: #fff;">
+            <td>{{item.batchNumber}}</td>
+            <td class="text-center">{{item.bblPercentage}} %</td>
+            <td class="text-center">{{item.lblPercentage}} %</td>
+            <td class="text-center">{{item.totalPercentage}} %</td>
           </tr>
         </table>
       </div>
@@ -46,6 +40,8 @@
 </template>
 
 <script>
+import { mapActions, mapState } from 'vuex';
+
 export default {
   name: 'YieldToday',
   props: {
@@ -58,12 +54,77 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      yeildToday: [],
+    };
   },
-  computed: {},
+  computed: {
+    ...mapState('realtimeStatusDashboard', ['currentShiftStart', 'currentShiftEnd']),
+  },
   watch: {},
-  mounted() {},
-  methods: {},
+  async mounted() {
+    await this.fetchYeildTodayReports();
+  },
+  methods: {
+    ...mapActions('realtimeStatusDashboard', ['getYeildToday', 'getBatches', 'getBusinessHours']),
+    async fetchYeildTodayReports() {
+      const site = parseInt(localStorage.getItem('siteId'), 10);
+      const startDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      const endDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      if (!this.currentShiftStart) {
+        await this.getBusinessHours();
+      }
+      const batchInfo = await this.getBatches();
+      const batchNumbers = [];
+      if (batchInfo && batchInfo.length) {
+        batchInfo.forEach((element) => {
+          batchNumbers.push(element.batchnumber);
+        });
+      }
+      const allBatchNumbers = batchNumbers && batchNumbers.length > 1 ? batchNumbers.join(',') : batchNumbers[0];
+      const batchNumber = `{${allBatchNumbers}}`;
+      const report = await this.getYeildToday({
+        siteid: site,
+        batchnumberVal: batchNumber,
+        start: startDate,
+        end: endDate,
+      });
+      if (report) {
+        const yeildTodayListData = [];
+        // eslint-disable-next-line
+        for (let index1 = 0; index1 < batchInfo.length; index1++) {
+          const batchObj = batchInfo[index1];
+          let sumofweight = 0;
+          let bblPercentage = 0;
+          let lblPercentage = 0;
+          const obj = {};
+          // eslint-disable-next-line
+          for (let index = 0; index < report.reportData.length; index++) {
+            const element = report.reportData[index];
+            if (element.batchnumber === batchObj.batchnumber) {
+              obj.batchNumber = element.batchnumber;
+              if (element.productname === 'BBL') {
+                bblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
+                  ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
+                  : 0;
+              }
+              if (element.productname === 'LBL') {
+                lblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
+                  ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
+                  : 0;
+              }
+              sumofweight += element.weight;
+            }
+          }
+          obj.bblPercentage = bblPercentage;
+          obj.lblPercentage = lblPercentage;
+          obj.totalPercentage = ((sumofweight / batchObj.receivingweight) * 100).toFixed(2);
+          yeildTodayListData.push(obj);
+        }
+        this.yeildToday = yeildTodayListData;
+      }
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>

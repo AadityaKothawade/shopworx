@@ -27,7 +27,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              GDL1234N55
+              {{batchNumber}}
             </div>
           </div>
           <div>
@@ -38,7 +38,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              8500
+              {{shiftTarget}}
             </div>
           </div>
         </div>
@@ -53,7 +53,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              12000 / 9824
+              {{plannedQuantity}} / {{actualQuantity}}
             </div>
           </div>
           <div>
@@ -64,7 +64,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #fff;`"
               class="font-weight-bold"
             >
-              6340
+              {{shiftActual}}
             </div>
           </div>
         </div>
@@ -77,13 +77,13 @@
           </div>
           <v-progress-circular
             :size="99 * scale"
-            :value="81.05"
+            :value="efficiencyPlan"
             rotate="-90"
             width="12"
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-          <span class="font-weight-medium" style="color: #fff;">81.05%</span>
+          <span class="font-weight-medium" style="color: #fff;">{{efficiencyPlan}}</span>
           </v-progress-circular>
         </div>
       </div>
@@ -92,6 +92,8 @@
 </template>
 
 <script>
+import { mapActions, mapState } from 'vuex';
+
 export default {
   name: 'ProductionStatus',
   props: {
@@ -104,12 +106,84 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      batchNumber: null,
+      shiftTarget: null,
+      shiftActual: null,
+      plannedQuantity: null,
+      actualQuantity: null,
+      efficiencyPlan: null,
+    };
   },
-  computed: {},
+  computed: {
+    ...mapState('realtimeStatusDashboard', ['currentShiftName', 'currentShiftEnd']),
+  },
   watch: {},
-  mounted() {},
-  methods: {},
+  async mounted() {
+    this.sseInit();
+    await this.getBusinessHours();
+    // await this.fetchReportsData();
+  },
+  methods: {
+    ...mapActions('realtimeStatusDashboard', ['getShiftDetails', 'getBusinessHours']),
+    sseInit() {
+      this.sseClient = new EventSource('/sse/asm');
+      this.readyState = this.sseClient.readyState;
+      this.sseClient.onopen = () => {
+        if (this.timeout != null) {
+          clearTimeout(this.timeout);
+        }
+      };
+      this.sseClient.addEventListener('shift', (e) => {
+        this.readyState = e.target.readyState;
+        const eventData = JSON.parse(JSON.parse(e.data));
+        this.setShiftEventData(eventData);
+      });
+      this.sseClient.addEventListener('plan', (e) => {
+        this.readyState = e.target.readyState;
+        const eventData = JSON.parse(JSON.parse(e.data));
+        this.setPlanEventData(eventData);
+      });
+      this.sseClient.onerror = (event) => {
+        this.readyState = event.target.readyState;
+        this.sseClient.close();
+        this.reconnectSse();
+      };
+    },
+    reconnectSse() {
+      let sseOK = false;
+      if (this.sseClient === null) {
+        sseOK = false;
+      } else {
+        sseOK = (this.sseClient.readyState !== EventSource.CLOSED);
+      }
+      this.readyState = this.sseClient.readyState;
+      if (!sseOK) {
+        this.sseInit();
+      }
+    },
+    async setShiftEventData(data) {
+      const { targetQty, qty } = data;
+      this.shiftTarget = targetQty;
+      this.shiftActual = qty;
+    },
+    async setPlanEventData(data) {
+      const { partname, plannedquantity, qty } = data;
+      this.batchNumber = partname;
+      this.plannedQuantity = plannedquantity;
+      this.actualQuantity = qty;
+      this.efficiencyPlan = ((plannedquantity / qty) * 100) > 0
+        ? ((plannedquantity / qty) * 100).toFixed(2) : 0;
+    },
+    // async fetchReportsData() {
+    //   const site = parseInt(localStorage.getItem('siteId'), 10);
+    //   const reports = await this.getShiftDetails({
+    //     siteid: site,
+    //     dateVal: parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10),
+    //     shiftVal: this.currentShiftName,
+    //   });
+    // },
+  },
 };
 </script>
 <style lang="scss" scoped>
