@@ -55,11 +55,12 @@
               <v-col cols="12">
                 <v-btn block
                   class="text-none"
-                  color="success"
+                  color="secondary"
                   @click="reset"
                 >
                   {{$t('applyFilter')}}
                 </v-btn>
+                <!-- primary 21c77c  -->
               </v-col>
             </v-row>
           </v-col>
@@ -96,12 +97,10 @@
 import {
   mapState,
   mapActions,
-  mapMutations,
-  mapGetters,
 } from 'vuex';
 
 export default {
-  name: 'Checklist',
+  name: 'listProductionPlan',
   components: {
   },
   data() {
@@ -121,87 +120,40 @@ export default {
     };
   },
   async created() {
-    await this.fetchChecklist();
+    await this.fetchCellSortingList();
     this.headers = [{
-      text: 'Date',
-      value: 'date',
+      text: 'Line Name',
+      value: 'linename',
       sortable: true,
     }, {
-      text: 'Work order number',
-      value: 'workOrderNumebr',
+      text: 'Station Name',
+      value: 'stationname',
       sortable: true,
     }, {
-      text: 'Type',
-      value: 'type',
+      text: 'Cell Barcode',
+      value: 'cellbarcode',
       sortable: true,
     }, {
-      text: 'Quantity',
-      value: 'quantity',
+      text: 'Gear',
+      value: 'gear',
       sortable: true,
     }, {
-      text: 'Produce',
-      value: 'produce',
+      text: 'Judgement Result',
+      value: 'judgementresult',
       sortable: true,
     },
     {
-      text: 'Status',
-      value: 'status',
+      text: 'Positive & Negative Voltage',
+      value: 'positiveandnegativevoltage',
       sortable: true,
-      // align: 'right',
-      // width: '5%',
     }];
-    this.cellProductionList = [
-      {
-        date: '2023-03-01',
-        workOrderNumebr: '126586245',
-        type: 'Chalanger',
-        quantity: 2,
-        produce: 63,
-        status: 'Complete',
-      },
-      {
-        date: '2023-03-02',
-        workOrderNumebr: '126588546',
-        type: 'Limber',
-        quantity: 6,
-        produce: 63,
-        status: 'Complete',
-      },
-      {
-        date: '2023-03-03',
-        workOrderNumebr: '124855471',
-        type: 'spare',
-        quantity: 9,
-        produce: 63,
-        status: 'In Progress',
-      },
-    ];
+    this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('checklist', ['loading', 'checklistType', 'selectedChecklist', 'productDetails']),
-    ...mapGetters('checklist', ['checklistToFill']),
-    selectedType: {
-      get() {
-        return this.selectedChecklist;
-      },
-      set(val) {
-        this.setProductDetails(null);
-        this.setSelectedChecklist(val);
-      },
-    },
-    notFoundIllustration() {
-      return this.$vuetify.theme.dark
-        ? 'not-found-dark'
-        : 'not-found-light';
-    },
+    ...mapState('listProductionPlans', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('checklist', ['fetchChecklist', 'fetchProduct', 'saveData']),
-    ...mapMutations('checklist', [
-      'setSelectedChecklist',
-      'setProductDetails',
-      'setSavedChecklist',
-    ]),
+    ...mapActions('listProductionPlans', ['fetchCellSortingList']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
