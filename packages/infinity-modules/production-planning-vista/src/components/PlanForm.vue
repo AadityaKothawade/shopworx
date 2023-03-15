@@ -52,6 +52,7 @@
                 color="blue darken-2"
                 label="Receiving Weight"
                 :disabled='true'
+                :loading="receivingLoading"
                 v-model="receivingweight"
                 :rules="true ? [v => !!v || `Receiving Weight is required`] : []"
               />
@@ -73,6 +74,7 @@
             color="primary"
             class="text-none"
             :disabled="!valid"
+            :loading="loading"
             @click="saveRecord(true)"
             v-if="!planid"
           >
@@ -82,6 +84,7 @@
             color="primary"
             class="text-none"
             :disabled="!valid"
+            :loading="loading"
             @click="saveRecord(false)"
             v-if="!planid"
           >
@@ -125,6 +128,8 @@ export default {
     return {
       formData: {},
       valid: false,
+      loading: false,
+      receivingLoading: false,
       lotnumberList: [],
       numberofbirds: 0,
       receivingweight: 0,
@@ -159,7 +164,12 @@ export default {
         this.lotnumberList = res.filter((resObj) => resObj.status === false);
       }
     },
+    async fetchReceivingmaterial(lotnumber) {
+      const res = await this.getRecords({ elementName: 'receivingmaterial', query: `?query=lotnumber=="${lotnumber}"` });
+      return res;
+    },
     async saveRecord(exit) {
+      this.loading = true;
       const partMatrixRes = await this.getRecords({ elementName: 'partmatrix', query: '?pagenumber=1&pagesize=1' });
       const machineRes = await this.getRecords({ elementName: 'machine', query: '?pagenumber=1&pagesize=1' });
       delete partMatrixRes[0]._id;
@@ -194,6 +204,7 @@ export default {
           });
         });
       }
+      this.loading = false;
       if (exit) {
         this.goBack();
       }
@@ -221,19 +232,26 @@ export default {
     goBack() {
       this.$router.push({ name: 'productionPlanningVista' });
     },
-    onLotChange(lot) {
+    async onLotChange(lot) {
+      this.receivingLoading = true;
       this.numberofbirds = 0;
       this.receivingweight = 0;
       this.ids = [];
-      this.lotnumberList.map((obj) => {
+      // let receivingSum = 0;
+      await this.lotnumberList.map(async (obj) => {
         if (lot.includes(obj.lotnumber)) {
+          const receivingMaterial = await this.fetchReceivingmaterial(obj.lotnumber);
+          receivingMaterial.map((mat) => {
+            this.receivingweight += parseFloat(mat.receivingweight);
+            return mat;
+          });
           // If it is, convert numberofbirds attribute to a number and add it to the numberofbirds
           this.numberofbirds += Number(obj.numberofbirds);
           // Convert receivedqtyfromsupplierinkg attribute to a float and add it to receivingweight
-          this.receivingweight += parseFloat(obj.receivedqtyfromsupplierinkg);
           this.ids.push(obj._id);
           this.supplierName = obj.suppliername;
         }
+        this.receivingLoading = false;
         return {
         };
       });
