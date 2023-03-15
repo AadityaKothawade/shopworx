@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        OCV Cell Sorting : Plan Select
+        OCV Cell Sorting
       </template>
     </portal>
     <v-fade-transition mode="out-in">
