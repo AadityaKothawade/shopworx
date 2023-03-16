@@ -42,6 +42,7 @@ export default ({
     selectedFields: [],
     allFields: null,
     machines: [],
+    devices: [],
     shifts: [],
     themes: [
       'light',
@@ -72,6 +73,7 @@ export default ({
     setMachine: reactiveSetArray('machines'),
     setRows: set('rows'),
     setCols: set('cols'),
+    setDevices: set('devices'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -137,6 +139,22 @@ export default ({
       return now - hourStartTime;
     },
 
+    getDevices: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'devices',
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records && records.length) {
+        commit('setDevices', records);
+        return true;
+      }
+      return false;
+    },
+
     getMachines: async ({
       state, commit, dispatch, rootState,
     }) => {
@@ -191,14 +209,13 @@ export default ({
         console.log('machines', allMachines);
         if (allMachines && allMachines.length > 0) {
           const customFields = [];
-          Object.keys(allMachines[0]).forEach((element) => {
-            if (element === 'operatorname') {
-              customFields.push({
-                label: element.charAt().toUpperCase() + element.slice(1),
-                value: element,
-              });
-            }
-          });
+          const findOperatorName = allMachines.findIndex((obj) => Object.keys(obj).includes('operatorname'));
+          if (findOperatorName >= 0) {
+            customFields.push({
+              label: 'Operatorname',
+              value: 'operatorname',
+            });
+          }
           commit('setAllFields', customFields);
         }
       } else {

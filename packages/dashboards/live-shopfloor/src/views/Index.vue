@@ -31,6 +31,7 @@ export default {
       loading: false,
       sseClient: null,
       timeout: null,
+      deviceInterval: null,
       timeInterval: null,
       readyState: 0,
       serverTime: null,
@@ -65,6 +66,9 @@ export default {
     this.timeInterval = setInterval(async () => {
       await self.getBusinessTime();
     }, 60000);
+    this.deviceInterval = setInterval(async () => {
+      await self.getDevices();
+    }, 45000);
     this.workingTime = await this.getAvailableTime();
     this.setQueryParams();
     const dark = localStorage.getItem('dark');
@@ -80,6 +84,7 @@ export default {
     }
     clearTimeout(this.timeout);
     clearInterval(this.timeInterval);
+    clearTimeout(this.deviceInterval);
   },
   watch: {
     config: {
@@ -102,6 +107,7 @@ export default {
       this.setLoading(true);
       await this.getBusinessTime();
       await this.getMachines();
+      await this.getDevices();
       if (this.sseClient) {
         this.sseClient.close();
       }
@@ -144,6 +150,7 @@ export default {
       'getMachines',
       'getShifts',
       'getAvailableTime',
+      'getDevices',
     ]),
     setQueryParams() {
       const { query } = this.$route;

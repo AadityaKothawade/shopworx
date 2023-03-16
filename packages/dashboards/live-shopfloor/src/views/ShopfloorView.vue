@@ -35,7 +35,7 @@
                 :key="n"
                 v-for="(machine, n) in screenData.machines"
               >
-                <detailed-view :machine="machine" />
+                <detailed-view :machine="machine" :devices="devices"/>
               </v-col>
             </v-row>
           </v-window-item>
@@ -47,6 +47,7 @@
           >
             <compact-view
               :machine="machine"
+              :devices="devices"
               v-for="(machine, i) in filteredMachines"
               :key="i" />
           </v-expansion-panels>
@@ -164,6 +165,7 @@ export default {
       'currentShift',
       'selectedView',
       'currentTime',
+      'devices',
     ]),
     totalScreens() {
       return this.screens ? Object.keys(this.screens).length : 0;

@@ -8,7 +8,17 @@
       <v-list-item two-line>
         <v-list-item-content>
           <v-list-item-title class="white--text d-flex justify-space-between">
-            {{ machine.machinename }} {{ showOperatorName }}
+            <span>
+              {{ machine.machinename }}
+            </span>
+            <span>
+              <v-icon class="white--text">
+                {{ eaIndication ? 'mdi-power' : 'mdi-power-off' }}
+              </v-icon>
+            </span>
+            <span>
+              {{ showOperatorName }}
+            </span>
             <span>
               {{ oeeText }}
             </span>
@@ -106,6 +116,9 @@ export default {
     machine: {
       type: Object,
     },
+    devices: {
+      type: Array,
+    },
   },
   inject: ['theme'],
   data() {
@@ -128,6 +141,16 @@ export default {
           const operator = operatorname !== undefined || '' ? operatorname : '';
           return operator;
         }
+      }
+      return '';
+    },
+    eaIndication() {
+      if (this.machine && this.devices && this.devices.length) {
+        const findid = this.devices.findIndex((obj) => obj.deviceid === this.machine.eaid.split('_')[0]);
+        if (findid >= 0) {
+          return true;
+        }
+        return false;
       }
       return '';
     },

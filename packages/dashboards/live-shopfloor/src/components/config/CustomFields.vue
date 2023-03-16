@@ -51,17 +51,17 @@ export default {
       this.setSelectedFields(fields);
     },
     setFromQuery() {
-      if (this.queries.fields && this.queries.fields.length > 0) {
+      if (this.queries.fields && this.queries.fields.length) {
         const fieldsFromUrl = this.queries.fields;
         this.setSelectedFields(fieldsFromUrl);
-      } else if (this.selectedFields && this.selectedFields.length > 0) {
+      } else if (this.selectedFields && this.selectedFields.length) {
         const fieldsFromUrl = this.selectedFields;
         this.setSelectedFields(fieldsFromUrl);
       } else if (localStorage.getItem('selectedFields') !== null || '') {
         const fieldsFromUrl = localStorage.getItem('selectedFields');
         this.setSelectedFields(fieldsFromUrl.split(','));
       } else {
-        this.selectedFields([]);
+        this.setSelectedFields([]);
       }
     },
   },

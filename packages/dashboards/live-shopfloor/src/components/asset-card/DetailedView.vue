@@ -13,6 +13,9 @@
       <v-card-title class="headline font-weight-medium justify-space-between pb-0">
         <div>
           {{ machine.machinename }}
+          <v-icon class="white--text" style="margin-bottom: 4px;">
+            {{ eaIndication ? 'mdi-power' : 'mdi-power-off' }}
+          </v-icon>
         </div>
         <div>
           {{ showOperatorName }}
@@ -121,6 +124,9 @@ export default {
     machine: {
       type: Object,
     },
+    devices: {
+      type: Array,
+    },
   },
   inject: ['theme'],
   data() {
@@ -143,6 +149,16 @@ export default {
           const operator = operatorname !== undefined || '' ? operatorname : '';
           return operator;
         }
+      }
+      return '';
+    },
+    eaIndication() {
+      if (this.machine && this.devices && this.devices.length) {
+        const findid = this.devices.findIndex((obj) => obj.deviceid === this.machine && this.machine.eaid && this.machine.eaid.split('_')[0]);
+        if (findid >= 0) {
+          return true;
+        }
+        return false;
       }
       return '';
     },
