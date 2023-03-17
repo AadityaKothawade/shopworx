@@ -63,10 +63,11 @@ export default {
   },
   watch: {},
   async mounted() {
+    await this.getShifts();
     await this.fetchYeildTodayReports();
   },
   methods: {
-    ...mapActions('realtimeStatusDashboard', ['getYeildToday', 'getBatches', 'getBusinessHours']),
+    ...mapActions('realtimeStatusDashboard', ['getYeildToday', 'getBatches', 'getShifts', 'getBusinessHours']),
     async fetchYeildTodayReports() {
       const site = parseInt(localStorage.getItem('siteId'), 10);
       const startDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
@@ -91,37 +92,41 @@ export default {
       });
       if (report) {
         const yeildTodayListData = [];
-        // eslint-disable-next-line
-        for (let index1 = 0; index1 < batchInfo.length; index1++) {
-          const batchObj = batchInfo[index1];
-          let sumofweight = 0;
-          let bblPercentage = 0;
-          let lblPercentage = 0;
-          const obj = {};
+        if (batchInfo.length) {
           // eslint-disable-next-line
-          for (let index = 0; index < report.reportData.length; index++) {
-            const element = report.reportData[index];
-            if (element.batchnumber === batchObj.batchnumber) {
-              obj.batchNumber = element.batchnumber;
-              if (element.productname === 'BBL') {
-                bblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
-                  ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
-                  : 0;
+          for (let index1 = 0; index1 < batchInfo.length; index1++) {
+            const batchObj = batchInfo[index1];
+            let sumofweight = 0;
+            let bblPercentage = 0;
+            let lblPercentage = 0;
+            const obj = {};
+            // eslint-disable-next-line
+            for (let index = 0; index < report.reportData.length; index++) {
+              const element = report.reportData[index];
+              if (element.batchnumber === batchObj.batchnumber) {
+                obj.batchNumber = element.batchnumber;
+                if (element.productname === 'BBL') {
+                  bblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
+                    ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
+                    : 0;
+                }
+                if (element.productname === 'LBL') {
+                  lblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
+                    ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
+                    : 0;
+                }
+                sumofweight += element.weight;
               }
-              if (element.productname === 'LBL') {
-                lblPercentage = ((element.weight / batchObj.receivingweight) * 100).toFixed(2) > 0
-                  ? ((element.weight / batchObj.receivingweight) * 100).toFixed(2)
-                  : 0;
-              }
-              sumofweight += element.weight;
             }
+            obj.bblPercentage = bblPercentage;
+            obj.lblPercentage = lblPercentage;
+            obj.totalPercentage = ((sumofweight / batchObj.receivingweight) * 100).toFixed(2);
+            yeildTodayListData.push(obj);
           }
-          obj.bblPercentage = bblPercentage;
-          obj.lblPercentage = lblPercentage;
-          obj.totalPercentage = ((sumofweight / batchObj.receivingweight) * 100).toFixed(2);
-          yeildTodayListData.push(obj);
+          this.yeildToday = yeildTodayListData;
+        } else {
+          this.yeildToday = [];
         }
-        this.yeildToday = yeildTodayListData;
       }
     },
   },

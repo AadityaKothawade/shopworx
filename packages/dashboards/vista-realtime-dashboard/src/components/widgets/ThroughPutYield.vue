@@ -109,21 +109,27 @@ export default {
         await this.getBusinessHours();
       }
       const batchInfo = await this.getLastBatch();
-      const singleBatchDetails = batchInfo && batchInfo.length && batchInfo[0] ? batchInfo[0] : '';
-      const batchNumber = `{${singleBatchDetails.batchnumber}}`;
-      const reportData = await this.getThroughputData({
-        siteid: site,
-        batchnumberVal: batchNumber,
-        start: startDate,
-        end: endDate,
-      });
-      if (reportData) {
-        const noofhours = this.shiftDurationSum / 3600000;
-        this.throughput = (reportData.reportData.producedweight / noofhours).toFixed(2);
-        this.birds = (reportData.reportData.birdcount / noofhours).toFixed(2);
-        const yeildPer = ((reportData.reportData.producedweightbatch
-        / singleBatchDetails.receivingweight) * 100).toFixed(2);
-        this.yieldPercent = yeildPer > 0 ? yeildPer : 0;
+      if (batchInfo && batchInfo.length) {
+        const singleBatchDetails = batchInfo && batchInfo.length && batchInfo[0] ? batchInfo[0] : '';
+        const batchNumber = `{${singleBatchDetails.batchnumber}}`;
+        const reportData = await this.getThroughputData({
+          siteid: site,
+          batchnumberVal: batchNumber,
+          start: startDate,
+          end: endDate,
+        });
+        if (reportData) {
+          const noofhours = this.shiftDurationSum / 3600000;
+          this.throughput = (reportData.reportData.producedweight / noofhours).toFixed(2);
+          this.birds = (reportData.reportData.birdcount / noofhours).toFixed(2);
+          const yeildPer = ((reportData.reportData.producedweightbatch
+          / singleBatchDetails.receivingweight) * 100).toFixed(2);
+          this.yieldPercent = yeildPer > 0 ? yeildPer : 0;
+        }
+      } else {
+        this.throughput = 0;
+        this.birds = 0;
+        this.yieldPercent = 0;
       }
     },
   },

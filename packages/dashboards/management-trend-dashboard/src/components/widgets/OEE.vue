@@ -132,13 +132,15 @@ export default {
       this.fetchData();
     },
   },
-  mounted() {
+  async mounted() {
     if (this.activeSite) {
+      await this.getShifts();
       this.fetchData();
     }
   },
   methods: {
     ...mapActions('report', ['executeReport']),
+    ...mapActions('managementTrendDashboard', ['getShifts', 'getBatches']),
     async fetchData() {
       const response = await this.fetchReport('monthoeewidget', 'month');
       if (response) {
@@ -155,15 +157,28 @@ export default {
       }
     },
     async fetchReport(reportName, trendType) {
+      const batchInfo = await this.getBatches();
+      console.log('all', batchInfo);
+      const batchNumbers = [];
+      if (batchInfo && batchInfo.length) {
+        batchInfo.forEach((element) => {
+          batchNumbers.push(element.batchnumber);
+        });
+      }
+      const allBatchNumbers = batchNumbers && batchNumbers.length > 1 ? batchNumbers.join(',') : batchNumbers[0];
+      const batchNumber = `{${allBatchNumbers}}`;
       const daterange = this.getDateRange(trendType);
       const payload = {
         siteid: this.activeSite,
+        batchnumberVal: batchNumber,
         ...daterange,
       };
+      console.log('payload', payload);
       const response = await this.executeReport({
         reportName,
         payload,
       });
+      console.log('resposne', response);
       return response;
     },
     getDateRange(rangetype) {

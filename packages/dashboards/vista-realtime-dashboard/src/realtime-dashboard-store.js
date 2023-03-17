@@ -30,6 +30,21 @@ export default ({
   },
   actions: {
     setLoading: ({ commit }, value) => commit('setLoading', value),
+    getShifts: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'businesshours',
+          query: '?sortquery=sortindex==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setShifts', records);
+        return true;
+      }
+      return false;
+    },
     getSubstations: async ({ dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -170,13 +185,33 @@ export default ({
   getters: {
     getRandomNumber: () => ({ min, max }) => Math
       .floor(Math.random() * (max * 100 - min * 100) + min * 100) / (min * 100),
-    shiftStartTime: ({ currentShiftStart }) => {
-      const [hr, min] = currentShiftStart.split(':');
-      const date = (new Date().toISOString().split('T')[0]).replaceAll('-', '');
-      const year = date.substring(0, 4);
-      const month = date.substring(6, 4);
-      const day = date.substring(8, 6);
-      return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
+    shiftStartTime: ({ shifts }) => {
+      const shiftTime = shifts.map((ele) => {
+        let currentShift = 0;
+        if (ele.type === 'shift') {
+          const [starthr, startmin] = ele.starttime.split(':');
+          const [endhr, endmin] = ele.endtime.split(':');
+          const date = (new Date().toISOString().split('T')[0]).replaceAll('-', '');
+          const currentDate = new Date();
+          const year = date.substring(0, 4);
+          const month = date.substring(6, 4);
+          const day = date.substring(8, 6);
+          const hour = currentDate.getHours();
+          const min = currentDate.getMinutes();
+          const currentTimeInMillis = new Date(year, month - 1, day, parseInt(hour, 10),
+            parseInt(min, 10), 0).getTime();
+          const currentShiftStartTime = new Date(year, month - 1, day, parseInt(starthr, 10),
+            parseInt(startmin, 10), 0).getTime();
+          const currentShiftEndTime = new Date(year, month - 1, day, parseInt(endhr, 10),
+            parseInt(endmin, 10), 0).getTime();
+          currentShift = currentTimeInMillis >= currentShiftStartTime
+            && currentTimeInMillis <= currentShiftEndTime ? currentShiftStartTime : 0;
+          return currentShift;
+        }
+        return currentShift;
+      });
+      const findShiftTime = shiftTime.findIndex((obj) => obj > 0);
+      return shiftTime[findShiftTime];
     },
   },
 });

@@ -99,26 +99,32 @@ export default {
         await this.getBusinessHours();
       }
       const batchInfo = await this.getCurrentBatch();
-      const batchNumber = `{${batchInfo[0].batchnumber}}`;
-      const report = await this.getYeildToday({
-        siteid: site,
-        batchnumberVal: batchNumber,
-        start: startDate,
-        end: endDate,
-      });
-      if (report) {
-        let sumofEfficiencyweight = 0;
-        let sumofQualityweight = 0;
-        // eslint-disable-next-line
-        for (let index = 0; index < report.reportData.length; index++) {
-          const element = report.reportData[index];
-          if (element.producttype === 'Good') {
-            sumofQualityweight += element.weight;
+      if (batchInfo && batchInfo.length) {
+        const batchNumber = `{${batchInfo[0].batchnumber}}`;
+        const report = await this.getYeildToday({
+          siteid: site,
+          batchnumberVal: batchNumber,
+          start: startDate,
+          end: endDate,
+        });
+        if (report) {
+          let sumofEfficiencyweight = 0;
+          let sumofQualityweight = 0;
+          // eslint-disable-next-line
+          for (let index = 0; index < report.reportData.length; index++) {
+            const element = report.reportData[index];
+            if (element.producttype === 'Good') {
+              sumofQualityweight += element.weight;
+            }
+            sumofEfficiencyweight += element.weight;
           }
-          sumofEfficiencyweight += element.weight;
+          this.efficiency = ((sumofEfficiencyweight / batchInfo[0].receivingweight) * 100)
+            .toFixed(2);
+          this.quality = ((sumofQualityweight / batchInfo[0].receivingweight) * 100).toFixed(2);
+        } else {
+          this.efficiency = 0;
+          this.quality = 0;
         }
-        this.efficiency = ((sumofEfficiencyweight / batchInfo[0].receivingweight) * 100).toFixed(2);
-        this.quality = ((sumofQualityweight / batchInfo[0].receivingweight) * 100).toFixed(2);
       }
     },
     sseInit() {

@@ -5,7 +5,7 @@
     ref="chart"
     :loading="loading"
     unit="KWH/KG"
-    v-if="chartType === 'line'"
+    v-if="charttype === 'line'"
   />
   <ColumnChart
     :scale="scale"
@@ -32,7 +32,7 @@ export default {
       type: Number,
       default: 1,
     },
-    chartType: {
+    charttype: {
       type: String,
     },
     trendType: {
@@ -72,6 +72,7 @@ export default {
             const result = JSON.parse(response).reportData;
             const categories = result.categories.map((d) => this.intToDate(d));
             result.categories = categories;
+            result.data = result.series[0].data;
             this.$refs.chart.assignData(result);
           } catch (e) {
             console.error(e);
