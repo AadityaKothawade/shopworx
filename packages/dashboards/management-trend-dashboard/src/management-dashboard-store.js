@@ -38,7 +38,6 @@ export default ({
     },
     getBatches: async ({ getters, dispatch }) => {
       const { shiftStartTime } = getters;
-      console.log('shiftstrt', shiftStartTime);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -96,12 +95,10 @@ export default ({
             parseInt(endmin, 10), 0).getTime();
           currentShift = currentTimeInMillis >= currentShiftStartTime
             && currentTimeInMillis <= currentShiftEndTime ? currentShiftStartTime : 0;
-          console.log('currentShift', currentShift);
           return currentShift;
         }
         return currentShift;
       });
-      console.log('shift', shiftTime);
       const findShiftTime = shiftTime.findIndex((obj) => obj > 0);
       return shiftTime[findShiftTime];
     },

@@ -158,7 +158,6 @@ export default {
     },
     async fetchReport(reportName, trendType) {
       const batchInfo = await this.getBatches();
-      console.log('all', batchInfo);
       const batchNumbers = [];
       if (batchInfo && batchInfo.length) {
         batchInfo.forEach((element) => {
@@ -173,12 +172,10 @@ export default {
         batchnumberVal: batchNumber,
         ...daterange,
       };
-      console.log('payload', payload);
       const response = await this.executeReport({
         reportName,
         payload,
       });
-      console.log('resposne', response);
       return response;
     },
     getDateRange(rangetype) {
