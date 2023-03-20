@@ -22,7 +22,9 @@
       <div class="d-flex justify-space-between">
         <div class="d-flex flex-column justify-space-between">
           <div>
-            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">Bach number</div>
+            <div :style="`font-size: calc(${scale} * 0.7rem); margin-bottom: 5%;`">
+              Batch number
+            </div>
             <div
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
@@ -38,7 +40,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #ffffff;`"
               class="font-weight-bold"
             >
-              {{shiftTarget}}
+              {{shiftTarget > 0 ? shiftTarget : 0}}
             </div>
           </div>
         </div>
@@ -64,7 +66,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #fff;`"
               class="font-weight-bold"
             >
-              {{shiftActual}}
+              {{shiftActual > 0 ? shiftActual : 0}}
             </div>
           </div>
         </div>
@@ -83,7 +85,7 @@
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-          <span class="font-weight-medium" style="color: #fff;">{{efficiencyPlan}}</span>
+          <span class="font-weight-medium" style="color: #fff;">{{efficiencyPlan}}%</span>
           </v-progress-circular>
         </div>
       </div>
@@ -122,10 +124,10 @@ export default {
   async mounted() {
     this.sseInit();
     await this.getBusinessHours();
-    // await this.fetchReportsData();
+    await this.fetchReportsData();
   },
   methods: {
-    ...mapActions('realtimeStatusDashboard', ['getShiftDetails', 'getBusinessHours']),
+    ...mapActions('realtimeStatusDashboard', ['getShiftDetails', 'getCurrentBatch', 'getProductionStatus', 'getBusinessHours']),
     sseInit() {
       this.sseClient = new EventSource('/sse/asm');
       this.readyState = this.sseClient.readyState;
@@ -172,17 +174,49 @@ export default {
       this.batchNumber = partname;
       this.plannedQuantity = plannedquantity;
       this.actualQuantity = qty;
-      this.efficiencyPlan = ((plannedquantity / qty) * 100) > 0
-        ? ((plannedquantity / qty) * 100).toFixed(2) : 0;
+      this.efficiencyPlan = ((qty / plannedquantity) * 100) > 0
+        ? ((qty / plannedquantity) * 100).toFixed(2) : 0;
     },
-    // async fetchReportsData() {
-    //   const site = parseInt(localStorage.getItem('siteId'), 10);
-    //   const reports = await this.getShiftDetails({
-    //     siteid: site,
-    //     dateVal: parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10),
-    //     shiftVal: this.currentShiftName,
-    //   });
-    // },
+    async fetchReportsData() {
+      const site = parseInt(localStorage.getItem('siteId'), 10);
+      const batchInfo = await this.getCurrentBatch();
+      const startDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      const endDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      if (batchInfo && batchInfo.length) {
+        const batchNumber = `{${batchInfo[0].batchnumber}}`;
+        const payload = {
+          siteid: site,
+          batchnumberVal: batchNumber,
+          start: startDate,
+          end: endDate,
+        };
+        const report = await this.getProductionStatus(payload);
+        if (report && report.reportData) {
+          this.batchNumber = batchInfo[0].batchnumber;
+          this.shiftTarget = report.reportData.shifttarget;
+          this.shiftActual = report.reportData.shiftactual;
+          this.plannedQuantity = report.reportData.plannedquantity;
+          this.actualQuantity = report.reportData.actualquantity;
+          this.efficiencyPlan = ((report.reportData.actualquantity
+            / report.reportData.plannedquantity) * 100) > 0 ? ((report.reportData.actualquantity
+            / report.reportData.plannedquantity) * 100).toFixed(2) : 0;
+        } else {
+          this.batchNumber = 0;
+          this.shiftTarget = 0;
+          this.shiftActual = 0;
+          this.plannedQuantity = 0;
+          this.actualQuantity = 0;
+          this.efficiencyPlan = 0;
+        }
+      } else {
+        this.batchNumber = 0;
+        this.shiftTarget = 0;
+        this.shiftActual = 0;
+        this.plannedQuantity = 0;
+        this.actualQuantity = 0;
+        this.efficiencyPlan = 0;
+      }
+    },
   },
 };
 </script>

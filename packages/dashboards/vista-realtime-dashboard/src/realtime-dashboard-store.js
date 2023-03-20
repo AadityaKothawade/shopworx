@@ -121,7 +121,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: '?query=status=="completed"&sortquery=sortindex==-1&pagenumber=1&pagesize=1',
+          query: '?query=status=="complete"&sortquery=sortindex==-1&pagenumber=1&pagesize=1',
         },
         { root: true },
       );
@@ -175,6 +175,17 @@ export default ({
         'report/executeReport',
         {
           reportName: 'shiftliveshopfloor',
+          payload,
+        },
+        { root: true },
+      );
+      return JSON.parse(reportData);
+    },
+    getProductionStatus: async ({ dispatch }, payload) => {
+      const reportData = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'productionstatus',
           payload,
         },
         { root: true },

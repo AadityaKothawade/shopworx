@@ -63,7 +63,7 @@
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-            <span class="font-weight-medium" style="color: #fff;">{{yieldPercent}}</span>
+            <span class="font-weight-medium" style="color: #fff;">{{yieldPercent}}%</span>
           </v-progress-circular>
         </div>
       </div>

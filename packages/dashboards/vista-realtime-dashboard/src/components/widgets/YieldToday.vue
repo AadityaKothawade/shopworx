@@ -92,7 +92,7 @@ export default {
       });
       if (report) {
         const yeildTodayListData = [];
-        if (batchInfo.length) {
+        if (batchInfo && batchInfo.length) {
           // eslint-disable-next-line
           for (let index1 = 0; index1 < batchInfo.length; index1++) {
             const batchObj = batchInfo[index1];
@@ -123,7 +123,9 @@ export default {
             obj.totalPercentage = ((sumofweight / batchObj.receivingweight) * 100).toFixed(2);
             yeildTodayListData.push(obj);
           }
-          this.yeildToday = yeildTodayListData;
+          const filteredYeildList = yeildTodayListData.filter((obj) => obj.bblPercentage !== 0
+            && obj.lblPercentage !== 0 && obj.totalPercentage !== 0);
+          this.yeildToday = filteredYeildList;
         } else {
           this.yeildToday = [];
         }
