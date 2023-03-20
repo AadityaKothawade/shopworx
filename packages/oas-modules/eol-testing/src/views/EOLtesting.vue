@@ -20,9 +20,6 @@
             </v-row>
           </v-col>
           <v-col cols="10">
-            <v-row hidden>
-              <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
-            </v-row>
             <v-row>
               <v-card-text>
                 <EOLTestResult label='CAN Test 1' indexRef='1_input'
@@ -47,13 +44,11 @@ import {
   mapActions,
 } from 'vuex';
 
-import MenuButton from './MenuButton.vue';
 import EOLTestResult from './EOLTestResult.vue';
 
 export default {
-  name: 'ocvCellShorting',
+  name: 'eol-testing',
   components: {
-    MenuButton,
     EOLTestResult,
   },
   data() {
