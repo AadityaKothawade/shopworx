@@ -11,6 +11,7 @@ import MachineManpower from '@shopworx/machine-manpower';
 import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
+import EOLTesting from '@shopworx/eol-testing';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -82,6 +83,12 @@ Vue.use(ChildPartEntry, {
 });
 
 Vue.use(Checklist, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(EOLTesting, {
   router,
   store,
   i18n,
