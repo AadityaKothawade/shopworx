@@ -13,7 +13,7 @@
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
-import EOLtesting from './EOL-Testing.vue';
+import EOLtesting from './EOLTesting.vue';
 
 export default {
   name: 'Index',
