@@ -2,35 +2,35 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('eolTesting')}}
+        {{$t('cellScanning')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <EOLtesting></EOLtesting>
+      <CellScanning></CellScanning>
     </v-fade-transition>
   </v-container>
 </template>
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
-import EOLtesting from './CellScanning.vue';
+import CellScanning from './CellScanning.vue';
 
 export default {
   name: 'Index',
   components: {
-    EOLtesting,
+    CellScanning,
   },
   data() {
     return {
     };
   },
   computed: {
-    ...mapState('checklist', ['lastRefreshedAt', 'loading']),
+    ...mapState('cellScanning', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
   methods: {
-    ...mapActions('checklist', ['fetchPlans']),
-    ...mapMutations('checklist', []),
+    ...mapActions('cellScanning', ['fetchPlans']),
+    ...mapMutations('cellScanning', []),
   },
   watch: {},
 };

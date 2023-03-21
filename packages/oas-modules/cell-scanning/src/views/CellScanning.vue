@@ -1,8 +1,5 @@
 <template>
   <v-flex>
-    <template v-if="loading">
-      <v-progress-linear indeterminate></v-progress-linear>
-    </template>
     <v-card>
       <v-card-text>
         <v-row>
@@ -20,12 +17,14 @@
             </v-row>
           </v-col>
           <v-col cols="10">
-            <v-row hidden>
-              <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
+            <v-row>
+              <v-card-text>
+                <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
+              </v-card-text>
             </v-row>
             <v-row>
               <v-card-text>
-                
+                <CellScanningTable></CellScanningTable>
               </v-card-text>
             </v-row>
           </v-col>
@@ -41,11 +40,13 @@ import {
 } from 'vuex';
 
 import MenuButton from './MenuButton.vue';
+import CellScanningTable from './CellScanningTable.vue';
 
 export default {
   name: 'ocvCellShorting',
   components: {
     MenuButton,
+    CellScanningTable,
   },
   data() {
     return {

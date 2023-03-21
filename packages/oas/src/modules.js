@@ -6,6 +6,7 @@ import TreadRolling from '@shopworx/tread-rolling';
 import TireBuilding from '@shopworx/tire-building';
 import PlanExecution from '@shopworx/plan-execution';
 import DowntimeLog from '@shopworx/downtime-log';
+import CellScanning from '@shopworx/cell-scanning';
 import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
 import ChildPartEntry from '@shopworx/child-part-entry';
@@ -70,6 +71,12 @@ Vue.use(MachineManpower, {
 });
 
 Vue.use(UserDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CellScanning, {
   router,
   store,
   i18n,
