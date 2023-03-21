@@ -118,6 +118,7 @@ export default {
       efficiency: 0,
       yieldval: 0,
       currentdate: 0,
+      timeInterval: null,
     };
   },
   computed: {
@@ -136,7 +137,14 @@ export default {
     if (this.activeSite) {
       await this.getShifts();
       this.fetchData();
+      this.timeInterval = setInterval(async () => {
+        await this.getShifts();
+        this.fetchData();
+      }, 30000);
     }
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     ...mapActions('report', ['executeReport']),

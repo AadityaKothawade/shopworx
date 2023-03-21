@@ -184,6 +184,34 @@ export default {
       const endDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
       if (batchInfo && batchInfo.length) {
         const batchNumber = `{${batchInfo[0].batchnumber}}`;
+        const reportShift = await this.getShiftDetails({
+          siteid: site,
+          shiftVal: this.currentShiftName,
+          dateVal: startDate,
+        });
+        if (reportShift && reportShift.machines && reportShift.machines.length) {
+          const findMachineIndex = reportShift.machines.findIndex((obj) => obj.machinename
+            === batchInfo[0].machinename);
+          if (findMachineIndex >= 0) {
+            const productionIndex = reportShift.machines[findMachineIndex].production
+              .findIndex((ele) => ele.partname === batchInfo[0].batchnumber);
+            if (productionIndex >= 0) {
+              this.shiftActual = reportShift.machines[findMachineIndex].production[productionIndex]
+                .produced;
+              this.shiftTarget = reportShift.machines[findMachineIndex].production[productionIndex]
+                .timeTarget;
+            } else {
+              this.shiftTarget = 0;
+              this.shiftActual = 0;
+            }
+          } else {
+            this.shiftTarget = 0;
+            this.shiftActual = 0;
+          }
+        } else {
+          this.shiftTarget = 0;
+          this.shiftActual = 0;
+        }
         const payload = {
           siteid: site,
           batchnumberVal: batchNumber,
@@ -193,8 +221,6 @@ export default {
         const report = await this.getProductionStatus(payload);
         if (report && report.reportData) {
           this.batchNumber = batchInfo[0].batchnumber;
-          this.shiftTarget = report.reportData.shifttarget;
-          this.shiftActual = report.reportData.shiftactual;
           this.plannedQuantity = report.reportData.plannedquantity;
           this.actualQuantity = report.reportData.actualquantity;
           this.efficiencyPlan = ((report.reportData.actualquantity
@@ -202,8 +228,6 @@ export default {
             / report.reportData.plannedquantity) * 100).toFixed(2) : 0;
         } else {
           this.batchNumber = 0;
-          this.shiftTarget = 0;
-          this.shiftActual = 0;
           this.plannedQuantity = 0;
           this.actualQuantity = 0;
           this.efficiencyPlan = 0;

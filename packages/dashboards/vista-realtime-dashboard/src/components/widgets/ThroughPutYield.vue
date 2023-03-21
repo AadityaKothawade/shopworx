@@ -90,14 +90,21 @@ export default {
       throughput: null,
       birds: null,
       yieldPercent: null,
+      timeInterval: null,
     };
   },
   computed: {
     ...mapState('realtimeStatusDashboard', ['shiftDurationSum', 'siteId']),
   },
   watch: {},
-  created() {
-    this.fetchThroughputReports();
+  async mounted() {
+    await this.fetchThroughputReports();
+    this.timeInterval = setInterval(async () => {
+      await this.fetchThroughputReports();
+    }, 30000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     ...mapActions('realtimeStatusDashboard', ['getThroughputData', 'getLastBatch', 'getBusinessHours']),

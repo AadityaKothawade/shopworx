@@ -32,6 +32,7 @@ export default {
   data() {
     return {
       loading: false,
+      timeInterval: null,
     };
   },
   computed: {
@@ -40,7 +41,13 @@ export default {
   mounted() {
     if (this.activeSite) {
       this.fetchData();
+      this.timeInterval = setInterval(() => {
+        this.fetchData();
+      }, 30000);
     }
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   watch: {
     activeSite() {

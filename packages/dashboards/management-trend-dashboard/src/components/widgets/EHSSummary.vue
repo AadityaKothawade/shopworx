@@ -98,6 +98,7 @@ export default {
       firstaidcasses: '-',
       lti: '-',
       missincidences: '-',
+      timeInterval: null,
     };
   },
   computed: {
@@ -109,6 +110,12 @@ export default {
   watch: {},
   mounted() {
     this.fetchData();
+    this.timeInterval = setInterval(() => {
+      this.fetchData();
+    }, 30000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     ...mapActions('element', ['getRecords']),

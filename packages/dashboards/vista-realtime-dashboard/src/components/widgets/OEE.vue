@@ -81,6 +81,7 @@ export default {
       utilization: null,
       efficiency: null,
       quality: null,
+      timeInterval: null,
     };
   },
   computed: {},
@@ -88,6 +89,12 @@ export default {
   async mounted() {
     this.sseInit();
     await this.fetchOEEReports();
+    this.timeInterval = setInterval(async () => {
+      await this.fetchOEEReports();
+    }, 30000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     ...mapActions('realtimeStatusDashboard', ['getYeildToday', 'getCurrentBatch', 'getBusinessHours']),

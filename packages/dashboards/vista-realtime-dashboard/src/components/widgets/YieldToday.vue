@@ -56,6 +56,7 @@ export default {
   data() {
     return {
       yeildToday: [],
+      timeInterval: null,
     };
   },
   computed: {
@@ -65,6 +66,13 @@ export default {
   async mounted() {
     await this.getShifts();
     await this.fetchYeildTodayReports();
+    this.timeInterval = setInterval(async () => {
+      await this.getShifts();
+      await this.fetchYeildTodayReports();
+    }, 30000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     ...mapActions('realtimeStatusDashboard', ['getYeildToday', 'getBatches', 'getShifts', 'getBusinessHours']),
