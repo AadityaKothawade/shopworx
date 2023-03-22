@@ -208,27 +208,6 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" sm="3">
-                    <validation-provider
-                      name="strokes"
-                      :rules="`${isCnc
-                        ? 'required|numeric|min_value:1'
-                        : ''}`"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.strokes')"
-                        type="number"
-                        v-if="isCnc"
-                        :disabled="!editParams || saving"
-                        :error-messages="errors"
-                        prepend-inner-icon="mdi-arrow-collapse-vertical"
-                        outlined
-                        v-model="plan.strokes"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
                 </v-row>
                 <div class="caption" v-if="areParamsEdited">
                   <span class="error--text">
@@ -460,6 +439,7 @@ export default {
       'parts',
       'partMatrix',
       'selectedPlan',
+      'machines',
     ]),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
@@ -803,12 +783,17 @@ export default {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
         return acc;
       }, {});
+      const selectedMachineDetails = this.machines.filter((item) => {
+        const mc = item.machinename === this.selectedMachine;
+        return mc;
+      });
       let payload = [{
         ...partMatrix,
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         scheduledend: new Date(this.plan.scheduledend).getTime(),
         familyName: 'family',
+        eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
       // eslint-disable-next-line
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
