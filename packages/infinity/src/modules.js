@@ -276,3 +276,4 @@ Vue.use(ChecklistReport, {
   store,
   i18n,
 });
+
