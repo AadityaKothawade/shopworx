@@ -2,5 +2,6 @@
   "cellScanning": "Cell Scanning",
   "cellNumber": "Cell Number",
   "barcode": "Bar Code",
-  "gear": "Gear"
+  "gear": "Gear",
+  "type": "Type"
 }

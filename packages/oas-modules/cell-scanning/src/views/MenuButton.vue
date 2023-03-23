@@ -25,6 +25,7 @@ export default {
     label: String,
     items: Array,
     selectedItem: String,
+    handleStationClick: Function,
   },
   data() {
     return {
@@ -38,9 +39,6 @@ export default {
     }
   },
   methods: {
-    handleStationClick(item) {
-      this.selectedItem = item;
-    },
   },
 };
 </script>

@@ -1,37 +1,32 @@
 <template>
-  <v-flex>
     <v-card>
+      <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
           <v-col cols="2">
             <v-row>
               <v-col cols="12">
-                <strong>{{ $t('eolTesting') }}</strong>
-              </v-col>
-              <v-col cols="12">
-                <pre><strong>{{ $t('batteryPack') }}</strong></pre>
-                <pre><strong>12345-65214-8563</strong></pre>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger IV</strong></pre>
+                <pre><strong>Challenger IR</strong></pre>
               </v-col>
             </v-row>
           </v-col>
           <v-col cols="10">
             <v-row>
-              <v-card-text>
-                <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
-              </v-card-text>
+              <menu-button :items="moduleList" :selectedItem="selectedItem"
+              :handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
-              <v-card-text>
-                <CellScanningTable></CellScanningTable>
-              </v-card-text>
+              <CellScanningTable :selectedModule="selectedItem"></CellScanningTable>
+              <v-divider></v-divider>
+            </v-row>
+            <v-row>
+              <v-btn class="mt-5 mb-5" color="secondary">Save</v-btn>
             </v-row>
           </v-col>
         </v-row>
       </v-card-text>
     </v-card>
-  </v-flex>
 </template>
 <script>
 import {
@@ -100,6 +95,9 @@ export default {
       this.productCode = null;
       this.setProductDetails(null);
       this.setSavedChecklist([]);
+    },
+    handleStationClick(item) {
+      this.selectedItem = item;
     },
   },
 };
