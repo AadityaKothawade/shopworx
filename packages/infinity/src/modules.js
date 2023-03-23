@@ -38,6 +38,7 @@ import AssemblyPlanning from '@shopworx/assembly-planning';
 import FileManager from '@shopworx/file-manager';
 import ProductionPlanningVista from '@shopworx/production-planning-vista';
 import ManpowerLog from '@shopworx/manpower-log';
+import ChecklistReport from '@shopworx/checklist-report';
 import Machine from '@shopworx/machine';
 import store from './store';
 import router from './router';
@@ -265,6 +266,12 @@ Vue.use(FileManager, {
 });
 
 Vue.use(ProductionPlanningVista, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ChecklistReport, {
   router,
   store,
   i18n,
