@@ -12,6 +12,7 @@ import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
 import ListProductionPlans from '@shopworx/list-production-plans';
+import OcvCellShorting from '@shopworx/ocv-cell-sorting';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -89,6 +90,12 @@ Vue.use(Checklist, {
 });
 
 Vue.use(ListProductionPlans, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(OcvCellShorting, {
   router,
   store,
   i18n,
