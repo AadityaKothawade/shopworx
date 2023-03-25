@@ -159,8 +159,9 @@ export default {
     },
   },
   watch: {
-    currentTime(val) {
+    async currentTime(val) {
       this.now = formatDate(val, 'HH:mm');
+      await this.getBusinessHours();
     },
     isFullscreen() {
       this.onResize();
@@ -168,7 +169,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('realtimeStatusDashboard', ['setLoading', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
+    ...mapActions('realtimeStatusDashboard', ['setLoading', 'getBusinessHours', 'getSubstationAlerts', 'getSubstations', 'getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       const winHeight = window.innerHeight;
