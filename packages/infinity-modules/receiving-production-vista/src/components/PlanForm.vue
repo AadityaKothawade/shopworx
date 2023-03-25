@@ -112,7 +112,7 @@ export default {
     async saveRecord(exit) {
       const formData = {
         ...this.formData,
-        assetid: 0,
+        assetid: 11,
         status: false,
         scheduledstart: new Date().valueOf(),
       };
