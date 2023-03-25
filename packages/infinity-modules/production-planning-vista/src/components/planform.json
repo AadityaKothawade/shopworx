@@ -3,36 +3,32 @@
 		"elementName": "planning",
 		"fields": [
 			{
-				"lable": "Supplier Name",
-				"key": "suppliername",
-				"inputtype": "select",
-				"element": "partmatrix",
-        		"itemText": "suppliername",
-				"required": true,
-				"returnObject": true,
-				"cols": 4
-			}, {
 				"lable": "Batch Number",
 				"key": "batchnumber",
 				"inputtype": "text",
+				"required": true,
+				"cols": 4
+			},
+			{
+				"lable": "Receiving Lot Number",
+				"key": "lotnumber",
+				"inputtype": "select",
+				"element": "receivingdataentry",
+        		"itemText": "lotnumber",
 				"required": true,
 				"cols": 4
 			}, {
 				"lable": "Bird Count",
 				"key": "plannedquantity",
 				"inputtype": "integer",
+				"disabled": true,
 				"required": true,
 				"cols": 4
 			}, {
 			"lable": "Receiving Weight",
 			"key": "receivingweight",
 			"inputtype": "float",
-			"required": true,
-			"cols": 4
-		}, {
-			"lable": "Delay Time",
-			"key": "delaytime",
-			"inputtype": "integer",
+			"disabled": true,
 			"required": true,
 			"cols": 4
 		}]
@@ -45,12 +41,11 @@
 				"key": "suppliername",
 				"inputtype": "select",
 				"element": "partmatrix",
-        		"itemText": "partname",
+        		"itemText": "suppliername",
 				"required": true,
-				"disabled": true,
-				"returnObject": true,
 				"cols": 4
-			}, {
+			},
+			{
 				"lable": "Batch Number",
 				"key": "batchnumber",
 				"inputtype": "text",

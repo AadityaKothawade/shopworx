@@ -109,11 +109,16 @@ export default ({
       }
       return false;
     },
-    getRecords: async ({ dispatch }, elementName) => {
+    getRecords: async ({ dispatch }, { elementName, query }) => {
+      let queryParam = '';
+      if (query) {
+        queryParam = query;
+      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName,
+          query: queryParam,
         },
         { root: true },
       );
@@ -461,14 +466,21 @@ export default ({
       commit, dispatch, getters, rootGetters,
     }) => {
       const filters = rootGetters['webApp/filters'];
-      let [min, max] = filters.date.value;
+      let min;
+      let max;
+      if (filters && (!filters.date)) {
+        min = new Date().toISOString().substr(0, 10);
+        max = new Date().toISOString().substr(0, 10);
+      } else {
+        [min, max] = filters.date.value;
+      }
       [min, max] = getters.getDateRange([min, max]);
       commit('setLoading', true);
       commit('setPlanningList', []);
       commit('setError', false);
       const completedOrAbortedPlans = `(actualstart<${max}%26%26actualend>${min})`;
       const inProgressPlans = `(status=="inProgress"%26%26actualstart<${max})`;
-      const newPlans = `(status=="notStarted"%26%26scheduledstart>${min}%26%26scheduledstart<${max})`;
+      const newPlans = `(status=="notStarted"%26%26actualstart>${min}%26%26actualstart<${max})`;
       const or = '%7C%7C';
       const data = await dispatch(
         'element/getRecordsWithCount',
@@ -911,10 +923,10 @@ export default ({
       let result = { text: 'notStarted', color: 'info' };
       if (status === 'inProgress') {
         result = { text: 'inProgress', color: 'success' };
-      } else if (status === 'complete') {
-        result = { text: 'complete', color: 'accent' };
-      } else if (status === 'abort') {
-        result = { text: 'abort', color: 'error' };
+      } else if (status === 'completed') {
+        result = { text: 'completed', color: 'accent' };
+      } else if (status === 'aborted') {
+        result = { text: 'aborted', color: 'error' };
       }
       return result;
     },
