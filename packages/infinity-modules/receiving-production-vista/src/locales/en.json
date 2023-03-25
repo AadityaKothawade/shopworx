@@ -1,0 +1,18 @@
+{
+  "receivingproductionplanning": "RM Receiving plan",
+  "newplan": "New Receiving",
+  "editreceiving": "Edit Receiving",
+  "receivings": "Receivings",
+  "labels": {
+    "saveAddNew": "Save & Add New",
+    "saveExit": "Save & Exit",
+    "exit": "Exit",
+    "update": "Update"
+  },
+  "headerMsg": "Browse files to upload!",
+  "bodyMsg": "Accept Type = PDF,PNG,MP4 Limit - 7Mb",
+  "error": {
+    "ERROR_UPLOADING_FILE": "Error while uploading file.",
+    "ERROR_UPDATING_RECORD": "Error while adding additional information with uploaded file."
+  }
+}
