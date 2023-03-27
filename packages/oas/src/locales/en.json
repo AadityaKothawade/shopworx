@@ -283,6 +283,7 @@
     "quality": "Quality",
     "utility": "Utility",
     "performance": "Performance",
+    "eolTesting": "EOL Testing",
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
@@ -294,6 +295,9 @@
     "machineManpower": "Manpower Log",
     "childPartEntry": "Child Part Entry",
     "checklist": "Checklist",
+    "listProductionPlans": "List Production Plans",
+    "ocvCellSorting": "OCV Cell sorting",
+    "planExecutionVista": "Plan Execution",
     "listProductionPlans": "List Production Plans",
     "ocvCellSorting": "OCV Cell sorting"
   },
