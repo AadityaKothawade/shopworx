@@ -12,11 +12,6 @@
               {{ machine.machinename }}
             </span>
             <span>
-              <v-icon class="white--text">
-                {{ eaIndication ? 'mdi-power' : 'mdi-power-off' }}
-              </v-icon>
-            </span>
-            <span>
               {{ showOperatorName }}
             </span>
             <span>
@@ -74,6 +69,22 @@
           <span>Quality</span>
           {{ qualityText }}
         </div>
+        <div
+          v-if="showWeightPerHour"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Weight KG/Hr</span>
+          {{ showWeightPerHour }}
+        </div>
+        <div
+          v-if="showPlannedQuantity"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Planned Quantity</span>
+          {{ showPlannedQuantity }}
+        </div>
       </div>
       <div v-if="machine.machinestatus === 'DOWN'" class="mx-n2">
         <div
@@ -100,7 +111,13 @@
         </div>
       </div>
       <div class="white--text mx-n2 mt-2">
-        Last update {{ lastUpdate }}
+        <div>
+          <v-icon class="power-icon" color="white"
+              :style="{ backgroundColor: 'grey', marginLeft:'4px' }">
+            {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
+          </v-icon>
+          &nbsp;&nbsp;Last update {{ lastUpdate }}
+        </div>
       </div>
     </v-expansion-panel-content>
   </v-expansion-panel>
@@ -144,9 +161,35 @@ export default {
       }
       return '';
     },
+    showWeightPerHour() {
+      const { weightperhour } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'weightperhour');
+        if (index >= 0) {
+          const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
+          return weightHour;
+        }
+      }
+      return '';
+    },
+    showPlannedQuantity() {
+      const { plannedquantity } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'plannedquantity');
+        if (index >= 0) {
+          const quantity = plannedquantity !== undefined || '' ? plannedquantity : '';
+          return quantity;
+        }
+      }
+      return '';
+    },
     eaIndication() {
       if (this.machine && this.devices && this.devices.length) {
-        const findid = this.devices.findIndex((obj) => obj.deviceid === this.machine.eaid.split('_')[0]);
+        const findid = this.devices.findIndex((obj) => obj.deviceid === this.machine && this.machine.eaid && this.machine.eaid.split('_')[0]);
         if (findid >= 0) {
           return true;
         }
@@ -188,21 +231,45 @@ export default {
     qualityText() {
       if (this.machine) {
         const { quality } = this.machine;
-        return `${quality.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'quality');
+          if (index >= 0) {
+            const qualityVal = quality !== undefined || '' ? quality : '';
+            return `${qualityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     availabilityText() {
       if (this.machine) {
         const { availability } = this.machine;
-        return `${availability.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'availability');
+          if (index >= 0) {
+            const availabilityVal = availability !== undefined || '' ? availability : '';
+            return `${availabilityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     performanceText() {
       if (this.machine) {
         const { performance } = this.machine;
-        return `${performance.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'performance');
+          if (index >= 0) {
+            const performanceVal = performance !== undefined || '' ? performance : '';
+            return `${performanceVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
@@ -252,3 +319,24 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+  .power-icon {
+     font-size: 30px;
+     border-radius: 20px 20px 20px 20px;
+     animation: glowing 2000ms infinite;
+   }
+   @keyframes glowing {
+     0% {
+       opacity: 0.2;
+       /* box-shadow: 0 0 10px #ffff; */
+     }
+     50% {
+       opacity: 1;
+       /* box-shadow: 0 0 20px #ffff; */
+     }
+     100% {
+       opacity: 0.2;
+       /* box-shadow: 0 0 10px #ffff; */
+     }
+   }
+ </style>

@@ -1,6 +1,6 @@
 <template>
     <div>
-      <div v-if="allFields.length">
+      <div v-if="allFields && allFields.length">
         CUSTOM FIELDS
       </div>
       <v-checkbox
@@ -41,14 +41,37 @@ export default {
   },
   methods: {
     ...mapMutations('shopfloor', ['setSelectedFields']),
+    ...mapMutations('helper', ['setAlert']),
     setFields(fields) {
       localStorage.setItem('selectedFields', fields);
-      const query = {
-        ...this.queries,
-        fields,
-      };
-      this.$router.replace({ query }).catch(() => {});
-      this.setSelectedFields(fields);
+      if (fields.includes('operatorname') && fields.length - 1 <= 5) {
+        const query = {
+          ...this.queries,
+          fields,
+        };
+        this.$router.replace({ query }).catch(() => {});
+        this.setSelectedFields(fields);
+      } else if (fields.length - 1 <= 4) {
+        const query = {
+          ...this.queries,
+          fields,
+        };
+        this.$router.replace({ query }).catch(() => {});
+        this.setSelectedFields(fields);
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Select only four fields',
+        });
+        fields.splice(-1);
+        const query = {
+          ...this.queries,
+          fields,
+        };
+        this.$router.replace({ query }).catch(() => {});
+        this.setSelectedFields(fields);
+      }
     },
     setFromQuery() {
       if (this.queries.fields && this.queries.fields.length) {

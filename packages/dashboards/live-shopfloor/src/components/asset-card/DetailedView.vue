@@ -13,9 +13,6 @@
       <v-card-title class="headline font-weight-medium justify-space-between pb-0">
         <div>
           {{ machine.machinename }}
-          <v-icon class="white--text" style="margin-bottom: 4px;">
-            {{ eaIndication ? 'mdi-power' : 'mdi-power-off' }}
-          </v-icon>
         </div>
         <div>
           {{ showOperatorName }}
@@ -48,7 +45,7 @@
       <div class="d-inline-block" style="width:60%">
         <div v-if="machine.machinestatus === 'UP'" class="px-4 mt-2">
           <v-row no-gutters>
-            <v-col cols="6" class="py-0">
+            <v-col v-if="availabilityText" cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Availability
               </div>
@@ -56,7 +53,16 @@
                 {{ availabilityText }}
               </div>
             </v-col>
-            <v-col cols="6" class="py-0">
+            <v-col v-if="showWeightPerHour && (!availabilityText || !performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4`">
+                Weight KG/Hr
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightPerHour }}
+              </div>
+            </v-col>
+            <v-col v-if="performanceText" cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Performance
               </div>
@@ -65,12 +71,34 @@
               </div>
             </v-col>
           </v-row>
-          <div :class="`${color}--text text--lighten-4 mt-1`">
-            Quality
-          </div>
-          <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-            {{ qualityText }}
-          </div>
+          <v-row no-gutters>
+            <v-col v-if="qualityText" cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Quality
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ qualityText }}
+              </div>
+            </v-col>
+            <v-col v-if="showPlannedQuantity" cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Planned Quantity
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showPlannedQuantity }}
+              </div>
+            </v-col>
+            <v-col v-if="showWeightPerHour && (!qualityText || !showPlannedQuantity) &&
+              (availabilityText && performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Weight KG/Hr
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightPerHour }}
+              </div>
+            </v-col>
+          </v-row>
         </div>
         <div v-if="machine.machinestatus === 'DOWN'" class="px-4 mt-2">
           <div :class="`${color}--text text--lighten-4 mt-2`">
@@ -108,7 +136,13 @@
         </v-progress-circular>
       </div>
       <v-card-actions style="position: absolute; bottom: 0;">
-        Last update {{ lastUpdate }}
+        <div>
+          <v-icon class="power-icon" color="white"
+              :style="{ backgroundColor: 'grey', marginLeft:'4px' }">
+            {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
+          </v-icon>
+        </div>
+        &nbsp;&nbsp;Last update {{ lastUpdate }}
       </v-card-actions>
     </v-card>
   </v-responsive>
@@ -148,6 +182,32 @@ export default {
         if (index >= 0) {
           const operator = operatorname !== undefined || '' ? operatorname : '';
           return operator;
+        }
+      }
+      return '';
+    },
+    showWeightPerHour() {
+      const { weightperhour } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'weightperhour');
+        if (index >= 0) {
+          const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
+          return weightHour;
+        }
+      }
+      return '';
+    },
+    showPlannedQuantity() {
+      const { plannedquantity } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'plannedquantity');
+        if (index >= 0) {
+          const quantity = plannedquantity !== undefined || '' ? plannedquantity : '';
+          return quantity;
         }
       }
       return '';
@@ -196,21 +256,45 @@ export default {
     qualityText() {
       if (this.machine) {
         const { quality } = this.machine;
-        return `${quality.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'quality');
+          if (index >= 0) {
+            const qualityVal = quality !== undefined || '' ? quality : '';
+            return `${qualityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     availabilityText() {
       if (this.machine) {
         const { availability } = this.machine;
-        return `${availability.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'availability');
+          if (index >= 0) {
+            const availabilityVal = availability !== undefined || '' ? availability : '';
+            return `${availabilityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     performanceText() {
       if (this.machine) {
         const { performance } = this.machine;
-        return `${performance.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'performance');
+          if (index >= 0) {
+            const performanceVal = performance !== undefined || '' ? performance : '';
+            return `${performanceVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
@@ -260,3 +344,24 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+ .power-icon {
+    font-size: 30px;
+    border-radius: 20px 20px 20px 20px;
+    animation: glowing 2000ms infinite;
+  }
+  @keyframes glowing {
+    0% {
+      opacity: 0.2;
+      /* box-shadow: 0 0 10px #ffff; */
+    }
+    50% {
+      opacity: 1;
+      /* box-shadow: 0 0 20px #ffff; */
+    }
+    100% {
+      opacity: 0.2;
+      /* box-shadow: 0 0 10px #ffff; */
+    }
+  }
+</style>

@@ -68,7 +68,7 @@ export default {
     }, 60000);
     this.deviceInterval = setInterval(async () => {
       await self.getDevices();
-    }, 45000);
+    }, 30000);
     this.workingTime = await this.getAvailableTime();
     this.setQueryParams();
     const dark = localStorage.getItem('dark');
@@ -251,17 +251,23 @@ export default {
         workingTime,
         performance: p,
         quality: q,
+        netWeight,
       } = machine;
-      const availability = (runtime / workingTime) * 100 || 0;
+      const availability = ((runtime / workingTime) * 100 >= 100 ? 100
+        : (runtime / workingTime) * 100) || 0;
       const performance = p || 0;
       const quality = q || 0;
       const oee = (availability * performance * quality) / 10000 || 0;
+      const runtimeHour = runtime === 0 ? 1 : runtime / 3600000;
+      const weightperhour = ((netWeight / runtimeHour) / 1000) > 0
+        ? ((netWeight / runtimeHour) / 1000) : 0 || 0;
       return {
         ...machine,
         availability,
         performance,
         quality,
         oee,
+        weightperhour,
       };
     },
     setProduction(data) {
@@ -279,6 +285,7 @@ export default {
         sctm,
         performance,
         quality,
+        anetwt_sum: netWeight,
       } = data;
       this.machines.forEach((m, index) => {
         if (m.machinename === machinename) {
@@ -287,6 +294,7 @@ export default {
             workingTime,
             performance,
             quality,
+            netWeight,
           });
           const payload = {
             ...m,
