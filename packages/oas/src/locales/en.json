@@ -294,7 +294,8 @@
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
     "childPartEntry": "Child Part Entry",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "planExecutionVista": "Plan Execution"
   },
   "account": {
     "account": "Account",
