@@ -11,6 +11,8 @@ import MachineManpower from '@shopworx/machine-manpower';
 import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
+import ListProductionPlans from '@shopworx/list-production-plans';
+import OcvCellSorting from '@shopworx/ocv-cell-sorting';
 import EOLTesting from '@shopworx/eol-testing';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
@@ -87,6 +89,18 @@ Vue.use(ChildPartEntry, {
 });
 
 Vue.use(Checklist, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ListProductionPlans, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(OcvCellSorting, {
   router,
   store,
   i18n,
