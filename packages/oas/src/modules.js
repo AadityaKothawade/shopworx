@@ -16,8 +16,6 @@ import OcvCellSorting from '@shopworx/ocv-cell-sorting';
 import EOLTesting from '@shopworx/eol-testing';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
-import ListProductionPlans from '@shopworx/list-production-plans';
-import OcvCellShorting from '@shopworx/ocv-cell-sorting';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -130,7 +128,7 @@ Vue.use(GenerateDispenserNumber, {
   i18n,
 });
 
-Vue.use(OcvCellShorting, {
+Vue.use(OcvCellSorting, {
   router,
   store,
   i18n,
