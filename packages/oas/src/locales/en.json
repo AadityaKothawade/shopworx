@@ -295,7 +295,9 @@
     "machineManpower": "Manpower Log",
     "childPartEntry": "Child Part Entry",
     "checklist": "Checklist",
-    "planExecutionVista": "Plan Execution"
+    "planExecutionVista": "Plan Execution",
+    "listProductionPlans": "List Production Plans",
+    "ocvCellSorting": "OCV Cell sorting"
   },
   "account": {
     "account": "Account",

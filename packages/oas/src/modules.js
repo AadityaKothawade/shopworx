@@ -14,6 +14,8 @@ import Checklist from '@shopworx/checklist';
 import EOLTesting from '@shopworx/eol-testing';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
+import ListProductionPlans from '@shopworx/list-production-plans';
+import OcvCellShorting from '@shopworx/ocv-cell-sorting';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -96,6 +98,12 @@ Vue.use(EOLTesting, {
   i18n,
 });
 
+Vue.use(ListProductionPlans, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(PlanExecutionVista, {
   router,
   store,
@@ -103,6 +111,12 @@ Vue.use(PlanExecutionVista, {
 });
 
 Vue.use(GenerateDispenserNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(OcvCellShorting, {
   router,
   store,
   i18n,
