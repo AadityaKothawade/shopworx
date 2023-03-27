@@ -155,10 +155,10 @@ export default {
     this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
+    ...mapState('ocvCellSorting', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
+    ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
