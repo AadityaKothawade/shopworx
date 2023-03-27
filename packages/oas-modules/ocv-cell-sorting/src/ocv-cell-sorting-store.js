@@ -11,14 +11,17 @@ export default ({
     setCellSortingList: set('cellSortingList'),
   },
   actions: {
-    fetchCellSortingList: async ({ dispatch, commit }) => {
+    fetchCellSortingList: async ({ dispatch, commit }, { startDate, endDate }) => {
       commit('setLoading', true);
       commit('setCellSortingList', []);
+      console.log(startDate);
+      console.log(endDate);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'ocvcellsorting',
-          query: '?query=date>=20230314%26%26date<20230316',
+          query: `?query=date>=${startDate}%26%26date<${endDate}`,
+          // query: '?query=date>=20230314%26%26date<20230316',
         },
         { root: true },
       );
@@ -29,6 +32,17 @@ export default ({
         return true;
       }
       commit('setLoading', false);
+      return false;
+    },
+    fetchRecords: async ({ dispatch }, { elementName, query }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName, query },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
       return false;
     },
   },
