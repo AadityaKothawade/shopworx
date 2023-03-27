@@ -21,7 +21,6 @@ export default ({
         {
           elementName: 'ocvcellsorting',
           query: `?query=date>=${startDate}%26%26date<${endDate}`,
-          // query: '?query=date>=20230314%26%26date<20230316',
         },
         { root: true },
       );

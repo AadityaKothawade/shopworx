@@ -9,91 +9,59 @@
           <v-col cols="4">
             <v-row>
               <v-col cols="12">
-                <v-menu
-          v-model="startDateMenu"
-          :close-on-content-click="false"
-          transition="scale-transition"
-          offset-y
-          max-width="290px"
-          min-width="290px"
-        >
-          <template v-slot:activator="{ on, attrs }">
-            <v-text-field
-              v-model="computedStartDateFormatted"
-              label="Start Date"
-              persistent-hint
-              prepend-icon="mdi-calendar"
-              readonly
-              v-bind="attrs"
-              v-on="on"
-            ></v-text-field>
-          </template>
-          <v-date-picker v-model="startDate" no-title @input="startDateMenu = false">
-          </v-date-picker>
-        </v-menu>
-      </v-col>
+                <v-menu v-model="startDateMenu" :close-on-content-click="false"
+                  transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="computedStartDateFormatted" label="Start Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                    </v-text-field>
+                  </template>
+                  <v-date-picker v-model="startDate" no-title @input="startDateMenu = false">
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
 
             </v-row>
             <v-row>
               <v-col cols="12">
-                <v-menu
-          v-model="endDateMenu"
-          :close-on-content-click="false"
-          transition="scale-transition"
-          offset-y
-          max-width="290px"
-          min-width="290px"
-        >
-          <template v-slot:activator="{ on, attrs }">
-            <v-text-field
-              v-model="computedEndDateFormatted"
-              label="End Date"
-              persistent-hint
-              prepend-icon="mdi-calendar"
-              readonly
-              v-bind="attrs"
-              v-on="on"
-            ></v-text-field>
-          </template>
-          <v-date-picker v-model="endDate" no-title @input="endDateMenu = false">
-          </v-date-picker>
-        </v-menu>
+                <v-menu v-model="endDateMenu" :close-on-content-click="false"
+                transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="computedEndDateFormatted" label="End Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                      s</v-text-field>
+                  </template>
+                  <v-date-picker v-model="endDate" no-title @input="endDateMenu = false">
+                  </v-date-picker>
+                </v-menu>
               </v-col>
             </v-row>
             <v-row>
               <v-col cols="12">
-                <v-btn block
-                  class="text-none"
-                  color="secondary"
-                  @click="reset"
-                >
-                  {{$t('applyFilter')}}
+                <v-btn block class="text-none" color="secondary" @click="reset">
+                  {{ $t('applyFilter') }}
                 </v-btn>
                 <!-- primary 21c77c  -->
               </v-col>
             </v-row>
           </v-col>
           <v-col cols="8">
-          <v-card-text>
-        <v-data-table
-          :items="cellProductionList"
-          :headers="headers"
-          :items-per-page="5"
-          fixed-header
-        >
-          <!-- eslint-disable-next-line -->
-          <template #item.actions="{ item, index }">
-            <v-btn
-              small
-              color="secondary"
-              @click="deleteRow(index)"
-            >
-              <v-icon left small>mdi-cancel</v-icon>
-              {{ $t('remove') }}
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+            <v-card-text>
+              <v-data-table :items="cellProductionList" :headers="headers"
+              :items-per-page="5" fixed-header>
+                <!-- eslint-disable-next-line -->
+                <template #item.actions="{ item, index }">
+                  <v-btn small color="secondary" @click="deleteRow(index)">
+                    <v-icon left small>mdi-cancel</v-icon>
+                    {{ $t('remove') }}
+                  </v-btn>
+                </template>
+              </v-data-table>
+            </v-card-text>
           </v-col>
         </v-row>
       </v-card-text>
