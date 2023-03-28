@@ -4,38 +4,50 @@
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
     <v-card>
-      <v-card-text>
-        <v-row>
-          <v-col cols="2">
-            <v-row>
-              <v-col cols="12">
-                <strong>{{ $t('eolTesting') }}</strong>
-              </v-col>
-              <v-col cols="12">
-                <pre><strong>{{ $t('batteryPack') }}</strong></pre>
-                <pre><strong>12345-65214-8563</strong></pre>
-                <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger IV</strong></pre>
-              </v-col>
-            </v-row>
-          </v-col>
-          <v-col cols="10">
-            <v-row>
-              <v-card-text>
-                <EOLTestResult label='CAN Test 1' indexRef='1_input'
-                testResultMessage='CAN Test 1 Failed' testResult="false" ></EOLTestResult>
-                <EOLTestResult label='CAN Test 2' indexRef='2_input'
-                testResultMessage='CAN Test 2 Passed'
-                testResult="true" ></EOLTestResult>
-                <EOLTestResult label='RePower Test' indexRef='3_input'
-                testResultMessage='RePower Test passed'
-                testResult="true" isDetailed="false"></EOLTestResult>
-              </v-card-text>
-            </v-row>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
+        <v-card-text>
+          <v-row>
+            <v-col cols="2">
+              <v-row>
+                <v-col cols="12">
+                  <strong>{{ $t('eolTesting') }}</strong>
+                </v-col>
+                <v-col cols="12">
+                  <pre><strong>{{ $t('batteryPack') }}</strong></pre>
+                  <pre><strong>12345-65214-8563</strong></pre>
+                  <span><strong>{{ $t('type') }}</strong></span>
+                  <pre><strong>Challenger IV</strong></pre>
+                </v-col>
+              </v-row>
+            </v-col>
+            <v-col cols="10">
+              <v-row>
+            <v-tabs
+              v-model="tab"    background-color="primary"   dark  >
+        <v-tab v-for="n in 4" :key="n">Tab {{ n }}
+              </v-tab>
+            </v-tabs>
+                </v-row>
+                  <v-tabs-items v-model="tab" class="mt-4 pt-0">
+          <v-tab-item
+          v-for="n in 4" :key="n">
+          <v-row  >
+          <v-card-text>
+                  <EOLTestResult label='CAN Test 1' indexRef='1_input'
+                  testResultMessage='CAN Test 1 Failed' testResult="false" ></EOLTestResult>
+                  <EOLTestResult label='CAN Test 2' indexRef='2_input'
+                  testResultMessage='CAN Test 2 Passed'
+                  testResult="true" ></EOLTestResult>
+                  <EOLTestResult label='RePower Test' indexRef='3_input'
+                  testResultMessage='RePower Test passed'
+                  testResult="true" isDetailed="false"></EOLTestResult>
+                </v-card-text>
+              </v-row>
+        </v-tab-item>
+      </v-tabs-items>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
   </v-flex>
 </template>
 <script>
@@ -65,8 +77,9 @@ export default {
       headers: [
       ],
       cellProductionList: [],
-      moduleList: ['Moudule A', 'Moudule B1', 'Moudule B2', 'Moudule B3', 'Moudule B4', 'Moudule B5'],
+      tabs: ['Tab A', 'Tab B2', 'Tab C3'],
       selectedItem: 'Moudule A',
+      tab: null,
     };
   },
   async created() {
@@ -103,10 +116,10 @@ export default {
     this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
+    ...mapState('ocvCellSorting', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
+    ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
