@@ -84,7 +84,14 @@ export default {
         const fieldsFromUrl = localStorage.getItem('selectedFields');
         this.setSelectedFields(fieldsFromUrl.split(','));
       } else {
-        this.setSelectedFields([]);
+        const autoSelectedFields = ['availability', 'performance', 'quality'];
+        const query = {
+          ...this.queries,
+          ...autoSelectedFields,
+        };
+        this.$router.replace({ query }).catch(() => {});
+        this.setSelectedFields(autoSelectedFields);
+        localStorage.setItem('selectedFields', autoSelectedFields);
       }
     },
   },

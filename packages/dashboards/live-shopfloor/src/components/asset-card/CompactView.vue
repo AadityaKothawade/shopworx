@@ -188,14 +188,17 @@ export default {
       return '';
     },
     eaIndication() {
+      let eaIndicate = false;
       if (this.machine && this.devices && this.devices.length) {
-        const findid = this.devices.findIndex((obj) => obj.deviceid === this.machine && this.machine.eaid && this.machine.eaid.split('_')[0]);
-        if (findid >= 0) {
-          return true;
+        const machineeaid = this.machine && this.machine.eaid && this.machine.eaid.split('_')[0];
+        const findDevice = this.devices.find((obj) => obj.deviceid === machineeaid);
+        if (findDevice && Object.keys(findDevice).length) {
+          eaIndicate = true;
+        } else {
+          eaIndicate = false;
         }
-        return false;
       }
-      return '';
+      return eaIndicate;
     },
     color() {
       let color = '';

@@ -216,7 +216,6 @@ export default ({
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
         const allMachines = sortArray(mappedMachines, 'machinename');
-        console.log('allmachines', allMachines);
         if (allMachines && allMachines.length > 0) {
           const customFields = [];
           const findAvailability = allMachines.findIndex((obj) => Object.keys(obj).includes('availability'));
