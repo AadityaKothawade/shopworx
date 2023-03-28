@@ -22,7 +22,9 @@
                       <strong>{{ String(index).padStart(3, '0') }}</strong>
                    </v-col>
                     <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
-                        <v-text-field outlined dense height="20"></v-text-field></strong></v-col>
+                        <v-text-field outlined dense height="20"
+                        @change="onValueChange($event, index)">
+                        </v-text-field></strong></v-col>
                     <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
                         <v-text-field outlined dense height="20"></v-text-field></strong></v-col>
                         <v-col cols="1" v-if="index%2!==0"></v-col>
@@ -44,6 +46,7 @@ export default {
       type: Number,
       default: 25,
     },
+    onValueChange: Function,
   },
   data() {
     return {

@@ -17,7 +17,8 @@
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
-              <CellScanningTable :selectedModule="selectedItem"></CellScanningTable>
+              <CellScanningTable :selectedModule="selectedItem" :onValueChange="handleCellScanning">
+              </CellScanningTable>
               <v-divider></v-divider>
             </v-row>
             <v-row>
@@ -34,6 +35,7 @@ import {
   mapActions,
 } from 'vuex';
 
+// import socketioclient from 'socket.io-client';
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 
@@ -54,7 +56,6 @@ export default {
     };
   },
   async created() {
-    await this.fetchCellSortingList();
     this.headers = [{
       text: 'Date',
       value: 'date',
@@ -87,10 +88,10 @@ export default {
     this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
+    ...mapState('cellScanning', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
+    ...mapActions('cellScanning', ['fetchCellDetails']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
@@ -98,6 +99,20 @@ export default {
     },
     handleStationClick(item) {
       this.selectedItem = item;
+    },
+    handleCellScanning(value, index) {
+      this.fetchCellDetails({ cellBarcode: value, index });
+    },
+    handleSocketData() {
+      console.log('handleSocketData');
+      this.fetchCellDetails();
+      // this.socket = socketioclient.connect('http://');
+      // this.socket.on('connect', () => {
+      //   console.log('connect');
+      // });
+      // this.socket.on('update_modules', (data) => {
+      //   console.log('data: ', data);
+      // });
     },
   },
 };

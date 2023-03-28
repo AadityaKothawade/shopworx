@@ -4,27 +4,32 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    cellSortingList: [],
+    cellBarcodes: [],
+    cellBarcodeMapping: {},
   },
   mutations: {
     setLoading: set('loading'),
-    setCellSortingList: set('cellSortingList'),
+    setCellBarcodes: set('cellBarcodes'),
+    setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
+      state.cellBarcodes[index - 1] = cellBarcodeDetail;
+      state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
+    },
   },
   actions: {
-    fetchCellSortingList: async ({ dispatch, commit }) => {
+    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
+      console.log('in store:', cellBarcode);
       commit('setLoading', true);
-      commit('setCellSortingList', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'ocvcellsorting',
-          query: '?query=date>=20230314%26%26date<20230316',
+          elementName: 'ocv',
+          query: `?cellbarcode=${cellBarcode}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       if (records && records.length) {
-        const cellShortingData = records;
-        commit('setCellSortingList', cellShortingData);
+        const cellBarcodeDetail = records;
+        commit('setCellBarcodeDetails', { cellBarcode, cellBarcodeDetail, index });
         commit('setLoading', false);
         return true;
       }
