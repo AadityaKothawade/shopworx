@@ -93,8 +93,7 @@ export default {
     ...mapState('cellScanning', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('cellScanning', ['fetchCellSortingList', 'saveBarcodeData', 
-    'saveAllCellBarcodeData']),
+    ...mapActions('cellScanning', ['fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
