@@ -31,5 +31,29 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+
+    saveBarcodeData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'barcodedata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+
+    saveAllCellBarcodeData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'moduleassemblycellscanning',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
   },
 });

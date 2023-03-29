@@ -90,7 +90,8 @@ export default {
     ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
+    ...mapActions('ocvCellShorting', ['fetchCellSortingList', 'saveBarcodeData', 
+    'saveAllCellBarcodeData']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
