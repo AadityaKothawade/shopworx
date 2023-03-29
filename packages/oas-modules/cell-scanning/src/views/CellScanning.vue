@@ -17,7 +17,8 @@
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
-              <CellScanningTable :selectedModule="selectedItem" :onValueChange="handleCellScanning">
+              <CellScanningTable :selectedModule="selectedItem" :cellScaningList="cellScaningList"
+              :onValueChange="handleCellScanning">
               </CellScanningTable>
               <v-divider></v-divider>
             </v-row>
@@ -50,7 +51,8 @@ export default {
       productCode: null,
       headers: [
       ],
-      cellProductionList: [],
+      cellScaningList: [],
+      cellCountPerModule: 25,
       moduleList: ['Moudule A', 'Moudule B1', 'Moudule B2', 'Moudule B3', 'Moudule B4', 'Moudule B5'],
       selectedItem: 'Moudule A',
     };
@@ -85,7 +87,7 @@ export default {
       value: 'positiveandnegativevoltage',
       sortable: true,
     }];
-    this.cellProductionList = this.cellSortingList;
+    this.cellScaningList = this.setCellScaningList();
   },
   computed: {
     ...mapState('cellScanning', ['loading', 'cellSortingList']),
@@ -96,6 +98,13 @@ export default {
       this.productCode = null;
       this.setProductDetails(null);
       this.setSavedChecklist([]);
+    },
+    setCellScaningList() {
+      const cellList = [];
+      for (let i = 0; i < this.cellCountPerModule; i += 1) {
+        cellList.push({ cellBarcode: '', gear: '', index: i });
+      }
+      return cellList;
     },
     handleStationClick(item) {
       this.selectedItem = item;

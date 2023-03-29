@@ -23,7 +23,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'ocv',
-          query: `?cellbarcode=${cellBarcode}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=cellbarcode=="${cellBarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
