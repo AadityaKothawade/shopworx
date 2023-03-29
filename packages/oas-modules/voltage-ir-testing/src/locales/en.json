@@ -1,0 +1,10 @@
+{
+  "voltageIRTesting": "Voltage I/R Testing",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "barcode": "Bar Code",
+  "checkPoint": "Check Point",
+  "type": "Type",
+  "voltage": "Voltage",
+  "ir": "IR (Ω)"
+}

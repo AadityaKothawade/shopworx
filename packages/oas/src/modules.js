@@ -13,6 +13,7 @@ import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
+import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -78,6 +79,12 @@ Vue.use(UserDashboard, {
 });
 
 Vue.use(ChildPartEntry, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(VoltageIRTesting, {
   router,
   store,
   i18n,
