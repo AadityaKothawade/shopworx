@@ -54,29 +54,8 @@ export default {
       cellScaningList: [],
       moduleWiseCellScaningList: {},
       cellCountPerModule: 0,
-      moduleList: [
-        {
-          index: 0, name: 'Module A', cellCount: 6, isFilled: false,
-        },
-        {
-          index: 1, name: 'Module B1', cellCount: 4, isFilled: false,
-        },
-        {
-          index: 2, name: 'Module B2', cellCount: 4, isFilled: false,
-        },
-        {
-          index: 3, name: 'Module B3', cellCount: 4, isFilled: false,
-        },
-        {
-          index: 4, name: 'Module B4', cellCount: 4, isFilled: false,
-        },
-        {
-          index: 5, name: 'Module B5', cellCount: 4, isFilled: false,
-        },
-      ],
-      selectedItem: {
-        index: 0, name: 'Module A', cellCount: 6, isFilled: false,
-      },
+      moduleList: [],
+      selectedItem: {},
     };
   },
   async created() {
@@ -113,11 +92,11 @@ export default {
     this.cellScaningList = this.setCellScaningList();
   },
   computed: {
-    ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata']),
+    ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata', 'ocvModuleList']),
   },
   methods: {
     ...mapActions('cellScanning', ['fetchCellDetails', 'fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'saveBarcodeData', 'saveAllCellBarcodeData']),
+      'fetchLatestBarcode', 'saveBarcodeData', 'saveAllCellBarcodeData', 'fetchOcvModuleList']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();

@@ -8,12 +8,14 @@ export default ({
     cellBarcodeMapping: {},
     latestBarcode: {},
     barcodedata: [],
+    ocvModuleList: [],
   },
   mutations: {
     setLoading: set('loading'),
     setCellBarcodes: set('cellBarcodes'),
     setLatestBarcodes: set('latestBarcode'),
     setBarcodedata: set('barcodedata'),
+    setOcvModuleList: set('ocvModuleList'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -60,6 +62,26 @@ export default ({
       }
       commit('setLoading', false);
       return [];
+    },
+
+    fetchOcvModuleList: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      commit('setOcvModuleList', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'vircheckpointmaster',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const moduleCheckPointData = records;
+        commit('setOcvModuleList', moduleCheckPointData);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
 
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
