@@ -59,6 +59,24 @@ export default {
     };
   },
   async created() {
+    await this.fetchOcvModuleList();
+    const moduleData = this.ocvModuleList;
+    this.moduleList.push({
+      index: 0,
+      name: `Module ${moduleData[0].modulename}`,
+      cellCount: moduleData[0].noofcheckpoint,
+      isFilled: false,
+    });
+
+    for (let i = 1; i <= 5; i += 1) {
+      this.moduleList.push({
+        index: i,
+        name: `Module ${moduleData[1].modulename}${i}`,
+        cellCount: moduleData[1].noofcheckpoint,
+        isFilled: false,
+      });
+    }
+    [this.selectedItem] = this.moduleList;
     this.headers = [{
       text: 'Date',
       value: 'date',
@@ -228,6 +246,7 @@ export default {
         });
         const remainingList = this.moduleList.filter((module) => module.isFilled === false);
         if (remainingList.length > 0) {
+          this.cellScaningList = [];
           this.handleStationClick(remainingList[0]);
         }
       }
