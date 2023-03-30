@@ -286,6 +286,7 @@
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
+    "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",
     "scrap": "Scrap",
     "planExecution": "Plan Execution",
