@@ -113,18 +113,18 @@ export default {
     this.cellScaningList = this.setCellScaningList();
   },
   computed: {
-    ...mapState('cellScanning', ['loading', 'latestBarcode']),
+    ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata']),
   },
   methods: {
     ...mapActions('cellScanning', ['fetchCellDetails', 'fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'saveBarcodeData', 'saveAllCellBarcodeData']),
     async saveModule() {
       await this.fetchLatestBarcode();
-      const createdBarcode = await this.createBarcode();
-      await this.saveCurrentRecords(createdBarcode);
+      await this.createBarcode();
+      await this.saveCurrentRecords();
     },
-    async saveCurrentRecords(createdBarcode) {
-      console.log(this.moduleWiseCellScaningList);
+    async saveCurrentRecords() {
+      const createdBarcode = this.barcodedata;
       this.moduleList.forEach(async (module) => {
         const today = new Date();
         const dateTimestamp = today.getMilliseconds();

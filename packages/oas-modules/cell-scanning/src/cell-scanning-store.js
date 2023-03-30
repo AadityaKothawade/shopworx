@@ -7,15 +7,17 @@ export default ({
     cellBarcodes: [],
     cellBarcodeMapping: {},
     latestBarcode: {},
+    barcodedata: [],
   },
   mutations: {
     setLoading: set('loading'),
     setCellBarcodes: set('cellBarcodes'),
+    setLatestBarcodes: set('latestBarcode'),
+    setBarcodedata: set('barcodedata'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
     },
-    setLatestBarcodes: set('latestBarcode'),
   },
   actions: {
     fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
@@ -48,6 +50,7 @@ export default ({
         },
         { root: true },
       );
+      console.log(records);
       if (records && records.length) {
         const cellBarcodeDetail = records;
         // set latest barcode
@@ -59,9 +62,8 @@ export default ({
       return [];
     },
 
-    saveBarcodeData: async ({ dispatch }, { payload }) => {
-      console.log(payload);
-      const created = await dispatch(
+    saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
         'element/postBulkRecords',
         {
           elementName: 'barcodedata',
@@ -69,8 +71,13 @@ export default ({
         },
         { root: true },
       );
-      console.log(created);
-      return created;
+      if (records && records.length) {
+        commit('setBarcodedata', records);
+        commit('setLoading', false);
+        return records;
+      }
+      console.log(records);
+      return records;
     },
 
     saveAllCellBarcodeData: async ({ dispatch }, payload) => {
