@@ -64,7 +64,7 @@ export default {
     this.moduleList.push({
       index: 0,
       name: `Module ${moduleData[0].modulename}`,
-      cellCount: moduleData[0].noofcheckpoint,
+      cellCount: moduleData[0].numberofcells,
       isFilled: false,
     });
 
@@ -72,7 +72,7 @@ export default {
       this.moduleList.push({
         index: i,
         name: `Module ${moduleData[1].modulename}${i}`,
-        cellCount: moduleData[1].noofcheckpoint,
+        cellCount: moduleData[1].numberofcells,
         isFilled: false,
       });
     }
