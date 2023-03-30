@@ -70,7 +70,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'vircheckpointmaster',
+          elementName: 'modulecellmaster',
         },
         { root: true },
       );
