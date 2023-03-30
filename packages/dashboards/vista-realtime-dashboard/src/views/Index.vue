@@ -13,6 +13,7 @@
 <script>
 import {
   mapState,
+  mapActions,
 } from 'vuex';
 
 import ConfigDrawer from '../components/ConfigDrawer.vue';
@@ -27,11 +28,15 @@ export default {
   data() {
     return {};
   },
-  created() {},
+  async created() {
+    await this.getBusinessHours();
+  },
   beforeDestroy() {},
   computed: {
     ...mapState('realtimeStatusDashboard', ['loading']),
   },
-  methods: {},
+  methods: {
+    ...mapActions('realtimeStatusDashboard', ['getBusinessHours']),
+  },
 };
 </script>

@@ -1,7 +1,7 @@
 <template>
     <div class="mt-10">
         <v-row>
-            <strong>{{ selectedModule }}</strong>
+            <strong>{{ selectedModule.name }}</strong>
         </v-row>
         <v-row>
             <v-col cols="6" v-for="index in 2" :key="index">
@@ -22,9 +22,17 @@
                       <strong>{{ String(index).padStart(3, '0') }}</strong>
                    </v-col>
                     <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
-                        <v-text-field outlined dense height="20"></v-text-field></strong></v-col>
+                      <v-text-field v-if="cellData[index-1]"
+                      outlined dense height="20"
+                      :value="cellData[index-1].voltage" disabled></v-text-field>
+                      <v-text-field v-else outlined dense height="20" disabled></v-text-field>
+                      </strong></v-col>
                     <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
-                        <v-text-field outlined dense height="20"></v-text-field></strong></v-col>
+                      <v-text-field v-if="cellData[index-1]"
+                      outlined dense height="20"
+                      :value="cellData[index-1].resistance" disabled></v-text-field>
+                      <v-text-field v-else outlined dense height="20" disabled></v-text-field>
+                    </strong></v-col>
                         <v-col cols="1" v-if="index%2!==0"></v-col>
                 </v-row>
             </v-col>
@@ -36,14 +44,9 @@
 export default {
   name: 'voltage-ir-testing-table',
   props: {
-    selectedModule: {
-      type: String,
-      default: 'Module',
-    },
-    rowNo: {
-      type: Number,
-      default: 25,
-    },
+    selectedModule: Object,
+    cellData: Array,
+    rowNo: Number,
   },
   data() {
     return {

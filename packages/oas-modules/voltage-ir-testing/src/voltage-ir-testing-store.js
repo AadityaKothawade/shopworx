@@ -4,27 +4,26 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    cellSortingList: [],
+    moduleCheckPointList: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCellSortingList: set('cellSortingList'),
+    setModuleCheckPointList: set('moduleCheckPointList'),
   },
   actions: {
-    fetchCellSortingList: async ({ dispatch, commit }) => {
+    fetchModuleCheckPointList: async ({ dispatch, commit }) => {
       commit('setLoading', true);
-      commit('setCellSortingList', []);
+      commit('moduleCheckPointList', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'ocvcellsorting',
-          query: '?query=date>=20230314%26%26date<20230316',
+          elementName: 'vircheckpointmaster',
         },
         { root: true },
       );
       if (records && records.length) {
-        const cellShortingData = records;
-        commit('setCellSortingList', cellShortingData);
+        const moduleCheckPointData = records;
+        commit('setModuleCheckPointList', moduleCheckPointData);
         commit('setLoading', false);
         return true;
       }

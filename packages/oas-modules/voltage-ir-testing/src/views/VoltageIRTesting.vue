@@ -24,15 +24,17 @@
           </v-col>
           <v-col cols="8">
             <v-row>
-              <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
+              <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
+              </menu-button>
             </v-row>
             <v-row>
-              <CellScanningTable :selectedModule="selectedItem"></CellScanningTable>
+              <CellScanningTable :selectedModule="selectedModuleItem"
+              :rowNo="selectedModuleItem.cellCount"
+              :cellData="currentModuleCheckPoint"></CellScanningTable>
               <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" color="secondary">Save</v-btn>
+              <v-btn class="mt-5 mb-5" color="secondary" @click="saveData">Save</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -45,70 +47,74 @@ import {
   mapActions,
 } from 'vuex';
 
+import socketioclient from 'socket.io-client';
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
 
 export default {
-  name: 'ocvCellShorting',
+  name: 'voltageIRTesting',
   components: {
     MenuButton,
     CellScanningTable,
   },
   data() {
     return {
-      productCode: null,
-      headers: [
-      ],
-      cellProductionList: [],
-      moduleList: ['Moudule A', 'Moudule B1', 'Moudule B2', 'Moudule B3', 'Moudule B4', 'Moudule B5'],
-      selectedItem: 'Moudule A',
+      currentModuleCheckPoint: [],
+      moduleCheckPointdata: [],
+      moduleList: [],
+      selectedModuleItem: {},
     };
   },
   async created() {
-    await this.fetchCellSortingList();
-    this.headers = [{
-      text: 'Date',
-      value: 'date',
-      sortable: true,
-    }, {
-      text: 'Line Name',
-      value: 'linename',
-      sortable: true,
-    }, {
-      text: 'Station Name',
-      value: 'stationname',
-      sortable: true,
-    }, {
-      text: 'Cell Barcode',
-      value: 'cellbarcode',
-      sortable: true,
-    }, {
-      text: 'Gear',
-      value: 'gear',
-      sortable: true,
-    }, {
-      text: 'Judgement Result',
-      value: 'judgementresult',
-      sortable: true,
-    }, {
-      text: 'Positive & Negative Voltage',
-      value: 'positiveandnegativevoltage',
-      sortable: true,
-    }];
-    this.cellProductionList = this.cellSortingList;
+    await this.fetchModuleCheckPointList();
+    await this.getData();
+    this.socket = socketioclient.connect('http://');
+    this.socket.on('connect', () => {
+      console.log('Connect');
+    });
+    this.socket.on('update_virtesting', (data) => {
+      this.currentModuleCheckPoint.push({
+        voltage: data.voltage,
+        resistance: data.resistance,
+      });
+      if (this.selectedModuleItem.cellCount === this.currentModuleCheckPoint.length) {
+        this.moduleCheckPointdata.push({
+          module: this.selectedModuleItem.name,
+          checkPointData: this.currentModuleCheckPoint,
+        });
+        if (this.selectedModuleItem.index
+        !== this.currentModuleCheckPoint[this.currentModuleCheckPoint.length - 1].index) {
+          this.currentModuleCheckPoint = [];
+        }
+        this.selectedModuleItem = this.moduleList[this.selectedModuleItem.index + 1];
+      }
+    });
   },
   computed: {
-    ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
+    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList']),
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
-    reset() {
-      this.productCode = null;
-      this.setProductDetails(null);
-      this.setSavedChecklist([]);
+    ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList']),
+    getData() {
+      const moduleData = this.moduleCheckPointList;
+      this.moduleList.push({
+        index: 0,
+        name: `Module ${moduleData[0].modulename}`,
+        cellCount: moduleData[0].noofcheckpoint,
+      });
+
+      for (let i = 1; i <= 5; i += 1) {
+        this.moduleList.push({
+          index: i,
+          name: `Module ${moduleData[1].modulename}${i}`,
+          cellCount: moduleData[1].noofcheckpoint,
+        });
+      }
+      [this.selectedModuleItem] = this.moduleList;
     },
-    handleStationClick(item) {
-      this.selectedItem = item;
+    saveData() {
+      this.currentModuleCheckPoint = [];
+      [this.selectedModuleItem] = this.moduleList;
     },
   },
 };

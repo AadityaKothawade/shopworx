@@ -1,0 +1,76 @@
+{
+	"newform": {
+		"elementName": "planning",
+		"fields": [
+			{
+				"lable": "Batch Number",
+				"key": "batchnumber",
+				"inputtype": "text",
+				"required": true,
+				"cols": 4
+			},
+			{
+				"lable": "Receiving Lot Number",
+				"key": "lotnumber",
+				"inputtype": "select",
+				"element": "receivingdataentry",
+        		"itemText": "lotnumber",
+				"required": true,
+				"cols": 4
+			}, {
+				"lable": "Bird Count",
+				"key": "plannedquantity",
+				"inputtype": "integer",
+				"disabled": true,
+				"required": true,
+				"cols": 4
+			}, {
+			"lable": "Receiving Weight",
+			"key": "receivingweight",
+			"inputtype": "float",
+			"disabled": true,
+			"required": true,
+			"cols": 4
+		}]
+	},
+	"edit": {
+		"elementName": "planning",
+		"fields": [
+			{
+				"lable": "Supplier Name",
+				"key": "suppliername",
+				"inputtype": "select",
+				"element": "partmatrix",
+        		"itemText": "suppliername",
+				"required": true,
+				"cols": 4
+			},
+			{
+				"lable": "Batch Number",
+				"key": "batchnumber",
+				"inputtype": "text",
+				"required": true,
+				"disabled": true,
+				"cols": 4
+			}, {
+				"lable": "Bird Count",
+				"key": "plannedquantity",
+				"inputtype": "integer",
+				"required": true,
+				"cols": 4
+			}, {
+			"lable": "Receiving Weight",
+			"key": "receivingweight",
+			"inputtype": "float",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Delay Time",
+			"key": "delaytime",
+			"inputtype": "integer",
+			"required": true,
+			"disabled": true,
+			"cols": 4
+		}]
+	}
+}

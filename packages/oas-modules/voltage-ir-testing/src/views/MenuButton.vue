@@ -4,15 +4,15 @@
       <div class="text-caption font-weight-medium pl-2">{{ label }}</div>
     </v-row>
     <v-row v-if = "items" class="d-flex justify-space-between">
-      <div v-for="(item) in items" :key="item">
+      <div v-for="(item) in items" :key="item.index">
         <v-btn elevation="5"
-  small v-if="item===selectedItem" color="secondary"
-        class="text-none mr-2" @click="handleStationClick(item)">{{item}}</v-btn>
+  small v-if="item.index<=selectedItem.index" color="secondary"
+        class="text-none mr-2" @click="handleStationClick(item)">{{item.name}}</v-btn>
         <v-btn v-else class="text-none mr-2" @click="handleStationClick(item)"
         elevation="5"
       color="secondary"
   outlined
-  small>{{item}}</v-btn>
+  small>{{item.name}}</v-btn>
       </div>
     </v-row>
   </div>
@@ -24,7 +24,7 @@ export default {
   props: {
     label: String,
     items: Array,
-    selectedItem: String,
+    selectedItem: Object,
     handleStationClick: Function,
   },
   data() {
