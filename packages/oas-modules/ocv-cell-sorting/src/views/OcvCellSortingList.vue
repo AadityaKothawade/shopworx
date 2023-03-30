@@ -9,82 +9,59 @@
           <v-col cols="4">
             <v-row>
               <v-col cols="12">
-                <v-menu ref="startDateMenu" v-model="startDateMenu" :close-on-content-click="false"
-                  :return-value.sync="startDate" transition="scale-transition"
-                  offset-y min-width="auto">
+                <v-menu v-model="startDateMenu" :close-on-content-click="false"
+                  transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="startDate" label="Start Date"
-                    prepend-icon="mdi-calendar" readonly
-                      v-bind="attrs" v-on="on"></v-text-field>
+                    <v-text-field v-model="computedStartDateFormatted" label="Start Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                    </v-text-field>
                   </template>
-                  <v-date-picker v-model="startDate" no-title scrollable>
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="menu = false">
-                      Cancel
-                    </v-btn>
-                    <v-btn text color="primary" @click="$refs.menu.save(startDate)">
-                      OK
-                    </v-btn>
+                  <v-date-picker v-model="startDate" no-title @input="startDateMenu = false">
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-menu v-model="endDateMenu" :close-on-content-click="false"
+                transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="computedEndDateFormatted" label="End Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                      s</v-text-field>
+                  </template>
+                  <v-date-picker v-model="endDate" no-title @input="endDateMenu = false">
                   </v-date-picker>
                 </v-menu>
               </v-col>
             </v-row>
             <v-row>
               <v-col cols="12">
-                <v-menu ref="endDateMenu" v-model="endDateMenu" :close-on-content-click="false"
-                :return-value.sync="endDate"
-                  transition="scale-transition" offset-y min-width="auto">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="endDate" label="End Date"
-                    prepend-icon="mdi-calendar" readonly
-                    v-bind="attrs" v-on="on"></v-text-field>
-                  </template>
-                  <v-date-picker v-model="endDate" no-title scrollable>
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="menu = false">
-                      Cancel
-                    </v-btn>
-                    <v-btn text color="primary" @click="$refs.menu.save(endDate)">
-                      OK
-                    </v-btn>
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <v-btn block
-                  class="text-none"
-                  color="secondary"
-                  @click="reset"
-                >
-                  {{$t('applyFilter')}}
+                <v-btn block class="text-none" color="secondary" @click="reset">
+                  {{ $t('applyFilter') }}
                 </v-btn>
                 <!-- primary 21c77c  -->
               </v-col>
             </v-row>
           </v-col>
           <v-col cols="8">
-          <v-card-text>
-        <v-data-table
-          :items="cellProductionList"
-          :headers="headers"
-          :items-per-page="5"
-          fixed-header
-        >
-          <!-- eslint-disable-next-line -->
-          <template #item.actions="{ item, index }">
-            <v-btn
-              small
-              color="secondary"
-              @click="deleteRow(index)"
-            >
-              <v-icon left small>mdi-cancel</v-icon>
-              {{ $t('remove') }}
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+            <v-card-text>
+              <v-data-table :items="cellProductionList" :headers="headers"
+              :items-per-page="5" fixed-header>
+                <!-- eslint-disable-next-line -->
+                <template #item.actions="{ item, index }">
+                  <v-btn small color="secondary" @click="deleteRow(index)">
+                    <v-icon left small>mdi-cancel</v-icon>
+                    {{ $t('remove') }}
+                  </v-btn>
+                </template>
+              </v-data-table>
+            </v-card-text>
           </v-col>
         </v-row>
       </v-card-text>
@@ -119,7 +96,7 @@ export default {
     };
   },
   async created() {
-    await this.fetchCellSortingList();
+    await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
       value: 'date',
@@ -155,14 +132,32 @@ export default {
     this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('ocvCellShorting', ['loading', 'cellSortingList']),
+    ...mapState('ocvCellSorting', ['loading', 'cellSortingList']),
+    computedStartDateFormatted() {
+      return this.formatDate(this.startDate);
+    },
+    computedEndDateFormatted() {
+      return this.formatDate(this.endDate);
+    },
   },
   methods: {
-    ...mapActions('ocvCellShorting', ['fetchCellSortingList']),
-    reset() {
+    ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
+    async reset() {
       this.productCode = null;
-      this.setProductDetails(null);
-      this.setSavedChecklist([]);
+      console.log(this.startDate);
+      console.log(this.endDate);
+      await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
+      this.cellProductionList = this.cellSortingList;
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split('-');
+      return `${year}-${month}-${day}`;
+    },
+    parseDate(date) {
+      if (!date) return null;
+      const [month, day, year] = date.split('/');
+      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
   },
 };
