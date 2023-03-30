@@ -6,6 +6,7 @@ export default ({
     loading: false,
     cellBarcodes: [],
     cellBarcodeMapping: {},
+    latestBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -14,10 +15,10 @@ export default ({
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
     },
+    setLatestBarcodes: set('latestBarcode'),
   },
   actions: {
     fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
-      console.log('in store:', cellBarcode);
       commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
@@ -31,25 +32,49 @@ export default ({
         const cellBarcodeDetail = records;
         commit('setCellBarcodeDetails', { cellBarcode, cellBarcodeDetail, index });
         commit('setLoading', false);
-        return true;
+        return records;
       }
       commit('setLoading', false);
-      return false;
+      return [];
     },
 
-    saveBarcodeData: async ({ dispatch }, payload) => {
+    fetchLatestBarcode: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: '?sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const cellBarcodeDetail = records;
+        // set latest barcode
+        commit('setCellBarcodeDetails', cellBarcodeDetail[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+
+    saveBarcodeData: async ({ dispatch }, { payload }) => {
+      console.log(payload);
       const created = await dispatch(
-        'element/postRecord',
+        'element/postBulkRecords',
         {
           elementName: 'barcodedata',
           payload,
         },
         { root: true },
       );
+      console.log(created);
       return created;
     },
 
     saveAllCellBarcodeData: async ({ dispatch }, payload) => {
+      console.log(payload);
       const created = await dispatch(
         'element/postBulkRecords',
         {

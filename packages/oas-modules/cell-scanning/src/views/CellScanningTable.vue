@@ -1,7 +1,7 @@
 <template>
     <div class="mt-10">
         <v-row>
-            <strong>{{ selectedModule }}</strong>
+            <strong>{{ selectedModule.name }}</strong>
         </v-row>
         <v-row>
             <v-col cols="6" v-for="index in 2" :key="index">
@@ -18,18 +18,31 @@
             <v-col cols="6" class="pt-0 pb-0 mt-0 mb-0"
             v-for="item in cellScaningList" v-bind:key="item.index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
-                    <v-col cols="1" v-if="index%2===0"></v-col>
+                    <v-col cols="1" v-if="item.index%2!==0"></v-col>
                     <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
+                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0"><strong>
                         <v-text-field outlined dense height="20"
-                        @change="onValueChange($event, index)">
+                        :value="item.cellBarcode"
+                        @change="onValueChange($event, item.index)">
                         </v-text-field></strong></v-col>
-                    <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
-                        <v-text-field outlined dense height="20" :id="index">
-                        </v-text-field></strong></v-col>
-                        <v-col cols="1" v-if="index%2!==0"></v-col>
+                    <v-col cols="4" v-if="item.isValidGear"
+                    class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+                        <v-text-field outlined dense height="20" :disabled=true
+                        :value="item.gear"
+                        :id="item.gearId">
+                        </v-text-field></strong>
+                    </v-col>
+                    <v-col cols="4" v-else class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
+                        <v-text-field outlined dense height="20"
+                        :value='item.gear'
+                        :disabled=true
+                        :id="item.gearId">
+                        </v-text-field>
+                      </strong>
+                    </v-col>
+                    <v-col cols="1" v-if="item.index%2===0"></v-col>
                 </v-row>
             </v-col>
         </v-row>
@@ -40,10 +53,7 @@
 export default {
   name: 'cell-scanning-table',
   props: {
-    selectedModule: {
-      type: String,
-      default: 'Module',
-    },
+    selectedModule: Object,
     rowNo: {
       type: Number,
       default: 25,
