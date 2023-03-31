@@ -7,7 +7,7 @@ export default ({
     cellBarcodes: [],
     cellBarcodeMapping: {},
     latestBarcode: {},
-    barcodedata: [],
+    barcodedata: false,
     ocvModuleList: [],
   },
   mutations: {
@@ -52,11 +52,9 @@ export default ({
         },
         { root: true },
       );
-      console.log(records);
       if (records && records.length) {
-        const cellBarcodeDetail = records;
-        // set latest barcode
-        commit('setCellBarcodeDetails', cellBarcodeDetail[0]);
+        const latestBarcode = records;
+        commit('setLatestBarcodes', latestBarcode[0]);
         commit('setLoading', false);
         return records;
       }
@@ -93,17 +91,15 @@ export default ({
         },
         { root: true },
       );
-      if (records && records.length) {
+      if (records) {
         commit('setBarcodedata', records);
         commit('setLoading', false);
-        return records;
+        return true;
       }
-      console.log(records);
-      return records;
+      return false;
     },
 
     saveAllCellBarcodeData: async ({ dispatch }, payload) => {
-      console.log(payload);
       const created = await dispatch(
         'element/postBulkRecords',
         {

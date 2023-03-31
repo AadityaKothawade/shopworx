@@ -49,13 +49,13 @@ export default {
   data() {
     return {
       productCode: null,
-      headers: [
-      ],
+      headers: [],
       cellScaningList: [],
       moduleWiseCellScaningList: {},
       cellCountPerModule: 0,
       moduleList: [],
       selectedItem: {},
+      moduleBarcodeList: [],
     };
   },
   async created() {
@@ -114,67 +114,64 @@ export default {
   },
   methods: {
     ...mapActions('cellScanning', ['fetchCellDetails', 'fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'saveBarcodeData', 'saveAllCellBarcodeData', 'fetchOcvModuleList']),
+      'fetchLatestBarcode', 'fetchOcvModuleList']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();
       await this.saveCurrentRecords();
     },
     async saveCurrentRecords() {
-      const createdBarcode = this.barcodedata;
-      this.moduleList.forEach(async (module) => {
-        const today = new Date();
-        const dateTimestamp = today.getMilliseconds();
-        let month = today.getMonth() + 1;
-        month = month < 10 ? `0${month}` : month;
-        const dateStr = `${today.getFullYear()}-${month}-${today.getDate()} `;
-        const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+      if (this.barcodedata) {
         const cellPayload = [];
-        const cells = this.moduleWiseCellScaningList[module.index];
-        cells.forEach((cell) => {
-          const barcode = createdBarcode[module.index];
-          const item = {
-            linename: cell.linename,
-            stationname: 'Cell scanning',
-            gear: cell.gear,
-            cellbarcode: cell.cellBarcode,
-            packbarcode: barcode.packbarcode,
-            modulebarcode: barcode.modulebarcode,
-            status: cell.status,
-            datetime: dateStr + timeStr,
-            timestamp: dateTimestamp,
-            assetid: cell.assetid,
-          };
-          cellPayload.push(item);
+        this.moduleList.forEach(async (module) => {
+          const today = new Date();
+          const dateTimestamp = today.getMilliseconds();
+          let month = today.getMonth() + 1;
+          month = month < 10 ? `0${month}` : month;
+          const dateStr = `${today.getFullYear()}-${month}-${today.getDate()} `;
+          const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+          const cells = this.moduleWiseCellScaningList[module.index];
+          cells.forEach((cell) => {
+            const item = {
+              linename: cell.linename,
+              stationname: 'Cell scanning',
+              gear: cell.gear,
+              cellbarcode: cell.cellBarcode,
+              packbarcode: this.moduleBarcodeList[module.index].packbarcode,
+              modulebarcode: this.moduleBarcodeList[module.index].modulebarcode,
+              status: cell.judgementresult,
+              datetime: dateStr + timeStr,
+              timestamp: dateTimestamp,
+              assetid: cell.assetid,
+            };
+            cellPayload.push(item);
+          });
         });
-        console.log(cellPayload);
         await this.saveAllCellBarcodeData({ payload: cellPayload });
-      });
+      }
     },
     async createBarcode() {
-      const moduleNo = this.latestBarcode?.packbarcode;
-      let packbarcodeId = this.latestBarcode?.packbarcode;
-      packbarcodeId = packbarcodeId ? packbarcodeId + 1 : 1;
-      const barcodeIds = moduleNo ? moduleNo.split('-') : [0, 0];
+      this.moduleBarcodeList = [];
+      const latestModuleBarcode = this.latestBarcode?.modulebarcode;
+      const latestPackBarcode = this.latestBarcode?.packbarcode;
+      const barcodeIds = latestModuleBarcode ? latestModuleBarcode.split('-') : [0, 0];
       const barcodeIdStr = barcodeIds[1];
       let barcodeId = Number(barcodeIdStr);
-      barcodeId += 1;
-      const barcodeList = [];
       this.moduleList.forEach((module) => {
         const cellList = this.moduleWiseCellScaningList[module.index];
         const cellItem = cellList[0];
+        barcodeId += 1;
         const barcodeItem = {
           linename: cellItem.linename,
           stationname: 'Cell Scanning',
           timestamp: new Date().getTime(),
-          packbarcode: packbarcodeId,
+          packbarcode: (Number(latestPackBarcode) + 1),
           modulebarcode: `Module-${barcodeId}`,
           assetid: cellItem.assetid || 10,
         };
-        barcodeList.push(barcodeItem);
+        this.moduleBarcodeList.push(barcodeItem);
       });
-      console.log(barcodeList);
-      return this.saveBarcodeData({ payload: barcodeList });
+      await this.saveBarcodeData({ payload: this.moduleBarcodeList });
     },
     setCellScaningList() {
       const cellList = [];
