@@ -25,7 +25,9 @@
                     <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0"><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
-                        @change="onValueChange($event, item.index)">
+                        ref="textFields"
+                        @change="onValueChange($event, item.index)"
+                        @keydown.enter.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
                     <v-col cols="4" v-if="item.isValidGear"
                     class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
@@ -66,9 +68,15 @@ export default {
       select: null,
     };
   },
-  mounted() {
-  },
   methods: {
+    focusNextField(currentIndex) {
+      const nextIndex = currentIndex + 1;
+      if (nextIndex < this.cellScaningList.length) {
+        this.$refs.textFields[nextIndex].focus();
+      } else {
+        setTimeout(() => this.$refs.textFields[0].focus(), 1000);
+      }
+    },
   },
 };
 </script>

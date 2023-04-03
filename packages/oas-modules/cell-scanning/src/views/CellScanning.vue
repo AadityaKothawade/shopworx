@@ -51,7 +51,7 @@ export default {
       productCode: null,
       headers: [],
       cellScaningList: [],
-      moduleWiseCellScaningList: {},
+      moduleWiseCellScaningList: [],
       cellCountPerModule: 0,
       moduleList: [],
       selectedItem: {},
@@ -70,9 +70,10 @@ export default {
 
     // TODO: This is hardcoded values, we need to change it based on API response.
     for (let i = 1; i <= 5; i += 1) {
+    for (let numberOfBModule = 1; numberOfBModule <= 2; numberOfBModule += 1) {
       this.moduleList.push({
-        index: i,
-        name: `Module ${moduleData[1].modulename}${i}`,
+        index: numberOfBModule,
+        name: `Module ${moduleData[1].modulename}${numberOfBModule}`,
         cellCount: moduleData[1].numberofcells,
         isFilled: false,
       });
@@ -148,7 +149,7 @@ export default {
             cellPayload.push(item);
           });
         });
-        await this.saveAllCellBarcodeData({ payload: cellPayload });
+        await this.saveAllCellBarcodeData(cellPayload);
       }
     },
     async createBarcode() {
@@ -199,41 +200,43 @@ export default {
       }
     },
     async handleCellScanning(value, index) {
-      const records = await this.fetchCellDetails({ cellBarcode: value, index });
-      const record = records[0];
-      const cellScaningListCopy = this.getCellScanningCopyList(
-        index,
-        this.cellScaningList.slice(),
-        record ? record.gear : null,
-      );
-      if (records && records.length) {
-        cellScaningListCopy[index] = {
-          _id: record._id,
-          cellBarcode: record.cellbarcode,
-          gear: record.gear,
-          gearId: `gear_${index}`,
+      if (value !== '') {
+        const records = await this.fetchCellDetails({ cellBarcode: value, index });
+        const record = records[0];
+        const cellScaningListCopy = this.getCellScanningCopyList(
           index,
-          isValidGear: this.validateGear(index,
-            cellScaningListCopy,
-            record.gear,
-            record.judgementresult),
-          judgementresult: record.judgementresult,
-          linename: record.linename,
-          assetid: record.assetid,
-        };
-      } else {
-        cellScaningListCopy[index] = {
-          _id: `1no_id_${index}`,
-          cellBarcode: value,
-          gear: '-',
-          index,
-          gearId: `gear_${index}`,
-          isValidGear: false,
-        };
+          this.cellScaningList.slice(),
+          record ? record.gear : null,
+        );
+        if (records && records.length) {
+          cellScaningListCopy[index] = {
+            _id: record._id,
+            cellBarcode: record.cellbarcode,
+            gear: record.gear,
+            gearId: `gear_${index}`,
+            index,
+            isValidGear: this.validateGear(index,
+              cellScaningListCopy,
+              record.gear,
+              record.judgementresult),
+            judgementresult: record.judgementresult,
+            linename: record.linename,
+            assetid: record.assetid,
+          };
+        } else {
+          cellScaningListCopy[index] = {
+            _id: `1no_id_${index}`,
+            cellBarcode: value,
+            gear: '-',
+            index,
+            gearId: `gear_${index}`,
+            isValidGear: false,
+          };
+        }
+        this.cellScaningList = cellScaningListCopy.slice();
+        this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
+        setTimeout(() => this.updateModuleFillStatus(), 100);
       }
-      this.cellScaningList = cellScaningListCopy.slice();
-      this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
-      this.updateModuleFillStatus();
     },
     updateModuleFillStatus() {
       const filterList = this.cellScaningList.filter((cellScan) => cellScan.cellBarcode === '');
@@ -244,7 +247,6 @@ export default {
         });
         const remainingList = this.moduleList.filter((module) => module.isFilled === false);
         if (remainingList.length > 0) {
-          this.cellScaningList = [];
           this.handleStationClick(remainingList[0]);
         }
       }
