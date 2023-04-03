@@ -69,7 +69,6 @@ export default {
     });
 
     // TODO: This is hardcoded values, we need to change it based on API response.
-    for (let i = 1; i <= 5; i += 1) {
     for (let numberOfBModule = 1; numberOfBModule <= 2; numberOfBModule += 1) {
       this.moduleList.push({
         index: numberOfBModule,
