@@ -8,10 +8,10 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width"
-                outlined dense value="123456789-987654321-2345678" disabled>
+                outlined dense :value="modulebarcode">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('batteryPack') }}</strong></span>
-                <pre><strong>123456789-987654321-2345678</strong></pre>
+                <pre><strong>{{ modulebarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger LR</strong></pre>
               </v-col>
@@ -63,6 +63,7 @@ export default {
       moduleCheckPointdata: [],
       moduleList: [],
       selectedModuleItem: {},
+      modulebarcode: "",
     };
   },
   async created() {
