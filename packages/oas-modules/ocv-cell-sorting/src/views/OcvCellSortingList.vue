@@ -144,8 +144,6 @@ export default {
     ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
     async reset() {
       this.productCode = null;
-      console.log(this.startDate);
-      console.log(this.endDate);
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       this.cellProductionList = this.cellSortingList;
     },

@@ -68,6 +68,7 @@ export default {
       isFilled: false,
     });
 
+    // TODO: This is hardcoded values, we need to change it based on API response.
     for (let i = 1; i <= 5; i += 1) {
       this.moduleList.push({
         index: i,
@@ -114,7 +115,7 @@ export default {
   },
   methods: {
     ...mapActions('cellScanning', ['fetchCellDetails', 'fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'saveBarcodeData', 'saveAllCellBarcodeData', 'fetchOcvModuleList']),
+      'fetchLatestBarcode', 'saveAllCellBarcodeData', 'fetchOcvModuleList']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();
@@ -147,7 +148,6 @@ export default {
           };
           cellPayload.push(item);
         });
-        console.log(cellPayload);
         await this.saveAllCellBarcodeData({ payload: cellPayload });
       });
     },
