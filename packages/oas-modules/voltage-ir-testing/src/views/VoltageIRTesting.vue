@@ -63,7 +63,7 @@ export default {
       moduleCheckPointdata: [],
       moduleList: [],
       selectedModuleItem: {},
-      modulebarcode: "",
+      modulebarcode: '',
     };
   },
   async created() {
