@@ -25,6 +25,7 @@ export default {
     label: String,
     items: Array,
     selectedItem: Object,
+    // TODO: Remove this function if not need click event on menu button
     handleStationClick: Function,
   },
   data() {
@@ -37,8 +38,6 @@ export default {
       const [select] = this.item;
       this.selectedItem = select;
     }
-  },
-  methods: {
   },
 };
 </script>

@@ -38,7 +38,5 @@ export default {
       this.selectedItem = select;
     }
   },
-  methods: {
-  },
 };
 </script>

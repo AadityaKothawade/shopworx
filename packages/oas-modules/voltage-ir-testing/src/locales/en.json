@@ -6,5 +6,7 @@
   "checkPoint": "Check Point",
   "type": "Type",
   "voltage": "Voltage",
-  "ir": "IR (Ω)"
+  "ir": "IR (Ω)",
+  "challengerLR": "Challenger LR",
+  "save": "Save"
 }
