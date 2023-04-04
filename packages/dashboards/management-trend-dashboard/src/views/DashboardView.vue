@@ -113,7 +113,7 @@
           <v-col cols="4" style="padding: 0 5px;">
             <Energy
               :scale="scale"
-              chartType="column"
+              charttype="line"
               trendType="month"
               title="Energy kWh / KG - Current Month"
             />
@@ -121,7 +121,7 @@
           <v-col cols="4" style="padding: 0 5px;">
             <Energy
               :scale="scale"
-              chartType="column"
+              charttype="column"
               trendType="year"
               title="Energy kWh / KG"
             />
@@ -135,14 +135,14 @@
           <v-col cols="4" style="padding: 0 5px;">
             <OEETrend
               :scale="scale"
-              chartType="line"
+              charttype="line"
               title="OEE Trend This Year"
             />
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
             <WaterConsumption
               :scale="scale"
-              chartType="column"
+              charttype="line"
               trendType="month"
               title="Water Consumption - Current Month"
             />

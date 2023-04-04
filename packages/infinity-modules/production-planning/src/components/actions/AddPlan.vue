@@ -413,7 +413,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('productionPlanning', ['parts', 'partMatrix']),
+    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -665,11 +665,16 @@ export default {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
         return acc;
       }, {});
+      const selectedMachineDetails = this.machines.filter((item) => {
+        const mc = item.machinename === this.selectedMachine;
+        return mc;
+      });
       let payload = [{
         ...partMatrix,
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
+        eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
       // eslint-disable-next-line
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];

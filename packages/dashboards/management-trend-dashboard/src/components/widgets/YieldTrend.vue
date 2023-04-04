@@ -32,6 +32,7 @@ export default {
   data() {
     return {
       loading: false,
+      timeInterval: null,
     };
   },
   computed: {
@@ -40,7 +41,13 @@ export default {
   mounted() {
     if (this.activeSite) {
       this.fetchData();
+      this.timeInterval = setInterval(() => {
+        this.fetchData();
+      }, 30000);
     }
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   watch: {
     activeSite() {
@@ -70,7 +77,7 @@ export default {
         if (response) {
           try {
             const result = JSON.parse(response).reportData;
-            result.categories = result.weeknumbers.map((w) => `Week ${w}`);
+            result.categories = result.weeks.map((w) => `Week ${w}`);
             result.data = result.weights;
             this.$refs.chart.assignData(result);
           } catch (e) {

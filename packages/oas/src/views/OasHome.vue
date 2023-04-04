@@ -78,7 +78,8 @@ export default {
         this.setIsContextSet(false);
       } else if (this.licensedAssets[0] === 2
         || this.licensedAssets[0] === 3
-        || this.licensedAssets[0] === 9) {
+        || this.licensedAssets[0] === 9
+        || this.licensedAssets[this.licensedAssets.indexOf(11)] === 11) {
         this.setAssetKey('machinename');
         this.setContextDialog(true);
         this.setIsContextSet(false);

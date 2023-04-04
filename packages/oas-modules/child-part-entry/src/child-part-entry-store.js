@@ -7,13 +7,31 @@ export default ({
     loading: false,
     plans: [],
     lastRefreshedAt: null,
+    machineDetails: null,
   },
   mutations: {
     setLoading: set('loading'),
     setPlans: set('plans'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setMachineDetails: set('machineDetails'),
   },
   actions: {
+    fetchMachine: async ({ dispatch, commit, rootState }) => {
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=machinename=="${selectedSubAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachineDetails', records[0]);
+        return true;
+      }
+      return false;
+    },
     fetchPlans: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPlans', []);
