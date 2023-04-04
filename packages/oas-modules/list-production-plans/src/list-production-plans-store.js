@@ -4,27 +4,27 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    cellSortingList: [],
+    cellProductionList: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCellSortingList: set('cellSortingList'),
+    setCellProductionList: set('cellProductionList'),
   },
   actions: {
-    fetchCellSortingList: async ({ dispatch, commit }) => {
+    fetchCellSortingList: async ({ dispatch, commit }, { startDate, endDate }) => {
       commit('setLoading', true);
-      commit('setCellSortingList', []);
+      commit('setCellProductionList', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'ocvcellsorting',
-          query: '?query=date>=20230315%26%26date<20230316',
+          query: `?query=date>=${startDate}%26%26date<${endDate}`,
         },
         { root: true },
       );
       if (records && records.length) {
-        const cellShortingData = records;
-        commit('setCellSortingList', cellShortingData);
+        const cellProductionData = records;
+        commit('setCellProductionList', cellProductionData);
         commit('setLoading', false);
         return true;
       }

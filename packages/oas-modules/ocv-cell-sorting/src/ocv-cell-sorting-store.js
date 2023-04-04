@@ -14,8 +14,6 @@ export default ({
     fetchCellSortingList: async ({ dispatch, commit }, { startDate, endDate }) => {
       commit('setLoading', true);
       commit('setCellSortingList', []);
-      console.log(startDate);
-      console.log(endDate);
       const records = await dispatch(
         'element/getRecords',
         {

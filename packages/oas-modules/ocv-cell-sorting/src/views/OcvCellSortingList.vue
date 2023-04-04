@@ -45,7 +45,6 @@
                 <v-btn block class="text-none" color="secondary" @click="reset">
                   {{ $t('applyFilter') }}
                 </v-btn>
-                <!-- primary 21c77c  -->
               </v-col>
             </v-row>
           </v-col>
@@ -126,8 +125,6 @@ export default {
       text: 'Positive & Negative Voltage',
       value: 'positiveandnegativevoltage',
       sortable: true,
-      // align: 'right',
-      // width: '5%',
     }];
     this.cellProductionList = this.cellSortingList;
   },
@@ -143,7 +140,6 @@ export default {
   methods: {
     ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
     async reset() {
-      this.productCode = null;
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       this.cellProductionList = this.cellSortingList;
     },
