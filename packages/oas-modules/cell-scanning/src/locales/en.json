@@ -3,5 +3,7 @@
   "cellNumber": "Cell Number",
   "barcode": "Bar Code",
   "gear": "Gear",
-  "type": "Type"
+  "type": "Type",
+  "challengerIR": "Challenger IR",
+  "save": "Save"
 }

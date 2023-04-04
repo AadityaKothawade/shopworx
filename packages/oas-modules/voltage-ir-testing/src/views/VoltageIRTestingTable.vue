@@ -21,13 +21,13 @@
                     <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(index).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
+                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
                       <v-text-field v-if="cellData[index-1]"
                       outlined dense height="20"
                       :value="cellData[index-1].voltage" disabled></v-text-field>
                       <v-text-field v-else outlined dense height="20" disabled></v-text-field>
                       </strong></v-col>
-                    <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+                    <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
                       <v-text-field v-if="cellData[index-1]"
                       outlined dense height="20"
                       :value="cellData[index-1].resistance" disabled></v-text-field>
@@ -47,15 +47,6 @@ export default {
     selectedModule: Object,
     cellData: Array,
     rowNo: Number,
-  },
-  data() {
-    return {
-      select: null,
-    };
-  },
-  mounted() {
-  },
-  methods: {
   },
 };
 </script>

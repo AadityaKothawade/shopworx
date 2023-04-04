@@ -56,10 +56,7 @@ export default {
   name: 'cell-scanning-table',
   props: {
     selectedModule: Object,
-    rowNo: {
-      type: Number,
-      default: 25,
-    },
+    rowNo: Number,
     onValueChange: Function,
     cellScaningList: Array,
   },

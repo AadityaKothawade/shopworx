@@ -7,7 +7,7 @@
             <v-row>
               <v-col cols="12">
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger IR</strong></pre>
+                <pre><strong>{{ $t('challengerIR') }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -24,7 +24,7 @@
             </v-row>
             <v-row>
               <v-btn class="mt-5 mb-5" @click="saveModule()"
-              color="secondary" >Save</v-btn>
+              color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -39,6 +39,7 @@ import {
 
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
+import Constants from '../constant/ConstantString';
 
 export default {
   name: 'ocvCellShorting',
@@ -48,8 +49,6 @@ export default {
   },
   data() {
     return {
-      productCode: null,
-      headers: [],
       cellScaningList: [],
       moduleWiseCellScaningList: [],
       cellCountPerModule: 0,
@@ -63,50 +62,21 @@ export default {
     const moduleData = this.ocvModuleList;
     this.moduleList.push({
       index: 0,
-      name: `Module ${moduleData[0].modulename}`,
+      name: `${Constants.MODULE} ${moduleData[0].modulename}`,
       cellCount: moduleData[0].numberofcells,
       isFilled: false,
     });
 
     // TODO: This is hardcoded values, we need to change it based on API response.
-    for (let numberOfBModule = 1; numberOfBModule <= 2; numberOfBModule += 1) {
+    for (let numberOfBModule = 1; numberOfBModule <= 5; numberOfBModule += 1) {
       this.moduleList.push({
         index: numberOfBModule,
-        name: `Module ${moduleData[1].modulename}${numberOfBModule}`,
+        name: `${Constants.MODULE} ${moduleData[1].modulename}${numberOfBModule}`,
         cellCount: moduleData[1].numberofcells,
         isFilled: false,
       });
     }
     [this.selectedItem] = this.moduleList;
-    this.headers = [{
-      text: 'Date',
-      value: 'date',
-      sortable: true,
-    }, {
-      text: 'Line Name',
-      value: 'linename',
-      sortable: true,
-    }, {
-      text: 'Station Name',
-      value: 'stationname',
-      sortable: true,
-    }, {
-      text: 'Cell Barcode',
-      value: 'cellbarcode',
-      sortable: true,
-    }, {
-      text: 'Gear',
-      value: 'gear',
-      sortable: true,
-    }, {
-      text: 'Judgement Result',
-      value: 'judgementresult',
-      sortable: true,
-    }, {
-      text: 'Positive & Negative Voltage',
-      value: 'positiveandnegativevoltage',
-      sortable: true,
-    }];
     this.cellCountPerModule = this.selectedItem.cellCount;
     this.cellScaningList = this.setCellScaningList();
   },
@@ -135,7 +105,7 @@ export default {
           cells.forEach((cell) => {
             const item = {
               linename: cell.linename,
-              stationname: 'Cell scanning',
+              stationname: Constants.CELL_SCANNING,
               gear: cell.gear,
               cellbarcode: cell.cellBarcode,
               packbarcode: this.moduleBarcodeList[module.index].packbarcode,
@@ -164,10 +134,10 @@ export default {
         barcodeId += 1;
         const barcodeItem = {
           linename: cellItem.linename,
-          stationname: 'Cell Scanning',
+          stationname: Constants.CELL_SCANNING,
           timestamp: new Date().getTime(),
           packbarcode: (Number(latestPackBarcode) + 1),
-          modulebarcode: `Module-${barcodeId}`,
+          modulebarcode: `${Constants.MODULE}-${barcodeId}`,
           assetid: cellItem.assetid || 10,
         };
         this.moduleBarcodeList.push(barcodeItem);
@@ -181,7 +151,7 @@ export default {
           cellBarcode: '',
           gear: '',
           index: i,
-          gearId: `gear_${i}`,
+          gearId: `${Constants.GEAR}_${i}`,
           isValidGear: true,
         });
       }
@@ -212,7 +182,7 @@ export default {
             _id: record._id,
             cellBarcode: record.cellbarcode,
             gear: record.gear,
-            gearId: `gear_${index}`,
+            gearId: `${Constants.GEAR}_${index}`,
             index,
             isValidGear: this.validateGear(index,
               cellScaningListCopy,
@@ -224,11 +194,11 @@ export default {
           };
         } else {
           cellScaningListCopy[index] = {
-            _id: `1no_id_${index}`,
+            _id: `no_id_${index}`,
             cellBarcode: value,
             gear: '-',
             index,
-            gearId: `gear_${index}`,
+            gearId: `${Constants.GEAR}_${index}`,
             isValidGear: false,
           };
         }
@@ -255,13 +225,13 @@ export default {
         return cellScaningList;
       }
       cellScaningList.forEach((element) => {
-        element.isValidGear = (gear === element.gear && element.judgementresult === 'OK');
+        element.isValidGear = (gear === element.gear && element.judgementresult === Constants.OK);
       });
       return cellScaningList;
     },
     validateGear(index, cellScaningList, gear, judgementresult) {
       if (index === 0) return true;
-      if (judgementresult === 'NOTOK') return false;
+      if (judgementresult === Constants.NOTOK) return false;
       if (!cellScaningList[0]) return false;
       return cellScaningList[0].gear === gear;
     },

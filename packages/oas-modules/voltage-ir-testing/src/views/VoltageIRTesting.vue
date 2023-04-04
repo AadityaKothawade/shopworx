@@ -13,13 +13,12 @@
                 <span class="text-wrap"><strong>{{ $t('batteryPack') }}</strong></span>
                 <pre><strong>{{ modulebarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger LR</strong></pre>
+                <pre><strong>{{ $t('challengerLR') }}</strong></pre>
               </v-col>
             </v-row>
           <v-row>
             <v-img max-height="150" max-width="250"
-  src="./../../public/sop_diagram.png"
-></v-img>
+              src="./../../public/sop_diagram.png"></v-img>
           </v-row>
           </v-col>
           <v-col cols="8">
@@ -34,7 +33,7 @@
               <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" color="secondary" @click="saveData">Save</v-btn>
+              <v-btn class="mt-5 mb-5" color="secondary" @click="saveData">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -50,6 +49,7 @@ import {
 import socketioclient from 'socket.io-client';
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
+import ConstantString from '../constant/ConstantString';
 
 export default {
   name: 'voltageIRTesting',
@@ -79,6 +79,7 @@ export default {
         resistance: data.resistance,
       });
       if (this.selectedModuleItem.cellCount === this.currentModuleCheckPoint.length) {
+        // TODO: Please check this var uses is use or not at time product deliver
         this.moduleCheckPointdata.push({
           module: this.selectedModuleItem.name,
           checkPointData: this.currentModuleCheckPoint,
@@ -100,14 +101,14 @@ export default {
       const moduleData = this.moduleCheckPointList;
       this.moduleList.push({
         index: 0,
-        name: `Module ${moduleData[0].modulename}`,
+        name: `${ConstantString.MODULE} ${moduleData[0].modulename}`,
         cellCount: moduleData[0].noofcheckpoint,
       });
 
       for (let i = 1; i <= 5; i += 1) {
         this.moduleList.push({
           index: i,
-          name: `Module ${moduleData[1].modulename}${i}`,
+          name: `${ConstantString.MODULE} ${moduleData[1].modulename}${i}`,
           cellCount: moduleData[1].noofcheckpoint,
         });
       }
@@ -122,18 +123,6 @@ export default {
 </script>
 
 <style scoped>
-.checklistHeader {
-  background: green;
-  color: #fff;
-  width: 100%;
-  font-weight: bold;
-}
-
-.inputClass {
-  height: 45px;
-  margin: 0px;
-}
-
 .v-text-width {
   max-width: 250px;
 }
