@@ -42,6 +42,7 @@
 		"@shopworx/production-planning": "^4.5.8",
 		"@shopworx/production-planning-camso": "^4.5.8",
 		"@shopworx/production-planning-vista": "^4.5.8",
+		"@shopworx/receiving-production-vista": "^4.5.8",
 		"@shopworx/production-process": "^4.5.8",
 		"@shopworx/recipe-management": "^4.5.8",
 		"@shopworx/report-viewer": "^4.5.8",
