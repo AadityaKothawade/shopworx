@@ -70,7 +70,7 @@ export default ({
         }
         dispensernumber = `${initials}${year}${weekNumber}${counter}`;
         // Logic for Resetting number to 001 On every Monday 6 AM
-        if (weekNumber !== lastDispenserWeek) {
+        if (parseInt(weekNumber, 10) !== parseInt(lastDispenserWeek, 10)) {
           const resetTime = moment(serverTime).startOf('isoWeek').add(6, 'h').valueOf();
           if (resetTime < serverTime) {
             dispensernumber = `${initials}${year}${weekNumber}001`;

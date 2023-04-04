@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { mapMutations } from 'vuex';
+import { mapState, mapMutations } from 'vuex';
 import Generate from './Generate.vue';
 
 export default {
@@ -35,6 +35,7 @@ export default {
     Generate,
   },
   methods: {
+    ...mapState('generate-dispenser-number', ['loading']),
     ...mapMutations('generate-dispenser-number', ['setDispenserNumber']),
   },
 };
