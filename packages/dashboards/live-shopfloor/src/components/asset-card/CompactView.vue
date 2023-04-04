@@ -15,11 +15,12 @@
               {{ showOperatorName }}
             </span>
             <span>
-              {{ oeeText }}
+              {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
             </span>
           </v-list-item-title>
           <v-list-item-subtitle class="white--text">
-            <v-window v-model="card" v-if="machine.production.length">
+            <v-window v-model="card" v-if="machineStat === 'NOPLAN' ?
+              false : machine.production.length">
               <v-window-item v-for="(prod, n) in machine.production" :key="n">
                 <div class="d-flex justify-space-between align-center">
                   <div
@@ -47,7 +48,7 @@
       </v-list-item>
     </v-expansion-panel-header>
     <v-expansion-panel-content :color="`${color} darken-2`">
-      <div v-if="machine.machinestatus === 'UP'" class="mx-n2">
+      <div v-if="machineStat === 'UP'" class="mx-n2">
         <div
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #beffba"
@@ -86,7 +87,7 @@
           {{ showPlannedQuantity }}
         </div>
       </div>
-      <div v-if="machine.machinestatus === 'DOWN'" class="mx-n2">
+      <div v-if="machineStat === 'DOWN'" class="mx-n2">
         <div
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #ffc6b9"
@@ -102,7 +103,7 @@
           {{ machine.downreason || '-' }}
         </div>
       </div>
-      <div v-if="machine.machinestatus === 'NOPLAN'" class="mx-n2">
+      <div v-if="machineStat === 'NOPLAN'" class="mx-n2">
         <div
           :class="`${color}--text text--lighten-4 pt-3`"
           style="font-size: 1.2rem; border-top: 1px solid #cae9f9"
@@ -134,6 +135,9 @@ export default {
       type: Object,
     },
     devices: {
+      type: Array,
+    },
+    machineStatus: {
       type: Array,
     },
   },
@@ -202,7 +206,27 @@ export default {
     },
     color() {
       let color = '';
-      if (this.machine) {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+        if (machinestat === 'UP') {
+          color = 'success';
+        } else if (machinestat === 'DOWN') {
+          color = 'error';
+        } else if (machinestat === 'NOPLAN') {
+          color = 'info';
+        }
+      } else if (this.machine) {
         const { machinestatus } = this.machine;
         if (machinestatus === 'UP') {
           color = 'success';
@@ -213,6 +237,26 @@ export default {
         }
       }
       return color;
+    },
+    machineStat() {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+      } else if (this.machine) {
+        const { machinestatus } = this.machine;
+        machinestat = machinestatus;
+      }
+      return machinestat;
     },
     backgroundShade() {
       const { isDark } = this.theme;

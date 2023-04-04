@@ -20,7 +20,7 @@
       </v-card-title>
       <v-window
         v-model="card"
-        v-if="machine.production.length"
+        v-if="machineStat === 'NOPLAN' ? false : machine.production.length"
         class="px-4"
       >
         <v-window-item v-for="(prod, n) in machine.production" :key="n">
@@ -43,7 +43,7 @@
         </v-window-item>
       </v-window>
       <div class="d-inline-block" style="width:60%">
-        <div v-if="machine.machinestatus === 'UP'" class="px-4 mt-2">
+        <div v-if="machineStat === 'UP'" class="px-4 mt-2">
           <v-row no-gutters>
             <v-col v-if="availabilityText" cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
@@ -100,7 +100,7 @@
             </v-col>
           </v-row>
         </div>
-        <div v-if="machine.machinestatus === 'DOWN'" class="px-4 mt-2">
+        <div v-if="machineStat === 'DOWN'" class="px-4 mt-2">
           <div :class="`${color}--text text--lighten-4 mt-2`">
             Down since
           </div>
@@ -114,7 +114,7 @@
             {{ machine.downreason || '-' }}
           </div>
         </div>
-        <div v-if="machine.machinestatus === 'NOPLAN'" class="px-4 mt-2">
+        <div v-if="machineStat === 'NOPLAN'" class="px-4 mt-2">
           <div :class="`${color}--text text--lighten-4 display-1`">
             No plan
           </div>
@@ -126,13 +126,14 @@
       <div class="float-right">
         <v-progress-circular
           size="155"
-          :value="machine.oee"
+          :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
           rotate="-90"
           width="12"
           class="mt-2 mr-4"
           :color="`${color} lighten-4`"
         >
-          <span class="display-1 font-weight-medium">{{ oeeText }}</span>
+          <span class="display-1 font-weight-medium">{{ machineStat === 'NOPLAN' ? '0.00%'
+            : oeeText }}</span>
         </v-progress-circular>
       </div>
       <v-card-actions style="position: absolute; bottom: 0;">
@@ -159,6 +160,9 @@ export default {
       type: Object,
     },
     devices: {
+      type: Array,
+    },
+    machineStatus: {
       type: Array,
     },
   },
@@ -227,7 +231,27 @@ export default {
     },
     color() {
       let color = '';
-      if (this.machine) {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+        if (machinestat === 'UP') {
+          color = 'success';
+        } else if (machinestat === 'DOWN') {
+          color = 'error';
+        } else if (machinestat === 'NOPLAN') {
+          color = 'info';
+        }
+      } else if (this.machine) {
         const { machinestatus } = this.machine;
         if (machinestatus === 'UP') {
           color = 'success';
@@ -238,6 +262,26 @@ export default {
         }
       }
       return color;
+    },
+    machineStat() {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+      } else if (this.machine) {
+        const { machinestatus } = this.machine;
+        machinestat = machinestatus;
+      }
+      return machinestat;
     },
     backgroundShade() {
       const { isDark } = this.theme;

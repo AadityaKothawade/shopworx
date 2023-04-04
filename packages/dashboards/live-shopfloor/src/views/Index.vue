@@ -68,6 +68,7 @@ export default {
     }, 60000);
     this.deviceInterval = setInterval(async () => {
       await self.getDevices();
+      await self.getMachineStatus();
     }, 30000);
     this.workingTime = await this.getAvailableTime();
     this.setQueryParams();
@@ -108,6 +109,7 @@ export default {
       await this.getBusinessTime();
       await this.getMachines();
       await this.getDevices();
+      await this.getMachineStatus();
       if (this.sseClient) {
         this.sseClient.close();
       }
@@ -132,6 +134,7 @@ export default {
       'themes',
       'views',
       'selectedFields',
+      'machineStatus',
     ]),
   },
   methods: {
@@ -151,6 +154,7 @@ export default {
       'getShifts',
       'getAvailableTime',
       'getDevices',
+      'getMachineStatus',
     ]),
     setQueryParams() {
       const { query } = this.$route;
@@ -296,12 +300,40 @@ export default {
             quality,
             netWeight,
           });
-          const payload = {
-            ...m,
-            machinestatus: 'UP',
-            updatedAt,
-            ...stats,
-          };
+          let payload;
+          if (this.machineStatus && this.machineStatus.length) {
+            const findMachine = this.machineStatus.find((obj) => obj.machinename === m.machinename);
+            if (findMachine) {
+              if (findMachine.status === 'noPlan') {
+                payload = {
+                  ...m,
+                  machinestatus: 'NOPLAN',
+                  updatedAt,
+                };
+              } else {
+                payload = {
+                  ...m,
+                  machinestatus: 'UP',
+                  updatedAt,
+                  ...stats,
+                };
+              }
+            } else {
+              payload = {
+                ...m,
+                machinestatus: 'UP',
+                updatedAt,
+                ...stats,
+              };
+            }
+          } else {
+            payload = {
+              ...m,
+              machinestatus: 'UP',
+              updatedAt,
+              ...stats,
+            };
+          }
           let timeTarget = 0;
           if (this.selectedView === 'shift') {
             timeTarget = Math.floor((shiftAvailableTime / sctm) * activecavity);

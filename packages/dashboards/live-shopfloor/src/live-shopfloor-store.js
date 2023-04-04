@@ -47,6 +47,7 @@ export default ({
     selectedTheme: null,
     selectedFields: [],
     allFields: null,
+    machineStatus: null,
     machines: [],
     devices: [],
     shifts: [],
@@ -80,6 +81,7 @@ export default ({
     setRows: set('rows'),
     setCols: set('cols'),
     setDevices: set('devices'),
+    setMachineStatus: set('machineStatus'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -144,7 +146,20 @@ export default ({
       }
       return now - hourStartTime;
     },
-
+    getMachineStatus: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinestatus',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachineStatus', records);
+        return records;
+      }
+      return false;
+    },
     getDevices: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

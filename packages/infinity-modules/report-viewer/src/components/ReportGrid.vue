@@ -61,6 +61,7 @@ export default {
       rowGroupPanelShow: null,
       chartThemes: null,
       customChartThemes: null,
+      timeout: null,
     };
   },
   created() {
@@ -109,6 +110,9 @@ export default {
     this.gridApi = this.gridOptions.api;
     this.gridColumnApi = this.gridOptions.columnApi;
   },
+  beforeDestroy() {
+    clearTimeout(this.timeout);
+  },
   computed: {
     ...mapState('helper', ['isDark']),
     ...mapGetters('helper', ['agGridLocaleText', 'agGridTheme']),
@@ -134,6 +138,9 @@ export default {
       if (val && val.reportData) {
         this.rowData = val.reportData;
         this.visualizeData();
+        this.timeout = setTimeout(() => {
+          this.visualizeData();
+        }, 200);
       }
     },
   },
