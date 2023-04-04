@@ -5,8 +5,7 @@
   "applyFilter": "Apply Filter",
   "model": "Model",
   "createdAt": "Created At",
-  "saveChecklist": "Save Checklist",
-  "value": "Value",
+  "stationName": "OCV Cell Sorting",
   "error": {
     "productNotFound": "Product not found."
   }

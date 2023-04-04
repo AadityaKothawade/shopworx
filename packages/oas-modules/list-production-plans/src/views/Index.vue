@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        OCV cell Sorting : Plan select
+        {{$t('ocvStationName')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">

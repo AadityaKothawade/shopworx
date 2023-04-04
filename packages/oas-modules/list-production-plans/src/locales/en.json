@@ -1,12 +1,13 @@
 {
   "productCode": "Product Code",
   "search": "Search",
+  "startDate": "Start date",
+  "endDate": "End date",
   "reset": "Reset",
   "applyFilter": "Apply Filter",
   "model": "Model",
   "createdAt": "Created At",
-  "saveChecklist": "Save Checklist",
-  "value": "Value",
+  "ocvStationName": "OCV Cell Sorting: Plan Select",
   "error": {
     "productNotFound": "Product not found."
   }

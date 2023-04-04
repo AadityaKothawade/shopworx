@@ -6,14 +6,14 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="4">
+          <v-col cols="2">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
                   transition="scale-transition" offset-y
                   max-width="290px" min-width="290px">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="computedStartDateFormatted" label="Start Date"
+                    <v-text-field v-model="computedStartDateFormatted" :label="$t('startDate')"
                     persistent-hint
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
@@ -22,7 +22,6 @@
                   </v-date-picker>
                 </v-menu>
               </v-col>
-
             </v-row>
             <v-row>
               <v-col cols="12">
@@ -30,7 +29,7 @@
                 transition="scale-transition" offset-y
                   max-width="290px" min-width="290px">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="computedEndDateFormatted" label="End Date"
+                    <v-text-field v-model="computedEndDateFormatted" :label="$t('endDate')"
                     persistent-hint
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                       s</v-text-field>
@@ -48,7 +47,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="8">
+          <v-col cols="10">
           <v-card-text>
         <v-data-table
           :items="productionList"
@@ -89,7 +88,6 @@ export default {
   },
   data() {
     return {
-      productCode: null,
       endDate: (new Date(Date.now() - (new Date())
         .getTimezoneOffset() * 60000))
         .toISOString().substr(0, 10),
@@ -161,17 +159,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.checklistHeader {
-  background: green;
-  color: #fff;
-  width: 100%;
-  font-weight: bold;
-}
-
-.inputClass {
-  height: 45px;
-  margin: 0px;
-}
-</style>

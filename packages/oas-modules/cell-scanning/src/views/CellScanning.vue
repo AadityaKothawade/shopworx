@@ -268,17 +268,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.checklistHeader {
-  background: green;
-  color: #fff;
-  width: 100%;
-  font-weight: bold;
-}
-
-.inputClass {
-  height: 45px;
-  margin: 0px;
-}
-</style>
