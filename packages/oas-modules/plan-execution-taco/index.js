@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('plan-execution', store);
+    options.store.registerModule('plan-execution-taco', store);
     loadLocaleMessages(options.i18n);
   },
 };
