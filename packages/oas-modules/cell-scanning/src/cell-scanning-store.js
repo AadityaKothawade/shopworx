@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import _ from 'underscore';
 
 export default ({
   namespaced: true,
@@ -101,11 +102,10 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        const modulecellmaster = records;
-        // const sortByModuleOrder = _.chain(records)
-        //   .sortBy('moduleorder')
-        //   .value();
-        commit('setModulecellmaster', modulecellmaster);
+        const sortByModuleOrder = _.chain(records)
+          .sortBy('moduleorder')
+          .value();
+        commit('setModulecellmaster', sortByModuleOrder);
         commit('setLoading', false);
         return true;
       }
