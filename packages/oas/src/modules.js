@@ -19,6 +19,7 @@ import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
 import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
+import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -150,6 +151,12 @@ Vue.use(OcvCellSorting, {
 });
 
 Vue.use(PlanExecutionTaco, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ocvManualCellSorting, {
   router,
   store,
   i18n,

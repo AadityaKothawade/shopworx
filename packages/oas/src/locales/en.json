@@ -300,7 +300,8 @@
     "listProductionPlans": "List Production Plans",
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",
-    "planExecutionTaco": "Plan Execution"
+    "planExecutionTaco": "Plan Execution",
+    "ocvManualCellSorting": "OCV Manual Cell Sorting"
   },
   "account": {
     "account": "Account",
