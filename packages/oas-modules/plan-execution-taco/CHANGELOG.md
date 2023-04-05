@@ -1,0 +1,8 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/plan-execution-taco
