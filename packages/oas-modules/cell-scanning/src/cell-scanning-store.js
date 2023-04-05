@@ -9,6 +9,8 @@ export default ({
     latestBarcode: {},
     barcodedata: false,
     ocvModuleList: [],
+    planningList: [],
+    modulecellmaster: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -16,6 +18,8 @@ export default ({
     setLatestBarcodes: set('latestBarcode'),
     setBarcodedata: set('barcodedata'),
     setOcvModuleList: set('ocvModuleList'),
+    setPlanningList: set('planningList'),
+    setModulecellmaster: set('modulecellmaster'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -62,19 +66,46 @@ export default ({
       return [];
     },
 
-    fetchOcvModuleList: async ({ dispatch, commit }) => {
+    fetchInProgressPlanList: async ({ dispatch, commit }) => {
       commit('setLoading', true);
-      commit('setOcvModuleList', []);
+      commit('setPlanningList', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'modulecellmaster',
+          elementName: 'planning',
+          query: '?query=status=="inProgress"',
         },
         { root: true },
       );
       if (records && records.length) {
-        const moduleCheckPointData = records;
-        commit('setOcvModuleList', moduleCheckPointData);
+        const planningList = records;
+        commit('setPlanningList', planningList);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
+      commit('setLoading', true);
+      commit('setModulecellmaster', []);
+      console.log(linename);
+      console.log(customer);
+      console.log(variant);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulecellmaster',
+          query: `?query=linename=="${linename}"%26%26customer=="${customer}"%26%26variant=="${variant}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const modulecellmaster = records;
+        // const sortByModuleOrder = _.chain(records)
+        //   .sortBy('moduleorder')
+        //   .value();
+        commit('setModulecellmaster', modulecellmaster);
         commit('setLoading', false);
         return true;
       }
@@ -111,4 +142,5 @@ export default ({
       return created;
     },
   },
+
 });

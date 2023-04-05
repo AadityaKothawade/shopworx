@@ -58,34 +58,52 @@ export default {
     };
   },
   async created() {
-    await this.fetchOcvModuleList();
-    const moduleData = this.ocvModuleList;
-    this.moduleList.push({
-      index: 0,
-      name: `${Constants.MODULE} ${moduleData[0].modulename}`,
-      cellCount: moduleData[0].numberofcells,
-      isFilled: false,
+    await this.fetchInProgressPlanList();
+    const plan = this.planningList[0];
+    await this.fetchModulecellmaster({
+      linename: plan.linename,
+      customer: plan.customer,
+      variant: plan.variant,
+    });
+    this.modulecellmaster.forEach((value, index) => {
+      const menuItem = {
+        isFilled: false,
+        index,
+        modulename: value.modulename,
+        cellCount: value.numberofcells,
+        _id: value._id,
+        linename: value.linename,
+        numberofcells: value.numberofcells,
+        customer: value.customer,
+        assetid: value.assetid,
+        elementName: value.elementName,
+        customerId: value.customerId,
+        userId: value.userId,
+        model: value.model,
+        questions: value.questions,
+        variant: value.variant,
+        moduleorder: value.moduleorder,
+        varcreatedTimestampiant: value.createdTimestamp,
+        modifiedtimestamp: value.modifiedtimestamp,
+      };
+      const menu2 = { value };
+      console.log(menu2);
+      this.moduleList.push(menuItem);
     });
 
-    // TODO: This is hardcoded values, we need to change it based on API response.
-    for (let numberOfBModule = 1; numberOfBModule <= 5; numberOfBModule += 1) {
-      this.moduleList.push({
-        index: numberOfBModule,
-        name: `${Constants.MODULE} ${moduleData[1].modulename}${numberOfBModule}`,
-        cellCount: moduleData[1].numberofcells,
-        isFilled: false,
-      });
-    }
     [this.selectedItem] = this.moduleList;
-    this.cellCountPerModule = this.selectedItem.cellCount;
+    this.cellCountPerModule = this.selectedItem.numberofcells;
     this.cellScaningList = this.setCellScaningList();
+    console.log(this.moduleList);
+    console.log(this.selectedItem);
   },
   computed: {
-    ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata', 'ocvModuleList']),
+    ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
+      'planningList', 'modulecellmaster']),
   },
   methods: {
-    ...mapActions('cellScanning', ['fetchCellDetails', 'fetchCellSortingList', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'fetchOcvModuleList']),
+    ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
+      'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();
