@@ -1,7 +1,6 @@
 {
   "voltageIRTesting": "Voltage I/R Testing",
-  "batteryPackBarcode": "Battery Pack Barcode",
-  "batteryPack": "Battery Pack",
+  "moduleBarCode" : "Module Barcode",
   "barcode": "Bar Code",
   "checkPoint": "Check Point",
   "type": "Type",

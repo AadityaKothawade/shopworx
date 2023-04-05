@@ -1,5 +1,7 @@
-const MODULE = 'Module';
+const VIRTESTER = 'V/IR Tester';
+const OK = 'OK';
 
 export default {
-  MODULE,
+  VIRTESTER,
+  OK,
 };

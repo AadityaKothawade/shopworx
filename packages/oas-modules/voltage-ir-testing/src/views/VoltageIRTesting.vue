@@ -6,11 +6,12 @@
           <v-col cols="4">
             <v-row>
               <v-col cols="12">
-                <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
+                <span><strong>{{ $t('moduleBarCode') }}</strong></span>
                 <v-text-field class="v-text-width"
-                outlined dense :value="modulebarcode">
+                outlined dense v-model="modulebarcode"
+                @change="getModule()">
                 </v-text-field>
-                <span class="text-wrap"><strong>{{ $t('batteryPack') }}</strong></span>
+                <span class="text-wrap"><strong>{{ $t('moduleBarCode') }}</strong></span>
                 <pre><strong>{{ modulebarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ $t('challengerLR') }}</strong></pre>
@@ -21,15 +22,15 @@
               src="./../../public/sop_diagram.png"></v-img>
           </v-row>
           </v-col>
-          <v-col cols="8">
+          <v-col cols="8" v-show="Object.keys( selectedModuleItem ).length != 0">
             <v-row>
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
               </menu-button>
             </v-row>
             <v-row>
               <CellScanningTable :selectedModule="selectedModuleItem"
-              :rowNo="selectedModuleItem.cellCount"
-              :cellData="currentModuleCheckPoint"></CellScanningTable>
+              :rowNo="selectedModuleItem.vircheckpoint"
+              :cellData="moduleCheckPointdata"></CellScanningTable>
               <v-divider></v-divider>
             </v-row>
             <v-row>
@@ -59,64 +60,88 @@ export default {
   },
   data() {
     return {
-      currentModuleCheckPoint: [],
       moduleCheckPointdata: [],
       moduleList: [],
       selectedModuleItem: {},
       modulebarcode: '',
+      isComplete: false,
     };
   },
   async created() {
-    await this.fetchModuleCheckPointList();
-    await this.getData();
     this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
       console.log('Connect');
     });
     this.socket.on('update_virtesting', (data) => {
-      this.currentModuleCheckPoint.push({
-        voltage: data.voltage,
-        resistance: data.resistance,
-      });
-      if (this.selectedModuleItem.cellCount === this.currentModuleCheckPoint.length) {
-        // TODO: Please check this var uses is use or not at time product deliver
+      if (!this.isComplete) {
+        const today = new Date();
+        let month = today.getMonth() + 1;
+        month = month < 10 ? `0${month}` : month;
+        let date = today.getDate();
+        date = date < 10 ? `0${date}` : date;
+        const dateStr = `${today.getFullYear()}-${month}-${date} `;
+        const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
         this.moduleCheckPointdata.push({
-          module: this.selectedModuleItem.name,
-          checkPointData: this.currentModuleCheckPoint,
+          linename: this.selectedModuleItem.linename,
+          stationname: ConstantString.VIRTESTER,
+          packbarcode: this.moduleBarCode.packbarcode,
+          modulebarcode: this.moduleBarCode.modulebarcode,
+          status: ConstantString.OK,
+          voltage: data.voltage,
+          resistance: data.resistance,
+          datetime: dateStr + timeStr,
+          customer: this.selectedModuleItem.customer,
+          model: this.selectedModuleItem.model,
+          variant: this.selectedModuleItem.variant,
+          checkpointnumber: this.moduleCheckPointdata.length + 1,
+          modulename: this.selectedModuleItem.modulename,
+          assetid: this.selectedModuleItem.assetid,
         });
-        if (this.selectedModuleItem.index
-        !== this.currentModuleCheckPoint[this.currentModuleCheckPoint.length - 1].index) {
-          this.currentModuleCheckPoint = [];
-        }
-        this.selectedModuleItem = this.moduleList[this.selectedModuleItem.index + 1];
+      }
+      if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
+        this.isComplete = true;
       }
     });
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList']),
+    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode']),
   },
   methods: {
-    ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList']),
+    ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
+      'fetchModuleBarcode']),
     getData() {
-      const moduleData = this.moduleCheckPointList;
-      this.moduleList.push({
-        index: 0,
-        name: `${ConstantString.MODULE} ${moduleData[0].modulename}`,
-        cellCount: moduleData[0].noofcheckpoint,
-      });
-
-      for (let i = 1; i <= 5; i += 1) {
+      this.moduleList = [];
+      this.moduleCheckPointList.forEach((element, i) => {
         this.moduleList.push({
-          index: i,
-          name: `${ConstantString.MODULE} ${moduleData[1].modulename}${i}`,
-          cellCount: moduleData[1].noofcheckpoint,
+          ...{ index: i },
+          ...element,
         });
+      });
+      if (this.moduleBarCode !== undefined || this.moduleBarCode !== null) {
+        this.selectedModuleItem = this.moduleList.find(
+          (module) => module.modulename === this.moduleBarCode.modulename,
+        );
       }
-      [this.selectedModuleItem] = this.moduleList;
     },
     saveData() {
-      this.currentModuleCheckPoint = [];
-      [this.selectedModuleItem] = this.moduleList;
+      if (this.isComplete) {
+        this.isComplete = false;
+        this.saveAllCheckPointData(this.moduleCheckPointdata);
+        this.moduleCheckPointdata = [];
+        this.selectedModuleItem = {};
+        this.modulebarcode = '';
+      }
+    },
+    async getModule() {
+      await this.fetchModuleBarcode(this.modulebarcode);
+      if (this.moduleBarCode !== undefined || this.moduleBarCode !== null) {
+        await this.fetchModuleCheckPointList({
+          linename: this.moduleBarCode.linename,
+          customer: this.moduleBarCode.customer,
+          variant: this.moduleBarCode.variant,
+        });
+        this.getData();
+      }
     },
   },
 };
