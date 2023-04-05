@@ -49,7 +49,6 @@ export default ({
         const sortByModuleOrder = _.chain(records)
           .sortBy('moduleorder')
           .value();
-        console.log(sortByModuleOrder);
         commit('setModuleCheckPointList', sortByModuleOrder);
         commit('setLoading', false);
         return true;

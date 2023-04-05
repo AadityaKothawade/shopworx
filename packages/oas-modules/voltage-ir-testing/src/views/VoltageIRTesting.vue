@@ -117,10 +117,11 @@ export default {
           ...element,
         });
       });
-      if (this.moduleBarCode !== undefined || this.moduleBarCode !== null) {
-        this.selectedModuleItem = this.moduleList.find(
-          (module) => module.modulename === this.moduleBarCode.modulename,
-        );
+      const selectModule = this.moduleList.find(
+        (module) => module.modulename === this.moduleBarCode.modulename,
+      );
+      if (selectModule !== undefined) {
+        this.selectedModuleItem = selectModule;
       }
     },
     saveData() {
@@ -134,14 +135,12 @@ export default {
     },
     async getModule() {
       await this.fetchModuleBarcode(this.modulebarcode);
-      if (this.moduleBarCode !== undefined || this.moduleBarCode !== null) {
-        await this.fetchModuleCheckPointList({
-          linename: this.moduleBarCode.linename,
-          customer: this.moduleBarCode.customer,
-          variant: this.moduleBarCode.variant,
-        });
-        this.getData();
-      }
+      await this.fetchModuleCheckPointList({
+        linename: this.moduleBarCode.linename,
+        customer: this.moduleBarCode.customer,
+        variant: this.moduleBarCode.variant,
+      });
+      this.getData();
     },
   },
 };

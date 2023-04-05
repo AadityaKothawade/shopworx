@@ -6,7 +6,7 @@
     <v-row v-if = "items" class="d-flex justify-space-between">
       <div v-for="(item) in items" :key="item.index">
         <v-btn elevation="5"
-  small v-if="item.index<=selectedItem.index" color="secondary"
+  small v-if="item.index == selectedItem.index" color="secondary"
         class="text-none mr-2">{{item.modulename}}</v-btn>
         <v-btn v-else class="text-none mr-2"
         elevation="5"

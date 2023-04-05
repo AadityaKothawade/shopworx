@@ -90,9 +90,6 @@ export default ({
     fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
       commit('setLoading', true);
       commit('setModulecellmaster', []);
-      console.log(linename);
-      console.log(customer);
-      console.log(variant);
       const records = await dispatch(
         'element/getRecords',
         {
