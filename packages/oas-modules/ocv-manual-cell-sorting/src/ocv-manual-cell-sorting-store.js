@@ -36,7 +36,8 @@ export default ({
       }
       return false;
     },
-    saveAllCellSortingData: async ({ dispatch }, payload) => {
+    saveAllCellSortingData: async ({ commit, dispatch }, payload) => {
+      commit('setLoading', true);
       const created = await dispatch(
         'element/postBulkRecords',
         {
@@ -45,6 +46,7 @@ export default ({
         },
         { root: true },
       );
+      commit('setLoading', false);
       return created;
     },
   },

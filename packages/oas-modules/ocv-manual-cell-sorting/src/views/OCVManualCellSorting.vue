@@ -41,7 +41,7 @@ export default {
       isSaveEnabled: true,
       cellSortingList: [],
       moduleWiseCellSortingList: [],
-      cellCountPerModule: 2,
+      cellCountPerModule: 10,
       moduleList: [],
       selectedItem: {},
       moduleBarcodeList: [],
@@ -92,7 +92,12 @@ export default {
       return ocvCellSortingList;
     },
     async saveModule() {
-      const payload = this.cellSortingList;
+      const payload = [];
+      for (let i = 0; i < this.cellSortingList.length; i += 1) {
+        if (this.cellSortingList[i].voltage) {
+          payload.push(this.cellSortingList[i]);
+        }
+      }
       await this.saveAllCellSortingData(payload);
       this.isSaveEnabled = false;
       this.cellSortingList = this.setCellSortingList();
