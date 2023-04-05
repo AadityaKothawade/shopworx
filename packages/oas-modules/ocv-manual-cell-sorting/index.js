@@ -1,5 +1,5 @@
-import routes from './src/cell-scanning-routes';
-import store from './src/cell-scanning-store';
+import routes from './src/ocv-manual-cell-sorting-routes';
+import store from './src/ocv-manual-cell-sorting-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);

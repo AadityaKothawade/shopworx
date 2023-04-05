@@ -1,8 +1,9 @@
 {
-  "cellScanning": "Cell Scanning",
+  "ocvManualCellSorting": "OCV Manual Cell Sorting",
   "cellNumber": "Cell Number",
   "barcode": "Bar Code",
-  "gear": "Gear",
+  "voltage": "Voltage",
+  "resistance": "Resistance",
   "type": "Type",
   "challengerIR": "Challenger IR",
   "save": "Save"

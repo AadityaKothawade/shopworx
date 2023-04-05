@@ -3,20 +3,15 @@
       <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="10">
-            <v-row>
-              <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
-            </v-row>
+          <v-col cols="">
             <v-row>
               <OCVManualCellSortingTable :selectedModule="selectedItem"
-              :cellScaningList="cellScaningList"
+              :cellSortingList="cellSortingList"
               :onValueChange="handleocvManualCellSorting">
               </OCVManualCellSortingTable>
-              <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" @click="saveModule()"
+              <v-btn class="mt-5 mb-5" :disabled="isSaveEnabled" @click="saveModule()"
               color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
@@ -30,36 +25,84 @@ import {
   mapActions,
 } from 'vuex';
 
-import MenuButton from './MenuButton.vue';
+import socketioclient from 'socket.io-client';
 import OCVManualCellSortingTable from './OCVManualCellSortingTable.vue';
 // import Constants from '../constant/ConstantString';
 
 export default {
   name: 'ocvManualCellSorting',
   components: {
-    MenuButton,
     OCVManualCellSortingTable,
   },
   data() {
     return {
-      cellScaningList: [],
-      moduleWiseCellScaningList: [],
-      cellCountPerModule: 0,
+      scannedBarcode: '',
+      currentIndex: 0,
+      isSaveEnabled: true,
+      cellSortingList: [],
+      moduleWiseCellSortingList: [],
+      cellCountPerModule: 2,
       moduleList: [],
       selectedItem: {},
       moduleBarcodeList: [],
     };
   },
   async created() {
-    console.log('OCV Manual Cell Sorting');
+    this.socket = socketioclient.connect('http://localhost:11090');
+    this.socket.on('connect', () => {
+      console.log('Connect');
+    });
+    this.socket.on('update_ocvmanualcellsorting', (data) => {
+      if (this.scannedBarcode && this.cellSortingList[this.currentIndex]) {
+        this.cellSortingList[this.currentIndex].voltage = data.voltage;
+        this.cellSortingList[this.currentIndex].resistance = data.resistance;
+        this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
+        for (let i = 0; i < this.cellGear.length; i += 1) {
+          const obj = this.cellGear[i];
+          if (data.voltage > obj.minvoltage && data.voltage < obj.maxvoltage) {
+            this.cellSortingList[this.currentIndex].gear = obj.gear;
+            this.cellSortingList[this.currentIndex].assetid = obj.assetid;
+            this.cellSortingList[this.currentIndex].voltagerange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
+            this.isSaveEnabled = false;
+            break;
+          }
+        }
+      }
+    });
+    await this.fetchCellGear();
+    this.cellSortingList = this.setCellSortingList();
   },
   computed: {
-    ...mapState('ocvManualCellSorting', ['loading']),
+    ...mapState('ocvManualCellSorting', ['loading', 'cellGear']),
   },
   methods: {
-    ...mapActions('ocvManualCellSorting', []),
+    ...mapActions('ocvManualCellSorting', ['fetchCellGear', 'saveAllCellSortingData']),
+    setCellSortingList() {
+      const ocvCellSortingList = [];
+      for (let i = 0; i < this.cellCountPerModule; i += 1) {
+        ocvCellSortingList.push({
+          cellbarcode: '',
+          voltage: '',
+          resistance: '',
+          index: i,
+          gear: '',
+          voltagerange: '',
+        });
+      }
+      return ocvCellSortingList;
+    },
     async saveModule() {
-      await this.saveCurrentRecords();
+      const payload = this.cellSortingList;
+      await this.saveAllCellSortingData(payload);
+      this.isSaveEnabled = false;
+      this.cellSortingList = this.setCellSortingList();
+    },
+    handleocvManualCellSorting(barcode, index) {
+      this.scannedBarcode = barcode;
+      this.currentIndex = index;
+      if (this.cellSortingList[index]) {
+        this.cellSortingList[index].cellbarcode = barcode;
+      }
     },
   },
 };

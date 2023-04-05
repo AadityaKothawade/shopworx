@@ -4,6 +4,7 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    cellGear: [],
     cellBarcodes: [],
     cellBarcodeMapping: {},
     latestBarcode: {},
@@ -11,6 +12,7 @@ export default ({
     ocvModuleList: [],
   },
   mutations: {
+    setCellGear: set('cellGear'),
     setLoading: set('loading'),
     setCellBarcodes: set('cellBarcodes'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
@@ -19,7 +21,22 @@ export default ({
     },
   },
   actions: {
-    saveAllCellBarcodeData: async ({ dispatch }, payload) => {
+    fetchCellGear: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cellgear',
+          query: '?query=linename=="Line 1"',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCellGear', records);
+        return true;
+      }
+      return false;
+    },
+    saveAllCellSortingData: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
         {

@@ -3,6 +3,8 @@ const NOTOK = 'NOTOK';
 const CELL_SCANNING = 'Cell Scanning';
 const MODULE = 'Module';
 const GEAR = 'gear';
+const VOLTAGE = 'Voltage';
+const RESISTANCE = 'Resistance';
 
 export default {
   OK,
@@ -10,4 +12,6 @@ export default {
   CELL_SCANNING,
   MODULE,
   GEAR,
+  VOLTAGE,
+  RESISTANCE,
 };
