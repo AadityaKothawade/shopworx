@@ -86,16 +86,12 @@ export default {
         varcreatedTimestampiant: value.createdTimestamp,
         modifiedtimestamp: value.modifiedtimestamp,
       };
-      const menu2 = { value };
-      console.log(menu2);
       this.moduleList.push(menuItem);
     });
 
     [this.selectedItem] = this.moduleList;
     this.cellCountPerModule = this.selectedItem.numberofcells;
     this.cellScaningList = this.setCellScaningList();
-    console.log(this.moduleList);
-    console.log(this.selectedItem);
   },
   computed: {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
