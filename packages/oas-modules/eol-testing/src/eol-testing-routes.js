@@ -2,7 +2,7 @@ const routes = [
   {
     path: 'eol-testing',
     name: 'eolTesting',
-    component: () => import(/* webpackChunkName: "ocv-cell-shorting" */ './views/Index.vue'),
+    component: () => import(/* webpackChunkName: "eol-testing" */ './views/Index.vue'),
     meta: {
       permissionRequired: true,
     },

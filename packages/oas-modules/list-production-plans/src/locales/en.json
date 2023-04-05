@@ -7,7 +7,7 @@
   "applyFilter": "Apply Filter",
   "model": "Model",
   "createdAt": "Created At",
-  "ocvStationName": "OCV Cell Sorting: Plan Select",
+  "ocvStationName": "Cell Scanning Plan",
   "error": {
     "productNotFound": "Product not found."
   }
