@@ -58,26 +58,7 @@ export default {
     };
   },
   async created() {
-    await this.fetchInProgressPlanList();
-    const plan = this.planningList[0];
-    await this.fetchModulecellmaster({
-      linename: plan.linename,
-      customer: plan.customer,
-      variant: plan.variant,
-    });
-    this.modulecellmaster.forEach((value, index) => {
-      this.moduleList.push({
-        ...{
-          isFilled: false,
-          index,
-        },
-        ...value,
-      });
-    });
-
-    [this.selectedItem] = this.moduleList;
-    this.cellCountPerModule = this.selectedItem.numberofcells;
-    this.cellScaningList = this.setCellScaningList();
+    this.reset();
   },
   computed: {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
@@ -90,6 +71,34 @@ export default {
       await this.fetchLatestBarcode();
       await this.createBarcode();
       await this.saveCurrentRecords();
+    },
+    async reset() {
+      this.cellScaningList = [];
+      this.moduleWiseCellScaningList = [];
+      this.cellCountPerModule = 0;
+      this.moduleList = [];
+      this.selectedItem = {};
+      this.moduleBarcodeList = [];
+      await this.fetchInProgressPlanList();
+      const plan = this.planningList[0];
+      await this.fetchModulecellmaster({
+        linename: plan.linename,
+        customer: plan.customer,
+        variant: plan.variant,
+      });
+      this.modulecellmaster.forEach((value, index) => {
+        this.moduleList.push({
+          ...{
+            isFilled: false,
+            index,
+          },
+          ...value,
+        });
+      });
+
+      [this.selectedItem] = this.moduleList;
+      this.cellCountPerModule = this.selectedItem.numberofcells;
+      this.cellScaningList = this.setCellScaningList();
     },
     async saveCurrentRecords() {
       if (this.barcodedata) {
@@ -121,6 +130,7 @@ export default {
           });
         });
         await this.saveAllCellBarcodeData(cellPayload);
+        this.reset();
       }
     },
     async createBarcode() {
