@@ -27,7 +27,8 @@
                         :value="item.cellBarcode"
                         ref="textFields"
                         @change="onValueChange($event, item.index)"
-                        @keydown.enter.prevent="focusNextField(item.index)">
+                        @keydown.enter.prevent="focusNextField(item.index)"
+                        @keydown.tab.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
                     <v-col cols="4" v-if="item.isValidGear"
                     class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
