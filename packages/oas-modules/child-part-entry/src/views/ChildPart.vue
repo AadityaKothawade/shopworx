@@ -187,6 +187,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['serverTime', 'selectedSubAsset']),
+    ...mapState('child-part-entry', ['machineDetails']),
     id() {
       return this.$route.params.id;
     },
@@ -271,6 +272,12 @@ export default {
       const cycletimeduration = Math.floor((cycletimeinms / 1000));
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
+      const {
+        isprodution,
+        isdowntime,
+        isrejection,
+        sequence,
+      } = this.machineDetails;
       const cycletimeData = {
         ...this.selectedPlan,
         cyclestarttime,
@@ -285,6 +292,10 @@ export default {
         productcode: this.productCode,
         machinename: this.selectedSubAsset,
         stdcycletime: stdCT.stdcycletime || 1,
+        isprodution,
+        isdowntime,
+        isrejection,
+        sequence,
       };
       delete cycletimeData._id;
       delete cycletimeData.machinedetails;

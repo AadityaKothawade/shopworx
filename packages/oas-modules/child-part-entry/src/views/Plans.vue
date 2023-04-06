@@ -138,6 +138,7 @@ export default {
     //     sortable: true,
     //   }];
     // }
+    await this.fetchMachine();
     this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
@@ -150,7 +151,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('child-part-entry', ['fetchPlans', 'startPlan', 'completePlan']),
+    ...mapActions('child-part-entry', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
     async stopPlan(planId) {
       if (await this.$root.$confirm.open(
         'Complete Plan',
