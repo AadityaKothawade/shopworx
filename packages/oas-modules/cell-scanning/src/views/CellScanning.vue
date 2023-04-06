@@ -66,27 +66,13 @@ export default {
       variant: plan.variant,
     });
     this.modulecellmaster.forEach((value, index) => {
-      const menuItem = {
-        isFilled: false,
-        index,
-        modulename: value.modulename,
-        cellCount: value.numberofcells,
-        _id: value._id,
-        linename: value.linename,
-        numberofcells: value.numberofcells,
-        customer: value.customer,
-        assetid: value.assetid,
-        elementName: value.elementName,
-        customerId: value.customerId,
-        userId: value.userId,
-        model: value.model,
-        questions: value.questions,
-        variant: value.variant,
-        moduleorder: value.moduleorder,
-        varcreatedTimestampiant: value.createdTimestamp,
-        modifiedtimestamp: value.modifiedtimestamp,
-      };
-      this.moduleList.push(menuItem);
+      this.moduleList.push({
+        ...{
+          isFilled: false,
+          index,
+        },
+        ...value,
+      });
     });
 
     [this.selectedItem] = this.moduleList;
@@ -110,10 +96,12 @@ export default {
         const cellPayload = [];
         this.moduleList.forEach(async (module) => {
           const today = new Date();
-          const dateTimestamp = today.getMilliseconds();
+          const dateTimestamp = today.getTime();
           let month = today.getMonth() + 1;
           month = month < 10 ? `0${month}` : month;
-          const dateStr = `${today.getFullYear()}-${month}-${today.getDate()} `;
+          let date = today.getDate();
+          date = date < 10 ? `0${date}` : date;
+          const dateStr = `${today.getFullYear()}-${month}-${date} `;
           const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
           const cells = this.moduleWiseCellScaningList[module.index];
           cells.forEach((cell) => {
@@ -174,7 +162,7 @@ export default {
     handleStationClick(item) {
       this.cellScaningList = [];
       this.selectedItem = item;
-      this.cellCountPerModule = this.selectedItem.cellCount;
+      this.cellCountPerModule = this.selectedItem.numberofcells;
       const cellList = this.moduleWiseCellScaningList[item.index];
       if (cellList) {
         this.cellScaningList = cellList;

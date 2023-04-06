@@ -1,7 +1,7 @@
 <template>
     <div class="mt-10">
         <v-row>
-            <strong>{{ selectedModule.name }}</strong>
+            <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
         <v-row>
             <v-col cols="6" v-for="index in 2" :key="index">
