@@ -21,12 +21,12 @@ export default ({
     },
   },
   actions: {
-    fetchCellGear: async ({ commit, dispatch }) => {
+    fetchCellGear: async ({ commit, dispatch }, linename) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cellgear',
-          query: '?query=linename=="Line 1"',
+          query: `?query=linename=="${linename}"`,
         },
         { root: true },
       );

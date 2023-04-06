@@ -41,13 +41,15 @@ export default {
       isSaveEnabled: true,
       cellSortingList: [],
       moduleWiseCellSortingList: [],
-      cellCountPerModule: 36,
+      cellCountPerModule: 20,
       moduleList: [],
       selectedItem: {},
       moduleBarcodeList: [],
     };
   },
   async created() {
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
     this.socket = socketioclient.connect('http://localhost:11090');
     this.socket.on('connect', () => {
       console.log('Connect');
@@ -57,19 +59,24 @@ export default {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;
         this.cellSortingList[this.currentIndex].resistance = data.resistance;
         this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
+        this.cellSortingList[this.currentIndex].judgementresult = 'NOTOK';
         for (let i = 0; i < this.cellGear.length; i += 1) {
           const obj = this.cellGear[i];
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].assetid = obj.assetid;
+            this.cellSortingList[this.currentIndex].linename = this.linename;
+            this.cellSortingList[this.currentIndex].stationname = this.stationname;
+            this.cellSortingList[this.currentIndex].judgementresult = 'OK';
             this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
             this.isSaveEnabled = false;
+            this.scannedBarcode = '';
             break;
           }
         }
       }
     });
-    await this.fetchCellGear();
+    await this.fetchCellGear(this.linename);
     this.cellSortingList = this.setCellSortingList();
   },
   computed: {
