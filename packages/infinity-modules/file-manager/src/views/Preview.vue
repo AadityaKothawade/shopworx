@@ -29,6 +29,7 @@
               class="elevation-1"
               :loading="loading"
             >
+              <!-- eslint-disable-next-line -->
               <template #item.action="{ item }">
                 <v-dialog
                   v-model="item.dialog"
