@@ -5,7 +5,7 @@
                 <v-row>
                     <v-col cols="" v-if="index%2===0"></v-col>
                     <v-col cols=""><strong>{{$t('cellNumber')}}</strong></v-col>
-                    <v-col cols=""><strong>{{$t('barcode')}}</strong></v-col>
+                    <v-col cols="4"><strong>{{$t('barcode')}}</strong></v-col>
                     <v-col cols=""><strong>{{$t('voltage')}}</strong></v-col>
                     <v-col cols=""><strong>{{$t('resistance')}}</strong></v-col>
                     <v-col cols="" v-if="index%2!==0"></v-col>
@@ -20,7 +20,7 @@
                     <v-col cols="" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="" class="pt-0 pb-0 mt-0 mb-0"><strong>
+                    <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0"><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellbarcode"
                         ref="textFields"
