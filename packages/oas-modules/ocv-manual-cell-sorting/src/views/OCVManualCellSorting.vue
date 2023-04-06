@@ -40,11 +40,8 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      moduleWiseCellSortingList: [],
       cellCountPerModule: 20,
-      moduleList: [],
       selectedItem: {},
-      moduleBarcodeList: [],
     };
   },
   async created() {

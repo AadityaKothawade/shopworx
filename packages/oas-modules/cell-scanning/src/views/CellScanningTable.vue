@@ -34,7 +34,6 @@
                         @keydown.enter.prevent="focusNextField(item.index)"
                         @keydown.tab.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
-
                     <v-col cols="4"
                     :class="[item.isValidGear === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
@@ -63,6 +62,9 @@ export default {
     return {
       select: null,
     };
+  },
+  created() {
+    setTimeout(() => this.$refs.textFields[0].focus(), 500);
   },
   methods: {
     focusNextField(currentIndex) {
