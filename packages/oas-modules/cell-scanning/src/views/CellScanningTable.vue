@@ -22,7 +22,11 @@
                     <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0"><strong>
+                    <v-col cols="5"
+                    :class="[item.isValidGear === true || item.gear === ''
+                    ? 'pt-0 pb-0 mt-0 mb-0'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"
+                    ><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
                         ref="textFields"
@@ -30,20 +34,14 @@
                         @keydown.enter.prevent="focusNextField(item.index)"
                         @keydown.tab.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
-                    <v-col cols="4" v-if="item.isValidGear"
-                    class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+
+                    <v-col cols="4"
+                    :class="[item.isValidGear === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                         <v-text-field outlined dense height="20" :disabled=true
                         :value="item.gear"
                         :id="item.gearId">
                         </v-text-field></strong>
-                    </v-col>
-                    <v-col cols="4" v-else class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
-                        <v-text-field outlined dense height="20"
-                        :value='item.gear'
-                        :disabled=true
-                        :id="item.gearId">
-                        </v-text-field>
-                      </strong>
                     </v-col>
                     <v-col cols="1" v-if="item.index%2===0"></v-col>
                 </v-row>
