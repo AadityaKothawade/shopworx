@@ -41,7 +41,7 @@ export default {
       isSaveEnabled: true,
       cellSortingList: [],
       moduleWiseCellSortingList: [],
-      cellCountPerModule: 10,
+      cellCountPerModule: 36,
       moduleList: [],
       selectedItem: {},
       moduleBarcodeList: [],
@@ -59,10 +59,10 @@ export default {
         this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
         for (let i = 0; i < this.cellGear.length; i += 1) {
           const obj = this.cellGear[i];
-          if (data.voltage > obj.minvoltage && data.voltage < obj.maxvoltage) {
+          if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].assetid = obj.assetid;
-            this.cellSortingList[this.currentIndex].voltagerange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
+            this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
             this.isSaveEnabled = false;
             break;
           }
@@ -86,7 +86,7 @@ export default {
           resistance: '',
           index: i,
           gear: '',
-          voltagerange: '',
+          gearrange: '',
         });
       }
       return ocvCellSortingList;
