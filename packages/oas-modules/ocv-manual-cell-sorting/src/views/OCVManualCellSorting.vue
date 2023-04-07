@@ -10,7 +10,7 @@
               :onValueChange="handleocvManualCellSorting">
               </OCVManualCellSortingTable>
             </v-row>
-            <v-row>
+            <v-row class="ml-2">
               <v-btn class="mt-5 mb-5" :disabled="isSaveEnabled" @click="saveModule()"
               color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
@@ -40,11 +40,8 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      moduleWiseCellSortingList: [],
       cellCountPerModule: 20,
-      moduleList: [],
       selectedItem: {},
-      moduleBarcodeList: [],
     };
   },
   async created() {
@@ -62,11 +59,11 @@ export default {
         this.cellSortingList[this.currentIndex].judgementresult = 'NOTOK';
         for (let i = 0; i < this.cellGear.length; i += 1) {
           const obj = this.cellGear[i];
+          this.cellSortingList[this.currentIndex].assetid = obj.assetid;
+          this.cellSortingList[this.currentIndex].linename = this.linename;
+          this.cellSortingList[this.currentIndex].stationname = this.stationname;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
-            this.cellSortingList[this.currentIndex].assetid = obj.assetid;
-            this.cellSortingList[this.currentIndex].linename = this.linename;
-            this.cellSortingList[this.currentIndex].stationname = this.stationname;
             this.cellSortingList[this.currentIndex].judgementresult = 'OK';
             this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
             this.isSaveEnabled = false;

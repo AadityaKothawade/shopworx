@@ -27,31 +27,19 @@
                         @change="onValueChange($event, item.index)"
                         @keydown.enter.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
-                    <v-col cols="" v-if="item.isValidVoltage"
-                    class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+                    <v-col cols=""
+                    :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                         <v-text-field outlined dense height="20" :disabled=true
                         :value="item.voltage">
                         </v-text-field></strong>
                     </v-col>
-                    <v-col cols="" v-else class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
-                        <v-text-field outlined dense height="20"
-                        :value='item.voltage'
-                        :disabled=true>
-                        </v-text-field>
-                      </strong>
-                    </v-col>
-                    <v-col cols="" v-if="item.isValidResistance"
-                    class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+                    <v-col cols=""
+                    :class="[item.isValidResistance === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                         <v-text-field outlined dense height="20" :disabled=true
                         :value="item.resistance">
                         </v-text-field></strong>
-                    </v-col>
-                    <v-col cols="" v-else class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
-                        <v-text-field outlined dense height="20"
-                        :value='item.resistance'
-                        :disabled=true>
-                        </v-text-field>
-                      </strong>
                     </v-col>
                     <v-col cols="" v-if="item.index%2===0"></v-col>
                 </v-row>
@@ -73,6 +61,9 @@ export default {
     return {
       select: null,
     };
+  },
+  created() {
+    setTimeout(() => this.$refs.textFields[0].focus(), 500);
   },
   methods: {
     focusNextField(currentIndex) {
