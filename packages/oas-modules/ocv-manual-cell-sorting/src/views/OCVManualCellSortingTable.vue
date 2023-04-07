@@ -16,16 +16,18 @@
             <v-col cols="6" class="pt-0 pb-0 mt-0 mb-0"
             v-for="item in cellSortingList" v-bind:key="item.index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
+                    <v-col v-show="false" v-if="item.index === currentIndex ?
+                      focusNextField() : () => {}">
+                    </v-col>
                     <v-col cols="" v-if="item.index%2!==0"></v-col>
                     <v-col cols="" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
-                   </v-col>
+                    </v-col>
                     <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0"><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellbarcode"
                         ref="textFields"
-                        @change="onValueChange($event, item.index)"
-                        @keydown.enter.prevent="focusNextField(item.index)">
+                        @input="onValueChange($event, item.index)">
                         </v-text-field></strong></v-col>
                     <v-col cols=""
                     :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
@@ -41,7 +43,6 @@
                         :value="item.resistance">
                         </v-text-field></strong>
                     </v-col>
-                    <v-col cols="" v-if="item.index%2===0"></v-col>
                 </v-row>
             </v-col>
         </v-row>
@@ -49,27 +50,23 @@
 </template>
 
 <script>
+
 export default {
   name: 'ocv-manual-cell-sorting-table',
   props: {
-    selectedModule: Object,
-    rowNo: Number,
     onValueChange: Function,
     cellSortingList: Array,
-  },
-  data() {
-    return {
-      select: null,
-    };
+    currentIndex: Number,
   },
   created() {
-    setTimeout(() => this.$refs.textFields[0].focus(), 500);
+    setTimeout(() => this.$refs.textFields[0].focus(), 1000);
   },
   methods: {
-    focusNextField(currentIndex) {
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < this.cellSortingList.length) {
-        this.$refs.textFields[nextIndex].focus();
+    focusNextField() {
+      if (this.cellSortingList[this.currentIndex].voltage !== '' && this.cellSortingList.length - 1 !== this.currentIndex) {
+        this.$refs.textFields[this.currentIndex + 1].focus();
+      } else {
+        setTimeout(() => this.$refs.textFields[0].focus(), 1000);
       }
     },
   },

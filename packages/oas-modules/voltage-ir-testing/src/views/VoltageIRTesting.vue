@@ -68,7 +68,7 @@ export default {
     };
   },
   async created() {
-    this.socket = socketioclient.connect('http://');
+    this.socket = socketioclient.connect('http://localhost:11090');
     this.socket.on('connect', () => {
       console.log('Connect');
     });

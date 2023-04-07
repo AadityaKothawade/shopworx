@@ -7,11 +7,12 @@
             <v-row>
               <OCVManualCellSortingTable :selectedModule="selectedItem"
               :cellSortingList="cellSortingList"
+              :currentIndex="currentIndex"
               :onValueChange="handleocvManualCellSorting">
               </OCVManualCellSortingTable>
             </v-row>
             <v-row class="ml-2">
-              <v-btn class="mt-5 mb-5" :disabled="isSaveEnabled" @click="saveModule()"
+              <v-btn class="mt-5 mb-5" @click="saveModule()"
               color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
@@ -27,7 +28,7 @@ import {
 
 import socketioclient from 'socket.io-client';
 import OCVManualCellSortingTable from './OCVManualCellSortingTable.vue';
-// import Constants from '../constant/ConstantString';
+import Constants from '../constant/ConstantString';
 
 export default {
   name: 'ocvManualCellSorting',
@@ -56,7 +57,7 @@ export default {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;
         this.cellSortingList[this.currentIndex].resistance = data.resistance;
         this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
-        this.cellSortingList[this.currentIndex].judgementresult = 'NOTOK';
+        this.cellSortingList[this.currentIndex].judgementresult = Constants.NOTOK;
         for (let i = 0; i < this.cellGear.length; i += 1) {
           const obj = this.cellGear[i];
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
@@ -64,7 +65,7 @@ export default {
           this.cellSortingList[this.currentIndex].stationname = this.stationname;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
-            this.cellSortingList[this.currentIndex].judgementresult = 'OK';
+            this.cellSortingList[this.currentIndex].judgementresult = Constants.OK;
             this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
             this.isSaveEnabled = false;
             this.scannedBarcode = '';
