@@ -23,8 +23,8 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        const cellShortingData = records;
-        commit('setCellSortingList', cellShortingData);
+        const cellSortingData = records;
+        commit('setCellSortingList', cellSortingData);
         commit('setLoading', false);
         return true;
       }
