@@ -3,6 +3,7 @@
   "cellNumber": "Cell Number",
   "barcode": "Bar Code",
   "voltage": "Voltage",
+  "gear": "Gear",
   "resistance": "Resistance",
   "type": "Type",
   "challengerIR": "Challenger IR",

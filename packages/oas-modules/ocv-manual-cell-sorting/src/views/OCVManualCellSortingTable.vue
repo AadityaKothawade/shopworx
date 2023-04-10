@@ -6,14 +6,17 @@
                   <v-col cols="" style="text-align: center;" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{$t('cellNumber')}}</strong>
                   </v-col>
-                  <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0">
+                  <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{$t('barcode')}}</strong>
                   </v-col>
-                  <v-col cols="" class="pt-0 pb-0 mt-0 mb-0">
+                  <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{$t('voltage')}}</strong>
                   </v-col>
-                  <v-col cols="" class="pt-0 pb-0 mt-0 mb-0">
+                  <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{$t('resistance')}}</strong>
+                  </v-col>
+                  <v-col cols="1" class="pt-0 pb-0 mt-0 mb-0">
+                    <strong>{{$t('gear')}}</strong>
                   </v-col>
               </v-row>
           </v-col>
@@ -28,24 +31,31 @@
                   <v-col cols=""  style="text-align: center;" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                   </v-col>
-                  <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0"><strong>
+                  <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0"><strong>
                       <v-text-field outlined dense height="20"
                       :value="item.cellbarcode"
                       ref="textFields"
                       @input="onValueChange($event, item.index)">
                       </v-text-field></strong></v-col>
-                  <v-col cols=""
+                  <v-col cols="2"
                   :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
                   : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                       <v-text-field outlined dense height="20" :disabled=true
                       :value="item.voltage">
                       </v-text-field></strong>
                   </v-col>
-                  <v-col cols=""
-                  :class="[item.isValidResistance === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                  <v-col cols="2"
+                  :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
                   : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                       <v-text-field outlined dense height="20" :disabled=true
                       :value="item.resistance">
+                      </v-text-field></strong>
+                  </v-col>
+                  <v-col cols="1"
+                  :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                  : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
+                      <v-text-field outlined dense height="20" :disabled=true
+                      :value="item.gear">
                       </v-text-field></strong>
                   </v-col>
               </v-row>

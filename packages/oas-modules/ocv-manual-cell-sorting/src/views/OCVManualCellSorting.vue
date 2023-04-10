@@ -49,7 +49,7 @@ export default {
   async created() {
     this.stationname = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.socket = socketioclient.connect('http://localhost:11090');
+    this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
       console.log('Connect');
     });
@@ -66,6 +66,7 @@ export default {
           this.cellSortingList[this.currentIndex].stationname = this.stationname;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
+            this.cellSortingList[this.currentIndex].isValidVoltage = true;
             this.cellSortingList[this.currentIndex].judgementresult = Constants.OK;
             this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
             this.isSaveEnabled = false;
