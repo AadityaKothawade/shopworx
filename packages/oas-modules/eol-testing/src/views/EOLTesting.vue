@@ -32,9 +32,10 @@
                   <v-card-text>
                     <EOLTestResult v-for="(value, key) in canmasterMapList"
                       :handleFileImport="handleFileImport" :key="key"
-                      testResult="false" :canmasters="value" :indexRef='key'></EOLTestResult>
-                    <EOLTestResult label='RPTest' testResultMessage='RP Test passed'
-                      testResult="true" isDetailed="false"></EOLTestResult>
+                      :testResult="canmasterStatusMap[key]" :canmasters="value" :indexRef='key'>
+                    </EOLTestResult>
+                    <EOLTestResult indexRef='Re Power Test' testResultMessage='RP Test passed'
+                      :testResult=true :isDetailed=false></EOLTestResult>
                   </v-card-text>
                 </v-row>
               </v-tab-item>
@@ -61,6 +62,7 @@ export default {
   data() {
     return {
       canmasterMapList: {},
+      canmasterStatusMap: {},
       tabs: ['Channel 1', 'Channel 2', 'Channel 3', 'Channel 4'],
       selectedItem: 'Moudule A',
       tab: null,
@@ -71,32 +73,97 @@ export default {
     this.canmasterMapList = this.setCanMasterData(this.canmasters);
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'canmasters']),
+    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData']),
   },
   methods: {
-    ...mapActions('eolTesting', ['fetchCamsMasters']),
+    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData']),
     reset() {
-      this.productCode = null;
       this.setProductDetails(null);
       this.setSavedChecklist([]);
     },
-    handleFileImport(inputRef, fileData) {
-      console.log(fileData);
-      console.log(inputRef);
+    convertCSVtoJSON(inputRef, input, uploadedFile) {
+      const allLines = input.split('\n');
+      const lines = allLines.slice(3);
+      const header = lines[0].split(',');
+      const output = lines.slice(1).map((line) => {
+        const fields = line.split(',');
+        return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+      });
+      this.validateAndUploadFileData(inputRef, output, uploadedFile);
+    },
+    handleFileImport(inputRef, uploadedFile) {
+      const file = uploadedFile.target.files[0];
+      const reader = new FileReader();
+      reader.readAsText(file);
+      reader.onload = (e) => this.convertCSVtoJSON(inputRef, e.target.result, uploadedFile);
+    },
+    async validateAndUploadFileData(inputRef, fileData, uploadedFile) {
+      const file = uploadedFile.target.files[0];
       const canList = this.canmasterMapList[inputRef];
       const uploadData = {};
       for (let index = 0; index < fileData.length; index += 1) {
         const currentRow = fileData[index];
-        uploadData[currentRow.Direction] = currentRow.Timesteamp;
+        uploadData[currentRow.Name] = currentRow['Physical value'];
       }
       const updatedCanMasterList = [];
+      let isPassed = true;
       for (let index = 0; index < canList.length; index += 1) {
         const canItem = canList[index];
-        const updatedCanItem = { ...canItem, physicalValue: uploadData[canItem.parameternname] };
-        console.log(updatedCanItem);
+        const csvValue = uploadData[canItem.parameternname];
+        let parshValue = Number(csvValue);
+
+        if (Number.isNaN(parshValue)) {
+          parshValue = Number(csvValue.slice(0, -1));
+        }
+        if (parshValue > canItem.maxvalue
+        || parshValue < canItem.minvalue) {
+          isPassed = false;
+        }
+        const updatedCanItem = {
+          ...canItem,
+          parshValue,
+          physicalValue: csvValue,
+        };
         updatedCanMasterList.push(updatedCanItem);
       }
+      this.canmasterStatusMap[inputRef] = isPassed;
       this.canmasterMapList[inputRef] = updatedCanMasterList;
+      const param = file.name.split('.');
+      const formData = new FormData();
+      formData.append(`files_${param}`, file);
+      const filetype = 'file';
+      const filePayload = {
+        formData,
+        filename: `${param[0]}`,
+        fileextension: param[param.length - 1],
+        filetype,
+        filecontent: 'file',
+        assetid: 10,
+      };
+      await this.postFileData({ filePayload });
+      this.saveData(inputRef);
+    },
+    saveData(inputRef) {
+      const canList = this.canmasterMapList[inputRef];
+      const payloadList = [];
+      canList.forEach((item) => {
+        payloadList.push({
+          batterypackbarcode: '1234567890',
+          parametername: item.parametername,
+          parametervalu: item.parametervalue,
+          parameterexpectedvalue: item.parameterexpectedvalue,
+          minvalue: item.minvalue,
+          maxvalue: item.maxvalue,
+          status: item.parshValue ? 'OK' : 'NG',
+          canresult: this.canmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+          canfileid: this.fileData.id, // "6414dc9af90e5303bc64db89",
+          cannumber: item.cannumber,
+          channelnumber: item.channelnumber,
+          assetid: 10,
+          timestamp: new Date().getTime,
+        });
+      });
+      this.saveEOLRecordsData({ payload: payloadList });
     },
     setCanMasterData(canmasters) {
       const canmasterMap = {};

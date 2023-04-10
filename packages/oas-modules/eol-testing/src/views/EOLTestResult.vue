@@ -2,11 +2,11 @@
   <div>
     <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
       <v-card-title>
-      <strong> CAN TEST 1</strong>
+      <strong>{{ indexRef }}</strong>
     </v-card-title>
     <v-divider></v-divider>
     <v-card-text class="font-weight-bold">
-      <v-row>
+      <v-row v-if="isDetailed">
         <v-col cols="2">
           <uploadFileButton :indexRef="indexRef"
           :handleFileImport="handleFileImport"></uploadFileButton>
@@ -35,19 +35,22 @@
                   {{ canmaster.physicalValue }}</strong>
               </v-col>
               <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                <strong v-if="canmaster.physicalValue <=  canmaster.maxvalue
-                && canmaster.physicalValue >=  canmaster.minvalue">OK</strong>
+                <strong
+                v-if="!canmaster.physicalValue"></strong>
+                <strong
+                v-else-if="canmaster.parshValue <=  canmaster.maxvalue
+                && canmaster.parshValue >=  canmaster.minvalue">OK</strong>
                 <strong v-else class="red--text">NG</strong>
               </v-col>
           </v-row>
         </v-col>
       </v-row>
       <v-row>
-          <v-col cols="3" v-if="testResult=='false'">
+          <v-col cols="3" v-if="testResult==false">
             <strong class="red--text">{{ testResultMessage }}</strong>
           </v-col>
-          <v-col cols="3" v-if="testResult=='true'">
-            <strong class="green--text">{{ testResultMessage }}</strong>
+          <v-col cols="3" v-if="testResult==true">
+            <strong class="green--text">{{ indexRef }} Passed</strong>
           </v-col>
         </v-row>
       </v-card-text>
@@ -68,10 +71,13 @@ export default {
       type: Array,
     },
     testResultMessage: String,
-    testResult: String,
+    testResult: {
+      type: Boolean,
+      default: false,
+    },
     isDetailed: {
-      type: String,
-      default: 'true',
+      type: Boolean,
+      default: true,
     },
     indexRef: {
       type: String,

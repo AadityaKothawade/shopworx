@@ -26,21 +26,8 @@ export default {
       const element = this.$refs[inputRef];
       element.click();
     },
-    onFileSelected(f) {
-      const file = f.target.files[0];
-      const reader = new FileReader();
-      reader.readAsText(file);
-      reader.onload = (e) => this.convertCSVtoJSON(e.target.result);
-    },
-    convertCSVtoJSON(input) {
-      const lines = input.split('\n');
-      const header = lines[0].split(',');
-      const output = lines.slice(1).map((line) => {
-        const fields = line.split(',');
-        return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
-      });
-      console.log(output);
-      this.handleFileImport(this.indexRef, output);
+    onFileSelected(uploadedFile) {
+      this.handleFileImport(this.indexRef, uploadedFile);
     },
   },
 };

@@ -5,10 +5,14 @@ export default ({
   state: {
     loading: false,
     canmasters: [],
+    fileData: {},
+    cantestresult: [],
   },
   mutations: {
     setLoading: set('loading'),
     setCanmasters: set('canmasters'),
+    setFileData: set('fileData'),
+    setCantestresult: set('cantestresult'),
   },
   actions: {
     fetchCamsMasters: async ({ dispatch, commit }) => {
@@ -29,17 +33,37 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    saveEOLRecordsData: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'cantestresult',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
     postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
+      commit('setCanmasters', {});
+      commit('setLoading', true);
       const records = await dispatch(
         'element/uploadFiles',
         {
-          elementName: 'cantestresult',
+          elementName: 'canfiles',
           payload: filePayload,
         },
         { root: true },
       );
       if (records && records.id) {
         dispatch('updateData', { id: records.id, elementData });
+        commit('setFileData', { id: records.id, 'Created At': records['Created At'], elementData });
+        commit('setLoading', false);
       } else {
         commit('helper/setAlert', {
           show: true,
