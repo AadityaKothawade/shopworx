@@ -4,32 +4,51 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    cellSortingList: [],
+    canmasters: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCellSortingList: set('cellSortingList'),
+    setCanmasters: set('canmasters'),
   },
   actions: {
-    fetchCellSortingList: async ({ dispatch, commit }) => {
+    fetchCamsMasters: async ({ dispatch, commit }) => {
       commit('setLoading', true);
-      commit('setCellSortingList', []);
+      commit('setCanmasters', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'ocvcellsorting',
-          query: '?query=date>=20230314%26%26date<20230316',
+          elementName: 'canmaster',
         },
         { root: true },
       );
       if (records && records.length) {
-        const cellShortingData = records;
-        commit('setCellSortingList', cellShortingData);
+        commit('setCanmasters', records);
         commit('setLoading', false);
         return true;
       }
       commit('setLoading', false);
       return false;
+    },
+    postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
+      const records = await dispatch(
+        'element/uploadFiles',
+        {
+          elementName: 'cantestresult',
+          payload: filePayload,
+        },
+        { root: true },
+      );
+      if (records && records.id) {
+        dispatch('updateData', { id: records.id, elementData });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_UPLOADING_FILE',
+        }, {
+          root: true,
+        });
+      }
     },
   },
 });

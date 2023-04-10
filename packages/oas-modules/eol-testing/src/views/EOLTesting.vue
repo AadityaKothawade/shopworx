@@ -4,50 +4,45 @@
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
     <v-card>
-        <v-card-text>
-          <v-row>
-            <v-col cols="2">
-              <v-row>
-                <v-col cols="12">
-                  <strong>{{ $t('eolTesting') }}</strong>
-                </v-col>
-                <v-col cols="12">
-                  <pre><strong>{{ $t('batteryPack') }}</strong></pre>
-                  <pre><strong>12345-65214-8563</strong></pre>
-                  <span><strong>{{ $t('type') }}</strong></span>
-                  <pre><strong>Challenger IV</strong></pre>
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="10">
-              <v-row>
-            <v-tabs
-              v-model="tab"    background-color="primary"   dark  >
-        <v-tab v-for="n in 4" :key="n">Tab {{ n }}
-              </v-tab>
-            </v-tabs>
+      <v-card-text>
+        <v-row>
+          <v-col cols="2">
+            <v-row>
+              <v-col cols="12">
+                <strong>{{ $t('eolTesting') }}</strong>
+              </v-col>
+              <v-col cols="12">
+                <pre><strong>{{ $t('batteryPack') }}</strong></pre>
+                <pre><strong>12345-65214-8563</strong></pre>
+                <span><strong>{{ $t('type') }}</strong></span>
+                <pre><strong>Challenger IV</strong></pre>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="10">
+            <v-row>
+              <v-tabs v-model="tab" background-color="primary" dark>
+                <v-tab v-for="n in tabs" :key="n"> {{ n }}
+                </v-tab>
+              </v-tabs>
+            </v-row>
+            <v-tabs-items v-model="tab" class="mt-4 pt-0">
+              <v-tab-item v-for="n in tabs" :key="n">
+                <v-row>
+                  <v-card-text>
+                    <EOLTestResult v-for="(value, key) in canmasterMapList"
+                      :handleFileImport="handleFileImport" :key="key"
+                      testResult="false" :canmasters="value" :indexRef='key'></EOLTestResult>
+                    <EOLTestResult label='RPTest' testResultMessage='RP Test passed'
+                      testResult="true" isDetailed="false"></EOLTestResult>
+                  </v-card-text>
                 </v-row>
-                  <v-tabs-items v-model="tab" class="mt-4 pt-0">
-          <v-tab-item
-          v-for="n in 4" :key="n">
-          <v-row  >
-          <v-card-text>
-                  <EOLTestResult label='CAN Test 1' indexRef='1_input'
-                  testResultMessage='CAN Test 1 Failed' testResult="false" ></EOLTestResult>
-                  <EOLTestResult label='CAN Test 2' indexRef='2_input'
-                  testResultMessage='CAN Test 2 Passed'
-                  testResult="true" ></EOLTestResult>
-                  <EOLTestResult label='RePower Test' indexRef='3_input'
-                  testResultMessage='RePower Test passed'
-                  testResult="true" isDetailed="false"></EOLTestResult>
-                </v-card-text>
-              </v-row>
-        </v-tab-item>
-      </v-tabs-items>
-            </v-col>
-          </v-row>
-        </v-card-text>
-      </v-card>
+              </v-tab-item>
+            </v-tabs-items>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
   </v-flex>
 </template>
 <script>
@@ -65,65 +60,59 @@ export default {
   },
   data() {
     return {
-      productCode: null,
-      endDate: (new Date(Date.now() - (new Date())
-        .getTimezoneOffset() * 60000))
-        .toISOString().substr(0, 10),
-      startDate: (new Date(Date.now() - (new Date())
-        .getTimezoneOffset() * 60000))
-        .toISOString().substr(0, 10),
-      startDateMenu: false,
-      endDateMenu: false,
-      headers: [
-      ],
-      cellProductionList: [],
-      tabs: ['Tab A', 'Tab B2', 'Tab C3'],
+      canmasterMapList: {},
+      tabs: ['Channel 1', 'Channel 2', 'Channel 3', 'Channel 4'],
       selectedItem: 'Moudule A',
       tab: null,
     };
   },
   async created() {
-    await this.fetchCellSortingList();
-    this.headers = [{
-      text: 'Date',
-      value: 'date',
-      sortable: true,
-    }, {
-      text: 'Line Name',
-      value: 'linename',
-      sortable: true,
-    }, {
-      text: 'Station Name',
-      value: 'stationname',
-      sortable: true,
-    }, {
-      text: 'Cell Barcode',
-      value: 'cellbarcode',
-      sortable: true,
-    }, {
-      text: 'Gear',
-      value: 'gear',
-      sortable: true,
-    }, {
-      text: 'Judgement Result',
-      value: 'judgementresult',
-      sortable: true,
-    }, {
-      text: 'Positive & Negative Voltage',
-      value: 'positiveandnegativevoltage',
-      sortable: true,
-    }];
-    this.cellProductionList = this.cellSortingList;
+    await this.fetchCamsMasters();
+    this.canmasterMapList = this.setCanMasterData(this.canmasters);
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'cellSortingList']),
+    ...mapState('eolTesting', ['loading', 'canmasters']),
   },
   methods: {
-    ...mapActions('eolTesting', ['fetchCellSortingList']),
+    ...mapActions('eolTesting', ['fetchCamsMasters']),
     reset() {
       this.productCode = null;
       this.setProductDetails(null);
       this.setSavedChecklist([]);
+    },
+    handleFileImport(inputRef, fileData) {
+      console.log(fileData);
+      console.log(inputRef);
+      const canList = this.canmasterMapList[inputRef];
+      const uploadData = {};
+      for (let index = 0; index < fileData.length; index += 1) {
+        const currentRow = fileData[index];
+        uploadData[currentRow.Direction] = currentRow.Timesteamp;
+      }
+      const updatedCanMasterList = [];
+      for (let index = 0; index < canList.length; index += 1) {
+        const canItem = canList[index];
+        const updatedCanItem = { ...canItem, physicalValue: uploadData[canItem.parameternname] };
+        console.log(updatedCanItem);
+        updatedCanMasterList.push(updatedCanItem);
+      }
+      this.canmasterMapList[inputRef] = updatedCanMasterList;
+    },
+    setCanMasterData(canmasters) {
+      const canmasterMap = {};
+      if (canmasters && canmasters.length > 0) {
+        for (let index = 0; index < canmasters.length; index += 1) {
+          const canMaster = canmasters[index];
+          const can = canMaster.cannumber;
+          let canList = canmasterMap[can];
+          if (!canList) {
+            canList = [];
+          }
+          canList.push(canMaster);
+          canmasterMap[can] = canList;
+        }
+      }
+      return canmasterMap;
     },
   },
 };

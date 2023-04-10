@@ -1,9 +1,11 @@
 <template>
     <div>
-        <v-btn class="text-none" color="secondary" @click="handleFileImport(indexRef)">
+        <v-btn class="text-none" color="secondary"
+        @click="handleButtonClick(indexRef+'_upload_file_input')">
             {{ $t('upload') }}
         </v-btn>
-        <input type="file" class="d-none" :ref="indexRef" @change="onFileSelected">
+        <input type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
+         @change="onFileSelected">
     </div>
 </template>
 
@@ -13,11 +15,14 @@ export default {
   props: {
     indexRef: {
       type: String,
-      default: 'No Input Need',
+      default: '',
+    },
+    handleFileImport: {
+      type: Function,
     },
   },
   methods: {
-    handleFileImport(inputRef) {
+    handleButtonClick(inputRef) {
       const element = this.$refs[inputRef];
       element.click();
     },
@@ -35,6 +40,7 @@ export default {
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
       console.log(output);
+      this.handleFileImport(this.indexRef, output);
     },
   },
 };
