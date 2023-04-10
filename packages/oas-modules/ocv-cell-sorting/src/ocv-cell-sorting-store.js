@@ -17,7 +17,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'ocvcellsorting',
+          elementName: 'ocv',
           query: `?query=date>=${startDate}%26%26date<${endDate}`,
         },
         { root: true },
