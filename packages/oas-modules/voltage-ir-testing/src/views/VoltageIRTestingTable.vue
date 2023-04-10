@@ -20,20 +20,29 @@
                     <v-col cols="1" v-if="index%2===0"></v-col>
                     <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(index).padStart(3, '0') }}</strong>
-                   </v-col>
-                    <v-col cols="5" class="pt-0 pb-0 mt-0 mb-0 text-green"><strong>
+                    </v-col>
+                    <v-col cols="5"
+                    :class="[cellData[index-1] !== undefined
+                    && cellData[index-1].status === 'OK'
+                    ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                       <v-text-field v-if="cellData[index-1]"
                       outlined dense height="20"
                       :value="cellData[index-1].voltage" disabled></v-text-field>
                       <v-text-field v-else outlined dense height="20" disabled></v-text-field>
                       </strong></v-col>
-                    <v-col cols="4" class="pt-0 pb-0 mt-0 mb-0 text-red"><strong>
+                    <v-col cols="4"
+                    :class="[cellData[index-1] !== undefined
+                    && cellData[index-1].status === 'OK'
+                    ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    : 'pt-0 pb-0 mt-0 mb-0 text-red']">
+                    <strong>
                       <v-text-field v-if="cellData[index-1]"
                       outlined dense height="20"
                       :value="cellData[index-1].resistance" disabled></v-text-field>
                       <v-text-field v-else outlined dense height="20" disabled></v-text-field>
-                    </strong></v-col>
-                        <v-col cols="1" v-if="index%2!==0"></v-col>
+                    </strong>
+                    </v-col>
                 </v-row>
             </v-col>
         </v-row>

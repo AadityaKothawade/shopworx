@@ -81,12 +81,19 @@ export default {
         date = date < 10 ? `0${date}` : date;
         const dateStr = `${today.getFullYear()}-${month}-${date} `;
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+        let voltageStatus;
+        if (data.voltage >= this.selectedModuleItem.virminvoltage
+        && data.voltage < this.selectedModuleItem.virmaxvoltage) {
+          voltageStatus = ConstantString.OK;
+        } else {
+          voltageStatus = ConstantString.NOTOK;
+        }
         this.moduleCheckPointdata.push({
           linename: this.selectedModuleItem.linename,
           stationname: ConstantString.VIRTESTER,
           packbarcode: this.moduleBarCode.packbarcode,
           modulebarcode: this.moduleBarCode.modulebarcode,
-          status: ConstantString.OK,
+          status: voltageStatus,
           voltage: data.voltage,
           resistance: data.resistance,
           datetime: dateStr + timeStr,
