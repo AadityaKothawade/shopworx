@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="3" sm="6">
+          <v-col cols="2" md="2" sm="6">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
@@ -47,8 +47,8 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="9" md="9" sm="12">
-            <v-card-text>
+          <v-col cols="10" md="10" sm="12">
+            <v-card-text style="padding-top:20px;">
               <v-data-table :items="cellProductionList" :headers="headers"
               :items-per-page="5" fixed-header>
                 <!-- eslint-disable-next-line -->
@@ -116,13 +116,20 @@ export default {
       value: 'gear',
       sortable: true,
     }, {
+      text: 'Gear Range',
+      value: 'gearrange',
+      sortable: true,
+    }, {
+      text: 'Voltage',
+      value: 'voltage',
+      sortable: true,
+    }, {
+      text: 'Resistance',
+      value: 'resistance',
+      sortable: true,
+    }, {
       text: 'Judgement Result',
       value: 'judgementresult',
-      sortable: true,
-    },
-    {
-      text: 'Positive & Negative Voltage',
-      value: 'positiveandnegativevoltage',
       sortable: true,
     }];
     this.cellProductionList = this.cellSortingList;
