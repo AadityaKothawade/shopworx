@@ -24,6 +24,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 
 import socketioclient from 'socket.io-client';
@@ -81,6 +82,7 @@ export default {
     ...mapState('ocvManualCellSorting', ['loading', 'cellGear']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvManualCellSorting', ['fetchCellGear', 'saveAllCellSortingData']),
     setCellSortingList() {
       const ocvCellSortingList = [];
@@ -104,8 +106,15 @@ export default {
         }
       }
       await this.saveAllCellSortingData(payload);
-      this.isSaveEnabled = false;
-      this.cellSortingList = this.setCellSortingList();
+      this.setAlert({
+        show: true,
+        type: 'success',
+        message: 'Successfully data update',
+      });
+      setTimeout(() => {
+        this.isSaveEnabled = false;
+        this.cellSortingList = this.setCellSortingList();
+      }, 2000);
     },
     handleocvManualCellSorting(barcode, index) {
       this.scannedBarcode = barcode;

@@ -3,11 +3,11 @@
       <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="4">
+          <v-col cols="3" md="3" sm="5">
             <v-row>
-              <v-col cols="12">
+              <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
-                <v-text-field class="v-text-width"
+                <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
                 @change="getModule()">
                 </v-text-field>
@@ -17,12 +17,13 @@
                 <pre><strong>{{ $t('challengerLR') }}</strong></pre>
               </v-col>
             </v-row>
-          <v-row>
-            <v-img max-height="150" max-width="250"
-              src="./../../public/sop_diagram.png"></v-img>
-          </v-row>
+            <v-row>
+              <v-img max-height="150" max-width="250" class="mb-5"
+                src="./../../public/sop_diagram.png"></v-img>
+            </v-row>
           </v-col>
-          <v-col cols="8" v-show="Object.keys( selectedModuleItem ).length != 0">
+          <v-col cols="9" md="9" sm="7" class="pl-10"
+          v-show="Object.keys( selectedModuleItem ).length != 0">
             <v-row>
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
               </menu-button>
@@ -45,6 +46,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 
 import socketioclient from 'socket.io-client';
@@ -114,6 +116,7 @@ export default {
     ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
       'fetchModuleBarcode']),
     getData() {
@@ -133,11 +136,18 @@ export default {
     },
     saveData() {
       if (this.isComplete) {
-        this.isComplete = false;
         this.saveAllCheckPointData(this.moduleCheckPointdata);
-        this.moduleCheckPointdata = [];
-        this.selectedModuleItem = {};
-        this.modulebarcode = '';
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data update',
+        });
+        setTimeout(() => {
+          this.isComplete = false;
+          this.moduleCheckPointdata = [];
+          this.selectedModuleItem = {};
+          this.modulebarcode = '';
+        }, 2000);
       }
     },
     async getModule() {

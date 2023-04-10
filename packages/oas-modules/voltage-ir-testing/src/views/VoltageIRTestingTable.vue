@@ -4,24 +4,23 @@
             <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
         <v-row>
-            <v-col cols="6" v-for="index in 2" :key="index">
+            <v-col cols="6" md="6" sm="12" v-for= "index in numberOfCol" :key="index">
                 <v-row>
-                    <v-col cols="1" v-if="index%2===0"></v-col>
-                    <v-col cols="2"><strong>{{$t('checkPoint')}}</strong></v-col>
-                    <v-col cols="5"><strong>{{$t('voltage')}}</strong></v-col>
-                    <v-col cols="4"><strong>{{$t('ir')}}</strong></v-col>
-                    <v-col cols="1" v-if="index%2!==0"></v-col>
+                    <v-col cols="3" md="3" sm="4"><strong>{{$t('checkPoint')}}</strong></v-col>
+                    <v-col cols="4" md="4" sm="4"><strong>{{$t('voltage')}}</strong></v-col>
+                    <v-col cols="4" md="4" sm="4"><strong>{{$t('ir')}}</strong></v-col>
                 </v-row>
             </v-col>
         </v-row>
         <v-row class="pa-0 ma-0">
-            <v-col cols="6" class="pt-0 pb-0 mt-0 mb-0" v-for="index in rowNo" :key="index">
+            <v-col cols="6" md="6" sm="12"
+            class="pt-0 pb-0 mt-0 mb-0" v-for="index in rowNo" :key="index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
-                    <v-col cols="1" v-if="index%2===0"></v-col>
-                    <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
+                    <v-col cols="3" md="3" sm="4"
+                    class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(index).padStart(3, '0') }}</strong>
                     </v-col>
-                    <v-col cols="5"
+                    <v-col cols="4" md="4" sm="4"
                     :class="[cellData[index-1] !== undefined
                     && cellData[index-1].status === 'OK'
                     ? 'pt-0 pb-0 mt-0 mb-0 text-green'
@@ -31,7 +30,7 @@
                       :value="cellData[index-1].voltage" disabled></v-text-field>
                       <v-text-field v-else outlined dense height="20" disabled></v-text-field>
                       </strong></v-col>
-                    <v-col cols="4"
+                    <v-col cols="4" md="4" sm="4"
                     :class="[cellData[index-1] !== undefined
                     && cellData[index-1].status === 'OK'
                     ? 'pt-0 pb-0 mt-0 mb-0 text-green'
@@ -56,6 +55,31 @@ export default {
     selectedModule: Object,
     cellData: Array,
     rowNo: Number,
+  },
+  data() {
+    return {
+      numberOfCol: 2,
+      window: {
+        width: 0,
+      },
+    };
+  },
+  created() {
+    window.addEventListener('resize', this.handleResize);
+    this.handleResize();
+  },
+  destroyed() {
+    window.removeEventListener('resize', this.handleResize);
+  },
+  methods: {
+    handleResize() {
+      this.window.width = window.innerWidth;
+      if (this.window.width < 960) {
+        this.numberOfCol = 1;
+      } else {
+        this.numberOfCol = 2;
+      }
+    },
   },
 };
 </script>

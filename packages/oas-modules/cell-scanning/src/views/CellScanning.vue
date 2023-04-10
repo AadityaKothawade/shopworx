@@ -3,7 +3,7 @@
       <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="2">
+          <v-col cols="3" md="3" sm="4">
             <v-row>
               <v-col cols="12">
                 <span><strong>{{ $t('type') }}</strong></span>
@@ -11,7 +11,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="10">
+          <v-col cols="9" md="9" sm="8">
             <v-row>
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               :handleStationClick="handleStationClick"></menu-button>
@@ -35,6 +35,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 
 import MenuButton from './MenuButton.vue';
@@ -65,6 +66,7 @@ export default {
       'planningList', 'modulecellmaster']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster']),
     async saveModule() {
@@ -130,7 +132,14 @@ export default {
           });
         });
         await this.saveAllCellBarcodeData(cellPayload);
-        this.reset();
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data update',
+        });
+        setTimeout(() => {
+          this.reset();
+        }, 2000);
       }
     },
     async createBarcode() {
