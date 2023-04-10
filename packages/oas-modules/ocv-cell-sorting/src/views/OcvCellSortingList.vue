@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="4">
+          <v-col cols="3" md="3" sm="6">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
@@ -22,7 +22,6 @@
                   </v-date-picker>
                 </v-menu>
               </v-col>
-
             </v-row>
             <v-row>
               <v-col cols="12">
@@ -48,7 +47,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="8">
+          <v-col cols="9" md="9" sm="12">
             <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
               :items-per-page="5" fixed-header>

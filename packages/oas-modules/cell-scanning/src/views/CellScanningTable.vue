@@ -4,25 +4,23 @@
             <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
         <v-row>
-            <v-col cols="6" v-for="index in 2" :key="index">
+            <v-col cols="6" md="6" sm="12" v-for="index in numberOfCols" :key="index">
                 <v-row>
-                    <v-col cols="1" v-if="index%2===0"></v-col>
-                    <v-col cols="2"><strong>{{$t('cellNumber')}}</strong></v-col>
-                    <v-col cols="5"><strong>{{$t('barcode')}}</strong></v-col>
-                    <v-col cols="4"><strong>{{$t('gear')}}</strong></v-col>
-                    <v-col cols="1" v-if="index%2!==0"></v-col>
+                    <v-col cols="3" md="3" sm="4"><strong>{{$t('cellNumber')}}</strong></v-col>
+                    <v-col cols="4" md="4" sm="4"><strong>{{$t('barcode')}}</strong></v-col>
+                    <v-col cols="4" md="4" sm="4"><strong>{{$t('gear')}}</strong></v-col>
                 </v-row>
             </v-col>
         </v-row>
         <v-row class="pa-0 ma-0">
-            <v-col cols="6" class="pt-0 pb-0 mt-0 mb-0"
+            <v-col cols="6" md="6" sm="12"
+            class="pt-0 pb-0 mt-0 mb-0"
             v-for="item in cellScaningList" v-bind:key="item.index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
-                    <v-col cols="1" v-if="item.index%2!==0"></v-col>
-                    <v-col cols="2" class="pt-0 pb-0 mt-0 mb-0">
+                    <v-col cols="3" md="3" sm="4" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="5"
+                    <v-col cols="4" md="4" sm="4"
                     :class="[item.isValidGear === true || item.gear === ''
                     ? 'pt-0 pb-0 mt-0 mb-0'
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"
@@ -34,15 +32,15 @@
                         @keydown.enter.prevent="focusNextField(item.index)"
                         @keydown.tab.prevent="focusNextField(item.index)">
                         </v-text-field></strong></v-col>
-                    <v-col cols="4"
-                    :class="[item.isValidGear === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
+                    <v-col cols="4" md="4" sm="4"
+                    :class="[item.isValidGear === true ?
+                    'pt-0 pb-0 mt-0 mb-0 text-green'
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                         <v-text-field outlined dense height="20" :disabled=true
                         :value="item.gear"
                         :id="item.gearId">
                         </v-text-field></strong>
                     </v-col>
-                    <v-col cols="1" v-if="item.index%2===0"></v-col>
                 </v-row>
             </v-col>
         </v-row>
@@ -60,13 +58,29 @@ export default {
   },
   data() {
     return {
-      select: null,
+      numberOfCols: 2,
+      window: {
+        width: 0,
+      },
     };
   },
   created() {
     setTimeout(() => this.$refs.textFields[0].focus(), 500);
+    window.addEventListener('resize', this.handleResize);
+    this.handleResize();
+  },
+  destroyed() {
+    window.removeEventListener('resize', this.handleResize);
   },
   methods: {
+    handleResize() {
+      this.window.width = window.innerWidth;
+      if (this.window.width < 960) {
+        this.numberOfCols = 1;
+      } else {
+        this.numberOfCols = 2;
+      }
+    },
     focusNextField(currentIndex) {
       const nextIndex = currentIndex + 1;
       if (nextIndex < this.cellScaningList.length) {
