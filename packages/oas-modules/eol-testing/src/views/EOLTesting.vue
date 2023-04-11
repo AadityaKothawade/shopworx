@@ -108,19 +108,25 @@ export default {
       const updatedCanMasterList = [];
       let isPassed = true;
       for (let index = 0; index < canList.length; index += 1) {
+        let isValid = true;
         const canItem = canList[index];
-        const csvValue = uploadData[canItem.parameternname];
+        let csvValue = uploadData[canItem.parameternname];
         let parshValue = Number(csvValue);
-
         if (Number.isNaN(parshValue)) {
           parshValue = Number(csvValue.slice(0, -1));
         }
-        if (parshValue > canItem.maxvalue
-        || parshValue < canItem.minvalue) {
+        if (canList[index].isboolean) {
+          isPassed = canItem.expectedvalue === csvValue;
+          csvValue = canList[index][csvValue];
+          parshValue = isPassed;
+          isValid = isPassed;
+        } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
           isPassed = false;
+          isValid = false;
         }
         const updatedCanItem = {
           ...canItem,
+          isValid,
           parshValue,
           physicalValue: csvValue,
         };
@@ -152,6 +158,7 @@ export default {
           parametername: item.parametername,
           parametervalu: item.parametervalue,
           parameterexpectedvalue: item.parameterexpectedvalue,
+          expectedvaluerange: item.isboolean ? item[item.maxvalue.toString(0)] : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
           status: item.parshValue ? 'OK' : 'NG',
@@ -170,6 +177,11 @@ export default {
       if (canmasters && canmasters.length > 0) {
         for (let index = 0; index < canmasters.length; index += 1) {
           const canMaster = canmasters[index];
+          if (canMaster.isboolean) {
+            canMaster.expectedvaluerange = canMaster[canMaster.expectedvalue];
+          } else {
+            canMaster.expectedvaluerange = `${canMaster.minvalue} ~ ${canMaster.maxvalue}`;
+          }
           const can = canMaster.cannumber;
           let canList = canmasterMap[can];
           if (!canList) {

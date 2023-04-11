@@ -14,8 +14,7 @@
         <v-col cols="10">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('parameter') }}</v-col>
-            <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('expectedMinValue') }}</v-col>
-            <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('expectedMaxValue') }}</v-col>
+            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('expectedValue') }}</v-col>
             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('physicalValue') }}</v-col>
             <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
           </v-row>
@@ -24,11 +23,8 @@
             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                 <strong>{{ canmaster.parameternname }}</strong>
               </v-col>
-              <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                <strong>{{ canmaster.minvalue }}</strong>
-              </v-col>
-              <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                <strong>{{ canmaster.maxvalue }}</strong>
+              <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                <strong>{{ canmaster.expectedvaluerange }}</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                 <strong>
@@ -38,8 +34,7 @@
                 <strong
                 v-if="!canmaster.physicalValue"></strong>
                 <strong
-                v-else-if="canmaster.parshValue <=  canmaster.maxvalue
-                && canmaster.parshValue >=  canmaster.minvalue">OK</strong>
+                v-else-if="canmaster.isValid">OK</strong>
                 <strong v-else class="red--text">NG</strong>
               </v-col>
           </v-row>

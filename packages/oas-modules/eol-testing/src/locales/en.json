@@ -4,8 +4,9 @@
   "type": "type",
   "upload": "Upload",
   "parameter": "Parameter",
-  "expectedMinValue": "Min Value",
-  "expectedMaxValue": "Max Value",
+  "expectedValue": "Expected Value",
+  "expectedMinValue": "Expected Min Value",
+  "expectedMaxValue": "Expected Max Value",
   "physicalValue": "Physical Value",
   "okng": "OK/NG"
 }
