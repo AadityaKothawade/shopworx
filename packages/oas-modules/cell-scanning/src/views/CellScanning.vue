@@ -229,6 +229,21 @@ export default {
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
         setTimeout(() => this.updateModuleFillStatus(), 100);
+      } else {
+        const cellScaningListCopy = this.getCellScanningCopyList(
+          index,
+          this.cellScaningList.slice(),
+          null,
+        );
+        cellScaningListCopy[index] = {
+          cellBarcode: value,
+          gear: '',
+          index,
+          gearId: `${Constants.GEAR}_${index}`,
+          isValidGear: false,
+        };
+        this.cellScaningList = cellScaningListCopy.slice();
+        this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
     },
     updateModuleFillStatus() {

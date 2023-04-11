@@ -6,9 +6,10 @@
         <v-row class="ma-0 pt-1">
             <v-col cols="6" md="6" sm="12" v-for="index in numberOfCols" :key="index">
                 <v-row>
-                    <v-col cols="3" md="3" sm="4"><strong>{{$t('cellNumber')}}</strong></v-col>
+                    <v-col cols="3" md="3" sm="3"><strong>{{$t('cellNumber')}}</strong></v-col>
                     <v-col cols="4" md="4" sm="4"><strong>{{$t('barcode')}}</strong></v-col>
                     <v-col cols="4" md="4" sm="4"><strong>{{$t('gear')}}</strong></v-col>
+                    <v-col cols="1" md="1" sm="1"></v-col>
                 </v-row>
             </v-col>
         </v-row>
@@ -17,7 +18,7 @@
             class="pt-0 pb-0 mt-0 mb-0"
             v-for="item in cellScaningList" v-bind:key="item.index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
-                    <v-col cols="3" md="3" sm="4" class="pt-0 pb-0 mt-0 mb-0">
+                    <v-col cols="3" md="3" sm="3" class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
                     <v-col cols="4" md="4" sm="4"
@@ -28,9 +29,7 @@
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
                         ref="textFields"
-                        @change="onValueChange($event, item.index)"
-                        @keydown.enter.prevent="focusNextField(item.index)"
-                        @keydown.tab.prevent="focusNextField(item.index)">
+                        @input="focusNextField($event, item.index)">
                         </v-text-field></strong></v-col>
                     <v-col cols="4" md="4" sm="4"
                     :class="[item.isValidGear === true ?
@@ -40,6 +39,9 @@
                         :value="item.gear"
                         :id="item.gearId">
                         </v-text-field></strong>
+                    </v-col>
+                    <v-col cols="1" md="1" sm="1" class="pa-0">
+                      <v-icon size="20" @click="clearField(item.index)">mdi-delete</v-icon>
                     </v-col>
                 </v-row>
             </v-col>
@@ -81,13 +83,18 @@ export default {
         this.numberOfCols = 2;
       }
     },
-    focusNextField(currentIndex) {
+    focusNextField(value, currentIndex) {
+      this.onValueChange(value, currentIndex);
       const nextIndex = currentIndex + 1;
       if (nextIndex < this.cellScaningList.length) {
         this.$refs.textFields[nextIndex].focus();
       } else {
-        setTimeout(() => this.$refs.textFields[0].focus(), 1000);
+        setTimeout(() => this.$refs.textFields[0].focus(), 100);
       }
+    },
+    clearField(index) {
+      this.onValueChange('', index);
+      this.$refs.textFields[index].focus();
     },
   },
 };

@@ -25,9 +25,6 @@
           <v-col cols="6" class="pt-0 pb-0 mt-0 mb-0"
           v-for="item in cellSortingList" v-bind:key="item.index">
               <v-row class="pt-0 pb-0 mt-0 mb-0">
-                  <v-col v-show="false" v-if="item.index === currentIndex ?
-                    focusNextField() : () => {}">
-                  </v-col>
                   <v-col cols=""  style="text-align: center;" class="pt-0 pb-0 mt-0 mb-0">
                     <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                   </v-col>
@@ -35,7 +32,7 @@
                       <v-text-field outlined dense height="20"
                       :value="item.cellbarcode"
                       ref="textFields"
-                      @input="onValueChange($event, item.index)">
+                      @input="focusNextField($event, item.index)">
                       </v-text-field></strong></v-col>
                   <v-col cols="2"
                   :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
@@ -77,11 +74,10 @@ export default {
     setTimeout(() => this.$refs.textFields[0].focus(), 1000);
   },
   methods: {
-    focusNextField() {
-      if (this.cellSortingList[this.currentIndex].voltage !== '' && this.cellSortingList.length - 1 !== this.currentIndex) {
-        this.$refs.textFields[this.currentIndex + 1].focus();
-      } else {
-        setTimeout(() => this.$refs.textFields[0].focus(), 1000);
+    focusNextField(value, index) {
+      this.onValueChange(value, index);
+      if (this.cellSortingList.length - 1 !== index) {
+        this.$refs.textFields[index + 1].focus();
       }
     },
   },

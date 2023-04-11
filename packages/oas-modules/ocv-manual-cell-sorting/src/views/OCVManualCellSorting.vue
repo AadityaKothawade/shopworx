@@ -49,12 +49,12 @@ export default {
   async created() {
     this.stationname = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.socket = socketioclient.connect('http://');
+    this.socket = socketioclient.connect('http://localhost:11090');
     this.socket.on('connect', () => {
       console.log('Connect');
     });
     this.socket.on('update_ocvmanualcellsorting', (data) => {
-      if (this.scannedBarcode && this.cellSortingList[this.currentIndex]) {
+      if (this.cellSortingList[this.currentIndex]) {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;
         this.cellSortingList[this.currentIndex].resistance = data.resistance;
         this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
@@ -74,6 +74,7 @@ export default {
             break;
           }
         }
+        this.currentIndex += 1;
       }
     });
     await this.fetchCellGear(this.linename);
@@ -119,7 +120,6 @@ export default {
     },
     handleocvManualCellSorting(barcode, index) {
       this.scannedBarcode = barcode;
-      this.currentIndex = index;
       if (this.cellSortingList[index]) {
         this.cellSortingList[index].cellbarcode = barcode;
       }
