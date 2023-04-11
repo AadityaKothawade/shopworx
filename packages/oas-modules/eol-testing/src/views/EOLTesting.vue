@@ -17,7 +17,6 @@
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger IV</strong></pre>
               </v-col>
-              {{ tabCanmasterMap }}
             </v-row>
           </v-col>
           <v-col cols="10">
@@ -166,7 +165,8 @@ export default {
       }
       tabCanmasterStatusMap[inputRef] = isPassed;
       this.canmasterStatusMap[selectedTabId] = tabCanmasterStatusMap;
-      this.tabCanmasterMap[selectedTabId] = updatedCanMasterList;
+      tabCanMasterList[inputRef] = updatedCanMasterList;
+      this.tabCanmasterMap[selectedTabId] = tabCanMasterList;
       const param = file.name.split('.');
       const formData = new FormData();
       formData.append(`files_${param}`, file);
@@ -193,7 +193,7 @@ export default {
           parametername: item.parametername,
           parametervalu: item.parametervalue,
           parameterexpectedvalue: item.parameterexpectedvalue,
-          expectedvaluerange: item.isboolean ? item[item.maxvalue.toString(0)] : `${item.minvalue} ~ ${item.maxvalue}`,
+          expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
           status: item.parshValue ? 'OK' : 'NG',
