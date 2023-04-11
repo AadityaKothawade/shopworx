@@ -17,21 +17,22 @@
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger IV</strong></pre>
               </v-col>
+              {{ tabCanmasterMap }}
             </v-row>
           </v-col>
           <v-col cols="10">
             <v-row>
               <v-tabs v-model="tab" background-color="primary" dark>
-                <v-tab v-for="n in tabs" :key="n"> {{ n }}
+                <v-tab v-for="tabItem in tabs" :key="tabItem.id"> {{ tabItem.name }}
                 </v-tab>
               </v-tabs>
             </v-row>
             <v-tabs-items v-model="tab" class="mt-4 pt-0">
-              <v-tab-item v-for="n in tabs" :key="n">
+              <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
                 <v-row>
                   <v-card-text>
-                    <EOLTestResult v-for="(value, key) in canmasterMapList"
-                      :handleFileImport="handleFileImport" :key="key"
+                    <EOLTestResult v-for="(value, key) in tabCanmasterMap[tabItem.id]"
+                      :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[key]" :canmasters="value" :indexRef='key'>
                     </EOLTestResult>
                     <EOLTestResult indexRef='Re Power Test' testResultMessage='RP Test passed'
@@ -61,16 +62,37 @@ export default {
   },
   data() {
     return {
+      tab: null,
       canmasterMapList: {},
       canmasterStatusMap: {},
-      tabs: ['Channel 1', 'Channel 2', 'Channel 3', 'Channel 4'],
-      selectedItem: 'Moudule A',
-      tab: null,
+      tabCanmasterMap: {},
+      tabs: [{
+        name: 'Channel 1',
+        id: 'channel1',
+      },
+      {
+        name: 'Channel 2',
+        id: 'channel2',
+      },
+      {
+        name: 'Channel 3',
+        id: 'channel3',
+      },
+      {
+        name: 'Channel 4',
+        id: 'channel4',
+      },
+      ],
     };
   },
   async created() {
     await this.fetchCamsMasters();
-    this.canmasterMapList = this.setCanMasterData(this.canmasters);
+    this.canmasterMapList = await this.setCanMasterData(this.canmasters);
+    const tabListMap = {};
+    this.tabs.forEach((tab) => {
+      tabListMap[tab.id] = this.canmasterMapList;
+    });
+    this.tabCanmasterMap = tabListMap;
   },
   computed: {
     ...mapState('eolTesting', ['loading', 'canmasters', 'fileData']),
@@ -81,7 +103,7 @@ export default {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
     },
-    convertCSVtoJSON(inputRef, input, uploadedFile) {
+    convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
       const allLines = input.split('\n');
       const lines = allLines.slice(3);
       const header = lines[0].split(',');
@@ -89,17 +111,24 @@ export default {
         const fields = line.split(',');
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
-      this.validateAndUploadFileData(inputRef, output, uploadedFile);
+      this.validateAndUploadFileData(inputRef, output, uploadedFile, selectedTabId);
     },
-    handleFileImport(inputRef, uploadedFile) {
+    handleFileImport(inputRef, uploadedFile, selectedTabId) {
       const file = uploadedFile.target.files[0];
       const reader = new FileReader();
       reader.readAsText(file);
-      reader.onload = (e) => this.convertCSVtoJSON(inputRef, e.target.result, uploadedFile);
+      reader.onload = (e) => this.convertCSVtoJSON(
+        inputRef,
+        e.target.result,
+        uploadedFile,
+        selectedTabId,
+      );
     },
-    async validateAndUploadFileData(inputRef, fileData, uploadedFile) {
+    async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedTabId) {
       const file = uploadedFile.target.files[0];
-      const canList = this.canmasterMapList[inputRef];
+      const tabCanMasterList = this.tabCanmasterMap[selectedTabId];
+      // const canList = this.canmasterMapList[inputRef];
+      const canList = tabCanMasterList[inputRef];
       const uploadData = {};
       for (let index = 0; index < fileData.length; index += 1) {
         const currentRow = fileData[index];
@@ -116,7 +145,6 @@ export default {
           parshValue = Number(csvValue.slice(0, -1));
         }
         if (canList[index].isboolean) {
-          isPassed = canItem.expectedvalue === csvValue;
           csvValue = canList[index][csvValue];
           parshValue = isPassed;
           isValid = isPassed;
@@ -132,8 +160,13 @@ export default {
         };
         updatedCanMasterList.push(updatedCanItem);
       }
-      this.canmasterStatusMap[inputRef] = isPassed;
-      this.canmasterMapList[inputRef] = updatedCanMasterList;
+      let tabCanmasterStatusMap = this.canmasterStatusMap[selectedTabId];
+      if (tabCanmasterStatusMap === undefined) {
+        tabCanmasterStatusMap = {};
+      }
+      tabCanmasterStatusMap[inputRef] = isPassed;
+      this.canmasterStatusMap[selectedTabId] = tabCanmasterStatusMap;
+      this.tabCanmasterMap[selectedTabId] = updatedCanMasterList;
       const param = file.name.split('.');
       const formData = new FormData();
       formData.append(`files_${param}`, file);
@@ -147,10 +180,12 @@ export default {
         assetid: 10,
       };
       await this.postFileData({ filePayload });
-      this.saveData(inputRef);
+      this.saveData(inputRef, selectedTabId);
     },
-    saveData(inputRef) {
-      const canList = this.canmasterMapList[inputRef];
+    saveData(inputRef, selectedTabId) {
+      const currentTabCans = this.tabCanmasterMap[selectedTabId];
+      const canList = currentTabCans[inputRef];
+      const tabCanmasterStatusMap = this.canmasterStatusMap[selectedTabId];
       const payloadList = [];
       canList.forEach((item) => {
         payloadList.push({
@@ -162,7 +197,7 @@ export default {
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
           status: item.parshValue ? 'OK' : 'NG',
-          canresult: this.canmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+          canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id, // "6414dc9af90e5303bc64db89",
           cannumber: item.cannumber,
           channelnumber: item.channelnumber,

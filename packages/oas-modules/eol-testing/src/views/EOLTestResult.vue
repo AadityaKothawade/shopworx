@@ -8,7 +8,7 @@
     <v-card-text class="font-weight-bold">
       <v-row v-if="isDetailed">
         <v-col cols="2">
-          <uploadFileButton :indexRef="indexRef"
+          <uploadFileButton :indexRef="indexRef" :tabId="tabId"
           :handleFileImport="handleFileImport"></uploadFileButton>
         </v-col>
         <v-col cols="10">
@@ -80,6 +80,10 @@ export default {
     },
     handleFileImport: {
       type: Function,
+    },
+    tabId: {
+      type: String,
+      default: '',
     },
   },
   data() {

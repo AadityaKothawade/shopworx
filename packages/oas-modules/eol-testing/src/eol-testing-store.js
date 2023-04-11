@@ -22,6 +22,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
+          query: '?sortquery=createdTimestamp==1',
         },
         { root: true },
       );
@@ -49,8 +50,7 @@ export default ({
       }
       return false;
     },
-    postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
-      commit('setCanmasters', {});
+    postFileData: async ({ commit, dispatch }, { filePayload }) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/uploadFiles',
@@ -61,8 +61,7 @@ export default ({
         { root: true },
       );
       if (records && records.id) {
-        dispatch('updateData', { id: records.id, elementData });
-        commit('setFileData', { id: records.id, 'Created At': records['Created At'], elementData });
+        commit('setFileData', { id: records.id, 'Created At': records['Created At'] });
         commit('setLoading', false);
       } else {
         commit('helper/setAlert', {
