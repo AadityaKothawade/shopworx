@@ -3,7 +3,7 @@
       <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="3" sm="5">
+          <v-col cols="3" md="3" sm="12">
             <v-row>
               <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
@@ -22,7 +22,7 @@
                 src="./../../public/sop_diagram.png"></v-img>
             </v-row>
           </v-col>
-          <v-col cols="9" md="9" sm="7" class="pl-10"
+          <v-col cols="9" md="9" sm="12" class="pl-10"
           v-show="Object.keys( selectedModuleItem ).length != 0">
             <v-row>
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">

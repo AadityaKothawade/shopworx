@@ -1,6 +1,5 @@
 <template>
     <v-card>
-      <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
           <v-col cols="3" md="3" sm="4">
@@ -12,7 +11,7 @@
             </v-row>
           </v-col>
           <v-col cols="9" md="9" sm="8">
-            <v-row>
+            <v-row class="mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
