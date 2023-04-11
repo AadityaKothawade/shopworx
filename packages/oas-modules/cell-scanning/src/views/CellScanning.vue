@@ -116,7 +116,7 @@ export default {
           const cells = this.moduleWiseCellScaningList[module.index];
           cells.forEach((cell) => {
             const item = {
-              linename: cell.linename,
+              linename: module.linename,
               stationname: Constants.CELL_SCANNING,
               gear: cell.gear,
               cellbarcode: cell.cellBarcode,
@@ -125,7 +125,11 @@ export default {
               status: cell.judgementresult,
               datetime: dateStr + timeStr,
               timestamp: dateTimestamp,
-              assetid: cell.assetid,
+              assetid: module.assetid,
+              customer: module.customer,
+              model: module.model,
+              variant: module.variant,
+              modulename: module.modulename,
             };
             cellPayload.push(item);
           });
