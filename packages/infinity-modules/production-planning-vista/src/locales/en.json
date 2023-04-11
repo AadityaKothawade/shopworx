@@ -3,6 +3,7 @@
   "newplan": "New Plan",
   "editplan": "Edit Plan",
   "plans": "Plans",
+  "lastRefreshed": "Last refreshed at:",
   "labels": {
     "saveAddNew": "Save & Add New",
     "saveExit": "Save & Exit",
