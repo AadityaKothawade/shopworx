@@ -32,10 +32,11 @@
                   <v-card-text>
                     <EOLTestResult v-for="(value, key) in tabCanmasterMap[tabItem.id]"
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
-                      :testResult="canmasterStatusMap[key]" :canmasters="value" :indexRef='key'>
+                      :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
+                      :indexRef='key'>
                     </EOLTestResult>
-                    <EOLTestResult indexRef='Re Power Test' testResultMessage='RP Test passed'
-                      :testResult=true :isDetailed=false></EOLTestResult>
+                    <EOLTestResult indexRef='Re Power Test' testResultMessage=''
+                      :testResult="testResult" :isDetailed=false></EOLTestResult>
                   </v-card-text>
                 </v-row>
               </v-tab-item>
@@ -82,6 +83,7 @@ export default {
         id: 'channel4',
       },
       ],
+      testResult: { 'Re Power Test': true },
     };
   },
   async created() {
@@ -89,7 +91,7 @@ export default {
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     const tabListMap = {};
     this.tabs.forEach((tab) => {
-      tabListMap[tab.id] = this.canmasterMapList;
+      tabListMap[tab.id] = { ...this.canmasterMapList };
     });
     this.tabCanmasterMap = tabListMap;
   },

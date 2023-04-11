@@ -41,10 +41,10 @@
         </v-col>
       </v-row>
       <v-row>
-          <v-col cols="3" v-if="testResult==false">
+          <v-col cols="3" v-if="testResult && testResult[indexRef]==false">
             <strong class="red--text">{{ testResultMessage }}</strong>
           </v-col>
-          <v-col cols="3" v-if="testResult==true">
+          <v-col cols="3" v-if="testResult && testResult[indexRef]==true">
             <strong class="green--text">{{ indexRef }} Passed</strong>
           </v-col>
         </v-row>
@@ -67,8 +67,7 @@ export default {
     },
     testResultMessage: String,
     testResult: {
-      type: Boolean,
-      default: false,
+      type: Object,
     },
     isDetailed: {
       type: Boolean,
