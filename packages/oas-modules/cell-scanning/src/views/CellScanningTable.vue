@@ -29,7 +29,7 @@
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
                         ref="textFields"
-                        @input="focusNextField($event, item.index)">
+                        @change="focusNextField($event, item.index)">
                         </v-text-field></strong></v-col>
                     <v-col cols="4" md="4" sm="4"
                     :class="[item.isValidGear === true ?
@@ -83,8 +83,8 @@ export default {
         this.numberOfCols = 2;
       }
     },
-    focusNextField(value, currentIndex) {
-      this.onValueChange(value, currentIndex);
+    async focusNextField(value, currentIndex) {
+      await this.onValueChange(value, currentIndex);
       const nextIndex = currentIndex + 1;
       if (nextIndex < this.cellScaningList.length) {
         this.$refs.textFields[nextIndex].focus();

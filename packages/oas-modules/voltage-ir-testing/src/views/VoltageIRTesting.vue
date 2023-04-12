@@ -31,11 +31,13 @@
             <v-row>
               <CellScanningTable :selectedModule="selectedModuleItem"
               :rowNo="selectedModuleItem.vircheckpoint"
-              :cellData="moduleCheckPointdata"></CellScanningTable>
+              :cellData="moduleCheckPointdata"
+              :onValueChange="handleVoltage"></CellScanningTable>
               <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" color="secondary" @click="saveData">{{ $t('save') }}</v-btn>
+              <v-btn class="mt-5 mb-5" color="secondary"
+              :disabled="disabledSaveButton" @click="saveData">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -62,11 +64,14 @@ export default {
   },
   data() {
     return {
+      moduleData: [],
       moduleCheckPointdata: [],
       moduleList: [],
       selectedModuleItem: {},
       modulebarcode: '',
       isComplete: false,
+      disabledSaveButton: true,
+      changeValueIndex: null,
     };
   },
   async created() {
@@ -75,7 +80,7 @@ export default {
       console.log('Connect');
     });
     this.socket.on('update_virtesting', (data) => {
-      if (!this.isComplete) {
+      if (!this.isComplete || this.changeValueIndex !== null) {
         const today = new Date();
         let month = today.getMonth() + 1;
         month = month < 10 ? `0${month}` : month;
@@ -83,14 +88,10 @@ export default {
         date = date < 10 ? `0${date}` : date;
         const dateStr = `${today.getFullYear()}-${month}-${date} `;
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-        let voltageStatus;
-        if (data.voltage >= this.selectedModuleItem.virminvoltage
-        && data.voltage < this.selectedModuleItem.virmaxvoltage) {
-          voltageStatus = ConstantString.OK;
-        } else {
-          voltageStatus = ConstantString.NOTOK;
-        }
-        this.moduleCheckPointdata.push({
+        const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
+        && data.voltage < this.selectedModuleItem.virmaxvoltage)
+          ? ConstantString.OK : ConstantString.NOTOK;
+        const tempCheckPointData = {
           linename: this.selectedModuleItem.linename,
           stationname: ConstantString.VIRTESTER,
           packbarcode: this.moduleBarCode.packbarcode,
@@ -105,10 +106,30 @@ export default {
           checkpointnumber: this.moduleCheckPointdata.length + 1,
           modulename: this.selectedModuleItem.modulename,
           assetid: this.selectedModuleItem.assetid,
+        };
+        if (this.changeValueIndex !== null) {
+          this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
+          this.moduleCheckPointdata = [...this.moduleCheckPointdata];
+          this.changeValueIndex = null;
+        } else {
+          this.moduleCheckPointdata.push(tempCheckPointData);
+        }
+      } else if (this.isComplete && !this.disabledSaveButton) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please save checkpoint data',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please scan another module barcode',
         });
       }
       if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
         this.isComplete = true;
+        this.disabledSaveButton = false;
       }
     });
   },
@@ -131,23 +152,65 @@ export default {
         (module) => module.modulename === this.moduleBarCode.modulename,
       );
       if (selectModule !== undefined) {
+        this.moduleCheckPointdata = [];
+        this.isComplete = false;
         this.selectedModuleItem = selectModule;
       }
     },
-    saveData() {
+    async saveData() {
       if (this.isComplete) {
-        this.saveAllCheckPointData(this.moduleCheckPointdata);
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'Successfully data update',
-        });
-        setTimeout(() => {
-          this.isComplete = false;
-          this.moduleCheckPointdata = [];
-          this.selectedModuleItem = {};
+        let isAllStatusOK = true;
+        for (let i = 0; i < this.moduleCheckPointdata.length; i += 1) {
+          if (this.moduleCheckPointdata[i].status !== 'OK') {
+            isAllStatusOK = false;
+            break;
+          }
+        }
+        if (!isAllStatusOK) {
+          if (await this.$root.$confirm.open(
+            'Alert',
+            'Are you sure you want to save checkpoint data',
+          )) {
+            this.moduleData.push({
+              moduleName: this.selectedModuleItem.modulename,
+              checkPointData: this.moduleCheckPointdata,
+            });
+            this.disabledSaveButton = true;
+            this.modulebarcode = '';
+          }
+        } else {
+          this.moduleData.push({
+            moduleName: this.selectedModuleItem.modulename,
+            checkPointData: this.moduleCheckPointdata,
+          });
+          this.disabledSaveButton = true;
           this.modulebarcode = '';
-        }, 2000);
+        }
+        if (this.moduleData.length === this.moduleList.length) {
+          let payload = [];
+          for (let i = 0; i < this.moduleData.length; i += 1) {
+            payload = [
+              ...payload,
+              ...this.moduleData[i].checkPointData,
+            ];
+          }
+          const response = await this.saveAllCheckPointData(payload);
+          if (response) {
+            this.moduleCheckPointdata = [];
+            this.selectedModuleItem = {};
+            this.setAlert({
+              show: true,
+              type: 'success',
+              message: 'Successfully data update',
+            });
+          } else {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: response.error,
+            });
+          }
+        }
       }
     },
     async getModule() {
@@ -158,6 +221,9 @@ export default {
         variant: this.moduleBarCode.variant,
       });
       this.getData();
+    },
+    async handleVoltage(index) {
+      this.changeValueIndex = index;
     },
   },
 };

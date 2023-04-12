@@ -60,7 +60,7 @@ export default ({
       const created = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'moduleassemblycellscanning',
+          elementName: 'virtester',
           payload,
         },
         { root: true },
