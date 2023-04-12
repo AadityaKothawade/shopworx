@@ -32,7 +32,10 @@
                       <v-text-field outlined dense height="20"
                       :value="item.cellbarcode"
                       ref="textFields"
-                      @input="focusNextField($event, item.index)">
+                      :class="[item.isDuplicate
+                    ? 'text-red'
+                    : 'text-green']"
+                      @change="focusNextField($event, item.index)">
                       </v-text-field></strong></v-col>
                   <v-col cols="2"
                   :class="[item.isValidVoltage === true ? 'pt-0 pb-0 mt-0 mb-0 text-green'
@@ -74,11 +77,25 @@ export default {
     setTimeout(() => this.$refs.textFields[0].focus(), 1000);
   },
   methods: {
+    hasDuplicates() {
+      const tempMap = {};
+      for (let i = 0; i < this.cellSortingList.length - 1; i += 1) {
+        this.cellSortingList[i].isDuplicate = false;
+        if (!tempMap[this.cellSortingList[i].cellbarcode]) {
+          tempMap[this.cellSortingList[i].cellbarcode] = {};
+        } else {
+          this.cellSortingList[i].isDuplicate = true;
+        }
+      }
+    },
     focusNextField(value, index) {
       this.onValueChange(value, index);
       if (this.cellSortingList.length - 1 !== index) {
         this.$refs.textFields[index + 1].focus();
+      } else {
+        this.$refs.textFields[index].blur();
       }
+      this.hasDuplicates(index);
     },
   },
 };

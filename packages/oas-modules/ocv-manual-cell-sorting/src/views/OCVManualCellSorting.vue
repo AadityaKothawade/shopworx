@@ -42,7 +42,7 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      cellCountPerModule: 20,
+      cellCountPerModule: 36,
       selectedItem: {},
     };
   },
@@ -54,7 +54,8 @@ export default {
       console.log('Connect');
     });
     this.socket.on('update_ocvmanualcellsorting', (data) => {
-      if (this.cellSortingList[this.currentIndex]) {
+      if (this.cellSortingList[this.currentIndex].cellbarcode
+      && this.cellSortingList[this.currentIndex]) {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;
         this.cellSortingList[this.currentIndex].resistance = data.resistance;
         this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
