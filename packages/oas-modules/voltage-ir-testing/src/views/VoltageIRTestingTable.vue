@@ -27,7 +27,9 @@
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
                       <v-text-field v-if="cellData[index-1]"
                       outlined dense height="20"
-                      :value="cellData[index-1].voltage" disabled></v-text-field>
+                      :value="cellData[index-1].voltage"
+                      :disabled="cellData[index-1] !== undefined
+                      && cellData[index-1].status === 'OK'"></v-text-field>
                       <v-text-field v-else outlined dense height="20" disabled></v-text-field>
                       </strong></v-col>
                     <v-col cols="4" md="4" sm="4"

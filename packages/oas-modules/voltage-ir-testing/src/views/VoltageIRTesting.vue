@@ -35,7 +35,8 @@
               <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" color="secondary" @click="saveData">{{ $t('save') }}</v-btn>
+              <v-btn class="mt-5 mb-5" color="secondary"
+              :disabled="!isComplete" @click="saveData">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -62,6 +63,7 @@ export default {
   },
   data() {
     return {
+      moduleData: [],
       moduleCheckPointdata: [],
       moduleList: [],
       selectedModuleItem: {},
@@ -131,23 +133,58 @@ export default {
         (module) => module.modulename === this.moduleBarCode.modulename,
       );
       if (selectModule !== undefined) {
+        this.moduleCheckPointdata = [];
         this.selectedModuleItem = selectModule;
       }
     },
-    saveData() {
+    async saveData() {
       if (this.isComplete) {
-        this.saveAllCheckPointData(this.moduleCheckPointdata);
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'Successfully data update',
-        });
-        setTimeout(() => {
+        let isAllStatusOK = true;
+        for (let i = 0; i < this.moduleCheckPointdata.length; i += 1) {
+          if (this.moduleCheckPointdata[i].status !== 'OK') {
+            isAllStatusOK = false;
+            break;
+          }
+        }
+        if (!isAllStatusOK) {
+          if (await this.$root.$confirm.open(
+            'Alert',
+            'Are you sure you want to save checkpoint data',
+          )) {
+            this.moduleData.push({
+              moduleName: this.selectedModuleItem.modulename,
+              checkPointData: this.moduleCheckPointdata,
+            });
+            this.isComplete = false;
+            this.modulebarcode = '';
+          }
+        } else {
+          this.moduleData.push({
+            moduleName: this.selectedModuleItem.modulename,
+            checkPointData: this.moduleCheckPointdata,
+          });
           this.isComplete = false;
-          this.moduleCheckPointdata = [];
-          this.selectedModuleItem = {};
           this.modulebarcode = '';
-        }, 2000);
+        }
+        if (this.moduleData.length === this.moduleList.length) {
+          let payload = [];
+          for (let i = 0; i < this.moduleData.length; i += 1) {
+            payload = [
+              ...payload,
+              ...this.moduleData[i].checkPointData,
+            ];
+          }
+          this.saveAllCheckPointData(payload);
+          setTimeout(() => {
+            this.moduleCheckPointdata = [];
+            this.selectedModuleItem = {};
+          }, 1000);
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data update',
+          });
+        }
       }
     },
     async getModule() {
