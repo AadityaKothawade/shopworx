@@ -36,7 +36,7 @@
             </v-row>
             <v-row>
               <v-btn class="mt-5 mb-5" color="secondary"
-              :disabled="!isComplete" @click="saveData">{{ $t('save') }}</v-btn>
+              :disabled="disabledSaveButton" @click="saveData">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -69,6 +69,7 @@ export default {
       selectedModuleItem: {},
       modulebarcode: '',
       isComplete: false,
+      disabledSaveButton: true,
     };
   },
   async created() {
@@ -108,9 +109,22 @@ export default {
           modulename: this.selectedModuleItem.modulename,
           assetid: this.selectedModuleItem.assetid,
         });
+      } else if (this.isComplete && !this.disabledSaveButton) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please save checkpoint data',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please scan another module barcode',
+        });
       }
       if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
         this.isComplete = true;
+        this.disabledSaveButton = false;
       }
     });
   },
@@ -134,6 +148,7 @@ export default {
       );
       if (selectModule !== undefined) {
         this.moduleCheckPointdata = [];
+        this.isComplete = false;
         this.selectedModuleItem = selectModule;
       }
     },
@@ -155,7 +170,7 @@ export default {
               moduleName: this.selectedModuleItem.modulename,
               checkPointData: this.moduleCheckPointdata,
             });
-            this.isComplete = false;
+            this.disabledSaveButton = true;
             this.modulebarcode = '';
           }
         } else {
@@ -163,7 +178,7 @@ export default {
             moduleName: this.selectedModuleItem.modulename,
             checkPointData: this.moduleCheckPointdata,
           });
-          this.isComplete = false;
+          this.disabledSaveButton = true;
           this.modulebarcode = '';
         }
         if (this.moduleData.length === this.moduleList.length) {
