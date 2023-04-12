@@ -48,7 +48,13 @@
             </v-row>
           </v-col>
           <v-col cols="10" md="10" sm="12">
-            <v-card-text style="padding-top:20px;">
+              <v-card-title>
+                  <v-spacer></v-spacer>
+                  <v-btn color="primary" outlined x-small class="mr-2"> {{ $t('import') }}</v-btn>
+                  <v-btn color="primary" outlined x-small @click="exportReport(index)">
+                    {{ $t('Export') }}</v-btn>
+                </v-card-title>
+            <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
               :items-per-page="5" fixed-header>
                 <!-- eslint-disable-next-line -->
@@ -158,6 +164,50 @@ export default {
       if (!date) return null;
       const [month, day, year] = date.split('/');
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    },
+    // arrayToCSV(objArray) {
+    //   const array = typeof objArray !== 'object' ? JSON.parse(objArray) : objArray;
+    //   const str = `${Object.keys(array[0]).map((value) => `${value}`).join(',')}` + '\r\n';
+
+    //   return array.reduce((str, next) => {
+    //     str += `${Object.values(next).map(value => `${value}`).join(',')}` + '\r\n';
+    //     return str;
+    //   }, str);
+    // },
+    exportReport() {
+      const cellRecords = [];
+      for (let index = 0; index < this.cellProductionList.length; index += 1) {
+        const cellRow = this.cellProductionList[index];
+        cellRecords.push(
+          {
+            Date: cellRow.date,
+            'Line Name': cellRow.linename,
+            'Station Name': cellRow.stationname,
+            'Cell Barcode': cellRow.cellbarcode,
+            Gear: cellRow.gear,
+            'Gear Range': cellRow.gearrange,
+            Voltage: cellRow.Voltage,
+            Resistance: cellRow.resistance,
+            'Judgement Result': cellRow.judgementresult,
+          },
+        );
+      }
+      this.exportJSONToCSV(cellRecords);
+    },
+    exportJSONToCSV(cellRecords) {
+      const arr = typeof cellRecords !== 'object' ? JSON.parse(cellRecords) : cellRecords;
+      const str = `${Object.keys(arr[0])
+        .map((value) => `"${value}"`)
+        .join(',')}\r\n`;
+      const csvContent = arr.reduce((st, next) => {
+        st += `${Object.values(next).map((value) => `'${value}'`).join(',')}\r\n`;
+        return st;
+      }, str);
+      const element = document.createElement('a');
+      element.href = `data:text/csv;charset=utf-8,${encodeURI(csvContent)}`;
+      element.target = '_blank';
+      element.download = 'export.csv';
+      element.click();
     },
   },
 };
