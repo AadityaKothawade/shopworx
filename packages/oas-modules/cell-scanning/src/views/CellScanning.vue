@@ -134,15 +134,21 @@ export default {
             cellPayload.push(item);
           });
         });
-        await this.saveAllCellBarcodeData(cellPayload);
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'Successfully data update',
-        });
-        setTimeout(() => {
+        const response = await this.saveAllCellBarcodeData(cellPayload);
+        if (response) {
           this.reset();
-        }, 2000);
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data update',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: response.error,
+          });
+        }
       }
     },
     async createBarcode() {

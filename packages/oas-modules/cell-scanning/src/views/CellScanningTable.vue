@@ -83,8 +83,8 @@ export default {
         this.numberOfCols = 2;
       }
     },
-    focusNextField(value, currentIndex) {
-      this.onValueChange(value, currentIndex);
+    async focusNextField(value, currentIndex) {
+      await this.onValueChange(value, currentIndex);
       const nextIndex = currentIndex + 1;
       if (nextIndex < this.cellScaningList.length) {
         this.$refs.textFields[nextIndex].focus();

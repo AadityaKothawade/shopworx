@@ -31,7 +31,8 @@
             <v-row>
               <CellScanningTable :selectedModule="selectedModuleItem"
               :rowNo="selectedModuleItem.vircheckpoint"
-              :cellData="moduleCheckPointdata"></CellScanningTable>
+              :cellData="moduleCheckPointdata"
+              :onValueChange="handleVoltage"></CellScanningTable>
               <v-divider></v-divider>
             </v-row>
             <v-row>
@@ -70,6 +71,7 @@ export default {
       modulebarcode: '',
       isComplete: false,
       disabledSaveButton: true,
+      changeValueIndex: null,
     };
   },
   async created() {
@@ -78,7 +80,7 @@ export default {
       console.log('Connect');
     });
     this.socket.on('update_virtesting', (data) => {
-      if (!this.isComplete) {
+      if (!this.isComplete || this.changeValueIndex !== null) {
         const today = new Date();
         let month = today.getMonth() + 1;
         month = month < 10 ? `0${month}` : month;
@@ -86,14 +88,10 @@ export default {
         date = date < 10 ? `0${date}` : date;
         const dateStr = `${today.getFullYear()}-${month}-${date} `;
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-        let voltageStatus;
-        if (data.voltage >= this.selectedModuleItem.virminvoltage
-        && data.voltage < this.selectedModuleItem.virmaxvoltage) {
-          voltageStatus = ConstantString.OK;
-        } else {
-          voltageStatus = ConstantString.NOTOK;
-        }
-        this.moduleCheckPointdata.push({
+        const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
+        && data.voltage < this.selectedModuleItem.virmaxvoltage)
+          ? ConstantString.OK : ConstantString.NOTOK;
+        const tempCheckPointData = {
           linename: this.selectedModuleItem.linename,
           stationname: ConstantString.VIRTESTER,
           packbarcode: this.moduleBarCode.packbarcode,
@@ -108,7 +106,14 @@ export default {
           checkpointnumber: this.moduleCheckPointdata.length + 1,
           modulename: this.selectedModuleItem.modulename,
           assetid: this.selectedModuleItem.assetid,
-        });
+        };
+        if (this.changeValueIndex !== null) {
+          this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
+          this.moduleCheckPointdata = [...this.moduleCheckPointdata];
+          this.changeValueIndex = null;
+        } else {
+          this.moduleCheckPointdata.push(tempCheckPointData);
+        }
       } else if (this.isComplete && !this.disabledSaveButton) {
         this.setAlert({
           show: true,
@@ -189,16 +194,22 @@ export default {
               ...this.moduleData[i].checkPointData,
             ];
           }
-          this.saveAllCheckPointData(payload);
-          setTimeout(() => {
+          const response = await this.saveAllCheckPointData(payload);
+          if (response) {
             this.moduleCheckPointdata = [];
             this.selectedModuleItem = {};
-          }, 1000);
-          this.setAlert({
-            show: true,
-            type: 'success',
-            message: 'Successfully data update',
-          });
+            this.setAlert({
+              show: true,
+              type: 'success',
+              message: 'Successfully data update',
+            });
+          } else {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: response.error,
+            });
+          }
         }
       }
     },
@@ -210,6 +221,9 @@ export default {
         variant: this.moduleBarCode.variant,
       });
       this.getData();
+    },
+    async handleVoltage(index) {
+      this.changeValueIndex = index;
     },
   },
 };

@@ -108,16 +108,22 @@ export default {
           payload.push(this.cellSortingList[i]);
         }
       }
-      await this.saveAllCellSortingData(payload);
-      this.setAlert({
-        show: true,
-        type: 'success',
-        message: 'Successfully data update',
-      });
-      setTimeout(() => {
+      const response = await this.saveAllCellSortingData(payload);
+      if (response) {
         this.isSaveEnabled = false;
         this.cellSortingList = this.setCellSortingList();
-      }, 2000);
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data update',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: response.error,
+        });
+      }
     },
     handleocvManualCellSorting(barcode, index) {
       this.scannedBarcode = barcode;
