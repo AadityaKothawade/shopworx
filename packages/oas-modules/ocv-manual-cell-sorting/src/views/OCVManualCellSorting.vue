@@ -3,7 +3,7 @@
       <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="">
+          <v-col>
             <v-row>
               <OCVManualCellSortingTable :selectedModule="selectedItem"
               :cellSortingList="cellSortingList"

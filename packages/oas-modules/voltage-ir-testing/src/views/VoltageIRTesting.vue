@@ -1,9 +1,8 @@
 <template>
     <v-card>
-      <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="3" sm="12">
+          <v-col cols="6" md="3" sm="12">
             <v-row>
               <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
@@ -18,17 +17,17 @@
               </v-col>
             </v-row>
             <v-row>
-              <v-img max-height="150" max-width="250" class="mb-5"
+              <v-img max-height="150" max-width="225" class="mb-5"
                 src="./../../public/sop_diagram.png"></v-img>
             </v-row>
           </v-col>
-          <v-col cols="9" md="9" sm="12" class="pl-10"
+          <v-col cols="12" md="9" sm="12"
           v-show="Object.keys( selectedModuleItem ).length != 0">
-            <v-row>
+            <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
               </menu-button>
             </v-row>
-            <v-row>
+            <v-row class="ml-4 mr-4">
               <CellScanningTable :selectedModule="selectedModuleItem"
               :rowNo="selectedModuleItem.vircheckpoint"
               :cellData="moduleCheckPointdata"
@@ -36,7 +35,7 @@
               <v-divider></v-divider>
             </v-row>
             <v-row>
-              <v-btn class="mt-5 mb-5" color="secondary"
+              <v-btn class="ml-2 mt-5 mb-5" color="secondary"
               :disabled="disabledSaveButton" @click="saveData">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>

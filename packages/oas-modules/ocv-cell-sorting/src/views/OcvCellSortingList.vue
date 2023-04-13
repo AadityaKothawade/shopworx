@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="2" md="2" sm="6">
+          <v-col cols="6" md="2" sm="6">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
@@ -47,7 +47,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="10" md="10" sm="12">
+          <v-col cols="12" md="10" sm="12">
               <v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" outlined x-small class="mr-2"> {{ $t('import') }}</v-btn>

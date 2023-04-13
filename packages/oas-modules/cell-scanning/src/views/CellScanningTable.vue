@@ -4,9 +4,10 @@
             <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
         <v-row class="ma-0 pt-1">
-            <v-col cols="6" md="6" sm="12" v-for="index in numberOfCols" :key="index">
+            <v-col cols="12" md="6" sm="12" v-for="index in numberOfCols" :key="index">
                 <v-row>
-                    <v-col cols="3" md="3" sm="3"><strong>{{$t('cellNumber')}}</strong></v-col>
+                    <v-col cols="3" md="3" sm="3"
+                    style="text-align: center;"><strong>{{$t('cellNumber')}}</strong></v-col>
                     <v-col cols="4" md="4" sm="4"><strong>{{$t('barcode')}}</strong></v-col>
                     <v-col cols="4" md="4" sm="4"><strong>{{$t('gear')}}</strong></v-col>
                     <v-col cols="1" md="1" sm="1"></v-col>
@@ -14,11 +15,12 @@
             </v-col>
         </v-row>
         <v-row class="pa-0 ma-0">
-            <v-col cols="6" md="6" sm="12"
+            <v-col cols="12" md="6" sm="12"
             class="pt-0 pb-0 mt-0 mb-0"
             v-for="item in cellScaningList" v-bind:key="item.index">
                 <v-row class="pt-0 pb-0 mt-0 mb-0">
-                    <v-col cols="3" md="3" sm="3" class="pt-0 pb-0 mt-0 mb-0">
+                    <v-col cols="3" md="3" sm="3" style="text-align: center;"
+                    class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
                     <v-col cols="4" md="4" sm="4"

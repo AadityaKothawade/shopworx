@@ -7,20 +7,20 @@
     <v-divider></v-divider>
     <v-card-text class="font-weight-bold">
       <v-row v-if="isDetailed">
-        <v-col cols="2">
+        <v-col cols="3" md="2" sm="3">
           <uploadFileButton :indexRef="indexRef" :tabId="tabId"
           :handleFileImport="handleFileImport"></uploadFileButton>
         </v-col>
-        <v-col cols="10">
+        <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
-            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('parameter') }}</v-col>
+            <v-col cols="4" class="mb-0 mt-0 pt-0">{{ $t('parameter') }}</v-col>
             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('expectedValue') }}</v-col>
             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('physicalValue') }}</v-col>
             <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
           </v-row>
           <v-row class="mb-0 mt-0 pb-0 pt-0" v-for="canmaster in canmasters"
           :key="canmaster._id">
-            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+            <v-col cols="4" class="mb-0 mt-0 pb-0 pt-0">
                 <strong>{{ canmaster.parameternname }}</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">

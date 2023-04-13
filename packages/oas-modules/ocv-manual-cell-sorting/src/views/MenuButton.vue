@@ -7,8 +7,8 @@
       <div v-for="(item) in items" :key="item.name">
         <v-btn elevation="5"
   small v-if="item.name===selectedItem.name || item.isFilled" color="secondary"
-        class="text-none mr-2" @click="handleStationClick(item)">{{item.name}}</v-btn>
-        <v-btn v-else class="text-none mr-2" @click="handleStationClick(item)"
+        class="text-none ma-1" @click="handleStationClick(item)">{{item.name}}</v-btn>
+        <v-btn v-else class="text-none ma-1" @click="handleStationClick(item)"
         elevation="5"
       color="secondary"
   outlined
