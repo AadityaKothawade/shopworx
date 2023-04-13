@@ -16,6 +16,11 @@ const routes = [
         name: 'childPart',
         component: () => import(/* webpackChunkName: "child-part-entry" */ './views/ChildPart.vue'),
       },
+      {
+        path: ':id/:code',
+        name: 'onHold',
+        component: () => import(/* webpackChunkName: "child-part-entry" */ './views/OnHold.vue'),
+      },
     ],
   },
 ];

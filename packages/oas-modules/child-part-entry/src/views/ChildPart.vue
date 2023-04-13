@@ -19,14 +19,19 @@
               {{$t('planId')}} : <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
             </div>
           </v-col>
-          <v-col md="6">
-            <div class="white--text">
-              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
-            </div>
-          </v-col>
-          <v-col md="3">
+          <v-col cols="3">
             <div class="white--text">
               {{$t('model')}} : <span v-if="selectedPlan">{{selectedPlan.model}}</span>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="white--text">
+              {{$t('customer')}} : <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="white--text">
+              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
             </div>
           </v-col>
         </v-row>
@@ -90,6 +95,18 @@
           :loading="saving"
         >
           {{$t('clear')}}
+        </v-btn>
+        <v-btn
+          class="text-none"
+          color="warning"
+          @click="$router.push({
+            name: 'onHold',
+            params: { id: selectedPlan.planid, code: productCode }
+          })"
+          :disabled="!productCode"
+          :loading="saving"
+        >
+        {{$t('onHold')}}
         </v-btn>
         <v-btn
           class="text-none"
@@ -194,6 +211,9 @@ export default {
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
+    if (this.machineDetails === null) {
+      this.fetchMachine();
+    }
     if (this.selectedPlan) {
       this.bomList = await this.fetchBomList(this.selectedPlan);
     }
@@ -205,13 +225,14 @@ export default {
       'fetchPlanById',
       'fetchBomList',
       'createBulkRecords',
+      'fetchMachine',
     ]),
     ...mapMutations('helper', ['setAlert']),
     setNextPart(counter) {
       if (this.bomList[counter]) {
         this.nextChildPart = this.bomList[counter].childpartname;
       } else {
-        this.nextChildPart = 'No Child Part to Scan';
+        this.nextChildPart = this.$t('scanComplete');
       }
     },
     scanChildPart() {
@@ -263,6 +284,7 @@ export default {
       this.childPartData = [];
       this.$refs.productInput.focus();
       this.cycleStart = new Date().getTime();
+      this.nextChildPart = '';
       // this.setNextPart(this.counter);
     },
     async save() {
