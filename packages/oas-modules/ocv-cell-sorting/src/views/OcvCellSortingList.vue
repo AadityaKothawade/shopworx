@@ -56,7 +56,7 @@
                   <input type="file" class="d-none" ref="import_ocv_sort_file_input"
                   @change="onFileSelected">
                   <v-btn color="primary" outlined x-small @click="exportReport()">
-                    {{ $t('Export') }}</v-btn>
+                    {{ $t('export') }}</v-btn>
                 </v-card-title>
             <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
@@ -194,36 +194,18 @@ export default {
       const cellRecords = [];
       for (let index = 0; index < this.cellProductionList.length; index += 1) {
         const cellRow = this.cellProductionList[index];
-        cellRecords.push(
-          {
-            Date: cellRow.date,
-            'Line Name': cellRow.linename,
-            'Station Name': cellRow.stationname,
-            'Cell Barcode': cellRow.cellbarcode,
-            Gear: cellRow.gear,
-            'Gear Range': cellRow.gearrange,
-            Voltage: cellRow.voltage,
-            Resistance: cellRow.resistance,
-            'Judgement Result': cellRow.judgementresult,
-            assetid: cellRow.assetid,
-          },
-        );
+        const cellRecord = {};
+        this.headers.forEach((element) => {
+          cellRecord[element.text] = cellRow[element.value];
+        });
+        cellRecords.push(cellRecord);
       }
       if (cellRecords.length === 0) {
-        cellRecords.push(
-          {
-            Date: '',
-            'Line Name': '',
-            'Station Name': '',
-            'Cell Barcode': '',
-            Gear: '',
-            'Gear Range': '',
-            Voltage: '',
-            Resistance: '',
-            'Judgement Result': '',
-            assetid: '',
-          },
-        );
+        const cellRecord = {};
+        this.headers.forEach((element) => {
+          cellRecord[element.text] = '';
+        });
+        cellRecords.push(cellRecord);
       }
       this.exportJSONToCSV(cellRecords);
     },
