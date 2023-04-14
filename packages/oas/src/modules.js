@@ -20,6 +20,8 @@ import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
 import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
+import ALTTesting from '@shopworx/alt-testing';
+import PDITesting from '@shopworx/pdi-testing';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -121,6 +123,18 @@ Vue.use(OcvCellSorting, {
 });
 
 Vue.use(EOLTesting, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ALTTesting, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PDITesting, {
   router,
   store,
   i18n,
