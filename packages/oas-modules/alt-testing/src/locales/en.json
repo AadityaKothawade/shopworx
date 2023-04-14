@@ -1,0 +1,12 @@
+{
+  "eolTesting": "EOL Testing",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "upload": "Upload",
+  "parameter": "Parameter",
+  "expectedValue": "Expected Value",
+  "expectedMinValue": "Expected Min Value",
+  "expectedMaxValue": "Expected Max Value",
+  "physicalValue": "Physical Value",
+  "okng": "OK/NG"
+}

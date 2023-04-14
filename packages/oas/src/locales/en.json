@@ -284,6 +284,8 @@
     "utility": "Utility",
     "performance": "Performance",
     "eolTesting": "EOL Testing",
+    "pdiTesting": "PDI Testing",
+    "altTesting": "ALT Testing",
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
