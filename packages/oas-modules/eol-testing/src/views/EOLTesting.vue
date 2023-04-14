@@ -200,7 +200,7 @@ export default {
           maxvalue: item.maxvalue,
           status: item.parshValue ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
-          canfileid: this.fileData.id, // "6414dc9af90e5303bc64db89",
+          canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: item.channelnumber,
           assetid: 10,
