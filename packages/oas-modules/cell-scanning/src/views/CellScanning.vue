@@ -10,19 +10,19 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="9" md="9" sm="8">
-            <v-row class="mt-4">
+          <v-col cols="12" md="9" sm="8">
+            <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
-            <v-row>
+            <v-row class="ml-4 mr-4" v-if="cellScaningList !== []">
               <CellScanningTable :selectedModule="selectedItem" :cellScaningList="cellScaningList"
               :onValueChange="handleCellScanning">
               </CellScanningTable>
               <v-divider></v-divider>
             </v-row>
-            <v-row>
-              <v-btn class="mt-5 mb-5" @click="saveModule()"
+            <v-row class="ml-2 mt-5 mb-5">
+              <v-btn @click="saveModule()"
               color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>

@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="2" md="2" sm="4">
+          <v-col cols="6" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <strong>{{ $t('eolTesting') }}</strong>
@@ -19,7 +19,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="10" md="10" sm="12">
+          <v-col cols="12" md="10" sm="12">
             <v-row>
               <v-tabs v-model="tab" background-color="primary" dark>
                 <v-tab v-for="tabItem in tabs" :key="tabItem.id"> {{ tabItem.name }}

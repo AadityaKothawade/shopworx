@@ -7,8 +7,8 @@
       <div v-for="(item) in items" :key="item.index">
         <v-btn elevation="5"
   small v-if="item.index <= selectedItem.index" color="secondary"
-        class="text-none mr-2">{{item.modulename}}</v-btn>
-        <v-btn v-else class="text-none mr-2"
+        class="text-none ma-1">{{item.modulename}}</v-btn>
+        <v-btn v-else class="text-none ma-1"
         elevation="5"
       color="secondary"
   outlined
