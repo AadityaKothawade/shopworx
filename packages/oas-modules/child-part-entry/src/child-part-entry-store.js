@@ -36,6 +36,34 @@ export default ({
       }
       return false;
     },
+    fetchPreviousMachine: async ({ dispatch }, sequence) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=sequence==${sequence}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return false;
+    },
+    fetchChecklist: async ({ dispatch }, { mac, code }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'checklistdata',
+          query: `?query=machinename=="${mac}"%26%26productcode=="${code}"&pagesize=1&pagenumber=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return true;
+      }
+      return false;
+    },
     fetchHoldReasons: async ({ dispatch, commit }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -181,6 +209,21 @@ export default ({
         {
           elementName: 'bom',
           query: `?query=machinename=="${selectedSubAsset}"%26%26partname=="${encodeURI(partname)}"&sortquery=sequence==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchChildPart: async ({ dispatch, rootState }, productCode) => {
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'childparts',
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );

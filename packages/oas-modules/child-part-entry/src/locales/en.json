@@ -18,12 +18,15 @@
   "closeIssue": "Close Issue",
   "update": "Update",
   "acknowledgement": "Do you want to close the issue for - '{childpartname}' ?",
+  "acknowledgeIssue": "Issues found! Please acknowledge.",
+  "redirectToOnHold": "Redirecting to check issues.",
   "success": {
     "recordCreated": "Records created successfully.",
     "recordUpdated": "Records updated successfully."
   },
   "error": {
     "recordCreationError": "Error while creating records.",
-    "recordUpdationError": "Error while updating records."
+    "recordUpdationError": "Error while updating records.",
+    "alreadyProduced": "Data already entered."
   }
 }

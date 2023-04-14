@@ -57,8 +57,8 @@
               v-model="productCode"
               required
               ref="productInput"
-              @keyup.enter="scanChildPart"
-              @keyup.tab="scanChildPart"
+              @keyup.enter="checks"
+              @keyup.tab="checks"
             ></v-text-field>
           </v-col>
         </v-row>
@@ -72,6 +72,7 @@
             <v-text-field
               outlined
               dense
+              :disabled="nextChildPart === ''"
               v-model="childPartCode"
               required
               ref="childPartInput"
@@ -160,6 +161,7 @@ export default {
     return {
       bomLoading: true,
       selectedPlan: null,
+      previousMachine: null,
       bomList: [],
       productCode: '',
       childPartCode: '',
@@ -212,12 +214,16 @@ export default {
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
     if (this.machineDetails === null) {
-      this.fetchMachine();
+      await this.fetchMachine();
     }
+    const { sequence } = this.machineDetails;
     if (this.selectedPlan) {
       this.bomList = await this.fetchBomList(this.selectedPlan);
     }
     this.cycleStart = new Date().getTime();
+    if (sequence !== 1) {
+      this.previousMachine = await this.fetchPreviousMachine((sequence - 1));
+    }
     this.bomLoading = false;
   },
   methods: {
@@ -226,8 +232,55 @@ export default {
       'fetchBomList',
       'createBulkRecords',
       'fetchMachine',
+      'fetchChildPart',
+      'fetchOnHoldData',
+      'fetchPreviousMachine',
+      'fetchChecklist',
     ]),
     ...mapMutations('helper', ['setAlert']),
+    async checks() {
+      const isProduced = await this.fetchChildPart(this.productCode);
+      if (isProduced && isProduced.length) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'alreadyProduced',
+        });
+        this.reset();
+        return false;
+      }
+      const isOnHold = await this.fetchOnHoldData(this.productCode);
+      if (isOnHold) {
+        if (await this.$root.$confirm.open(
+          this.$t('acknowledgeIssue'),
+          this.$t('redirectToOnHold'),
+        )) {
+          this.$router.push({
+            name: 'onHold',
+            params: { id: this.selectedPlan.planid, code: this.productCode },
+          });
+        }
+        return false;
+      }
+      if (this.previousMachine && this.previousMachine.checklistrequired) {
+        const checklistFilled = await this.fetchChecklist({
+          mac: this.previousMachine.machinename,
+          code: this.productCode,
+        });
+        if (!checklistFilled) {
+          const message = `Checklist not filled at - '${this.previousMachine.machinename}'`;
+          this.setAlert({
+            show: true,
+            type: 'warning',
+            message,
+          });
+          this.reset();
+          return false;
+        }
+      }
+      this.scanChildPart();
+      return true;
+    },
     setNextPart(counter) {
       if (this.bomList[counter]) {
         this.nextChildPart = this.bomList[counter].childpartname;
