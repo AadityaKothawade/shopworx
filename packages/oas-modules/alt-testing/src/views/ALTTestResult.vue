@@ -1,15 +1,14 @@
 <template>
   <div>
-    <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
+    <v-card class="pa-1">
       <v-card-title>
-      <strong>{{ indexRef }}</strong>
+      <strong>{{ title }}</strong>
     </v-card-title>
     <v-divider></v-divider>
     <v-card-text class="font-weight-bold">
       <v-row v-if="isDetailed">
         <v-col cols="3" md="2" sm="3">
-          <uploadFileButton :indexRef="indexRef" :tabId="tabId"
-          :handleFileImport="handleFileImport"></uploadFileButton>
+         <v-btn class="text-none" color="secondary" @click="buttonClick">{{ buttonText }}</v-btn>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -54,14 +53,13 @@
 </template>
 
 <script>
-import uploadFileButton from './UploadButton.vue';
 
 export default {
-  name: 'eol-test-result',
-  components: {
-    uploadFileButton,
-  },
+  name: 'alt-test-result',
   props: {
+    title: String,
+    buttonText: String,
+    buttonClick: Function,
     canmasters: {
       type: Array,
     },
@@ -73,21 +71,9 @@ export default {
       type: Boolean,
       default: true,
     },
-    indexRef: {
-      type: String,
-      default: '',
-    },
-    handleFileImport: {
-      type: Function,
-    },
-    tabId: {
-      type: String,
-      default: '',
-    },
   },
   data() {
     return {
-      select: null,
     };
   },
   methods: {

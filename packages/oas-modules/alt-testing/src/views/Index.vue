@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('eolTesting')}}
+        {{$t('altTesting')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
