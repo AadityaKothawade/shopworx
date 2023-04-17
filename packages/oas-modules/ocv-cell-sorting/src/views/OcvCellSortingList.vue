@@ -196,14 +196,14 @@ export default {
         const cellRow = this.cellProductionList[index];
         const cellRecord = {};
         this.headers.forEach((element) => {
-          cellRecord[element.text] = cellRow[element.value];
+          cellRecord[element.value] = cellRow[element.value];
         });
         cellRecords.push(cellRecord);
       }
       if (cellRecords.length === 0) {
         const cellRecord = {};
         this.headers.forEach((element) => {
-          cellRecord[element.text] = '';
+          cellRecord[element.value] = '';
         });
         cellRecords.push(cellRecord);
       }
