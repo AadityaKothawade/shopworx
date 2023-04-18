@@ -31,16 +31,29 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchRecords: async ({ dispatch }, { elementName, query }) => {
+    saveOcvRecordsData: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
-        'element/getRecords',
-        { elementName, query },
+        'element/postBulkRecords',
+        {
+          elementName: 'ocv',
+          payload,
+        },
         { root: true },
       );
       if (records && records.length) {
-        return records;
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_UPLOADING_FILE',
+        }, {
+          root: true,
+        });
+        return false;
       }
-      return false;
     },
   },
 });

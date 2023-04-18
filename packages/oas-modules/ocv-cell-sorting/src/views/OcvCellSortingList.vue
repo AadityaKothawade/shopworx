@@ -50,16 +50,20 @@
           <v-col cols="12" md="10" sm="12">
               <v-card-title>
                   <v-spacer></v-spacer>
-                  <v-btn color="primary" outlined x-small class="mr-2"> {{ $t('import') }}</v-btn>
-                  <v-btn color="primary" outlined x-small @click="exportReport(index)">
-                    {{ $t('Export') }}</v-btn>
+                  <v-btn color="primary" outlined x-small class="mr-2"
+                  @click="handleButtonClick('import_ocv_sort_file_input')">
+                  {{ $t('import') }}</v-btn>
+                  <input type="file" class="d-none" ref="import_ocv_sort_file_input"
+                  @change="onFileSelected">
+                  <v-btn color="primary" outlined x-small @click="exportReport()">
+                    {{ $t('export') }}</v-btn>
                 </v-card-title>
             <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
               :items-per-page="5" fixed-header>
                 <!-- eslint-disable-next-line -->
                 <template #item.actions="{ item, index }">
-                  <v-btn small color="secondary" @click="deleteRow(index)">
+                  <v-btn small color="secondary">
                     <v-icon left small>mdi-cancel</v-icon>
                     {{ $t('remove') }}
                   </v-btn>
@@ -150,7 +154,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('ocvCellSorting', ['fetchCellSortingList']),
+    ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData']),
     async reset() {
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       this.cellProductionList = this.cellSortingList;
@@ -165,32 +169,43 @@ export default {
       const [month, day, year] = date.split('/');
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
-    // arrayToCSV(objArray) {
-    //   const array = typeof objArray !== 'object' ? JSON.parse(objArray) : objArray;
-    //   const str = `${Object.keys(array[0]).map((value) => `${value}`).join(',')}` + '\r\n';
-
-    //   return array.reduce((str, next) => {
-    //     str += `${Object.values(next).map(value => `${value}`).join(',')}` + '\r\n';
-    //     return str;
-    //   }, str);
-    // },
+    handleButtonClick(inputRef) {
+      const element = this.$refs[inputRef];
+      element.click();
+    },
+    onFileSelected(uploadedFile) {
+      const file = uploadedFile.target.files[0];
+      const reader = new FileReader();
+      reader.readAsText(file);
+      reader.onload = (e) => this.convertCSVtoJSON(
+        e.target.result,
+      );
+    },
+    convertCSVtoJSON(input) {
+      const lines = input.split('\n');
+      const header = lines[0].split(',');
+      const payload = lines.slice(1).map((line) => {
+        const fields = line.split(',');
+        return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+      });
+      this.saveOcvRecordsData({ payload });
+    },
     exportReport() {
       const cellRecords = [];
       for (let index = 0; index < this.cellProductionList.length; index += 1) {
         const cellRow = this.cellProductionList[index];
-        cellRecords.push(
-          {
-            Date: cellRow.date,
-            'Line Name': cellRow.linename,
-            'Station Name': cellRow.stationname,
-            'Cell Barcode': cellRow.cellbarcode,
-            Gear: cellRow.gear,
-            'Gear Range': cellRow.gearrange,
-            Voltage: cellRow.Voltage,
-            Resistance: cellRow.resistance,
-            'Judgement Result': cellRow.judgementresult,
-          },
-        );
+        const cellRecord = {};
+        this.headers.forEach((element) => {
+          cellRecord[element.value] = cellRow[element.value];
+        });
+        cellRecords.push(cellRecord);
+      }
+      if (cellRecords.length === 0) {
+        const cellRecord = {};
+        this.headers.forEach((element) => {
+          cellRecord[element.value] = '';
+        });
+        cellRecords.push(cellRecord);
       }
       this.exportJSONToCSV(cellRecords);
     },

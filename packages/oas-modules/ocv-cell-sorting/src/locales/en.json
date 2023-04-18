@@ -4,6 +4,8 @@
   "reset": "Reset",
   "applyFilter": "Apply Filter",
   "model": "Model",
+  "import": "Import",
+  "export": "Export",
   "createdAt": "Created At",
   "stationName": "OCV Cell Sorting",
   "error": {
