@@ -31,21 +31,20 @@
               :indexRef='selectedItem.modulename'
               ></VisualCheck>
             </v-row>
-            <v-tabs-items v-model="tab" class="mt-4 pt-0">
-              <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
-                <v-row>
-                  <v-card-text>
-                    <EOLTestResult v-for="(value, key) in tabCanmasterMap[tabItem.id]"
-                      :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
-                      :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
-                      :indexRef='key'>
-                    </EOLTestResult>
-                    <EOLTestResult indexRef='Re Power Test' testResultMessage=''
-                      :testResult="testResult" :isDetailed=false></EOLTestResult>
-                  </v-card-text>
-                </v-row>
-              </v-tab-item>
-            </v-tabs-items>
+            <v-row>
+              <CheckList v-if="selectedItem._id=='642c391ab4eaaa0c95992fa8'"
+              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
+              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
+              :indexRef='selectedItem.modulename'
+              ></CheckList>
+            </v-row>
+            <v-row>
+              <NGTracker v-if="selectedItem._id=='642c391ab4eaaa0c95992fa9'"
+              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
+              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
+              :indexRef='selectedItem.modulename'
+              ></NGTracker>
+            </v-row>
           </v-col>
         </v-row>
       </v-card-text>
@@ -58,16 +57,18 @@ import {
   mapActions,
 } from 'vuex';
 
-import EOLTestResult from './EOLTestResult.vue';
 import MenuButton from './MenuButton.vue';
 import VisualCheck from './VisualCheck.vue';
+import CheckList from './CheckList.vue';
+import NGTracker from './NGTracker.vue';
 
 export default {
   name: 'eol-testing',
   components: {
-    EOLTestResult,
+    CheckList,
     MenuButton,
     VisualCheck,
+    NGTracker,
   },
   data() {
     return {
