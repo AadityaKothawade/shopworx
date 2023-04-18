@@ -20,11 +20,16 @@
             </v-row>
           </v-col>
           <v-col cols="12" md="10" sm="12">
+            <v-row class="mt-1">
+              <menu-button :items="moduleList" :selectedItem="selectedItem"
+              :handleStationClick="handleStationClick"></menu-button>
+            </v-row>
             <v-row>
-              <v-tabs v-model="tab" background-color="primary" dark>
-                <v-tab v-for="tabItem in tabs" :key="tabItem.id"> {{ tabItem.name }}
-                </v-tab>
-              </v-tabs>
+              <VisualCheck v-if="selectedItem._id=='642c391ab4eaaa0c95992fa7'"
+              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
+              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
+              :indexRef='selectedItem.modulename'
+              ></VisualCheck>
             </v-row>
             <v-tabs-items v-model="tab" class="mt-4 pt-0">
               <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
@@ -54,11 +59,15 @@ import {
 } from 'vuex';
 
 import EOLTestResult from './EOLTestResult.vue';
+import MenuButton from './MenuButton.vue';
+import VisualCheck from './VisualCheck.vue';
 
 export default {
   name: 'eol-testing',
   components: {
     EOLTestResult,
+    MenuButton,
+    VisualCheck,
   },
   data() {
     return {
@@ -66,6 +75,8 @@ export default {
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
+      moduleList: [],
+      selectedItem: {},
       tabs: [{
         name: 'Channel 1',
         id: 'channel1',
@@ -88,21 +99,40 @@ export default {
   },
   async created() {
     await this.fetchCamsMasters();
+    await this.fetchModulecellmaster({
+      linename: '',
+      customer: '',
+      variant: '',
+    });
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     const tabListMap = {};
     this.tabs.forEach((tab) => {
       tabListMap[tab.id] = { ...this.canmasterMapList };
     });
     this.tabCanmasterMap = tabListMap;
+    this.modulecellmaster.forEach((value, index) => {
+      this.moduleList.push({
+        ...{
+          isFilled: false,
+          index,
+        },
+        ...value,
+      });
+    });
+    [this.selectedItem] = this.moduleList;
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData']),
+    ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData', 'modulecellmaster']),
   },
   methods: {
-    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData']),
+    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData', 'fetchModulecellmaster']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
+    },
+    handleStationClick(item) {
+      console.log(item);
+      this.selectedItem = item;
     },
     convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
       const allLines = input.split('\n');

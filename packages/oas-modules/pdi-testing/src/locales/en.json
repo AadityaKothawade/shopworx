@@ -1,12 +1,11 @@
 {
-  "eolTesting": "EOL Testing",
+  "pdiTesting": "PDI Testing",
   "batteryPack": "Battery Pack",
   "type": "type",
   "upload": "Upload",
-  "parameter": "Parameter",
-  "expectedValue": "Expected Value",
-  "expectedMinValue": "Expected Min Value",
-  "expectedMaxValue": "Expected Max Value",
-  "physicalValue": "Physical Value",
-  "okng": "OK/NG"
+  "processName": "Process Name",
+  "details": "Details",
+  "visualCheck": "Visual Check",
+  "remarks": "Remarks",
+  "srno": "S. No." 
 }

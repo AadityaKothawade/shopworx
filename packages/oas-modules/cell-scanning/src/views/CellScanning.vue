@@ -96,7 +96,6 @@ export default {
           ...value,
         });
       });
-
       [this.selectedItem] = this.moduleList;
       this.cellCountPerModule = this.selectedItem.numberofcells;
       this.cellScaningList = this.setCellScaningList();

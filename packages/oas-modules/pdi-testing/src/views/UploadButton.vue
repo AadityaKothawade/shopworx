@@ -1,8 +1,8 @@
 <template>
     <div>
-        <v-btn class="text-none" color="secondary"
+        <v-btn class="text-none" :color="btnColor"
         @click="handleButtonClick(indexRef+'_upload_file_input')">
-            {{ $t('upload') }}
+            {{ $t(`${btnName}`) }}
         </v-btn>
         <input type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
          @change="onFileSelected">
@@ -23,6 +23,14 @@ export default {
     tabId: {
       type: String,
       default: '',
+    },
+    btnColor: {
+      type: String,
+      default: 'secondary',
+    },
+    btnName: {
+      type: String,
+      default: 'upload',
     },
   },
   methods: {

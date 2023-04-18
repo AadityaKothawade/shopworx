@@ -109,7 +109,6 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',
