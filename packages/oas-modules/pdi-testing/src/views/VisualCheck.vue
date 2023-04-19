@@ -16,7 +16,8 @@
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('remarks') }}</v-col>
                         </v-row>
                         <v-divider></v-divider>
-                        <v-row class="mb-0 mt-2 pb-0 pt-0" v-for="(item, index) in rowItems"
+                        <v-row class="mb-0 mt-2 pb-0 pt-0"
+                        v-for="(item, index) in PDIVisualCheckMaster"
                         :key="index">
                         <v-col>
                             <v-row>
@@ -24,16 +25,17 @@
                                 <strong>{{ index+1 }}</strong>
                             </v-col>
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong>{{ item.processName }}</strong>
+                                <strong>{{ item.parameternname }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong v-for="(description, indexDesc) in item.description"
-                                :key="index+'description'+indexDesc">
-                                {{ description }}</strong>
+                                <strong
+                                v-for="(description, indexDesc) in item.parameterdetails.split('|')"
+                                :key="index+'description'+indexDesc">{{ description}}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">
                                 <v-row>
-                                    <v-col cols="5" v-for="src in item.img" :key="src">
+                                    <v-col cols="5"
+                                    v-for="src in item.visualcheckimage.split('|')" :key="src">
                                     <v-img
                                     :height="100"
                                     class="product_image"
@@ -55,13 +57,13 @@
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef"
                         btnName="Save"
-                        :tabId="tabId" :handleFileImport="handleFileImport">
+                        :tabId="indexRef" :handleFileImport="handleFileImport">
                         </uploadFileButton>
                     </v-col>
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef" btnColor="error"
                         btnName="Fail"
-                        :tabId="tabId" :handleFileImport="handleFileImport">
+                        :tabId="indexRef" :handleFileImport="handleFileImport">
                         </uploadFileButton>
                     </v-col>
                 </v-row>
@@ -84,9 +86,8 @@ export default {
     handleFileImport: {
       type: Function,
     },
-    tabId: {
-      type: String,
-      default: '',
+    PDIVisualCheckMaster: {
+      type: Array,
     },
   },
   data() {

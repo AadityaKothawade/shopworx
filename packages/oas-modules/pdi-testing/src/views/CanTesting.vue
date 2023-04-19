@@ -47,10 +47,10 @@ export default {
     };
   },
   async created() {
-    await this.fetchCamsMasters();
+    await this.fetchPdiCamsMasters();
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     const tabListMap = {};
-    this.tabs.forEach((tab) => {
+    this.tabs?.forEach((tab) => {
       tabListMap[tab.id] = { ...this.canmasterMapList };
     });
     this.tabCanmasterMap = tabListMap;
@@ -59,7 +59,7 @@ export default {
     ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData']),
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'postFileData', 'saveEOLRecordsData']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);

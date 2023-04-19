@@ -7,5 +7,12 @@
   "details": "Details",
   "visualCheck": "Visual Check",
   "remarks": "Remarks",
-  "srno": "S. No." 
+  "srno": "S. No.",
+  "checkPointMethod": "Check Log Method",
+  "okng": "OK/NG",
+  "specification": "Specification",
+  "checkPoint": "Check Point",
+  "openClosed": "Open/Closed",
+  "action": "Action",
+  "issueDescription": "Issue Description"
 }

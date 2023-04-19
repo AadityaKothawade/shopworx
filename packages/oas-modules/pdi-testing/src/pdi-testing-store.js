@@ -57,7 +57,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPdiCHeckListMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiCheckListMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiCheckListMaster', []);
       console.log(linename);

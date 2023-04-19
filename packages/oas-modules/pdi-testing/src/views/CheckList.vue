@@ -17,7 +17,8 @@
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
                         </v-row>
                         <v-divider></v-divider>
-                        <v-row class="mb-0 mt-2 pb-0 pt-0" v-for="(item, index) in rowItems"
+                        <v-row class="mb-0 mt-2 pb-0 pt-0"
+                        v-for="(item, index) in PDICheckListMaster"
                         :key="index">
                         <v-col cols="12">
                             <v-row>
@@ -25,15 +26,16 @@
                                 <strong>{{ index+1 }}</strong>
                             </v-col>
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong>{{ item.checkPoint }}</strong>
+                                <strong>{{ item.checkpoint }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong v-for="(specification, indexDesc) in item.specifications"
+                                <strong
+                                v-for="(specification, indexDesc) in item.specifications.split('|')"
                                 :key="index+'specification'+indexDesc">
                                 {{ specification }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                              <strong>{{ item.checkPointMethod }}</strong>
+                              <strong>{{ item.checkingmethod }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                               <v-switch v-model="item.status" inset></v-switch>
@@ -80,7 +82,7 @@ export default {
     uploadFileButton,
   },
   props: {
-    canmasters: {
+    PDICheckListMaster: {
       type: Array,
     },
     testResultMessage: String,

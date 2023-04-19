@@ -29,13 +29,14 @@
             </v-row>
             <v-row>
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
-              :indexRef='selectedItem.modulename'
+              :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
               ></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
               :handleFileImport="handleFileImport" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
+              :PDICheckListMaster="PDICheckListMaster"
               ></CheckList>
             </v-row>
             <v-row>
@@ -76,6 +77,9 @@ export default {
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
+      PDICanMaster: [],
+      PDICheckListMaster: [],
+      PDIVisualCheckMaster: [],
       moduleList: [
         {
           _id: 'CAN_TEST',
@@ -102,7 +106,10 @@ export default {
     this.linename = localStorage.getItem('linename');
     await this.fetchPdiCamsMasters(this.linename);
     await this.fetchPdiVisualCheckMasters(this.linename);
-    await this.fetchPdiCHeckListMasters(this.linename);
+    await this.fetchPdiCheckListMasters(this.linename);
+    this.PDICanMaster = this.pdiCanMaster;
+    this.PDICheckListMaster = this.pdiCheckListMaster;
+    this.PDIVisualCheckMaster = this.pdiVisualCheckMaster;
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     [this.selectedItem] = this.moduleList;
   },
@@ -110,7 +117,7 @@ export default {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCHeckListMasters']),
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters']),
     handleStationClick(item) {
       this.selectedItem = item;
     },
