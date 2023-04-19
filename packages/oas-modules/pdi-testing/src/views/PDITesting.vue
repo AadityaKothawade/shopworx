@@ -29,22 +29,17 @@
             </v-row>
             <v-row>
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
-              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
-              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
               :indexRef='selectedItem.modulename'
               ></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
-              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
-              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
+              :handleFileImport="handleFileImport" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
               ></CheckList>
             </v-row>
             <v-row>
               <NGTracker v-if="selectedItem._id=='NG_TRACKER'"
-              :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
-              :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
               :indexRef='selectedItem.modulename'
               ></NGTracker>
             </v-row>
@@ -105,22 +100,17 @@ export default {
   },
   async created() {
     this.linename = localStorage.getItem('linename');
-    console.log('linename: ', this.linename);
-    await this.fetchCamsMasters(this.linename);
-    console.log(this.canmasters);
-    await this.fetchVisualCheckMasters(this.linename);
-    console.log(this.canmasters);
-    await this.fetchPDICHeckListMasters(this.linename);
-    console.log(this.canmasters);
+    await this.fetchPdiCamsMasters(this.linename);
+    await this.fetchPdiVisualCheckMasters(this.linename);
+    await this.fetchPdiCHeckListMasters(this.linename);
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     [this.selectedItem] = this.moduleList;
   },
   computed: {
-    ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData']),
+    ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData',
-      'fetchVisualCheckMasters', 'fetchPDICHeckListMasters']),
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCHeckListMasters']),
     handleStationClick(item) {
       this.selectedItem = item;
     },

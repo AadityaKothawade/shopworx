@@ -5,23 +5,18 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    canmasters: [],
     pdiCanMaster: [],
     pdiCheckListMaster: [],
     pdiVisualCheckMaster: [],
-    fileData: {},
-    cantestresult: [],
   },
   mutations: {
     setLoading: set('loading'),
     setPdiCanMaster: set('pdiCanMaster'),
     setPdiVisualCheckMaster: set('pdiVisualCheckMaster'),
     setPdiCheckListMaster: set('pdiCheckListMaster'),
-    setFileData: set('fileData'),
-    setCantestresult: set('cantestresult'),
   },
   actions: {
-    fetchCamsMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiCamsMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiCanMaster', []);
       console.log(linename);
@@ -42,7 +37,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchVisualCheckMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiVisualCheckMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiVisualCheckMaster', []);
       console.log(linename);
@@ -62,7 +57,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPDICHeckListMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiCHeckListMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiCheckListMaster', []);
       console.log(linename);
@@ -75,7 +70,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setPdiCheckListMaster', records);
         commit('setLoading', false);
         return true;
       }

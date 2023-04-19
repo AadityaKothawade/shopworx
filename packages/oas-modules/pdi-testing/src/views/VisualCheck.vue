@@ -6,7 +6,7 @@
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text class="font-weight-bold">
-                <v-row v-if="isDetailed">
+                <v-row>
                     <v-col cols="12" md="12" sm="12">
                         <v-row class="mb-0 mt-0 pb-0 pt-0">
                             <v-col cols="1" class="mb-0 mt-0 pt-0">{{ $t('srno') }}</v-col>
@@ -49,14 +49,6 @@
                         </v-row>
                     </v-col>
                 </v-row>
-                <v-row>
-                    <v-col cols="3" v-if="testResult && testResult[indexRef] == false">
-                        <strong class="red--text">{{ testResultMessage }}</strong>
-                    </v-col>
-                    <v-col cols="3" v-if="testResult && testResult[indexRef] == true">
-                        <strong class="green--text">{{ indexRef }} Passed</strong>
-                    </v-col>
-                </v-row>
             </v-card-text>
         </v-card>
         <v-row class="mt-2">
@@ -85,17 +77,6 @@ export default {
     uploadFileButton,
   },
   props: {
-    canmasters: {
-      type: Array,
-    },
-    testResultMessage: String,
-    testResult: {
-      type: Object,
-    },
-    isDetailed: {
-      type: Boolean,
-      default: true,
-    },
     indexRef: {
       type: String,
       default: '',
