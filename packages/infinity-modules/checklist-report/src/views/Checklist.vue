@@ -98,11 +98,11 @@
                   </v-row>
                 </v-card-text>
               </v-card>
-              <v-card class="mt-1 ml-3" width="98%">
+              <v-card class="mt-1 ml-3 pb-4" width="98%">
                 <v-card-text>
                   <v-row v-for="(value, key) in cl.data" :key="key">
                     <v-row style="margin-top: 30px; margin-left: 10px;"
-                    class="checklistHeader">{{ key }}</v-row>
+                    class="checklistHeader pa-2">{{ key }}</v-row>
                     <div style="width:100%;">
                       <v-row v-for="item in value" :key="item.parameter"
                       style="margin-left: 10px; margin-top: 15px;">
