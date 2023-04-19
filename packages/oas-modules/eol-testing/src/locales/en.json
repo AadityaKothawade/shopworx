@@ -3,10 +3,16 @@
   "batteryPack": "Battery Pack",
   "type": "type",
   "upload": "Upload",
+  "view": "View",
+  "cancle": "Cancle",
+  "download": "Download",
+  "print": "Print",
   "parameter": "Parameter",
   "expectedValue": "Expected Value",
   "expectedMinValue": "Expected Min Value",
   "expectedMaxValue": "Expected Max Value",
   "physicalValue": "Physical Value",
-  "okng": "OK/NG"
+  "okng": "OK/NG",
+  "ok": "OK",
+  "ng": "NG"
 }

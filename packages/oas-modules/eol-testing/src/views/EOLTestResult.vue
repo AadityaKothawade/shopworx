@@ -9,7 +9,12 @@
       <v-row v-if="isDetailed">
         <v-col cols="3" md="2" sm="3">
           <uploadFileButton :indexRef="indexRef" :tabId="tabId"
+          :isEnable="barcode !== ''"
           :handleFileImport="handleFileImport"></uploadFileButton>
+          <viewButton class="mt-2" :indexRef="indexRef" :tabId="tabId"
+          :isEnable="isFileUploaded" :canmasters="canmasters"
+          :barcode="barcode"
+          :handleFileImport="handleFileImport"></viewButton>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -55,11 +60,13 @@
 
 <script>
 import uploadFileButton from './UploadButton.vue';
+import viewButton from './ViewButton.vue';
 
 export default {
   name: 'eol-test-result',
   components: {
     uploadFileButton,
+    viewButton,
   },
   props: {
     canmasters: {
@@ -84,6 +91,14 @@ export default {
       type: String,
       default: '',
     },
+    barcode: {
+      type: String,
+      default: '',
+    },
+    isFileUploaded: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -94,3 +109,13 @@ export default {
   },
 };
 </script>
+
+<style>
+
+.red--text {
+  color: red;
+}
+.green--text {
+  color: green;
+}
+</style>

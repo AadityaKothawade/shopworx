@@ -1,6 +1,7 @@
 <template>
     <div>
         <v-btn class="text-none" color="secondary"
+        :disabled="!isEnable"
         @click="handleButtonClick(indexRef+'_upload_file_input')">
             {{ $t('upload') }}
         </v-btn>
@@ -23,6 +24,10 @@ export default {
     tabId: {
       type: String,
       default: '',
+    },
+    isEnable: {
+      type: Boolean,
+      default: false,
     },
   },
   methods: {
