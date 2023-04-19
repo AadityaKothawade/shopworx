@@ -20,7 +20,7 @@ export default {
     handleFileImport: {
       type: Function,
     },
-    tabId: {
+    canId: {
       type: String,
       default: '',
     },
@@ -39,7 +39,7 @@ export default {
       element.click();
     },
     onFileSelected(uploadedFile) {
-      this.handleFileImport(this.indexRef, uploadedFile, this.tabId);
+      this.handleFileImport(this.indexRef, uploadedFile, this.canId);
     },
   },
 };
