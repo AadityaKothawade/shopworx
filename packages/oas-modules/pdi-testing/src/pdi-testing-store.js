@@ -24,8 +24,46 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'canmaster',
-          query: '?sortquery=createdTimestamp==1',
+          elementName: 'pdicanmaster',
+          query: '?query=linename=="Line1"',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCanmasters', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchVisualCheckMasters: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      commit('setCanmasters', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pdivisualcheckmaster',
+          query: '?query=linename=="Line1"',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCanmasters', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchPDICHeckListMasters: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      commit('setCanmasters', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pdichecklistmaster',
+          query: '?query=linename=="Line1"',
         },
         { root: true },
       );
@@ -55,6 +93,7 @@ export default ({
         // const sortByModuleOrder = _.chain(records)
         //   .sortBy('moduleorder')
         //   .value();
+        // console.log(sortByModuleOrder);
         commit('setModulecellmaster', [
           {
             _id: '642c391ab4eaaa0c95992fa6',

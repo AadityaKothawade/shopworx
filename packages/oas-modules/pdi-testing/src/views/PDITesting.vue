@@ -100,6 +100,11 @@ export default {
   },
   async created() {
     await this.fetchCamsMasters();
+    console.log(this.canmasters);
+    await this.fetchVisualCheckMasters();
+    console.log(this.canmasters);
+    await this.fetchPDICHeckListMasters();
+    console.log(this.canmasters);
     await this.fetchModulecellmaster({
       linename: '',
       customer: '',
@@ -126,7 +131,8 @@ export default {
     ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData', 'modulecellmaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData', 'fetchModulecellmaster']),
+    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData', 'fetchModulecellmaster',
+      'fetchVisualCheckMasters', 'fetchPDICHeckListMasters']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
