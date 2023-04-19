@@ -103,8 +103,10 @@ export default ({
       commit,
       getters,
       state,
+      rootState,
     }) => {
       commit('setLoading', true);
+      const { serverTime } = rootState.helper;
       let { checklistToFill } = getters;
       const { productDetails, savedChecklist } = state;
       checklistToFill = Object.values(checklistToFill);
@@ -129,7 +131,7 @@ export default ({
         cl.partname = productDetails.partname;
         cl.customer = productDetails.customer;
         cl.productcreatedat = productDetails.createdTimestamp;
-        cl.timestamp = new Date().getTime();
+        cl.timestamp = new Date(serverTime).getTime();
         checklistData.push(cl);
       });
       const created = await dispatch(

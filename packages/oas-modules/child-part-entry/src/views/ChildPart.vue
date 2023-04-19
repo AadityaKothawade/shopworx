@@ -220,7 +220,7 @@ export default {
     if (this.selectedPlan) {
       this.bomList = await this.fetchBomList(this.selectedPlan);
     }
-    this.cycleStart = new Date().getTime();
+    this.cycleStart = new Date(this.serverTime).getTime();
     if (sequence !== 1) {
       this.previousMachine = await this.fetchPreviousMachine((sequence - 1));
     }
@@ -289,7 +289,7 @@ export default {
       }
     },
     scanChildPart() {
-      this.cycleStart = new Date().getTime();
+      this.cycleStart = new Date(this.serverTime).getTime();
       this.counter = 0;
       this.setNextPart(this.counter);
       this.$refs.childPartInput.focus();
@@ -318,7 +318,7 @@ export default {
           sequence: this.bomList[this.counter].sequence,
           isvalid: isValidChildPart,
           tool: this.bomList[this.counter].tool,
-          timestamp: new Date().getTime(),
+          timestamp: new Date(this.serverTime).getTime(),
           assetid: this.selectedPlan.assetid,
         };
         this.childPartData.push(childPartRow);
@@ -336,13 +336,13 @@ export default {
       this.counter = 0;
       this.childPartData = [];
       this.$refs.productInput.focus();
-      this.cycleStart = new Date().getTime();
+      this.cycleStart = new Date(this.serverTime).getTime();
       this.nextChildPart = '';
       // this.setNextPart(this.counter);
     },
     async save() {
       const cyclestarttime = this.cycleStart;
-      const cycleendtime = new Date().getTime();
+      const cycleendtime = new Date(this.serverTime).getTime();
       const cycletimeinms = cycleendtime - cyclestarttime;
       const cycletimeduration = Math.floor((cycletimeinms / 1000));
       const [stdCT] = this.selectedPlan.machinedetails
@@ -363,7 +363,7 @@ export default {
         cavity: 1,
         activecavity: 1,
         purge: false,
-        timestamp: new Date().getTime(),
+        timestamp: new Date(this.serverTime).getTime(),
         productcode: this.productCode,
         machinename: this.selectedSubAsset,
         stdcycletime: stdCT.stdcycletime || 1,

@@ -1,5 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
-// import { sortArray } from '@shopworx/services/util/sort.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -10,6 +10,8 @@ export default ({
     machineDetails: null,
     holdReasons: [],
     onHoldData: [],
+    productionChecklist: [],
+    // savedChecklist: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -18,9 +20,12 @@ export default ({
     setMachineDetails: set('machineDetails'),
     setHoldReasons: set('holdReasons'),
     setOnHoldData: set('onHoldData'),
+    setProductionChecklist: set('productionChecklist'),
+    // setSavedChecklist: set('savedChecklist'),
   },
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
+      commit('setMachineDetails', null);
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
@@ -64,7 +69,27 @@ export default ({
       }
       return false;
     },
+    fetchChecklistMaster: async ({ dispatch, commit, rootState }) => {
+      commit('setLoading', true);
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'checklistmaster',
+          query: `?query=machinename=="${selectedSubAsset}"%26%26checklisttype=="Production"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setProductionChecklist', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
     fetchHoldReasons: async ({ dispatch, commit }) => {
+      commit('setHoldReasons', []);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -186,6 +211,7 @@ export default ({
       return false;
     },
     fetchOnHoldData: async ({ dispatch, commit, rootState }, productCode) => {
+      commit('setOnHoldData', []);
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
@@ -209,6 +235,21 @@ export default ({
         {
           elementName: 'bom',
           query: `?query=machinename=="${selectedSubAsset}"%26%26partname=="${encodeURI(partname)}"&sortquery=sequence==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchCycletimeEntry: async ({ dispatch, rootState }, productCode) => {
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -278,7 +319,99 @@ export default ({
       }
       return records;
     },
+    saveData: async ({
+      dispatch,
+      commit,
+      getters,
+      rootState,
+    }, { plan, code }) => {
+      commit('setLoading', true);
+      const { serverTime } = rootState.helper;
+      let { checklistToFill } = getters;
+      checklistToFill = Object.values(checklistToFill);
+      const tempChecklistData = [];
+      const checklistData = [];
+      checklistToFill.forEach((cl) => {
+        tempChecklistData.push(...cl);
+      });
+      tempChecklistData.forEach((cl) => {
+        delete cl.createdTimestamp;
+        delete cl.elementName;
+        delete cl.elementId;
+        delete cl.questions;
+        delete cl._id;
+        delete cl.modifiedtimestamp;
+        cl.productcode = code;
+        cl.planid = plan.planid;
+        cl.model = plan.model;
+        cl.partname = plan.partname;
+        cl.customer = plan.customer;
+        cl.productcreatedat = plan.createdTimestamp;
+        cl.timestamp = new Date(serverTime).getTime();
+        checklistData.push(cl);
+      });
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'checklistdata',
+          payload: checklistData,
+        },
+        { root: true },
+      );
+      if (created) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'recordCreated',
+        }, {
+          root: true,
+        });
+        commit('setLoading', false);
+        return true;
+      }
+      commit('helper/setAlert', {
+        show: true,
+        type: 'error',
+        message: 'recordNotCreated',
+      }, {
+        root: true,
+      });
+      commit('setLoading', false);
+      return false;
+    },
   },
   getters: {
+    checklistToFill: ({
+      productionChecklist,
+    }) => {
+      let checklist = productionChecklist;
+      if (checklist && checklist.length) {
+        checklist = sortArray(checklist, 'parameter');
+        checklist = checklist.reduce((acc, curr) => {
+          let { group } = curr;
+          if (!group) {
+            group = 'GENERAL';
+          }
+          acc[group] = acc[group] || [];
+          if (curr.value === undefined) {
+            if (curr.inputtype.toLowerCase() === 'radio') {
+              curr.value = true;
+            } else {
+              curr.value = '';
+            }
+          } else {
+            if (curr.value === 'false') {
+              curr.value = false;
+            }
+            if (curr.value === 'true') {
+              curr.value = true;
+            }
+          }
+          acc[group].push(curr);
+          return acc;
+        }, {});
+      }
+      return checklist;
+    },
   },
 });
