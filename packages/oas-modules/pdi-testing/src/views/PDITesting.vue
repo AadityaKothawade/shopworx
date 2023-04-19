@@ -25,21 +25,24 @@
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
-              <VisualCheck v-if="selectedItem._id=='642c391ab4eaaa0c95992fa7'"
+              <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"></CanTest>
+            </v-row>
+            <v-row>
+              <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
               :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
               :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
               :indexRef='selectedItem.modulename'
               ></VisualCheck>
             </v-row>
             <v-row>
-              <CheckList v-if="selectedItem._id=='642c391ab4eaaa0c95992fa8'"
+              <CheckList v-if="selectedItem._id=='CHECK_LIST'"
               :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
               :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
               :indexRef='selectedItem.modulename'
               ></CheckList>
             </v-row>
             <v-row>
-              <NGTracker v-if="selectedItem._id=='642c391ab4eaaa0c95992fa9'"
+              <NGTracker v-if="selectedItem._id=='NG_TRACKER'"
               :handleFileImport="handleFileImport" :key="selectedItem._id" :tabId="selectedItem._id"
               :testResult="canmasterStatusMap[selectedItem._id]" :canmasters="selectedItem.name"
               :indexRef='selectedItem.modulename'
@@ -58,44 +61,45 @@ import {
 } from 'vuex';
 
 import MenuButton from './MenuButton.vue';
+import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
 import CheckList from './CheckList.vue';
 import NGTracker from './NGTracker.vue';
 
 export default {
-  name: 'eol-testing',
+  name: 'pdi-testing',
   components: {
     CheckList,
     MenuButton,
     VisualCheck,
     NGTracker,
+    CanTest,
   },
   data() {
     return {
-      tab: null,
       linename: null,
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
-      moduleList: [],
-      selectedItem: {},
-      tabs: [{
-        name: 'Channel 1',
-        id: 'channel1',
-      },
-      {
-        name: 'Channel 2',
-        id: 'channel2',
-      },
-      {
-        name: 'Channel 3',
-        id: 'channel3',
-      },
-      {
-        name: 'Channel 4',
-        id: 'channel4',
-      },
+      moduleList: [
+        {
+          _id: 'CAN_TEST',
+          modulename: 'CAN Test',
+        },
+        {
+          _id: 'VISUAL_CHECK',
+          modulename: 'Visual Check',
+        },
+        {
+          _id: 'CHECK_LIST',
+          modulename: 'Check List',
+        },
+        {
+          _id: 'NG_TRACKER',
+          modulename: 'NG Tracker',
+        },
       ],
+      selectedItem: {},
       testResult: { 'Re Power Test': true },
     };
   },
@@ -108,43 +112,19 @@ export default {
     console.log(this.canmasters);
     await this.fetchPDICHeckListMasters(this.linename);
     console.log(this.canmasters);
-    await this.fetchModulecellmaster({
-      linename: '',
-      customer: '',
-      variant: '',
-    });
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
-    const tabListMap = {};
-    this.tabs.forEach((tab) => {
-      tabListMap[tab.id] = { ...this.canmasterMapList };
-    });
-    this.tabCanmasterMap = tabListMap;
-    this.modulecellmaster.forEach((value, index) => {
-      this.moduleList.push({
-        ...{
-          isFilled: false,
-          index,
-        },
-        ...value,
-      });
-    });
     [this.selectedItem] = this.moduleList;
   },
   computed: {
-    ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData', 'modulecellmaster']),
+    ...mapState('pdiTesting', ['loading', 'canmasters', 'fileData']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData', 'fetchModulecellmaster',
+    ...mapActions('pdiTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData',
       'fetchVisualCheckMasters', 'fetchPDICHeckListMasters']),
-    reset() {
-      this.setProductDetails(null);
-      this.setSavedChecklist([]);
-    },
     handleStationClick(item) {
-      console.log(item);
       this.selectedItem = item;
     },
-    convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
+    convertCSVtoJSON(inputRef, input, uploadedFile, selectedCanId) {
       const allLines = input.split('\n');
       const lines = allLines.slice(3);
       const header = lines[0].split(',');
@@ -152,9 +132,9 @@ export default {
         const fields = line.split(',');
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
-      this.validateAndUploadFileData(inputRef, output, uploadedFile, selectedTabId);
+      this.validateAndUploadFileData(inputRef, output, uploadedFile, selectedCanId);
     },
-    handleFileImport(inputRef, uploadedFile, selectedTabId) {
+    handleFileImport(inputRef, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
       const reader = new FileReader();
       reader.readAsText(file);
@@ -162,13 +142,12 @@ export default {
         inputRef,
         e.target.result,
         uploadedFile,
-        selectedTabId,
+        selectedCanId,
       );
     },
-    async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedTabId) {
+    async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
-      const tabCanMasterList = this.tabCanmasterMap[selectedTabId];
-      // const canList = this.canmasterMapList[inputRef];
+      const tabCanMasterList = this.tabCanmasterMap[selectedCanId];
       const canList = tabCanMasterList[inputRef];
       const uploadData = {};
       for (let index = 0; index < fileData.length; index += 1) {
@@ -201,14 +180,14 @@ export default {
         };
         updatedCanMasterList.push(updatedCanItem);
       }
-      let tabCanmasterStatusMap = this.canmasterStatusMap[selectedTabId];
+      let tabCanmasterStatusMap = this.canmasterStatusMap[selectedCanId];
       if (tabCanmasterStatusMap === undefined) {
         tabCanmasterStatusMap = {};
       }
       tabCanmasterStatusMap[inputRef] = isPassed;
-      this.canmasterStatusMap[selectedTabId] = tabCanmasterStatusMap;
+      this.canmasterStatusMap[selectedCanId] = tabCanmasterStatusMap;
       tabCanMasterList[inputRef] = updatedCanMasterList;
-      this.tabCanmasterMap[selectedTabId] = tabCanMasterList;
+      this.tabCanmasterMap[selectedCanId] = tabCanMasterList;
       const param = file.name.split('.');
       const formData = new FormData();
       formData.append(`files_${param}`, file);
@@ -222,12 +201,12 @@ export default {
         assetid: 10,
       };
       await this.postFileData({ filePayload });
-      this.saveData(inputRef, selectedTabId);
+      this.saveData(inputRef, selectedCanId);
     },
-    saveData(inputRef, selectedTabId) {
-      const currentTabCans = this.tabCanmasterMap[selectedTabId];
+    saveData(inputRef, selectedCanId) {
+      const currentTabCans = this.tabCanmasterMap[selectedCanId];
       const canList = currentTabCans[inputRef];
-      const tabCanmasterStatusMap = this.canmasterStatusMap[selectedTabId];
+      const tabCanmasterStatusMap = this.canmasterStatusMap[selectedCanId];
       const payloadList = [];
       canList.forEach((item) => {
         payloadList.push({
@@ -240,7 +219,7 @@ export default {
           maxvalue: item.maxvalue,
           status: item.parshValue ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
-          canfileid: this.fileData.id, // "6414dc9af90e5303bc64db89",
+          canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: item.channelnumber,
           assetid: 10,
