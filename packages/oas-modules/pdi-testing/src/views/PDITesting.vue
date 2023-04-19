@@ -73,6 +73,7 @@ export default {
   data() {
     return {
       tab: null,
+      linename: null,
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
@@ -99,11 +100,13 @@ export default {
     };
   },
   async created() {
-    await this.fetchCamsMasters();
+    this.linename = localStorage.getItem('linename');
+    console.log('linename: ', this.linename);
+    await this.fetchCamsMasters(this.linename);
     console.log(this.canmasters);
-    await this.fetchVisualCheckMasters();
+    await this.fetchVisualCheckMasters(this.linename);
     console.log(this.canmasters);
-    await this.fetchPDICHeckListMasters();
+    await this.fetchPDICHeckListMasters(this.linename);
     console.log(this.canmasters);
     await this.fetchModulecellmaster({
       linename: '',

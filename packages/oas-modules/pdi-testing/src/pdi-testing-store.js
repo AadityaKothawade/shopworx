@@ -6,69 +6,77 @@ export default ({
   state: {
     loading: false,
     canmasters: [],
+    pdiCanMaster: [],
+    pdiCheckListMaster: [],
+    pdiVisualCheckMaster: [],
     fileData: {},
     cantestresult: [],
     modulecellmaster: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCanmasters: set('canmasters'),
+    setPdiCanMaster: set('pdiCanMaster'),
+    setPdiVisualCheckMaster: set('pdiVisualCheckMaster'),
+    setPdiCheckListMaster: set('pdiCheckListMaster'),
     setFileData: set('fileData'),
     setCantestresult: set('cantestresult'),
     setModulecellmaster: set('modulecellmaster'),
   },
   actions: {
-    fetchCamsMasters: async ({ dispatch, commit }) => {
+    fetchCamsMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
-      commit('setCanmasters', []);
+      commit('setPdiCanMaster', []);
+      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'pdicanmaster',
-          query: '?query=linename=="Line1"',
+          query: `?query=linename=="${linename}"`,
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setPdiCanMaster', records);
         commit('setLoading', false);
         return true;
       }
       commit('setLoading', false);
       return false;
     },
-    fetchVisualCheckMasters: async ({ dispatch, commit }) => {
+    fetchVisualCheckMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
-      commit('setCanmasters', []);
+      commit('setPdiVisualCheckMaster', []);
+      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'pdivisualcheckmaster',
-          query: '?query=linename=="Line1"',
+          query: `?query=linename=="${linename}"`,
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setPdiVisualCheckMaster', records);
         commit('setLoading', false);
         return true;
       }
       commit('setLoading', false);
       return false;
     },
-    fetchPDICHeckListMasters: async ({ dispatch, commit }) => {
+    fetchPDICHeckListMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
-      commit('setCanmasters', []);
+      commit('setPdiCheckListMaster', []);
+      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'pdichecklistmaster',
-          query: '?query=linename=="Line1"',
+          query: `?query=linename=="${linename}"`,
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setPdiCheckListMaster', records);
         commit('setLoading', false);
         return true;
       }
