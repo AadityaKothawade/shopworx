@@ -4,30 +4,30 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    canmasters: [],
+    altMasters: [],
     fileData: {},
     cantestresult: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCanmasters: set('canmasters'),
+    setALTMasters: set('altMasters'),
     setFileData: set('fileData'),
     setCantestresult: set('cantestresult'),
   },
   actions: {
-    fetchCamsMasters: async ({ dispatch, commit }) => {
+    fetchALTMasters: async ({ dispatch, commit }) => {
       commit('setLoading', true);
-      commit('setCanmasters', []);
+      commit('setALTMasters', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'canmaster',
-          query: '?sortquery=createdTimestamp==1',
+          elementName: 'alttestingmaster',
+          query: '?query=linename=="Line1"',
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setALTMasters', records);
         commit('setLoading', false);
         return true;
       }

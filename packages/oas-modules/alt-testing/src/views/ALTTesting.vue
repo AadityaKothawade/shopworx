@@ -31,6 +31,7 @@
             <v-row>
               <v-col>
                 <ALTTestResult :title="$t('altTesting')" :buttonText="$t('startTest')"
+                :altMasterData="altmasters"
                 :buttonClick="startTest"/>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
@@ -52,6 +53,7 @@ import {
   mapActions,
 } from 'vuex';
 
+import socketioclient from 'socket.io-client';
 import ALTTestResult from './ALTTestResult.vue';
 import ALTTestPhotos from './ALTTestPhotos.vue';
 
@@ -64,12 +66,11 @@ export default {
   data() {
     return {
       batteryPackBarcode: '1234567890-1234567890-1234567890-12',
+      altmasters: [],
       imageList: [
-        'https://reqres.in/img/faces/7-image.jpg',
         'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
         'https://reqres.in/img/faces/8-image.jpg',
         'https://reqres.in/img/faces/9-image.jpg',
-        'data:image/gif;base64,R0lGODlhCwALAIAAAAAA3pn/ZiH5BAEAAAEALAAAAAALAAsAAAIUhA+hkcuO4lmNVindo7qyrIXiGBYAOw==',
         'https://reqres.in/img/faces/10-image.jpg',
         'https://reqres.in/img/faces/11-image.jpg',
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM_jbzbHfsySZ7piezi2_otJKFros5mfnCEg&usqp=CAU',
@@ -78,13 +79,29 @@ export default {
       ],
     };
   },
-  created() {
+  async created() {
+    await this.fetchALTMasters();
+    this.altmasters = await this.setALTMaster(this.altMasters);
+    this.socket = socketioclient.connect('http://localhost:11090');
+    this.socket.on('connect', () => {
+      console.log('Connect');
+    });
+    this.socket.on('update_alttesting', (data) => {
+      const objIndex = this.altmasters.findIndex(
+        ((obj) => (obj.parametername === data.parametername)),
+      );
+      const obj = this.altmasters[objIndex];
+      obj.physicalValue = data.value;
+      obj.isValid = (obj.minvalue <= data.value && data.value < obj.maxvalue);
+      this.altmasters[objIndex] = obj;
+      this.altmasters = [...this.altmasters];
+    });
   },
   computed: {
-    ...mapState('altTesting', ['loading']),
+    ...mapState('altTesting', ['loading', 'altMasters']),
   },
   methods: {
-    ...mapActions('altTesting', []),
+    ...mapActions('altTesting', ['fetchALTMasters']),
     saveData() {
     },
     printData() {
@@ -92,6 +109,15 @@ export default {
     startTest() {
     },
     refreshData() {
+    },
+    setALTMaster(altmasterdata) {
+      const altMasterData = [];
+      altmasterdata.forEach((altItem) => {
+        const altItemData = altItem;
+        altItemData.expectedvaluerange = `${altItem.minvalue} ~ ${altItem.maxvalue}`;
+        altMasterData.push(altItemData);
+      });
+      return altMasterData;
     },
   },
 };

@@ -6,7 +6,7 @@
     </v-card-title>
     <v-divider></v-divider>
     <v-card-text class="font-weight-bold">
-      <v-row v-if="isDetailed">
+      <v-row>
         <v-col cols="3" md="2" sm="3">
          <v-btn class="text-none" color="secondary" @click="buttonClick">{{ buttonText }}</v-btn>
         </v-col>
@@ -17,36 +17,28 @@
             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('physicalValue') }}</v-col>
             <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
           </v-row>
-          <v-row class="mb-0 mt-0 pb-0 pt-0" v-for="canmaster in canmasters"
-          :key="canmaster._id">
+          <v-row class="mb-0 mt-0 pb-0 pt-0" v-for="item in altMasterData"
+          :key="item._id">
             <v-col cols="4" class="mb-0 mt-0 pb-0 pt-0">
-                <strong>{{ canmaster.parameternname }}</strong>
+                <strong>{{ item.parametername }}</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                <strong>{{ canmaster.expectedvaluerange }}</strong>
+                <strong>{{ item.expectedvaluerange }}</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                 <strong>
-                  {{ canmaster.physicalValue }}</strong>
+                  {{ item.physicalValue }}</strong>
               </v-col>
               <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                 <strong
-                v-if="!canmaster.physicalValue"></strong>
+                v-if="!item.physicalValue"></strong>
                 <strong
-                v-else-if="canmaster.isValid">OK</strong>
-                <strong v-else class="red--text">NG</strong>
+                v-else-if="item.isValid">{{ $t('ok') }}</strong>
+                <strong v-else class="red--text">{{ $t('ng') }}</strong>
               </v-col>
           </v-row>
         </v-col>
       </v-row>
-      <v-row>
-          <v-col cols="3" v-if="testResult && testResult[indexRef]==false">
-            <strong class="red--text">{{ testResultMessage }}</strong>
-          </v-col>
-          <v-col cols="3" v-if="testResult && testResult[indexRef]==true">
-            <strong class="green--text">{{ indexRef }} Passed</strong>
-          </v-col>
-        </v-row>
       </v-card-text>
     </v-card>
   </div>
@@ -60,17 +52,7 @@ export default {
     title: String,
     buttonText: String,
     buttonClick: Function,
-    canmasters: {
-      type: Array,
-    },
-    testResultMessage: String,
-    testResult: {
-      type: Object,
-    },
-    isDetailed: {
-      type: Boolean,
-      default: true,
-    },
+    altMasterData: Array,
   },
   data() {
     return {
