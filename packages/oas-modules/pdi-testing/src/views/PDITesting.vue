@@ -108,8 +108,26 @@ export default {
     await this.fetchPdiVisualCheckMasters(this.linename);
     await this.fetchPdiCheckListMasters(this.linename);
     this.PDICanMaster = this.pdiCanMaster;
-    this.PDICheckListMaster = this.pdiCheckListMaster;
-    this.PDIVisualCheckMaster = this.pdiVisualCheckMaster;
+
+    this.pdiVisualCheckMaster.forEach((value, index) => {
+      this.PDIVisualCheckMaster.push({
+        ...{
+          remark: "Hello",
+          index,
+        },
+        ...value,
+      });
+    });
+
+    this.pdiCheckListMaster.forEach((value, index) => {
+      this.PDICheckListMaster.push({
+        ...{
+          status: index%2 === 0 ? true : false,
+          index,
+        },
+        ...value,
+      });
+    });
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
     [this.selectedItem] = this.moduleList;
   },
@@ -133,6 +151,17 @@ export default {
       this.validateAndUploadFileData(inputRef, output, uploadedFile, selectedCanId);
     },
     handleFileImport(inputRef, uploadedFile, selectedCanId) {
+      const file = uploadedFile.target.files[0];
+      const reader = new FileReader();
+      reader.readAsText(file);
+      reader.onload = (e) => this.convertCSVtoJSON(
+        inputRef,
+        e.target.result,
+        uploadedFile,
+        selectedCanId,
+      );
+    },
+    saveVisualCheck(inputRef, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
       const reader = new FileReader();
       reader.readAsText(file);
