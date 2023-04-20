@@ -16,6 +16,7 @@
                             class="mb-0 mt-0 pt-0">{{ $t('checkPointMethod') }}</v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
                         </v-row>
+                        {{ PDICheckListMaster }}
                         <v-divider></v-divider>
                         <v-row class="mb-0 mt-2 pb-0 pt-0"
                         v-for="(item, index) in PDICheckListMaster"
@@ -60,13 +61,13 @@
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef"
                         btnName="Save"
-                        :tabId="tabId" :handleFileImport="handleFileImport">
+                        :tabId="tabId" :savePDIData="saveCheckList">
                         </uploadFileButton>
                     </v-col>
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef" btnColor="error"
                         btnName="Fail"
-                        :tabId="tabId" :handleFileImport="handleFileImport">
+                        :tabId="tabId" :savePDIData="saveCheckList">
                         </uploadFileButton>
                     </v-col>
                 </v-row>
@@ -97,7 +98,7 @@ export default {
       type: String,
       default: '',
     },
-    handleFileImport: {
+    saveCheckList: {
       type: Function,
     },
     tabId: {

@@ -29,12 +29,13 @@
             </v-row>
             <v-row>
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
+              :saveVisualCheck="saveVisualCheck"
               :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
               ></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
-              :handleFileImport="handleFileImport" :key="selectedItem._id"
+              :saveCheckList="saveCheckList" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
               :PDICheckListMaster="PDICheckListMaster"
               ></CheckList>
@@ -112,7 +113,7 @@ export default {
     this.pdiVisualCheckMaster.forEach((value, index) => {
       this.PDIVisualCheckMaster.push({
         ...{
-          remark: "Hello",
+          remark: 'Hello',
           index,
         },
         ...value,
@@ -121,11 +122,11 @@ export default {
 
     this.pdiCheckListMaster.forEach((value, index) => {
       this.PDICheckListMaster.push({
+        ...value,
         ...{
-          status: index%2 === 0 ? true : false,
+          status: index % 2 === 0,
           index,
         },
-        ...value,
       });
     });
     this.canmasterMapList = await this.setCanMasterData(this.canmasters);
@@ -161,16 +162,11 @@ export default {
         selectedCanId,
       );
     },
-    saveVisualCheck(inputRef, uploadedFile, selectedCanId) {
-      const file = uploadedFile.target.files[0];
-      const reader = new FileReader();
-      reader.readAsText(file);
-      reader.onload = (e) => this.convertCSVtoJSON(
-        inputRef,
-        e.target.result,
-        uploadedFile,
-        selectedCanId,
-      );
+    saveVisualCheck() {
+      console.log(this.PDIVisualCheckMaster);
+    },
+    saveCheckList() {
+      console.log(this.PDIVisualCheckMaster);
     },
     async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];

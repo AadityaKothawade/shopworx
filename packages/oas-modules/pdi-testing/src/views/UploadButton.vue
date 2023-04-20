@@ -4,8 +4,6 @@
         @click="handleButtonClick(indexRef+'_upload_file_input')">
             {{ $t(`${btnName}`) }}
         </v-btn>
-        <input type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
-         @change="onFileSelected">
     </div>
 </template>
 
@@ -17,7 +15,7 @@ export default {
       type: String,
       default: '',
     },
-    handleFileImport: {
+    savePDIData: {
       type: Function,
     },
     canId: {
@@ -34,12 +32,8 @@ export default {
     },
   },
   methods: {
-    handleButtonClick(inputRef) {
-      const element = this.$refs[inputRef];
-      element.click();
-    },
-    onFileSelected(uploadedFile) {
-      this.handleFileImport(this.indexRef, uploadedFile, this.canId);
+    handleButtonClick() {
+      this.savePDIData();
     },
   },
 };

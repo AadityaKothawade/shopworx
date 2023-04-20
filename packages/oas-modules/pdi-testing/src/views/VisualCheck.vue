@@ -44,7 +44,7 @@
                                 </v-row>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">
-                                <v-textarea outlined></v-textarea></v-col>
+                                <v-textarea outlined v-model="item.remark"></v-textarea></v-col>
                             </v-row>
                             <v-divider></v-divider>
                         </v-col>
@@ -57,13 +57,13 @@
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef"
                         btnName="Save"
-                        :tabId="indexRef" :handleFileImport="handleFileImport">
+                        :tabId="indexRef" :savePDIData="saveVisualCheck">
                         </uploadFileButton>
                     </v-col>
                     <v-col cols="3" md="1" sm="3">
                         <uploadFileButton :indexRef="indexRef" btnColor="error"
                         btnName="Fail"
-                        :tabId="indexRef" :handleFileImport="handleFileImport">
+                        :tabId="indexRef" :savePDIData="saveVisualCheck">
                         </uploadFileButton>
                     </v-col>
                 </v-row>
@@ -83,7 +83,7 @@ export default {
       type: String,
       default: '',
     },
-    handleFileImport: {
+    saveVisualCheck: {
       type: Function,
     },
     PDIVisualCheckMaster: {
