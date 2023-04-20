@@ -239,9 +239,12 @@ export default {
         if (Number.isNaN(parshValue)) {
           parshValue = Number(csvValue.slice(0, -1));
         }
-        if (canItem.isboolean && csvValue === canItem.expectedvalue) {
+        if (canItem.isboolean) {
+          if (!(csvValue === canItem.expectedvalue)) {
+            isPassed = false;
+            isValid = false;
+          }
           csvValue = canItem[csvValue];
-          isValid = true;
         } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
           isPassed = false;
           isValid = false;

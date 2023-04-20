@@ -19,8 +19,7 @@
                     <v-col v-for="key in can2MasterDataKeys" :key="key">
                       <CanTestResult :canmasters="canMasterData[key]"
                       :canId="key"
-                      :isFileUploaded="canmasterStatusMap[key] !== undefined ?
-                      canmasterStatusMap[key] : false"
+                      :isFileUploaded="canmasterStatusMap[key] !== undefined"
                       :testResult="canmasterStatusMap[key]"
                       :indexRef="key" :handleFileImport="handleFileImport"
                       :barcode="barcode">
