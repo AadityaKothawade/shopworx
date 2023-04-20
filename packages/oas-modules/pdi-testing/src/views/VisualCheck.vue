@@ -54,30 +54,22 @@
             </v-card-text>
         </v-card>
         <v-row class="mt-2">
-                        <v-col cols="3" md="1" sm="3">
-                          <v-btn class="text-none" color="secondary"
-                            @click="saveVisualCheck()">
-                            Save
-                          </v-btn>
-                        </v-col>
-                        <v-col cols="3" md="1" sm="3">
-                            <v-btn class="text-none" color="error"
-                              @click="saveVisualCheck()">
-                              Fail
-                          </v-btn>
-                        </v-col>
-                    </v-row>
+          <v-col cols="3" md="1" sm="3">
+            <v-btn class="text-none" color="secondary"
+              @click="saveVisualCheck()">Save</v-btn>
+          </v-col>
+          <v-col cols="3" md="1" sm="3">
+            <v-btn class="text-none" color="error"
+              @click="saveVisualCheck()">Fail</v-btn>
+          </v-col>
+        </v-row>
       </v-col>
 </template>
 
 <script>
-import uploadFileButton from './UploadButton.vue';
 
 export default {
   name: 'visual-check',
-  components: {
-    uploadFileButton,
-  },
   props: {
     indexRef: {
       type: String,

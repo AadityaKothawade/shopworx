@@ -8,8 +8,8 @@
                 <v-row>
                     <v-col cols="3" md="3" sm="3"
                     style="text-align: center;"><strong>{{$t('cellNumber')}}</strong></v-col>
-                    <v-col cols="4" md="4" sm="4"><strong>{{$t('barcode')}}</strong></v-col>
-                    <v-col cols="4" md="4" sm="4"><strong>{{$t('gear')}}</strong></v-col>
+                    <v-col cols="6" md="6" sm="6"><strong>{{$t('barcode')}}</strong></v-col>
+                    <v-col cols="2" md="2" sm="2"><strong>{{$t('gear')}}</strong></v-col>
                     <v-col cols="1" md="1" sm="1"></v-col>
                 </v-row>
             </v-col>
@@ -23,7 +23,7 @@
                     class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="4" md="4" sm="4"
+                    <v-col cols="6" md="6" sm="6"
                     :class="[item.isValidGear === true || item.gear === ''
                     ? 'pt-0 pb-0 mt-0 mb-0'
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"
@@ -33,7 +33,7 @@
                         ref="textFields"
                         @change="focusNextField($event, item.index)">
                         </v-text-field></strong></v-col>
-                    <v-col cols="4" md="4" sm="4"
+                    <v-col cols="2" md="2" sm="2"
                     :class="[item.isValidGear === true ?
                     'pt-0 pb-0 mt-0 mb-0 text-green'
                     : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>

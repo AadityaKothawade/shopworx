@@ -14,10 +14,10 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="batteryPackBarcode">
+                outlined dense v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('batteryPack') }}</strong></span>
-                <pre><strong>{{ batteryPackBarcode }}</strong></pre>
+                <pre><strong>{{ batteryPackBarCode }}</strong></pre>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger LR</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('altLabel') }}</strong></span></div>
@@ -31,7 +31,7 @@
             <v-row>
               <v-col>
                 <ALTTestResult :title="$t('altTesting')" :buttonText="$t('startTest')"
-                :altMasterData="altmasters"
+                :altMasterData="altmasters" :testResult="isTestPassed"
                 :buttonClick="startTest"/>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
@@ -51,6 +51,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 
 import socketioclient from 'socket.io-client';
@@ -65,22 +66,16 @@ export default {
   },
   data() {
     return {
-      batteryPackBarcode: '1234567890-1234567890-1234567890-12',
+      linename: null,
+      batteryPackBarCode: '1234567890-1234567890-1234567890-12',
+      isTestPassed: null,
       altmasters: [],
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-        'https://reqres.in/img/faces/9-image.jpg',
-        'https://reqres.in/img/faces/10-image.jpg',
-        'https://reqres.in/img/faces/11-image.jpg',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM_jbzbHfsySZ7piezi2_otJKFros5mfnCEg&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-      ],
+      imageList: [],
     };
   },
   async created() {
-    await this.fetchALTMasters();
+    this.linename = localStorage.getItem('linename');
+    await this.fetchALTMasters(this.linename);
     this.altmasters = await this.setALTMaster(this.altMasters);
     this.socket = socketioclient.connect('http://localhost:11090');
     this.socket.on('connect', () => {
@@ -101,14 +96,72 @@ export default {
     ...mapState('altTesting', ['loading', 'altMasters']),
   },
   methods: {
-    ...mapActions('altTesting', ['fetchALTMasters']),
-    saveData() {
+    ...mapMutations('helper', ['setAlert']),
+    ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData']),
+    async saveData() {
+      const payloadList = [];
+      this.altmasters.forEach((item) => {
+        payloadList.push({
+          batterypackbarcode: this.batteryPackBarCode,
+          parametername: item.parametername,
+          parametervalue: item.physicalValue,
+          expectedvaluerange: item.expectedvaluerange,
+          minvalue: item.minvalue,
+          maxvalue: item.maxvalue,
+          status: item.isValid ? 'OK' : 'NG',
+          alttestresult: this.isTestPassed ? 'ALT Test Passed' : 'ALT Test Failed',
+          assetid: item.assetid,
+          timestamp: new Date().getTime(),
+          variant: item.variant,
+          stationname: item.stationname,
+          serialno: item.serialno,
+          remark: item.remark,
+          parameterdescription: item.parameterdescription,
+          model: item.model,
+          linename: item.linename,
+          elementId: item.elementId,
+          customerId: item.customerId,
+          customer: item.customer,
+        });
+      });
+      const response = await this.saveALTTestingRecordsData({ payload: payloadList });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data update',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: response.error,
+        });
+      }
     },
     printData() {
     },
     startTest() {
+      this.isTestPassed = true;
+      this.altmasters.every((item) => {
+        if (!item.isValid) {
+          this.isTestPassed = false;
+          return false;
+        }
+        return true;
+      });
     },
     refreshData() {
+      this.imageList = [
+        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
+        'https://reqres.in/img/faces/8-image.jpg',
+        'https://reqres.in/img/faces/9-image.jpg',
+        'https://reqres.in/img/faces/10-image.jpg',
+        'https://reqres.in/img/faces/11-image.jpg',
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM_jbzbHfsySZ7piezi2_otJKFros5mfnCEg&usqp=CAU',
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
+      ];
     },
     setALTMaster(altmasterdata) {
       const altMasterData = [];

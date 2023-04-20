@@ -276,7 +276,6 @@ export default {
       const canStatusMap = this.canmasterStatusMap[selectedCanId];
       const payloadList = [];
       currentCans.forEach((item) => {
-        console.log(this.fileData);
         payloadList.push({
           batterypackbarcode: this.batteryPackBarCode,
           parametername: item.parameternname,
