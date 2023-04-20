@@ -11,10 +11,9 @@
           <uploadFileButton :indexRef="indexRef" :tabId="tabId"
           :isEnable="barcode !== ''"
           :handleFileImport="handleFileImport"></uploadFileButton>
-          <viewButton class="mt-2" :indexRef="indexRef" :tabId="tabId"
+          <viewButton class="mt-2" :indexRef="indexRef"
           :isEnable="isFileUploaded" :canmasters="canmasters"
-          :barcode="barcode"
-          :handleFileImport="handleFileImport"></viewButton>
+          :barcode="barcode"></viewButton>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -47,7 +46,7 @@
       </v-row>
       <v-row>
           <v-col cols="3" v-if="testResult && testResult[indexRef]==false">
-            <strong class="red--text">{{ testResultMessage }}</strong>
+            <strong class="red--text">{{ indexRef }} Failed</strong>
           </v-col>
           <v-col cols="3" v-if="testResult && testResult[indexRef]==true">
             <strong class="green--text">{{ indexRef }} Passed</strong>

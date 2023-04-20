@@ -52,6 +52,7 @@ export default ({
     },
     postFileData: async ({ commit, dispatch }, { filePayload }) => {
       commit('setLoading', true);
+      commit('setFileData', {});
       const records = await dispatch(
         'element/uploadFiles',
         {

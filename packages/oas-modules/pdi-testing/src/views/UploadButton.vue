@@ -1,8 +1,9 @@
 <template>
     <div>
-        <v-btn class="text-none" :color="btnColor"
+        <v-btn class="text-none" color="secondary"
+        :disabled="!isEnable"
         @click="handleButtonClick(indexRef+'_upload_file_input')">
-            {{ $t(`${btnName}`) }}
+            {{ $t(`upload`) }}
         </v-btn>
     </div>
 </template>
@@ -22,18 +23,18 @@ export default {
       type: String,
       default: '',
     },
-    btnColor: {
-      type: String,
-      default: 'secondary',
-    },
-    btnName: {
-      type: String,
-      default: 'upload',
+    isEnable: {
+      type: Boolean,
+      default: false,
     },
   },
   methods: {
-    handleButtonClick() {
-      this.savePDIData();
+    handleButtonClick(inputRef) {
+      const element = this.$refs[inputRef];
+      element.click();
+    },
+    onFileSelected(uploadedFile) {
+      this.handleFileImport(uploadedFile, this.canId);
     },
   },
 };

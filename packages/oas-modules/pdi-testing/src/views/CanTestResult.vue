@@ -9,7 +9,11 @@
       <v-row>
         <v-col cols="3" md="2" sm="3">
           <uploadFileButton :indexRef="indexRef" :canId="canId"
+          :isEnable="barcode !== ''"
           :handleFileImport="handleFileImport"></uploadFileButton>
+          <viewButton class="mt-2" :indexRef="indexRef"
+          :isEnable="isFileUploaded" :canmasters="canmasters"
+          :barcode="barcode"></viewButton>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -41,10 +45,10 @@
         </v-col>
       </v-row>
       <v-row>
-          <v-col cols="3" v-if="testResult && testResult[indexRef]==false">
-            <strong class="red--text">{{ testResultMessage }}</strong>
+          <v-col cols="3" v-if="testResult == false">
+            <strong class="red--text">{{ indexRef }} Failed</strong>
           </v-col>
-          <v-col cols="3" v-if="testResult && testResult[indexRef]==true">
+          <v-col cols="3" v-if="testResult">
             <strong class="green--text">{{ indexRef }} Passed</strong>
           </v-col>
         </v-row>
@@ -55,20 +59,20 @@
 
 <script>
 import uploadFileButton from './UploadButton.vue';
+import viewButton from './ViewButton.vue';
 
 export default {
   name: 'pdi-can-test-result',
   components: {
     uploadFileButton,
+    viewButton,
   },
   props: {
     canmasters: {
       type: Array,
     },
     testResultMessage: String,
-    testResult: {
-      type: Object,
-    },
+    testResult: Boolean,
     indexRef: {
       type: String,
       default: '',
@@ -79,6 +83,14 @@ export default {
     canId: {
       type: String,
       default: '',
+    },
+    barcode: {
+      type: String,
+      default: '',
+    },
+    isFileUploaded: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
