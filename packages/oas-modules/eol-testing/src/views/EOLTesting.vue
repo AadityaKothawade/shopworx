@@ -157,10 +157,9 @@ export default {
           if (Number.isNaN(parshValue)) {
             parshValue = Number(csvValue.slice(0, -1));
           }
-          if (canList[index].isboolean) {
-            csvValue = canList[index][csvValue];
-            parshValue = isPassed;
-            isValid = isPassed;
+          if (canItem.isboolean && csvValue === canItem.expectedvalue) {
+            csvValue = canItem[csvValue];
+            isValid = true;
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -210,19 +209,19 @@ export default {
       canList.forEach((item) => {
         payloadList.push({
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,
-          parametername: item.parametername,
-          parametervalu: item.parametervalue,
-          parameterexpectedvalue: item.parameterexpectedvalue,
+          parametername: item.parameternname,
+          parametervalue: item.physicalValue,
+          parameterexpectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
-          status: item.parshValue ? 'OK' : 'NG',
+          status: item.isValid ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
-          channelnumber: item.channelnumber,
-          assetid: 10,
-          timestamp: new Date().getTime,
+          channelnumber: selectedTabId,
+          assetid: item.assetid,
+          timestamp: new Date().getTime(),
         });
       });
       this.saveEOLRecordsData({ payload: payloadList });

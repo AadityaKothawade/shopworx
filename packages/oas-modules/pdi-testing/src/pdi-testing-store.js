@@ -8,12 +8,14 @@ export default ({
     pdiCanMaster: [],
     pdiCheckListMaster: [],
     pdiVisualCheckMaster: [],
+    fileData: {},
   },
   mutations: {
     setLoading: set('loading'),
     setPdiCanMaster: set('pdiCanMaster'),
     setPdiVisualCheckMaster: set('pdiVisualCheckMaster'),
     setPdiCheckListMaster: set('pdiCheckListMaster'),
+    setFileData: set('fileData'),
   },
   actions: {
     fetchPdiCamsMasters: async ({ dispatch, commit }, linename) => {
@@ -77,17 +79,16 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    saveEOLRecordsData: async ({ dispatch, commit }, { payload }) => {
+    savePDICanRecordsData: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'cantestresult',
+          elementName: 'pditesting',
           payload,
         },
         { root: true },
       );
       if (records) {
-        commit('setCantestresult', records);
         commit('setLoading', false);
         return true;
       }
@@ -143,6 +144,7 @@ export default ({
     },
     postFileData: async ({ commit, dispatch }, { filePayload }) => {
       commit('setLoading', true);
+      commit('setFileData', {});
       const records = await dispatch(
         'element/uploadFiles',
         {
