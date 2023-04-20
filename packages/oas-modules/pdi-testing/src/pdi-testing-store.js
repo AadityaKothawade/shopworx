@@ -93,6 +93,54 @@ export default ({
       }
       return false;
     },
+    savePDICanMaster: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'cantestresult',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+    savePdiNGTestingMasters: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'cantestresult',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+    savePDIVisualCheckMaster: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'cantestresult',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
     postFileData: async ({ commit, dispatch }, { filePayload }) => {
       commit('setLoading', true);
       const records = await dispatch(

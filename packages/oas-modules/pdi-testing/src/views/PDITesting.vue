@@ -117,7 +117,8 @@ export default {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters']),
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters',
+      'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters']),
     handleStationClick(item) {
       this.selectedItem = item;
     },
