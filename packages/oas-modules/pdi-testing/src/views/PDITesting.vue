@@ -163,9 +163,59 @@ export default {
       );
     },
     saveVisualCheck() {
+      // remark
+      // status
+      // visualcheckimage
+      // parameterdetails
+      // parameternname
+      // serialno
+      // batterypackbarcode
+      // model
+      // variant
+      // customer
+      // stationname
+      // linename
+      // date
+      // shiftName
+      // holidayName
+      // isHoliday
+      // breakName
+      // isBreak
+      // shiftHour
+      // hour
+      // day
+      // week
+      // month
+      // year
       console.log(this.PDIVisualCheckMaster);
     },
     saveCheckList() {
+      /*
+      "tagName": "year",
+                "tagName": "month",
+                "tagName": "week",
+                "tagName": "day",
+                "tagName": "hour",
+                "tagName": "shiftHour",
+                "tagName": "isBreak",
+                "tagName": "breakName",
+                "tagName": "isHoliday",
+                "tagName": "holidayName",
+                "tagName": "shiftName",
+                "tagName": "date",
+                "tagName": "linename",
+                "tagName": "stationname",
+                "tagName": "customer",
+                "tagName": "variant",
+                "tagName": "model",
+                "tagName": "serialno",
+                "tagName": "batterypackbarcode",
+                "tagName": "checkpoint",
+                "tagName": "specifications",
+                "tagName": "checkingmethod",
+                "tagName": "status",
+                "tagName": "remark",
+      */
       console.log(this.PDIVisualCheckMaster);
     },
     async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedCanId) {

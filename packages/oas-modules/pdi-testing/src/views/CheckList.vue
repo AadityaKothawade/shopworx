@@ -59,16 +59,17 @@
         </v-card>
         <v-row class="mt-2">
                     <v-col cols="3" md="1" sm="3">
-                        <uploadFileButton :indexRef="indexRef"
-                        btnName="Save"
-                        :tabId="tabId" :savePDIData="saveCheckList">
-                        </uploadFileButton>
+                      <v-btn class="text-none" color="secondary"
+        @click="saveCheckList()">
+        Save
+        </v-btn>
                     </v-col>
                     <v-col cols="3" md="1" sm="3">
-                        <uploadFileButton :indexRef="indexRef" btnColor="error"
-                        btnName="Fail"
-                        :tabId="tabId" :savePDIData="saveCheckList">
-                        </uploadFileButton>
+                       
+                        <v-btn class="text-none" color="error"
+        @click="saveCheckList()">
+        Fail
+        </v-btn>
                     </v-col>
                 </v-row>
     </v-col>
