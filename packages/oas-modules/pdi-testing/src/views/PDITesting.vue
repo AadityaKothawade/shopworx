@@ -175,6 +175,7 @@ export default {
             stationname,
             linename,
             date: new Date().getTime(),
+            status,
           },
           ...value,
         });
