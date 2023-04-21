@@ -101,13 +101,12 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setCantestresult', records);
         commit('setLoading', false);
         return true;
       }
       return false;
     },
-    savePdiNGTestingMasters: async ({ dispatch, commit }, { payload }) => {
+    savePdiNGTrackingMasters: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',
         {

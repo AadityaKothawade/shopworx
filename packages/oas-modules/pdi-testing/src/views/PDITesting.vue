@@ -31,19 +31,19 @@
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
               :saveVisualCheck="saveVisualCheck"
               :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
-              ></VisualCheck>
+              :barcode="batteryPackBarCode"></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
               :saveCheckList="saveCheckList" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
               :PDICheckListMaster="PDICheckListMaster"
-              ></CheckList>
+              :barcode="batteryPackBarCode"></CheckList>
             </v-row>
             <v-row>
               <NGTracker v-if="selectedItem._id=='NG_TRACKER'"
-              :indexRef='selectedItem.modulename'
-              ></NGTracker>
+              :indexRef='selectedItem.modulename' :saveNGTracking="saveNGTracking"
+              :barcode="batteryPackBarCode"></NGTracker>
             </v-row>
           </v-col>
         </v-row>
@@ -55,6 +55,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 
 import MenuButton from './MenuButton.vue';
@@ -81,6 +82,7 @@ export default {
       PDICanMaster: [],
       PDICheckListMaster: [],
       PDIVisualCheckMaster: [],
+      assetid: null,
       moduleList: [
         {
           _id: 'CAN_TEST',
@@ -108,26 +110,8 @@ export default {
     await this.fetchPdiVisualCheckMasters(this.linename);
     await this.fetchPdiCheckListMasters(this.linename);
     this.PDICanMaster = this.pdiCanMaster;
-
-    this.pdiVisualCheckMaster.forEach((value, index) => {
-      this.PDIVisualCheckMaster.push({
-        ...{
-          remark: '',
-          index,
-        },
-        ...value,
-      });
-    });
-
-    this.pdiCheckListMaster.forEach((value, index) => {
-      this.PDICheckListMaster.push({
-        ...value,
-        ...{
-          status: index % 2 === 0,
-          index,
-        },
-      });
-    });
+    this.resetCheckList();
+    this.resetVisualCheck();
     this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
     [this.selectedItem] = this.moduleList;
   },
@@ -137,8 +121,9 @@ export default {
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters',
-      'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters',
+      'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData']),
+    ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
     },
@@ -165,91 +150,123 @@ export default {
         selectedCanId,
       );
     },
-    saveVisualCheck(status) {
+    async saveVisualCheck(status) {
       const stationname = localStorage.getItem('selectedSubAsset');
-      const linename = localStorage.getItem('linename');
       const payload = [];
       this.PDIVisualCheckMaster.forEach((value) => {
         payload.push({
           ...{
+            assetid: this.assetid,
             stationname,
-            linename,
-            date: new Date().getTime(),
+            linename: this.linename,
             status,
+            batterypackbarcode: this.batteryPackBarCode,
+            visualcheckimage: value.visualcheckimage,
+            parameterdetails: value.parameterdetails,
+            parameternname: value.parametername,
+            serialno: value.serialno,
+            model: value.model,
+            variant: value.variant,
+            customer: value.customer,
+          },
+        });
+      });
+      const apiStatus = await this.savePDIVisualCheckMaster({ payload });
+      if (apiStatus) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        });
+        this.resetVisualCheck();
+      }
+    },
+    resetVisualCheck() {
+      this.PDIVisualCheckMaster = [];
+      this.pdiVisualCheckMaster.forEach((value, index) => {
+        if (!this.assetid) {
+          this.assetid = value.assetid;
+        }
+        this.PDIVisualCheckMaster.push({
+          ...{
+            remark: '',
+            index,
           },
           ...value,
         });
       });
-      // remark
-      // status
-      // visualcheckimage
-      // parameterdetails
-      // parameternname
-      // serialno
-      // batterypackbarcode
-      // model
-      // variant
-      // customer
-      // stationname
-      // linename
-      // date
-      // shiftName
-      // holidayName
-      // isHoliday
-      // breakName
-      // isBreak
-      // shiftHour
-      // hour
-      // day
-      // week
-      // month
-      // year
-      console.log(this.PDIVisualCheckMaster);
-      console.log('payload', payload);
-      this.savePDIVisualCheckMaster({ payload });
     },
-    saveCheckList() {
+    resetCheckList() {
+      this.PDICheckListMaster = [];
+      this.pdiCheckListMaster.forEach((value, index) => {
+        if (!this.assetid) {
+          this.assetid = value.assetid;
+        }
+        this.PDICheckListMaster.push({
+          ...value,
+          ...{
+            status: index % 2 === 0,
+            index,
+          },
+        });
+      });
+    },
+    async saveCheckList() {
       const stationname = localStorage.getItem('selectedSubAsset');
-      const linename = localStorage.getItem('linename');
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
           ...{
+            assetid: this.assetid,
+            stationname,
+            linename: this.linename,
+            batterypackbarcode: this.batteryPackBarCode,
+            specifications: value.specifications,
+            status: value.status,
+            remark: value.remark,
+            serialno: value.serialno,
+            model: value.model,
+            variant: value.variant,
+            customer: value.customer,
+            checkpoint: value.checkpoint,
+            checkingmethod: value.checkingmethod,
+          },
+        });
+      });
+      const apiStatus = await this.savePDICheckListMaster({ payload });
+      if (apiStatus) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        });
+        this.resetCheckList();
+      }
+    },
+    async saveNGTracking(ngtrackers) {
+      const stationname = localStorage.getItem('selectedSubAsset');
+      const linename = localStorage.getItem('linename');
+      const payload = [];
+      ngtrackers.forEach((value) => {
+        payload.push({
+          ...{
             stationname,
             linename,
-            date: new Date().getTime(),
+            assetid: this.assetid,
+            batterypackbarcode: this.batteryPackBarCode,
           },
           ...value,
         });
       });
-      /*
-      "tagName": "year",
-                "tagName": "month",
-                "tagName": "week",
-                "tagName": "day",
-                "tagName": "hour",
-                "tagName": "shiftHour",
-                "tagName": "isBreak",
-                "tagName": "breakName",
-                "tagName": "isHoliday",
-                "tagName": "holidayName",
-                "tagName": "shiftName",
-                "tagName": "date",
-                "tagName": "linename",
-                "tagName": "stationname",
-                "tagName": "customer",
-                "tagName": "variant",
-                "tagName": "model",
-                "tagName": "serialno",
-                "tagName": "batterypackbarcode",
-                "tagName": "checkpoint",
-                "tagName": "specifications",
-                "tagName": "checkingmethod",
-                "tagName": "status",
-                "tagName": "remark",
-      */
-      console.log(this.PDIVisualCheckMaster);
-      this.savePDICheckListMaster({ payload });
+      const apiStatus = await this.savePdiNGTrackingMasters({ payload });
+      if (apiStatus) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        });
+      }
+      return apiStatus;
     },
     async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];

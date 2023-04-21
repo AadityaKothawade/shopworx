@@ -25,7 +25,7 @@
                                 <strong>{{ index+1 }}</strong>
                             </v-col>
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong>{{ item.parameternname }}</strong>
+                                <strong>{{ item.parameter }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong
@@ -43,8 +43,15 @@
                                     </v-col>
                                 </v-row>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pt-0">
-                                <v-textarea outlined v-model="item.remark"></v-textarea></v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                              <v-switch class="mb-0 mt-0 pb-0 pt-0"
+                              v-if="item.inputtype === 'Radio'"
+                              v-model="item.remark" inset></v-switch>
+                              <v-text-field class="v-text-width mr-3"
+                              v-if="item.inputtype === 'Text'" v-model="item.remark"
+                              outlined dense>
+                              </v-text-field>
+                            </v-col>
                             </v-row>
                             <v-divider></v-divider>
                         </v-col>
@@ -55,13 +62,13 @@
         </v-card>
         <v-row class="mt-2">
                         <v-col cols="3" md="1" sm="3">
-                          <v-btn class="text-none" color="secondary"
+                          <v-btn class="text-none" color="secondary" :disabled="!barcode"
                             @click="saveVisualCheck(true)">
                             Save
                           </v-btn>
                         </v-col>
                         <v-col cols="3" md="1" sm="3">
-                            <v-btn class="text-none" color="error"
+                            <v-btn class="text-none" color="error" :disabled="!barcode"
                               @click="saveVisualCheck(false)">
                               Fail
                           </v-btn>
@@ -84,6 +91,10 @@ export default {
     },
     PDIVisualCheckMaster: {
       type: Array,
+    },
+    barcode: {
+      type: String,
+      default: '',
     },
   },
   data() {
