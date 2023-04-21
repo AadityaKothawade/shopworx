@@ -249,7 +249,7 @@ export default {
                 "tagName": "remark",
       */
       console.log(this.PDIVisualCheckMaster);
-      this.savePDICheckListMaster(payload);
+      this.savePDICheckListMaster({ payload });
     },
     async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];

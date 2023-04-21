@@ -16,7 +16,6 @@
                             class="mb-0 mt-0 pt-0">{{ $t('checkPointMethod') }}</v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
                         </v-row>
-                        {{ PDICheckListMaster }}
                         <v-divider></v-divider>
                         <v-row class="mb-0 mt-2 pb-0 pt-0"
                         v-for="(item, index) in PDICheckListMaster"
@@ -61,10 +60,6 @@
           <v-col cols="3" md="1" sm="3">
             <v-btn class="text-none" color="secondary"
               @click="saveCheckList()">Save</v-btn>
-          </v-col>
-          <v-col cols="3" md="1" sm="3">
-            <v-btn class="text-none" color="error"
-              @click="saveCheckList()">Fail</v-btn>
           </v-col>
         </v-row>
     </v-col>
