@@ -21,7 +21,6 @@ export default ({
     fetchPdiCamsMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiCanMaster', []);
-      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -42,7 +41,6 @@ export default ({
     fetchPdiVisualCheckMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiVisualCheckMaster', []);
-      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -62,7 +60,6 @@ export default ({
     fetchPdiCheckListMasters: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       commit('setPdiCheckListMaster', []);
-      console.log(linename);
       const records = await dispatch(
         'element/getRecords',
         {

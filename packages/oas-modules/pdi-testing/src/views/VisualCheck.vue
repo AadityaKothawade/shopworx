@@ -71,13 +71,9 @@
 </template>
 
 <script>
-import uploadFileButton from './UploadButton.vue';
 
 export default {
   name: 'visual-check',
-  components: {
-    uploadFileButton,
-  },
   props: {
     indexRef: {
       type: String,

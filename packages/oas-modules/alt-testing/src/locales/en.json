@@ -16,5 +16,7 @@
   "physicalValue": "Physical Value",
   "okng": "OK/NG",
   "ok": "OK",
-  "ng": "NG"
+  "ng": "NG",
+  "altTestFailed": "ALT Test Failed",
+  "altTestPassed": "ALT Test Passed"
 }
