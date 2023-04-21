@@ -165,7 +165,7 @@ export default {
   },
   computed: {
     ...mapState('child-part-entry', ['loading', 'machineDetails']),
-    ...mapState('helper', ['serverTime', 'selectedSubAsset']),
+    ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
     ...mapGetters('child-part-entry', ['checklistToFill']),
     id() {
       return this.$route.params.id;
@@ -187,6 +187,7 @@ export default {
       'fetchChecklist',
       'createBulkRecords',
     ]),
+    ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
       this.disableSave = true;
@@ -218,10 +219,12 @@ export default {
         return false;
       }
       this.disableSave = false;
+      await this.getServerTime();
       this.cycleStart = new Date(this.serverTime).getTime();
       return true;
     },
     async save() {
+      await this.getServerTime();
       const cyclestarttime = this.cycleStart;
       const cycleendtime = new Date(this.serverTime).getTime();
       const cycletimeinms = cycleendtime - cyclestarttime;
@@ -252,6 +255,8 @@ export default {
         isdowntime,
         isrejection,
         sequence,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       delete cycletimeData._id;
       delete cycletimeData.machinedetails;

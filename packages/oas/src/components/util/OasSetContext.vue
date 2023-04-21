@@ -45,11 +45,14 @@
             label="Select Machine"
           ></v-autocomplete>
           <v-autocomplete
-            v-model="selectedOptr"
-            :items="operators"
             outlined
             dense
+            return-object
             label="Select Operator"
+            item-text="operatorname"
+            item-value="operatorname"
+            v-model="selectedOptr"
+            :items="operators"
           ></v-autocomplete>
       </v-card-text>
       <v-card-actions>
@@ -65,7 +68,7 @@
           class="text-none"
           color="primary"
           @click="save"
-          :disabled="!selectedAst && !selectedOptr"
+          :disabled="selectedOptr === null"
         >
           Save
         </v-btn>
@@ -107,7 +110,10 @@ export default {
     }
     const operators = await this.getRecords({ elementName: 'operator' });
     if (operators.length) {
-      this.operators = operators.map((op) => op.operatorname);
+      this.operators = operators.map((op) => ({
+        operatorname: op.operatorname,
+        operatorcode: op.operatorcode,
+      }));
     }
     // this.setOasLoading(false);
   },
@@ -146,17 +152,24 @@ export default {
     },
     selectedOptr: {
       get() {
+        if (this.selectedOperator !== null && typeof this.selectedOperator === 'string') {
+          return JSON.parse(this.selectedOperator);
+        }
         return this.selectedOperator;
       },
       set(val) {
+        if (val !== null && typeof val === 'string') {
+          val = JSON.parse(val);
+        }
         this.setSelectedOperator(val);
       },
     },
     buttonName() {
-      if (this.isContextSet) {
-        let btnText = `${this.selectedAst} | ${this.selectedOptr}`;
+      if (this.isContextSet && this.selectedOptr) {
+        const { operatorname } = this.selectedOptr;
+        let btnText = `${this.selectedAst} | ${operatorname}`;
         if (this.selectedSubAst && this.selectedSubAst !== 'null') {
-          btnText = `${this.selectedAst} | ${this.selectedSubAst} | ${this.selectedOptr}`;
+          btnText = `${this.selectedAst} | ${this.selectedSubAst} | ${operatorname}`;
         }
         return btnText;
       }
@@ -168,6 +181,8 @@ export default {
         if (this.assetKey === 'linename' && this.selectedAst) {
           filteredMac = this.allMachinesData.filter((mac) => mac.linename === this.selectedAsset);
           filteredMac = [...new Set(filteredMac.map((mac) => mac.machinename))];
+        } else {
+          filteredMac = [...new Set(this.allMachinesData.map((mac) => mac.machinename))];
         }
         if (!this.selectedSubAst && filteredMac.length) {
           [this.selectedSubAst] = filteredMac;
@@ -189,7 +204,7 @@ export default {
     save() {
       localStorage.setItem(this.assetKey, this.selectedAst);
       localStorage.setItem('selectedSubAsset', this.selectedSubAsset);
-      localStorage.setItem('selectedOperator', this.selectedOptr);
+      localStorage.setItem('selectedOperator', JSON.stringify(this.selectedOptr));
       // this.setSelectedAsset(this.selectedAsset);
       this.setIsContextSet(true);
       this.$emit('onSuccess');

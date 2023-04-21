@@ -51,7 +51,6 @@
           </v-col>
           <v-col cols="4">
             <v-text-field
-              autofocus
               outlined
               dense
               v-model="productCode"
@@ -205,7 +204,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('helper', ['serverTime', 'selectedSubAsset']),
+    ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
     ...mapState('child-part-entry', ['machineDetails']),
     id() {
       return this.$route.params.id;
@@ -220,11 +219,15 @@ export default {
     if (this.selectedPlan) {
       this.bomList = await this.fetchBomList(this.selectedPlan);
     }
+    await this.getServerTime();
     this.cycleStart = new Date(this.serverTime).getTime();
     if (sequence !== 1) {
       this.previousMachine = await this.fetchPreviousMachine((sequence - 1));
     }
     this.bomLoading = false;
+    setTimeout(() => {
+      this.$refs.productInput.focus();
+    }, 200);
   },
   methods: {
     ...mapActions('child-part-entry', [
@@ -237,6 +240,7 @@ export default {
       'fetchPreviousMachine',
       'fetchChecklist',
     ]),
+    ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
       const isProduced = await this.fetchChildPart(this.productCode);
@@ -288,13 +292,16 @@ export default {
         this.nextChildPart = this.$t('scanComplete');
       }
     },
-    scanChildPart() {
+    async scanChildPart() {
+      await this.getServerTime();
       this.cycleStart = new Date(this.serverTime).getTime();
       this.counter = 0;
       this.setNextPart(this.counter);
-      this.$refs.childPartInput.focus();
+      setTimeout(() => {
+        this.$refs.childPartInput.focus();
+      }, 200);
     },
-    scanNextPart() {
+    async scanNextPart() {
       if (this.childPartCode !== '') {
         let isValidChildPart = true;
         if (this.bomList[this.counter].isvalidate) {
@@ -302,6 +309,7 @@ export default {
             isValidChildPart = false;
           }
         }
+        await this.getServerTime();
         const childPartRow = {
           planid: this.selectedPlan.planid,
           partname: this.selectedPlan.partname,
@@ -320,6 +328,8 @@ export default {
           tool: this.bomList[this.counter].tool,
           timestamp: new Date(this.serverTime).getTime(),
           assetid: this.selectedPlan.assetid,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         };
         this.childPartData.push(childPartRow);
         this.childPartCode = '';
@@ -330,17 +340,18 @@ export default {
       }
       this.setNextPart(this.counter);
     },
-    reset() {
+    async reset() {
       this.productCode = '';
       this.childPartCode = '';
       this.counter = 0;
       this.childPartData = [];
-      this.$refs.productInput.focus();
-      this.cycleStart = new Date(this.serverTime).getTime();
+      setTimeout(() => {
+        this.$refs.productInput.focus();
+      }, 200);
       this.nextChildPart = '';
-      // this.setNextPart(this.counter);
     },
     async save() {
+      await this.getServerTime();
       const cyclestarttime = this.cycleStart;
       const cycleendtime = new Date(this.serverTime).getTime();
       const cycletimeinms = cycleendtime - cyclestarttime;
@@ -371,6 +382,8 @@ export default {
         isdowntime,
         isrejection,
         sequence,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       delete cycletimeData._id;
       delete cycletimeData.machinedetails;

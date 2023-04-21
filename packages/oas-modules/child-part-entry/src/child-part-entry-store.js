@@ -130,6 +130,7 @@ export default ({
       dispatch,
     }, planId) => {
       // const { plans } = state;
+      await dispatch('helper/getServerTime', null, { root: true });
       const { assetKey, selectedAsset, serverTime } = rootState.helper;
       const records = await dispatch(
         'element/updateRecordByQuery',
@@ -163,6 +164,7 @@ export default ({
       }
     },
     completePlan: async ({ rootState, commit, dispatch }, planId) => {
+      await dispatch('helper/getServerTime', null, { root: true });
       const { assetKey, selectedAsset, serverTime } = rootState.helper;
       const records = await dispatch(
         'element/updateRecordByQuery',
@@ -285,6 +287,7 @@ export default ({
       return created;
     },
     updateOnHoldRecordById: async ({ dispatch, commit, rootState }, { rec, ack }) => {
+      await dispatch('helper/getServerTime', null, { root: true });
       const { serverTime } = rootState.helper;
       const records = await dispatch(
         'element/updateRecordById',
@@ -326,7 +329,8 @@ export default ({
       rootState,
     }, { plan, code }) => {
       commit('setLoading', true);
-      const { serverTime } = rootState.helper;
+      await dispatch('helper/getServerTime', null, { root: true });
+      const { serverTime, selectedOperator } = rootState.helper;
       let { checklistToFill } = getters;
       checklistToFill = Object.values(checklistToFill);
       const tempChecklistData = [];
@@ -348,6 +352,8 @@ export default ({
         cl.customer = plan.customer;
         cl.productcreatedat = plan.createdTimestamp;
         cl.timestamp = new Date(serverTime).getTime();
+        cl.operatorname = selectedOperator.operatorname;
+        cl.operatorcode = selectedOperator.operatorcode;
         checklistData.push(cl);
       });
       const created = await dispatch(

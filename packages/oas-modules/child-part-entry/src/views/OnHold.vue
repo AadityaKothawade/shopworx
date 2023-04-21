@@ -122,7 +122,7 @@
           class="text-none"
           color="primary"
           @click="save"
-          :disabled="!onHoldData.length && !selectedReason"
+          :disabled="!selectedChildPart.length && !selectedReason"
           :loading="saving"
         >
         {{$t('save')}}
@@ -198,7 +198,7 @@ export default {
       selectedPlan: null,
       bomList: [],
       saving: false,
-      selectedChildPart: null,
+      selectedChildPart: [],
       selectedReason: null,
       remark: '',
       selectedRecord: null,
@@ -234,7 +234,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('helper', ['serverTime', 'selectedSubAsset']),
+    ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
     ...mapState('child-part-entry', ['machineDetails', 'holdReasons', 'onHoldData']),
     id() {
       return this.$route.params.id;
@@ -265,6 +265,7 @@ export default {
       'fetchOnHoldData',
       'updateOnHoldRecordById',
     ]),
+    ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async save() {
       const payload = [];
@@ -277,6 +278,7 @@ export default {
         customer,
       } = this.selectedPlan;
       const { reason, reasoncode, category } = this.selectedReason;
+      await this.getServerTime();
       this.selectedChildPart.forEach((data) => {
         const {
           childpartname,
@@ -309,6 +311,8 @@ export default {
           timestamp: new Date(this.serverTime).getTime(),
           assetid: this.selectedPlan.assetid,
           status: 'inProgress',
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       const ohRecord = await this.createBulkRecords({
