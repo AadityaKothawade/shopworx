@@ -114,7 +114,7 @@ export default ({
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'cantestresult',
+          elementName: 'pdingtracker',
           payload,
         },
         { root: true },
@@ -130,7 +130,23 @@ export default ({
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'cantestresult',
+          elementName: 'pdivisualcheck',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCantestresult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+    savePDICheckListMaster: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'pdichecklist',
           payload,
         },
         { root: true },

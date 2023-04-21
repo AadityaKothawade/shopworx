@@ -112,7 +112,7 @@ export default {
     this.pdiVisualCheckMaster.forEach((value, index) => {
       this.PDIVisualCheckMaster.push({
         ...{
-          remark: 'Hello',
+          remark: '',
           index,
         },
         ...value,
@@ -165,7 +165,20 @@ export default {
         selectedCanId,
       );
     },
-    saveVisualCheck() {
+    saveVisualCheck(status) {
+      const stationname = localStorage.getItem('selectedSubAsset');
+      const linename = localStorage.getItem('linename');
+      const payload = [];
+      this.PDIVisualCheckMaster.forEach((value) => {
+        payload.push({
+          ...{
+            stationname,
+            linename,
+            date: new Date().getTime(),
+          },
+          ...value,
+        });
+      });
       // remark
       // status
       // visualcheckimage
@@ -191,8 +204,23 @@ export default {
       // month
       // year
       console.log(this.PDIVisualCheckMaster);
+      console.log('payload', payload);
+      this.savePDIVisualCheckMaster(payload);
     },
     saveCheckList() {
+      const stationname = localStorage.getItem('selectedSubAsset');
+      const linename = localStorage.getItem('linename');
+      const payload = [];
+      this.PDICheckListMaster.forEach((value) => {
+        payload.push({
+          ...{
+            stationname,
+            linename,
+            date: new Date().getTime(),
+          },
+          ...value,
+        });
+      });
       /*
       "tagName": "year",
                 "tagName": "month",
@@ -220,6 +248,7 @@ export default {
                 "tagName": "remark",
       */
       console.log(this.PDIVisualCheckMaster);
+      this.savePDICheckListMaster(payload);
     },
     async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];

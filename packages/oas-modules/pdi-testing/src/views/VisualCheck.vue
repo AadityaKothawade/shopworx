@@ -56,13 +56,13 @@
         <v-row class="mt-2">
                         <v-col cols="3" md="1" sm="3">
                           <v-btn class="text-none" color="secondary"
-                            @click="saveVisualCheck()">
+                            @click="saveVisualCheck(true)">
                             Save
                           </v-btn>
                         </v-col>
                         <v-col cols="3" md="1" sm="3">
                             <v-btn class="text-none" color="error"
-                              @click="saveVisualCheck()">
+                              @click="saveVisualCheck(false)">
                               Fail
                           </v-btn>
                         </v-col>
