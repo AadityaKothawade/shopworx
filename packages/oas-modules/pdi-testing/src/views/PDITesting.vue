@@ -206,7 +206,7 @@ export default {
       // year
       console.log(this.PDIVisualCheckMaster);
       console.log('payload', payload);
-      this.savePDIVisualCheckMaster(payload);
+      this.savePDIVisualCheckMaster({ payload });
     },
     saveCheckList() {
       const stationname = localStorage.getItem('selectedSubAsset');
