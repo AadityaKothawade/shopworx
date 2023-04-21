@@ -70,41 +70,60 @@
       @beforeDownload="beforeDownload($event)"
       ref="html2Pdf"
       >
-        <section slot="pdf-content">
+        <section class="mt-2" slot="pdf-content">
             <v-row>
-              <v-col cols="4">
-                <img
-                  :src="`/assets/logo/shopworx-light.png`"
-                  contain
-                  height="52"
-                />
-              </v-col>
-              <v-col cols="4" >
-                <div style="margin-top: 20px;">
-                  <b> {{ $t('productCode') }} </b>: {{ productCode }}
-                </div>
-              </v-col>
-            </v-row>
-            <v-row v-for="(cl, k) in checklistData" :key="k">
-              <v-card class="mt-4 ml-3" width="98%">
+              <v-card width="100%">
                 <v-card-text>
                   <v-row>
-                    <v-col cols="6">
+                    <v-col cols="2">
+                      <img
+                        :src="`/assets/logo/shopworx-light.png`"
+                        contain
+                        height="52"
+                      />
+                    </v-col>
+                    <v-col cols="3" >
+                      <div style="margin-top: 20px;">
+                        <b> {{ $t('productCode') }} </b>: {{ productCode }}
+                      </div>
+                    </v-col>
+                    <v-col cols="3" >
+                      <div style="margin-top: 20px;">
+                        <b> {{ $t('model') }} </b>: {{ partDetails.model }}
+                      </div>
+                    </v-col>
+                    <v-col cols="3" >
+                      <div style="margin-top: 20px;">
+                        <b> {{ $t('customer') }} </b>: {{ partDetails.customer }}
+                      </div>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
+              </v-card>
+            </v-row>
+            <v-row v-for="cl in checklistData" :key="cl.machinename">
+              <v-card class="mt-4 ml-3 stageClass" width="98%">
+                <v-card-text>
+                  <v-row style="color: #fff">
+                    <v-col cols="4">
                       <b> {{ $t('stage') }} </b>: {{ cl.machinename }}
                     </v-col>
-                    <v-col cols="6">
+                    <v-col cols="4">
                       <b> {{ $t('productcreatedat') }} </b> : {{ cl.productcreatedat }}
+                    </v-col>
+                    <v-col cols="4">
+                      <b> {{ $t('lastUpdatedBy') }} </b> : {{ cl.operatorname }}
                     </v-col>
                   </v-row>
                 </v-card-text>
               </v-card>
               <v-card class="mt-1 ml-3 pb-4" width="98%">
                 <v-card-text>
-                  <v-row v-for="(value, key) in cl.data" :key="key">
+                  <v-row v-for="(value, key) in cl.data" :key="`${cl.machinename}-${key}`">
                     <v-row style="margin-top: 30px; margin-left: 10px;"
                     class="checklistHeader pa-2">{{ key }}</v-row>
                     <div style="width:100%;">
-                      <v-row v-for="item in value" :key="item.parameter"
+                      <v-row v-for="item in value" :key="`${cl.machinename}-${item.parameter}`"
                       style="margin-left: 10px; margin-top: 15px;">
                         <v-row>
                           <v-col cols="6">
@@ -159,7 +178,7 @@ export default {
   },
   computed: {
     ...mapState('checklistReport', ['loading', 'productDetails']),
-    ...mapGetters('checklistReport', ['checklistData']),
+    ...mapGetters('checklistReport', ['checklistData', 'partDetails']),
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -208,9 +227,9 @@ export default {
 
 <style>
 .checklistHeader{
-  background: green;
+  background: #53af50;
   color: #fff;
-  width: 100%;
+  max-width: 98%;
   font-weight: bold;
 }
 
@@ -222,5 +241,10 @@ export default {
   position: unset !important;
   background: #fff !important;
   width: 78vw !important;
+}
+
+.stageClass{
+  background: #354493 !important;
+  color: #fff;
 }
 </style>
