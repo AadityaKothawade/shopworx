@@ -13,7 +13,7 @@
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
-import BatteryPackAssembly from './BatteryPackAssembly.vue';
+import BatteryPackAssembly from './BatteryPackAssemblyStn-1.vue';
 
 export default {
   name: 'Index',

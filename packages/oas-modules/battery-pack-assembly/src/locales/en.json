@@ -4,5 +4,12 @@
   "batteryPack": "Battery Pack",
   "altLabel": "ALT Label",
   "type": "type",
-  "save": "Save"
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "childPart": "Child Part",
+  "torqueing": "Torqueing",
+  "sop": "SOP",
+  "error": "Error",
+  "skip": "Skip",
+  "done": "Done"
 }
