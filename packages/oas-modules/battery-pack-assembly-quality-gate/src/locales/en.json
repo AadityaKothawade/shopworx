@@ -1,0 +1,15 @@
+{
+  "batteryPackAssembly": "Battery Pack Assembly",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "altLabel": "ALT Label",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "childPart": "Child Part",
+  "torqueing": "Torqueing",
+  "sop": "SOP",
+  "error": "Error",
+  "skip": "Skip",
+  "done": "Done"
+}
