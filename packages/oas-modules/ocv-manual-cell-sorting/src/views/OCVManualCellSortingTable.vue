@@ -1,7 +1,7 @@
 <template>
   <div>
       <v-row class="pa-1 ma-0">
-          <v-col cols="12" md="6" sm="12" v-for="index in numberOfCols" :key="index">
+          <v-col cols="12" :key="index">
               <v-row class="pt-0 pb-0 mt-0 mb-0">
                   <v-col cols="2" md="2" sm="2" style="text-align: center;"
                   class="pt-0 pb-0 mt-0 mb-0">
@@ -23,7 +23,7 @@
           </v-col>
       </v-row>
       <v-row class="pa-0 ma-0">
-          <v-col cols="12" md="6" sm="12" class="pt-0 pb-0 mt-0 mb-0"
+          <v-col cols="12" class="pt-0 pb-0 mt-0 mb-0"
           v-for="item in cellSortingList" v-bind:key="item.index">
               <v-row class="pt-0 pb-0 mt-0 mb-0">
                   <v-col cols="2" md="2" sm="2"  style="text-align: center;"
@@ -75,31 +75,10 @@ export default {
     cellSortingList: Array,
     currentIndex: Number,
   },
-  data() {
-    return {
-      numberOfCols: 2,
-      window: {
-        width: 0,
-      },
-    };
-  },
   created() {
     setTimeout(() => this.$refs.textFields[0].focus(), 1000);
-    window.addEventListener('resize', this.handleResize);
-    this.handleResize();
-  },
-  destroyed() {
-    window.removeEventListener('resize', this.handleResize);
   },
   methods: {
-    handleResize() {
-      this.window.width = window.innerWidth;
-      if (this.window.width < 960) {
-        this.numberOfCols = 1;
-      } else {
-        this.numberOfCols = 2;
-      }
-    },
     hasDuplicates() {
       const tempMap = {};
       for (let i = 0; i < this.cellSortingList.length - 1; i += 1) {

@@ -191,6 +191,11 @@ export default {
       localStorage.setItem('selectedSubAsset', this.selectedSubAsset);
       localStorage.setItem('selectedOperator', this.selectedOptr);
       // this.setSelectedAsset(this.selectedAsset);
+      for (let i = 0; i < this.allMachinesData.length; i += 1) {
+        if (this.allMachinesData[i].machinename === this.selectedSubAsset) {
+          localStorage.setItem('selectedAssetId', this.allMachinesData[i].assetid);
+        }
+      }
       this.setIsContextSet(true);
       this.$emit('onSuccess');
       this.setContextDialog(false);
