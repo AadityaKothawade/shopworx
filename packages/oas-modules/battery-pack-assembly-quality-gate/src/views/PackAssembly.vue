@@ -18,7 +18,7 @@
                         </v-row>
                         <v-divider></v-divider>
                         <v-row class="mb-0 mt-2 pb-0 pt-0"
-                        v-for="(item, index) in PDICheckListMaster"
+                        v-for="(item, index) in packAssemblyRowItems"
                         :key="index">
                         <v-col cols="12">
                             <v-row>
@@ -30,7 +30,7 @@
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong
-                                v-for="(specification, indexDesc) in item.specifications.split('|')"
+                                v-for="(specification, indexDesc) in item.specifications"
                                 :key="index+'specification'+indexDesc">
                                 {{ specification }}</strong>
                             </v-col>
@@ -57,7 +57,7 @@
         <v-row class="mt-2">
           <v-col cols="3" md="1" sm="3">
             <v-btn class="text-none" color="secondary" :disabled="!barcode"
-              @click="saveCheckList()">Save</v-btn>
+              @click="savePackAssembly()">Save</v-btn>
           </v-col>
         </v-row>
     </v-col>
@@ -66,9 +66,9 @@
 <script>
 
 export default {
-  name: 'visual-check',
+  name: 'pack-assembly',
   props: {
-    PDICheckListMaster: {
+    packAssemblyRowItems: {
       type: Array,
     },
     barcode: {
@@ -79,7 +79,7 @@ export default {
       type: String,
       default: '',
     },
-    saveCheckList: {
+    savePackAssembly: {
       type: Function,
     },
   },

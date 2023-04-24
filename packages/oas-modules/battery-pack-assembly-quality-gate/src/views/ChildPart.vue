@@ -6,7 +6,7 @@
         </v-card-title>
       <v-divider></v-divider>
       <v-card-text class="pb-0">
-        <v-col v-for="item in childPartData" :key="item">
+        <v-col v-for="item in childPartData" :key="item.key">
             <v-row>
               <v-col cols="4" class="mt-1 pa-0">
                 <span><strong>{{ item.key }}</strong></span>
