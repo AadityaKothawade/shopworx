@@ -48,19 +48,19 @@
                             </v-col>
                             </v-row>
                             <v-row>
-                              <v-divider></v-divider>
-                            </v-row>
+                            <v-divider></v-divider>
+                          </v-row>
                         </v-col>
                       </v-row>
                     </v-col>
                 </v-row>
             </v-card-text>
         </v-card>
-        <v-row class="mt-2">
-          <v-col cols="3" md="1" sm="3">
-            <v-btn class="text-none" color="secondary" :disabled="!barcode"
-              @click="savePackAssembly()">Save</v-btn>
-          </v-col>
+        <v-row class="mt-2 ml-2 mb-0">
+          <v-btn class="text-none" color="secondary" :disabled="!barcode"
+            @click="saveData()">{{ $t('save') }}</v-btn>
+          <v-btn class="text-none ml-4" color="secondary" :disabled="!barcode"
+            @click="submitData()">{{ $t('submit') }}</v-btn>
         </v-row>
     </v-col>
 </template>
@@ -81,7 +81,10 @@ export default {
       type: String,
       default: '',
     },
-    savePackAssembly: {
+    saveData: {
+      type: Function,
+    },
+    submitData: {
       type: Function,
     },
   },

@@ -9,15 +9,13 @@
           <v-col cols="6" md="4" sm="6">
             <v-row>
               <v-col cols="12">
-                <strong>{{ $t('batteryPackAssembly') }}</strong>
+                <strong>{{ $t('packAssemblyQualityGate') }}</strong>
               </v-col>
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="batteryPackBarcode">
                 </v-text-field>
-                <span><strong>{{ $t('batteryPack') }}</strong></span>
-                <pre><strong>{{ batteryPackBarcode }}</strong></pre>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger LR</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
@@ -28,35 +26,16 @@
             </v-row>
           </v-col>
           <v-col cols="12" md="8" sm="12">
-            <v-row>
+            <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
-            <v-row>
-              <v-col class="pb-0">
-                <v-row v-if="selectedItem._id === 'PACK_ASSEMBLY'">
+            <v-row class="ml-2">
+              <v-col>
+                <v-row>
                   <pack-assembly :savePackAssembly="savePackAssembly" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
               :packAssemblyRowItems="packAssemblyRowItems"></pack-assembly>
-                </v-row>
-                <v-row v-else>
-                  <v-col cols="12" md="6" sm="6">
-                    <ChildPart :title="$t('childPart')" :childPartData="childPartData"></ChildPart>
-                  </v-col>
-                  <v-col cols="12" md="6" sm="6">
-                    <Torqueing :title="$t('torqueing')" :torqueingSuccess="'6'"
-                    :torqueingTotal="'18'" :torqueingError="'5'"></Torqueing>
-                  </v-col>
-                </v-row>
-                <Sop class="mt-4" :title="$t('sop')"
-                :imageList="imageList" v-if="selectedItem._id !== 'PACK_ASSEMBLY'"></Sop>
-                <v-row class="ma-4" v-if="selectedItem._id !== 'PACK_ASSEMBLY'">
-                  <v-btn class="text-none" color="secondary" @click="skipClick">
-                  {{ $t('skip') }}
-                </v-btn>
-                <v-btn class="text-none ml-4" color="secondary" @click="doneClick">
-                  {{ $t('done') }}
-                </v-btn>
                 </v-row>
               </v-col>
             </v-row>
@@ -71,18 +50,12 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
-import ChildPart from './ChildPart.vue';
-import Torqueing from './Torqueing.vue';
-import Sop from './Sop.vue';
 import MenuButton from './MenuButton.vue';
 import PackAssembly from './PackAssembly.vue';
 
 export default {
   name: 'battery-pack-assembly-quality-gate',
   components: {
-    ChildPart,
-    Torqueing,
-    Sop,
     MenuButton,
     PackAssembly,
   },
@@ -95,7 +68,7 @@ export default {
         },
         {
           _id: 'MODULE_LINKING',
-          modulename: 'Module linking',
+          modulename: 'Module Linking',
         },
         {
           _id: 'PACK_ASSEMBLY',
@@ -103,7 +76,7 @@ export default {
         },
         {
           _id: 'CRITICAL_TO_THERMAL',
-          modulename: 'Critical to thermal',
+          modulename: 'Critical to Thermal',
         },
         {
           _id: 'ELECTRICAL',
