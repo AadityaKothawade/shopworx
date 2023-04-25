@@ -47,13 +47,15 @@
                               <v-switch class="mb-0 mt-0 pb-0 pt-0"
                               v-if="item.inputtype === 'Radio'"
                               v-model="item.remark" inset></v-switch>
-                              <v-text-field class="v-text-width mr-3"
+                              <v-textarea class="v-text-width mr-3"
                               v-if="item.inputtype === 'Text'" v-model="item.remark"
                               outlined dense>
-                              </v-text-field>
+                              </v-textarea>
                             </v-col>
                             </v-row>
-                            <v-divider></v-divider>
+                            <v-row>
+                              <v-divider></v-divider>
+                            </v-row>
                         </v-col>
                         </v-row>
                     </v-col>
