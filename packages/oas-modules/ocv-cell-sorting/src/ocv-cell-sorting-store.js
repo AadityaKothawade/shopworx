@@ -5,12 +5,29 @@ export default ({
   state: {
     loading: false,
     cellSortingList: [],
+    cellGear: [],
   },
   mutations: {
+    setCellGear: set('cellGear'),
     setLoading: set('loading'),
     setCellSortingList: set('cellSortingList'),
   },
   actions: {
+    fetchCellGear: async ({ commit, dispatch }, linename) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cellgear',
+          query: `?query=linename=="${linename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCellGear', records);
+        return true;
+      }
+      return false;
+    },
     fetchCellSortingList: async ({ dispatch, commit }, { startDate, endDate }) => {
       commit('setLoading', true);
       commit('setCellSortingList', []);

@@ -82,7 +82,7 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
-
+import Constants from '../constant/ConstantString';
 export default {
   name: 'ocvCellShorting',
   components: {
@@ -104,6 +104,7 @@ export default {
     };
   },
   async created() {
+    await this.fetchCellGear();
     await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
@@ -145,7 +146,7 @@ export default {
     this.cellProductionList = this.cellSortingList;
   },
   computed: {
-    ...mapState('ocvCellSorting', ['loading', 'cellSortingList']),
+    ...mapState('ocvCellSorting', ['loading', 'cellSortingList', 'cellGear']),
     computedStartDateFormatted() {
       return this.formatDate(this.startDate);
     },
@@ -154,7 +155,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData']),
+    ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
     async reset() {
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       this.cellProductionList = this.cellSortingList;
@@ -188,6 +189,15 @@ export default {
         const fields = line.split(',');
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
+      for (const item of payload) {
+        for (const cell of this.cellGear) {
+          if (item.voltage > cell.minvoltage && item.voltage <= cell.maxvoltage) {
+            item.gear = cell.gear;
+            item.judgementresult = Constants.OK;
+            item.gearrange = ''.concat(cell.minvoltage.toString(), ' ~ ', cell.maxvoltage.toString());
+          }
+        }
+      }
       this.saveOcvRecordsData({ payload });
     },
     exportReport() {
