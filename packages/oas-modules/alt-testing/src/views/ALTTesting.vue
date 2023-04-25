@@ -16,8 +16,6 @@
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="batteryPackBarCode">
                 </v-text-field>
-                <span><strong>{{ $t('batteryPack') }}</strong></span>
-                <pre><strong>{{ batteryPackBarCode }}</strong></pre>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger LR</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('altLabel') }}</strong></span></div>

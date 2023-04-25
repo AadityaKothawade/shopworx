@@ -12,12 +12,10 @@
                 <strong>{{ $t('batteryPackAssembly') }}</strong>
               </v-col>
               <v-col cols="12">
-                <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
+                <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="batteryPackBarcode">
+                outlined dense v-model="packBarcode">
                 </v-text-field>
-                <span><strong>{{ $t('batteryPack') }}</strong></span>
-                <pre><strong>{{ batteryPackBarcode }}</strong></pre>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>Challenger LR</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
@@ -75,7 +73,7 @@ export default {
   },
   data() {
     return {
-      batteryPackBarcode: '1234567890-1234567890-1234567890-12',
+      packBarcode: '1234567890-1234567890-1234567890-12',
       childPartData: [
         {
           key: 'BMS',
@@ -83,7 +81,7 @@ export default {
         },
         {
           key: 'Smoke Detector',
-          value: '1234567890-1234567890-1234567890-12f',
+          value: '1234567890-1234567890-1234567890-12',
         },
       ],
       imageList: [
@@ -102,6 +100,8 @@ export default {
     skipClick() {
     },
     doneClick() {
+    },
+    printData() {
     },
   },
 };
