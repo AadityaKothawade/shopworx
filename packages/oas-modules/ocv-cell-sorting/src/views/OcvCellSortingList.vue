@@ -83,6 +83,7 @@ import {
   mapActions,
 } from 'vuex';
 import Constants from '../constant/ConstantString';
+
 export default {
   name: 'ocvCellShorting',
   components: {
@@ -90,6 +91,8 @@ export default {
   data() {
     return {
       productCode: null,
+      linename: null,
+      assetid: null,
       endDate: (new Date(Date.now() - (new Date())
         .getTimezoneOffset() * 60000))
         .toISOString().substr(0, 10),
@@ -104,7 +107,9 @@ export default {
     };
   },
   async created() {
-    await this.fetchCellGear();
+    this.linename = localStorage.getItem('linename');
+    this.assetid = localStorage.getItem('selectedAssetId');
+    await this.fetchCellGear(this.linename);
     await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
@@ -189,15 +194,23 @@ export default {
         const fields = line.split(',');
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
-      for (const item of payload) {
-        for (const cell of this.cellGear) {
-          if (item.voltage > cell.minvoltage && item.voltage <= cell.maxvoltage) {
+      for (let i = 0; i < payload.length; i += 1) {
+        payload[i].voltage = +payload[i].voltage;
+        payload[i].resistance = +payload[i].resistance;
+        const item = payload[0];
+        item.assetid = this.assetid;
+        for (let j = 0; j < this.cellGear.length; j += 1) {
+          const cell = this.cellGear[j];
+          let { voltage } = item;
+          voltage = +voltage;
+          if (voltage > cell.minvoltage && voltage <= cell.maxvoltage) {
             item.gear = cell.gear;
             item.judgementresult = Constants.OK;
             item.gearrange = ''.concat(cell.minvoltage.toString(), ' ~ ', cell.maxvoltage.toString());
           }
         }
       }
+      console.log(payload);
       this.saveOcvRecordsData({ payload });
     },
     exportReport() {
@@ -222,12 +235,13 @@ export default {
     exportJSONToCSV(cellRecords) {
       const arr = typeof cellRecords !== 'object' ? JSON.parse(cellRecords) : cellRecords;
       const str = `${Object.keys(arr[0])
-        .map((value) => `"${value}"`)
+        .map((value) => `${value}`)
         .join(',')}\r\n`;
       const csvContent = arr.reduce((st, next) => {
-        st += `${Object.values(next).map((value) => `'${value}'`).join(',')}\r\n`;
+        st += `${Object.values(next).map((value) => `${value}`).join(',')}\r\n`;
         return st;
       }, str);
+      console.log(csvContent);
       const element = document.createElement('a');
       element.href = `data:text/csv;charset=utf-8,${encodeURI(csvContent)}`;
       element.target = '_blank';

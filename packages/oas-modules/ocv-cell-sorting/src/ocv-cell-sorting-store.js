@@ -57,10 +57,11 @@ export default ({
         },
         { root: true },
       );
-      if (records && records.length) {
+      let apiStatus = false;
+      if (records) {
         commit('setCantestresult', records);
         commit('setLoading', false);
-        return true;
+        apiStatus = true;
       } else {
         commit('helper/setAlert', {
           show: true,
@@ -69,8 +70,8 @@ export default ({
         }, {
           root: true,
         });
-        return false;
       }
+      return apiStatus;
     },
   },
 });
