@@ -47,7 +47,9 @@
                               </v-text-field>
                             </v-col>
                             </v-row>
-                            <v-divider></v-divider>
+                            <v-row>
+                              <v-divider></v-divider>
+                            </v-row>
                         </v-col>
                       </v-row>
                     </v-col>
