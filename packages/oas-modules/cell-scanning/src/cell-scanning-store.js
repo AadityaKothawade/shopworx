@@ -66,15 +66,16 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-
-    fetchInProgressPlanList: async ({ dispatch, commit }) => {
+    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPlanningList', []);
+      let isStaus = false;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: '?query=status=="inProgress"',
+          query:
+          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -82,10 +83,12 @@ export default ({
         const planningList = records;
         commit('setPlanningList', planningList);
         commit('setLoading', false);
-        return true;
+        isStaus = true;
+      } else {
+        // show alert popup to indicate user to start the Plan for this station/machine.
       }
       commit('setLoading', false);
-      return false;
+      return isStaus;
     },
     fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
       commit('setLoading', true);

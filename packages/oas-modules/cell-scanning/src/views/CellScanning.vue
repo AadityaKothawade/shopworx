@@ -80,7 +80,11 @@ export default {
       this.moduleList = [];
       this.selectedItem = {};
       this.moduleBarcodeList = [];
-      await this.fetchInProgressPlanList();
+      this.stationname = localStorage.getItem('selectedSubAsset');
+      this.linename = localStorage.getItem('linename');
+      await this.fetchInProgressPlanList({
+        stationname: this.stationname, linename: this.linename,
+      });
       const plan = this.planningList[0];
       await this.fetchModulecellmaster({
         linename: plan.linename,
