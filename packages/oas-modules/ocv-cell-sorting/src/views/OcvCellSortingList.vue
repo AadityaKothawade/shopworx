@@ -51,6 +51,9 @@
               <v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" outlined x-small class="mr-2"
+                  @click="reset()">
+                  <v-icon small color="darken-2">mdi mdi-refresh</v-icon></v-btn>
+                  <v-btn color="primary" outlined x-small class="mr-2"
                   @click="handleButtonClick('import_ocv_sort_file_input')">
                   {{ $t('import') }}</v-btn>
                   <input type="file" class="d-none" ref="import_ocv_sort_file_input"
