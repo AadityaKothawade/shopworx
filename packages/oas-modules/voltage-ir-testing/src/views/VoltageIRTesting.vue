@@ -10,8 +10,6 @@
                 outlined dense v-model="modulebarcode"
                 @change="getModule()">
                 </v-text-field>
-                <span class="text-wrap"><strong>{{ $t('moduleBarCode') }}</strong></span>
-                <pre><strong>{{ modulebarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ $t('challengerLR') }}</strong></pre>
               </v-col>
