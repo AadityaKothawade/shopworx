@@ -57,7 +57,7 @@
                   @click="handleButtonClick('import_ocv_sort_file_input')">
                   {{ $t('import') }}</v-btn>
                   <input type="file" class="d-none" ref="import_ocv_sort_file_input"
-                  @change="onFileSelected">
+                  @change="onFileSelected" @click="resetFileUploader">
                   <v-btn color="primary" outlined x-small @click="exportReport()">
                     {{ $t('export') }}</v-btn>
                 </v-card-title>
@@ -112,6 +112,7 @@ export default {
   async created() {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
+    this.stationname = localStorage.getItem('selectedSubAsset');
     await this.fetchCellGear(this.linename);
     await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
@@ -190,20 +191,26 @@ export default {
         e.target.result,
       );
     },
+    resetFileUploader() {
+      this.$refs.import_ocv_sort_file_input.value = '';
+    },
     convertCSVtoJSON(input) {
       const lines = input.split('\n');
-      const header = lines[0].split(',');
+      const header = lines[0].replaceAll('\r', '').split(',');
       const payload = lines.slice(1).map((line) => {
+        line = line.replaceAll('\r', '');
         const fields = line.split(',');
         return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
       });
-      for (let i = 0; i < payload.length; i += 1) {
-        payload[i].voltage = +payload[i].voltage;
-        payload[i].resistance = +payload[i].resistance;
+      for (let payloadIndex = 0; payloadIndex < payload.length; payloadIndex += 1) {
+        payload[payloadIndex].voltage = +payload[payloadIndex].voltage;
+        payload[payloadIndex].resistance = +payload[payloadIndex].resistance;
         const item = payload[0];
         item.assetid = this.assetid;
-        for (let j = 0; j < this.cellGear.length; j += 1) {
-          const cell = this.cellGear[j];
+        item.linename = this.linename;
+        item.stationname = this.stationname;
+        for (let cellGearIndex = 0; cellGearIndex < this.cellGear.length; cellGearIndex += 1) {
+          const cell = this.cellGear[cellGearIndex];
           let { voltage } = item;
           voltage = +voltage;
           if (voltage > cell.minvoltage && voltage <= cell.maxvoltage) {
@@ -213,7 +220,6 @@ export default {
           }
         }
       }
-      console.log(payload);
       this.saveOcvRecordsData({ payload });
     },
     exportReport() {
@@ -244,7 +250,6 @@ export default {
         st += `${Object.values(next).map((value) => `${value}`).join(',')}\r\n`;
         return st;
       }, str);
-      console.log(csvContent);
       const element = document.createElement('a');
       element.href = `data:text/csv;charset=utf-8,${encodeURI(csvContent)}`;
       element.target = '_blank';

@@ -59,9 +59,15 @@ export default ({
       );
       let apiStatus = false;
       if (records) {
-        commit('setCantestresult', records);
         commit('setLoading', false);
         apiStatus = true;
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        }, {
+          root: true,
+        });
       } else {
         commit('helper/setAlert', {
           show: true,
