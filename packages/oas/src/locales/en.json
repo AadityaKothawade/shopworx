@@ -290,6 +290,7 @@
     "batteryPackAssembly": "Battery Pack Assembly",
     "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
     "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
+    "batteryModuleQualityGate": "Battery Module Quality Gate",
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
