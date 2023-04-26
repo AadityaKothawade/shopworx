@@ -22,6 +22,7 @@ import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import ALTTesting from '@shopworx/alt-testing';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
+import BatteryModuleQualityGate from '@shopworx/battery-module-quality-gate';
 import PDITesting from '@shopworx/pdi-testing';
 import store from './store';
 import router from './router';
@@ -142,6 +143,12 @@ Vue.use(PDITesting, {
 });
 
 Vue.use(BatteryPackAssemblyQualityGate, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryModuleQualityGate, {
   router,
   store,
   i18n,
