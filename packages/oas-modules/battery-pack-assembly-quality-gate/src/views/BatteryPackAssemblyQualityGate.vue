@@ -55,7 +55,7 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
-import MenuButton from './MenuButton.vue';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import PackAssembly from './PackAssembly.vue';
 import Dialog from './Dialog.vue';
 

@@ -1,5 +1,5 @@
 {
-  "packAssemblyQualityGate": "Pack Assembly - Quality Date",
+  "batteryModuleQualityGate": "Battery Module Quality Gate",
   "batteryPackBarcode": "Battery Pack Barcode",
   "batteryPack": "Battery Pack",
   "type": "type",
