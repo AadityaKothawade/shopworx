@@ -1,8 +1,7 @@
 {
-  "batteryPackAssembly": "Battery Pack Assembly",
+  "batteryPackAssemblyStn1": "Battery Pack Assembly Stn-1",
   "packBarcode": "Pack Barcode",
   "batteryPack": "Battery Pack",
-  "altLabel": "ALT Label",
   "type": "type",
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
