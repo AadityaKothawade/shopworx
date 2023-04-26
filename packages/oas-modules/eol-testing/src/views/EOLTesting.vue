@@ -3,7 +3,7 @@
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col>
@@ -17,14 +17,13 @@
               <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
                 <v-row>
                   <v-col cols="6" md="3" sm="4">
-                <strong>{{ $t('eolTesting') }}</strong>
                 <pre><strong>{{ $t('batteryPack') }}</strong></pre>
                 <v-text-field class="v-text-width mr-3"
                 @change = 'getBatteryPack($event, tabItem.id)'
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger IV</strong></pre>
+                <pre><strong>{{ plan.linename }}</strong></pre>
               </v-col>
               <v-col cols="12" md="9" sm="12" class="pa-0">
                   <v-card-text>
@@ -48,6 +47,11 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="'Please stert plane or select a valid machine'"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
   </v-flex>
 </template>
 <script>
@@ -58,11 +62,13 @@ import {
 } from 'vuex';
 
 import EOLTestResult from './EOLTestResult.vue';
+import Dialog from './Dialog.vue';
 
 export default {
   name: 'eol-testing',
   components: {
     EOLTestResult,
+    Dialog,
   },
   data() {
     return {
@@ -88,30 +94,43 @@ export default {
       },
       ],
       testResult: { 'Re Power Test': true },
+      plan: {},
+      dialog: false,
     };
   },
   async created() {
     await this.fetchCamsMasters();
-    this.canmasterMapList = await this.setCanMasterData(this.canmasters);
-    const tabListMap = {};
-    this.tabs.forEach((tab) => {
-      tabListMap[tab.id] = {
-        ...{
-          ...{ batteryPackBarCode: '' },
-          ...{
-            canParameterList: this.canmasterMapList ? { ...this.canmasterMapList } : {},
-          },
-        },
-      };
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    const response = await this.fetchInProgressPlanList({
+      stationname: this.stationname, linename: this.linename,
     });
-    this.tabCanmasterMap = tabListMap;
+    if (response) {
+      this.plan = this.planning;
+      this.canmasterMapList = await this.setCanMasterData(this.canmasters);
+      const tabListMap = {};
+      this.tabs.forEach((tab) => {
+        tabListMap[tab.id] = {
+          ...{
+            ...{ batteryPackBarCode: '' },
+            ...{
+              canParameterList: this.canmasterMapList ? { ...this.canmasterMapList } : {},
+            },
+          },
+        };
+      });
+      this.tabCanmasterMap = tabListMap;
+    } else {
+      this.dialog = true;
+    }
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData']),
+    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData']),
+    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData',
+      'fetchInProgressPlanList']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
@@ -211,6 +230,14 @@ export default {
       const payloadList = [];
       canList.forEach((item) => {
         payloadList.push({
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          stationname: this.plan.stationname,
+          linename: this.plan.linename,
+          assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
@@ -223,7 +250,6 @@ export default {
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
-          assetid: item.assetid,
           timestamp: new Date().getTime(),
         });
       });

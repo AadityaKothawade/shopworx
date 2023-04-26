@@ -14,5 +14,7 @@
   "checkPoint": "Check Point",
   "openClosed": "Open/Closed",
   "action": "Action",
-  "issueDescription": "Issue Description"
+  "issueDescription": "Issue Description",
+  "okay": "Okay",
+  "alert": "Alert"
 }

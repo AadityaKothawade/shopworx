@@ -3,7 +3,7 @@
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col cols="6" md="3" sm="4">
@@ -14,7 +14,7 @@
               outlined dense>
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>Challenger IV</strong></pre>
+            <pre><strong>{{ plan.linename }}</strong></pre>
           </v-col>
           <v-col cols="12" md="9" sm="12">
             <v-row class="mt-1">
@@ -49,6 +49,11 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="'Please stert plane or select a valid machine'"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
   </v-flex>
 </template>
 <script>
@@ -63,6 +68,7 @@ import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
 import CheckList from './CheckList.vue';
 import NGTracker from './NGTracker.vue';
+import Dialog from './Dialog.vue';
 
 export default {
   name: 'pdi-testing',
@@ -72,6 +78,7 @@ export default {
     VisualCheck,
     NGTracker,
     CanTest,
+    Dialog,
   },
   data() {
     return {
@@ -102,27 +109,38 @@ export default {
         },
       ],
       selectedItem: {},
+      plan: {},
+      dialog: false,
     };
   },
   async created() {
+    this.stationname = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    await this.fetchPdiCamsMasters(this.linename);
-    await this.fetchPdiVisualCheckMasters(this.linename);
-    await this.fetchPdiCheckListMasters(this.linename);
-    this.PDICanMaster = this.pdiCanMaster;
-    this.resetCheckList();
-    this.resetVisualCheck();
-    this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
-    [this.selectedItem] = this.moduleList;
+    const response = await this.fetchInProgressPlanList({
+      stationname: this.stationname, linename: this.linename,
+    });
+    if (response) {
+      this.plan = this.planning;
+      await this.fetchPdiCamsMasters(this.linename);
+      await this.fetchPdiVisualCheckMasters(this.linename);
+      await this.fetchPdiCheckListMasters(this.linename);
+      this.PDICanMaster = this.pdiCanMaster;
+      this.resetCheckList();
+      this.resetVisualCheck();
+      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
+      [this.selectedItem] = this.moduleList;
+    } else {
+      this.dialog = true;
+    }
   },
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
-      'fileData']),
+      'fileData', 'planning']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters',
       'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
-      'postFileData', 'savePDICanRecordsData']),
+      'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -151,23 +169,24 @@ export default {
       );
     },
     async saveVisualCheck(status) {
-      const stationname = localStorage.getItem('selectedSubAsset');
       const payload = [];
       this.PDIVisualCheckMaster.forEach((value) => {
         payload.push({
           ...{
-            assetid: this.assetid,
-            stationname,
-            linename: this.linename,
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            stationname: this.plan.stationname,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
             status,
             batterypackbarcode: this.batteryPackBarCode,
             visualcheckimage: value.visualcheckimage,
             parameterdetails: value.parameterdetails,
             parameternname: value.parametername,
             serialno: value.serialno,
-            model: value.model,
-            variant: value.variant,
-            customer: value.customer,
           },
         });
       });
@@ -212,22 +231,23 @@ export default {
       });
     },
     async saveCheckList() {
-      const stationname = localStorage.getItem('selectedSubAsset');
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
           ...{
-            assetid: this.assetid,
-            stationname,
-            linename: this.linename,
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            stationname: this.plan.stationname,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
             batterypackbarcode: this.batteryPackBarCode,
             specifications: value.specifications,
             status: value.status,
             remark: value.remark,
             serialno: value.serialno,
-            model: value.model,
-            variant: value.variant,
-            customer: value.customer,
             checkpoint: value.checkpoint,
             checkingmethod: value.checkingmethod,
           },
@@ -244,15 +264,18 @@ export default {
       }
     },
     async saveNGTracking(ngtrackers) {
-      const stationname = localStorage.getItem('selectedSubAsset');
-      const linename = localStorage.getItem('linename');
       const payload = [];
       ngtrackers.forEach((value) => {
         payload.push({
           ...{
-            stationname,
-            linename,
-            assetid: this.assetid,
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            stationname: this.plan.stationname,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
             batterypackbarcode: this.batteryPackBarCode,
           },
           ...value,
@@ -327,6 +350,14 @@ export default {
       const payloadList = [];
       currentCans.forEach((item) => {
         payloadList.push({
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          stationname: this.plan.stationname,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
           batterypackbarcode: this.batteryPackBarCode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
@@ -338,7 +369,6 @@ export default {
           canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
-          assetid: item.assetid,
           timestamp: new Date().getTime(),
         });
       });

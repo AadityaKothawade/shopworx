@@ -10,7 +10,7 @@ export default ({
     latestBarcode: {},
     barcodedata: false,
     ocvModuleList: [],
-    planningList: [],
+    planning: {},
     modulecellmaster: [],
   },
   mutations: {
@@ -19,7 +19,7 @@ export default ({
     setLatestBarcodes: set('latestBarcode'),
     setBarcodedata: set('barcodedata'),
     setOcvModuleList: set('ocvModuleList'),
-    setPlanningList: set('planningList'),
+    setPlanning: set('planning'),
     setModulecellmaster: set('modulecellmaster'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
@@ -68,8 +68,7 @@ export default ({
     },
     fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      commit('setPlanningList', []);
-      let isStaus = false;
+      commit('setPlanning', {});
       const records = await dispatch(
         'element/getRecords',
         {
@@ -80,15 +79,12 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        const planningList = records;
-        commit('setPlanningList', planningList);
+        commit('setPlanning', records[0]);
         commit('setLoading', false);
-        isStaus = true;
-      } else {
-        // show alert popup to indicate user to start the Plan for this station/machine.
+        return true;
       }
       commit('setLoading', false);
-      return isStaus;
+      return false;
     },
     fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
       commit('setLoading', true);

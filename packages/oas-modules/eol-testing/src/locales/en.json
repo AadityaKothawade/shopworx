@@ -14,5 +14,7 @@
   "physicalValue": "Physical Value",
   "okng": "OK/NG",
   "ok": "OK",
-  "ng": "NG"
+  "ng": "NG",
+  "okay": "Okay",
+  "alert": "Alert"
 }
