@@ -54,12 +54,24 @@
           <v-btn
           small color="secondary"
           :disabled="item.status === 'notStarted'"
+          v-if="productionTrigger === 'CHILDPART'"
           @click="$router.push({
             name: 'childPart',
             params: { id: item.planid }
           })">
             <v-icon left small>mdi-note</v-icon>
             Child Part
+          </v-btn>
+          <v-btn
+          small color="secondary"
+          :disabled="item.status === 'notStarted'"
+          v-else
+          @click="$router.push({
+            name: 'productionChecklist',
+            params: { id: item.planid }
+          })">
+            <v-icon left small>mdi-note</v-icon>
+            CHECKLIST
           </v-btn>
         </v-col>
       </v-row>
@@ -142,8 +154,11 @@ export default {
     this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
-    ...mapState('child-part-entry', ['loading', 'plans']),
+    ...mapState('child-part-entry', ['loading', 'plans', 'machineDetails']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
+    productionTrigger() {
+      return this.machineDetails.productiontrigger.toUpperCase().trim() || 'childpart';
+    },
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'

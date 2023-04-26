@@ -4,15 +4,29 @@
   "partName": "Part Name",
   "model": "Model",
   "productCode": "Product Code",
+  "customer": "Customer",
+  "scanComplete": "Scan Complete.",
   "nextPart": "Next part to scan",
   "childPartCode": "Child Part Code",
   "save": "Save",
   "clear": "Clear",
   "remove": "Remove",
+  "onHold": "On Hold",
+  "selectChildPart": "Select Child Part",
+  "selectReason": "Select Reason",
+  "remark": "Remark",
+  "closeIssue": "Close Issue",
+  "update": "Update",
+  "acknowledgement": "Do you want to close the issue for - '{childpartname}' ?",
+  "acknowledgeIssue": "Issues found! Please acknowledge.",
+  "redirectToOnHold": "Redirecting to check issues.",
   "success": {
-    "recordCreated": "Records created successfully."
+    "recordCreated": "Records created successfully.",
+    "recordUpdated": "Records updated successfully."
   },
   "error": {
-    "recordCreationError": "Error while creating records."
+    "recordCreationError": "Error while creating records.",
+    "recordUpdationError": "Error while updating records.",
+    "alreadyProduced": "Data already entered."
   }
 }

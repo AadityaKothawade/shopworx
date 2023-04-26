@@ -16,6 +16,7 @@
 		"@shopworx/assets": "^4.5.8",
 		"@shopworx/calibration-app": "^4.5.8",
 		"@shopworx/checklist-report": "^4.5.8",
+		"@shopworx/traceability-report": "^4.5.8",
 		"@shopworx/cron": "^4.5.8",
 		"@shopworx/data-visualizer": "^4.5.8",
 		"@shopworx/downtime-log": "^4.5.8",
