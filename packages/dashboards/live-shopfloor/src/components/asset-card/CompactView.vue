@@ -50,6 +50,7 @@
     <v-expansion-panel-content :color="`${color} darken-2`">
       <div v-if="machineStat === 'UP'" class="mx-n2">
         <div
+          v-if="availabilityText"
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #beffba"
         >
@@ -57,6 +58,7 @@
           {{ availabilityText }}
         </div>
         <div
+          v-if="performanceText"
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
         >
@@ -64,6 +66,7 @@
           {{ performanceText }}
         </div>
         <div
+          v-if="qualityText"
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
         >
