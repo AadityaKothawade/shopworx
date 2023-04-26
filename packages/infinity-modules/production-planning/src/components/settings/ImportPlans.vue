@@ -120,6 +120,11 @@ export default {
         tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
         required: true,
         emgTagType: 'date',
+      }, {
+        tagName: 'comments',
+        tagDescription: 'Comments',
+        required: false,
+        emgTagType: 'string',
       }],
     };
   },
