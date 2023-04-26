@@ -7,12 +7,14 @@ export default ({
     canmasters: [],
     fileData: {},
     cantestresult: [],
+    planning: {},
   },
   mutations: {
     setLoading: set('loading'),
     setCanmasters: set('canmasters'),
     setFileData: set('fileData'),
     setCantestresult: set('cantestresult'),
+    setPlanning: set('planning'),
   },
   actions: {
     fetchCamsMasters: async ({ dispatch, commit }) => {
@@ -72,6 +74,26 @@ export default ({
           root: true,
         });
       }
+    },
+    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPlanning', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query:
+          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 });

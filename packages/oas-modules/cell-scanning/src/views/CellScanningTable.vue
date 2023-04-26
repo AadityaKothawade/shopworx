@@ -1,5 +1,5 @@
 <template>
-    <div class="mt-10">
+    <v-col>
         <v-row>
             <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
@@ -43,12 +43,13 @@
                         </v-text-field></strong>
                     </v-col>
                     <v-col cols="1" md="1" sm="1" class="pa-0">
-                      <v-icon size="20" @click="clearField(item.index)">mdi-delete</v-icon>
+                      <v-icon size="20"
+                      @click="clearField(item.index,item.cellBarcode)">mdi-delete</v-icon>
                     </v-col>
                 </v-row>
             </v-col>
         </v-row>
-      </div>
+      </v-col>
 </template>
 
 <script>
@@ -94,9 +95,11 @@ export default {
         setTimeout(() => this.$refs.textFields[0].focus(), 100);
       }
     },
-    clearField(index) {
-      this.onValueChange('', index);
-      this.$refs.textFields[index].focus();
+    clearField(index, barcode) {
+      if (barcode !== '') {
+        this.onValueChange('', index);
+        this.$refs.textFields[index].focus();
+      }
     },
   },
 };

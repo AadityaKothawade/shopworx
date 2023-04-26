@@ -18,5 +18,7 @@
   "ok": "OK",
   "ng": "NG",
   "altTestFailed": "ALT Test Failed",
-  "altTestPassed": "ALT Test Passed"
+  "altTestPassed": "ALT Test Passed",
+  "okay": "Okay",
+  "alert": "Alert"
 }

@@ -1,12 +1,12 @@
 <template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col cols="3" md="2" sm="4">
             <v-row>
-              <v-col cols="12">
+              <v-col>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ $t('challengerIR') }}</strong></pre>
+                <pre><strong>{{ plan.linename }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -15,13 +15,16 @@
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               :handleStationClick="handleStationClick"></menu-button>
             </v-row>
-            <v-row class="ml-4 mr-4" v-if="cellScaningList !== []">
-              <CellScanningTable :selectedModule="selectedItem" :cellScaningList="cellScaningList"
+            <v-row class="ml-4 mr-4 mt-8">
+              <CellScanningTable v-if="cellScaningList.length !== 0"
+              :selectedModule="selectedItem" :cellScaningList="cellScaningList"
               :onValueChange="handleCellScanning">
               </CellScanningTable>
+            </v-row>
+            <v-row>
               <v-divider></v-divider>
             </v-row>
-            <v-row class="ml-2 mt-5 mb-5">
+            <v-row class="ml-2 mt-5 mb-0 mr-2">
               <v-btn @click="saveModule()"
               color="secondary" >{{ $t('save') }}</v-btn>
             </v-row>
@@ -29,7 +32,12 @@
         </v-row>
       </v-card-text>
     </v-card>
-</template>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="'Please stert plane or select a valid machine'"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
+  </template>
 <script>
 import {
   mapState,
@@ -40,12 +48,14 @@ import {
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
+import Dialog from './Dialog.vue';
 
 export default {
   name: 'ocvCellShorting',
   components: {
     MenuButton,
     CellScanningTable,
+    Dialog,
   },
   data() {
     return {
@@ -55,6 +65,8 @@ export default {
       moduleList: [],
       selectedItem: {},
       moduleBarcodeList: [],
+      plan: {},
+      dialog: false,
     };
   },
   async created() {
@@ -62,7 +74,7 @@ export default {
   },
   computed: {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
-      'planningList', 'modulecellmaster']),
+      'planning', 'modulecellmaster']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -82,27 +94,31 @@ export default {
       this.moduleBarcodeList = [];
       this.stationname = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
-      await this.fetchInProgressPlanList({
+      const response = await this.fetchInProgressPlanList({
         stationname: this.stationname, linename: this.linename,
       });
-      const plan = this.planningList[0];
-      await this.fetchModulecellmaster({
-        linename: plan.linename,
-        customer: plan.customer,
-        variant: plan.variant,
-      });
-      this.modulecellmaster.forEach((value, index) => {
-        this.moduleList.push({
-          ...{
-            isFilled: false,
-            index,
-          },
-          ...value,
+      if (response) {
+        this.plan = this.planning;
+        await this.fetchModulecellmaster({
+          linename: this.plan.linename,
+          customer: this.plan.customer,
+          variant: this.plan.variant,
         });
-      });
-      [this.selectedItem] = this.moduleList;
-      this.cellCountPerModule = this.selectedItem.numberofcells;
-      this.cellScaningList = this.setCellScaningList();
+        this.modulecellmaster.forEach((value, index) => {
+          this.moduleList.push({
+            ...{
+              isFilled: false,
+              index,
+            },
+            ...value,
+          });
+        });
+        [this.selectedItem] = this.moduleList;
+        this.cellCountPerModule = this.selectedItem?.numberofcells;
+        this.cellScaningList = this.setCellScaningList();
+      } else {
+        this.dialog = true;
+      }
     },
     async saveCurrentRecords() {
       if (this.barcodedata) {
@@ -119,8 +135,14 @@ export default {
           const cells = this.moduleWiseCellScaningList[module.index];
           cells.forEach((cell) => {
             const item = {
-              linename: module.linename,
-              stationname: Constants.CELL_SCANNING,
+              planid: this.plan.planid,
+              lineplanid: this.plan.lineplanid,
+              customer: this.plan.customer,
+              model: this.plan.model,
+              variant: this.plan.variant,
+              stationname: this.plan.stationname,
+              assetid: this.plan.assetid,
+              linename: this.plan.linename,
               gear: cell.gear,
               cellbarcode: cell.cellBarcode,
               packbarcode: this.moduleBarcodeList[module.index].packbarcode,
@@ -128,10 +150,6 @@ export default {
               status: cell.judgementresult,
               datetime: dateStr + timeStr,
               timestamp: dateTimestamp,
-              assetid: module.assetid,
-              customer: module.customer,
-              model: module.model,
-              variant: module.variant,
               modulename: module.modulename,
             };
             cellPayload.push(item);

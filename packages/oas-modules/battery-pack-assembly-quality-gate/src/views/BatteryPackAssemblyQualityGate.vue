@@ -3,7 +3,7 @@
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col cols="6" md="4" sm="6">
@@ -17,7 +17,7 @@
                 outlined dense v-model="batteryPackBarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger LR</strong></pre>
+                <pre><strong>{{ plan.linename }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -43,6 +43,11 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="'Please stert plane or select a valid machine'"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
   </v-flex>
 </template>
 <script>
@@ -52,12 +57,14 @@ import {
 } from 'vuex';
 import MenuButton from './MenuButton.vue';
 import PackAssembly from './PackAssembly.vue';
+import Dialog from './Dialog.vue';
 
 export default {
   name: 'battery-pack-assembly-quality-gate',
   components: {
     MenuButton,
     PackAssembly,
+    Dialog,
   },
   data() {
     return {
@@ -111,31 +118,29 @@ export default {
         status: false,
         inputtype: 'Radio',
       }],
-      batteryPackBarcode: '1234567890-1234567890-1234567890-12',
-      childPartData: [
-        {
-          key: 'BMS',
-          value: '1234567890-1234567890-1234567890-12',
-        },
-        {
-          key: 'Smoke Detector',
-          value: '1234567890-1234567890-1234567890-12f',
-        },
-      ],
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-      ],
+      batteryPackBarcode: '',
+      plan: {},
+      dialog: false,
     };
   },
-  created() {
-    [this.selectedItem] = this.moduleList;
+  async created() {
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    const response = await this.fetchInProgressPlanList({
+      stationname: this.stationname, linename: this.linename,
+    });
+    if (response) {
+      this.plan = this.planning;
+      [this.selectedItem] = this.moduleList;
+    } else {
+      this.dialog = true;
+    }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading']),
+    ...mapState('batteryPackAssembly', ['loading', 'planning']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', []),
+    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList']),
     handleStationClick(item) {
       this.selectedItem = item;
     },

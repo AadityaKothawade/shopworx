@@ -6,6 +6,7 @@
   "type": "Type",
   "voltage": "Voltage",
   "ir": "IR (Ω)",
-  "challengerLR": "Challenger LR",
-  "save": "Save"
+  "save": "Save",
+  "okay": "Okay",
+  "alert": "Alert"
 }

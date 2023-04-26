@@ -1,9 +1,12 @@
 {
   "packAssemblyQualityGate": "Pack Assembly - Quality Date",
+  "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
   "batteryPackBarcode": "Battery Pack Barcode",
   "batteryPack": "Battery Pack",
   "type": "type",
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
-  "submit": "Submit"
+  "submit": "Submit",
+  "okay": "Okay",
+  "alert": "Alert"
 }

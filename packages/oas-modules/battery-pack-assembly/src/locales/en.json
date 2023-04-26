@@ -11,5 +11,7 @@
   "sop": "SOP",
   "error": "Error",
   "skip": "Skip",
-  "done": "Done"
+  "done": "Done",
+  "okay": "Okay",
+  "alert": "Alert"
 }

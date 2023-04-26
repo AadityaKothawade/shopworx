@@ -1,5 +1,5 @@
 <template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col cols="6" md="3" sm="12">
@@ -11,7 +11,7 @@
                 @change="getModule()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ $t('challengerLR') }}</strong></pre>
+                <pre><strong>{{ plan.linename }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
@@ -40,6 +40,11 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="'Please stert plane or select a valid machine'"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
 </template>
 <script>
 import {
@@ -52,12 +57,14 @@ import socketioclient from 'socket.io-client';
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
 import ConstantString from '../constant/ConstantString';
+import Dialog from './Dialog.vue';
 
 export default {
   name: 'voltageIRTesting',
   components: {
     MenuButton,
     CellScanningTable,
+    Dialog,
   },
   data() {
     return {
@@ -69,74 +76,89 @@ export default {
       isComplete: false,
       disabledSaveButton: true,
       changeValueIndex: null,
+      plan: {},
+      dialog: false,
     };
   },
   async created() {
-    this.socket = socketioclient.connect('http://localhost:11090');
-    this.socket.on('connect', () => {
-      console.log('Connect');
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    const response = await this.fetchInProgressPlanList({
+      stationname: this.stationname, linename: this.linename,
     });
-    this.socket.on('update_virtesting', (data) => {
-      if (!this.isComplete || this.changeValueIndex !== null) {
-        const today = new Date();
-        let month = today.getMonth() + 1;
-        month = month < 10 ? `0${month}` : month;
-        let date = today.getDate();
-        date = date < 10 ? `0${date}` : date;
-        const dateStr = `${today.getFullYear()}-${month}-${date} `;
-        const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-        const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
-        && data.voltage < this.selectedModuleItem.virmaxvoltage)
-          ? ConstantString.OK : ConstantString.NOTOK;
-        const tempCheckPointData = {
-          linename: this.selectedModuleItem.linename,
-          stationname: ConstantString.VIRTESTER,
-          packbarcode: this.moduleBarCode.packbarcode,
-          modulebarcode: this.moduleBarCode.modulebarcode,
-          status: voltageStatus,
-          voltage: data.voltage,
-          resistance: data.resistance,
-          datetime: dateStr + timeStr,
-          customer: this.selectedModuleItem.customer,
-          model: this.selectedModuleItem.model,
-          variant: this.selectedModuleItem.variant,
-          checkpointnumber: this.moduleCheckPointdata.length + 1,
-          modulename: this.selectedModuleItem.modulename,
-          assetid: this.selectedModuleItem.assetid,
-        };
-        if (this.changeValueIndex !== null) {
-          this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
-          this.moduleCheckPointdata = [...this.moduleCheckPointdata];
-          this.changeValueIndex = null;
+    if (response) {
+      this.plan = this.planning;
+      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket.on('connect', () => {
+        console.log('Connect');
+      });
+      this.socket.on('update_virtesting', (data) => {
+        if (!this.isComplete || this.changeValueIndex !== null) {
+          const today = new Date();
+          let month = today.getMonth() + 1;
+          month = month < 10 ? `0${month}` : month;
+          let date = today.getDate();
+          date = date < 10 ? `0${date}` : date;
+          const dateStr = `${today.getFullYear()}-${month}-${date} `;
+          const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+          const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
+          && data.voltage < this.selectedModuleItem.virmaxvoltage)
+            ? ConstantString.OK : ConstantString.NOTOK;
+          const tempCheckPointData = {
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            stationname: this.plan.stationname,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+            packbarcode: this.moduleBarCode.packbarcode,
+            modulebarcode: this.moduleBarCode.modulebarcode,
+            status: voltageStatus,
+            voltage: data.voltage,
+            resistance: data.resistance,
+            datetime: dateStr + timeStr,
+            checkpointnumber: this.moduleCheckPointdata.length + 1,
+            modulename: this.selectedModuleItem.modulename,
+          };
+          if (this.changeValueIndex !== null) {
+            this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
+            this.moduleCheckPointdata = [...this.moduleCheckPointdata];
+            this.changeValueIndex = null;
+          } else {
+            this.moduleCheckPointdata.push(tempCheckPointData);
+          }
+        } else if (this.isComplete && !this.disabledSaveButton) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Please save checkpoint data',
+          });
         } else {
-          this.moduleCheckPointdata.push(tempCheckPointData);
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Please scan another module barcode',
+          });
         }
-      } else if (this.isComplete && !this.disabledSaveButton) {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'Please save checkpoint data',
-        });
-      } else {
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'Please scan another module barcode',
-        });
-      }
-      if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
-        this.isComplete = true;
-        this.disabledSaveButton = false;
-      }
-    });
+        if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
+          this.isComplete = true;
+          this.disabledSaveButton = false;
+        }
+      });
+    } else {
+      this.dialog = true;
+    }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode']),
+    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
+      'planning']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
-      'fetchModuleBarcode']),
+      'fetchModuleBarcode', 'fetchInProgressPlanList']),
     getData() {
       this.moduleList = [];
       this.moduleCheckPointList.forEach((element, i) => {

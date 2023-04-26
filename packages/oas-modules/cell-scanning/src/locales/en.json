@@ -4,6 +4,7 @@
   "barcode": "Bar Code",
   "gear": "Gear",
   "type": "Type",
-  "challengerIR": "Challenger IR",
-  "save": "Save"
+  "save": "Save",
+  "okay": "Okay",
+  "alert": "Alert"
 }

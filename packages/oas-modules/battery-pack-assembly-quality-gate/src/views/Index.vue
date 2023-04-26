@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('batteryPackAssembly')}}
+        {{$t('batteryPackAssemblyQualityGate')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
