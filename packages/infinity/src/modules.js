@@ -40,6 +40,7 @@ import ProductionPlanningVista from '@shopworx/production-planning-vista';
 import ReceivingProductionVista from '@shopworx/receiving-production-vista';
 import ManpowerLog from '@shopworx/manpower-log';
 import ChecklistReport from '@shopworx/checklist-report';
+import TraceabilityReport from '@shopworx/traceability-report';
 import Machine from '@shopworx/machine';
 import store from './store';
 import router from './router';
@@ -279,6 +280,12 @@ Vue.use(ReceivingProductionVista, {
 });
 
 Vue.use(ChecklistReport, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TraceabilityReport, {
   router,
   store,
   i18n,
