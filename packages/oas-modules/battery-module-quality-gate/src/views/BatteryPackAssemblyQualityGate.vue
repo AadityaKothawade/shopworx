@@ -33,9 +33,9 @@
             <v-row class="ml-2">
               <v-col>
                 <v-row>
-                  <pack-assembly :savePackAssembly="savePackAssembly" :key="selectedItem._id"
-              :indexRef='selectedItem.modulename'
-              :packAssemblyRowItems="packAssemblyRowItems"></pack-assembly>
+                  <BatteryAssemblyChecklist :savePackAssembly="savePackAssembly"
+                  :key="selectedItem._id" :indexRef='selectedItem.modulename'
+                  :packAssemblyRowItems="packAssemblyRowItems"></BatteryAssemblyChecklist>
                 </v-row>
               </v-col>
             </v-row>
@@ -51,13 +51,13 @@ import {
   mapActions,
 } from 'vuex';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
-import PackAssembly from './PackAssembly.vue';
+import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/BatteryAssemblyChecklist.vue';
 
 export default {
   name: 'battery-pack-assembly-quality-gate',
   components: {
     MenuButton,
-    PackAssembly,
+    BatteryAssemblyChecklist,
   },
   data() {
     return {
