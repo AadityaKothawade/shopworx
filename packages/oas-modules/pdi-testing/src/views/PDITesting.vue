@@ -51,7 +51,7 @@
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
-      :message="'Please stert plane or select a valid machine'"
+      :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
@@ -68,7 +68,7 @@ import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
 import CheckList from './CheckList.vue';
 import NGTracker from './NGTracker.vue';
-import Dialog from './Dialog.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'pdi-testing',

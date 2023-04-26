@@ -51,7 +51,7 @@
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
-      :message="'Please stert plane or select a valid machine'"
+      :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
@@ -64,7 +64,7 @@ import {
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
 import Sop from './Sop.vue';
-import Dialog from './Dialog.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'battery-pack-assembly-stn-1',

@@ -34,7 +34,7 @@
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
-      :message="'Please stert plane or select a valid machine'"
+      :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </template>
@@ -48,7 +48,7 @@ import {
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
-import Dialog from './Dialog.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'ocvCellShorting',
