@@ -17,6 +17,9 @@
     <template #event="{ event }">
       <div>
         <strong>{{ event.planid }}</strong>
+        {{ event.model }}
+        {{ event.variant }}
+        {{ event.customer }}
         {{ event.linename }}
         {{ event.partname }}
       </div>

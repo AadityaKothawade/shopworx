@@ -434,10 +434,10 @@ export default ({
       return [];
     },
 
-    fetchModel: async ({ dispatch }, { model }) => {
+    fetchModel: async ({ dispatch }, { partname }) => {
       const payload = {
         elementName: 'partmatrix',
-        query: `?query=model=="${encodeURIComponent(model)}"`,
+        query: `?query=partname=="${encodeURIComponent(partname)}"`,
       };
       const partMatrixRecords = await dispatch(
         'element/getRecords',
