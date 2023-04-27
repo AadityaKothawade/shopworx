@@ -45,7 +45,7 @@
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
-      :message="'Please stert plane or select a valid machine'"
+      :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
@@ -60,7 +60,7 @@ import {
 import socketioclient from 'socket.io-client';
 import ALTTestResult from './ALTTestResult.vue';
 import ALTTestPhotos from './ALTTestPhotos.vue';
-import Dialog from './Dialog.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'alt-testing',

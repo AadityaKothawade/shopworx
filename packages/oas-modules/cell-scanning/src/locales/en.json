@@ -6,5 +6,6 @@
   "type": "Type",
   "save": "Save",
   "okay": "Okay",
-  "alert": "Alert"
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
 }

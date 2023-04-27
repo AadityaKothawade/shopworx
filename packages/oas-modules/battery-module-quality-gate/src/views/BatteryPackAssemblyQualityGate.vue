@@ -3,7 +3,7 @@
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
     </template>
-    <v-card>
+    <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
           <v-col cols="6" md="4" sm="6">
@@ -17,7 +17,7 @@
                 outlined dense v-model="batteryPackBarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>Challenger LR</strong></pre>
+                <pre><strong>{{ plan.linename }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -45,6 +45,11 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <Dialog v-else
+      :title="$t('alert')"
+      :message="$t('inProgrssPlanningErrorMessage')"
+      :btnText="$t('okay')"
+      :dialog="dialog"></Dialog>
   </v-flex>
 </template>
 <script>
@@ -54,12 +59,14 @@ import {
 } from 'vuex';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/BatteryAssemblyChecklist.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'battery-pack-assembly-quality-gate',
   components: {
     MenuButton,
     BatteryAssemblyChecklist,
+    Dialog,
   },
   data() {
     return {
@@ -88,38 +95,22 @@ export default {
       selectedItem: {},
       packAssemblyRowItems: [],
       batteryPackBarcode: '1234567890-1234567890-1234567890-12',
-      childPartData: [
-        {
-          key: 'BMS',
-          value: '1234567890-1234567890-1234567890-12',
-        },
-        {
-          key: 'Smoke Detector',
-          value: '1234567890-1234567890-1234567890-12f',
-        },
-      ],
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-      ],
+      plan: {},
+      dialog: false,
     };
   },
   async created() {
-    [this.selectedItem] = this.moduleList;
     this.stationname = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machinename = localStorage.getItem('machinename');
     const response = await this.fetchInProgressPlanList({
       stationname: this.stationname, linename: this.linename,
     });
-    await this.fetchCheckmaster(this.stationname);
     if (response) {
       this.plan = this.planning;
       [this.selectedItem] = this.moduleList;
     } else {
       this.dialog = true;
     }
-    this.packAssemblyRowItems = this.checkmaster;
   },
   computed: {
     ...mapState('batteryPackAssembly', ['loading']),

@@ -42,7 +42,7 @@
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
-      :message="'Please stert plane or select a valid machine'"
+      :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
 </template>
@@ -57,7 +57,7 @@ import socketioclient from 'socket.io-client';
 import MenuButton from './MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
 import ConstantString from '../constant/ConstantString';
-import Dialog from './Dialog.vue';
+import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'voltageIRTesting',
@@ -73,6 +73,7 @@ export default {
       moduleList: [],
       selectedModuleItem: {},
       modulebarcode: '',
+      packbarcode: '',
       isComplete: false,
       disabledSaveButton: true,
       changeValueIndex: null,
@@ -153,12 +154,12 @@ export default {
   },
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
-      'planning']),
+      'planning', 'moduleStatusList']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList']),
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules']),
     getData() {
       this.moduleList = [];
       this.moduleCheckPointList.forEach((element, i) => {
@@ -239,6 +240,38 @@ export default {
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
       });
+      if (this.packbarcode === '') {
+        this.packbarcode = this.moduleBarCode.packbarcod;
+        await this.fetchAllModules({
+          siteid: this.moduleBarCode.siteId,
+          packbarcodeVal: this.moduleBarCode.packbarcode,
+        });
+        const invalidModuleList = [];
+        this.moduleCheckPointList.forEach((module) => {
+          this.moduleStatusList.forEach((_module) => {
+            if (module.modulename === _module.modulename
+            && _module.status === 'NOTOK') {
+              invalidModuleList.push(module.modulename);
+            }
+          });
+        });
+        if (invalidModuleList !== []) {
+          let errorMessage = '';
+          if (invalidModuleList.length === 1) {
+            errorMessage = `${invalidModuleList} is invalid module`;
+          } else {
+            errorMessage = `${invalidModuleList} are invalid modules`;
+          }
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: errorMessage,
+          });
+        }
+      }
+      if (this.packbarcode !== this.moduleBarCode.packbarcod) {
+        console.log('Pack barcode is not same as previous');
+      }
       this.getData();
     },
     async handleVoltage(index) {

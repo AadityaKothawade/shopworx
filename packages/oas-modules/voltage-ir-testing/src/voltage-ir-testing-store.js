@@ -6,6 +6,7 @@ export default ({
   state: {
     loading: false,
     moduleBarCode: {},
+    moduleStatusList: [],
     moduleCheckPointList: [],
     planning: {},
   },
@@ -14,6 +15,7 @@ export default ({
     setModuleCheckPointList: set('moduleCheckPointList'),
     setModuleBarCode: set('moduleBarCode'),
     setPlanning: set('planning'),
+    setModuleStatusList: set('moduleStatusList'),
   },
   actions: {
     fetchModuleBarcode: async ({ dispatch, commit }, payload) => {
@@ -37,7 +39,7 @@ export default ({
     },
     fetchModuleCheckPointList: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      commit('moduleCheckPointList', []);
+      commit('setModuleCheckPointList', []);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -82,6 +84,25 @@ export default ({
       );
       if (records && records.length) {
         commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchAllModules: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setModuleStatusList', []);
+      const records = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'virmodulevalidation',
+          payload,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setModuleStatusList', JSON.parse(records).reportData);
         commit('setLoading', false);
         return true;
       }
