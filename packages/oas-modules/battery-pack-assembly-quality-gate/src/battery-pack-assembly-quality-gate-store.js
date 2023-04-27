@@ -34,6 +34,22 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    submitCheckmaster: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'batterypackqualitygate',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCheckmasterResult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
     saveCheckmaster: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',

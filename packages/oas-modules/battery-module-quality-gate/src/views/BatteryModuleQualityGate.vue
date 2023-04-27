@@ -12,9 +12,9 @@
                 <strong>{{ $t('packAssemblyQualityGate') }}</strong>
               </v-col>
               <v-col cols="12">
-                <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
+                <span><strong>{{ $t('modulebarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="batteryPackBarcode">
+                outlined dense v-model="modulebarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.linename }}</strong></pre>
@@ -35,7 +35,7 @@
                 <v-row>
                   <BatteryAssemblyChecklist :savePackAssembly="savePackAssembly"
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
-                  :barcode="batteryPackBarcode"
+                  :barcode="modulebarcode"
                   :saveData="savePackAssembly" :submitData="submitPackAssembly"
                   :packAssemblyRowItems="packAssemblyRowItems"></BatteryAssemblyChecklist>
                 </v-row>
@@ -95,7 +95,7 @@ export default {
       ],
       selectedItem: {},
       packAssemblyRowItems: [],
-      batteryPackBarcode: '1234567890-1234567890-1234567890-12',
+      modulebarcode: '1234567890-1234567890-1234567890-12',
       plan: {},
       dialog: false,
       machinename: null,
@@ -121,7 +121,7 @@ export default {
   },
   methods: {
     ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
-      'saveCheckmaster']),
+      'saveCheckmaster', 'submitCheckmaster']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -130,26 +130,28 @@ export default {
     skipClick() {
     },
     async submitPackAssembly() {
-      const payload = [];
+      let qulityStatus = true;
       this.packAssemblyRowItems.forEach((value) => {
-        payload.push({
-          assetid: this.plan.assetid,
-          machinename: this.stationname,
-          checklisttype: value.checklisttype,
-          parameter: value.checklisttype,
-          standards: value.standards,
-          group: value.group,
-          acceptancecriteria: value.acceptancecriteria,
-          planid: this.plan.planid,
-          model: this.plan.model,
-          linename: this.plan.linename,
-          value: value.status,
-          remark: value.remark,
-          batterypackbarcode: this.batteryPackBarCode,
-          variant: this.plan.variant,
-        });
+        if (value.inputtype === 'Radio' && qulityStatus) {
+          qulityStatus = qulityStatus ? value.status : qulityStatus;
+        } else if (value.inputtype === 'TEXT' && qulityStatus) {
+          qulityStatus = qulityStatus ? true : qulityStatus;
+        }
       });
-      const apiStatus = await this.saveCheckmaster({ payload });
+      const payload = {
+        assetid: this.plan.assetid,
+        linename: this.plan.linename,
+        stationname: this.stationname,
+        machinename: this.stationname,
+        customer: this.plan.customer,
+        variant: this.plan.variant,
+        model: this.plan.model,
+        modulebarcode: this.modulebarcode,
+        // TODO: fetch packbard by previous station API
+        packbarcode: 'fetch packbard by previous station API',
+        qualityresult: qulityStatus ? 'OK' : 'NOTOK',
+      };
+      const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
         this.setAlert({
           show: true,
@@ -175,7 +177,7 @@ export default {
           linename: this.plan.linename,
           value: value.status,
           remark: value.remark,
-          batterypackbarcode: this.batteryPackBarCode,
+          modulebarcode: this.modulebarcode,
           variant: this.plan.variant,
         });
       });
