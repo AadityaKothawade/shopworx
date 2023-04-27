@@ -20,6 +20,7 @@
           :items="lines"
           v-model="selectedLine"
           label="Select line"
+          @change="onLineChange"
         ></v-select>
         <v-text-field
           label="Downtime duration (greater than)"
@@ -46,11 +47,22 @@ export default {
     return {
       menu: false,
       selectedLine: '',
-      downtimeDuration: 0,
     };
   },
   computed: {
-    ...mapState('curing', ['line', 'duration', 'lines']),
+    ...mapState('curing', {
+      line: 'line',
+      duration: 'duration',
+      lines: 'lines',
+    }),
+    downtimeDuration: {
+      get() {
+        return this.duration;
+      },
+      set(value) {
+        this.setDuration(value);
+      },
+    },
   },
   watch: {
     menu(val) {
@@ -63,6 +75,9 @@ export default {
   methods: {
     ...mapActions('curing', ['fetchCuringPlans']),
     ...mapMutations('curing', ['setLine', 'setDuration']),
+    onLineChange() {
+      this.$emit('line-change', this.selectedLine);
+    },
     save() {
       this.setLine(this.selectedLine);
       this.setDuration(this.downtimeDuration);
