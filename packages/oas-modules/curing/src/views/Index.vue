@@ -24,7 +24,7 @@
         >
           Last refreshed at: {{ lastRefreshedAt }}
         </v-btn>
-        <curing-filters />
+        <curing-filters v-on:line-change="onLineChange"/>
       </template>
       <template v-else>
         Curing
@@ -74,17 +74,20 @@ export default {
     await this.fetchLines();
     await this.fetchMolds();
     const line = localStorage.getItem('curingLine');
-    const duration = localStorage.getItem('downtimeDuration');
+    const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
     if (line && this.lines.includes(line)) {
       this.setLine(line);
     } else {
       this.setLine(this.lines[0]);
     }
-    if (duration) {
-      this.setDuration(duration);
-    } else {
-      this.setDuration(20);
+    if (!downtimeconfig) {
+      const dtConfig = this.lines.map((element) => ({
+        line: element,
+        duration: 20,
+      }));
+      localStorage.setItem('downtimeconfig', JSON.stringify(dtConfig));
     }
+    this.setDuration(this.getDowntimeDuration());
     this.fetching = false;
   },
   computed: {
@@ -105,13 +108,46 @@ export default {
     fetchPlanDetails() {
       this.$refs.view.init();
     },
+    getDowntimeDuration() {
+      const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
+      const index = downtimeconfig.findIndex((obj) => obj.line === this.line);
+      if (index !== -1) {
+        return downtimeconfig[index].duration;
+      }
+      return 20;
+    },
+    updateDowntimeConfig() {
+      const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
+      const indexToUpdate = downtimeconfig.findIndex((obj) => obj.line === this.line);
+      const duration = this.getDowntimeDuration();
+      this.setDuration(duration);
+      if (indexToUpdate !== -1) {
+        downtimeconfig.forEach((obj, index) => {
+          if (index === indexToUpdate) {
+            obj.duration = duration;
+            obj.active = true;
+            this.setDuration(duration);
+          } else {
+            obj.active = false;
+          }
+        });
+        localStorage.setItem('downtimeconfig', JSON.stringify(downtimeconfig));
+      }
+    },
+    onLineChange(line) {
+      this.setLine(line);
+      const duration = this.getDowntimeDuration();
+      this.setDuration(duration);
+    },
   },
   watch: {
     line() {
       localStorage.setItem('curingLine', this.line);
+      this.updateDowntimeConfig();
+      this.$emit('line-changed', this.line);
     },
     duration() {
-      localStorage.setItem('downtimeDuration', this.duration);
+      this.updateDowntimeConfig();
     },
   },
 };
