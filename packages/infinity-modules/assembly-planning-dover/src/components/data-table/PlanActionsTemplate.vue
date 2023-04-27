@@ -13,7 +13,7 @@
           v-bind="attrs"
           v-if="inProgress || notStarted"
           @click="$router.push({
-            name: 'editAssemblyPlan',
+            name: 'editAssemblyPlanDover',
             params: { id: planId },
           })"
         >
@@ -29,7 +29,7 @@
           v-on="on"
           v-bind="attrs"
           @click="$router.push({
-            name: 'duplicateAssemblyPlan',
+            name: 'duplicateAssemblyPlanDover',
             params: { id: planId },
           })"
         >
