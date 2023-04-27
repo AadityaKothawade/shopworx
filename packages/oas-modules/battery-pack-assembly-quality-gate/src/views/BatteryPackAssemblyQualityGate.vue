@@ -35,6 +35,8 @@
                 <v-row>
                   <BatteryAssemblyChecklist :savePackAssembly="savePackAssembly"
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
+                  :barcode="batteryPackBarcode"
+                  :saveData="savePackAssembly" :submitData="submitPackAssembly"
                   :packAssemblyRowItems="packAssemblyRowItems"></BatteryAssemblyChecklist>
                 </v-row>
               </v-col>
@@ -91,36 +93,11 @@ export default {
         },
       ],
       selectedItem: {},
-      packAssemblyRowItems: [{
-        parameter: 'Lid Inspection',
-        specifications: [
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-          'Lorem ipsum dolor sit amet',
-        ],
-        img: [
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
-        ],
-        standards: 'Visual',
-        status: true,
-        inputtype: 'Radio',
-      }, {
-        parameter: 'Tray Inspection',
-        specifications: [
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-          'Lorem ipsum dolor sit amet',
-          'Lorem ipsum dolor sit amet Lorem',
-        ],
-        img: [
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-        ],
-        standards: 'Visual',
-        status: false,
-        inputtype: 'Radio',
-      }],
-      batteryPackBarcode: '',
+      packAssemblyRowItems: [],
+      batteryPackBarcode: '1234567890-1234567890-1234567890-12',
       plan: {},
       dialog: false,
+      machinename: null,
     };
   },
   async created() {
@@ -135,23 +112,62 @@ export default {
     } else {
       this.dialog = true;
     }
+    await this.fetchCheckmaster(this.stationname);
+    this.resetCheckList();
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning']),
+    ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList']),
+    ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
+      'saveCheckmaster']),
     handleStationClick(item) {
       this.selectedItem = item;
+      this.resetCheckList();
     },
     skipClick() {
     },
-    doneClick() {
+    submitPackAssembly() {
     },
-    savePackAssembly() {
+    async savePackAssembly() {
+      const payload = [];
+      this.packAssemblyRowItems.forEach((value) => {
+        payload.push({
+          assetid: this.plan.assetid,
+          machinename: this.stationname,
+          checklisttype: value.checklisttype,
+          parameter: value.checklisttype,
+          standards: value.standards,
+          group: value.group,
+          acceptancecriteria: value.acceptancecriteria,
+          planid: this.plan.planid,
+          model: this.plan.model,
+          linename: this.plan.linename,
+          value: value.status,
+          remark: value.remark,
+          batterypackbarcode: this.batteryPackBarCode,
+          variant: this.plan.variant,
+        });
+      });
+      const apiStatus = await this.saveCheckmaster({ payload });
+      if (apiStatus) {
+        // this.setAlert({
+        //   show: true,
+        //   type: 'success',
+        //   message: 'ADDED',
+        // });
+        this.resetCheckList();
+      }
     },
-    printData() {
+    async resetCheckList() {
+      this.packAssemblyRowItems = [];
+      this.checkmaster.forEach((value) => {
+        if (value.group === this.selectedItem.modulename) {
+          this.packAssemblyRowItems.push({ ...value });
+        }
+      });
     },
+    printData() {},
   },
 };
 </script>

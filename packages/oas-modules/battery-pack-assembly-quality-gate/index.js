@@ -1,5 +1,5 @@
-import routes from './src/battery-pack-assembly-routes';
-import store from './src/battery-pack-assembly-store';
+import routes from './src/battery-pack-assembly-quality-gate-routes';
+import store from './src/battery-pack-assembly-quality-gate-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);

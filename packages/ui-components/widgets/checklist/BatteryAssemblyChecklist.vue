@@ -28,17 +28,21 @@
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong>{{ item.parameter }}</strong>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                                <strong
-                                v-for="(specification, indexDesc) in item.specifications"
+                            <v-col cols="3" class="mb-0 mt-1 pb-0 pt-0">
+                              <v-row
+                                v-for="(specification, indexDesc) in item.specification.split('|')"
                                 :key="index+'specification'+indexDesc">
-                                {{ specification }}</strong>
+                                <v-col cols="12" class="pb-0 pt-0 mb-0 mt-0">
+                                <strong>{{ specification }}</strong>
+                                <br>
+                                </v-col>
+                              </v-row>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                               <strong>{{ item.standards }}</strong>
                             </v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
-                              <v-switch class="mb-0 mt-0 pb-0 pt-0"
+                              <v-switch class=""
                               v-if="item.inputtype === 'Radio'"
                               v-model="item.status" inset></v-switch>
                               <v-text-field class="v-text-width mr-3"
@@ -47,9 +51,9 @@
                               </v-text-field>
                             </v-col>
                             </v-row>
-                            <v-row>
-                            <v-divider></v-divider>
-                          </v-row>
+                            <v-row class="mt-1">
+                              <v-divider></v-divider>
+                            </v-row>
                         </v-col>
                       </v-row>
                     </v-col>

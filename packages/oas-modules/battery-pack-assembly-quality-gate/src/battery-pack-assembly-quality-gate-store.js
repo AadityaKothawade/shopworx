@@ -4,76 +4,51 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    canmasters: [],
-    fileData: {},
-    cantestresult: [],
+    checkmaster: [],
     planning: {},
+    checkmasterResult: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setCanmasters: set('canmasters'),
-    setFileData: set('fileData'),
-    setCantestresult: set('cantestresult'),
+    setCheckmaster: set('checkmaster'),
     setPlanning: set('planning'),
+    setCheckmasterResult: set('checkmasterResult'),
   },
   actions: {
-    fetchCamsMasters: async ({ dispatch, commit }) => {
+    fetchCheckmaster: async ({ dispatch, commit }, stationname) => {
       commit('setLoading', true);
-      commit('setCanmasters', []);
+      commit('setCheckmaster', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'canmaster',
-          query: '?sortquery=createdTimestamp==1',
+          elementName: 'checklistmaster',
+          query: `?query=machinename=="${stationname}"`,
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setCanmasters', records);
+        commit('setCheckmaster', records);
         commit('setLoading', false);
         return true;
       }
       commit('setLoading', false);
       return false;
     },
-    saveEOLRecordsData: async ({ dispatch, commit }, { payload }) => {
+    saveCheckmaster: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'cantestresult',
+          elementName: 'checklistdata',
           payload,
         },
         { root: true },
       );
       if (records) {
-        commit('setCantestresult', records);
+        commit('setCheckmasterResult', records);
         commit('setLoading', false);
         return true;
       }
       return false;
-    },
-    postFileData: async ({ commit, dispatch }, { filePayload }) => {
-      commit('setLoading', true);
-      const records = await dispatch(
-        'element/uploadFiles',
-        {
-          elementName: 'canfiles',
-          payload: filePayload,
-        },
-        { root: true },
-      );
-      if (records && records.id) {
-        commit('setFileData', { id: records.id, 'Created At': records['Created At'] });
-        commit('setLoading', false);
-      } else {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'error',
-          message: 'ERROR_UPLOADING_FILE',
-        }, {
-          root: true,
-        });
-      }
     },
     fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
