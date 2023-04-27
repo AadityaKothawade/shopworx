@@ -6,19 +6,19 @@
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <battery-pack-assembly-quality-gate></battery-pack-assembly-quality-gate>
+      <battery-module-quality-gate></battery-module-quality-gate>
     </v-fade-transition>
   </v-container>
 </template>
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
-import BatteryPackAssemblyQualityGate from './BatteryPackAssemblyQualityGate.vue';
+import BatteryModuleQualityGate from './BatteryModuleQualityGate.vue';
 
 export default {
   name: 'Index',
   components: {
-    BatteryPackAssemblyQualityGate,
+    BatteryModuleQualityGate,
   },
   data() {
     return {

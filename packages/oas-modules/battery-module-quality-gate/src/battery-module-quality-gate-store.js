@@ -15,15 +15,14 @@ export default ({
     setCheckmasterResult: set('checkmasterResult'),
   },
   actions: {
-    fetchCheckmaster: async ({ dispatch, commit }, { stationName }) => {
+    fetchCheckmaster: async ({ dispatch, commit }, stationname) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
-      stationName = 'Battery Quality Gate';
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${stationName}"`,
+          query: `?query=machinename=="${stationname}"`,
         },
         { root: true },
       );

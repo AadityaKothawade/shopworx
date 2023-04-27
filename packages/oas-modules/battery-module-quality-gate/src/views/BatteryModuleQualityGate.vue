@@ -62,7 +62,7 @@ import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklis
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
-  name: 'battery-pack-assembly-quality-gate',
+  name: 'battery-module-quality-gate',
   components: {
     MenuButton,
     BatteryAssemblyChecklist,
@@ -72,24 +72,24 @@ export default {
     return {
       moduleList: [
         {
-          _id: 'SECTION_ONE',
-          modulename: 'Section 1',
+          _id: 'MODULE_PANEL',
+          modulename: 'Module Panel',
         },
         {
-          _id: 'MODULE_LINKING',
-          modulename: 'Module Linking',
+          _id: 'VOLTAGE_RANGE',
+          modulename: 'Voltage Range',
         },
         {
-          _id: 'PACK_ASSEMBLY',
-          modulename: 'Pack Assembly',
+          _id: 'LABELS_STICKERS',
+          modulename: 'Labels/ Stickers',
         },
         {
-          _id: 'CRITICAL_TO_THERMAL',
-          modulename: 'Critical to Thermal',
+          _id: 'COOLING_BELT',
+          modulename: 'Cooling Belt',
         },
         {
-          _id: 'ELECTRICAL',
-          modulename: 'Electrical',
+          _id: 'SIDE_BRACKET',
+          modulename: 'Side Bracket',
         },
       ],
       selectedItem: {},
@@ -97,6 +97,7 @@ export default {
       batteryPackBarcode: '1234567890-1234567890-1234567890-12',
       plan: {},
       dialog: false,
+      machinename: null,
     };
   },
   async created() {
@@ -111,15 +112,18 @@ export default {
     } else {
       this.dialog = true;
     }
+    await this.fetchCheckmaster(this.stationname);
+    this.resetCheckList();
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading']),
+    ...mapState('batteryModuleQualityGate', ['loading', 'planning', 'checkmaster']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchCheckmaster',
+    ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckmaster']),
     handleStationClick(item) {
       this.selectedItem = item;
+      this.resetCheckList();
     },
     skipClick() {
     },
@@ -130,7 +134,7 @@ export default {
       this.packAssemblyRowItems.forEach((value) => {
         payload.push({
           assetid: this.plan.assetid,
-          machinename: this.machinename, // need to fix value
+          machinename: this.stationname,
           checklisttype: value.checklisttype,
           parameter: value.checklisttype,
           standards: value.standards,
@@ -147,14 +151,23 @@ export default {
       });
       const apiStatus = await this.saveCheckmaster({ payload });
       if (apiStatus) {
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'ADDED',
-        });
+        // this.setAlert({
+        //   show: true,
+        //   type: 'success',
+        //   message: 'ADDED',
+        // });
         this.resetCheckList();
       }
     },
+    async resetCheckList() {
+      this.packAssemblyRowItems = [];
+      this.checkmaster.forEach((value) => {
+        if (value.group === this.selectedItem.modulename) {
+          this.packAssemblyRowItems.push({ ...value });
+        }
+      });
+    },
+    printData() {},
   },
 };
 </script>
