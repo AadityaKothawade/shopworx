@@ -56,6 +56,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/BatteryAssemblyChecklist.vue';
@@ -121,6 +122,7 @@ export default {
   methods: {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckmaster']),
+    ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();

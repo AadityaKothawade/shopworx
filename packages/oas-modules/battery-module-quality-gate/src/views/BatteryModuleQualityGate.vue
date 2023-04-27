@@ -56,6 +56,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/BatteryAssemblyChecklist.vue';
@@ -121,13 +122,42 @@ export default {
   methods: {
     ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckmaster']),
+    ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();
     },
     skipClick() {
     },
-    submitPackAssembly() {
+    async submitPackAssembly() {
+      const payload = [];
+      this.packAssemblyRowItems.forEach((value) => {
+        payload.push({
+          assetid: this.plan.assetid,
+          machinename: this.stationname,
+          checklisttype: value.checklisttype,
+          parameter: value.checklisttype,
+          standards: value.standards,
+          group: value.group,
+          acceptancecriteria: value.acceptancecriteria,
+          planid: this.plan.planid,
+          model: this.plan.model,
+          linename: this.plan.linename,
+          value: value.status,
+          remark: value.remark,
+          batterypackbarcode: this.batteryPackBarCode,
+          variant: this.plan.variant,
+        });
+      });
+      const apiStatus = await this.saveCheckmaster({ payload });
+      if (apiStatus) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        });
+        this.resetCheckList();
+      }
     },
     async savePackAssembly() {
       const payload = [];
@@ -151,11 +181,11 @@ export default {
       });
       const apiStatus = await this.saveCheckmaster({ payload });
       if (apiStatus) {
-        // this.setAlert({
-        //   show: true,
-        //   type: 'success',
-        //   message: 'ADDED',
-        // });
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'ADDED',
+        });
         this.resetCheckList();
       }
     },
