@@ -52,11 +52,11 @@ export default {
     StatusView,
   },
   computed: {
-    ...mapState('assemblyPlanningDover', [
+    ...mapState('assemblyPlanningTaco', [
       'loading',
       'error',
     ]),
-    ...mapGetters('assemblyPlanningDover', ['planning', 'planStatus']),
+    ...mapGetters('assemblyPlanningTaco', ['planning', 'planStatus']),
     ...mapGetters('webApp', ['group']),
     component() {
       const [key] = this.group;
@@ -72,7 +72,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['fetchPlanningList']),
+    ...mapActions('assemblyPlanningTaco', ['fetchPlanningList']),
     getPlanStatus(status) {
       return this.planStatus(status);
     },

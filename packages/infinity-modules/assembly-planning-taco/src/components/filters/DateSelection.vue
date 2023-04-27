@@ -70,7 +70,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyPlanningDover', ['fetchPlanningList']),
+    ...mapActions('assemblyPlanningTaco', ['fetchPlanningList']),
     setDateFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

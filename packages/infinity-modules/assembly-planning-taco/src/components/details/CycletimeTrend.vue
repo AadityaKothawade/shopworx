@@ -37,10 +37,10 @@ export default {
       loading: false,
       options: null,
       reports: [{
-        text: this.$t('assemblyPlanningDover.HOURLY'),
+        text: this.$t('assemblyPlanningTaco.HOURLY'),
         value: 'hourlyplancycletimetrend',
       }, {
-        text: this.$t('assemblyPlanningDover.SHIFTWISE'),
+        text: this.$t('assemblyPlanningTaco.SHIFTWISE'),
         value: 'shiftplancycletimetrend',
       }],
       reportName: null,
@@ -57,8 +57,8 @@ export default {
   computed: {
     title() {
       return this.reportName === 'shiftplancycletimetrend'
-        ? this.$t('assemblyPlanningDover.shiftwiseCtTrend')
-        : this.$t('assemblyPlanningDover.hourlyCtTrend');
+        ? this.$t('assemblyPlanningTaco.shiftwiseCtTrend')
+        : this.$t('assemblyPlanningTaco.hourlyCtTrend');
     },
   },
   watch: {
@@ -71,7 +71,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['getReportData']),
+    ...mapActions('assemblyPlanningTaco', ['getReportData']),
   },
 };
 </script>

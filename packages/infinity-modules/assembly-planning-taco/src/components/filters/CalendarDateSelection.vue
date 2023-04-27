@@ -14,7 +14,7 @@ import { mapState, mapMutations, mapGetters } from 'vuex';
 export default {
   name: 'CalendarDateSelection',
   computed: {
-    ...mapState('assemblyPlanningDover', ['today', 'calendarFocus']),
+    ...mapState('assemblyPlanningTaco', ['today', 'calendarFocus']),
     ...mapGetters('helper', ['locale']),
     focus: {
       get() {
@@ -26,7 +26,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('assemblyPlanningDover', ['setCalendarFocus']),
+    ...mapMutations('assemblyPlanningTaco', ['setCalendarFocus']),
   },
 };
 </script>

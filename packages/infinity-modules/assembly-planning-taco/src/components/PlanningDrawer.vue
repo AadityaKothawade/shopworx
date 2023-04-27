@@ -45,8 +45,8 @@ export default {
     TrialSelection,
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['drawer']),
-    ...mapGetters('assemblyPlanningDover', ['isCalendarView']),
+    ...mapState('assemblyPlanningTaco', ['drawer']),
+    ...mapGetters('assemblyPlanningTaco', ['isCalendarView']),
     model: {
       get() {
         return this.drawer;
@@ -57,7 +57,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('assemblyPlanningDover', ['setDrawer']),
+    ...mapMutations('assemblyPlanningTaco', ['setDrawer']),
   },
 };
 </script>

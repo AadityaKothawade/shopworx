@@ -14,10 +14,10 @@
       </v-btn>
     </template>
     <span v-if="starred">
-      {{ $t('assemblyPlanningDover.unmarkAsStar') }}
+      {{ $t('assemblyPlanningTaco.unmarkAsStar') }}
     </span>
     <span v-else>
-      {{ $t('assemblyPlanningDover.markAsStar') }}
+      {{ $t('assemblyPlanningTaco.markAsStar') }}
     </span>
   </v-tooltip>
 </template>
@@ -46,7 +46,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['updatePlanByPlanId']),
+    ...mapActions('assemblyPlanningTaco', ['updatePlanByPlanId']),
     async toggleStar() {
       await this.updatePlanByPlanId({
         planId: this.planId,

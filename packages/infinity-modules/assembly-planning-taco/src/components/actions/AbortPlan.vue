@@ -12,7 +12,7 @@
         <v-icon>mdi-close-octagon-outline</v-icon>
       </v-btn>
     </template>
-    {{ $t('assemblyPlanningDover.abortPlan') }}
+    {{ $t('assemblyPlanningTaco.abortPlan') }}
   </v-tooltip>
 </template>
 
@@ -36,11 +36,11 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['updatePlanByPlanId']),
+    ...mapActions('assemblyPlanningTaco', ['updatePlanByPlanId']),
     async updatePlan() {
       if (await this.$root.$confirm.open(
-        this.$t('assemblyPlanningDover.confirmAbortTitle'),
-        this.$t('assemblyPlanningDover.confirmAbortSubtitle', { id: this.planId }),
+        this.$t('assemblyPlanningTaco.confirmAbortTitle'),
+        this.$t('assemblyPlanningTaco.confirmAbortSubtitle', { id: this.planId }),
       )) {
         await this.updatePlanByPlanId({
           planId: this.planId,

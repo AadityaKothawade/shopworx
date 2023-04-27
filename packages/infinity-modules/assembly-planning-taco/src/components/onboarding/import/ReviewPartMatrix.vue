@@ -14,12 +14,12 @@
         color="primary"
         class="text-none pa-0"
       >
-        {{ $t('assemblyPlanningDover.setup.importMaster.review') }}
+        {{ $t('assemblyPlanningTaco.setup.importMaster.review') }}
       </v-btn>
     </template>
     <v-card>
       <v-card-title primary-title>
-        {{ $t('assemblyPlanningDover.setup.importMaster.reviewTitle', { title }) }}
+        {{ $t('assemblyPlanningTaco.setup.importMaster.reviewTitle', { title }) }}
         <v-spacer></v-spacer>
         <v-btn icon @click="dialog = false">
           <v-icon>mdi-close</v-icon>
@@ -61,7 +61,7 @@
           @click="showColumnMappings = true"
           v-if="reviewType === 'data' && !showColumnMappings"
         >
-          {{ $t('assemblyPlanningDover.setup.importMaster.updateColumns') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.updateColumns') }}
         </v-btn>
         <v-btn
           text
@@ -69,7 +69,7 @@
           class="text-none"
           @click="uploadFile"
         >
-          {{ $t('assemblyPlanningDover.setup.importMaster.reimport') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.reimport') }}
         </v-btn>
         <v-spacer></v-spacer>
         <v-btn
@@ -79,7 +79,7 @@
           @click="onDelete"
           v-if="rowsSelected && reviewType === 'data' && !showColumnMappings"
         >
-          {{ $t('assemblyPlanningDover.setup.importMaster.delete') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.delete') }}
         </v-btn>
         <v-btn
           @click="onSave"
@@ -87,7 +87,7 @@
           class="text-none"
           :class="$vuetify.theme.dark ? 'black--text' : 'white--text'"
         >
-          {{ $t('assemblyPlanningDover.setup.importMaster.save') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.save') }}
         </v-btn>
       </v-card-actions>
     </v-card>

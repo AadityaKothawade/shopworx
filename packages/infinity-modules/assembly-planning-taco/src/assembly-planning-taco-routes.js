@@ -8,7 +8,7 @@ const routes = [
     children: [
       {
         path: '',
-        name: 'assemblyPlanningDover',
+        name: 'assemblyPlanningTaco',
         component: () => import(/* webpackChunkName: "assembly-planning-taco" */ './views/ProductionPlanning.vue'),
       },
       {

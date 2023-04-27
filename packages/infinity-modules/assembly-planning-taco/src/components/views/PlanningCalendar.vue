@@ -46,9 +46,9 @@ export default {
     this.setCalendarRef(this.$refs.calendar);
   },
   computed: {
-    ...mapGetters('assemblyPlanningDover', ['planStatus', 'planning']),
+    ...mapGetters('assemblyPlanningTaco', ['planStatus', 'planning']),
     ...mapGetters('helper', ['locale']),
-    ...mapState('assemblyPlanningDover', [
+    ...mapState('assemblyPlanningTaco', [
       'today',
       'view',
       'calendarFocus',
@@ -72,8 +72,8 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['fetchPlanningList']),
-    ...mapMutations('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', ['fetchPlanningList']),
+    ...mapMutations('assemblyPlanningTaco', [
       'setCalendarFocus',
       'setCalendarRef',
       'setView',

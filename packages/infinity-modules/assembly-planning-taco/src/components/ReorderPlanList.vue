@@ -98,43 +98,43 @@ export default {
       headers: [
         { text: '', value: 'drag' },
         {
-          text: this.$t('assemblyPlanningDover.executionOrder'),
+          text: this.$t('assemblyPlanningTaco.executionOrder'),
           value: 'sortindex',
           width: '5%',
         },
-        { text: this.$t('assemblyPlanningDover.plan'), value: 'planid' },
+        { text: this.$t('assemblyPlanningTaco.plan'), value: 'planid' },
         {
-          text: this.$t('assemblyPlanningDover.model'),
+          text: this.$t('assemblyPlanningTaco.model'),
           value: 'model',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.variant'),
+          text: this.$t('assemblyPlanningTaco.variant'),
           value: 'variant',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.customer'),
+          text: this.$t('assemblyPlanningTaco.customer'),
           value: 'customer',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.remark'),
+          text: this.$t('assemblyPlanningTaco.remark'),
           value: 'remark',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.part'),
+          text: this.$t('assemblyPlanningTaco.part'),
           value: 'partname',
           width: '25%',
         },
         {
-          text: this.$t('assemblyPlanningDover.plannedQty'),
+          text: this.$t('assemblyPlanningTaco.plannedQty'),
           value: 'plannedquantity',
         },
-        { text: this.$t('assemblyPlanningDover.planStart'), value: 'scheduledstart' },
+        { text: this.$t('assemblyPlanningTaco.planStart'), value: 'scheduledstart' },
         {
-          text: this.$t('assemblyPlanningDover.action'),
+          text: this.$t('assemblyPlanningTaco.action'),
           value: 'action',
           sortable: false,
           width: '20%',
@@ -143,14 +143,14 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', [
+    ...mapState('assemblyPlanningTaco', [
       'loading',
       'error',
     ]),
-    ...mapGetters('assemblyPlanningDover', ['notStartedPlans']),
+    ...mapGetters('assemblyPlanningTaco', ['notStartedPlans']),
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', [
       'fetchReorderPlanList',
       'updatePlanByPlanId',
     ]),

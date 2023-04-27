@@ -4,7 +4,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ $t('assemblyPlanningDover.totalRejections', { qty: totalRejections }) }}
+      {{ $t('assemblyPlanningTaco.totalRejections', { qty: totalRejections }) }}
     </v-card-title>
     <v-card-text>
       <highcharts
@@ -36,7 +36,7 @@ export default {
     this.loading = false;
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['getReportData']),
+    ...mapActions('assemblyPlanningTaco', ['getReportData']),
   },
 };
 </script>

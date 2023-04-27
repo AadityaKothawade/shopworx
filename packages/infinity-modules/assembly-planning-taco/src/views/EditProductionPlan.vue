@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('assemblyPlanningDover.edit', { id }) }}</span>
+      <span>{{ $t('assemblyPlanningTaco.edit', { id }) }}</span>
     </portal>
     <v-container fill-height v-if="loading">
       <v-row
@@ -21,10 +21,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('assemblyPlanningDover.loadingTitle') }}
+            {{ $t('assemblyPlanningTaco.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('assemblyPlanningDover.fetchingPlan') }}
+            {{ $t('assemblyPlanningTaco.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>
@@ -52,7 +52,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['machines', 'parts', 'partMatrixElement']),
+    ...mapState('assemblyPlanningTaco', ['machines', 'parts', 'partMatrixElement']),
     id() {
       return this.$route.params.id;
     },
@@ -79,7 +79,7 @@ export default {
     this.loading = false;
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', [
       'fetchPlan',
       'getPartMatrixElement',
       'fetchMachines',

@@ -6,7 +6,7 @@
     >
       <v-expansion-panel v-if="requiredData">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('assemblyPlanningDover.setup.importMaster.requiredData', requiredData.length) }}
+          {{ $tc('assemblyPlanningTaco.setup.importMaster.requiredData', requiredData.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
           <div v-for="(data, n) in requiredData" :key="n">{{ data }}</div>
@@ -14,7 +14,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidPartMatrix && invalidPartMatrix.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('assemblyPlanningDover.setup.importMaster.invalidPartMatrix'
+          {{ $tc('assemblyPlanningTaco.setup.importMaster.invalidPartMatrix'
           , invalidPartMatrix.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>
@@ -23,7 +23,7 @@
       </v-expansion-panel>
       <v-expansion-panel v-if="invalidDataTypes && invalidDataTypes.length">
         <v-expansion-panel-header class="pa-0 ma-0 error--text">
-          {{ $tc('assemblyPlanningDover.setup.importMaster.invalidDataType',
+          {{ $tc('assemblyPlanningTaco.setup.importMaster.invalidDataType',
           invalidDataTypes.length) }}
           </v-expansion-panel-header>
         <v-expansion-panel-content>

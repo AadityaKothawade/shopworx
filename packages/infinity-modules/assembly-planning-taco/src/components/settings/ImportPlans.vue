@@ -15,7 +15,7 @@
             small
             v-text="'mdi-download-outline'"
           ></v-icon>
-        {{ $t('assemblyPlanningDover.downloadCsvTemplate') }}
+        {{ $t('assemblyPlanningTaco.downloadCsvTemplate') }}
         </v-btn>
       </span>
     </portal>
@@ -25,14 +25,14 @@
         hide-details
         single-line
         ref="fileupload"
-        :label="$t('assemblyPlanningDover.selectFile')"
+        :label="$t('assemblyPlanningTaco.selectFile')"
         prepend-inner-icon="mdi-upload-outline"
         prepend-icon=""
         @change="onFileChanged"
       ></v-file-input>
     </v-responsive>
     <div class="caption">
-      {{ $t('assemblyPlanningDover.importHint') }}
+      {{ $t('assemblyPlanningTaco.importHint') }}
     </div>
     <div v-if="fileImported" class="mt-4">
       <div class="mb-2">
@@ -59,7 +59,7 @@
       :disabled="loading || error || !file"
       @click="importRecords"
     >
-      {{ $t('assemblyPlanningDover.import') }}
+      {{ $t('assemblyPlanningTaco.import') }}
     </v-btn>
   </div>
 </template>
@@ -135,7 +135,7 @@ export default {
   },
   computed: {
     ...mapState('user', ['licenses']),
-    ...mapGetters('assemblyPlanningDover', ['partMatrixTags']),
+    ...mapGetters('assemblyPlanningTaco', ['partMatrixTags']),
     isCnc() {
       return this.licenses.length === 1 && this.licenses[0].assetId === 9;
     },
@@ -148,7 +148,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', [
       'fetchPartMatrix',
       'fetchLastPlan',
       'getScheduledEnd',
@@ -258,7 +258,7 @@ export default {
       this.loading = false;
     },
     async mapFile() {
-      this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.parsing');
+      this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.parsing');
       if (this.file) {
         const csvParser = new CSVParser();
         try {
@@ -269,24 +269,24 @@ export default {
           if (this.importedColumns && this.importedColumns.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.missingHeaders');
+            this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.missingHeaders');
           } else if (this.importedRows && this.importedRows.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.missingData');
+            this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.missingData');
           }
         } catch (e) {
           this.error = true;
-          this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.fileUnparsable');
+          this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.fileUnparsable');
         }
       } else {
         this.error = true;
-        this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.fileNotFound', { file: this.expectedFileName });
+        this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.fileNotFound', { file: this.expectedFileName });
         this.message = `File ${this.expectedFileName} not found!`;
       }
     },
     mapColumns() {
-      this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.mapping');
+      this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.mapping');
       this.matchedColumns = this.importedColumns.map((column) => {
         const matchedTag = this.masterTags.find((tag) => tag.tagDescription === column);
         let tagName = null;

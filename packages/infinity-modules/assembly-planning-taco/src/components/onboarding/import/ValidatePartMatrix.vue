@@ -11,7 +11,7 @@
           class="text-none pa-0"
           @click="uploadFile"
         >
-          {{ $t('assemblyPlanningDover.setup.importMaster.importFile') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.importFile') }}
         </v-btn>
         <input
           type="file"
@@ -105,7 +105,7 @@ export default {
   },
   async created() {
     this.$emit('on-loading', true);
-    this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.starting');
+    this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.starting');
     const records = await this.getElementRecords({
       assetId: this.assetId,
       elementName: this.masterElement.elementName,
@@ -113,7 +113,7 @@ export default {
     if (records && records.length) {
       this.error = false;
       this.$emit('on-validation', !this.error);
-      this.message = this.$i18n.tc('assemblyPlanningDover.setup.importMaster.recordsExist', records.length);
+      this.message = this.$i18n.tc('assemblyPlanningTaco.setup.importMaster.recordsExist', records.length);
     } else {
       this.file = Array.from(this.files).find((f) => f.name === this.expectedFileName);
       await this.processFileUpload();
@@ -133,7 +133,7 @@ export default {
       }
     },
     async mapFile() {
-      this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.parsing');
+      this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.parsing');
       if (this.file) {
         const csvParser = new CSVParser();
         try {
@@ -144,28 +144,28 @@ export default {
           if (this.importedColumns && this.importedColumns.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.missingHeaders');
+            this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.missingHeaders');
             this.$emit('on-validation', !this.error);
           } else if (this.importedRows && this.importedRows.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.missingData');
+            this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.missingData');
             this.$emit('on-validation', !this.error);
           }
         } catch (e) {
           this.error = true;
-          this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.fileUnparsable');
+          this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.fileUnparsable');
           this.$emit('on-validation', !this.error);
         }
       } else {
         this.error = true;
         this.$emit('on-validation', !this.error);
-        this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.fileNotFound', { file: this.expectedFileName });
+        this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.fileNotFound', { file: this.expectedFileName });
         this.message = `File ${this.expectedFileName} not found!`;
       }
     },
     mapColumns() {
-      this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.mapping');
+      this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.mapping');
       this.matchedColumns = this.importedColumns.map((column) => {
         const matchedTag = this.masterTags.find((tag) => tag.tagDescription === column);
         let tagName = null;
@@ -320,7 +320,7 @@ export default {
       return res;
     },
     async createRecords() {
-      this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.importing');
+      this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.importing');
       const recordsCreated = await this.createBulkRecords({
         element: this.masterElement,
         tags: [...this.tags, ...this.hiddenTags],
@@ -329,12 +329,12 @@ export default {
       });
       if (recordsCreated) {
         this.error = false;
-        this.message = this.$i18n.tc('assemblyPlanningDover.setup.importMaster.recordsImported', this.records.length);
+        this.message = this.$i18n.tc('assemblyPlanningTaco.setup.importMaster.recordsImported', this.records.length);
         this.$emit('on-validation', !this.error);
       } else {
         this.error = true;
         this.reviewType = 'connection';
-        this.message = this.$i18n.t('assemblyPlanningDover.setup.importMaster.recordsNotCreated');
+        this.message = this.$i18n.t('assemblyPlanningTaco.setup.importMaster.recordsNotCreated');
         this.$emit('on-validation', !this.error);
       }
     },

@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('assemblyPlanningDover.line')"
+    :label="$t('assemblyPlanningTaco.line')"
     v-model="line"
     :items="lines"
     prepend-inner-icon="mdi-crosshairs"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('assemblyPlanningDover.line')"
+    :label="$t('assemblyPlanningTaco.line')"
     v-model="line"
     :items="lines"
     prepend-inner-icon="mdi-crosshairs"
@@ -36,7 +36,7 @@ export default {
   name: 'LineSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('assemblyPlanningDover', ['lineList']),
+    ...mapGetters('assemblyPlanningTaco', ['lineList']),
     isLineFilterInactive() {
       return !Object
         .keys(this.filters)
@@ -52,7 +52,7 @@ export default {
           lines = [...this.lineList];
         } else {
           lines = [{
-            name: this.$t('assemblyPlanningDover.allLines'),
+            name: this.$t('assemblyPlanningTaco.allLines'),
             value: 'All',
           }, ...this.lineList];
         }
@@ -83,7 +83,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyPlanningDover', ['fetchMachines']),
+    ...mapActions('assemblyPlanningTaco', ['fetchMachines']),
     setLineFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

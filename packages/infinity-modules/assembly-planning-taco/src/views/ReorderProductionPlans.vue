@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('assemblyPlanningDover.reorderPlans') }}</span>
+      <span>{{ $t('assemblyPlanningTaco.reorderPlans') }}</span>
       <v-btn icon small class="ml-4 mb-1">
         <v-icon
           v-text="'$info'"
@@ -23,7 +23,7 @@
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
         </template>
-        {{ $t('assemblyPlanningDover.lastRefreshed') }} <strong>{{ lastRefreshedReorder }}</strong>
+        {{ $t('assemblyPlanningTaco.lastRefreshed') }} <strong>{{ lastRefreshedReorder }}</strong>
       </v-tooltip>
     </portal>
     <reorder-plan-list />
@@ -40,10 +40,10 @@ export default {
     ReorderPlanList,
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['lastRefreshedReorder']),
+    ...mapState('assemblyPlanningTaco', ['lastRefreshedReorder']),
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['fetchReorderPlanList']),
+    ...mapActions('assemblyPlanningTaco', ['fetchReorderPlanList']),
     refreshProductionPlans() {
       this.fetchReorderPlanList();
     },

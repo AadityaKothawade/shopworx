@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('assemblyPlanningDover.planNotFound', { planid: id }) }}
+          {{ $t('assemblyPlanningTaco.planNotFound', { planid: id }) }}
         </span>
       </v-col>
       <v-col cols="12" align="center">
@@ -23,7 +23,7 @@
           @click="addNew"
         >
           <v-icon left>mdi-plus</v-icon>
-          {{ $t('assemblyPlanningDover.addPlan') }}
+          {{ $t('assemblyPlanningTaco.addPlan') }}
         </v-btn>
       </v-col>
     </v-row>

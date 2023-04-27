@@ -3,16 +3,16 @@
     <template v-if="loading">
       <v-progress-circular indeterminate></v-progress-circular>
       <span>
-        {{ $t('assemblyPlanningDover.setup.importMaster.fetchMaster') }}
+        {{ $t('assemblyPlanningTaco.setup.importMaster.fetchMaster') }}
       </span>
     </template>
     <template v-else-if="error">
-      {{ $t('assemblyPlanningDover.setup.importMaster.fetchError') }}
+      {{ $t('assemblyPlanningTaco.setup.importMaster.fetchError') }}
       <a
         @click="fetchMaster"
         class="primary--text font-weight-medium"
       >
-      {{ $t('assemblyPlanningDover.setup.importMaster.retryFetch') }}
+      {{ $t('assemblyPlanningTaco.setup.importMaster.retryFetch') }}
       </a>
     </template>
     <template v-else>
@@ -96,13 +96,13 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['partMatrixMaster']),
+    ...mapState('assemblyPlanningTaco', ['partMatrixMaster']),
   },
   created() {
     this.fetchMaster();
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['getPartMatrixMaster']),
+    ...mapActions('assemblyPlanningTaco', ['getPartMatrixMaster']),
     async fetchMaster() {
       this.loading = true;
       const success = await this.getPartMatrixMaster({

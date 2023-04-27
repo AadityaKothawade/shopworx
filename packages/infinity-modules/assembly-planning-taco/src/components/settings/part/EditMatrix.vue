@@ -31,7 +31,7 @@
             class="text-none"
             color="primary"
           >
-            {{ $t('assemblyPlanningDover.update') }}
+            {{ $t('assemblyPlanningTaco.update') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -84,7 +84,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('assemblyPlanningDover', ['updatePartMatrix']),
+    ...mapActions('assemblyPlanningTaco', ['updatePartMatrix']),
     async onEdit() {
       this.saving = true;
       const payload = this.matrix;

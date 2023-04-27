@@ -25,10 +25,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('assemblyPlanningDover.loadingTitle') }}
+            {{ $t('assemblyPlanningTaco.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('assemblyPlanningDover.fetchingPlan') }}
+            {{ $t('assemblyPlanningTaco.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>
@@ -58,7 +58,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['selectedPlan']),
+    ...mapState('assemblyPlanningTaco', ['selectedPlan']),
     id() {
       return this.$route.params.id;
     },
@@ -71,7 +71,7 @@ export default {
     this.loading = false;
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['fetchPlan']),
+    ...mapActions('assemblyPlanningTaco', ['fetchPlan']),
     goBack() {
       this.$router.go(-1);
     },

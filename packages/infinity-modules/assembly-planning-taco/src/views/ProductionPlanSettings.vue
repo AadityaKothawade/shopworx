@@ -127,22 +127,22 @@ export default {
     return {
       items: [
         {
-          header: 'assemblyPlanningDover.settings.general',
+          header: 'assemblyPlanningTaco.settings.general',
         },
         {
-          title: 'assemblyPlanningDover.settings.partMaster',
+          title: 'assemblyPlanningTaco.settings.partMaster',
           to: 'parts',
         },
         // {
-        //   title: 'assemblyPlanningDover.settings.assetConfig',
+        //   title: 'assemblyPlanningTaco.settings.assetConfig',
         //   to: 'assets',
         // },
         { divider: true },
         {
-          header: 'assemblyPlanningDover.settings.importExport',
+          header: 'assemblyPlanningTaco.settings.importExport',
         },
         {
-          title: 'assemblyPlanningDover.settings.importPlans',
+          title: 'assemblyPlanningTaco.settings.importPlans',
           to: 'import',
         },
       ],
@@ -179,7 +179,7 @@ export default {
   },
   methods: {
     goBack() {
-      this.$router.push({ name: 'assemblyPlanningDover' });
+      this.$router.push({ name: 'assemblyPlanningTaco' });
     },
     redirect() {
       this.routes = this.items.filter((item) => item.to);

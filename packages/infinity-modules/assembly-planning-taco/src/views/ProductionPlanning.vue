@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      <span>{{ $t('assemblyPlanningDover.title') }}</span>
+      <span>{{ $t('assemblyPlanningTaco.title') }}</span>
       <v-btn icon small class="ml-4 mb-1">
         <v-icon
           v-text="'$info'"
@@ -22,7 +22,7 @@
             ></v-icon>
           </v-btn>
         </template>
-        {{ $t('assemblyPlanningDover.settingsTitle') }}
+        {{ $t('assemblyPlanningTaco.settingsTitle') }}
       </v-tooltip>
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
@@ -37,7 +37,7 @@
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
         </template>
-        {{ $t('assemblyPlanningDover.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
+        {{ $t('assemblyPlanningTaco.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
       </v-tooltip>
     </portal>
     <planning-toolbar />
@@ -71,8 +71,8 @@ export default {
     PlanningCalendar,
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['loading', 'lastRefreshedAt']),
-    ...mapGetters('assemblyPlanningDover', ['isCalendarView']),
+    ...mapState('assemblyPlanningTaco', ['loading', 'lastRefreshedAt']),
+    ...mapGetters('assemblyPlanningTaco', ['isCalendarView']),
     component() {
       return this.isCalendarView
         ? 'planning-calendar'
@@ -87,7 +87,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapActions('assemblyPlanningDover', ['fetchPlanningList']),
+    ...mapActions('assemblyPlanningTaco', ['fetchPlanningList']),
     refreshProductionPlans() {
       this.fetchPlanningList();
     },

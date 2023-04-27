@@ -4,7 +4,7 @@
       <v-btn class="mb-1" icon @click="goBack">
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('assemblyPlanningDover.addPlan') }}</span>
+      <span>{{ $t('assemblyPlanningTaco.addPlan') }}</span>
       <v-btn
         small
         outlined
@@ -13,7 +13,7 @@
         v-if="!isMobile"
         class="text-none ml-2"
       >
-        {{ $t('assemblyPlanningDover.importPlan') }}
+        {{ $t('assemblyPlanningTaco.importPlan') }}
       </v-btn>
     </portal>
     <v-container fill-height v-if="loading">
@@ -31,10 +31,10 @@
         </v-col>
         <v-col cols="12" align="center">
           <div class="headline">
-            {{ $t('assemblyPlanningDover.loadingTitle') }}
+            {{ $t('assemblyPlanningTaco.loadingTitle') }}
           </div>
           <div class="title">
-            {{ $t('assemblyPlanningDover.fetchingPlan') }}
+            {{ $t('assemblyPlanningTaco.fetchingPlan') }}
           </div>
         </v-col>
       </v-row>
@@ -58,7 +58,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['machines', 'parts', 'partMatrixElement']),
+    ...mapState('assemblyPlanningTaco', ['machines', 'parts', 'partMatrixElement']),
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
     },
@@ -79,13 +79,13 @@ export default {
     }
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', [
       'getPartMatrixElement',
       'fetchMachines',
       'fetchParts',
     ]),
     goBack() {
-      this.$router.push({ name: 'assemblyPlanningDover' });
+      this.$router.push({ name: 'assemblyPlanningTaco' });
     },
     goToImport() {
       this.$router.push({

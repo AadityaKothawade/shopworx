@@ -25,7 +25,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters('assemblyPlanningDover', ['planStatus']),
+    ...mapGetters('assemblyPlanningTaco', ['planStatus']),
   },
   methods: {
     getPlanStatus(status) {

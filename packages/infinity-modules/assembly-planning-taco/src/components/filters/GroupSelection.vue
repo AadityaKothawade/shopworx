@@ -6,7 +6,7 @@
     item-text="name"
     v-model="model"
     :items="groupList"
-    :label="$t('assemblyPlanningDover.groupBy')"
+    :label="$t('assemblyPlanningTaco.groupBy')"
     prepend-inner-icon="mdi-select-group"
   ></v-select>
 </template>
@@ -22,13 +22,13 @@ export default {
   data() {
     return {
       groupList: [{
-        name: this.$t('assemblyPlanningDover.line'),
+        name: this.$t('assemblyPlanningTaco.line'),
         value: 'linename',
       }, {
-        name: this.$t('assemblyPlanningDover.part'),
+        name: this.$t('assemblyPlanningTaco.part'),
         value: 'partname',
       }, {
-        name: this.$t('assemblyPlanningDover.status'),
+        name: this.$t('assemblyPlanningTaco.status'),
         value: 'status',
       }],
     };

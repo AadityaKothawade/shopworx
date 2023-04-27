@@ -18,11 +18,11 @@
     </template>
     <template v-else>
       <div class="headline mb-4">
-        {{ $t('assemblyPlanningDover.setup.complete.title1') }}
+        {{ $t('assemblyPlanningTaco.setup.complete.title1') }}
         <span class="primary--text font-weight-medium">
-          {{ $t('assemblyPlanningDover.setup.complete.title2') }}
+          {{ $t('assemblyPlanningTaco.setup.complete.title2') }}
         </span>
-        {{ $t('assemblyPlanningDover.setup.complete.title3') }}
+        {{ $t('assemblyPlanningTaco.setup.complete.title3') }}
       </div>
       <v-btn
         block
@@ -37,7 +37,7 @@
           left
           v-text="'$forward'"
         ></v-icon>
-        {{ $t('assemblyPlanningDover.setup.complete.next') }}
+        {{ $t('assemblyPlanningTaco.setup.complete.next') }}
       </v-btn>
     </template>
   </v-card>
@@ -58,7 +58,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['planningMaster']),
+    ...mapState('assemblyPlanningTaco', ['planningMaster']),
   },
   created() {
     if (!this.planningMaster) {
@@ -66,8 +66,8 @@ export default {
     }
   },
   methods: {
-    ...mapMutations('assemblyPlanningDover', ['setOnboarded']),
-    ...mapActions('assemblyPlanningDover', [
+    ...mapMutations('assemblyPlanningTaco', ['setOnboarded']),
+    ...mapActions('assemblyPlanningTaco', [
       'getPlanningMaster',
       'createPlanningElement',
       'getPlanningElement',

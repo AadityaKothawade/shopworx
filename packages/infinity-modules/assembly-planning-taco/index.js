@@ -18,7 +18,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('assemblyPlanningDover', store);
+    options.store.registerModule('assemblyPlanningTaco', store);
     loadLocaleMessages(options.i18n);
   },
 };

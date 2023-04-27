@@ -3,7 +3,7 @@
     <v-responsive :max-width="400">
       <v-autocomplete
         filled
-        :label="$t('assemblyPlanningDover.part')"
+        :label="$t('assemblyPlanningTaco.part')"
         :items="partList"
         item-text="partname"
         return-object
@@ -28,7 +28,7 @@
       class="mt-4"
       v-model="search"
       prepend-inner-icon="$search"
-      :label="$t('assemblyPlanningDover.filterPartMatrix')"
+      :label="$t('assemblyPlanningTaco.filterPartMatrix')"
     ></v-text-field>
     <v-data-table
       :items="partMatrixList"
@@ -46,13 +46,13 @@
       :custom-filter="filterMatrix"
     >
       <template #loading>
-        {{ $t('assemblyPlanningDover.fetchingMatrix') }}
+        {{ $t('assemblyPlanningTaco.fetchingMatrix') }}
       </template>
       <template #no-data>
-        {{ $t('assemblyPlanningDover.noMatrix') }}
+        {{ $t('assemblyPlanningTaco.noMatrix') }}
       </template>
       <template #no-results>
-        {{ $t('assemblyPlanningDover.noMatrixResult', { search }) }}
+        {{ $t('assemblyPlanningTaco.noMatrixResult', { search }) }}
       </template>
       <template #expanded-item="{ headers, item }">
         <td :colspan="headers.length">
@@ -89,15 +89,15 @@ export default {
       partMatrixList: [],
       loading: false,
       headers: [{
-        text: this.$t('assemblyPlanningDover.machine'),
+        text: this.$t('assemblyPlanningTaco.machine'),
         value: 'machinename',
       }],
       partMatrixFields: [],
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['parts']),
-    ...mapGetters('assemblyPlanningDover', ['partMatrixTags']),
+    ...mapState('assemblyPlanningTaco', ['parts']),
+    ...mapGetters('assemblyPlanningTaco', ['partMatrixTags']),
     partList() {
       return sortArray(this.parts, 'partname');
     },
@@ -117,7 +117,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('assemblyPlanningDover', ['fetchPartMatrix']),
+    ...mapActions('assemblyPlanningTaco', ['fetchPartMatrix']),
     filterMatrix(value, search, item) {
       return item.machinename
         .toLowerCase()

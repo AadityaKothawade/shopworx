@@ -8,7 +8,7 @@
       hide-details
       v-model="search"
       prepend-inner-icon="$search"
-      :label="$t('assemblyPlanningDover.filterAssets')"
+      :label="$t('assemblyPlanningTaco.filterAssets')"
     ></v-text-field>
     <v-data-table
       dense
@@ -23,13 +23,13 @@
       :custom-filter="filterAssets"
     >
       <template #loading>
-        {{ $t('assemblyPlanningDover.fetchingAsset') }}
+        {{ $t('assemblyPlanningTaco.fetchingAsset') }}
       </template>
       <template #no-data>
-        {{ $t('assemblyPlanningDover.noAsset') }}
+        {{ $t('assemblyPlanningTaco.noAsset') }}
       </template>
       <template #no-results>
-        {{ $t('assemblyPlanningDover.noAssetResult', { search }) }}
+        {{ $t('assemblyPlanningTaco.noAssetResult', { search }) }}
       </template>
     <!-- eslint-disable-next-line -->
       <template #item.machinename="{ item }">
@@ -76,17 +76,17 @@ export default {
       loading: false,
       headers: [
         {
-          text: this.$t('assemblyPlanningDover.asset'),
+          text: this.$t('assemblyPlanningTaco.asset'),
           value: 'machinename',
           width: '60%',
         },
         {
-          text: this.$t('assemblyPlanningDover.autoPlanStart'),
+          text: this.$t('assemblyPlanningTaco.autoPlanStart'),
           value: 'manualplanstart',
           sortable: false,
         },
         {
-          text: this.$t('assemblyPlanningDover.autoPlanComplete'),
+          text: this.$t('assemblyPlanningTaco.autoPlanComplete'),
           value: 'manualplanstop',
           sortable: false,
         },
@@ -94,7 +94,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['machines']),
+    ...mapState('assemblyPlanningTaco', ['machines']),
     assets() {
       return sortArray(this.machines, 'machinename');
     },
@@ -106,7 +106,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('assemblyPlanningDover', ['fetchMachines', 'updateMachine']),
+    ...mapActions('assemblyPlanningTaco', ['fetchMachines', 'updateMachine']),
     filterAssets(value, search, item) {
       return item.machinename
         .toLowerCase()

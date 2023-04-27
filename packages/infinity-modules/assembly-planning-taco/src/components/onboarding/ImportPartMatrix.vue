@@ -3,11 +3,11 @@
     <v-window v-model="window">
       <v-window-item :value="0">
         <div class="headline mb-4">
-          {{ $t('assemblyPlanningDover.setup.importMaster.title1') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.title1') }}
           <span class="primary--text font-weight-medium">
-            {{ $t('assemblyPlanningDover.setup.importMaster.title2') }}
+            {{ $t('assemblyPlanningTaco.setup.importMaster.title2') }}
           </span>
-          {{ $t('assemblyPlanningDover.setup.importMaster.title3') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.title3') }}
         </div>
         <v-btn
           block
@@ -21,7 +21,7 @@
             left
             v-text="'$upload'"
           ></v-icon>
-          {{ $t('assemblyPlanningDover.setup.importMaster.import') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.import') }}
         </v-btn>
         <input
           multiple
@@ -34,25 +34,25 @@
         >
         <div class="subheading my-2" v-if="downloading">
           <v-progress-circular indeterminate></v-progress-circular>
-          {{ $t('assemblyPlanningDover.setup.importMaster.downloading') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.downloading') }}
         </div>
         <div class="subheading my-2" v-else-if="error">
-          {{ $t('assemblyPlanningDover.setup.importMaster.downloadError') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.downloadError') }}
           <a
             @click="downloadZip"
             id="downloadTemplates"
             class="primary--text font-weight-medium"
           >
-            {{ $t('assemblyPlanningDover.setup.importMaster.retryDownload') }}
+            {{ $t('assemblyPlanningTaco.setup.importMaster.retryDownload') }}
           </a>
         </div>
         <div class="subheading my-2" v-else>
-          {{ $t('assemblyPlanningDover.setup.importMaster.download') }}
+          {{ $t('assemblyPlanningTaco.setup.importMaster.download') }}
           <a
             @click="downloadZip"
             class="primary--text font-weight-medium"
           >
-            {{ $t('assemblyPlanningDover.setup.importMaster.downloadLink') }}
+            {{ $t('assemblyPlanningTaco.setup.importMaster.downloadLink') }}
           </a>
         </div>
       </v-window-item>
@@ -92,10 +92,10 @@ export default {
     this.zipService = ZipService;
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['partMatrixMaster']),
+    ...mapState('assemblyPlanningTaco', ['partMatrixMaster']),
   },
   methods: {
-    ...mapActions('assemblyPlanningDover', ['getPartMatrixMaster']),
+    ...mapActions('assemblyPlanningTaco', ['getPartMatrixMaster']),
     uploadFiles() {
       this.$refs.uploader.click();
     },

@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('assemblyPlanningDover.part')"
+    :label="$t('assemblyPlanningTaco.part')"
     v-model="part"
     :items="parts"
     prepend-inner-icon="$production"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('assemblyPlanningDover.part')"
+    :label="$t('assemblyPlanningTaco.part')"
     v-model="part"
     :items="parts"
     prepend-inner-icon="$production"
@@ -36,7 +36,7 @@ export default {
   name: 'PartSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('assemblyPlanningDover', ['partList']),
+    ...mapGetters('assemblyPlanningTaco', ['partList']),
     isPartFilterInactive() {
       return !Object
         .keys(this.filters)
@@ -49,7 +49,7 @@ export default {
       let parts = [];
       if (this.partList && this.partList.length) {
         parts = [{
-          name: this.$t('assemblyPlanningDover.allParts'),
+          name: this.$t('assemblyPlanningTaco.allParts'),
           value: 'All',
         }, ...this.partList];
       }
@@ -79,7 +79,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    ...mapActions('assemblyPlanningDover', ['fetchParts']),
+    ...mapActions('assemblyPlanningTaco', ['fetchParts']),
     setPartFilter(val) {
       this.setFilter({
         field: FIELD_NAME,

@@ -18,13 +18,13 @@
     <v-card-text>
       <template v-if="status === 'notStarted'">
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledStart') }}
+        {{ $t('assemblyPlanningTaco.scheduledStart') }}
         </div>
         <div class="title white--text">
           {{ scheduledstart }}
         </div>
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledEnd') }}
+        {{ $t('assemblyPlanningTaco.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -32,13 +32,13 @@
       </template>
       <template v-else-if="status === 'inProgress'">
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualStart') }}
+        {{ $t('assemblyPlanningTaco.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledEnd') }}
+        {{ $t('assemblyPlanningTaco.scheduledEnd') }}
         </div>
         <div class="title white--text">
           {{ scheduledend }}
@@ -46,13 +46,13 @@
       </template>
       <template v-else>
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualStart') }}
+        {{ $t('assemblyPlanningTaco.actualStart') }}
         </div>
         <div class="title white--text">
           {{ actualstart }}
         </div>
         <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualEnd') }}
+        {{ $t('assemblyPlanningTaco.actualEnd') }}
         </div>
         <div class="title white--text">
           {{ actualend }}
@@ -61,31 +61,31 @@
       <v-row class="mt-4">
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.planCt') }}
+        {{ $t('assemblyPlanningTaco.planCt') }}
           </div>
           <div class="title white--text">
-            {{ planCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ planCt }} {{ $t('assemblyPlanningTaco.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.standardCt') }}
+        {{ $t('assemblyPlanningTaco.standardCt') }}
           </div>
           <div class="title white--text">
-            {{ standardCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ standardCt }} {{ $t('assemblyPlanningTaco.secs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.averageCt') }}
+        {{ $t('assemblyPlanningTaco.averageCt') }}
           </div>
           <div class="title white--text">
-            {{ averageCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ averageCt }} {{ $t('assemblyPlanningTaco.secs') }}
           </div>
         </v-col>
         <v-col cols="4">
           <div>
-            {{ $t('assemblyPlanningDover.runtime') }}
+            {{ $t('assemblyPlanningTaco.runtime') }}
           </div>
           <div class="title white--text">
             {{ runtime }}
@@ -93,7 +93,7 @@
         </v-col>
         <v-col cols="4" v-if="purgedShots">
           <div>
-            {{ $t('assemblyPlanningDover.purgedShots') }}
+            {{ $t('assemblyPlanningTaco.purgedShots') }}
           </div>
           <div class="title white--text">
             {{ purgedShots }}
@@ -101,7 +101,7 @@
         </v-col>
         <v-col cols="4" v-if="purgedRuntime">
           <div>
-            {{ $t('assemblyPlanningDover.purgedRuntime') }}
+            {{ $t('assemblyPlanningTaco.purgedRuntime') }}
           </div>
           <div class="title white--text">
             {{ purgedRuntimeText }}
@@ -109,7 +109,7 @@
         </v-col>
         <v-col cols="4" v-if="isPress">
           <div>
-            {{ $t('assemblyPlanningDover.strokes') }}
+            {{ $t('assemblyPlanningTaco.strokes') }}
           </div>
           <div class="title white--text">
             {{ strokes }}
@@ -158,8 +158,8 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['selectedPlan']),
-    ...mapGetters('assemblyPlanningDover', ['selectedAsset', 'planStatus']),
+    ...mapState('assemblyPlanningTaco', ['selectedPlan']),
+    ...mapGetters('assemblyPlanningTaco', ['selectedAsset', 'planStatus']),
     ...mapGetters('helper', ['locale']),
     isPress() {
       let result = false;
@@ -268,8 +268,8 @@ export default {
     this.loading = false;
   },
   methods: {
-    ...mapMutations('assemblyPlanningDover', ['setPlanView']),
-    ...mapActions('assemblyPlanningDover', ['getReportData', 'fetchPartMatrix']),
+    ...mapMutations('assemblyPlanningTaco', ['setPlanView']),
+    ...mapActions('assemblyPlanningTaco', ['getReportData', 'fetchPartMatrix']),
     getPlanStatus(status) {
       return this.planStatus(status);
     },

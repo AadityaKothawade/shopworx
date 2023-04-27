@@ -4,7 +4,7 @@
     class="transparent"
   >
     <v-card-title>
-        {{ $t('assemblyPlanningDover.setup.counter', { current: step, total: steps.length }) }}
+        {{ $t('assemblyPlanningTaco.setup.counter', { current: step, total: steps.length }) }}
       <v-progress-linear :value="progress"></v-progress-linear>
     </v-card-title>
     <v-card-title class="primary--text display-1 font-weight-medium">

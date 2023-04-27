@@ -7,7 +7,7 @@
     item-text="name"
     v-model="status"
     :items="statusList"
-    :label="$t('assemblyPlanningDover.status')"
+    :label="$t('assemblyPlanningTaco.status')"
     prepend-inner-icon="mdi-list-status"
   >
     <template #selection="{ item, attrs, selected }">
@@ -37,23 +37,23 @@ export default {
   data() {
     return {
       statusList: [{
-        name: this.$t('assemblyPlanningDover.inProgress'),
+        name: this.$t('assemblyPlanningTaco.inProgress'),
         value: 'inProgress',
       }, {
-        name: this.$t('assemblyPlanningDover.notStarted'),
+        name: this.$t('assemblyPlanningTaco.notStarted'),
         value: 'notStarted',
       }, {
-        name: this.$t('assemblyPlanningDover.complete'),
+        name: this.$t('assemblyPlanningTaco.complete'),
         value: 'complete',
       }, {
-        name: this.$t('assemblyPlanningDover.abort'),
+        name: this.$t('assemblyPlanningTaco.abort'),
         value: 'abort',
       }],
     };
   },
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('assemblyPlanningDover', ['planStatus']),
+    ...mapGetters('assemblyPlanningTaco', ['planStatus']),
     isStatusFilterInactive() {
       return !Object
         .keys(this.filters)

@@ -54,37 +54,37 @@ export default {
     return {
       headers: [
         { text: '', value: 'status' },
-        { text: this.$t('assemblyPlanningDover.plan'), value: 'planid' },
+        { text: this.$t('assemblyPlanningTaco.plan'), value: 'planid' },
         {
-          text: this.$t('assemblyPlanningDover.model'),
+          text: this.$t('assemblyPlanningTaco.model'),
           value: 'model',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.variant'),
+          text: this.$t('assemblyPlanningTaco.variant'),
           value: 'variant',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.customer'),
+          text: this.$t('assemblyPlanningTaco.customer'),
           value: 'customer',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.remark'),
+          text: this.$t('assemblyPlanningTaco.remark'),
           value: 'remark',
           width: '10%',
         },
-        { text: this.$t('assemblyPlanningDover.line'), value: 'linename' },
+        { text: this.$t('assemblyPlanningTaco.line'), value: 'linename' },
         {
-          text: this.$t('assemblyPlanningDover.part'),
+          text: this.$t('assemblyPlanningTaco.part'),
           value: 'partname',
           width: '20%',
         },
-        { text: this.$t('assemblyPlanningDover.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('assemblyPlanningDover.planStart'), value: 'actualstart' },
+        { text: this.$t('assemblyPlanningTaco.plannedQty'), value: 'plannedquantity' },
+        { text: this.$t('assemblyPlanningTaco.planStart'), value: 'actualstart' },
         {
-          text: this.$t('assemblyPlanningDover.action'),
+          text: this.$t('assemblyPlanningTaco.action'),
           value: 'action',
           sortable: false,
           width: '20%',

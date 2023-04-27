@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('assemblyPlanningDover.fetchingError') }}
+          {{ $t('assemblyPlanningTaco.fetchingError') }}
         </span>
       </v-col>
       <v-col cols="12" align="center">
@@ -22,7 +22,7 @@
           class="text-none"
           @click="getPlanning"
         >
-          {{ $t('assemblyPlanningDover.retry') }}
+          {{ $t('assemblyPlanningTaco.retry') }}
         </v-btn>
       </v-col>
     </v-row>

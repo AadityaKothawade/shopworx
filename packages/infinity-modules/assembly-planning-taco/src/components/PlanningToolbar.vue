@@ -13,7 +13,7 @@
           small
           @click="setToday"
         >
-          {{ $t('assemblyPlanningDover.today') }}
+          {{ $t('assemblyPlanningTaco.today') }}
         </v-btn>
         <v-btn
           icon
@@ -44,7 +44,7 @@
         :to="{ name: 'addAssemblyPlan' }"
       >
         <v-icon left small>mdi-plus</v-icon>
-        {{ $t('assemblyPlanningDover.addPlan') }}
+        {{ $t('assemblyPlanningTaco.addPlan') }}
       </v-btn>
       <v-btn
         small
@@ -55,7 +55,7 @@
         class="text-none mr-2"
       >
         <v-icon left small>mdi-swap-vertical</v-icon>
-        {{ $t('assemblyPlanningDover.reorderPlans') }}
+        {{ $t('assemblyPlanningTaco.reorderPlans') }}
       </v-btn>
       <v-menu bottom right>
         <template #activator="{ on, attrs }">
@@ -73,16 +73,16 @@
         </template>
         <v-list>
           <v-list-item @click="viewType = 'default'">
-            <v-list-item-title>{{ $t('assemblyPlanningDover.list') }}</v-list-item-title>
+            <v-list-item-title>{{ $t('assemblyPlanningTaco.list') }}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="!isMobile" @click="viewType = 'month'">
-            <v-list-item-title>{{ $t('assemblyPlanningDover.month') }}</v-list-item-title>
+            <v-list-item-title>{{ $t('assemblyPlanningTaco.month') }}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="!isMobile" @click="viewType = 'week'">
-            <v-list-item-title>{{ $t('assemblyPlanningDover.week') }}</v-list-item-title>
+            <v-list-item-title>{{ $t('assemblyPlanningTaco.week') }}</v-list-item-title>
           </v-list-item>
           <v-list-item @click="viewType = 'day'">
-            <v-list-item-title>{{ $t('assemblyPlanningDover.day') }}</v-list-item-title>
+            <v-list-item-title>{{ $t('assemblyPlanningTaco.day') }}</v-list-item-title>
           </v-list-item>
         </v-list>
       </v-menu>
@@ -101,7 +101,7 @@
           @click="toggleDrawer(true)"
         >
           <v-icon small left>mdi-filter-variant</v-icon>
-          {{ $t('assemblyPlanningDover.filters') }}
+          {{ $t('assemblyPlanningTaco.filters') }}
         </v-btn>
       </v-badge>
     </v-toolbar>
@@ -125,7 +125,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', [
+    ...mapState('assemblyPlanningTaco', [
       'drawer',
       'view',
       'today',
@@ -136,7 +136,7 @@ export default {
     },
     ...mapGetters('webApp', ['filters']),
     ...mapGetters('helper', ['locale']),
-    ...mapGetters('assemblyPlanningDover', ['isCalendarView']),
+    ...mapGetters('assemblyPlanningTaco', ['isCalendarView']),
     viewType: {
       get() {
         return this.view;
@@ -184,7 +184,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('assemblyPlanningDover', [
+    ...mapMutations('assemblyPlanningTaco', [
       'toggleDrawer',
       'setView',
       'setCalendarFocus',

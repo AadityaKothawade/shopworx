@@ -14,7 +14,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningDover.model')"
+                      :label="$t('assemblyPlanningTaco.model')"
                       :items="modelList"
                       item-text="model"
                       item-value="model"
@@ -26,7 +26,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningDover.variant')"
+                      :label="$t('assemblyPlanningTaco.variant')"
                       :items="variantList"
                       :disabled="saving || !selectedModel"
                       :loading="fetchingMatrix"
@@ -40,7 +40,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningDover.customer')"
+                      :label="$t('assemblyPlanningTaco.customer')"
                       :items="customers"
                       item-text="customername"
                       item-value="customername"
@@ -55,7 +55,7 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningDover.line')"
+                      :label="$t('assemblyPlanningTaco.line')"
                       :items="lineList"
                       item-text="linename"
                       item-value="linename"
@@ -66,7 +66,7 @@
                   </v-col>
                   <v-col cols="12" sm="8">
                     <v-text-field
-                      :label="$t('assemblyPlanningDover.remark')"
+                      :label="$t('assemblyPlanningTaco.remark')"
                       outlined
                       :disabled="!plan"
                       v-model="plan.remark"
@@ -75,7 +75,7 @@
                     <!-- <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningDover.partname')"
+                      :label="$t('assemblyPlanningTaco.partname')"
                       :items="partList"
                       item-text="partname"
                       item-value="partname"
@@ -87,7 +87,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
-                  {{ $t('assemblyPlanningDover.operationalParams') }}
+                  {{ $t('assemblyPlanningTaco.operationalParams') }}
                   <v-btn
                     small
                     outlined
@@ -98,11 +98,11 @@
                   >
                     <template v-if="!editParams">
                       <v-icon left small>mdi-pencil-outline</v-icon>
-                      {{ $t('assemblyPlanningDover.editButton') }}
+                      {{ $t('assemblyPlanningTaco.editButton') }}
                     </template>
                     <template v-else>
                       <v-icon left small>mdi-check</v-icon>
-                      {{ $t('assemblyPlanningDover.doneButton') }}
+                      {{ $t('assemblyPlanningTaco.doneButton') }}
                     </template>
                   </v-btn>
                 </div>
@@ -114,7 +114,7 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('assemblyPlanningDover.machine')"
+                        :label="$t('assemblyPlanningTaco.machine')"
                         type="name"
                         disabled
                         :error-messages="errors"
@@ -132,13 +132,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('assemblyPlanningDover.cycletime')"
+                        :label="$t('assemblyPlanningTaco.cycletime')"
                         type="number"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        :suffix="$t('assemblyPlanningDover.secs')"
+                        :suffix="$t('assemblyPlanningTaco.secs')"
                         v-model="macdetails.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
@@ -151,13 +151,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('assemblyPlanningDover.delayTime')"
+                        :label="$t('assemblyPlanningTaco.delayTime')"
                         type="number"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-cached"
                         outlined
-                        :suffix="$t('assemblyPlanningDover.secs')"
+                        :suffix="$t('assemblyPlanningTaco.secs')"
                         v-model="macdetails.delaytime"
                         hide-details="auto"
                       ></v-text-field>
@@ -165,7 +165,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mt-4 mb-2">
-                  {{ $t('assemblyPlanningDover.planDetails') }}
+                  {{ $t('assemblyPlanningTaco.planDetails') }}
                 </div>
                 <v-row>
                   <v-col cols="12" sm="4">
@@ -175,13 +175,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('assemblyPlanningDover.quantity')"
+                        :label="$t('assemblyPlanningTaco.quantity')"
                         type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-package-variant-closed"
                         outlined
-                        :suffix="$t('assemblyPlanningDover.pieces')"
+                        :suffix="$t('assemblyPlanningTaco.pieces')"
                         v-model="plan.plannedquantity"
                         hide-details="auto"
                         @change="onQuantityChange"
@@ -196,7 +196,7 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('assemblyPlanningDover.scheduledStartTime')"
+                        :label="$t('assemblyPlanningTaco.scheduledStartTime')"
                         type="datetime-local"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-calendar-check-outline"
@@ -240,7 +240,7 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('assemblyPlanningDover.markAsStar')"
+                      :label="$t('assemblyPlanningTaco.markAsStar')"
                       :disabled="saving"
                       v-model="plan.starred"
                     ></v-checkbox>
@@ -248,14 +248,14 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('assemblyPlanningDover.markAsTrial')"
+                      :label="$t('assemblyPlanningTaco.markAsTrial')"
                       :disabled="saving"
                       v-model="plan.trial"
                     ></v-checkbox>
                   </v-col>
                 </v-row>
                 <div>
-                  {{ $t('assemblyPlanningDover.estimatedEnd') }}
+                  {{ $t('assemblyPlanningTaco.estimatedEnd') }}
                   <strong>{{ estimatedEndDisplay }}</strong>
                 </div>
               </v-card-text>
@@ -267,7 +267,7 @@
                   :disabled="saving"
                   @click="exit"
                 >
-                  {{ $t('assemblyPlanningDover.exit') }}
+                  {{ $t('assemblyPlanningTaco.exit') }}
                 </v-btn>
                 <v-spacer></v-spacer>
                 <v-btn
@@ -276,7 +276,7 @@
                   :loading="saving || !selectedPart || !plan.plannedquantity || !plan.remark"
                   type="submit"
                 >
-                  {{ $t('assemblyPlanningDover.saveExit') }}
+                  {{ $t('assemblyPlanningTaco.saveExit') }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -299,9 +299,9 @@ export default {
   data() {
     return {
       headers: [
-        { text: this.$t('assemblyPlanningDover.part'), value: 'partname' },
-        { text: this.$t('assemblyPlanningDover.activeCavity'), value: 'activecavity' },
-        { text: this.$t('assemblyPlanningDover.quantity'), value: 'plannedquantity' },
+        { text: this.$t('assemblyPlanningTaco.part'), value: 'partname' },
+        { text: this.$t('assemblyPlanningTaco.activeCavity'), value: 'activecavity' },
+        { text: this.$t('assemblyPlanningTaco.quantity'), value: 'plannedquantity' },
       ],
       editParams: false,
       saving: false,
@@ -320,13 +320,13 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', [
+    ...mapState('assemblyPlanningTaco', [
       'parts',
       'partMatrix',
       'selectedPlan',
       'customerList',
     ]),
-    ...mapGetters('assemblyPlanningDover', ['selectedAsset', 'partMatrixTags']),
+    ...mapGetters('assemblyPlanningTaco', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     modelList() {
       return this.parts;
@@ -369,7 +369,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('assemblyPlanningDover', [
+    ...mapActions('assemblyPlanningTaco', [
       'fetchPartMatrix',
       // 'isFamilyMold',
       // 'getFamilyParts',
