@@ -50,6 +50,22 @@ export default ({
       }
       return false;
     },
+    submitCheckmaster: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'moduleassembly',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setCheckmasterResult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
     fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPlanning', {});
