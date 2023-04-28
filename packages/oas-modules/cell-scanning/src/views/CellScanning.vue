@@ -242,6 +242,9 @@ export default {
             judgementresult: record.judgementresult,
             linename: record.linename,
             assetid: record.assetid,
+            isValidBatch: this.validateBatchNo(index,
+              cellScaningListCopy,
+              record.cellbarcode),
           };
         } else {
           cellScaningListCopy[index] = {
@@ -251,6 +254,9 @@ export default {
             index,
             gearId: `${Constants.GEAR}_${index}`,
             isValidGear: false,
+            isValidBatch: this.validateBatchNo(index,
+              cellScaningListCopy,
+              value),
           };
         }
         this.cellScaningList = cellScaningListCopy.slice();
@@ -300,6 +306,12 @@ export default {
       if (judgementresult === Constants.NOTOK) return false;
       if (!cellScaningList[0]) return false;
       return cellScaningList[0].gear === gear;
+    },
+    validateBatchNo(index, cellScaningList, barcode) {
+      if (index === 0) return true;
+      if (!cellScaningList[0]) return false;
+      const validBatch = cellScaningList[0].cellBarcode.slice(13, 17);
+      return validBatch === barcode.slice(13, 17);
     },
   },
 };

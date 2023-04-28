@@ -24,9 +24,9 @@
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
                     <v-col cols="6" md="6" sm="6"
-                    :class="[item.isValidGear === true || item.gear === ''
-                    ? 'pt-0 pb-0 mt-0 mb-0'
-                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"
+                    :class="[!item.isValidGear || !item.isValidBatch
+                    ? 'pt-0 pb-0 mt-0 mb-0 text-red'
+                    : 'pt-0 pb-0 mt-0 mb-0']"
                     ><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
