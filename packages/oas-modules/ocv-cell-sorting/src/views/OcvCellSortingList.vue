@@ -246,12 +246,8 @@ export default {
       const str = `${Object.keys(arr[0])
         .map((value) => `${value}`)
         .join(',')}\r\n`;
-      const csvContent = arr.reduce((st, next) => {
-        st += `${Object.values(next).map((value) => `${value}`).join(',')}\r\n`;
-        return st;
-      }, str);
       const element = document.createElement('a');
-      element.href = `data:text/csv;charset=utf-8,${encodeURI(csvContent)}`;
+      element.href = `data:text/csv;charset=utf-8,${encodeURI(str)}`;
       element.target = '_blank';
       element.download = 'export.csv';
       element.click();
