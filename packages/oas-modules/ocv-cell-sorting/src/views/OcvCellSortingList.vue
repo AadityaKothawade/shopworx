@@ -56,7 +56,7 @@
                   <v-btn color="primary" outlined x-small class="mr-2"
                   @click="handleButtonClick('import_ocv_sort_file_input')">
                   {{ $t('import') }}</v-btn>
-                  <input type="file" class="d-none" ref="import_ocv_sort_file_input"
+                  <input type="file" class="d-none" accept=".csv" ref="import_ocv_sort_file_input"
                   @change="onFileSelected" @click="resetFileUploader">
                   <v-btn color="primary" outlined x-small @click="exportReport()">
                     {{ $t('export') }}</v-btn>
