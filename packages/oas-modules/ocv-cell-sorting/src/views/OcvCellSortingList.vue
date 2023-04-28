@@ -84,6 +84,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import Constants from '../constant/ConstantString';
 
@@ -164,6 +165,7 @@ export default {
     },
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
     async reset() {
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
@@ -185,6 +187,16 @@ export default {
     },
     onFileSelected(uploadedFile) {
       const file = uploadedFile.target.files[0];
+      const fileName = file.name;
+      const fileNameArray = fileName.split('.');
+      if (fileNameArray[fileNameArray.length - 1] !== 'csv') {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_INVALID_FILEs',
+        });
+        return;
+      }
       const reader = new FileReader();
       reader.readAsText(file);
       reader.onload = (e) => this.convertCSVtoJSON(
