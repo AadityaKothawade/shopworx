@@ -43,6 +43,7 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
   name: 'CuringFilters',
+  props: { duration: { type: Number, required: true } },
   data() {
     return {
       menu: false,
@@ -52,7 +53,6 @@ export default {
   computed: {
     ...mapState('curing', {
       line: 'line',
-      duration: 'duration',
       lines: 'lines',
     }),
     downtimeDuration: {
@@ -60,7 +60,7 @@ export default {
         return this.duration;
       },
       set(value) {
-        this.setDuration(value);
+        this.$emit('updateDuration', value);
       },
     },
   },
@@ -74,13 +74,12 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine', 'setDuration']),
+    ...mapMutations('curing', ['setLine']),
     onLineChange() {
       this.$emit('line-change', this.selectedLine);
     },
     save() {
       this.setLine(this.selectedLine);
-      this.setDuration(this.downtimeDuration);
       this.fetchCuringPlans();
       this.menu = false;
     },

@@ -23,12 +23,6 @@ export default ({
     setShifts: set('shifts'),
     setLines: set('lines'),
     setMolds: set('molds'),
-    setDuration(state) {
-      const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
-      const activeLine = downtimeconfig.filter((d) => d.line === state.line);
-      const [firstMatch] = activeLine;
-      state.duration = firstMatch.duration || 20;
-    },
     setLine: set('line'),
     setPlanCount: set('planCount'),
     setCuringPlans: set('curingPlans'),

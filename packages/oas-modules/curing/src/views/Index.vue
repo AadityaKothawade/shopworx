@@ -24,7 +24,8 @@
         >
           Last refreshed at: {{ lastRefreshedAt }}
         </v-btn>
-        <curing-filters v-on:line-change="onLineChange"/>
+        <curing-filters @line-change="onLineChange" :duration="duration"
+        @updateDuration="updateDowntimeConfig" />
       </template>
       <template v-else>
         Curing
@@ -66,6 +67,7 @@ export default {
     return {
       fetching: false,
       submitted: false,
+      duration: 20,
     };
   },
   async created() {
@@ -87,7 +89,7 @@ export default {
       }));
       localStorage.setItem('downtimeconfig', JSON.stringify(dtConfig));
     }
-    this.setDuration(this.getDowntimeDuration());
+    this.duration = this.getDowntimeDuration();
     this.fetching = false;
   },
   computed: {
@@ -96,7 +98,6 @@ export default {
       'lastRefreshedAt',
       'lines',
       'line',
-      'duration',
     ]),
     id() {
       return this.$route.params.id;
@@ -104,7 +105,7 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchShifts', 'fetchLines', 'fetchMolds', 'fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine', 'setDuration']),
+    ...mapMutations('curing', ['setLine']),
     fetchPlanDetails() {
       this.$refs.view.init();
     },
@@ -112,21 +113,19 @@ export default {
       const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
       const index = downtimeconfig.findIndex((obj) => obj.line === this.line);
       if (index !== -1) {
-        return downtimeconfig[index].duration;
+        return +downtimeconfig[index].duration;
       }
       return 20;
     },
-    updateDowntimeConfig() {
+    updateDowntimeConfig(duration) {
+      this.duration = duration;
       const downtimeconfig = JSON.parse(localStorage.getItem('downtimeconfig'));
       const indexToUpdate = downtimeconfig.findIndex((obj) => obj.line === this.line);
-      const duration = this.getDowntimeDuration();
-      this.setDuration(duration);
       if (indexToUpdate !== -1) {
         downtimeconfig.forEach((obj, index) => {
           if (index === indexToUpdate) {
             obj.duration = duration;
             obj.active = true;
-            this.setDuration(duration);
           } else {
             obj.active = false;
           }
@@ -136,18 +135,14 @@ export default {
     },
     onLineChange(line) {
       this.setLine(line);
-      const duration = this.getDowntimeDuration();
-      this.setDuration(duration);
     },
   },
   watch: {
     line() {
       localStorage.setItem('curingLine', this.line);
-      this.updateDowntimeConfig();
+      this.duration = this.getDowntimeDuration();
+      this.updateDowntimeConfig(this.duration);
       this.$emit('line-changed', this.line);
-    },
-    duration() {
-      this.updateDowntimeConfig();
     },
   },
 };
