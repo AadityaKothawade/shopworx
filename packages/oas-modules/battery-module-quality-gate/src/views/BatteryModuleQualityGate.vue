@@ -36,7 +36,7 @@
                   <BatteryAssemblyChecklist :savePackAssembly="savePackAssembly"
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
                   :barcode="modulebarcode"
-                  :saveData="savePackAssembly" :submitData="submitPackAssembly"
+                  @saveData="savePackAssembly" @submitData="submitPackAssembly"
                   :packAssemblyRowItems="packAssemblyRowItems"></BatteryAssemblyChecklist>
                 </v-row>
               </v-col>

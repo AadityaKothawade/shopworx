@@ -62,9 +62,9 @@
         </v-card>
         <v-row class="mt-2 ml-2 mb-0">
           <v-btn class="text-none" color="secondary" :disabled="!barcode"
-            @click="saveData()">{{ $t('save') }}</v-btn>
+            @click="$emit('saveData')">{{ $t('save') }}</v-btn>
           <v-btn class="text-none ml-4" color="secondary" :disabled="!barcode"
-            @click="submitData()">{{ $t('submit') }}</v-btn>
+            @click="$emit('submitData')">{{ $t('submit') }}</v-btn>
         </v-row>
     </v-col>
 </template>
@@ -84,12 +84,6 @@ export default {
     indexRef: {
       type: String,
       default: '',
-    },
-    saveData: {
-      type: Function,
-    },
-    submitData: {
-      type: Function,
     },
   },
   data() {

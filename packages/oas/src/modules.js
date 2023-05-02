@@ -24,6 +24,7 @@ import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
 import BatteryModuleQualityGate from '@shopworx/battery-module-quality-gate';
 import PDITesting from '@shopworx/pdi-testing';
+import PlwQualityGate from '@Shopworx/plw-quality-gate';
 import BatteryPackAssemblyStn2 from '../../oas-modules/battery-pack-assembly-stn-2';
 import store from './store';
 import router from './router';
@@ -156,6 +157,12 @@ Vue.use(BatteryPackAssemblyQualityGate, {
 });
 
 Vue.use(BatteryModuleQualityGate, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PlwQualityGate, {
   router,
   store,
   i18n,
