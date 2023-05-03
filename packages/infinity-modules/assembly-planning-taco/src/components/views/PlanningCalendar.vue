@@ -134,7 +134,7 @@ export default {
     },
     showEvent({ event }) {
       this.$router.push({
-        name: 'assemblyPlanDetails',
+        name: 'assemblyPlanDetailsTaco',
         params: { id: event.planid },
       });
     },

@@ -89,7 +89,7 @@ export default {
     },
     goToImport() {
       this.$router.push({
-        name: 'assemblyPlanSettings',
+        name: 'assemblyPlanTacoSettings',
         params: { id: 'import' },
       });
     },

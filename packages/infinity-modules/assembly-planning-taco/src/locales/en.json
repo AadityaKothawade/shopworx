@@ -56,6 +56,11 @@
       "importExport": "Import & Export",
       "importPlans": "Import plans"
     },
+    "companyCode": "Company code",
+    "plantCode": "Plant code",
+    "batteryType": "Battery type",
+    "moduleCode": "Module Code",
+    "stage": "Stage",
     "settingsTitle": "Settings",
     "lastRefreshed": "Last refreshed at:",
     "title": "Assembly Planning Taco",

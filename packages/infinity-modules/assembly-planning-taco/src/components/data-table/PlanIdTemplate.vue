@@ -28,7 +28,7 @@ export default {
   methods: {
     goToPlan() {
       this.$router.push({
-        name: 'assemblyPlanDetails',
+        name: 'assemblyPlanDetailsTaco',
         params: { id: this.planid },
       });
     },

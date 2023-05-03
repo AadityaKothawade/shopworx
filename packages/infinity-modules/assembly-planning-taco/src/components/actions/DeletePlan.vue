@@ -46,7 +46,7 @@ export default {
           planId: this.planId,
           listType: this.listType,
         });
-        if (this.$route.name === 'assemblyPlanDetails' && deleted) {
+        if (this.$route.name === 'assemblyPlanDetailsTaco' && deleted) {
           this.$router.go(-1);
         }
       }

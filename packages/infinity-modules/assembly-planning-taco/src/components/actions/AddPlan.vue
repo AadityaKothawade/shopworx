@@ -14,10 +14,51 @@
                     <v-autocomplete
                       clearable
                       filled
+                      :label="$t('assemblyPlanningTaco.companyCode')"
+                      :items="companyCodeList"
+                      item-text="companycode"
+                      item-value="companycode"
+                      :loading="companyCodeLoading"
+                      v-model="selectedCompanyCode"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningTaco.plantCode')"
+                      :items="plantCodeList"
+                      :disabled="saving || !selectedCompanyCode"
+                      :loading="fetchingPlantCode"
+                      item-text="plantcode"
+                      item-value="plantcode"
+                      v-model="selectedPlantCode"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningTaco.batteryType')"
+                      :items="partMatrixListData"
+                      item-text="batterytypedescription"
+                      item-value="batterycode"
+                      :loading="fetchingPartMatrix"
+                      :disabled="saving || !selectedPlantCode"
+                      v-model="selectedBatteryType"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
                       :label="$t('assemblyPlanningTaco.model')"
                       :items="modelList"
                       item-text="model"
                       item-value="model"
+                      :disabled="saving || !selectedBatteryType"
                       v-model="selectedModel"
                       @change="fetchPartByModel"
                     ></v-autocomplete>
@@ -55,15 +96,44 @@
                     <v-autocomplete
                       clearable
                       filled
+                      :label="$t('assemblyPlanningTaco.stage')"
+                      :items="stageCodeList"
+                      item-text="stagedescription"
+                      item-value="stagecode"
+                      :disabled="saving || !selectedCustomer"
+                      v-model="selectedStage"
+                      return-object
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
                       :label="$t('assemblyPlanningTaco.line')"
                       :items="lineList"
                       item-text="linename"
                       item-value="linename"
-                      :disabled="saving || !selectedCustomer"
+                      :disabled="saving || !selectedStage"
                       v-model="selectedLine"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningTaco.moduleCode')"
+                      :items="partMatrixListData"
+                      item-text="moduledescription"
+                      item-value="modulecode"
+                      :loading="fetchingPartMatrix"
+                      :disabled="saving || !selectedLine"
+                      v-model="selectedModuleCode"
+                      return-object
                       @change="filterPart"
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                 <v-row>
                   <v-col cols="12" sm="8">
                     <v-text-field
                       :label="$t('assemblyPlanningTaco.remark')"
@@ -318,16 +388,29 @@ export default {
       savingAndExit: false,
       savingAndNew: false,
       fetchingMatrix: false,
+      fetchingPlantCode: false,
+      fetchingPartMatrix: false,
+      companyCodeLoading: false,
+      stageCodeLoading: false,
       variantList: [],
+      plantCodeList: [],
+      companyCodeList: [],
+      stageCodeList: [],
       // customerList: [],
       lineList: [],
       partList: [],
       partMatrixList: [],
       selectedModel: null,
+      selectedCompanyCode: null,
+      selectedPlantCode: null,
       selectedVariant: null,
       selectedCustomer: null,
       selectedLine: null,
+      selectedStage: null,
       selectedPart: null,
+      selectedBatteryType: null,
+      selectedModuleCode: null,
+      partMatrixListData: [],
       plan: {},
       // remark: '',
     };
@@ -357,10 +440,13 @@ export default {
       return res;
     },
     selectedMatrix() {
-      if (this.selectedPart && this.selectedLine) {
+      if (this.selectedPart && this.selectedLine && this.selectedModuleCode) {
         const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.linename === this.selectedLine
+          && matrix.batterycode === this.selectedBatteryType
+          && matrix.model === this.selectedModel
+          && matrix.modulecode === this.selectedModuleCode.modulecode
         ));
         return partMatrix.sort((a, b) => a.sequence - b.sequence);
       }
@@ -376,6 +462,18 @@ export default {
   async created() {
     await this.fetchCustomerList();
     this.initPlan();
+    this.companyCodeLoading = true;
+    this.companyCodeList = await this.fetchCompanyCode();
+    this.companyCodeLoading = false;
+    this.fetchingPlantCode = true;
+    this.plantCodeList = await this.fetchPlantCode();
+    this.fetchingPlantCode = false;
+    this.fetchingPartMatrix = true;
+    this.partMatrixListData = await this.fetchPartMatrixData();
+    this.fetchingPartMatrix = false;
+    this.stageCodeLoading = true;
+    this.stageCodeList = await this.fetchStageCode();
+    this.stageCodeLoading = false;
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -385,7 +483,11 @@ export default {
       'fetchLastPlan',
       'createPlans',
       'fetchModel',
+      'fetchCompanyCode',
+      'fetchPlantCode',
       'fetchCustomerList',
+      'fetchPartMatrixData',
+      'fetchStageCode',
     ]),
     initPlan() {
       this.plan = {
@@ -409,13 +511,23 @@ export default {
       this.editParams = false;
       this.variantList = [];
       // this.customers = [];
+      this.companyCodeList = [];
+      this.stageCodeList = [];
+      this.plantCodeList = [];
+      this.partMatrixListData = [];
+      this.modelList = [];
       this.lineList = [];
       this.partList = [];
+      this.selectedCompanyCode = null;
+      this.selectedPlantCode = null;
+      this.selectedBatteryType = null;
+      this.selectedModuleCode = null;
       this.selectedModel = null;
       this.selectedVariant = null;
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
+      this.selectedStage = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
@@ -430,6 +542,7 @@ export default {
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
+      this.selectedStage = null;
       if (this.selectedModel) {
         this.fetchingMatrix = true;
         this.variantList = await this.fetchModel({ model: this.selectedModel });
@@ -465,7 +578,7 @@ export default {
       this.initPlan();
       this.partList = [];
       this.selectedPart = null;
-      if (this.selectedLine) {
+      if (this.selectedLine && this.selectedModuleCode) {
         this.partList = this.lineList
           .filter((line) => line.linename === this.selectedLine);
         this.partMatrixList = this.partList;
@@ -475,14 +588,11 @@ export default {
     },
     async setPlanParameters() {
       this.initPlan();
-      if (this.selectedPart && this.selectedLine) {
-        this.plan.assetid = this.selectedPart.assetid;
+      if (this.selectedPart && this.selectedLine && this.selectedModuleCode) {
         this.plan.partname = this.selectedPart.partname;
-        this.plan.model = this.selectedModel;
-        this.plan.variant = this.selectedVariant;
-        this.plan.customer = this.selectedCustomer;
         this.plan.linename = this.selectedLine;
-        this.plan.activecavity = 1;
+        // this.plan.modulecode = this.selectedModuleCode;
+        // this.plan.activecavity = 1;
         this.plan.machinedetails = [];
         this.selectedMatrix.forEach((part) => {
           const {
@@ -527,7 +637,7 @@ export default {
     },
     async setSortIndex() {
       const lastPlan = await this.fetchLastPlan();
-      if (lastPlan) {
+      if (lastPlan && lastPlan.sortindex) {
         this.plan.sortindex = lastPlan.sortindex + 100;
       } else {
         this.plan.sortindex = 100;
@@ -540,17 +650,54 @@ export default {
     },
     async save() {
       await this.setSortIndex();
-      const matrixTags = this.partMatrixTags(this.plan.assetid);
-      const partMatrix = matrixTags.reduce((acc, cur) => {
-        acc[cur.tagName] = this.selectedMatrix[cur.tagName];
-        return acc;
-      }, {});
-      const payload = [{
-        ...partMatrix,
-        ...this.plan,
-        scheduledstart: new Date(this.plan.scheduledstart).getTime(),
-        familyName: 'family',
-      }];
+      const lastPlan = await this.fetchLastPlan();
+      let lineplanid;
+      if (lastPlan && lastPlan.lineplanid) {
+        lineplanid = Number(lastPlan.lineplanid) + 1;
+      } else {
+        lineplanid = 1;
+      }
+      // const matrixTags = this.partMatrixTags(this.plan.assetid);
+      // const partMatrix = matrixTags.reduce((acc, cur) => {
+      //   acc[cur.tagName] = this.selectedMatrix[cur.tagName];
+      //   return acc;
+      // }, {});
+      const payload = [];
+      // eslint-disable-next-line
+      for (let i = 0; i < this.selectedMatrix.length; i++) {
+        const obj = {
+          machinename: this.selectedMatrix[i].machinename,
+          stdcycletime: this.selectedMatrix[i].stdcycletime,
+          linename: this.selectedMatrix[i].linename,
+          delaytime: this.selectedMatrix[i].delaytime,
+          assetid: this.selectedPart.assetid,
+          partname: this.selectedPart.partname,
+          activecavity: 1,
+          plannedquantity: this.plan.plannedquantity,
+          scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+          scheduledend: this.plan.scheduledend,
+          starred: this.plan.starred,
+          trial: this.plan.trial,
+          sortindex: this.plan.sortindex,
+          status: this.plan.status,
+          companycode: this.selectedCompanyCode,
+          plantcode: this.selectedPlantCode,
+          batterytypedescription: this.selectedBatteryType,
+          model: this.selectedModel,
+          variant: this.selectedVariant,
+          customer: this.selectedCustomer,
+          modulecode: this.selectedModuleCode.modulecode,
+          moduledescription: this.selectedModuleCode.moduledescription,
+          stagecode: this.selectedStage.stagecode,
+          stagedescription: this.selectedStage.stagedescription,
+          remark: this.plan.remark,
+          linestdcycletime: this.plan.linestdcycletime,
+          familyName: 'family',
+          // ...partMatrix,
+          lineplanid,
+        };
+        payload.push(obj);
+      }
       const created = await this.createPlans(payload);
       if (created) {
         this.setAlert({

@@ -328,6 +328,63 @@ export default ({
       return false;
     },
 
+    fetchCompanyCode: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'companycode',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        // commit('setParts', records);
+        return records;
+      }
+      return [];
+    },
+    fetchStageCode: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'stagecode',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        // commit('setParts', records);
+        return records;
+      }
+      return [];
+    },
+
+    fetchPlantCode: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'plantcode',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchPartMatrixData: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'partmatrix',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchShifts: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

@@ -16,7 +16,7 @@
           class="ml-2"
           v-if="inProgress || notStarted"
           @click="$router.push({
-            name: 'editAssemblyPlan',
+            name: 'editAssemblyPlanTaco',
             params: { id: planId },
           })"
         >
@@ -34,7 +34,7 @@
           small
           class="mx-2"
           @click="$router.push({
-            name: 'duplicateAssemblyPlan',
+            name: 'duplicateAssemblyPlanTaco',
             params: { id: planId },
           })"
         >
