@@ -611,7 +611,6 @@ export default {
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
-          debugger;
           // get part and update part
           this.part = await this.fetchPart(this.cycletime.partnumber);
           const inventory = this.part.gtinventory || 0;
