@@ -50,7 +50,7 @@
             Stop Plan
           </v-btn>
         </v-col>
-        <v-col cols="6" align="center">
+        <v-col cols="6" v-if="machineDetails !== null" align="center">
           <v-btn
           small color="secondary"
           :disabled="item.status === 'notStarted'"
@@ -72,6 +72,19 @@
           })">
             <v-icon left small>mdi-note</v-icon>
             CHECKLIST
+          </v-btn>
+          <v-btn
+          class="ma-2 pl-3 white--text"
+          color="accent"
+          x-small
+          fab
+          :disabled="item.status === 'notStarted'"
+          @click="$router.push({
+            name: 'reworkAndStoppage',
+            params: { id: item.planid }
+          })">
+            <v-icon left small>mdi-calendar-clock</v-icon>
+
           </v-btn>
         </v-col>
       </v-row>
