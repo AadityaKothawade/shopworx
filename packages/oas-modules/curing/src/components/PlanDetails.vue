@@ -78,10 +78,12 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
+                  tabindex="1"
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
@@ -108,6 +110,7 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -381,7 +384,7 @@ export default {
       'fetchLastCycle',
       'updateCycle',
       'updategtscrap',
-      'updatePart',
+      'updateGTInventory',
       'fetchMachinePlans',
       'fetchMachineDowntime',
     ]),
@@ -533,8 +536,8 @@ export default {
             cyclestatus: 'inProgress',
             validcycle: true,
           }),
-          this.updatePart({
-            partnumber: this.cycletime.partnumber,
+          this.updateGTInventory({
+            gtcode: this.cycletime.gtcode,
             payload: {
               gtinventory: this.cycletime.gtinventory - 1,
             },
@@ -596,8 +599,8 @@ export default {
         },
       });
       if (this.cycletime.gtinventory > 0) {
-        await this.updatePart({
-          partnumber: this.cycletime.partnumber,
+        await this.updateGTInventory({
+          gtcode: this.cycletime.gtcode,
           payload: {
             gtinventory: this.cycletime.gtinventory - 1,
           },
