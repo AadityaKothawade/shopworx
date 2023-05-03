@@ -62,8 +62,13 @@ export default {
           align: 'right',
         },
         {
-          text: 'PID DESCRIPTION',
+          text: 'PID',
           value: 'partnumber',
+          sortable: false,
+        },
+        {
+          text: 'Description',
+          value: 'partname',
           sortable: false,
         },
         {
