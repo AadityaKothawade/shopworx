@@ -29,12 +29,12 @@
             <v-row>
               <v-col class="pb-0">
                 <v-row>
-                  <v-col cols="12" md="6" sm="6">
+                  <v-col v-if="childPartData.length !== 0" cols="12" md="6" sm="6">
                     <ChildPart :title="$t('childPart')" :childPartData="childPartData"></ChildPart>
                   </v-col>
-                  <v-col cols="12" md="6" sm="6">
-                    <Torqueing :title="$t('torqueing')" :torqueingSuccess="'6'"
-                    :torqueingTotal="'18'" :torqueingError="'5'"></Torqueing>
+                  <v-col v-if="torqueMasterData.length !== 0" cols="12" md="6" sm="6">
+                    <Torqueing :title="$t('torqueing')" :torqueingSuccess=successTorque
+                    :torqueingTotal=torqueMasterData.length :torqueingError=errorTorque></Torqueing>
                   </v-col>
                 </v-row>
                 <Sop class="mt-4" :title="$t('sop')"
@@ -65,6 +65,7 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
+import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
 import Sop from './Sop.vue';
@@ -81,16 +82,13 @@ export default {
   data() {
     return {
       packBarcode: '',
-      childPartData: [
-        {
-          key: 'BMS',
-          value: '1234567890-1234567890-1234567890-12',
-        },
-        {
-          key: 'Smoke Detector',
-          value: '1234567890-1234567890-1234567890-12',
-        },
-      ],
+      childPartMasterData: [],
+      childPartData: [],
+      torqueMasterData: [],
+      torqueData: {},
+      noOfScrew: 0,
+      successTorque: 0,
+      errorTorque: 0,
       imageList: [
         'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
         'https://reqres.in/img/faces/8-image.jpg',
@@ -107,18 +105,67 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      await this.fetchChildPartData('Battery Pack Assembly ST1');
+      await this.fetchTorqueData('Battery Pack Assembly ST1');
+      this.childPartMasterData = this.childpart;
+      this.torqueMasterData = this.torque;
+      await this.childPartMasterData.forEach((element) => {
+        this.childPartData.push({
+          key: element.childpartname,
+          value: '',
+        });
+      });
+      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket.on('connect', () => {
+        console.log('Connect');
+      });
+      this.socket.on('update_torque', (data) => {
+        if (this.noOfScrew < this.torqueMasterData.length) {
+          const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
+          const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
+          const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
+          this.torqueData[physicalKey] = data.torque;
+          this.torqueData[`${physicalKey}max`] = maxTorque;
+          this.torqueData[`${physicalKey}min`] = minTorque;
+          if (data.torque >= minTorque && data.torque < maxTorque) {
+            this.successTorque += 1;
+          } else {
+            this.errorTorque += 1;
+          }
+          this.noOfScrew += 1;
+        }
+      });
     } else {
       this.dialog = true;
     }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning']),
+    ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList']),
+    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
+      'fetchTorqueData', 'saveBatteryPackAssemblyData']),
     skipClick() {
     },
-    doneClick() {
+    async doneClick() {
+      let payload = {};
+      payload = {
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        customer: this.plan.customer,
+        model: this.plan.model,
+        variant: this.plan.variant,
+        stationname: this.plan.stationname,
+        assetid: this.plan.assetid,
+        linename: this.plan.linename,
+        packbarcode: this.packBarcode,
+      };
+      this.childPartData.forEach((element) => {
+        const key = (element.key.split(' ').join('')).toLowerCase();
+        payload[key] = element.value;
+      });
+      payload = { ...payload, ...this.torqueData };
+      await this.saveBatteryPackAssemblyData(payload);
     },
     printData() {
     },

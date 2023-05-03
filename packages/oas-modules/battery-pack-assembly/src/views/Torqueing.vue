@@ -10,13 +10,15 @@
           <v-col cols="6" align="center">
             <pre><strong>{{ '&nbsp;' }}</strong></pre>
             <v-row class="pa-3" justify="center" >
-              <h1 style="color:green;">{{ torqueingSuccess }}</h1>
+              <h1 :style="torqueingSuccess !== 0 ? {'color': 'green'} :''">
+                {{ torqueingSuccess }}</h1>
               <h1>{{ `&nbsp;/ ${torqueingTotal}` }}</h1>
             </v-row>
           </v-col>
           <v-col cols="6" align="center">
             <pre><strong>{{ $t('error') }}</strong></pre>
-            <h1 style="color:red;">{{ torqueingError }}</h1>
+            <h1 :style="torqueingError !== 0 ? { 'color': 'red'} : ''">
+              {{ torqueingError }}</h1>
           </v-col>
         </v-row>
       </v-card-text>
@@ -29,9 +31,9 @@ export default {
   name: 'torqueing',
   props: {
     title: String,
-    torqueingSuccess: String,
-    torqueingTotal: String,
-    torqueingError: String,
+    torqueingSuccess: Number,
+    torqueingTotal: Number,
+    torqueingError: Number,
   },
 };
 </script>
