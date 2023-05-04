@@ -68,11 +68,14 @@
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
     "PLAN_CREATED": "Plan created!",
+    "RECEIVING_CREATED": "Receiving Plan created successfully!",
     "TASK_CREATED": "Task created!",
     "PLAN_IMPORTED": "Plans imported!",
-    "PLAN_UPDATED": "Plan updated!",
+    "PLAN_UPDATED": "Plan updated successfully!",
+    "RECEIVING_UPDATED": "Receiving Plan updated successfully!",
     "TASK_UPDATED": "Task updated!",
-    "PLAN_DELETED": "Plan deleted!",
+    "PLAN_DELETED": "Plan deleted successfully!",
+    "RECEIVING_DELETED": "Receiving Plan deleted successfully!",
     "DELETED": "Deleted!",
     "ASSET_UPDATE": "Asset updated!",
     "CREATED_RECORD": "Record added successfully!",
@@ -143,7 +146,10 @@
     "INVALID_STOCK_QTY": "Invalid stock quantity for sparepart. Please correct and retry.",
     "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry.",
     "INVALID_TEXT": "Invalid File name - Check file name should not contain special characters",
-    "INVALID_SIZE": "Invalid Size - Max limit 7Mb"
+    "INVALID_SIZE": "Invalid Size - Max limit 7Mb",
+    "ERROR_RECEIVING": "Error while creating receiving. Please retry.",
+    "ERROR_RECEIVING_UPDATE": "Error while updating receiving plan. Please retry.",
+    "RECEIVING_DELETED": "Error while deleting receiving plan. Please retry."
   },
   "fields": {
     "email": "Email",
@@ -289,6 +295,8 @@
     "dataconfiguration": "Data Configuration",
     "traceabilityApp": "Traceability",
     "traceability": "Traceability",
+    "checklistReport": "Checklist Report",
+    "traceabilityReport": "Traceability Report",
     "management": "Management",
     "shopfloorDashboard": "Shopfloor Dashboard",
     "productionImage": "Production Image",
@@ -363,9 +371,13 @@
     "productionPlanningCamso": "Production Planning",
     "manpowerLog": "Manpower Log",
     "assemblyPlanning": "Assembly Planning",
+    "assemblyPlanningDover": "Assembly Planning Dover",
+    "assemblyPlanningTaco": "Assembly Planning Taco",
     "fileManager": "File Manager",
     "sopDashboard": "SOP Dashboard",
-    "assemblyDashboard": "Assembly Dashboard"
+    "assemblyDashboard": "Assembly Dashboard",
+    "productionPlanningVista": "Production Planning",
+    "receivingProductionVista": "Receiving Production Planning"
   },
   "account": {
     "account": "Account",

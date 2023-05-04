@@ -58,6 +58,7 @@ export default {
       await Promise.all([
         this.fetchShifts(),
         this.fetchParts(),
+        this.fetchMachines(),
         this.fetchAssets(),
       ]);
       this.sseInit();
@@ -80,6 +81,7 @@ export default {
       'getOnboardingState',
       'fetchShifts',
       'fetchParts',
+      'fetchMachines',
       'fetchAssets',
       'getScheduledEnd',
     ]),
@@ -186,6 +188,7 @@ export default {
         await Promise.all([
           this.fetchShifts(),
           this.fetchParts(),
+          this.fetchMachines(),
           this.fetchAssets(),
         ]);
         this.sseInit();

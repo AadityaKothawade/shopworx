@@ -64,6 +64,9 @@ export default {
             msg.push(this.$t(`success.${m}`));
           } else if (this.type && this.type.toUpperCase().trim() === 'ERROR') {
             msg.push(this.$t(`error.${m}`));
+          } else if (this.type && this.type.toUpperCase().trim() === 'WARNING') {
+            this.alert.type = 'error';
+            msg.push(this.$t(m));
           }
         });
       }
