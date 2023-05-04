@@ -1,0 +1,93 @@
+<template>
+    <v-col cols="12">
+        <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
+            <v-card-title>
+                <strong>{{ indexRef }}</strong>
+            </v-card-title>
+            <v-divider></v-divider>
+            <v-card-text class="font-weight-bold">
+                <v-row>
+                    <v-col cols="12" md="12" sm="12">
+                        <v-row class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col cols="1" class="mb-0 mt-0 pt-0">{{ $t('srno') }}</v-col>
+                            <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('checkPoint') }}</v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('specification') }}</v-col>
+                            <v-col cols="3"
+                            class="mb-0 mt-0 pt-0">{{ $t('checkPointMethod') }}</v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
+                        </v-row>
+                        <v-divider></v-divider>
+                        <v-row class="mb-0 mt-2 pb-0 pt-0"
+                        v-for="(item, index) in PDICheckListMaster"
+                        :key="index">
+                        <v-col cols="12">
+                            <v-row>
+                            <v-col cols="1" class="mb-0 mt-0 pb-0 pt-0">
+                                <strong>{{ index+1 }}</strong>
+                            </v-col>
+                            <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
+                                <strong>{{ item.parameter }}</strong>
+                            </v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                                <strong
+                                v-for="(specification, indexDesc) in item.specifications.split('|')"
+                                :key="index+'specification'+indexDesc">
+                                {{ specification }}</strong>
+                            </v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                              <strong>{{ item.standards }}</strong>
+                            </v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                              <v-switch class="mb-0 mt-0 pb-0 pt-0"
+                              v-if="item.inputtype === 'Radio'"
+                              v-model="item.status" inset></v-switch>
+                              <v-text-field class="v-text-width mr-3"
+                              v-if="item.inputtype === 'Text'" v-model="item.status"
+                              outlined dense>
+                              </v-text-field>
+                            </v-col>
+                            </v-row>
+                            <v-divider></v-divider>
+                        </v-col>
+                        </v-row>
+                    </v-col>
+                </v-row>
+            </v-card-text>
+        </v-card>
+        <v-row class="mt-2">
+          <v-col cols="3" md="1" sm="3">
+            <v-btn class="text-none" color="secondary" :disabled="!barcode"
+              @click="saveCheckList()">Save</v-btn>
+          </v-col>
+        </v-row>
+    </v-col>
+</template>
+
+<script>
+
+export default {
+  name: 'visual-check',
+  props: {
+    PDICheckListMaster: {
+      type: Array,
+    },
+    barcode: {
+      type: String,
+      default: '',
+    },
+    indexRef: {
+      type: String,
+      default: '',
+    },
+    saveCheckList: {
+      type: Function,
+    },
+  },
+  data() {
+    return {
+    };
+  },
+  methods: {
+  },
+};
+</script>

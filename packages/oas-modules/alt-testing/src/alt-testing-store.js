@@ -1,0 +1,71 @@
+import { set } from '@shopworx/services/util/store.helper';
+
+export default ({
+  namespaced: true,
+  state: {
+    loading: false,
+    altMasters: [],
+    planning: {},
+  },
+  mutations: {
+    setLoading: set('loading'),
+    setALTMasters: set('altMasters'),
+    setPlanning: set('planning'),
+  },
+  actions: {
+    fetchALTMasters: async ({ dispatch, commit }, linename) => {
+      commit('setLoading', true);
+      commit('setALTMasters', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'alttestingmaster',
+          query: `?query=linename=="${linename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setALTMasters', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    saveALTTestingRecordsData: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'alttesting',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPlanning', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query:
+          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+  },
+});
