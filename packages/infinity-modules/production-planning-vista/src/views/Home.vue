@@ -2,6 +2,21 @@
   <div style="height:100%">
     <portal to="app-header">
       <span>{{ $t('productionplanningvista') }}</span>
+      <v-tooltip bottom>
+        <template #activator="{ on, attrs }">
+          <v-btn
+            icon
+            small
+            v-on="on"
+            v-bind="attrs"
+            class="ml-2 mb-1"
+            @click="fetchData"
+          >
+            <v-icon>mdi-refresh</v-icon>
+          </v-btn>
+        </template>
+        {{ $t('lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
+      </v-tooltip>
     </portal>
     <portal to="app-extension">
       <v-toolbar
@@ -123,7 +138,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('productionPlanningVista', ['planningList']),
+    ...mapState('productionPlanningVista', ['planningList', 'lastRefreshedAt']),
     ...mapGetters('productionPlanningVista', ['isCalendarView']),
     element() {
       return newform.elementName;
