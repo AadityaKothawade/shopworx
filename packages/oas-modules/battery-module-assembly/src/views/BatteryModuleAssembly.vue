@@ -120,10 +120,10 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning', 'torque']),
+    ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList',
+    ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
       'fetchTorqueData', 'saveBatteryPackAssemblyData']),
     skipClick() {
     },
@@ -145,7 +145,7 @@ export default {
     },
     async getModuleTorque() {
       await this.fetchTorqueData({
-        stationname: this.stationname, modulename: this.moduleBarcode,
+        machinename: this.stationname, modulename: this.moduleBarcode,
       });
       this.torqueMasterData = this.torque;
     },
