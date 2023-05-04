@@ -92,7 +92,7 @@ export default {
       this.fetchPlanningList();
     },
     gotToSettings() {
-      this.$router.push({ name: 'assemblyPlanSettings' });
+      this.$router.push({ name: 'assemblyPlanDoverSettings' });
     },
   },
 };

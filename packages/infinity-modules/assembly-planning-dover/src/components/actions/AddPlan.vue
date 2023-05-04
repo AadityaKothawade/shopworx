@@ -14,12 +14,26 @@
                     <v-autocomplete
                       clearable
                       filled
+                      :label="$t('assemblyPlanningDover.part')"
+                      :items="partList"
+                      item-text="partname"
+                      item-value="partname"
+                      v-model="selectedPart"
+                      @change="fetchPartByPartName"
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
                       :label="$t('assemblyPlanningDover.model')"
                       :items="modelList"
+                      :disabled="saving || !selectedPart"
+                      :loading="fetchingMatrix"
                       item-text="model"
                       item-value="model"
                       v-model="selectedModel"
-                      @change="fetchPartByModel"
+                      @change="filterVariant"
                     ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="4">
@@ -36,6 +50,8 @@
                       @change="filterCustomer"
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -49,8 +65,6 @@
                       @change="filterLine"
                     ></v-autocomplete>
                   </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -61,28 +75,16 @@
                       item-value="linename"
                       :disabled="saving || !selectedCustomer"
                       v-model="selectedLine"
-                      @change="filterPart"
+                      @change="setPlanParameters"
                     ></v-autocomplete>
                   </v-col>
-                  <v-col cols="12" sm="8">
+                  <v-col cols="12" sm="4">
                     <v-text-field
                       :label="$t('assemblyPlanningDover.remark')"
                       outlined
                       v-model="plan.remark"
                       required
                     ></v-text-field>
-                    <!-- <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanningDover.partname')"
-                      :items="partList"
-                      item-text="partname"
-                      item-value="partname"
-                      :disabled="saving || !selectedLine"
-                      v-model="selectedPart"
-                      return-object
-                      @change="setPlanParameters"
-                    ></v-autocomplete> -->
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
@@ -321,7 +323,7 @@ export default {
       variantList: [],
       // customerList: [],
       lineList: [],
-      partList: [],
+      modelList: [],
       partMatrixList: [],
       selectedModel: null,
       selectedVariant: null,
@@ -339,7 +341,7 @@ export default {
     saving() {
       return this.savingAndExit || this.savingAndNew;
     },
-    modelList() {
+    partList() {
       return this.parts;
     },
     customers() {
@@ -359,7 +361,7 @@ export default {
     selectedMatrix() {
       if (this.selectedPart && this.selectedLine) {
         const partMatrix = this.partMatrixList.filter((matrix) => (
-          matrix.partname === this.selectedPart.partname
+          matrix.partname === this.selectedPart
           && matrix.linename === this.selectedLine
         ));
         return partMatrix.sort((a, b) => a.sequence - b.sequence);
@@ -410,7 +412,7 @@ export default {
       this.variantList = [];
       // this.customers = [];
       this.lineList = [];
-      this.partList = [];
+      this.modelList = [];
       this.selectedModel = null;
       this.selectedVariant = null;
       this.selectedCustomer = null;
@@ -420,64 +422,54 @@ export default {
         this.$refs.form.reset();
       });
     },
-    async fetchPartByModel() {
+    async fetchPartByPartName() {
       this.initPlan();
       this.variantList = [];
       // this.customers = [];
       this.lineList = [];
-      this.partList = [];
+      this.modelList = [];
       this.selectedVariant = null;
       this.selectedCustomer = null;
       this.selectedLine = null;
-      this.selectedPart = null;
-      if (this.selectedModel) {
+      this.selectedModel = null;
+      if (this.selectedPart) {
         this.fetchingMatrix = true;
-        this.variantList = await this.fetchModel({ model: this.selectedModel });
+        this.modelList = await this.fetchModel({ partname: this.selectedPart });
         this.fetchingMatrix = false;
+      }
+    },
+    filterVariant() {
+      this.initPlan();
+      this.variantList = [];
+      this.lineList = [];
+      this.selectedVariant = null;
+      this.selectedLine = null;
+      if (this.selectedModel) {
+        this.variantList = this.modelList
+          .filter((m) => m.model === this.selectedModel);
       }
     },
     filterCustomer() {
       this.initPlan();
-      // this.customers = [];
       this.lineList = [];
-      this.partList = [];
       this.selectedCustomer = null;
       this.selectedLine = null;
-      this.selectedPart = null;
-      // if (this.selectedVariant) {
-      //   this.customerList = this.variantList
-      //     .filter((variant) => variant.variant === this.selectedVariant);
-      // }
     },
     filterLine() {
       this.initPlan();
       this.lineList = [];
-      this.partList = [];
       this.selectedLine = null;
-      this.selectedPart = null;
       if (this.selectedCustomer) {
-        // this.lineList = this.variantList;
         this.lineList = this.variantList
           .filter((variant) => variant.variant === this.selectedVariant);
-      }
-    },
-    filterPart() {
-      this.initPlan();
-      this.partList = [];
-      this.selectedPart = null;
-      if (this.selectedLine) {
-        this.partList = this.lineList
-          .filter((line) => line.linename === this.selectedLine);
-        this.partMatrixList = this.partList;
-        [this.selectedPart] = this.partList;
-        this.setPlanParameters();
+        this.partMatrixList = this.lineList;
       }
     },
     async setPlanParameters() {
       this.initPlan();
       if (this.selectedPart && this.selectedLine) {
-        this.plan.assetid = this.selectedPart.assetid;
-        this.plan.partname = this.selectedPart.partname;
+        this.plan.assetid = this.partList[0].assetid;
+        this.plan.partname = this.selectedPart;
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
         this.plan.customer = this.selectedCustomer;

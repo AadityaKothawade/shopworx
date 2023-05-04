@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import Plans from './Plans.vue';
 
 export default {
@@ -60,17 +60,12 @@ export default {
   components: {
     Plans,
   },
-  data() {
-    return {
-    };
-  },
   computed: {
     ...mapState('plan-execution', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
   methods: {
     ...mapActions('plan-execution', ['fetchPlans']),
-    ...mapMutations('plan-execution', []),
   },
   watch: {},
 };

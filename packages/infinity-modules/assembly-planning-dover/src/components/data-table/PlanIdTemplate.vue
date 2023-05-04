@@ -28,7 +28,7 @@ export default {
   methods: {
     goToPlan() {
       this.$router.push({
-        name: 'assemblyPlanDetails',
+        name: 'assemblyPlanDetailsDover',
         params: { id: this.planid },
       });
     },

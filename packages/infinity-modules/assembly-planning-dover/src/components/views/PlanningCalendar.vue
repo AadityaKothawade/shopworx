@@ -17,6 +17,9 @@
     <template #event="{ event }">
       <div>
         <strong>{{ event.planid }}</strong>
+        {{ event.model }}
+        {{ event.variant }}
+        {{ event.customer }}
         {{ event.linename }}
         {{ event.partname }}
       </div>
@@ -134,7 +137,7 @@ export default {
     },
     showEvent({ event }) {
       this.$router.push({
-        name: 'assemblyPlanDetails',
+        name: 'assemblyPlanDetailsDover',
         params: { id: event.planid },
       });
     },

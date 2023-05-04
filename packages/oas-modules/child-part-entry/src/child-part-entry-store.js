@@ -11,6 +11,9 @@ export default ({
     holdReasons: [],
     onHoldData: [],
     productionChecklist: [],
+    reworkReasons: [],
+    qualityAndStoppage: [],
+    downtimeReasons: [],
     // savedChecklist: [],
   },
   mutations: {
@@ -21,6 +24,9 @@ export default ({
     setHoldReasons: set('holdReasons'),
     setOnHoldData: set('onHoldData'),
     setProductionChecklist: set('productionChecklist'),
+    setReworkReasons: set('reworkReasons'),
+    setQualityAndStoppage: set('qualityAndStoppage'),
+    setDowntimeReasons: set('downtimeReasons'),
     // setSavedChecklist: set('savedChecklist'),
   },
   actions: {
@@ -37,6 +43,36 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachineDetails', records[0]);
+        return true;
+      }
+      return false;
+    },
+    fetchReworkReasons: async ({ dispatch, commit }) => {
+      commit('setReworkReasons', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'reworkreasons',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setReworkReasons', records);
+        return true;
+      }
+      return false;
+    },
+    fetchDowntimeReasons: async ({ dispatch, commit }) => {
+      commit('setDowntimeReasons', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'downtimereasons',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setDowntimeReasons', records);
         return true;
       }
       return false;
@@ -275,9 +311,50 @@ export default ({
       }
       return [];
     },
+    fetchQualityAndStoppage: async ({ dispatch, commit, rootState }) => {
+      commit('setQualityAndStoppage', []);
+      const { selectedSubAsset, serverTime } = rootState.helper;
+      let date = new Date(serverTime).toISOString().slice(0, 10);
+      date = +date.split('-').join('');
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'qualityandstoppage',
+          query: `?query=machinename=="${selectedSubAsset}"%26%26date==${date}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setQualityAndStoppage', records);
+        return true;
+      }
+      return false;
+    },
+    deleteRecordById: async ({ dispatch }, { id }) => {
+      const deleted = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: 'qualityandstoppage',
+          id,
+        },
+        { root: true },
+      );
+      return deleted;
+    },
     createBulkRecords: async ({ dispatch }, { elementName, payload }) => {
       const created = await dispatch(
         'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+    createRecord: async ({ dispatch }, { elementName, payload }) => {
+      const created = await dispatch(
+        'element/postRecord',
         {
           elementName,
           payload,
