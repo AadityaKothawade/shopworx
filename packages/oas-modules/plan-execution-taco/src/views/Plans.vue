@@ -35,12 +35,12 @@
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn v-if="item.status === 'notStarted'"
-      small color="secondary" @click="startPlan(item.planid)">
+      small color="secondary" @click="startPlan(item._id)">
         <v-icon left small>mdi-play</v-icon>
         Start Plan
       </v-btn>
       <v-btn v-if="item.status === 'inProgress'"
-      small color="warning" @click="stopPlan(item.planid)">
+      small color="warning" @click="stopPlan(item._id)">
         <v-icon left small>mdi-stop</v-icon>
         Stop Plan
       </v-btn>
