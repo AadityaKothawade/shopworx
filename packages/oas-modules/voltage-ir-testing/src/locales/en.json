@@ -1,0 +1,13 @@
+{
+  "voltageIRTesting": "Voltage I/R Testing",
+  "moduleBarCode" : "Module Barcode",
+  "barcode": "Bar Code",
+  "checkPoint": "Check Point",
+  "type": "Type",
+  "voltage": "Voltage",
+  "ir": "IR (Ω)",
+  "save": "Save",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+}

@@ -46,6 +46,8 @@
                 :loading="fetching"
                 :rules="sapnoRules"
                 hide-details="auto"
+                autofocus
+                @keyup.enter="addMaterial"
               ></v-text-field>
             </v-col>
           </v-row>

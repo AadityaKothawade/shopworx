@@ -66,7 +66,7 @@
               class="text-none"
               color="primary"
               @click="saveData(); productCode = null;"
-              :disabled="!productCode"
+              :disabled="!productCode || !isValid"
             >
               {{$t('saveChecklist')}}
             </v-btn>
@@ -76,45 +76,48 @@
     </v-card>
     <v-card v-if="checklistToFill" class="mt-1"
       style="height:55vh; overflow-y:auto; overflow-x:hidden;">
-      <v-card-text>
-        <v-row v-for="(value, key) in checklistToFill" :key="key">
-          <v-row class="checklistHeader mx-0 my-1">{{ key }}</v-row>
-          <div style="width:100%">
-            <v-row v-for="item in value" :key="item.parameter" class="ma-0">
-              <v-row>
-                <v-col cols="6">
-                  {{ item.parameter }}
-                </v-col>
-                <v-col>
-                  {{ item.standards }}
-                </v-col>
-                <v-col>
-                  {{ item.acceptancecriteria }}
-                </v-col>
-                <v-col>
-                  <div v-if="item.inputtype.toLowerCase() === 'text'">
-                    <v-text-field
-                      outlined
-                      dense
-                      v-model="item.value"
-                      required
-                      :label="$t('value')"
-                      class="inputClass"
-                    ></v-text-field>
-                  </div>
-                  <div v-else>
-                    <v-switch
-                      v-model="item.value"
-                      label="Ok/ Not Ok"
-                      class="ma-0 pa-0"
-                    ></v-switch>
-                  </div>
-                </v-col>
+      <v-form ref="form" v-model="isValid">
+        <v-card-text>
+          <v-row v-for="(value, key) in checklistToFill" :key="key">
+            <v-row class="checklistHeader mx-0 my-1 pa-2">{{ key }}</v-row>
+            <div style="width:100%">
+              <v-row v-for="item in value" :key="item.parameter" class="ma-0">
+                <v-row>
+                  <v-col cols="6">
+                    {{ item.parameter }}
+                  </v-col>
+                  <v-col>
+                    {{ item.standards }}
+                  </v-col>
+                  <v-col>
+                    {{ item.acceptancecriteria }}
+                  </v-col>
+                  <v-col>
+                    <div v-if="item.inputtype.toLowerCase() === 'text'">
+                      <v-text-field
+                        outlined
+                        dense
+                        v-model="item.value"
+                        required
+                        :label="$t('value')"
+                        :rules="textRules"
+                        class="inputClass"
+                      ></v-text-field>
+                    </div>
+                    <div v-else>
+                      <v-switch
+                        v-model="item.value"
+                        label="Not Ok/ Ok"
+                        class="ma-0 pa-0"
+                      ></v-switch>
+                    </div>
+                  </v-col>
+                </v-row>
               </v-row>
-            </v-row>
-          </div>
-        </v-row>
-      </v-card-text>
+            </div>
+          </v-row>
+        </v-card-text>
+      </v-form>
     </v-card>
   </v-flex>
 </template>
@@ -126,13 +129,17 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
-// import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
   name: 'Checklist',
   data() {
     return {
       productCode: null,
+      isValid: false,
+      textRules: [
+        (v) => /^[a-zA-Z0-9,. '":;/-_&%]*$/.test(v)
+          || 'Special characters not allowed.',
+      ],
     };
   },
   async created() {
@@ -181,7 +188,7 @@ export default {
 }
 
 .inputClass{
-  height: 45px;
+  height: 60px;
   margin: 0px;
 }
 </style>

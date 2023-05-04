@@ -13,17 +13,23 @@ const computeMachineStats = (machine) => {
     workingTime,
     performance: p,
     quality: q,
+    anetwt_sum: netWeight,
   } = machine;
-  const availability = (runtime / workingTime) * 100 || 0;
+  const availability = ((runtime / workingTime) * 100 >= 100 ? 100
+    : (runtime / workingTime) * 100) || 0;
   const performance = p || 0;
   const quality = q || 0;
   const oee = (availability * performance * quality) / 10000 || 0;
+  const runtimeperhour = runtime === 0 ? 1 : runtime / 3600000;
+  const weightperhour = ((netWeight / runtimeperhour) / 1000) > 0
+    ? ((netWeight / runtimeperhour) / 1000) : 0 || 0;
   return {
     ...machine,
     availability,
     performance,
     quality,
     oee,
+    weightperhour,
   };
 };
 
@@ -39,7 +45,11 @@ export default ({
     selectedView: null,
     selectedDisplay: null,
     selectedTheme: null,
+    selectedFields: [],
+    allFields: null,
+    machineStatus: null,
     machines: [],
+    devices: [],
     shifts: [],
     themes: [
       'light',
@@ -62,12 +72,16 @@ export default ({
     setSelectedView: set('selectedView'),
     setSelectedDisplay: set('selectedDisplay'),
     setSelectedTheme: set('selectedTheme'),
+    setAllFields: set('allFields'),
+    setSelectedFields: set('selectedFields'),
     setDashboardType: set('dashboardType'),
     setMachines: set('machines'),
     setShifts: set('shifts'),
     setMachine: reactiveSetArray('machines'),
     setRows: set('rows'),
     setCols: set('cols'),
+    setDevices: set('devices'),
+    setMachineStatus: set('machineStatus'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -132,6 +146,34 @@ export default ({
       }
       return now - hourStartTime;
     },
+    getMachineStatus: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinestatus',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachineStatus', records);
+        return records;
+      }
+      return false;
+    },
+    getDevices: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'devices',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setDevices', records);
+        return true;
+      }
+      return false;
+    },
 
     getMachines: async ({
       state, commit, dispatch, rootState,
@@ -175,13 +217,66 @@ export default ({
             updatedAt: m.updatedAt || currentTime,
           };
           if (m.production.length) {
-            const { planid } = m.production[0];
+            // eslint-disable-next-line camelcase
+            const { planid, operatorname, anetwt_sum } = m.production[0];
+            const { plannedquantity } = m.production[0];
             machinePayload.planid = planid;
+            machinePayload.operatorname = operatorname;
+            // eslint-disable-next-line camelcase
+            machinePayload.anetwt_sum = anetwt_sum;
+            machinePayload.plannedquantity = plannedquantity;
           }
           const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
           return machineStats;
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
+        const allMachines = sortArray(mappedMachines, 'machinename');
+        if (allMachines && allMachines.length > 0) {
+          const customFields = [];
+          const findAvailability = allMachines.findIndex((obj) => Object.keys(obj).includes('availability'));
+          if (findAvailability >= 0) {
+            customFields.push({
+              label: 'Availability',
+              value: 'availability',
+            });
+          }
+          const findPerformance = allMachines.findIndex((obj) => Object.keys(obj).includes('performance'));
+          if (findPerformance >= 0) {
+            customFields.push({
+              label: 'Performance',
+              value: 'performance',
+            });
+          }
+          const findQuality = allMachines.findIndex((obj) => Object.keys(obj).includes('quality'));
+          if (findQuality >= 0) {
+            customFields.push({
+              label: 'Quality',
+              value: 'quality',
+            });
+          }
+          const findWeightPerHour = allMachines.findIndex((obj) => Object.keys(obj).includes('weightperhour'));
+          if (findWeightPerHour >= 0) {
+            customFields.push({
+              label: 'Weight KG/Hr',
+              value: 'weightperhour',
+            });
+          }
+          const findPlannedQuantity = allMachines.findIndex((obj) => Object.keys(obj).includes('plannedquantity'));
+          if (findPlannedQuantity >= 0) {
+            customFields.push({
+              label: 'Plan Quantity',
+              value: 'plannedquantity',
+            });
+          }
+          const findOperatorName = allMachines.findIndex((obj) => Object.keys(obj).includes('operatorname'));
+          if (findOperatorName >= 0) {
+            customFields.push({
+              label: 'Operatorname',
+              value: 'operatorname',
+            });
+          }
+          commit('setAllFields', customFields);
+        }
       } else {
         commit('setMachines', []);
       }

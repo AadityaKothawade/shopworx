@@ -50,16 +50,41 @@
             Stop Plan
           </v-btn>
         </v-col>
-        <v-col cols="6" align="center">
+        <v-col cols="6" v-if="machineDetails !== null" align="center">
           <v-btn
           small color="secondary"
           :disabled="item.status === 'notStarted'"
+          v-if="productionTrigger === 'CHILDPART'"
           @click="$router.push({
             name: 'childPart',
             params: { id: item.planid }
           })">
             <v-icon left small>mdi-note</v-icon>
             Child Part
+          </v-btn>
+          <v-btn
+          small color="secondary"
+          :disabled="item.status === 'notStarted'"
+          v-else
+          @click="$router.push({
+            name: 'productionChecklist',
+            params: { id: item.planid }
+          })">
+            <v-icon left small>mdi-note</v-icon>
+            CHECKLIST
+          </v-btn>
+          <v-btn
+          class="ma-2 pl-3 white--text"
+          color="accent"
+          x-small
+          fab
+          :disabled="item.status === 'notStarted'"
+          @click="$router.push({
+            name: 'reworkAndStoppage',
+            params: { id: item.planid }
+          })">
+            <v-icon left small>mdi-calendar-clock</v-icon>
+
           </v-btn>
         </v-col>
       </v-row>
@@ -138,11 +163,15 @@ export default {
     //     sortable: true,
     //   }];
     // }
+    await this.fetchMachine();
     this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
-    ...mapState('child-part-entry', ['loading', 'plans']),
+    ...mapState('child-part-entry', ['loading', 'plans', 'machineDetails']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
+    productionTrigger() {
+      return this.machineDetails.productiontrigger.toUpperCase().trim() || 'childpart';
+    },
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -150,7 +179,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('child-part-entry', ['fetchPlans', 'startPlan', 'completePlan']),
+    ...mapActions('child-part-entry', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
     async stopPlan(planId) {
       if (await this.$root.$confirm.open(
         'Complete Plan',
