@@ -46,7 +46,7 @@
         <v-icon left small>mdi-plus</v-icon>
         {{ $t('assemblyPlanningTaco.addPlan') }}
       </v-btn>
-      <v-btn
+      <!-- <v-btn
         small
         outlined
         color="primary"
@@ -56,7 +56,7 @@
       >
         <v-icon left small>mdi-swap-vertical</v-icon>
         {{ $t('assemblyPlanningTaco.reorderPlans') }}
-      </v-btn>
+      </v-btn> -->
       <v-menu bottom right>
         <template #activator="{ on, attrs }">
           <v-btn
