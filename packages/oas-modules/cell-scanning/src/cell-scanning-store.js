@@ -58,13 +58,13 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-    fetchLatestBarcode: async ({ dispatch, commit }) => {
+    fetchLatestBarcode: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'barcodedata',
-          query: '?sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
+          query: `?query=linename=="${linename}"&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -120,6 +120,7 @@ export default ({
       return false;
     },
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
+      debugger;
       const records = await dispatch(
         'element/postBulkRecords',
         {

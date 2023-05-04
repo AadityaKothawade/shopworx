@@ -184,17 +184,25 @@ export default {
     },
     async generatebarcodeString() {
       await this.getBusinessTime();
+      await this.fetchLatestBarcode(this.plan.linename);
+      const latestBarcodeInfo = this.latestBarcode.packbarcode
+        ? this.latestBarcode : { packbarcode: 0, serialnumber: 0 };
+      let { packbarcode, serialnumber } = latestBarcodeInfo;
       const { year, month, day } = this.businessTime;
       const {
-        companycode, batterytypedescription, plantcode, stagecode,
+        companycode, batterytypedescription, moduledescription, plantcode, stagecode,
       } = this.plan;
       const noofbatches = 1;
       const shift = 0;
-      let serialno = '1';
       const tempArr = [];
+      const saveBarcodeArr = [];
+      const newPackBarcode = this.getNumber(5, +packbarcode);
+      packbarcode = +packbarcode + 1;
+      let index = 0;
       this.moduleList.forEach((module) => {
-        const newSerialNo = this.getSerialNumber(+serialno);
-        serialno = +serialno + 1;
+        const newSerialNo = this.getNumber(4, +serialnumber);
+        index += 1;
+        serialnumber = +serialnumber + 1;
         let modulecode = '';
         for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
           if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
@@ -202,6 +210,9 @@ export default {
             break;
           }
         }
+        const linecode = this.linecode || '1';
+        const packbarcodestring = linecode.concat(this.yearMaster[year], newPackBarcode);
+        const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
         const finalBarcode = ''.concat(companycode,
           (this.productTypeMaster.productcode || 'M'),
           batterytypedescription,
@@ -209,23 +220,23 @@ export default {
           noofbatches,
           this.extensionMaster[0].extension,
           plantcode,
-          this.linecode || 1,
+          linecode,
           this.yearMaster[year], this.monthMaster[month], this.dayMaster[day],
           stagecode,
           module.terminaltype,
           shift,
           newSerialNo);
-        tempArr.push({ finalbarcode: finalBarcode, printChar: module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve') });
+        tempArr.push({
+          modulebarcode: finalBarcode, packbarcodestring, modulestring,
+        });
+        /* eslint max-len: off */
+        saveBarcodeArr.push({
+          linename: this.linename, machinename: this.stationname, linecode, year, month, day, modulebarcode: finalBarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
+        });
       });
-      // save barcode payload
-      /**
-        obj = {
-          year, month, date, moduledescription, serialno, packbarcode
-        }
-       */
+      await this.saveBarcodeData({ payload: saveBarcodeArr });
     },
-    getSerialNumber(previous) {
-      const maxChar = 4;
+    getNumber(maxChar = 4, previous) {
       const currentLength = previous.toString().length;
       let newString = '';
       let i = 0;
