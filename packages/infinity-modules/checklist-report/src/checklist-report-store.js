@@ -30,7 +30,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistdata',
-          query: `?query=productcode=="${productCode}"`,
+          query: `?query=productcode=="${productCode}"&sortquery=createdTimestamp==1`,
         },
         { root: true },
       );
@@ -57,6 +57,8 @@ export default ({
           acc[machinename].productcreatedat = curr.productcreatedat;
           acc[machinename].machinename = curr.machinename;
           acc[machinename].partname = curr.partname;
+          acc[machinename].operatorname = curr.operatorname;
+          acc[machinename].operatorcode = curr.operatorcode;
           acc[machinename].data.push(curr);
           return acc;
         }, {});
@@ -90,6 +92,25 @@ export default ({
         }
       }
       return checklist;
+    },
+    partDetails: ({
+      savedChecklist,
+    }) => {
+      let partDetails = {};
+      let firstRow = [];
+      if (savedChecklist.length) {
+        [firstRow] = savedChecklist;
+        const {
+          model, variant, partname, customer,
+        } = firstRow;
+        partDetails = {
+          model,
+          variant,
+          partname,
+          customer,
+        };
+      }
+      return partDetails;
     },
   },
 });

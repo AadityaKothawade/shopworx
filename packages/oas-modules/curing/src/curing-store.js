@@ -23,7 +23,6 @@ export default ({
     setShifts: set('shifts'),
     setLines: set('lines'),
     setMolds: set('molds'),
-    setDuration: set('duration'),
     setLine: set('line'),
     setPlanCount: set('planCount'),
     setCuringPlans: set('curingPlans'),
@@ -166,9 +165,8 @@ export default ({
             }
             const gtinventory = await dispatch(
               'getPartInventory',
-              p.partnumber,
+              p.gtcode,
             );
-            // debugger;
             if (p.actualquantity && p.actualstart) {
               const duration = (p.plannedquantity - p.actualquantity)
               * (p.curingtime + p.handlingtime) * 60000;
@@ -187,8 +185,19 @@ export default ({
           });
         plans = await Promise.all(plans);
         plans = plans
-          .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
-          .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
+          .sort((a, b) => {
+            const aParts = a.machinename.split('-');
+            const bParts = b.machinename.split('-');
+            const aNum = parseInt(aParts[aParts.length - 1], 10);
+            const bNum = parseInt(bParts[bParts.length - 1], 10);
+            return aNum - bNum;
+          })
+          .sort((a, b) => {
+            if (a.machinename === b.machinename) {
+              return a.curingremainingtime - b.curingremainingtime;
+            }
+            return a.handlingremainingtime - b.handlingremainingtime;
+          });
         if (plans.actualquantity && plans.actualstart) {
           const duration = (plans.plannedquantity - plans.actualquantity)
           * plans.stdcycletime * 60000;
@@ -207,13 +216,13 @@ export default ({
       commit('setLoading', false);
     },
 
-    getPartInventory: async ({ dispatch }, partnumber) => {
+    getPartInventory: async ({ dispatch }, gtcode) => {
       let qty = 0;
       const parts = await dispatch(
         'element/getRecords',
         {
           elementName: 'part',
-          query: `?query=partnumber=="${partnumber}"`,
+          query: `?query=gtcode=="${gtcode}"`,
         },
         { root: true },
       );
@@ -259,7 +268,7 @@ export default ({
         }
         const gtinventory = await dispatch(
           'getPartInventory',
-          plan.partnumber,
+          plan.gtcode,
         );
         plan.gtinventory = gtinventory;
         plan.remainingquantity = plan.plannedquantity - (plan.actualquantity || 0);
@@ -326,6 +335,22 @@ export default ({
         return records[0];
       }
       return null;
+    },
+
+    updateGTInventory: async ({ dispatch }, { gtcode, payload }) => {
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'part',
+          queryParam: `?query=gtcode=="${gtcode}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        return true;
+      }
+      return false;
     },
 
     updatePart: async ({ dispatch }, { partnumber, payload }) => {

@@ -294,7 +294,8 @@
     "machineManpower": "Manpower Log",
     "childPartEntry": "Child Part Entry",
     "checklist": "Checklist",
-    "planExecutionVista": "Plan Execution"
+    "planExecutionVista": "Plan Execution",
+    "generateDispenserNumber": "Generate Dispenser Number"
   },
   "account": {
     "account": "Account",

@@ -91,7 +91,12 @@ export default {
       if (localStorage.getItem(this.assetKey)) {
         this.setSelectedAsset(localStorage.getItem(this.assetKey));
         this.setSelectedSubAsset(localStorage.getItem('selectedSubAsset'));
-        this.setSelectedOperator(localStorage.getItem('selectedOperator'));
+        if (localStorage.getItem('selectedOperator') !== 'null'
+          && typeof localStorage.getItem('selectedOperator') === 'string') {
+          this.setSelectedOperator(JSON.parse(localStorage.getItem('selectedOperator')));
+        } else {
+          this.setSelectedOperator(localStorage.getItem('selectedOperator'));
+        }
         this.setContextDialog(false);
         this.setIsContextSet(true);
         this.redirect(this.$route.fullPath);

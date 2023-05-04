@@ -54,11 +54,13 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
+                  tabindex="1"
                 ></v-text-field>
               </v-col>
               <v-col cols="2">
@@ -84,6 +86,9 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
+                  ref="serialNumber"
+                  @keyup.enter="handleSubmit"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -395,6 +400,7 @@ export default {
       this.serialNumber = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
+        this.$refs.serialNumber.focus();
       });
     },
     async startNewCycle() {
@@ -410,6 +416,12 @@ export default {
           icon: 'mdi-check-circle-outline',
         };
         this.clear();
+      }
+    },
+    handleSubmit() {
+      const cond = !this.isValid || this.submitted || !this.isValidStrip;
+      if (!cond) {
+        this.submit();
       }
     },
     async submit() {
@@ -474,6 +486,7 @@ export default {
         }
       }
       this.loading = false;
+      this.startNewCycle();
     },
   },
   watch: {
