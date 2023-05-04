@@ -12,6 +12,12 @@ export default ({
     ocvModuleList: [],
     planning: {},
     modulecellmaster: [],
+    productTypeMaster: {},
+    modulecodeMaster: [],
+    extensionMaster: [],
+    yearMaster: {},
+    monthMaster: {},
+    dayMaster: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -21,6 +27,12 @@ export default ({
     setOcvModuleList: set('ocvModuleList'),
     setPlanning: set('planning'),
     setModulecellmaster: set('modulecellmaster'),
+    setProductTypeMaster: set('productTypeMaster'),
+    setModulecodeMaster: set('modulecodeMaster'),
+    setExtensionMaster: set('extensionMaster'),
+    setYearMaster: set('yearMaster'),
+    setMonthMaster: set('monthMaster'),
+    setDayMaster: set('dayMaster'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -46,7 +58,6 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-
     fetchLatestBarcode: async ({ dispatch, commit }) => {
       commit('setLoading', true);
       const records = await dispatch(
@@ -135,6 +146,131 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    fetchProductType: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'producttype',
+          query: '?query=producttype=="Module"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setProductTypeMaster', records[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchModulecodeMaster: async ({ dispatch, commit }, moduledescription) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulecodemaster',
+          query: `?query=moduledescription=="${moduledescription}"`,
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setModulecodeMaster', records);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchExtensionMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'extensionmaster',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setExtensionMaster', records);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchYearmaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'yearcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.year] = item.yearcode;
+        });
+        commit('setYearMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchMonthMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'monthcode',
+          query: '',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.month] = item.monthcode;
+        });
+        commit('setMonthMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchDayMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'datecode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.day] = item.daycode;
+        });
+        commit('setDayMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
     },
   },
 

@@ -89,7 +89,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });

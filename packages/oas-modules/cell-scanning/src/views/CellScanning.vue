@@ -73,13 +73,17 @@ export default {
     this.reset();
   },
   computed: {
+    ...mapState('calendar', ['businessTime']),
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
-      'planning', 'modulecellmaster']),
+      'planning', 'modulecellmaster',
+      'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
+    ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster']),
+      'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
+      'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();
@@ -116,6 +120,12 @@ export default {
         [this.selectedItem] = this.moduleList;
         this.cellCountPerModule = this.selectedItem?.numberofcells;
         this.cellScaningList = this.setCellScaningList();
+        await this.fetchProductType();
+        await this.fetchModulecodeMaster(this.plan.moduledescription);
+        await this.fetchExtensionMaster();
+        await this.fetchYearmaster();
+        await this.fetchMonthMaster();
+        await this.fetchDayMaster();
       } else {
         this.dialog = true;
       }
@@ -171,6 +181,59 @@ export default {
           });
         }
       }
+    },
+    async generatebarcodeString() {
+      await this.getBusinessTime();
+      const { year, month, day } = this.businessTime;
+      const {
+        companycode, batterytypedescription, plantcode, stagecode,
+      } = this.plan;
+      const noofbatches = 1;
+      const shift = 0;
+      let serialno = '1';
+      const tempArr = [];
+      this.moduleList.forEach((module) => {
+        const newSerialNo = this.getSerialNumber(+serialno);
+        serialno = +serialno + 1;
+        let modulecode = '';
+        for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
+          if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
+            modulecode = this.modulecodeMaster[i].modulecode;
+            break;
+          }
+        }
+        const finalBarcode = ''.concat(companycode,
+          (this.productTypeMaster.productcode || 'M'),
+          batterytypedescription,
+          modulecode,
+          noofbatches,
+          this.extensionMaster[0].extension,
+          plantcode,
+          this.linecode || 1,
+          this.yearMaster[year], this.monthMaster[month], this.dayMaster[day],
+          stagecode,
+          module.terminaltype,
+          shift,
+          newSerialNo);
+        tempArr.push({ finalbarcode: finalBarcode, printChar: module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve') });
+      });
+      // save barcode payload
+      /**
+        obj = {
+          year, month, date, moduledescription, serialno, packbarcode
+        }
+       */
+    },
+    getSerialNumber(previous) {
+      const maxChar = 4;
+      const currentLength = previous.toString().length;
+      let newString = '';
+      let i = 0;
+      while (i < (maxChar - currentLength)) {
+        newString += '0';
+        i += 1;
+      }
+      return newString.concat(previous + 1);
     },
     async createBarcode() {
       this.moduleBarcodeList = [];

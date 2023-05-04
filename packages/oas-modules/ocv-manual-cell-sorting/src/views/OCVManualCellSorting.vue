@@ -49,7 +49,7 @@ export default {
   async created() {
     this.stationname = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.socket = socketioclient.connect('http://localhost:11090');
+    this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
       console.log('Connect');
     });

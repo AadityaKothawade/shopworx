@@ -81,6 +81,10 @@ export default {
         text: 'Customer',
         value: 'customer',
         sortable: true,
+      }, {
+        text: 'Module Type',
+        value: 'moduledescription',
+        sortable: true,
       },
       {
         text: 'PLANNED QTY',
@@ -115,7 +119,9 @@ export default {
         sortable: true,
       }];
     }
-    this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    this.fetchPlans({ key: 'machinename', value: this.stationname });
   },
   computed: {
     ...mapState('plan-execution-taco', ['loading', 'plans']),
