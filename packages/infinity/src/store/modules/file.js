@@ -27,6 +27,15 @@ export default ({
       return true;
     },
 
+    downloadMedia: async (_, downloadLink) => {
+      try {
+        const { data } = await FileService.getInlineImage(downloadLink);
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
+
     deleteFile: async (_, { elementName, id }) => {
       try {
         const { data } = await FileService.deleteFile(elementName, id);
