@@ -21,6 +21,7 @@ import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import ALTTesting from '@shopworx/alt-testing';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
+import BatteryModuleAssembly from '@shopworx/battery-module-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
 import BatteryModuleQualityGate from '@shopworx/battery-module-quality-gate';
 import PDITesting from '@shopworx/pdi-testing';
@@ -133,6 +134,12 @@ Vue.use(ALTTesting, {
 });
 
 Vue.use(BatteryPackAssembly, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryModuleAssembly, {
   router,
   store,
   i18n,

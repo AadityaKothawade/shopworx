@@ -7,16 +7,12 @@ export default ({
     loading: false,
     childpart: [],
     torque: [],
-    fileData: {},
-    cantestresult: [],
     planning: {},
   },
   mutations: {
     setLoading: set('loading'),
     setChildPartData: set('childpart'),
     setTorqueData: set('torque'),
-    setFileData: set('fileData'),
-    setCantestresult: set('cantestresult'),
     setPlanning: set('planning'),
   },
   actions: {

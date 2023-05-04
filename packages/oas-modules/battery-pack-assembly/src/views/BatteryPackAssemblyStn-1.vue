@@ -105,8 +105,8 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchChildPartData('Battery Pack Assembly ST1');
-      await this.fetchTorqueData('Battery Pack Assembly ST1');
+      await this.fetchChildPartData(this.stationname);
+      await this.fetchTorqueData(this.stationname);
       this.childPartMasterData = this.childpart;
       this.torqueMasterData = this.torque;
       await this.childPartMasterData.forEach((element) => {

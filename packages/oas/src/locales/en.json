@@ -289,6 +289,7 @@
     "altTesting": "ALT Testing",
     "batteryPackAssembly": "Battery Pack Assembly",
     "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
+    "batteryModuleAssembly": "Battery Module Assembly",
     "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
     "batteryModuleQualityGate": "Battery Module Quality Gate",
     "plwQualityGate": "PLW Quality Gate",

@@ -7,14 +7,12 @@ export default ({
     loading: false,
     childpart: [],
     torque: [],
-    cantestresult: [],
     planning: {},
   },
   mutations: {
     setLoading: set('loading'),
     setChildPartData: set('childpart'),
     setTorqueData: set('torque'),
-    setCantestresult: set('cantestresult'),
     setPlanning: set('planning'),
   },
   actions: {
