@@ -22,6 +22,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "child-part-entry" */ './views/ProductionChecklist.vue'),
       },
       {
+        path: 'rework-stoppage/:id',
+        name: 'reworkAndStoppage',
+        component: () => import(/* webpackChunkName: "child-part-entry" */ './views/ReworkAndStoppage.vue'),
+      },
+      {
         path: ':id/:code',
         name: 'onHold',
         component: () => import(/* webpackChunkName: "child-part-entry" */ './views/OnHold.vue'),

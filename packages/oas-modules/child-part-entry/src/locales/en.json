@@ -20,13 +20,25 @@
   "acknowledgement": "Do you want to close the issue for - '{childpartname}' ?",
   "acknowledgeIssue": "Issues found! Please acknowledge.",
   "redirectToOnHold": "Redirecting to check issues.",
+  "rework": "Rework",
+  "stoppage": "Stoppage",
+  "reworkReasons": "Rework reasons",
+  "hrsLost": "Hours Lost",
+  "reasonName": "Reason Name",
+  "reasonCode": "Reason Code",
+  "createdAt": "Created At",
+  "confirmDeleteTitle": "Delete record",
+  "confirmDeleteSubtitle": "Are you sure you want to delete this record?",
   "success": {
     "recordCreated": "Records created successfully.",
-    "recordUpdated": "Records updated successfully."
+    "recordUpdated": "Records updated successfully.",
+    "recordDeleted": "Record deleted."
   },
   "error": {
     "recordCreationError": "Error while creating records.",
     "recordUpdationError": "Error while updating records.",
-    "alreadyProduced": "Data already entered."
+    "alreadyProduced": "Data already entered.",
+    "recordDeletionError": "Error while deleting record.",
+    "timeError": "Total loss time should not be greater than 24 hours."
   }
 }
