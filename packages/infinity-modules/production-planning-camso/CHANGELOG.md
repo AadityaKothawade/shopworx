@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* added comments info for planning ([81963d3](https://bitbucket.org/entrib/shopworx/commits/81963d3734033dcc277b9068ea9cd82e88d9e7be))
+
+
+
+
+
 ## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
 
 **Note:** Version bump only for package @shopworx/production-planning-camso
