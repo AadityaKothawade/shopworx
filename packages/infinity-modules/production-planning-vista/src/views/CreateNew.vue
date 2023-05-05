@@ -8,7 +8,7 @@
       >
         <v-icon>mdi-arrow-left</v-icon>
       </v-btn>
-      <span>{{ $t('newplan') }}</span>
+      <span>{{ 'New Production Plan' }}</span>
     </portal>
     <PlanForm :jsonData="jsonData" />
   </div>

@@ -20,6 +20,7 @@
           :items="lines"
           v-model="selectedLine"
           label="Select line"
+          @change="onLineChange"
         ></v-select>
         <v-text-field
           label="Downtime duration (greater than)"
@@ -42,15 +43,26 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
   name: 'CuringFilters',
+  props: { duration: { type: Number, required: true } },
   data() {
     return {
       menu: false,
       selectedLine: '',
-      downtimeDuration: 0,
     };
   },
   computed: {
-    ...mapState('curing', ['line', 'duration', 'lines']),
+    ...mapState('curing', {
+      line: 'line',
+      lines: 'lines',
+    }),
+    downtimeDuration: {
+      get() {
+        return this.duration;
+      },
+      set(value) {
+        this.$emit('updateDuration', value);
+      },
+    },
   },
   watch: {
     menu(val) {
@@ -62,10 +74,12 @@ export default {
   },
   methods: {
     ...mapActions('curing', ['fetchCuringPlans']),
-    ...mapMutations('curing', ['setLine', 'setDuration']),
+    ...mapMutations('curing', ['setLine']),
+    onLineChange() {
+      this.$emit('line-change', this.selectedLine);
+    },
     save() {
       this.setLine(this.selectedLine);
-      this.setDuration(this.downtimeDuration);
       this.fetchCuringPlans();
       this.menu = false;
     },

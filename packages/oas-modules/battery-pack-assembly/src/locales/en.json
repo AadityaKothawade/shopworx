@@ -1,0 +1,17 @@
+{
+  "batteryPackAssemblyStn1": "Battery Pack Assembly Stn-1",
+  "packBarcode": "Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "childPart": "Child Part",
+  "torqueing": "Torqueing",
+  "sop": "SOP",
+  "error": "Error",
+  "skip": "Skip",
+  "done": "Done",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+}

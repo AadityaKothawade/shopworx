@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* curing filters diff for diff line ([52bc8cb](https://bitbucket.org/entrib/shopworx/commits/52bc8cbcdae64435e56172058721d84df5017709))
+* duration from local var and not state ([9dc5243](https://bitbucket.org/entrib/shopworx/commits/9dc5243832f52aab75dd1e068d942b577ef28e26))
+
+
+
+
+
 ## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
 
 **Note:** Version bump only for package @shopworx/curing

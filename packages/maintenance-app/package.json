@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/maintenance-app",
-  "version": "4.5.8",
+  "version": "4.6.1",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
@@ -11,8 +11,8 @@
   "dependencies": {
     "@breejs/later": "^4.0.2",
     "@mdi/font": "^5.9.55",
-    "@shopworx/assets": "^4.5.8",
-    "@shopworx/services": "^4.5.8",
+    "@shopworx/assets": "^4.6.1",
+    "@shopworx/services": "^4.6.1",
     "ag-grid-community": "^23.1.1",
     "ag-grid-enterprise": "^23.1.1",
     "ag-grid-vue": "^23.1.1",

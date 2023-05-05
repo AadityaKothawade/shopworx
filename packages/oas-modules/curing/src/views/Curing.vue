@@ -127,11 +127,11 @@ export default {
         align: 'right',
         width: '5%',
       }, {
-        text: 'CURING START TIME',
+        text: 'CURRENT TIRE CURING START TIME',
         value: 'lastcyclestart',
         sortable: false,
       }, {
-        text: 'CURING END TIME',
+        text: 'CURRENT TIRE CURING END TIME',
         value: 'lastcycleend',
         sortable: false,
       },
@@ -152,17 +152,17 @@ export default {
         value: 'scheduledend',
         sortable: false,
       }, {
-        text: 'CURING TIME',
+        text: 'STD. CURING TIME',
         value: 'curingtime',
         sortable: false,
         align: 'right',
       }, {
         text: 'REMAINING CURING TIME',
         value: 'curingremainingtime',
-        sortable: false,
+        sortable: true,
         align: 'right',
       }, {
-        text: 'HANDLING TIME',
+        text: 'STD HT',
         value: 'handlingtime',
         sortable: false,
         align: 'right',

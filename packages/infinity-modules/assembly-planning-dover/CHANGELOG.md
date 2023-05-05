@@ -1,0 +1,64 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+**Note:** Version bump only for package @shopworx/assembly-planning-dover
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+**Note:** Version bump only for package @shopworx/assembly-planning
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+**Note:** Version bump only for package @shopworx/assembly-planning

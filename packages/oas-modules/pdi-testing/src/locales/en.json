@@ -1,0 +1,21 @@
+{
+  "pdiTesting": "PDI Testing",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "upload": "Upload",
+  "processName": "Process Name",
+  "details": "Details",
+  "visualCheck": "Visual Check",
+  "remarks": "Remarks",
+  "srno": "S. No.",
+  "checkPointMethod": "Check Log Method",
+  "okng": "OK/NG",
+  "specification": "Specification",
+  "checkPoint": "Check Point",
+  "openClosed": "Open/Closed",
+  "action": "Action",
+  "issueDescription": "Issue Description",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+}
