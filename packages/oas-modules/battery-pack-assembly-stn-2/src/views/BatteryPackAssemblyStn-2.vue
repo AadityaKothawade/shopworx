@@ -17,7 +17,7 @@
                 outlined dense v-model="packBarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>

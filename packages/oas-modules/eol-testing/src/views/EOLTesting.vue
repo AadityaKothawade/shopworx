@@ -23,7 +23,7 @@
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
               <v-col cols="12" md="9" sm="12" class="pa-0">
                   <v-card-text>

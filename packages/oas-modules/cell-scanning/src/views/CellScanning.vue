@@ -5,8 +5,8 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col>
-                <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <span><strong>{{ $t('model') }}</strong></span>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -76,14 +76,16 @@ export default {
     ...mapState('calendar', ['businessTime']),
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster',
-      'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster']),
+      'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster',
+      'moduleDefination']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
-      'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster']),
+      'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
+      'fetchBarcodeDefination']),
     async saveModule() {
       await this.fetchLatestBarcode();
       await this.createBarcode();
@@ -96,8 +98,10 @@ export default {
       this.moduleList = [];
       this.selectedItem = {};
       this.moduleBarcodeList = [];
+      this.batchnos = {};
       this.stationname = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
+      this.linecode = localStorage.getItem('selectedLineCode');
       const response = await this.fetchInProgressPlanList({
         stationname: this.stationname, linename: this.linename,
       });
@@ -120,6 +124,7 @@ export default {
         [this.selectedItem] = this.moduleList;
         this.cellCountPerModule = this.selectedItem?.numberofcells;
         this.cellScaningList = this.setCellScaningList();
+        await this.fetchBarcodeDefination(this.plan.customer);
         await this.fetchProductType();
         await this.fetchModulecodeMaster(this.plan.moduledescription);
         await this.fetchExtensionMaster();
@@ -182,23 +187,26 @@ export default {
         }
       }
     },
-    async generatebarcodeString() {
+    async generateBarcodeString() {
       await this.getBusinessTime();
-      await this.fetchLatestBarcode(this.plan.linename);
+      const {
+        year, month, day, date,
+      } = this.businessTime;
+      await this.fetchLatestBarcode({
+        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date,
+      });
       const latestBarcodeInfo = this.latestBarcode.packbarcode
         ? this.latestBarcode : { packbarcode: 0, serialnumber: 0 };
       let { packbarcode, serialnumber } = latestBarcodeInfo;
-      const { year, month, day } = this.businessTime;
       const {
         companycode, batterytypedescription, moduledescription, plantcode, stagecode,
       } = this.plan;
-      const noofbatches = 1;
-      const shift = 0;
       const tempArr = [];
       const saveBarcodeArr = [];
-      const newPackBarcode = this.getNumber(5, +packbarcode);
+      const packno = this.getNumber(5, +packbarcode);
       packbarcode = +packbarcode + 1;
       let index = 0;
+
       this.moduleList.forEach((module) => {
         const newSerialNo = this.getNumber(4, +serialnumber);
         index += 1;
@@ -210,28 +218,45 @@ export default {
             break;
           }
         }
-        const linecode = this.linecode || '1';
-        const packbarcodestring = linecode.concat(this.yearMaster[year], newPackBarcode);
-        const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
-        const finalBarcode = ''.concat(companycode,
-          (this.productTypeMaster.productcode || 'M'),
-          batterytypedescription,
+        const obj = {
+          companycode,
+          productcode: this.productTypeMaster.productcode,
+          batterycode: batterytypedescription,
           modulecode,
-          noofbatches,
-          this.extensionMaster[0].extension,
+          noofbatches: Object.keys(this.batchnos).length || 1,
+          extensioncode: this.extensionMaster[0].extensioncode,
           plantcode,
-          linecode,
-          this.yearMaster[year], this.monthMaster[month], this.dayMaster[day],
+          linecode: this.linecode,
+          yearcode: this.yearMaster[year],
+          monthcode: this.monthMaster[month],
+          daycode: this.dayMaster[day],
           stagecode,
-          module.terminaltype,
-          shift,
-          newSerialNo);
+          terminaltype: module.terminaltype,
+          shift: 0,
+          serialno: newSerialNo,
+        };
+        const mKey = 'Module';
+        const pKey = 'Pack';
+        let finalModulebarcode = '';
+        for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
+          const key = this.moduleDefination[mKey][i];
+          const value = obj[key];
+          finalModulebarcode = finalModulebarcode.concat('', value);
+        }
+        obj.packno = packno;
+        let packbarcodestring = '';
+        for (let i = 0; i < this.moduleDefination[pKey].length; i += 1) {
+          const key = this.moduleDefination[pKey][i];
+          const value = obj[key];
+          packbarcodestring = packbarcodestring.concat('', value);
+        }
+        const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
         tempArr.push({
-          modulebarcode: finalBarcode, packbarcodestring, modulestring,
+          modulebarcode: finalModulebarcode, packbarcodestring, modulestring,
         });
         /* eslint max-len: off */
         saveBarcodeArr.push({
-          linename: this.linename, machinename: this.stationname, linecode, year, month, day, modulebarcode: finalBarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
+          linename: this.linename, machinename: this.stationname, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
         });
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
@@ -246,6 +271,7 @@ export default {
       }
       return newString.concat(previous + 1);
     },
+    // TODO replace createBarcode function with generateBarcodeString function
     async createBarcode() {
       this.moduleBarcodeList = [];
       const latestModuleBarcode = this.latestBarcode?.modulebarcode;
@@ -302,6 +328,9 @@ export default {
           this.cellScaningList.slice(),
           record ? record.gear : null,
         );
+        const batchDetails = this.validateBatchNo(index,
+          cellScaningListCopy,
+          value);
         if (records && records.length) {
           cellScaningListCopy[index] = {
             _id: record._id,
@@ -316,9 +345,7 @@ export default {
             judgementresult: record.judgementresult,
             linename: record.linename,
             assetid: record.assetid,
-            isValidBatch: this.validateBatchNo(index,
-              cellScaningListCopy,
-              record.cellbarcode),
+            isValidBatch: batchDetails.isValid,
           };
         } else {
           cellScaningListCopy[index] = {
@@ -328,9 +355,7 @@ export default {
             index,
             gearId: `${Constants.GEAR}_${index}`,
             isValidGear: false,
-            isValidBatch: this.validateBatchNo(index,
-              cellScaningListCopy,
-              value),
+            isValidBatch: batchDetails.isValid,
           };
         }
         this.cellScaningList = cellScaningListCopy.slice();
@@ -384,8 +409,10 @@ export default {
     validateBatchNo(index, cellScaningList, barcode) {
       if (index === 0) return true;
       if (!cellScaningList[0]) return false;
-      const validBatch = cellScaningList[0].cellBarcode.slice(13, 17);
-      return validBatch === barcode.slice(13, 17);
+      const validBatch = cellScaningList[0].cellBarcode.slice(12, 17);
+      const newBatch = barcode.slice(12, 17);
+      this.batchnos[newBatch] = !this.batchnos[newBatch] ? {} : {};
+      return { isValid: validBatch === newBatch, newBatch };
     },
   },
 };

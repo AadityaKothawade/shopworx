@@ -17,7 +17,7 @@
                 outlined dense v-model="modulebarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}

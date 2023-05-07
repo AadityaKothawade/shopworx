@@ -18,6 +18,7 @@ export default ({
     yearMaster: {},
     monthMaster: {},
     dayMaster: {},
+    moduleDefination: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -33,6 +34,7 @@ export default ({
     setYearMaster: set('yearMaster'),
     setMonthMaster: set('monthMaster'),
     setDayMaster: set('dayMaster'),
+    setModuleDefination: set('moduleDefination'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -58,13 +60,13 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-    fetchLatestBarcode: async ({ dispatch, commit }, linename) => {
+    fetchLatestBarcode: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'barcodedata',
-          query: `?query=linename=="${linename}"&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
+          query: `?query=linename=="${payload.linename}"%26%26moduledescription=="${payload.moduledescription}"%26%26date==${payload.date}&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -120,7 +122,6 @@ export default ({
       return false;
     },
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
-      debugger;
       const records = await dispatch(
         'element/postBulkRecords',
         {
@@ -147,6 +148,31 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulebarcodedefination',
+          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          if (!list[item.barcodetype]) {
+            list[item.barcodetype] = [];
+          }
+          list[item.barcodetype].push(item.name);
+        });
+        commit('setModuleDefination', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
     },
     fetchProductType: async ({ dispatch, commit }) => {
       commit('setLoading', true);

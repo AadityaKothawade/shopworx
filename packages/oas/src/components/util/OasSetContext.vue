@@ -209,6 +209,7 @@ export default {
       for (let i = 0; i < this.allMachinesData.length; i += 1) {
         if (this.allMachinesData[i].machinename === this.selectedSubAsset) {
           localStorage.setItem('selectedAssetId', this.allMachinesData[i].assetid);
+          localStorage.setItem('selectedLineCode', this.allMachinesData[i].linecode);
         }
       }
       this.setIsContextSet(true);
