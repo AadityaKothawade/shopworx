@@ -154,7 +154,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'modulebarcodedefination',
+          elementName: 'barcodedefination',
           query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
         },
         { root: true },
@@ -281,7 +281,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'datecode',
+          elementName: 'daycode',
           query: '',
 
         },
