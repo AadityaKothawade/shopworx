@@ -90,7 +90,7 @@ export default {
       this.plan = this.planning;
       await this.fetchALTMasters(this.linename);
       this.altmasters = await this.setALTMaster(this.altMasters);
-      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });

@@ -57,9 +57,9 @@ export default {
     this.socket.on('update_ocvmanualcellsorting', (data) => {
       if (data.status === 'disconnected') {
         this.isConnectedToDevice = false;
-        console.log(`Please check the V/IR Tester device connected to system or not!!!`);
+        console.log('Please check the V/IR Tester device connected to system or not!!!');
         return;
-      } 
+      }
       this.isConnectedToDevice = true;
       if (this.cellSortingList[this.currentIndex].cellbarcode
       && this.cellSortingList[this.currentIndex]) {
