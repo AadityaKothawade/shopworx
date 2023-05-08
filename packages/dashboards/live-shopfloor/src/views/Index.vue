@@ -158,7 +158,11 @@ export default {
     ]),
     setQueryParams() {
       const { query } = this.$route;
-      let { theme, view, config } = query;
+      let {
+        theme,
+        view,
+        config,
+      } = query;
       const isValidTheme = theme && this.themes.includes(theme);
       const isValidView = view && this.views.includes(view);
       if (!isValidTheme) {
@@ -172,13 +176,11 @@ export default {
       }
       theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       view = localStorage.getItem('live-shopfloor-view') !== null || '' ? localStorage.getItem('live-shopfloor-view') : view;
-      const fields = localStorage.getItem('selectedFields') !== null || '' ? localStorage.getItem('selectedFields') && localStorage.getItem('selectedFields').split(',') : this.selectedFields;
       const payload = {
         ...query,
         config,
         theme,
         view,
-        fields,
       };
       this.$router.replace({ query: payload }).catch(() => {});
       this.setConfig(JSON.parse(config));
