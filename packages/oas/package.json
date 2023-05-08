@@ -11,6 +11,7 @@
   "dependencies": {
     "@mdi/font": "^5.9.55",
     "@shopworx/alt-testing": "^4.5.6",
+    "@shopworx/alt-photo-app": "^4.5.6",
     "@shopworx/assets": "^4.5.6",
     "@shopworx/battery-module-assembly": "^4.5.6",
     "@shopworx/plw-quality-gate": "^4.5.6",
@@ -54,6 +55,7 @@
     "register-service-worker": "^1.7.1",
     "socket.io-client": "^2.5.0",
     "underscore": "^1.13.6",
+    "vue-qrcode-reader": "^3.1.6",
     "vee-validate": "^3.4.3",
     "vue": "^2.6.11",
     "vue-i18n": "^8.22.1",
