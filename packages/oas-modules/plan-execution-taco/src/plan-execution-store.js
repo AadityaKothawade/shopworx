@@ -40,7 +40,7 @@ export default ({
       rootState,
       commit,
       dispatch,
-    }, planId) => {
+    }, id) => {
       const { plans } = state;
       const { assetKey, selectedAsset, serverTime } = rootState.helper;
       const inProgressPlans = plans.find((plan) => plan.status === 'inProgress');
@@ -54,10 +54,10 @@ export default ({
         });
       } else {
         const records = await dispatch(
-          'element/updateRecordByQuery',
+          'element/updateRecordById',
           {
             elementName: 'planning',
-            queryParam: `?query=planid=="${planId}"`,
+            id,
             payload: {
               status: 'inProgress',
               actualstart: new Date(serverTime).getTime(),
@@ -85,13 +85,13 @@ export default ({
         }
       }
     },
-    completePlan: async ({ rootState, commit, dispatch }, planId) => {
+    completePlan: async ({ rootState, commit, dispatch }, id) => {
       const { assetKey, selectedAsset, serverTime } = rootState.helper;
       const records = await dispatch(
-        'element/updateRecordByQuery',
+        'element/updateRecordById',
         {
           elementName: 'planning',
-          queryParam: `?query=planid=="${planId}"`,
+          id,
           payload: {
             status: 'complete',
             actualend: new Date(serverTime).getTime(),

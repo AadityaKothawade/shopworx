@@ -75,6 +75,20 @@ export default {
       const upsert = await this.upsertDispenserNumber();
       if (upsert) {
         // TODO - Print Barcode function
+        // const printContents = document.getElementById('barcode').outerHTML;
+        // const originalContents = document.body.innerHTML;
+        // document.body.innerHTML = printContents;
+        // window.print();
+        // document.body.innerHTML = originalContents;
+        const printContent = document.getElementById('barcode');
+        const WinPrint = window.open('', '', 'width=900,height=650');
+        WinPrint.document.write(printContent.outerHTML);
+        WinPrint.document.close();
+        WinPrint.focus();
+        WinPrint.print();
+        setTimeout(() => {
+          WinPrint.close();
+        }, 2000);
       }
     },
   },

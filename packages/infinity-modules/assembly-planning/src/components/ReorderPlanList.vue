@@ -47,6 +47,18 @@
                   <plan-id-template :planid="item.planid" :trial="item.trial" />
                 </td>
                 <td>
+                  {{ item.model }}
+                </td>
+                <td>
+                  {{ item.variant }}
+                </td>
+                <td>
+                  {{ item.customer }}
+                </td>
+                <td>
+                  {{ item.remark }}
+                </td>
+                <td>
                   {{ item.partname }}
                 </td>
                 <td>

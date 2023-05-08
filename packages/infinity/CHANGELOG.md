@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Features
+
+* **file-manager:** SWX4-I1246 | File Manager App: File Preview ([791c5d5](https://bitbucket.org/entrib/shopworx/commits/791c5d50b449ff824a74d2b24f215dc61372cb02))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+
+### Features
+
+* **production-planning-vista:** added new app for vista planning ([9010765](https://bitbucket.org/entrib/shopworx/commits/90107656c237b2f87775c51c9b90077e770faf18))
+
+
+
+
+
 ## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
 
 **Note:** Version bump only for package @shopworx/infinity

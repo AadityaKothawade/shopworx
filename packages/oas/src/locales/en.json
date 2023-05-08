@@ -309,7 +309,8 @@
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",
     "planExecutionTaco": "Plan Execution",
-    "ocvManualCellSorting": "OCV Manual Cell Sorting"
+    "ocvManualCellSorting": "OCV Manual Cell Sorting",
+    "generateDispenserNumber": "Generate Dispenser Number"
   },
   "account": {
     "account": "Account",

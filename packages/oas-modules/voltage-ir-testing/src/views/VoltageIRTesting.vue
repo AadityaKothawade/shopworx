@@ -11,7 +11,7 @@
                 @change="getModule()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
@@ -79,6 +79,7 @@ export default {
       changeValueIndex: null,
       plan: {},
       dialog: false,
+      isConnectedToDevice: false,
     };
   },
   async created() {
@@ -94,6 +95,12 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_virtesting', (data) => {
+        if (data.status === 'disconnected') {
+          this.isConnectedToDevice = false;
+          console.log(`Please check the V/IR Tester device connected to system or not!!!`);
+          return;
+        } 
+        this.isConnectedToDevice = true;
         if (!this.isComplete || this.changeValueIndex !== null) {
           const today = new Date();
           let month = today.getMonth() + 1;

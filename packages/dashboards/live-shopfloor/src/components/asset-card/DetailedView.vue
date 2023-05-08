@@ -14,10 +14,13 @@
         <div>
           {{ machine.machinename }}
         </div>
+        <div>
+          {{ showOperatorName }}
+        </div>
       </v-card-title>
       <v-window
         v-model="card"
-        v-if="machine.production.length"
+        v-if="machineStat === 'NOPLAN' ? false : machine.production.length"
         class="px-4"
       >
         <v-window-item v-for="(prod, n) in machine.production" :key="n">
@@ -40,9 +43,9 @@
         </v-window-item>
       </v-window>
       <div class="d-inline-block" style="width:60%">
-        <div v-if="machine.machinestatus === 'UP'" class="px-4 mt-2">
+        <div v-if="machineStat === 'UP'" class="px-4 mt-2">
           <v-row no-gutters>
-            <v-col cols="6" class="py-0">
+            <v-col v-if="availabilityText" cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Availability
               </div>
@@ -50,7 +53,16 @@
                 {{ availabilityText }}
               </div>
             </v-col>
-            <v-col cols="6" class="py-0">
+            <v-col v-if="showWeightPerHour && (!availabilityText || !performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4`">
+                Weight KG/Hr
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightPerHour }}
+              </div>
+            </v-col>
+            <v-col v-if="performanceText" cols="6" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Performance
               </div>
@@ -59,14 +71,36 @@
               </div>
             </v-col>
           </v-row>
-          <div :class="`${color}--text text--lighten-4 mt-1`">
-            Quality
-          </div>
-          <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-            {{ qualityText }}
-          </div>
+          <v-row no-gutters>
+            <v-col v-if="qualityText" cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Quality
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ qualityText }}
+              </div>
+            </v-col>
+            <v-col v-if="showPlannedQuantity" cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Planned Quantity
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showPlannedQuantity }}
+              </div>
+            </v-col>
+            <v-col v-if="showWeightPerHour && (!qualityText || !showPlannedQuantity) &&
+              (availabilityText && performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Weight KG/Hr
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightPerHour }}
+              </div>
+            </v-col>
+          </v-row>
         </div>
-        <div v-if="machine.machinestatus === 'DOWN'" class="px-4 mt-2">
+        <div v-if="machineStat === 'DOWN'" class="px-4 mt-2">
           <div :class="`${color}--text text--lighten-4 mt-2`">
             Down since
           </div>
@@ -80,7 +114,7 @@
             {{ machine.downreason || '-' }}
           </div>
         </div>
-        <div v-if="machine.machinestatus === 'NOPLAN'" class="px-4 mt-2">
+        <div v-if="machineStat === 'NOPLAN'" class="px-4 mt-2">
           <div :class="`${color}--text text--lighten-4 display-1`">
             No plan
           </div>
@@ -92,17 +126,24 @@
       <div class="float-right">
         <v-progress-circular
           size="155"
-          :value="machine.oee"
+          :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
           rotate="-90"
           width="12"
           class="mt-2 mr-4"
           :color="`${color} lighten-4`"
         >
-          <span class="display-1 font-weight-medium">{{ oeeText }}</span>
+          <span class="display-1 font-weight-medium">{{ machineStat === 'NOPLAN' ? '0.00%'
+            : oeeText }}</span>
         </v-progress-circular>
       </div>
       <v-card-actions style="position: absolute; bottom: 0;">
-        Last update {{ lastUpdate }}
+        <div>
+          <v-icon class="power-icon" color="white"
+              :style="{ backgroundColor: 'grey', marginLeft:'4px' }">
+            {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
+          </v-icon>
+        </div>
+        &nbsp;&nbsp;Last update {{ lastUpdate }}
       </v-card-actions>
     </v-card>
   </v-responsive>
@@ -118,6 +159,12 @@ export default {
     machine: {
       type: Object,
     },
+    devices: {
+      type: Array,
+    },
+    machineStatus: {
+      type: Array,
+    },
   },
   inject: ['theme'],
   data() {
@@ -129,10 +176,82 @@ export default {
     };
   },
   computed: {
-    ...mapState('shopfloor', ['currentTime']),
+    ...mapState('shopfloor', ['selectedFields', 'currentTime']),
+    showOperatorName() {
+      const { operatorname } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'operatorname');
+        if (index >= 0) {
+          const operator = operatorname !== undefined || '' ? operatorname : '';
+          return operator;
+        }
+      }
+      return '';
+    },
+    showWeightPerHour() {
+      const { weightperhour } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'weightperhour');
+        if (index >= 0) {
+          const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
+          return weightHour;
+        }
+      }
+      return '';
+    },
+    showPlannedQuantity() {
+      const { plannedquantity } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'plannedquantity');
+        if (index >= 0) {
+          const quantity = plannedquantity !== undefined || '' ? plannedquantity : '';
+          return quantity;
+        }
+      }
+      return '';
+    },
+    eaIndication() {
+      let eaIndicate = false;
+      if (this.machine && this.devices && this.devices.length) {
+        const machineeaid = this.machine && this.machine.eaid && this.machine.eaid.split('_')[0];
+        const findDevice = this.devices.find((obj) => obj.deviceid === machineeaid);
+        if (findDevice && Object.keys(findDevice).length) {
+          eaIndicate = true;
+        } else {
+          eaIndicate = false;
+        }
+      }
+      return eaIndicate;
+    },
     color() {
       let color = '';
-      if (this.machine) {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+        if (machinestat === 'UP') {
+          color = 'success';
+        } else if (machinestat === 'DOWN') {
+          color = 'error';
+        } else if (machinestat === 'NOPLAN') {
+          color = 'info';
+        }
+      } else if (this.machine) {
         const { machinestatus } = this.machine;
         if (machinestatus === 'UP') {
           color = 'success';
@@ -143,6 +262,26 @@ export default {
         }
       }
       return color;
+    },
+    machineStat() {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+      } else if (this.machine) {
+        const { machinestatus } = this.machine;
+        machinestat = machinestatus;
+      }
+      return machinestat;
     },
     backgroundShade() {
       const { isDark } = this.theme;
@@ -164,21 +303,45 @@ export default {
     qualityText() {
       if (this.machine) {
         const { quality } = this.machine;
-        return `${quality.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'quality');
+          if (index >= 0) {
+            const qualityVal = quality !== undefined || '' ? quality : '';
+            return `${qualityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     availabilityText() {
       if (this.machine) {
         const { availability } = this.machine;
-        return `${availability.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'availability');
+          if (index >= 0) {
+            const availabilityVal = availability !== undefined || '' ? availability : '';
+            return `${availabilityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     performanceText() {
       if (this.machine) {
         const { performance } = this.machine;
-        return `${performance.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'performance');
+          if (index >= 0) {
+            const performanceVal = performance !== undefined || '' ? performance : '';
+            return `${performanceVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
@@ -228,3 +391,24 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+ .power-icon {
+    font-size: 30px;
+    border-radius: 20px 20px 20px 20px;
+    animation: glowing 2000ms infinite;
+  }
+  @keyframes glowing {
+    0% {
+      opacity: 0.2;
+      /* box-shadow: 0 0 10px #ffff; */
+    }
+    50% {
+      opacity: 1;
+      /* box-shadow: 0 0 20px #ffff; */
+    }
+    100% {
+      opacity: 0.2;
+      /* box-shadow: 0 0 10px #ffff; */
+    }
+  }
+</style>

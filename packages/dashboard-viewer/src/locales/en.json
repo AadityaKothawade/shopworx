@@ -90,7 +90,8 @@
     "rstProcessDashboard": "Process Dashboard",
     "poPredictionDashboard": "Overall Prediction Information",
     "sopDashboard": "SOP Dashboard",
-    "assemblyDashboard": "Assembly Dashboard"
+    "assemblyDashboard": "Assembly Dashboard",
+    "managementTrendDashboard": "Management Trend Dashboard"
   },
   "snackbar": {
     "close": "Close",

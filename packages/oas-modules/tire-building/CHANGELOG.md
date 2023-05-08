@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Features
+
+* added building filters and focus events ([3ca508f](https://bitbucket.org/entrib/shopworx/commits/3ca508ffac3b9d7495d8873bf452126ac7fca0d7))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/tire-building
+
+
+
+
+
 ## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
 
 **Note:** Version bump only for package @shopworx/tire-building

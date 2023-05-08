@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* removed debugger statement ([edb5e43](https://bitbucket.org/entrib/shopworx/commits/edb5e43202b915f82df85b5f9d1003d23624abea))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/tread-rolling
+
+
+
+
+
 ## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
 
 **Note:** Version bump only for package @shopworx/tread-rolling

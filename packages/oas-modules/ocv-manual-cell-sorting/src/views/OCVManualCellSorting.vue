@@ -44,6 +44,7 @@ export default {
       cellSortingList: [],
       cellCountPerModule: 36,
       selectedItem: {},
+      isConnectedToDevice: false,
     };
   },
   async created() {
@@ -54,6 +55,12 @@ export default {
       console.log('Connect');
     });
     this.socket.on('update_ocvmanualcellsorting', (data) => {
+      if (data.status === 'disconnected') {
+        this.isConnectedToDevice = false;
+        console.log(`Please check the V/IR Tester device connected to system or not!!!`);
+        return;
+      } 
+      this.isConnectedToDevice = true;
       if (this.cellSortingList[this.currentIndex].cellbarcode
       && this.cellSortingList[this.currentIndex]) {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;

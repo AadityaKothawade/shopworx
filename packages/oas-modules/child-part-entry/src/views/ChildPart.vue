@@ -19,14 +19,19 @@
               {{$t('planId')}} : <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
             </div>
           </v-col>
-          <v-col md="6">
-            <div class="white--text">
-              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
-            </div>
-          </v-col>
-          <v-col md="3">
+          <v-col cols="3">
             <div class="white--text">
               {{$t('model')}} : <span v-if="selectedPlan">{{selectedPlan.model}}</span>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="white--text">
+              {{$t('customer')}} : <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="white--text">
+              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
             </div>
           </v-col>
         </v-row>
@@ -46,14 +51,13 @@
           </v-col>
           <v-col cols="4">
             <v-text-field
-              autofocus
               outlined
               dense
               v-model="productCode"
               required
               ref="productInput"
-              @keyup.enter="scanChildPart"
-              @keyup.tab="scanChildPart"
+              @keyup.enter="checks"
+              @keyup.tab="checks"
             ></v-text-field>
           </v-col>
         </v-row>
@@ -67,6 +71,7 @@
             <v-text-field
               outlined
               dense
+              :disabled="nextChildPart === ''"
               v-model="childPartCode"
               required
               ref="childPartInput"
@@ -90,6 +95,18 @@
           :loading="saving"
         >
           {{$t('clear')}}
+        </v-btn>
+        <v-btn
+          class="text-none"
+          color="warning"
+          @click="$router.push({
+            name: 'onHold',
+            params: { id: selectedPlan.planid, code: productCode }
+          })"
+          :disabled="!productCode"
+          :loading="saving"
+        >
+        {{$t('onHold')}}
         </v-btn>
         <v-btn
           class="text-none"
@@ -143,6 +160,7 @@ export default {
     return {
       bomLoading: true,
       selectedPlan: null,
+      previousMachine: null,
       bomList: [],
       productCode: '',
       childPartCode: '',
@@ -186,40 +204,104 @@ export default {
     };
   },
   computed: {
-    ...mapState('helper', ['serverTime', 'selectedSubAsset']),
+    ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
+    ...mapState('child-part-entry', ['machineDetails']),
     id() {
       return this.$route.params.id;
     },
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
+    if (this.machineDetails === null) {
+      await this.fetchMachine();
+    }
+    const { sequence } = this.machineDetails;
     if (this.selectedPlan) {
       this.bomList = await this.fetchBomList(this.selectedPlan);
     }
-    this.cycleStart = new Date().getTime();
+    await this.getServerTime();
+    this.cycleStart = new Date(this.serverTime).getTime();
+    if (sequence !== 1) {
+      this.previousMachine = await this.fetchPreviousMachine((sequence - 1));
+    }
     this.bomLoading = false;
+    setTimeout(() => {
+      this.$refs.productInput.focus();
+    }, 200);
   },
   methods: {
     ...mapActions('child-part-entry', [
       'fetchPlanById',
       'fetchBomList',
       'createBulkRecords',
+      'fetchMachine',
+      'fetchChildPart',
+      'fetchOnHoldData',
+      'fetchPreviousMachine',
+      'fetchChecklist',
     ]),
+    ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
+    async checks() {
+      const isProduced = await this.fetchChildPart(this.productCode);
+      if (isProduced && isProduced.length) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'alreadyProduced',
+        });
+        this.reset();
+        return false;
+      }
+      const isOnHold = await this.fetchOnHoldData(this.productCode);
+      if (isOnHold) {
+        if (await this.$root.$confirm.open(
+          this.$t('acknowledgeIssue'),
+          this.$t('redirectToOnHold'),
+        )) {
+          this.$router.push({
+            name: 'onHold',
+            params: { id: this.selectedPlan.planid, code: this.productCode },
+          });
+        }
+        return false;
+      }
+      if (this.previousMachine && this.previousMachine.checklistrequired) {
+        const checklistFilled = await this.fetchChecklist({
+          mac: this.previousMachine.machinename,
+          code: this.productCode,
+        });
+        if (!checklistFilled) {
+          const message = `Checklist not filled at - '${this.previousMachine.machinename}'`;
+          this.setAlert({
+            show: true,
+            type: 'warning',
+            message,
+          });
+          this.reset();
+          return false;
+        }
+      }
+      this.scanChildPart();
+      return true;
+    },
     setNextPart(counter) {
       if (this.bomList[counter]) {
         this.nextChildPart = this.bomList[counter].childpartname;
       } else {
-        this.nextChildPart = 'No Child Part to Scan';
+        this.nextChildPart = this.$t('scanComplete');
       }
     },
-    scanChildPart() {
-      this.cycleStart = new Date().getTime();
+    async scanChildPart() {
+      await this.getServerTime();
+      this.cycleStart = new Date(this.serverTime).getTime();
       this.counter = 0;
       this.setNextPart(this.counter);
-      this.$refs.childPartInput.focus();
+      setTimeout(() => {
+        this.$refs.childPartInput.focus();
+      }, 200);
     },
-    scanNextPart() {
+    async scanNextPart() {
       if (this.childPartCode !== '') {
         let isValidChildPart = true;
         if (this.bomList[this.counter].isvalidate) {
@@ -227,6 +309,7 @@ export default {
             isValidChildPart = false;
           }
         }
+        await this.getServerTime();
         const childPartRow = {
           planid: this.selectedPlan.planid,
           partname: this.selectedPlan.partname,
@@ -243,8 +326,10 @@ export default {
           sequence: this.bomList[this.counter].sequence,
           isvalid: isValidChildPart,
           tool: this.bomList[this.counter].tool,
-          timestamp: new Date().getTime(),
+          timestamp: new Date(this.serverTime).getTime(),
           assetid: this.selectedPlan.assetid,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         };
         this.childPartData.push(childPartRow);
         this.childPartCode = '';
@@ -255,22 +340,30 @@ export default {
       }
       this.setNextPart(this.counter);
     },
-    reset() {
+    async reset() {
       this.productCode = '';
       this.childPartCode = '';
       this.counter = 0;
       this.childPartData = [];
-      this.$refs.productInput.focus();
-      this.cycleStart = new Date().getTime();
-      // this.setNextPart(this.counter);
+      setTimeout(() => {
+        this.$refs.productInput.focus();
+      }, 200);
+      this.nextChildPart = '';
     },
     async save() {
+      await this.getServerTime();
       const cyclestarttime = this.cycleStart;
-      const cycleendtime = new Date().getTime();
+      const cycleendtime = new Date(this.serverTime).getTime();
       const cycletimeinms = cycleendtime - cyclestarttime;
       const cycletimeduration = Math.floor((cycletimeinms / 1000));
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
+      const {
+        isprodution,
+        isdowntime,
+        isrejection,
+        sequence,
+      } = this.machineDetails;
       const cycletimeData = {
         ...this.selectedPlan,
         cyclestarttime,
@@ -281,10 +374,16 @@ export default {
         cavity: 1,
         activecavity: 1,
         purge: false,
-        timestamp: new Date().getTime(),
+        timestamp: new Date(this.serverTime).getTime(),
         productcode: this.productCode,
         machinename: this.selectedSubAsset,
         stdcycletime: stdCT.stdcycletime || 1,
+        isprodution,
+        isdowntime,
+        isrejection,
+        sequence,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       delete cycletimeData._id;
       delete cycletimeData.machinedetails;

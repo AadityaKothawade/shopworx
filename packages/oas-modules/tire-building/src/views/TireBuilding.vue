@@ -20,6 +20,7 @@
     fixed-header
     v-model="selected"
     show-select
+    :item-class= "row_classes"
     height="calc(100vh - 112px)"
   >
     <!-- eslint-disable-next-line -->
@@ -136,6 +137,7 @@ export default {
     };
   },
   async created() {
+    await this.fetchShifts();
     await this.getBusinessTime();
     this.fetchCarcassPlans();
     if (!this.startUp) {
@@ -159,7 +161,7 @@ export default {
   },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('tireBuilding', ['fetchCarcassPlans']),
+    ...mapActions('tireBuilding', ['fetchCarcassPlans', 'fetchShifts']),
     getFormattedDate(datetime) {
       if (datetime) {
         return formatDate(
@@ -175,6 +177,12 @@ export default {
       this.timeoutInterval = setTimeout(() => {
         this.refreshPlan();
       }, 30 * 1000);
+    },
+    row_classes(item) {
+      if (item.background) {
+        return 'grey lighten-2';
+      }
+      return 'white';
     },
   },
 };

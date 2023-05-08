@@ -1,17 +1,17 @@
 {
   "name": "@shopworx/cell-scanning",
-  "version": "4.5.6",
+  "version": "4.6.1",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.5.6",
+    "@shopworx/services": "^4.6.1",
     "ag-grid-community": "^29.1.0",
     "ag-grid-vue": "^29.1.0",
+    "underscore": "^1.13.6",
     "vue-property-decorator": "^8.0.0",
-    "vuex": "^3.5.1",
-    "underscore": "^1.13.6"
+    "vuex": "^3.5.1"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^4.4.1",

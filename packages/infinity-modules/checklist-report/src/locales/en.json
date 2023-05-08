@@ -8,6 +8,8 @@
   "value": "Value",
   "stage": "Stage",
   "productcreatedat": "Product Created At",
+  "lastUpdatedBy": "Last Updated By",
+  "customer": "Customer",
   "download": "Generate PDF",
   "error": {
     "productNotFound": "Product not found."

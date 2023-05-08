@@ -26,6 +26,7 @@
           <quality-filter />
           <oee-filter />
           <status-filter />
+          <custom-fields />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -41,6 +42,7 @@ import PerformanceFilter from './config/filters/PerformanceFilter.vue';
 import QualityFilter from './config/filters/QualityFilter.vue';
 import OeeFilter from './config/filters/OeeFilter.vue';
 import StatusFilter from './config/filters/StatusFilter.vue';
+import CustomFields from './config/CustomFields.vue';
 
 export default {
   name: 'ConfigDrawer',
@@ -52,6 +54,7 @@ export default {
     QualityFilter,
     OeeFilter,
     StatusFilter,
+    CustomFields,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),

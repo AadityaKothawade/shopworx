@@ -8,13 +8,19 @@
       <v-list-item two-line>
         <v-list-item-content>
           <v-list-item-title class="white--text d-flex justify-space-between">
-            {{ machine.machinename }}
             <span>
-              {{ oeeText }}
+              {{ machine.machinename }}
+            </span>
+            <span>
+              {{ showOperatorName }}
+            </span>
+            <span>
+              {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
             </span>
           </v-list-item-title>
           <v-list-item-subtitle class="white--text">
-            <v-window v-model="card" v-if="machine.production.length">
+            <v-window v-model="card" v-if="machineStat === 'NOPLAN' ?
+              false : machine.production.length">
               <v-window-item v-for="(prod, n) in machine.production" :key="n">
                 <div class="d-flex justify-space-between align-center">
                   <div
@@ -42,8 +48,9 @@
       </v-list-item>
     </v-expansion-panel-header>
     <v-expansion-panel-content :color="`${color} darken-2`">
-      <div v-if="machine.machinestatus === 'UP'" class="mx-n2">
+      <div v-if="machineStat === 'UP'" class="mx-n2">
         <div
+          v-if="availabilityText"
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #beffba"
         >
@@ -51,6 +58,7 @@
           {{ availabilityText }}
         </div>
         <div
+          v-if="performanceText"
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
         >
@@ -58,14 +66,31 @@
           {{ performanceText }}
         </div>
         <div
+          v-if="qualityText"
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
         >
           <span>Quality</span>
           {{ qualityText }}
         </div>
+        <div
+          v-if="showWeightPerHour"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Weight KG/Hr</span>
+          {{ showWeightPerHour }}
+        </div>
+        <div
+          v-if="showPlannedQuantity"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Planned Quantity</span>
+          {{ showPlannedQuantity }}
+        </div>
       </div>
-      <div v-if="machine.machinestatus === 'DOWN'" class="mx-n2">
+      <div v-if="machineStat === 'DOWN'" class="mx-n2">
         <div
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #ffc6b9"
@@ -81,7 +106,7 @@
           {{ machine.downreason || '-' }}
         </div>
       </div>
-      <div v-if="machine.machinestatus === 'NOPLAN'" class="mx-n2">
+      <div v-if="machineStat === 'NOPLAN'" class="mx-n2">
         <div
           :class="`${color}--text text--lighten-4 pt-3`"
           style="font-size: 1.2rem; border-top: 1px solid #cae9f9"
@@ -90,7 +115,13 @@
         </div>
       </div>
       <div class="white--text mx-n2 mt-2">
-        Last update {{ lastUpdate }}
+        <div>
+          <v-icon class="power-icon" color="white"
+              :style="{ backgroundColor: 'grey', marginLeft:'4px' }">
+            {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
+          </v-icon>
+          &nbsp;&nbsp;Last update {{ lastUpdate }}
+        </div>
       </div>
     </v-expansion-panel-content>
   </v-expansion-panel>
@@ -106,6 +137,12 @@ export default {
     machine: {
       type: Object,
     },
+    devices: {
+      type: Array,
+    },
+    machineStatus: {
+      type: Array,
+    },
   },
   inject: ['theme'],
   data() {
@@ -117,10 +154,82 @@ export default {
     };
   },
   computed: {
-    ...mapState('shopfloor', ['currentTime']),
+    ...mapState('shopfloor', ['selectedFields', 'currentTime']),
+    showOperatorName() {
+      const { operatorname } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'operatorname');
+        if (index >= 0) {
+          const operator = operatorname !== undefined || '' ? operatorname : '';
+          return operator;
+        }
+      }
+      return '';
+    },
+    showWeightPerHour() {
+      const { weightperhour } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'weightperhour');
+        if (index >= 0) {
+          const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
+          return weightHour;
+        }
+      }
+      return '';
+    },
+    showPlannedQuantity() {
+      const { plannedquantity } = this.machine;
+      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'plannedquantity');
+        if (index >= 0) {
+          const quantity = plannedquantity !== undefined || '' ? plannedquantity : '';
+          return quantity;
+        }
+      }
+      return '';
+    },
+    eaIndication() {
+      let eaIndicate = false;
+      if (this.machine && this.devices && this.devices.length) {
+        const machineeaid = this.machine && this.machine.eaid && this.machine.eaid.split('_')[0];
+        const findDevice = this.devices.find((obj) => obj.deviceid === machineeaid);
+        if (findDevice && Object.keys(findDevice).length) {
+          eaIndicate = true;
+        } else {
+          eaIndicate = false;
+        }
+      }
+      return eaIndicate;
+    },
     color() {
       let color = '';
-      if (this.machine) {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+        if (machinestat === 'UP') {
+          color = 'success';
+        } else if (machinestat === 'DOWN') {
+          color = 'error';
+        } else if (machinestat === 'NOPLAN') {
+          color = 'info';
+        }
+      } else if (this.machine) {
         const { machinestatus } = this.machine;
         if (machinestatus === 'UP') {
           color = 'success';
@@ -131,6 +240,26 @@ export default {
         }
       }
       return color;
+    },
+    machineStat() {
+      let machinestat = '';
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename, machinestatus } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+        if (findMachine && Object.keys(findMachine).length) {
+          if (findMachine.status === 'noPlan') {
+            machinestat = 'NOPLAN';
+          } else {
+            machinestat = machinestatus;
+          }
+        } else {
+          machinestat = machinestatus;
+        }
+      } else if (this.machine) {
+        const { machinestatus } = this.machine;
+        machinestat = machinestatus;
+      }
+      return machinestat;
     },
     backgroundShade() {
       const { isDark } = this.theme;
@@ -152,21 +281,45 @@ export default {
     qualityText() {
       if (this.machine) {
         const { quality } = this.machine;
-        return `${quality.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'quality');
+          if (index >= 0) {
+            const qualityVal = quality !== undefined || '' ? quality : '';
+            return `${qualityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     availabilityText() {
       if (this.machine) {
         const { availability } = this.machine;
-        return `${availability.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'availability');
+          if (index >= 0) {
+            const availabilityVal = availability !== undefined || '' ? availability : '';
+            return `${availabilityVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
     performanceText() {
       if (this.machine) {
         const { performance } = this.machine;
-        return `${performance.toFixed(2)}%`;
+        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'performance');
+          if (index >= 0) {
+            const performanceVal = performance !== undefined || '' ? performance : '';
+            return `${performanceVal.toFixed(2)}%`;
+          }
+        }
       }
       return '';
     },
@@ -216,3 +369,24 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+  .power-icon {
+     font-size: 30px;
+     border-radius: 20px 20px 20px 20px;
+     animation: glowing 2000ms infinite;
+   }
+   @keyframes glowing {
+     0% {
+       opacity: 0.2;
+       /* box-shadow: 0 0 10px #ffff; */
+     }
+     50% {
+       opacity: 1;
+       /* box-shadow: 0 0 20px #ffff; */
+     }
+     100% {
+       opacity: 0.2;
+       /* box-shadow: 0 0 10px #ffff; */
+     }
+   }
+ </style>
