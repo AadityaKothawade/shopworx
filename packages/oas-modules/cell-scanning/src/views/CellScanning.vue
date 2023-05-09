@@ -87,8 +87,7 @@ export default {
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination']),
     async saveModule() {
-      await this.fetchLatestBarcode();
-      await this.createBarcode();
+      await this.generateBarcodeString();
       await this.saveCurrentRecords();
     },
     async reset() {
@@ -176,7 +175,7 @@ export default {
           this.setAlert({
             show: true,
             type: 'success',
-            message: 'Successfully data update',
+            message: 'CREATED_RECORD',
           });
         } else {
           this.setAlert({
@@ -202,6 +201,7 @@ export default {
         companycode, batterytypedescription, moduledescription, plantcode, stagecode,
       } = this.plan;
       const tempArr = [];
+      this.moduleBarcodeList = [];
       const saveBarcodeArr = [];
       const packno = this.getNumber(5, +packbarcode);
       packbarcode = +packbarcode + 1;
@@ -253,6 +253,9 @@ export default {
         const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
         tempArr.push({
           modulebarcode: finalModulebarcode, packbarcodestring, modulestring,
+        });
+        this.moduleBarcodeList.push({
+          modulebarcode: finalModulebarcode, packbarcodestring, modulestring, packbarcode: packbarcodestring,
         });
         /* eslint max-len: off */
         saveBarcodeArr.push({
@@ -407,7 +410,7 @@ export default {
       return cellScaningList[0].gear === gear;
     },
     validateBatchNo(index, cellScaningList, barcode) {
-      if (index === 0) return true;
+      if (index === 0) return { isValid: true, newBatch: barcode.slice(12, 17) };
       if (!cellScaningList[0]) return false;
       const validBatch = cellScaningList[0].cellBarcode.slice(12, 17);
       const newBatch = barcode.slice(12, 17);
