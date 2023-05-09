@@ -28,7 +28,7 @@
           <v-col cols="12" md="8" sm="12">
             <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
+              @handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row class="ml-2">
               <v-col>

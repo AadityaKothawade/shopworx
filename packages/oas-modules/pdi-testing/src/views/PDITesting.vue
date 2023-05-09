@@ -23,7 +23,7 @@
           <v-col cols="12" md="9" sm="12">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
+              @handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
               <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"
@@ -67,7 +67,7 @@ import {
   mapMutations,
 } from 'vuex';
 
-import MenuButton from './MenuButton.vue';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
 import CheckList from './CheckList.vue';

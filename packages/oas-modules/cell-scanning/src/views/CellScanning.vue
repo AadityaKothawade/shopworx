@@ -13,7 +13,7 @@
           <v-col cols="12" md="10" sm="8">
             <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
+              @handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row class="ml-4 mr-4 mt-8">
               <CellScanningTable v-if="cellScaningList.length !== 0"
@@ -45,7 +45,7 @@ import {
   mapMutations,
 } from 'vuex';
 
-import MenuButton from './MenuButton.vue';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
