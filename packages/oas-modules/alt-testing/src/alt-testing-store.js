@@ -1,16 +1,19 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
     altMasters: [],
+    altImages: [],
     altSaveMaster: [],
     planning: {},
   },
   mutations: {
     setLoading: set('loading'),
     setALTMasters: set('altMasters'),
+    setALTImages: set('altImages'),
     setALTSaveMaster: set('altSaveMaster'),
     setPlanning: set('planning'),
   },
@@ -69,6 +72,29 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+    fetchALTImagesLink: async ({ dispatch, commit }, batterypackbarcode) => {
+      commit('setLoading', true);
+      commit('setALTImages', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'altimages',
+          query: `?query=batterypackbarcode=="${batterypackbarcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setALTImages', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getImage: async (a, downloadLink) => {
+      const { data } = await FileService.getInlineImage(downloadLink);
+      return window.URL.createObjectURL(data);
     },
   },
 });

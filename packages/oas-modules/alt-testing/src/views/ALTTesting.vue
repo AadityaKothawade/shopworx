@@ -107,12 +107,13 @@ export default {
     }
   },
   computed: {
-    ...mapState('altTesting', ['loading', 'altMasters', 'planning']),
+    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
-      'fetchInProgressPlanList']),
+      'fetchInProgressPlanList',
+      'fetchALTImagesLink', 'getImage']),
     async saveData() {
       const payloadList = [];
       this.altmasters.forEach((item) => {
@@ -146,6 +147,7 @@ export default {
           type: 'success',
           message: 'Successfully data update',
         });
+        this.imageList = [];
       } else {
         this.setAlert({
           show: true,
@@ -173,17 +175,20 @@ export default {
         return true;
       });
     },
-    refreshData() {
-      this.imageList = [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-        'https://reqres.in/img/faces/9-image.jpg',
-        'https://reqres.in/img/faces/10-image.jpg',
-        'https://reqres.in/img/faces/11-image.jpg',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM_jbzbHfsySZ7piezi2_otJKFros5mfnCEg&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-      ];
+    async refreshData() {
+      await this.fetchALTImagesLink(this.batteryPackBarCode);
+      const sops = [];
+      if (this.altImages.length) {
+        await Promise.all(this.altImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      this.imageList = sops;
     },
     setALTMaster(altmasterdata) {
       const altMasterData = [];

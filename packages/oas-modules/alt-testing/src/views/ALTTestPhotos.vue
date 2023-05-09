@@ -16,7 +16,7 @@
             <v-row>
               <v-col cols="4" v-for="image in imageList" :key="image">
                 <div>
-                  <v-img :src=image>
+                  <v-img :src=image.url>
                   </v-img>
                 </div>
               </v-col>
