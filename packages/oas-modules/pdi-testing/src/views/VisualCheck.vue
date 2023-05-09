@@ -27,15 +27,18 @@
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong>{{ item.parameter }}</strong>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0"
+                            v-if="item.specification">
                                 <strong
-                                v-for="(description, indexDesc) in item.parameterdetails.split('|')"
+                                v-for="(description, indexDesc) in item.specification.split('|')"
                                 :key="index+'description'+indexDesc">{{ description}}</strong>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pt-0">
+                            <v-col v-else cols="3" class="mb-0 mt-0 pt-0"></v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pt-0"
+                            v-if="item.standards">
                                 <v-row>
                                     <v-col cols="5"
-                                    v-for="src in item.visualcheckimage.split('|')" :key="src">
+                                    v-for="src in item.standards.split('|')" :key="src">
                                     <v-img
                                     :height="100"
                                     class="product_image"
@@ -43,6 +46,7 @@
                                     </v-col>
                                 </v-row>
                             </v-col>
+                            <v-col v-else cols="3" class="mb-0 mt-0 pt-0"></v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                               <v-switch class="mb-0 mt-0 pb-0 pt-0"
                               v-if="item.inputtype === 'Radio'"
@@ -101,28 +105,6 @@ export default {
   },
   data() {
     return {
-      select: null,
-      rowItems: [{
-        processName: 'Lid Inspection',
-        description: [
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-          'Lorem ipsum dolor sit amet',
-        ],
-        img: [
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
-        ],
-      }, {
-        processName: 'Tray Inspection',
-        description: [
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-          'Lorem ipsum dolor sit amet',
-          'Lorem ipsum dolor sit amet Lorem',
-        ],
-        img: [
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-        ],
-      }],
     };
   },
   methods: {

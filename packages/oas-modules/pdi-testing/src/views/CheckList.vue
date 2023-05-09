@@ -28,12 +28,13 @@
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong>{{ item.parameter }}</strong>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col v-if="item.specification" cols="3" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong
-                                v-for="(specification, indexDesc) in item.specifications.split('|')"
+                                v-for="(specification, indexDesc) in item.specification.split('|')"
                                 :key="index+'specification'+indexDesc">
                                 {{ specification }}</strong>
                             </v-col>
+                            <v-col v-else cols="3" class="mb-0 mt-0 pt-0"></v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                               <strong>{{ item.standards }}</strong>
                             </v-col>
@@ -66,7 +67,7 @@
 <script>
 
 export default {
-  name: 'visual-check',
+  name: 'check-list',
   props: {
     PDICheckListMaster: {
       type: Array,

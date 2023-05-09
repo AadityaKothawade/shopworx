@@ -40,38 +40,22 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPdiVisualCheckMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiCheckMasters: async ({ dispatch, commit }, stationname) => {
       commit('setLoading', true);
       commit('setPdiVisualCheckMaster', []);
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'pdivisualcheckmaster',
-          query: `?query=linename=="${linename}"`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setPdiVisualCheckMaster', records);
-        commit('setLoading', false);
-        return true;
-      }
-      commit('setLoading', false);
-      return false;
-    },
-    fetchPdiCheckListMasters: async ({ dispatch, commit }, linename) => {
-      commit('setLoading', true);
       commit('setPdiCheckListMaster', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'pdichecklistmaster',
-          query: `?query=linename=="${linename}"`,
+          elementName: 'checklistmaster',
+          query: `?query=machinename=="${stationname}"`,
         },
         { root: true },
       );
       if (records && records.length) {
-        commit('setPdiCheckListMaster', records);
+        const groupByRecords = _.groupBy(records, 'group');
+        commit('setPdiVisualCheckMaster', groupByRecords.Visual);
+        commit('setPdiCheckListMaster', groupByRecords['Check List']);
         commit('setLoading', false);
         return true;
       }
@@ -91,6 +75,7 @@ export default ({
         commit('setLoading', false);
         return true;
       }
+      commit('setLoading', false);
       return false;
     },
     savePDICanMaster: async ({ dispatch, commit }, { payload }) => {
@@ -106,6 +91,7 @@ export default ({
         commit('setLoading', false);
         return true;
       }
+      commit('setLoading', false);
       return false;
     },
     savePdiNGTrackingMasters: async ({ dispatch, commit }, { payload }) => {
@@ -118,42 +104,26 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setCantestresult', records);
         commit('setLoading', false);
         return true;
       }
+      commit('setLoading', false);
       return false;
     },
-    savePDIVisualCheckMaster: async ({ dispatch, commit }, { payload }) => {
+    savePDICheckMaster: async ({ dispatch, commit }, { payload }) => {
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'pdivisualcheck',
+          elementName: 'checklistdata',
           payload,
         },
         { root: true },
       );
       if (records) {
-        commit('setCantestresult', records);
         commit('setLoading', false);
         return true;
       }
-      return false;
-    },
-    savePDICheckListMaster: async ({ dispatch, commit }, { payload }) => {
-      const records = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'pdichecklist',
-          payload,
-        },
-        { root: true },
-      );
-      if (records) {
-        commit('setCantestresult', records);
-        commit('setLoading', false);
-        return true;
-      }
+      commit('setLoading', false);
       return false;
     },
     postFileData: async ({ commit, dispatch }, { filePayload }) => {

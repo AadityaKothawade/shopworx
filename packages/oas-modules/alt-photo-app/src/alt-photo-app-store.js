@@ -4,9 +4,11 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    planning: {},
   },
   mutations: {
     setLoading: set('loading'),
+    setPlanning: set('planning'),
   },
   actions: {
     postImageData: async ({ commit, dispatch }, imagePayLoad) => {
@@ -43,11 +45,31 @@ export default ({
         {
           elementName: 'altimages',
           id: payLoad.id,
-          payload: { battertpackbarcode: payLoad.batterypackbarcode },
+          payload: { batterypackbarcode: payLoad.batterypackbarcode },
         },
         { root: true },
       );
       if (records && records.id) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPlanning', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query:
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.stationname}"%26%26status=="inProgress"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPlanning', records[0]);
         commit('setLoading', false);
         return true;
       }
