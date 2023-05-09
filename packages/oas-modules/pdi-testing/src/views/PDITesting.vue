@@ -171,7 +171,7 @@ export default {
     if (response) {
       this.plan = this.planning;
       await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiCheckMasters('PDI');
+      await this.fetchPdiCheckMasters(this.stationname);
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
