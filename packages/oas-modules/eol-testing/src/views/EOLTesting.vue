@@ -211,7 +211,7 @@ export default {
           fileextension: param[param.length - 1],
           filetype,
           filecontent: 'file',
-          assetid: 10,
+          assetid: this.plan.assetid,
         };
         await this.postFileData({ filePayload });
         this.saveData(inputRef, selectedTabId);

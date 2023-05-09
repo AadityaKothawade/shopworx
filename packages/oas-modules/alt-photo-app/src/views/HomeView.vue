@@ -9,9 +9,9 @@
         </v-col>
         <v-col cols="5">
           <p>{{ $t('batteryPack') }}</p>
-          <pre><strong>{{ batteryPack }}</strong></pre>
+          <strong>{{ batteryPack }}</strong>
           <p>{{ $t('type') }}</p>
-          <pre><strong>{{ type }}</strong></pre>
+          <strong>{{ type }}</strong>
         </v-col>
       </v-row>
     </div>
@@ -47,7 +47,7 @@
         <v-btn icon class="text-none mr-4 mt-8 mb-4" @click="deleteSelectedImage"><v-icon
         >mdi-delete</v-icon></v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        >{{ $t('save') }}</v-btn>
+        @click="saveImages">{{ $t('save') }}</v-btn>
       </v-row>
     </div>
     <input type="file" class="d-none" multiple="multiple"
@@ -56,6 +56,9 @@
   </div>
 </template>
 <script>
+import {
+  mapActions,
+} from 'vuex';
 
 export default {
   name: 'Home',
@@ -70,6 +73,7 @@ export default {
     };
   },
   methods: {
+    ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode']),
     async onInit(promise) {
       try {
         const { capabilities } = await promise;
@@ -99,6 +103,29 @@ export default {
     addImages(inputRef) {
       const element = this.$refs[inputRef];
       element.click();
+    },
+    saveImages() {
+      this.addImageList.forEach(async (element) => {
+        const param = element.value.name.split('.');
+        const formData = new FormData();
+        formData.append(`files_${param}`, element.value);
+        const imagePayload = {
+          formData,
+          filename: `${param[0]}`,
+          fileextension: param[param.length - 1],
+          filetype: element.value.type,
+          filecontent: 'image',
+          assetid: localStorage.getItem('selectedAssetId'),
+          batterypackbarcode: this.batteryPackBaroce,
+        };
+        const _id = await this.postImageData(imagePayload);
+        if (_id !== 0) {
+          this.updateBatteryPackBarcode({
+            id: _id,
+            battertpackbarcode: this.batterypackbarcode,
+          });
+        }
+      });
     },
     onFileSelected(event) {
       event.target.files.forEach((element) => {

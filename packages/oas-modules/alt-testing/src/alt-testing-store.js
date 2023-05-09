@@ -13,14 +13,14 @@ export default ({
     setPlanning: set('planning'),
   },
   actions: {
-    fetchALTMasters: async ({ dispatch, commit }, linename) => {
+    fetchALTMasters: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setALTMasters', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'alttestingmaster',
-          query: `?query=linename=="${linename}"`,
+          query: `?query=linename=="${payload.linename}"&&batterypackbarcode==${payload.batterypackbarcode}`,
         },
         { root: true },
       );

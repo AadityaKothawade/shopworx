@@ -4,63 +4,50 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    altMasters: [],
-    planning: {},
   },
   mutations: {
     setLoading: set('loading'),
-    setALTMasters: set('altMasters'),
-    setPlanning: set('planning'),
   },
   actions: {
-    fetchALTMasters: async ({ dispatch, commit }, linename) => {
+    postImageData: async ({ commit, dispatch }, imagePayLoad) => {
       commit('setLoading', true);
-      commit('setALTMasters', []);
+      let _id = 0;
       const records = await dispatch(
-        'element/getRecords',
+        'element/uploadFiles',
         {
-          elementName: 'alttestingmaster',
-          query: `?query=linename=="${linename}"`,
+          elementName: 'altimages',
+          payload: imagePayLoad,
         },
         { root: true },
       );
-      if (records && records.length) {
-        commit('setALTMasters', records);
+      if (records && records.id) {
         commit('setLoading', false);
-        return true;
-      }
-      commit('setLoading', false);
-      return false;
-    },
-    saveALTTestingRecordsData: async ({ dispatch, commit }, { payload }) => {
-      const records = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'alttesting',
-          payload,
-        },
-        { root: true },
-      );
-      if (records) {
+        _id = records.id;
+      } else {
         commit('setLoading', false);
-        return true;
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_UPLOADING_FILE',
+        }, {
+          root: true,
+        });
+        _id = 0;
       }
-      return false;
+      return _id;
     },
-    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
+    updateBatteryPackBarcode: async ({ commit, dispatch }, payLoad) => {
       commit('setLoading', true);
-      commit('setPlanning', {});
       const records = await dispatch(
-        'element/getRecords',
+        'element/updateRecordById',
         {
-          elementName: 'planning',
-          query:
-          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
+          elementName: 'altimages',
+          id: payLoad.id,
+          payload: { battertpackbarcode: payLoad.batterypackbarcode },
         },
         { root: true },
       );
-      if (records && records.length) {
-        commit('setPlanning', records[0]);
+      if (records && records.id) {
         commit('setLoading', false);
         return true;
       }

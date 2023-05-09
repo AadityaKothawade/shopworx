@@ -14,7 +14,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="batteryPackBarCode">
+                outlined dense @change="getALTMaster" v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -88,8 +88,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchALTMasters(this.linename);
-      this.altmasters = await this.setALTMaster(this.altMasters);
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -155,6 +153,13 @@ export default {
           message: response.error,
         });
       }
+    },
+    async getALTMaster() {
+      await this.fetchALTMasters({
+        linename: this.linename,
+        batterypackbarcode: this.batteryPackBarCode,
+      });
+      this.altmasters = await this.setALTMaster(this.altMasters);
     },
     printData() {
     },
