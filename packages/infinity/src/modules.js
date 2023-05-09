@@ -35,6 +35,7 @@ import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
 import AssemblyPlanning from '@shopworx/assembly-planning';
+import AssemblyPlanningTaco from '@shopworx/assembly-planning-taco';
 import AssemblyPlanningDover from '@shopworx/assembly-planning-dover';
 import FileManager from '@shopworx/file-manager';
 import ProductionPlanningVista from '@shopworx/production-planning-vista';
@@ -263,6 +264,12 @@ Vue.use(AssemblyPlanning, {
 });
 
 Vue.use(AssemblyPlanningDover, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanningTaco, {
   router,
   store,
   i18n,
