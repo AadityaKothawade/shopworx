@@ -126,8 +126,7 @@ export default {
     if (response) {
       this.plan = this.planning;
       await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiVisualCheckMasters(this.linename);
-      await this.fetchPdiCheckListMasters(this.linename);
+      await this.fetchPdiCheckMasters(this.stationname);
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
@@ -142,8 +141,8 @@ export default {
       'fileData', 'planning']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters',
-      'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
+      'savePDICheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
@@ -176,25 +175,25 @@ export default {
       const payload = [];
       this.PDIVisualCheckMaster.forEach((value) => {
         payload.push({
-          ...{
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            stationname: this.plan.stationname,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            status,
-            batterypackbarcode: this.batteryPackBarCode,
-            visualcheckimage: value.visualcheckimage,
-            parameterdetails: value.parameterdetails,
-            parameternname: value.parametername,
-            serialno: value.serialno,
-          },
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          stationname: this.plan.stationname,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          status,
+          batterypackbarcode: this.batteryPackBarCode,
+          visualcheckimage: value.standards,
+          parameterdetails: value.specification,
+          parameternname: value.parameter,
+          remark: value.remark,
+          inputtype: value.inputtype,
+          group: value.group,
         });
       });
-      const apiStatus = await this.savePDIVisualCheckMaster({ payload });
+      const apiStatus = await this.savePDICheckMaster({ payload });
       if (apiStatus) {
         this.setAlert({
           show: true,
@@ -238,26 +237,24 @@ export default {
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
-          ...{
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            stationname: this.plan.stationname,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            batterypackbarcode: this.batteryPackBarCode,
-            specifications: value.specifications,
-            status: value.status,
-            remark: value.remark,
-            serialno: value.serialno,
-            checkpoint: value.checkpoint,
-            checkingmethod: value.checkingmethod,
-          },
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          stationname: this.plan.stationname,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          batterypackbarcode: this.batteryPackBarCode,
+          specifications: value.specification,
+          parameternname: value.parameter,
+          status: value.status,
+          checkLogMethod: value.standards,
+          inputtype: value.inputtype,
+          group: value.group,
         });
       });
-      const apiStatus = await this.savePDICheckListMaster({ payload });
+      const apiStatus = await this.savePDICheckMaster({ payload });
       if (apiStatus) {
         this.setAlert({
           show: true,

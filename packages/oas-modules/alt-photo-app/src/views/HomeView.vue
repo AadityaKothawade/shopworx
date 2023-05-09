@@ -68,9 +68,20 @@ export default {
       batteryPackBaroce: '',
       batteryPack: '123456789-123456789-1234567',
       type: 'Type 1',
+      plan: {},
       addImageList: [],
       selectedImageList: [],
     };
+  },
+  async created() {
+    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    const response = await this.fetchInProgressPlanList({
+      stationname: this.stationname, linename: this.linename,
+    });
+    if (response) {
+      this.plan = this.planning;
+    }
   },
   methods: {
     ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode']),
@@ -78,7 +89,6 @@ export default {
       try {
         const { capabilities } = await promise;
         console.log(capabilities);
-        // successfully initialized
       } catch (error) {
         if (error.name === 'NotAllowedError') {
           this.emit = 'user denied camera access permisson';
@@ -115,14 +125,14 @@ export default {
           fileextension: param[param.length - 1],
           filetype: element.value.type,
           filecontent: 'image',
-          assetid: localStorage.getItem('selectedAssetId'),
+          assetid: this.plan.assetid,
           batterypackbarcode: this.batteryPackBaroce,
         };
         const _id = await this.postImageData(imagePayload);
         if (_id !== 0) {
           this.updateBatteryPackBarcode({
             id: _id,
-            battertpackbarcode: this.batterypackbarcode,
+            batterypackbarcode: this.batteryPackBaroce,
           });
         }
       });
