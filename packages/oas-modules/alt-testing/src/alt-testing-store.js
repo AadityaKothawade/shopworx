@@ -5,11 +5,13 @@ export default ({
   state: {
     loading: false,
     altMasters: [],
+    altSaveMaster: [],
     planning: {},
   },
   mutations: {
     setLoading: set('loading'),
     setALTMasters: set('altMasters'),
+    setALTSaveMaster: set('altSaveMaster'),
     setPlanning: set('planning'),
   },
   actions: {
@@ -42,6 +44,7 @@ export default ({
         { root: true },
       );
       if (records) {
+        commit('setALTSaveMaster', payload);
         commit('setLoading', false);
         return true;
       }

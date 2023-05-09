@@ -58,6 +58,7 @@
 <script>
 import {
   mapActions,
+  mapState,
 } from 'vuex';
 
 export default {
@@ -83,8 +84,12 @@ export default {
       this.plan = this.planning;
     }
   },
+  computed: {
+    ...mapState('altPhotoApp', ['planning']),
+  },
   methods: {
-    ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode']),
+    ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode',
+      'fetchInProgressPlanList']),
     async onInit(promise) {
       try {
         const { capabilities } = await promise;

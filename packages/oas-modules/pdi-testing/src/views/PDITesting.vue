@@ -1,4 +1,5 @@
 <template>
+<div>
   <v-flex>
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
@@ -59,6 +60,34 @@
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
+  <div v-show="false">
+    <v-card>
+      <table id="table">
+        <tr>
+          <th>{{ $t('srno') }}</th>
+          <th>{{ $t('station') }}</th>
+          <th>{{ $t('checkPoint') }}</th>
+          <th>{{ $t('specification') }}</th>
+          <th>{{ $t('checkingMethod') }}</th>
+          <th>{{ $t('okng') }}</th>
+          <th>{{ $t('ngRemark') }}</th>
+          <th>{{ $t('reworkRemark') }}</th>
+        </tr>
+        <tr v-for="(item, index) in printCheckListData"
+          :key="item._id">
+          <td>{{ index + 1 }}</td>
+          <td>{{ item.machinename }}</td>
+          <td>{{ item.parameter }}</td>
+          <td>{{ item.specification }}</td>
+          <td>{{ item.standards }}</td>
+          <td>{{ item.status }}</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table>
+    </v-card>
+  </div>
+</div>
 </template>
 <script>
 import {
@@ -67,6 +96,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import Printd from 'printd';
 import MenuButton from './MenuButton.vue';
 import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
@@ -115,7 +145,22 @@ export default {
       selectedItem: {},
       plan: {},
       dialog: false,
+      printCheckListData: [],
+      tableStyle: `
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      
+      td, th {
+        text-align: left;
+        padding: 8px;
+        border: 1px solid black;
+      }`,
     };
+  },
+  mounted() {
+    this.print = new Printd();
   },
   async created() {
     this.stationname = localStorage.getItem('selectedSubAsset');
@@ -126,7 +171,7 @@ export default {
     if (response) {
       this.plan = this.planning;
       await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiCheckMasters(this.stationname);
+      await this.fetchPdiCheckMasters('PDI');
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
@@ -139,6 +184,7 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning']),
+    ...mapState('altTesting', ['altSaveMaster']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
@@ -227,7 +273,7 @@ export default {
         this.PDICheckListMaster.push({
           ...value,
           ...{
-            status: index % 2 === 0,
+            status: '',
             index,
           },
         });
@@ -391,8 +437,37 @@ export default {
       });
       return canmasterdata;
     },
-    printData() {
-      console.log('Print function clicked', new Date());
+    async printData() {
+      this.printCheckListData = [];
+      await this.PDICheckListMaster.forEach((element) => {
+        let _status;
+        if (element.inputtype === 'Radio') {
+          if (element.status) {
+            _status = 'OK';
+          } else {
+            _status = 'NG';
+          }
+        } else {
+          _status = element.status;
+        }
+        this.printCheckListData.push({
+          machinename: element.machinename,
+          parameter: element.parameter,
+          specification: element.specification,
+          standards: element.standards,
+          status: _status,
+        });
+      });
+      await this.altSaveMaster.forEach((element) => {
+        this.printCheckListData.push({
+          machinename: element.stationname,
+          parameter: element.parametername,
+          specification: element.parameterdescription,
+          standards: element.expectedvaluerange,
+          status: element.status,
+        });
+      });
+      this.print.print(document.getElementById('table'), [this.tableStyle]);
     },
   },
 };

@@ -13,7 +13,7 @@
                             <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('checkPoint') }}</v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('specification') }}</v-col>
                             <v-col cols="3"
-                            class="mb-0 mt-0 pt-0">{{ $t('checkPointMethod') }}</v-col>
+                            class="mb-0 mt-0 pt-0">{{ $t('checkingMethod') }}</v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
                         </v-row>
                         <v-divider></v-divider>
