@@ -21,7 +21,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'plwqualitygate',
+          elementName: 'clwqualitygate',
           query: `?query=machinename=="${stationname}"`,
         },
         { root: true },
@@ -38,7 +38,7 @@ export default ({
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'plwqualitygate',
+          elementName: 'clwqualitygate',
           payload,
         },
         { root: true },
