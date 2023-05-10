@@ -33,6 +33,7 @@
                 @buttonClick="startTest"/>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
+                :isLoad=isLoad
                 @buttonClick="refreshData"/>
                 <v-btn class="text-none mt-4" color="secondary" @click="saveData">
                   {{ $t('save') }}
@@ -78,6 +79,7 @@ export default {
       imageList: [],
       plan: {},
       dialog: false,
+      isLoad: false,
     };
   },
   async created() {
@@ -176,6 +178,7 @@ export default {
       });
     },
     async refreshData() {
+      this.isLoad = true;
       await this.fetchALTImagesLink(this.batteryPackBarCode);
       const sops = [];
       if (this.altImages.length) {
@@ -189,6 +192,9 @@ export default {
         }));
       }
       this.imageList = sops;
+      if (this.imageList) {
+        this.isLoad = false;
+      }
     },
     setALTMaster(altmasterdata) {
       const altMasterData = [];

@@ -5,13 +5,13 @@
       <v-row>
         <v-col cols="7">
           <p>{{ $t('batteryPackBarcode') }}</p>
-          <v-text-field outlined dense v-model="batteryPackBaroce"></v-text-field>
+          <v-text-field outlined dense v-model="batteryPackBaroce" :disabled=true></v-text-field>
         </v-col>
         <v-col cols="5">
-          <p>{{ $t('batteryPack') }}</p>
-          <strong>{{ batteryPack }}</strong>
+          <p class="wordbreak">{{ $t('batteryPack') }}</p>
+          <strong class="wordbreak">{{ batteryPackBaroce }}</strong>
           <p>{{ $t('type') }}</p>
-          <strong>{{ type }}</strong>
+          <strong>{{ plan.moduledescription }}</strong>
         </v-col>
       </v-row>
     </div>
@@ -28,14 +28,8 @@
         <v-card-text>
           <v-row>
               <v-col cols="3" v-for="image in addImageList" :key="image.value.name">
-                <div style="position:relative">
-                  <v-img @click="onSelectImage(image)" aspect-ratio="1"
-                  :src="image.key"/>
-                  <v-icon v-if="selectedImageList.includes(image)"
-                  color="red"
-                  style="position: absolute; right: 0; top: 0">
-                    mdi-delete</v-icon>
-                </div>
+                <v-img @click="onSelectImage(image)" aspect-ratio="1"
+                :src="image.key"/>
               </v-col>
             </v-row>
         </v-card-text>
@@ -44,8 +38,8 @@
         <v-spacer></v-spacer>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
         @click="addImages('uplode')">{{ $t('add') }}</v-btn>
-        <v-btn icon class="text-none mr-4 mt-8 mb-4" @click="deleteSelectedImage"><v-icon
-        >mdi-delete</v-icon></v-btn>
+        <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
+        @click="clearAllData">{{ $t('clearAll') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
         @click="saveImages">{{ $t('save') }}</v-btn>
       </v-row>
@@ -59,6 +53,7 @@
 import {
   mapActions,
   mapState,
+  mapMutations,
 } from 'vuex';
 
 export default {
@@ -67,11 +62,8 @@ export default {
     return {
       error: '',
       batteryPackBaroce: '',
-      batteryPack: '123456789-123456789-1234567',
-      type: 'Type 1',
       plan: {},
       addImageList: [],
-      selectedImageList: [],
     };
   },
   async created() {
@@ -88,6 +80,7 @@ export default {
     ...mapState('altPhotoApp', ['planning']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode',
       'fetchInProgressPlanList']),
     async onInit(promise) {
@@ -120,6 +113,7 @@ export default {
       element.click();
     },
     saveImages() {
+      let count = 0;
       this.addImageList.forEach(async (element) => {
         const param = element.value.name.split('.');
         const formData = new FormData();
@@ -135,9 +129,19 @@ export default {
         };
         const _id = await this.postImageData(imagePayload);
         if (_id !== 0) {
-          this.updateBatteryPackBarcode({
+          const recode = this.updateBatteryPackBarcode({
             id: _id,
             batterypackbarcode: this.batteryPackBaroce,
+          });
+          if (recode) {
+            count += 1;
+          }
+        }
+        if (count === this.addImageList.length) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully image upload',
           });
         }
       });
@@ -151,24 +155,16 @@ export default {
       });
     },
     onSelectImage(image) {
-      if (this.selectedImageList.includes(image)) {
-        const index = this.selectedImageList.indexOf(image);
+      if (this.addImageList.includes(image)) {
+        const index = this.addImageList.indexOf(image);
         if (index !== -1) {
-          this.selectedImageList.splice(index, 1);
+          this.addImageList.splice(index, 1);
         }
-      } else {
-        this.selectedImageList.push(image);
       }
     },
-    async deleteSelectedImage() {
-      await this.selectedImageList.forEach((element) => {
-        if (this.addImageList.includes(element)) {
-          const index = this.addImageList.indexOf(element);
-          if (index !== -1) {
-            this.addImageList.splice(index, 1);
-          }
-        }
-      });
+    clearAllData() {
+      this.addImageList = [];
+      this.batteryPackBaroce = '';
     },
   },
 };
@@ -180,6 +176,7 @@ export default {
   margin-right: auto;
   margin-top: 15px;
   width: 50%;
+  aspect-ratio: 1;
 }
 
 .container {
@@ -200,4 +197,8 @@ export default {
 p {
   margin-bottom: 0px;
  }
+
+.wordbreak {
+  word-break: break-all;
+}
 </style>
