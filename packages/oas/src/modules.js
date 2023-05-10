@@ -12,6 +12,7 @@ import MachineManpower from '@shopworx/machine-manpower';
 import ChildPartEntry from '@shopworx/child-part-entry';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
+import ClwQualityGate from '@shopworx/clw-quality-gate';
 import OcvCellSorting from '@shopworx/ocv-cell-sorting';
 import EOLTesting from '@shopworx/eol-testing';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
@@ -105,6 +106,12 @@ Vue.use(ChildPartEntry, {
 });
 
 Vue.use(VoltageIRTesting, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ClwQualityGate, {
   router,
   store,
   i18n,
