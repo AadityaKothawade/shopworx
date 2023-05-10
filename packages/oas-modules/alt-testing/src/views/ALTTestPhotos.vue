@@ -9,7 +9,7 @@
         <v-row>
         <v-col cols="3" md="2" sm="3">
          <v-btn class="text-none" color="secondary"
-         @click="buttonClick">{{ buttonText }}</v-btn>
+         @click="$emit('buttonClick')">{{ buttonText }}</v-btn>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-col cols="12">
@@ -37,7 +37,6 @@ export default {
     title: String,
     imageList: Array,
     buttonText: String,
-    buttonClick: Function,
   },
   data() {
     return {};

@@ -54,7 +54,7 @@ import {
 } from 'vuex';
 
 import socketioclient from 'socket.io-client';
-import MenuButton from './MenuButton.vue';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
 import ConstantString from '../constant/ConstantString';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';

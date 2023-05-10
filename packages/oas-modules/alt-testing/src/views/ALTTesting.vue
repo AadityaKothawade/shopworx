@@ -30,10 +30,10 @@
               <v-col>
                 <ALTTestResult :title="$t('altTesting')" :buttonText="$t('startTest')"
                 :altMasterData="altmasters" :testResult="isTestPassed"
-                :buttonClick="startTest"/>
+                @buttonClick="startTest"/>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
-                :buttonClick="refreshData"/>
+                @buttonClick="refreshData"/>
                 <v-btn class="text-none mt-4" color="secondary" @click="saveData">
                   {{ $t('save') }}
                 </v-btn>
