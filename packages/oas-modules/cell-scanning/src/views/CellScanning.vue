@@ -259,7 +259,7 @@ export default {
         });
         /* eslint max-len: off */
         saveBarcodeArr.push({
-          linename: this.linename, machinename: this.stationname, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
+          linename: this.linename, machinename: this.stationname, noofbatches: obj.noofbatches, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
         });
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
