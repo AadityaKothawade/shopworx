@@ -21,7 +21,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'clwqualitygate',
+          elementName: 'checklistmaster',
           query: `?query=machinename=="${stationname}"`,
         },
         { root: true },

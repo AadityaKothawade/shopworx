@@ -293,6 +293,7 @@
     "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
     "batteryModuleQualityGate": "Battery Module Quality Gate",
     "plwQualityGate": "PLW Quality Gate",
+    "clwQualityGate": "CLW Quality Gate",
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",

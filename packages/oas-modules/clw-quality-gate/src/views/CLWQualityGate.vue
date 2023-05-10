@@ -73,24 +73,24 @@ export default {
     return {
       moduleList: [
         {
-          _id: 'MODULE_PANEL',
-          modulename: 'Module Panel',
+          _id: 'CLW_WELDING',
+          modulename: 'CLW Welding',
+        },
+        {
+          _id: 'MODULE_HARNESS',
+          modulename: 'Module Harness',
+        },
+        {
+          _id: 'PLW_Welding',
+          modulename: 'PLW Welding',
+        },
+        {
+          _id: 'MOD_ASS_INSPECTION',
+          modulename: 'Mod Ass Inspection',
         },
         {
           _id: 'VOLTAGE_RANGE',
           modulename: 'Voltage Range',
-        },
-        {
-          _id: 'LABELS_STICKERS',
-          modulename: 'Labels/ Stickers',
-        },
-        {
-          _id: 'COOLING_BELT',
-          modulename: 'Cooling Belt',
-        },
-        {
-          _id: 'SIDE_BRACKET',
-          modulename: 'Side Bracket',
         },
       ],
       selectedItem: {},
@@ -129,21 +129,31 @@ export default {
     },
     skipClick() {
     },
-    async submitPackAssembly() {
+    findQlityStatus() {
       let qulityStatus = true;
       this.packAssemblyRowItems.forEach((value) => {
         if (value.inputtype === 'Radio' && qulityStatus) {
-          qulityStatus = qulityStatus ? value.status : qulityStatus;
+          if (value.status) {
+            qulityStatus = true;
+          } else {
+            qulityStatus = false;
+          }
         } else if (value.inputtype === 'TEXT' && qulityStatus) {
           qulityStatus = qulityStatus ? true : qulityStatus;
         }
       });
+      return qulityStatus;
+    },
+    async submitPackAssembly() {
+      const qulityStatus = this.findQlityStatus();
+
       const payload = {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        stationname: this.stationname,
         machinename: this.stationname,
         customer: this.plan.customer,
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
         variant: this.plan.variant,
         model: this.plan.model,
         modulebarcode: this.modulebarcode,
@@ -151,6 +161,7 @@ export default {
         packbarcode: 'fetch packbard by previous station API',
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
       };
+
       const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
         this.setAlert({
@@ -158,27 +169,35 @@ export default {
           type: 'success',
           message: 'ADDED',
         });
-        this.resetCheckList();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ADDED',
+        });
       }
     },
     async savePackAssembly() {
+      const qulityStatus = this.findQlityStatus();
       const payload = [];
       this.packAssemblyRowItems.forEach((value) => {
         payload.push({
           assetid: this.plan.assetid,
           machinename: this.stationname,
           checklisttype: value.checklisttype,
-          parameter: value.checklisttype,
+          parameter: value.parameter,
           standards: value.standards,
           group: value.group,
           acceptancecriteria: value.acceptancecriteria,
           planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
           model: this.plan.model,
           linename: this.plan.linename,
           value: value.status,
           remark: value.remark,
           modulebarcode: this.modulebarcode,
           variant: this.plan.variant,
+          qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         });
       });
       const apiStatus = await this.saveCheckmaster({ payload });
