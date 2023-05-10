@@ -63,7 +63,7 @@ import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
-  name: 'battery-module-quality-gate',
+  name: 'clw-quality-gate',
   components: {
     MenuButton,
     Checklist,

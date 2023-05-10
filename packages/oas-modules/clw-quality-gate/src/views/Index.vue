@@ -6,7 +6,7 @@
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <battery-module-quality-gate></battery-module-quality-gate>
+      <CLWQualityGate></CLWQualityGate>
     </v-fade-transition>
   </v-container>
 </template>
