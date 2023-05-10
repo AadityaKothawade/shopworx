@@ -72,7 +72,7 @@
 <script>
 
 export default {
-  name: 'battery-assembly-check-list',
+  name: 'check-list',
   props: {
     packAssemblyRowItems: {
       type: Array,

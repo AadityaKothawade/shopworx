@@ -59,11 +59,11 @@ import {
   mapMutations,
 } from 'vuex';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
-import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/BatteryAssemblyChecklist.vue';
+import BatteryAssemblyChecklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
-  name: 'battery-module-quality-gate',
+  name: 'plw-quality-gate',
   components: {
     MenuButton,
     BatteryAssemblyChecklist,
