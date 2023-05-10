@@ -129,21 +129,30 @@ export default {
     },
     skipClick() {
     },
-    async submitPackAssembly() {
+    findQualityStatus() {
       let qulityStatus = true;
       this.packAssemblyRowItems.forEach((value) => {
         if (value.inputtype === 'Radio' && qulityStatus) {
-          qulityStatus = qulityStatus ? value.status : qulityStatus;
+          if (value.status) {
+            qulityStatus = true;
+          } else {
+            qulityStatus = false;
+          }
         } else if (value.inputtype === 'TEXT' && qulityStatus) {
           qulityStatus = qulityStatus ? true : qulityStatus;
         }
       });
+      return qulityStatus;
+    },
+    async submitPackAssembly() {
+      const qulityStatus = this.findQualityStatus();
       const payload = {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        stationname: this.stationname,
         machinename: this.stationname,
         customer: this.plan.customer,
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
         variant: this.plan.variant,
         model: this.plan.model,
         modulebarcode: this.modulebarcode,
@@ -158,27 +167,35 @@ export default {
           type: 'success',
           message: 'ADDED',
         });
-        this.resetCheckList();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR',
+        });
       }
     },
     async savePackAssembly() {
+      const qulityStatus = this.findQualityStatus();
       const payload = [];
       this.packAssemblyRowItems.forEach((value) => {
         payload.push({
           assetid: this.plan.assetid,
           machinename: this.stationname,
           checklisttype: value.checklisttype,
-          parameter: value.checklisttype,
+          parameter: value.parameter,
           standards: value.standards,
           group: value.group,
           acceptancecriteria: value.acceptancecriteria,
           planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
           model: this.plan.model,
           linename: this.plan.linename,
           value: value.status,
           remark: value.remark,
           modulebarcode: this.modulebarcode,
           variant: this.plan.variant,
+          qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         });
       });
       const apiStatus = await this.saveCheckmaster({ payload });
@@ -188,7 +205,12 @@ export default {
           type: 'success',
           message: 'ADDED',
         });
-        this.resetCheckList();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR',
+        });
       }
     },
     async resetCheckList() {

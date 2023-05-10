@@ -129,7 +129,7 @@ export default {
     },
     skipClick() {
     },
-    findQlityStatus() {
+    findQualityStatus() {
       let qulityStatus = true;
       this.packAssemblyRowItems.forEach((value) => {
         if (value.inputtype === 'Radio' && qulityStatus) {
@@ -145,7 +145,7 @@ export default {
       return qulityStatus;
     },
     async submitPackAssembly() {
-      const qulityStatus = this.findQlityStatus();
+      const qulityStatus = this.findQualityStatus();
 
       const payload = {
         assetid: this.plan.assetid,
@@ -173,12 +173,12 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'ADDED',
+          message: 'ERROR',
         });
       }
     },
     async savePackAssembly() {
-      const qulityStatus = this.findQlityStatus();
+      const qulityStatus = this.findQualityStatus();
       const payload = [];
       this.packAssemblyRowItems.forEach((value) => {
         payload.push({
@@ -207,7 +207,12 @@ export default {
           type: 'success',
           message: 'ADDED',
         });
-        this.resetCheckList();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR',
+        });
       }
     },
     async resetCheckList() {
