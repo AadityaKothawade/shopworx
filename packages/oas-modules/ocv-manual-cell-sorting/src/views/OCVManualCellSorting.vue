@@ -72,6 +72,7 @@ export default {
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
           this.cellSortingList[this.currentIndex].linename = this.linename;
           this.cellSortingList[this.currentIndex].stationname = this.stationname;
+          this.cellSortingList[this.currentIndex].machinename = this.stationname;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].isValidVoltage = true;
@@ -112,6 +113,7 @@ export default {
       const payload = [];
       for (let i = 0; i < this.cellSortingList.length; i += 1) {
         if (this.cellSortingList[i].voltage) {
+          this.cellSortingList[i].manualmode = true;
           payload.push(this.cellSortingList[i]);
         }
       }
