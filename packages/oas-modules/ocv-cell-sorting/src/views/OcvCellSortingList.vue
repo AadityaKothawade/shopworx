@@ -118,7 +118,7 @@ export default {
     await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
-      value: 'date',
+      value: 'strDate',
       sortable: true,
     }, {
       text: 'Line Name',
@@ -169,7 +169,16 @@ export default {
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
     async reset() {
       await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
-      this.cellProductionList = this.cellSortingList;
+      // this.cellProductionList = this.cellSortingList;
+      this.cellProductionList = this.cellSortingList
+        .map((cellItem) => ({
+          ...cellItem, // Association, same as Object.assign
+          strDate: this.geStrDate(cellItem.date),
+        }));
+    },
+    geStrDate(date) {
+      const dateStr = JSON.stringify(date);
+      return `${dateStr.substring(6, 8)}-${dateStr.substring(4, 6)}-${dateStr.substring(0, 4)}`;
     },
     formatDate(date) {
       if (!date) return null;
@@ -261,7 +270,8 @@ export default {
       const element = document.createElement('a');
       element.href = `data:text/csv;charset=utf-8,${encodeURI(str)}`;
       element.target = '_blank';
-      element.download = 'export.csv';
+      const date = new Date();
+      element.download = `ocv-${date.getDate()}-${String(date.getMonth() + 1).padStart(2, '0')}-${new Date().getFullYear()}.csv`;
       element.click();
     },
   },
