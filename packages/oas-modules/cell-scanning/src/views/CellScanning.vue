@@ -26,7 +26,7 @@
             </v-row>
             <v-row class="ml-2 mt-5 mb-0 mr-2">
               <v-btn @click="saveModule()"
-              color="secondary" >{{ $t('save') }}</v-btn>
+              color="secondary" :disabled="!isSaveEnable">{{ $t('save') }}</v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -67,6 +67,7 @@ export default {
       moduleBarcodeList: [],
       plan: {},
       dialog: false,
+      isSaveEnable: false,
     };
   },
   async created() {
@@ -322,6 +323,25 @@ export default {
         this.cellScaningList = this.setCellScaningList();
       }
     },
+    verifySaveButtonStatus() {
+      if (this.moduleList.length !== this.moduleWiseCellScaningList.length) {
+        this.isSaveEnable = false;
+        return;
+      }
+      let isSaveBtn = true;
+      this.moduleWiseCellScaningList.forEach((cellList) => {
+        if (cellList) {
+          cellList.forEach((cell) => {
+            if (!cell.cellBarcode) {
+              isSaveBtn = false;
+            }
+          });
+        } else {
+          isSaveBtn = false;
+        }
+      });
+      this.isSaveEnable = isSaveBtn;
+    },
     async handleCellScanning(value, index) {
       if (value !== '') {
         const records = await this.fetchCellDetails({ cellBarcode: value, index });
@@ -379,6 +399,7 @@ export default {
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
+      this.verifySaveButtonStatus();
     },
     deleteRawFields(data) {
       delete data._id;
