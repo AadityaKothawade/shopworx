@@ -5,12 +5,12 @@
       <v-row>
         <v-col cols="7">
           <p>{{ $t('batteryPackBarcode') }}</p>
-          <v-text-field outlined dense v-model="batteryPackBaroce"
+          <v-text-field outlined dense v-model="batteryPackBarcode"
           :readonly = true @click="showDialog"></v-text-field>
         </v-col>
         <v-col cols="5">
           <p class="wordbreak">{{ $t('batteryPack') }}</p>
-          <strong class="wordbreak">{{ batteryPackBaroce }}</strong>
+          <strong class="wordbreak">{{ batteryPackBarcode }}</strong>
           <p>{{ $t('type') }}</p>
           <strong>{{ plan.moduledescription }}</strong>
         </v-col>
@@ -47,7 +47,8 @@
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
         @click="clearAllData">{{ $t('clearAll') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        @click="saveImages">{{ $t('save') }}</v-btn>
+        @click="saveImages" :disabled="(batteryPackBarcode === '')">
+        {{ $t('save') }}</v-btn>
       </v-row>
     </div>
     <input type="file" class="d-none" multiple="multiple"
@@ -77,7 +78,7 @@ export default {
   data() {
     return {
       error: '',
-      batteryPackBaroce: '',
+      batteryPackBarcode: '',
       plan: {},
       addImageList: [],
       dialog: false,
@@ -123,11 +124,11 @@ export default {
       }
     },
     showDialog() {
-      this.batteryPackBaroce = '';
+      this.batteryPackBarcode = '';
       this.dialog = true;
     },
     onDecode(decodeString) {
-      this.batteryPackBaroce = decodeString;
+      this.batteryPackBarcode = decodeString;
       this.dialog = false;
     },
     addImages(inputRef) {
@@ -147,19 +148,21 @@ export default {
           filetype: element.value.type,
           filecontent: 'image',
           assetid: this.plan.assetid,
-          batterypackbarcode: this.batteryPackBaroce,
+          batterypackbarcode: this.batteryPackBarcode,
         };
         const _id = await this.postImageData(imagePayload);
         if (_id !== 0) {
           const recode = this.updateBatteryPackBarcode({
             id: _id,
-            batterypackbarcode: this.batteryPackBaroce,
+            batterypackbarcode: this.batteryPackBarcode,
           });
           if (recode) {
             count += 1;
           }
         }
         if (count === this.addImageList.length) {
+          this.batteryPackBarcode = '';
+          this.addImageList = [];
           this.setAlert({
             show: true,
             type: 'success',
@@ -186,7 +189,7 @@ export default {
     },
     clearAllData() {
       this.addImageList = [];
-      this.batteryPackBaroce = '';
+      this.batteryPackBarcode = '';
     },
   },
 };
