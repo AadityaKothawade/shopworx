@@ -5,7 +5,8 @@
       <v-row>
         <v-col cols="7">
           <p>{{ $t('batteryPackBarcode') }}</p>
-          <v-text-field outlined dense v-model="batteryPackBaroce" :disabled=true></v-text-field>
+          <v-text-field outlined dense v-model="batteryPackBaroce"
+          :readonly = true @click="showDialog"></v-text-field>
         </v-col>
         <v-col cols="5">
           <p class="wordbreak">{{ $t('batteryPack') }}</p>
@@ -15,10 +16,6 @@
         </v-col>
       </v-row>
     </div>
-    <div class="scanner">
-      <p v-if = error>{{ error }}</p>
-      <qrcode-stream @init="onInit" @decode="onDecode"></qrcode-stream>
-    </div>
     <div>
       <v-card class="mt-4">
         <v-card-title>
@@ -27,9 +24,18 @@
         <v-divider></v-divider>
         <v-card-text>
           <v-row>
-              <v-col cols="3" v-for="image in addImageList" :key="image.value.name">
-                <v-img @click="onSelectImage(image)" aspect-ratio="1"
-                :src="image.key"/>
+              <v-col cols="3" v-for="image in addImageList"
+              :key="image.value.name">
+                <div style="position:relative">
+                  <v-img aspect-ratio="1"
+                    :src="image.key"/>
+                  <v-btn icon class="text-none"
+                  style="position: absolute; right: 0; top: 0;
+                  background-color: #35449310;">
+                    <v-icon @click="onSelectImage(image)"
+                      color="red">mdi-delete</v-icon>
+                  </v-btn>
+                </div>
               </v-col>
             </v-row>
         </v-card-text>
@@ -47,6 +53,16 @@
     <input type="file" class="d-none" multiple="multiple"
     accept="image/png, image/gif, image/jpeg"
     @change="onFileSelected" ref="uplode">
+    <v-dialog
+      v-model="dialog"
+      persistent
+      max-width="50%">
+        <div class="pa-1" style="background-color: white;">
+          <p v-if = error>{{ error }}</p>
+          <qrcode-stream style="aspect-ratio: 1;"
+          @init="onInit" @decode="onDecode"></qrcode-stream>
+      </div>
+    </v-dialog>
   </div>
 </template>
 <script>
@@ -64,6 +80,7 @@ export default {
       batteryPackBaroce: '',
       plan: {},
       addImageList: [],
+      dialog: false,
     };
   },
   async created() {
@@ -105,8 +122,13 @@ export default {
         // hide loading indicator
       }
     },
+    showDialog() {
+      this.batteryPackBaroce = '';
+      this.dialog = true;
+    },
     onDecode(decodeString) {
       this.batteryPackBaroce = decodeString;
+      this.dialog = false;
     },
     addImages(inputRef) {
       const element = this.$refs[inputRef];
@@ -171,13 +193,6 @@ export default {
 </script>
 
 <style scoped>
-.scanner {
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: 15px;
-  width: 50%;
-  aspect-ratio: 1;
-}
 
 .container {
   text-align: center;
@@ -187,11 +202,15 @@ export default {
 }
 
 .center {
-  padding: 5px;
+  padding-top: 10px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 10px;
   margin-top: 10px;
+  border-radius: 4px;
   text-align: start;
-  border: 2px solid gray;
-  background-color: rgb(215, 215, 215);
+  border: 2px solid #354493;
+  background-color: #35449310;
 }
 
 p {
