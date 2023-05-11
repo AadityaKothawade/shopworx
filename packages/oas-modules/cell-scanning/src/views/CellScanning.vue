@@ -182,7 +182,7 @@ export default {
           this.setAlert({
             show: true,
             type: 'error',
-            message: response.error,
+            message: 'ERROR_CREATING_RECORD',
           });
         }
       }
@@ -342,6 +342,24 @@ export default {
       });
       this.isSaveEnable = isSaveBtn;
     },
+    validateCell(cell) {
+      console.log(JSON.stringify(cell));
+      let errorMessage = null;
+      if (!cell) {
+        errorMessage = 'CELL_NOT_FOUND';
+      } else if (!cell.isValidBatch) {
+        errorMessage = 'INVALID_BATCH';
+      } else if (!cell.isValidGear) {
+        errorMessage = 'INVALID_GEAR';
+      }
+      if (errorMessage !== null) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: errorMessage,
+        });
+      }
+    },
     async handleCellScanning(value, index) {
       if (value !== '') {
         const records = await this.fetchCellDetails({ cellBarcode: value, index });
@@ -355,7 +373,7 @@ export default {
           cellScaningListCopy,
           value);
         if (records && records.length) {
-          cellScaningListCopy[index] = {
+          const currentCell = {
             _id: record._id,
             cellBarcode: record.cellbarcode,
             gear: record.gear,
@@ -368,6 +386,9 @@ export default {
             judgementresult: record.judgementresult,
             isValidBatch: batchDetails.isValid,
           };
+          cellScaningListCopy[index] = currentCell;
+          console.log('currentCell: ', currentCell);
+          this.validateCell(currentCell);
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
           cellScaningListCopy[index] = {
@@ -379,6 +400,7 @@ export default {
             isValidGear: false,
             isValidBatch: batchDetails.isValid,
           };
+          this.validateCell(cellScaningListCopy[index]);
         }
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
