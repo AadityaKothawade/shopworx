@@ -6,7 +6,7 @@
             {{ $t('upload') }}
         </v-btn>
         <input type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
-         @change="onFileSelected">
+         @change="onFileSelected"  @click="resetFileUploader(indexRef+'_upload_file_input')">
     </div>
 </template>
 
@@ -37,6 +37,12 @@ export default {
     },
     onFileSelected(uploadedFile) {
       this.handleFileImport(this.indexRef, uploadedFile, this.tabId);
+    },
+    resetFileUploader(inputRef) {
+      const inputFile = this.$refs[inputRef];
+      if (inputFile) {
+        inputFile.value = '';
+      }
     },
   },
 };

@@ -17,7 +17,7 @@ import PlwQualityGate from './PlwQualityGate.vue';
 export default {
   name: 'Index',
   components: {
-    BatteryModuleQualityGate,
+    PlwQualityGate,
   },
   data() {
     return {
