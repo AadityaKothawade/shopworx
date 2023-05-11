@@ -148,7 +148,7 @@ export default {
           const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
           const cells = this.moduleWiseCellScaningList[module.index];
           cells.forEach((cell) => {
-            const item = {
+            let item = {
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
               customer: this.plan.customer,
@@ -157,8 +157,6 @@ export default {
               stationname: this.plan.stationname,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
-              gear: cell.gear,
-              cellbarcode: cell.cellBarcode,
               packbarcode: this.moduleBarcodeList[module.index].packbarcode,
               modulebarcode: this.moduleBarcodeList[module.index].modulebarcode,
               status: cell.judgementresult,
@@ -166,6 +164,8 @@ export default {
               timestamp: dateTimestamp,
               modulename: module.modulename,
             };
+            // TODO remove fields from above payload
+            item = { ...item, ...cell.ocvcell };
             cellPayload.push(item);
           });
         });
@@ -346,10 +346,9 @@ export default {
               record.gear,
               record.judgementresult),
             judgementresult: record.judgementresult,
-            linename: record.linename,
-            assetid: record.assetid,
             isValidBatch: batchDetails.isValid,
           };
+          cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
           cellScaningListCopy[index] = {
             _id: `no_id_${index}`,
@@ -380,6 +379,37 @@ export default {
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
+    },
+    deleteRawFields(data) {
+      delete data._id;
+      delete data.date;
+      delete data.linename;
+      delete data.stationname;
+      delete data.elementName;
+      delete data.siteId;
+      delete data.year;
+      delete data.month;
+      delete data.week;
+      delete data.day;
+      delete data.hour;
+      delete data.shiftName;
+      delete data.isBreak;
+      delete data.breakName;
+      delete data.isHoliday;
+      delete data.holidayName;
+      delete data.shiftHour;
+      delete data.displayHour;
+      delete data.hourlyBreakTime;
+      delete data.hourlyAvailableTime;
+      delete data.shiftBreakTime;
+      delete data.shiftAvailableTime;
+      delete data.elementId;
+      delete data.customerId;
+      delete data.userId;
+      delete data.createdTimestamp;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      return data;
     },
     updateModuleFillStatus() {
       const filterList = this.cellScaningList.filter((cellScan) => cellScan.cellBarcode === '');
