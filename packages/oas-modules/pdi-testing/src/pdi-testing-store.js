@@ -8,6 +8,8 @@ export default ({
     pdiCanMaster: [],
     pdiCheckListMaster: [],
     pdiVisualCheckMaster: [],
+    pdiPrintSequenceMaster: [],
+    pdiPrintElementMaster: {},
     fileData: {},
     planning: {},
   },
@@ -16,6 +18,8 @@ export default ({
     setPdiCanMaster: set('pdiCanMaster'),
     setPdiVisualCheckMaster: set('pdiVisualCheckMaster'),
     setPdiCheckListMaster: set('pdiCheckListMaster'),
+    setPdiPrintSequenceMaster: set('pdiPrintSequenceMaster'),
+    setPdiPrintElementMaster: set('pdiPrintElementMaster'),
     setFileData: set('fileData'),
     setPlanning: set('planning'),
   },
@@ -58,6 +62,52 @@ export default ({
         commit('setPdiCheckListMaster', groupByRecords['Check List']);
         commit('setLoading', false);
         return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchPdiPrintMaster: async ({ dispatch, commit }, linenmae) => {
+      commit('setLoading', true);
+      commit('setPdiPrintSequenceMaster', []);
+      commit('setPdiPrintElementMaster', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pdiprintingmaster',
+          query: `?query=linename=="${linenmae}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const sortBySequence = _.chain(records)
+          .sortBy('sequence')
+          .value();
+        commit('setPdiPrintSequenceMaster', sortBySequence);
+        const groupByRecords = _.groupBy(records, 'fetchparameterelementname');
+        commit('setPdiPrintElementMaster', groupByRecords);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchPdiPrintingData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"`;
+      if (payload.elementname === 'repowertestdata') {
+        _query += '&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1';
+      }
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: payload.elementname,
+          query: _query,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records;
       }
       commit('setLoading', false);
       return false;

@@ -73,12 +73,12 @@
           <th>{{ $t('ngRemark') }}</th>
           <th>{{ $t('reworkRemark') }}</th>
         </tr>
-        <tr v-for="(item, index) in printCheckListData"
+        <tr v-for="(item) in printCheckListData"
           :key="item._id">
-          <td>{{ index + 1 }}</td>
+          <td>{{ item.sequence }}</td>
           <td>{{ item.machinename }}</td>
-          <td>{{ item.parameter }}</td>
-          <td>{{ item.specification }}</td>
+          <td>{{ item.parametername }}</td>
+          <td>{{ item.parameterdescription }}</td>
           <td>{{ item.standards }}</td>
           <td>{{ item.status }}</td>
           <td></td>
@@ -183,13 +183,14 @@ export default {
   },
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
-      'fileData', 'planning']),
+      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
     ...mapState('altTesting', ['altSaveMaster']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
-      'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList']),
+      'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
+      'fetchPdiPrintingData']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -439,35 +440,44 @@ export default {
     },
     async printData() {
       this.printCheckListData = [];
-      await this.PDICheckListMaster.forEach((element) => {
-        let _status;
-        if (element.inputtype === 'Radio') {
-          if (element.status) {
-            _status = 'OK';
+      let count = 0;
+      await this.fetchPdiPrintMaster(this.linename);
+      const data = this.pdiPrintSequenceMaster;
+      Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
+        const recode = await this.fetchPdiPrintingData({
+          elementname: _key,
+          batterypackbarcode: this.batteryPackBarCode,
+        });
+        if (recode) {
+          if (_key === 'repowertestdata') {
+            await recode[0].DataList.forEach((element) => {
+              const index = data
+                .findIndex((object) => object.parametername === element.Name);
+              const obj = data[index];
+              obj.status = element.Value;
+              data[index] = obj;
+              this.printCheckListData = [...data];
+            });
+            count += 1;
           } else {
-            _status = 'NG';
+            await recode.forEach((element) => {
+              const index = data
+                .findIndex((object) => object.parametername === element.parametername);
+              const obj = data[index];
+              obj.status = element.status;
+              data[index] = obj;
+              this.printCheckListData = [...data];
+            });
+            count += 1;
           }
         } else {
-          _status = element.status;
+          count += 1;
         }
-        this.printCheckListData.push({
-          machinename: element.machinename,
-          parameter: element.parameter,
-          specification: element.specification,
-          standards: element.standards,
-          status: _status,
-        });
+        if (count === Object.keys(this.pdiPrintElementMaster).length
+        && this.printCheckListData.length !== 0) {
+          this.print.print(document.getElementById('table'), [this.tableStyle]);
+        }
       });
-      await this.altSaveMaster.forEach((element) => {
-        this.printCheckListData.push({
-          machinename: element.stationname,
-          parameter: element.parametername,
-          specification: element.parameterdescription,
-          standards: element.expectedvaluerange,
-          status: element.status,
-        });
-      });
-      this.print.print(document.getElementById('table'), [this.tableStyle]);
     },
   },
 };
