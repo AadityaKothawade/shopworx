@@ -33,7 +33,7 @@
             <v-row class="ml-2">
               <v-col>
                 <v-row>
-                  <Checklist :savePackAssembly="savePackAssembly"
+                  <Checklist
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
                   :barcode="packBarcode"
                   @saveData="savePackAssembly" @submitData="submitPackAssembly"
@@ -132,16 +132,18 @@ export default {
     findQualityStatus() {
       let qulityStatus = true;
       this.packAssemblyRowItems.forEach((value) => {
-        if (value.inputtype === 'Radio' && qulityStatus) {
-          if (value.status) {
-            qulityStatus = true;
-          } else {
-            qulityStatus = false;
-          }
-        } else if (value.inputtype === 'TEXT' && qulityStatus) {
-          qulityStatus = qulityStatus ? true : qulityStatus;
+        if (qulityStatus) {
+          const itemStatus = this.findItemQualityStatus(value);
+          qulityStatus = itemStatus;
         }
       });
+      return qulityStatus;
+    },
+    findItemQualityStatus(value) {
+      let qulityStatus = true;
+      if (value.inputtype === 'Radio' && !value.status) {
+        qulityStatus = false;
+      }
       return qulityStatus;
     },
     async submitPackAssembly() {
@@ -181,6 +183,13 @@ export default {
       const qulityStatus = this.findQualityStatus();
       const payload = [];
       this.packAssemblyRowItems.forEach((value) => {
+        const valueStatus = this.findItemQualityStatus(value);
+        let inputValue = null;
+        if (value.inputtype === 'Radio') {
+          inputValue = valueStatus ? 'OK' : 'NG';
+        } else {
+          inputValue = value.status;
+        }
         payload.push({
           assetid: this.plan.assetid,
           machinename: this.stationname,
@@ -193,7 +202,7 @@ export default {
           lineplanid: this.plan.lineplanid,
           model: this.plan.model,
           linename: this.plan.linename,
-          value: value.status,
+          value: inputValue,
           remark: value.remark,
           modulebarcode: this.modulebarcode,
           variant: this.plan.variant,

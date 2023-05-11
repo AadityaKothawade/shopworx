@@ -5,5 +5,6 @@
   "type": "type",
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
-  "submit": "Submit"
+  "submit": "Submit",
+  "checkPointMethod": "Check Point Method"
 }
