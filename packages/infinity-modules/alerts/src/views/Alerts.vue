@@ -7,7 +7,7 @@
           v-text="'$info'"
         ></v-icon>
       </v-btn>
-      <v-tooltip bottom v-if="!isMobile">
+      <!-- <v-tooltip bottom v-if="!isMobile">
         <template #activator="{ on, attrs }">
           <v-btn
             icon
@@ -23,7 +23,7 @@
           </v-btn>
         </template>
         {{ $t('alerts.settingsTitle') }}
-      </v-tooltip>
+      </v-tooltip> -->
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
           <v-btn
