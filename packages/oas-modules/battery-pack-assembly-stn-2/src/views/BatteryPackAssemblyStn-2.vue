@@ -64,7 +64,7 @@ import {
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
-import Sop from './Sop.vue';
+import Sop from '../../../../ui-components/widgets/sop/Sop.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
