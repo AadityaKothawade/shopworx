@@ -15,17 +15,17 @@
             </v-col>
             <v-divider></v-divider>
             <v-col cols="12" >
-              <span><strong>{{ inprogressCompleteModule }} / {{ moduleList.length }} </strong></span>
+              <span><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong>/ {{ moduleList.length }} </strong></span>
               <span><strong>{{ $t('ticm') }}</strong></span>
             </v-col>
             <v-divider></v-divider>
             <v-col cols="12" >
-              <span><strong>{{ cellFilledInCurrentModule }} / {{ cellCountPerModule }} </strong></span>
+              <span><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong>/ {{ cellCountPerModule }} </strong></span>
               <span><strong>{{ $t('tcom') }}</strong></span>
             </v-col>
             <v-divider></v-divider>
             <v-col cols="12" >
-              <span><strong>{{ filledCellAlleModule }} / {{ totalCellAlleModule }} </strong></span>
+              <span><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong></span>
               <span><strong>{{ $t('tcam') }}</strong></span>
             </v-col>
             <v-divider></v-divider>
@@ -545,3 +545,9 @@ export default {
   },
 };
 </script>
+
+<style>
+.text-green-span {
+  color: green !important;
+}
+</style>
