@@ -9,6 +9,22 @@
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
+            <v-divider></v-divider>
+            <row>
+              <span><strong>{{ inprogressCompleteModule }} / {{ moduleList.length }} </strong></span>
+              <span><strong>{{ $t('ticm') }}</strong></span>
+            </row>
+            <v-divider></v-divider>
+            <row>
+              <span><strong>{{ cellFilledInCurrentModule }} / {{ cellCountPerModule }} </strong></span>
+              <span><strong>{{ $t('tcom') }}</strong></span>
+            </row>
+            <v-divider></v-divider>
+            <row>
+              <span><strong>{{ filledCellAlleModule }} / {{ totalCellAlleModule }} </strong></span>
+              <span><strong>{{ $t('tcam') }}</strong></span>
+            </row>
+            <v-divider></v-divider>
           </v-col>
           <v-col cols="12" md="10" sm="8">
             <v-row class="ml-4 mr-4 mt-4">
@@ -68,6 +84,11 @@ export default {
       plan: {},
       dialog: false,
       isSaveEnable: false,
+      totalModule: 0,
+      inprogressCompleteModule: 0,
+      cellFilledInCurrentModule: 0,
+      totalCellAlleModule: 0,
+      filledCellAlleModule: 0,
     };
   },
   async created() {
@@ -112,7 +133,9 @@ export default {
           customer: this.plan.customer,
           variant: this.plan.variant,
         });
+        let cellCount = 0;
         this.modulecellmaster.forEach((value, index) => {
+          cellCount += value.numberofcells;
           this.moduleList.push({
             ...{
               isFilled: false,
@@ -124,6 +147,10 @@ export default {
         [this.selectedItem] = this.moduleList;
         this.cellCountPerModule = this.selectedItem?.numberofcells;
         this.cellScaningList = this.setCellScaningList();
+        this.totalCellAlleModule = cellCount;
+        this.cellFilledInCurrentModule = 0;
+        this.filledCellAlleModule = 0;
+        this.inprogressCompleteModule = 1;
         await this.fetchBarcodeDefination(this.plan.customer);
         await this.fetchProductType();
         await this.fetchModulecodeMaster(this.plan.moduledescription);
@@ -275,30 +302,6 @@ export default {
       }
       return newString.concat(previous + 1);
     },
-    // TODO replace createBarcode function with generateBarcodeString function
-    async createBarcode() {
-      this.moduleBarcodeList = [];
-      const latestModuleBarcode = this.latestBarcode?.modulebarcode;
-      const latestPackBarcode = this.latestBarcode?.packbarcode;
-      const barcodeIds = latestModuleBarcode ? latestModuleBarcode.split('-') : [0, 0];
-      const barcodeIdStr = barcodeIds[1];
-      let barcodeId = Number(barcodeIdStr);
-      this.moduleList.forEach((module) => {
-        const cellList = this.moduleWiseCellScaningList[module.index];
-        const cellItem = cellList[0];
-        barcodeId += 1;
-        const barcodeItem = {
-          linename: cellItem.linename,
-          stationname: Constants.CELL_SCANNING,
-          timestamp: new Date().getTime(),
-          packbarcode: (Number(latestPackBarcode) + 1),
-          modulebarcode: `${Constants.MODULE}-${barcodeId}`,
-          assetid: cellItem.assetid || 10,
-        };
-        this.moduleBarcodeList.push(barcodeItem);
-      });
-      await this.saveBarcodeData({ payload: this.moduleBarcodeList });
-    },
     setCellScaningList() {
       const cellList = [];
       for (let i = 0; i < this.cellCountPerModule; i += 1) {
@@ -319,8 +322,11 @@ export default {
       const cellList = this.moduleWiseCellScaningList[item.index];
       if (cellList) {
         this.cellScaningList = cellList;
+        const filterList = this.cellScaningList.filter((cellScan) => cellScan.cellBarcode !== '');
+        this.cellFilledInCurrentModule = filterList.length;
       } else {
         this.cellScaningList = this.setCellScaningList();
+        this.cellFilledInCurrentModule = 0;
       }
     },
     verifySaveButtonStatus() {
@@ -342,8 +348,15 @@ export default {
       });
       this.isSaveEnable = isSaveBtn;
     },
+    countTotalFiledCell() {
+      let count = 0;
+      this.moduleWiseCellScaningList.forEach((cellList) => {
+        const filterList = cellList.filter((cellScan) => cellScan.cellBarcode !== '');
+        count += filterList.length;
+      });
+      this.filledCellAlleModule = count;
+    },
     validateCell(cell) {
-      console.log(JSON.stringify(cell));
       let errorMessage = null;
       if (!cell) {
         errorMessage = 'CELL_NOT_FOUND';
@@ -373,7 +386,7 @@ export default {
           cellScaningListCopy,
           value);
         if (records && records.length) {
-          const currentCell = {
+          let currentCell = {
             _id: record._id,
             cellBarcode: record.cellbarcode,
             gear: record.gear,
@@ -386,12 +399,13 @@ export default {
             judgementresult: record.judgementresult,
             isValidBatch: batchDetails.isValid,
           };
+          currentCell = { ...currentCell, colorCode: this.findColorCode(currentCell, record) };
           cellScaningListCopy[index] = currentCell;
           console.log('currentCell: ', currentCell);
           this.validateCell(currentCell);
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
-          cellScaningListCopy[index] = {
+          let currentCell = {
             _id: `no_id_${index}`,
             cellBarcode: value,
             gear: '-',
@@ -400,6 +414,8 @@ export default {
             isValidGear: false,
             isValidBatch: batchDetails.isValid,
           };
+          currentCell = { ...currentCell, colorCode: this.findColorCode(currentCell, record) };
+          cellScaningListCopy[index] = currentCell;
           this.validateCell(cellScaningListCopy[index]);
         }
         this.cellScaningList = cellScaningListCopy.slice();
@@ -422,6 +438,9 @@ export default {
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
       this.verifySaveButtonStatus();
+      const filterList = this.cellScaningList.filter((cellScan) => cellScan.cellBarcode !== '');
+      this.cellFilledInCurrentModule = filterList.length;
+      this.countTotalFiledCell();
     },
     deleteRawFields(data) {
       delete data._id;
@@ -462,6 +481,7 @@ export default {
           element.isFilled = (currentIndex === element.index ? true : element.isFilled);
         });
         const remainingList = this.moduleList.filter((module) => module.isFilled === false);
+        this.inprogressCompleteModule = this.moduleList.length - (remainingList.length === 0 ? remainingList.length : remainingList.length - 1);
         if (remainingList.length > 0) {
           this.handleStationClick(remainingList[0]);
         }
@@ -478,7 +498,7 @@ export default {
     },
     validateGear(index, cellScaningList, gear, judgementresult) {
       if (index === 0) return true;
-      if (judgementresult === Constants.NOTOK) return false;
+      if (judgementresult === Constants.NOTOK) return true;
       if (!cellScaningList[0]) return false;
       return cellScaningList[0].gear === gear;
     },
@@ -489,6 +509,19 @@ export default {
       const newBatch = barcode.slice(12, 17);
       this.batchnos[newBatch] = !this.batchnos[newBatch] ? {} : {};
       return { isValid: validBatch === newBatch, newBatch };
+    },
+    findColorCode(cell, result) {
+      let colorCode = '';
+      if (!result) {
+        colorCode = 'text-non-ocv';
+      } else if (result.gear === '') {
+        colorCode = 'text-non-gear';
+      } else if (!cell.isValidGear) {
+        colorCode = 'text-gear-not-ok';
+      } else if (cell.judgementresult !== 'OK') {
+        colorCode = 'text-result-not-ok';
+      }
+      return colorCode;
     },
   },
 };
