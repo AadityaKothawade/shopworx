@@ -68,8 +68,20 @@
                         @change="focusNextField($event, item.index)">
                         </v-text-field></strong>
                     </v-col>
+                    <v-col cols="6" md="6" sm="6"
+                    v-else-if="item.isValidBatch === false"
+                    :class="[!item.isValidGear || !item.isValidBatch || true
+                    ? 'pt-0 pb-0 mt-0 mb-0 text-batch-not-valid'
+                    : 'pt-0 pb-0 mt-0 mb-0']"
+                    ><strong>
+                        <v-text-field outlined dense height="20"
+                        :value="item.cellBarcode"
+                        ref="textFields"
+                        @change="focusNextField($event, item.index)">
+                        </v-text-field></strong>
+                    </v-col>
                     <v-col cols="6" md="6" sm="6" v-else
-                    :class="[!item.isValidGear || !item.isValidBatch
+                    :class="[item.isDublicate === true
                     ? 'pt-0 pb-0 mt-0 mb-0 text-red'
                     : 'pt-0 pb-0 mt-0 mb-0']"
                     ><strong>
@@ -199,5 +211,9 @@ export default {
 
 .text-result-not-ok input {
   color: yellowgreen !important;
+}
+
+.text-batch-not-valid input {
+  color: blueviolet !important;
 }
 </style>

@@ -9,21 +9,25 @@
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
+            <v-col cols="12" >
+              <span><strong></strong></span>
+              <span><strong></strong></span>
+            </v-col>
             <v-divider></v-divider>
-            <row>
+            <v-col cols="12" >
               <span><strong>{{ inprogressCompleteModule }} / {{ moduleList.length }} </strong></span>
               <span><strong>{{ $t('ticm') }}</strong></span>
-            </row>
+            </v-col>
             <v-divider></v-divider>
-            <row>
+            <v-col cols="12" >
               <span><strong>{{ cellFilledInCurrentModule }} / {{ cellCountPerModule }} </strong></span>
               <span><strong>{{ $t('tcom') }}</strong></span>
-            </row>
+            </v-col>
             <v-divider></v-divider>
-            <row>
+            <v-col cols="12" >
               <span><strong>{{ filledCellAlleModule }} / {{ totalCellAlleModule }} </strong></span>
               <span><strong>{{ $t('tcam') }}</strong></span>
-            </row>
+            </v-col>
             <v-divider></v-divider>
           </v-col>
           <v-col cols="12" md="10" sm="8">
@@ -309,6 +313,7 @@ export default {
           cellBarcode: '',
           gear: '',
           index: i,
+          isDublicate: false,
           gearId: `${Constants.GEAR}_${i}`,
           isValidGear: true,
         });
@@ -373,6 +378,15 @@ export default {
         });
       }
     },
+    checkDuplicateCell(index, cellScaningListCopy, value) {
+      let isDublicate = false;
+      for (let i = 0; i < cellScaningListCopy.length; i += 1) {
+        if (i !== index && cellScaningListCopy[i].cellBarcode === value) {
+          isDublicate = true;
+        }
+      }
+      return isDublicate;
+    },
     async handleCellScanning(value, index) {
       if (value !== '') {
         const records = await this.fetchCellDetails({ cellBarcode: value, index });
@@ -385,6 +399,9 @@ export default {
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
+        const isDublicate = this.checkDuplicateCell(index,
+          cellScaningListCopy,
+          value);
         if (records && records.length) {
           let currentCell = {
             _id: record._id,
@@ -392,6 +409,7 @@ export default {
             gear: record.gear,
             gearId: `${Constants.GEAR}_${index}`,
             index,
+            isDublicate,
             isValidGear: this.validateGear(index,
               cellScaningListCopy,
               record.gear,
@@ -410,6 +428,7 @@ export default {
             cellBarcode: value,
             gear: '-',
             index,
+            isDublicate,
             gearId: `${Constants.GEAR}_${index}`,
             isValidGear: false,
             isValidBatch: batchDetails.isValid,
