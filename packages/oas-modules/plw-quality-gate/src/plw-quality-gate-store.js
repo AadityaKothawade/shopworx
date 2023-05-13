@@ -15,14 +15,14 @@ export default ({
     setCheckmasterResult: set('checkmasterResult'),
   },
   actions: {
-    fetchCheckmaster: async ({ dispatch, commit }, stationname) => {
+    fetchCheckmaster: async ({ dispatch, commit }, machinename) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'plwqualitygate',
-          query: `?query=machinename=="${stationname}"`,
+          query: `?query=machinename=="${machinename}"`,
         },
         { root: true },
       );

@@ -163,15 +163,15 @@ export default {
     this.print = new Printd();
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
       await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiCheckMasters(this.stationname);
+      await this.fetchPdiCheckMasters(this.machinename);
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
@@ -227,7 +227,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           status,
@@ -289,7 +289,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batteryPackBarCode,
@@ -321,7 +321,7 @@ export default {
             customer: this.plan.customer,
             model: this.plan.model,
             variant: this.plan.variant,
-            stationname: this.plan.stationname,
+            machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             batterypackbarcode: this.batteryPackBarCode,
@@ -403,7 +403,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batteryPackBarCode,

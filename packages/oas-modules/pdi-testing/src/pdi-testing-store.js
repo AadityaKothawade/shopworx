@@ -44,7 +44,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPdiCheckMasters: async ({ dispatch, commit }, stationname) => {
+    fetchPdiCheckMasters: async ({ dispatch, commit }, machinename) => {
       commit('setLoading', true);
       commit('setPdiVisualCheckMaster', []);
       commit('setPdiCheckListMaster', []);
@@ -52,7 +52,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${stationname}"`,
+          query: `?query=machinename=="${machinename}"`,
         },
         { root: true },
       );
@@ -208,7 +208,7 @@ export default ({
         {
           elementName: 'planning',
           query:
-          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26status=="inProgress"`,
         },
         { root: true },
       );
