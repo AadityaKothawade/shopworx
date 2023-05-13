@@ -316,7 +316,8 @@
     "planExecutionVista": "Plan Execution",
     "planExecutionTaco": "Plan Execution",
     "ocvManualCellSorting": "OCV Manual Cell Sorting",
-    "generateDispenserNumber": "Generate Dispenser Number"
+    "generateDispenserNumber": "Generate Dispenser Number",
+    "qualityGate": "Quality Gate"
   },
   "account": {
     "account": "Account",
