@@ -91,19 +91,15 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    async fetchCheckListData({ dispatch, commit }, { machinename, barcode, saveDraft = false }) {
+    async fetchCheckListData({ dispatch, commit }, { machinename, barcode }) {
       commit('setLoading', true);
       commit('setSavedCheckListData', []);
       const elementName = 'checklistdata';
-      let query = `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"&sortquery=createdTimestamp==-1`;
-      if (saveDraft) {
-        query = `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"%26%26savestatus=="Draft"&sortquery=createdTimestamp==-1`;
-      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName,
-          query,
+          query: `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -164,6 +160,26 @@ export default ({
         commit('setLoading', false);
         return true;
       }
+      return false;
+    },
+    updateCheckListStatusToSubmit: async ({ dispatch, commit },
+      { machinename, savestatus, barcode }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'checklistdata',
+          queryParam: `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"`,
+          payload: { savestatus },
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
       return false;
     },
     fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {

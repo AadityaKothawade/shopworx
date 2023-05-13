@@ -126,7 +126,7 @@ export default {
     ...mapActions('qualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
-      'clearSavedCheckList']),
+      'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
       const previousMachineName = 'ABC';
@@ -135,7 +135,6 @@ export default {
         elementName: 'batterypackqualitygate', machinename: previousMachineName, key, barcode: this.barcode,
       });
       if (this.previousMachineStatus) {
-        this.isPreviousMachineOk = 'OK';
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {
@@ -144,14 +143,24 @@ export default {
       }
     },
     async checkAlreadySubmitOrNot() {
-      if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].status === 'Submit') {
+      if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
-      } else {
         await this.fetchCheckListData({
           machinename: this.machinename, barcode: this.barcode,
         });
         this.resetCheckList();
-        console.log('new checklist');
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CheckList Already Submited',
+        });
+      } else {
+        this.isPreviousMachineOk = 'OK';
+        await this.fetchCheckListData({
+          machinename: this.machinename, barcode: this.barcode,
+        });
+        this.resetCheckList();
       }
     },
     generateChecklistGroup() {
@@ -195,6 +204,7 @@ export default {
     },
     async submitQualityGate() {
       await this.saveQualityGateResult('Submit');
+      await this.updateCheckListStatusToSubmit({ machinename: this.machinename, savestatus: 'Submit', barcode: this.barcode });
       const qulityStatus = this.findQualityStatus();
       const payload = {
         assetid: this.plan.assetid,
@@ -215,6 +225,7 @@ export default {
         this.clearSavedCheckList();
         this.resetCheckList();
         this.barcode = '';
+        this.isPreviousMachineOk = '';
         this.setAlert({
           show: true,
           type: 'success',
