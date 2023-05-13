@@ -18,7 +18,7 @@
   "issueDescription": "Issue Description",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine",
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
   "station": "Station",
   "ngRemark": "NG Remark",
   "reworkRemark": "Rework Remark"
