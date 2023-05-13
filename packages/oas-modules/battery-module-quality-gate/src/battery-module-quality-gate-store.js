@@ -54,7 +54,7 @@ export default ({
       const records = await dispatch(
         'element/postRecord',
         {
-          elementName: 'moduleassembly',
+          elementName: 'moduleassemblyqulitygate',
           payload,
         },
         { root: true },

@@ -91,5 +91,16 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    saveAllTorqueData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'torquedata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
   },
 });

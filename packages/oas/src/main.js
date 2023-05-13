@@ -1,3 +1,4 @@
+import VueQrcodeReader from 'vue-qrcode-reader';
 import Vue from 'vue';
 
 import './registerServiceWorker';
@@ -24,6 +25,7 @@ fetch(`/assets/config.json?t=${new Date().getTime()}`).then((res) => {
       ...config
     } = d;
     store.commit('helper/setAppConfig', config);
+    Vue.use(VueQrcodeReader);
     new Vue({
       router,
       store,

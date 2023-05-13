@@ -32,8 +32,7 @@
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
                       :barcode="tabCanmasterMap[tabItem.id].batteryPackBarCode"
-                      :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined ?
-                      canmasterStatusMap[tabItem.id][key] : false"
+                      :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
                     <EOLTestResult indexRef='Re Power Test' testResultMessage=''
@@ -211,7 +210,7 @@ export default {
           fileextension: param[param.length - 1],
           filetype,
           filecontent: 'file',
-          assetid: 10,
+          assetid: this.plan.assetid,
         };
         await this.postFileData({ filePayload });
         this.saveData(inputRef, selectedTabId);

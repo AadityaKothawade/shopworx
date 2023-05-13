@@ -7,5 +7,8 @@
   "save": "Save",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine",
+  "ticm": "(completed/in-progress / Total Module)",
+  "tcom": "Total cell of ongoning module",
+  "tcam": "Total cell for all modules"
 }

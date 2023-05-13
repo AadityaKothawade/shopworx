@@ -38,7 +38,7 @@ export default ({
       const records = await dispatch(
         'element/postBulkRecords',
         {
-          elementName: 'plwqualitygate',
+          elementName: 'checklistdata',
           payload,
         },
         { root: true },
@@ -54,7 +54,7 @@ export default ({
       const records = await dispatch(
         'element/postRecord',
         {
-          elementName: 'moduleassembly',
+          elementName: 'plwqualitygate',
           payload,
         },
         { root: true },

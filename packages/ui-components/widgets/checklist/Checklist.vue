@@ -50,9 +50,9 @@
                               outlined dense>
                               </v-text-field>
                             </v-col>
-                            </v-row>
-                            <v-row class="mt-1">
+                            <v-col cols="13" class="mt-1 mb-1">
                               <v-divider></v-divider>
+                            </v-col>
                             </v-row>
                         </v-col>
                       </v-row>
@@ -72,7 +72,7 @@
 <script>
 
 export default {
-  name: 'battery-assembly-check-list',
+  name: 'check-list',
   props: {
     packAssemblyRowItems: {
       type: Array,

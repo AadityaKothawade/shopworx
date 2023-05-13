@@ -9,19 +9,25 @@
         <v-row>
         <v-col cols="3" md="2" sm="3">
          <v-btn class="text-none" color="secondary"
-         @click="buttonClick">{{ buttonText }}</v-btn>
+         @click="$emit('buttonClick')">{{ buttonText }}</v-btn>
         </v-col>
         <v-col cols="12" md="10" sm="12">
-          <v-col cols="12">
+          <v-col cols="12" v-show="!isLoad">
             <v-row>
               <v-col cols="4" v-for="image in imageList" :key="image">
-                <div>
-                  <v-img :src=image>
-                  </v-img>
-                </div>
+                <v-img :src=image.url aspect-ratio="1">
+                </v-img>
               </v-col>
             </v-row>
           </v-col>
+          <div align="center">
+            <v-progress-circular
+              v-show="isLoad"
+              indeterminate
+              color="primary"
+              size="50"
+            ></v-progress-circular>
+          </div>
         </v-col>
         </v-row>
       </v-card-text>
@@ -37,7 +43,7 @@ export default {
     title: String,
     imageList: Array,
     buttonText: String,
-    buttonClick: Function,
+    isLoad: Boolean,
   },
   data() {
     return {};

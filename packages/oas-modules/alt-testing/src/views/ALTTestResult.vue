@@ -9,7 +9,7 @@
         <v-row>
           <v-col cols="3" md="2" sm="3">
             <v-btn class="text-none" color="secondary"
-              @click="buttonClick">{{ $t('startTest') }}</v-btn>
+            @click="$emit('buttonClick')">{{ $t('startTest') }}</v-btn>
           </v-col>
           <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -59,7 +59,6 @@ export default {
   name: 'alt-test-result',
   props: {
     title: String,
-    buttonClick: Function,
     altMasterData: Array,
     testResult: Boolean,
   },

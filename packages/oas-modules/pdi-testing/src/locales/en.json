@@ -1,5 +1,6 @@
 {
   "pdiTesting": "PDI Testing",
+  "printLabel": "Test Certificate",
   "batteryPack": "Battery Pack",
   "type": "type",
   "upload": "Upload",
@@ -8,7 +9,7 @@
   "visualCheck": "Visual Check",
   "remarks": "Remarks",
   "srno": "S. No.",
-  "checkPointMethod": "Check Log Method",
+  "checkingMethod": "Checking Method",
   "okng": "OK/NG",
   "specification": "Specification",
   "checkPoint": "Check Point",
@@ -17,5 +18,8 @@
   "issueDescription": "Issue Description",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine",
+  "station": "Station",
+  "ngRemark": "NG Remark",
+  "reworkRemark": "Rework Remark"
 }
