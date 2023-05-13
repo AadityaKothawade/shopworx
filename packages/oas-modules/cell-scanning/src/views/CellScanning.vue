@@ -124,11 +124,11 @@ export default {
       this.selectedItem = {};
       this.moduleBarcodeList = [];
       this.batchnos = {};
-      this.stationname = localStorage.getItem('selectedSubAsset');
+      this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
       this.linecode = localStorage.getItem('selectedLineCode');
       const response = await this.fetchInProgressPlanList({
-        stationname: this.stationname, linename: this.linename,
+        machinename: this.machinename, linename: this.linename,
       });
       if (response) {
         this.plan = this.planning;
@@ -186,7 +186,7 @@ export default {
               customer: this.plan.customer,
               model: this.plan.model,
               variant: this.plan.variant,
-              stationname: this.plan.stationname,
+              machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               packbarcode: this.moduleBarcodeList[module.index].packbarcode,
@@ -291,7 +291,7 @@ export default {
         });
         /* eslint max-len: off */
         saveBarcodeArr.push({
-          linename: this.linename, machinename: this.stationname, noofbatches: obj.noofbatches, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
+          linename: this.linename, machinename: this.machinename, noofbatches: obj.noofbatches, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
         });
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
@@ -465,7 +465,7 @@ export default {
       delete data._id;
       delete data.date;
       delete data.linename;
-      delete data.stationname;
+      delete data.machinename;
       delete data.elementName;
       delete data.siteId;
       delete data.year;

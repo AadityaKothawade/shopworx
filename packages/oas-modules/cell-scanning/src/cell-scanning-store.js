@@ -87,7 +87,7 @@ export default ({
         {
           elementName: 'planning',
           query:
-          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.stationname}"%26%26status=="inProgress"`,
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26status=="inProgress"`,
         },
         { root: true },
       );

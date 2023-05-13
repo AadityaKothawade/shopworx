@@ -48,7 +48,7 @@ export default {
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
@@ -71,8 +71,8 @@ export default {
           const obj = this.cellGear[i];
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
           this.cellSortingList[this.currentIndex].linename = this.linename;
-          this.cellSortingList[this.currentIndex].stationname = this.stationname;
-          this.cellSortingList[this.currentIndex].machinename = this.stationname;
+          this.cellSortingList[this.currentIndex].machinename = this.machinename;
+          this.cellSortingList[this.currentIndex].machinename = this.machinename;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].isValidVoltage = true;

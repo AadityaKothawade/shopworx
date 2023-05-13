@@ -116,20 +116,16 @@ export default {
   async created() {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     await this.fetchCellGear(this.linename);
-    await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
+    await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
       value: 'strDate',
       sortable: true,
     }, {
-      text: 'Line Name',
-      value: 'linename',
-      sortable: true,
-    }, {
-      text: 'Station Name',
-      value: 'stationname',
+      text: 'Machine Name',
+      value: 'machinename',
       sortable: true,
     }, {
       text: 'Cell Barcode',
@@ -171,7 +167,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
     async reset() {
-      await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
+      await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       // this.cellProductionList = this.cellSortingList;
       this.cellProductionList = this.cellSortingList
         .map((cellItem) => ({
@@ -232,7 +228,7 @@ export default {
         const item = payload[0];
         item.assetid = this.assetid;
         item.linename = this.linename;
-        item.stationname = this.stationname;
+        item.machinename = this.machinename;
         for (let cellGearIndex = 0; cellGearIndex < this.cellGear.length; cellGearIndex += 1) {
           const cell = this.cellGear[cellGearIndex];
           let { voltage } = item;
