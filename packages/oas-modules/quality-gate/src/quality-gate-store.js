@@ -6,15 +6,25 @@ export default ({
     loading: false,
     checkmaster: [],
     planning: {},
-    checkmasterResult: [],
+    checkListData: [],
+    submitedResult: [],
+    previousMachineStatus: [],
+    savedCheckListData: [],
   },
   mutations: {
     setLoading: set('loading'),
     setCheckmaster: set('checkmaster'),
     setPlanning: set('planning'),
-    setCheckmasterResult: set('checkmasterResult'),
+    setCheckListData: set('checkListData'),
+    setSubmitedResult: set('submitedResult'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
+    setSavedCheckListData: set('savedCheckListData'),
   },
   actions: {
+    clearSavedCheckList: async ({ commit }) => {
+      commit('setSavedCheckListData', []);
+      commit('setSubmitedResult', []);
+    },
     fetchCheckmaster: async ({ dispatch, commit }, machinename) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
@@ -35,7 +45,93 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    saveCheckmaster: async ({ dispatch, commit }, { payload }) => {
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      let result = true;
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK') {
+          result = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
+    },
+    async fetchQualityGateResult({ dispatch, commit }, { machinename, key, barcode }) {
+      commit('setLoading', true);
+      commit('setSubmitedResult', []);
+      const elementName = 'qualitygate';
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSubmitedResult', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    async fetchCheckListData({ dispatch, commit }, { machinename, barcode, saveDraft = false }) {
+      commit('setLoading', true);
+      commit('setSavedCheckListData', []);
+      const elementName = 'checklistdata';
+      let query = `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"&sortquery=createdTimestamp==-1`;
+      if (saveDraft) {
+        query = `?query=machinename=="${machinename}"%26%26barcode=="${barcode}"%26%26savestatus=="Draft"&sortquery=createdTimestamp==-1`;
+      }
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSavedCheckListData', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    updateCheckList: async ({ dispatch, commit }, payload) => {
+      const records = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'checklistdata',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        console.log('update');
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+    saveCheckList: async ({ dispatch, commit }, payload) => {
       const records = await dispatch(
         'element/postBulkRecords',
         {
@@ -45,7 +141,9 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setCheckmasterResult', records);
+        console.log('save');
+        console.log(records);
+        commit('setCheckListData', records);
         commit('setLoading', false);
         return true;
       }
@@ -62,7 +160,7 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setCheckmasterResult', records);
+        commit('setCheckListData', records);
         commit('setLoading', false);
         return true;
       }
