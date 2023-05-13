@@ -95,7 +95,7 @@ export default {
       ],
       selectedItem: {},
       packAssemblyRowItems: [],
-      packBarcode: '1234567890-1234567890-1234567890-12',
+      packBarcode: '',
       plan: {},
       dialog: false,
       machinename: null,
