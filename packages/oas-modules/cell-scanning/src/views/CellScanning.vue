@@ -14,19 +14,16 @@
               <span><strong></strong></span>
             </v-col>
             <v-divider></v-divider>
-            <v-col cols="12" >
-              <span><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong>/ {{ moduleList.length }} </strong></span>
-              <span><strong>{{ $t('ticm') }}</strong></span>
+            <v-col cols="12">
+              <div><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong> / {{ moduleList.length }}  </strong> <strong>{{ $t('ticm') }}</strong></div>
             </v-col>
             <v-divider></v-divider>
             <v-col cols="12" >
-              <span><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong>/ {{ cellCountPerModule }} </strong></span>
-              <span><strong>{{ $t('tcom') }}</strong></span>
+              <div><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong> / {{ cellCountPerModule }} </strong> <strong>{{ $t('tcom') }}</strong></div>
             </v-col>
             <v-divider></v-divider>
             <v-col cols="12" >
-              <span><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong></span>
-              <span><strong>{{ $t('tcam') }}</strong></span>
+              <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
             </v-col>
             <v-divider></v-divider>
           </v-col>
