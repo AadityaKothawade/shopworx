@@ -106,6 +106,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -129,17 +130,26 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
-      const previousMachineName = 'ABC';
-      const key = 'batterypackbarcode';
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
       await this.checkPreviousMachineStatus({
-        elementName: 'batterypackqualitygate', machinename: previousMachineName, key, barcode: this.barcode,
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
       });
       if (this.previousMachineStatus) {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {
+        debugger;
         this.isPreviousMachineOk = '';
-        console.log(`This pack is invalid in previous machine ${previousMachineName}`);
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
       }
     },
     async checkAlreadySubmitOrNot() {
@@ -235,7 +245,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'EORRR',
+          message: 'ERROR',
         });
       }
     },

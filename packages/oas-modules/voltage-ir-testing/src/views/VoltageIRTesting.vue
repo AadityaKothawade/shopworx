@@ -83,10 +83,10 @@ export default {
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
@@ -118,7 +118,7 @@ export default {
             customer: this.plan.customer,
             model: this.plan.model,
             variant: this.plan.variant,
-            stationname: this.plan.stationname,
+            machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             packbarcode: this.moduleBarCode.packbarcode,

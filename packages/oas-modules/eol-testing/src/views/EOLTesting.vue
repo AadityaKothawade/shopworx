@@ -99,10 +99,10 @@ export default {
   },
   async created() {
     await this.fetchCamsMasters();
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
@@ -234,7 +234,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,

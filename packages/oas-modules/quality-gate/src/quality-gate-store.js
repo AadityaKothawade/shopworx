@@ -58,7 +58,7 @@ export default ({
         },
         { root: true },
       );
-      let result = true;
+      let result = false;
       if (records && records.length) {
         if (records[0].qualityresult === 'OK') {
           result = true;
