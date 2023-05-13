@@ -15,14 +15,14 @@ export default ({
     setCheckmasterResult: set('checkmasterResult'),
   },
   actions: {
-    fetchCheckmaster: async ({ dispatch, commit }, stationname) => {
+    fetchCheckmaster: async ({ dispatch, commit }, machinename) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${stationname}"`,
+          query: `?query=machinename=="${machinename}"`,
         },
         { root: true },
       );
@@ -74,7 +74,7 @@ export default ({
         {
           elementName: 'planning',
           query:
-          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.stationname}"%26%26status=="inProgress"`,
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26status=="inProgress"`,
         },
         { root: true },
       );

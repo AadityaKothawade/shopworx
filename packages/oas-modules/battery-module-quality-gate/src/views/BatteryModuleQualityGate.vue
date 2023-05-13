@@ -102,10 +102,10 @@ export default {
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
@@ -113,7 +113,7 @@ export default {
     } else {
       this.dialog = true;
     }
-    await this.fetchCheckmaster(this.stationname);
+    await this.fetchCheckmaster(this.machinename);
     this.resetCheckList();
   },
   computed: {
@@ -151,7 +151,7 @@ export default {
       const payload = {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        machinename: this.stationname,
+        machinename: this.machinename,
         customer: this.plan.customer,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
@@ -190,7 +190,7 @@ export default {
         }
         payload.push({
           assetid: this.plan.assetid,
-          machinename: this.stationname,
+          machinename: this.machinename,
           checklisttype: value.checklisttype,
           parameter: value.parameter,
           standards: value.standards,
