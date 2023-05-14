@@ -26,6 +26,12 @@
               <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
             </v-col>
             <v-divider></v-divider>
+            <v-col cols="12" >
+              <v-btn class="text-none mt-2" color="secondary" @click="printData">
+                  {{ $t('lastbarcode') }}
+                </v-btn>
+            </v-col>
+            <v-divider></v-divider>
           </v-col>
           <v-col cols="12" md="10" sm="8">
             <v-row class="ml-4 mr-4 mt-4">
@@ -100,7 +106,7 @@ export default {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster',
-      'moduleDefination']),
+      'moduleDefination', 'printModuleBarcodeList']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -108,7 +114,7 @@ export default {
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
-      'fetchBarcodeDefination']),
+      'fetchBarcodeDefination', 'fetchPrintModuleBarcode']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -287,7 +293,7 @@ export default {
         });
         /* eslint max-len: off */
         saveBarcodeArr.push({
-          linename: this.linename, machinename: this.machinename, noofbatches: obj.noofbatches, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
+          linename: this.linename, machinename: this.machinename, noofbatches: module.batchno, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
         });
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
@@ -566,6 +572,26 @@ export default {
         cellClass = 'ok-cell';
       }
       return cellClass;
+    },
+    async printData() {
+      await this.getBusinessTime();
+      const { date } = this.businessTime;
+      await this.fetchLatestBarcode({
+        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: 20230513,
+      });
+      if (this.latestBarcode.packbarcodestring) {
+        await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: 20230513 });
+        const barcodeArr = [];
+        for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
+          const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
+          barcodeArr.push({
+            modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
+          });
+        }
+        console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
+      } else {
+        console.log(`No barcode presnet for current date ${date}`);
+      }
     },
   },
 };
