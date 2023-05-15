@@ -41,6 +41,16 @@
         small
         class="text-none mr-2"
         color="primary"
+        v-if="selected"
+        @click="deletePlans"
+      >
+      <v-icon left small>mdi-delete-outline</v-icon>
+         Delete Plans
+      </v-btn>
+      <v-btn
+        small
+        class="text-none mr-2"
+        color="primary"
         :to="{ name: 'addProductionPlanCamso' }"
       >
         <v-icon left small>mdi-plus</v-icon>
@@ -109,7 +119,12 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapGetters } from 'vuex';
+import {
+  mapActions,
+  mapState,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -122,6 +137,7 @@ export default {
         week: 'week',
         day: 'day',
       },
+      selected: false,
     };
   },
   computed: {
@@ -130,6 +146,7 @@ export default {
       'view',
       'today',
       'calendarRef',
+      'selectedPlans',
     ]),
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
@@ -180,7 +197,22 @@ export default {
       return dateText;
     },
   },
+  watch: {
+    selectedPlans() {
+      if (this.selectedPlans && this.selectedPlans.length) {
+        const findAnyPlan = this.selectedPlans.findIndex((obj) => obj.value === true);
+        if (findAnyPlan >= 0) {
+          this.selected = true;
+        } else {
+          this.selected = false;
+        }
+      } else {
+        this.selected = false;
+      }
+    },
+  },
   methods: {
+    ...mapActions('planningCamso', ['deletePlanByPlanId']),
     ...mapMutations('planningCamso', [
       'toggleDrawer',
       'setView',
@@ -194,6 +226,32 @@ export default {
     },
     setNext() {
       this.calendarRef.next();
+    },
+    async deletePlans() {
+      if (this.selectedPlans && this.selectedPlans.length) {
+        const filteredPlans = this.selectedPlans.filter((item) => item.value === true);
+        const planids = filteredPlans.map((item) => item.planid);
+        const planidsString = planids.join(', ');
+        if (await this.$root.$confirm.open(
+          this.$t('planningCamso.confirmDeleteTitle'),
+          this.$t('planningCamso.confirmDeleteSubtitle', { id: planidsString }),
+        )) {
+          const deletedPlans = [];
+          // eslint-disable-next-line
+          for (let index = 0; index < filteredPlans.length; index++) {
+            const element = filteredPlans[index];
+            // eslint-disable-next-line
+            const deleted = await this.deletePlanByPlanId({
+              planId: element.planid,
+              listType: 'all',
+            });
+            deletedPlans.push(deleted);
+          }
+          if (deletedPlans.length === filteredPlans.length) {
+            this.selected = false;
+          }
+        }
+      }
     },
   },
 };

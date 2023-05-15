@@ -93,6 +93,20 @@ export default ({
       }
       return [];
     },
+    fetchFromMissingStripNumber: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'missingserialnumber',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
     fetchCuringSummary: async ({ dispatch }, metalstrip) => {
       const records = await dispatch(
         'element/getRecords',
