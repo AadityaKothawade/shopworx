@@ -1,5 +1,9 @@
 <template>
-    <v-col cols="12">
+  <v-dialog
+  v-model="dialog"
+  width="500">
+    <template v-slot:activator="{ on, attrs }">
+      <v-col cols="12">
         <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
             <v-card-title>
                 <strong>{{ indexRef }}</strong>
@@ -64,9 +68,36 @@
           <v-btn class="text-none" color="secondary" :disabled="!barcode"
             @click="$emit('saveData')">{{ $t('save') }}</v-btn>
           <v-btn class="text-none ml-4" color="secondary" :disabled="!barcode"
-            @click="$emit('submitData')">{{ $t('submit') }}</v-btn>
+            v-bind="attrs"
+            v-on="on">{{ $t('submit') }}</v-btn>
         </v-row>
-    </v-col>
+      </v-col>
+    </template>
+    <v-card>
+      <v-card-title class="text-h5 lighten-2">
+        {{ $t('alert') }}
+      </v-card-title>
+      <v-card-text>
+        {{ $t('checkListAlertMessage') }}
+      </v-card-text>
+      <v-divider></v-divider>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          color="secondary"
+          class="text-none"
+          @click="onPositiveResponse">
+          {{ $t('yes') }}
+        </v-btn>
+        <v-btn
+          color="secondary"
+          class="text-none"
+          @click="onNegativeResponse">
+          {{ $t('no') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script>
@@ -88,9 +119,17 @@ export default {
   },
   data() {
     return {
+      dialog: false,
     };
   },
   methods: {
+    onPositiveResponse() {
+      this.dialog = false;
+      this.$emit('submitData');
+    },
+    onNegativeResponse() {
+      this.dialog = false;
+    },
   },
 };
 </script>

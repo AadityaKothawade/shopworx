@@ -9,9 +9,6 @@
           <v-col cols="6" md="4" sm="6">
             <v-row>
               <v-col cols="12">
-                <strong>{{ $t('packAssemblyQualityGate') }}</strong>
-              </v-col>
-              <v-col cols="12">
                 <span><strong>{{ $t('barcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="barcode" @change="verifyBarcode()">
@@ -25,7 +22,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="8" sm="12">
+          <v-col v-if="barcode" cols="12" md="8" sm="12">
             <v-row class="ml-4 mr-4 mt-4" :disabled="!isPreviousMachineOk">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
