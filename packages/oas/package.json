@@ -43,6 +43,7 @@
     "@shopworx/tread-rolling": "^4.6.1",
     "@shopworx/ui-components": "^4.6.1",
     "@shopworx/user-dashboard": "^4.6.1",
+    "@shopworx/utm-testing": "^4.6.1",
     "@shopworx/voltage-ir-testing": "^4.5.8",
     "ag-grid-community": "^25.0.1",
     "ag-grid-enterprise": "^25.0.1",
