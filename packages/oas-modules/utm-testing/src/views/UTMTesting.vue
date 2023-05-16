@@ -25,10 +25,8 @@
                           :indexRef="index" :handleFileImport="handleFileImport">
                           </UploadButton>
                         </v-col>
-                        <v-btn class="text-none ml-4" color="secondary"
-                          @click="viewFile(index)">
-                          {{ $t('view') }}
-                        </v-btn>
+                        <ViewButton class="ml-4"
+                        :fileData="filesData[index]"></ViewButton>
                       </v-row>
                     </v-col>
                     <v-row class="mt-3">
@@ -56,6 +54,7 @@ import {
   mapMutations,
 } from 'vuex';
 import UploadButton from './UploadButton.vue';
+import ViewButton from './ViewButton.vue';
 
 export default {
   name: 'utm-testing',
@@ -66,10 +65,12 @@ export default {
       assetid: '',
       filesData: {},
       isPassed: true,
+      isShow: true,
     };
   },
   components: {
     UploadButton,
+    ViewButton,
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
@@ -83,9 +84,6 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('utmTesting', ['fetchUTMMaster', 'postFileData', 'uploadFileId']),
-    viewFile(index) {
-      console.log(index);
-    },
     async handleFileImport(inputRef, uploadedFile) {
       const file = uploadedFile.target.files[0];
       const param = file.name.split('.');
@@ -105,6 +103,7 @@ export default {
         id: this.fileData.id,
         file: uploadedFile,
       };
+      this.filesData = { ...this.filesData };
       if (Object.keys(this.filesData).length === 3) {
         const payload = {
           qualityresult: 'OK/NOTOK',
@@ -115,7 +114,6 @@ export default {
           assetid: this.assetid,
         };
         await this.uploadFileId(payload);
-        console.log(payload);
       }
     },
   },

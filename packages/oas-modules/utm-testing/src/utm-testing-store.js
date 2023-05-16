@@ -15,7 +15,7 @@ export default ({
   actions: {
     fetchUTMMaster: async ({ dispatch, commit }, linename) => {
       commit('setLoading', true);
-      commit('setUtmMaster', {});
+      commit('setUtmMaster', []);
       const records = await dispatch(
         'element/getRecords',
         {

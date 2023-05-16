@@ -4,8 +4,12 @@
           @click="handleButtonClick(indexRef+'_upload_file_input')">
             {{ btnName }}
         </v-btn>
-        <input type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
-         @change="onFileSelected"  @click="resetFileUploader(indexRef+'_upload_file_input')">
+        <input v-if="indexRef < 3" type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
+          accept=".csv"
+          @change="onFileSelected"  @click="resetFileUploader(indexRef+'_upload_file_input')">
+        <input v-else type="file" class="d-none" :ref="indexRef+'_upload_file_input'"
+          accept=".pdf"
+          @change="onFileSelected"  @click="resetFileUploader(indexRef+'_upload_file_input')">
     </div>
 </template>
 
