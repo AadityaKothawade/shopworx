@@ -74,7 +74,7 @@ export default ({
     async fetchQualityGateResult({ dispatch, commit }, { machinename, key, barcode }) {
       commit('setLoading', true);
       commit('setSubmitedResult', []);
-      const elementName = 'qualitygate';
+      const elementName = 'batterypackqualitygate';
       const records = await dispatch(
         'element/getRecords',
         {
@@ -146,7 +146,7 @@ export default ({
       return false;
     },
     submitCheckmaster: async ({ dispatch, commit }, { payload }) => {
-      const elementName = 'qualitygate';
+      const elementName = 'batterypackqualitygate';
       const records = await dispatch(
         'element/postRecord',
         {
