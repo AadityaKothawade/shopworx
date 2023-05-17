@@ -15,13 +15,13 @@
           </div>
             <table v-show="isCSV" class="mb-8 pa-2">
               <tr>
-                <th v-for="item in header"
-                  :key="item">{{ item }}</th>
+                <th v-for="index in tableColSize"
+                  :key="index">{{ header[index] }}</th>
               </tr>
               <tr v-for="(item, index) in csvData"
                 :key="index">
-                <td v-for="h in item.split(',')"
-                  :key="h">{{ h }}</td>
+                <td v-for="index in tableColSize"
+                  :key="index">{{ item.split(',')[index - 1] }}</td>
               </tr>
             </table>
           </div>
@@ -65,6 +65,7 @@ export default {
       numberOfPages: 0,
       csvData: [],
       header: [],
+      tableColSize: 0,
       tableStyle: `
       table {
         width: 100%;
@@ -74,6 +75,7 @@ export default {
       td, th {
         text-align: left;
         padding: 8px;
+        height: 30px;
         border: 1px solid black;
       }`,
     };
@@ -95,6 +97,7 @@ export default {
     async handleButtonClick() {
       this.header = [];
       this.csvData = [];
+      this.tableColSize = 0;
       this.showAndCloseView();
       const file = this.fileData.file.target.files[0];
       if (file.name.split('.')[1].toLowerCase() === 'csv') {
@@ -109,6 +112,9 @@ export default {
           });
           lines.slice(1).forEach((line) => {
             this.csvData.push(line.replace('\r', '').replaceAll('"', ''));
+            if (this.tableColSize < line.split(',').length) {
+              this.tableColSize = line.split(',').length;
+            }
           });
         };
       }
