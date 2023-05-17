@@ -99,6 +99,17 @@ export default {
     };
   },
   async created() {
+    this.machinename = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+    this.linecode = localStorage.getItem('selectedLineCode');
+    await this.fetchExtensionMaster();
+    await this.fetchProductType();
+    await this.fetchYearmaster();
+    await this.fetchMonthMaster();
+    await this.fetchDayMaster();
+    await this.getBusinessTime();
+    const { date } = this.businessTime;
+    await this.fetchLatestScannedCell({ linename: this.linename, date: 20230513 || date });
     this.reset();
   },
   computed: {
@@ -114,7 +125,7 @@ export default {
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
-      'fetchBarcodeDefination', 'fetchPrintModuleBarcode']),
+      'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -158,12 +169,7 @@ export default {
         this.filledCellAlleModule = 0;
         this.inprogressCompleteModule = 1;
         await this.fetchBarcodeDefination(this.plan.customer);
-        await this.fetchProductType();
         await this.fetchModulecodeMaster(this.plan.moduledescription);
-        await this.fetchExtensionMaster();
-        await this.fetchYearmaster();
-        await this.fetchMonthMaster();
-        await this.fetchDayMaster();
       } else {
         this.dialog = true;
       }
@@ -197,9 +203,10 @@ export default {
               datetime: dateStr + timeStr,
               timestamp: dateTimestamp,
               modulename: module.modulename,
+              moduleorder: module.moduleorder,
             };
             // TODO remove fields from above payload
-            item = { ...item, ...cell.ocvcell };
+            item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
             cellPayload.push(item);
           });
         });
@@ -226,7 +233,7 @@ export default {
         year, month, day, date,
       } = this.businessTime;
       await this.fetchLatestBarcode({
-        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date,
+        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
       const latestBarcodeInfo = this.latestBarcode.packbarcode
         ? this.latestBarcode : { packbarcode: 0, serialnumber: 0 };
@@ -577,10 +584,10 @@ export default {
       await this.getBusinessTime();
       const { date } = this.businessTime;
       await this.fetchLatestBarcode({
-        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: 20230513,
+        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
       if (this.latestBarcode.packbarcodestring) {
-        await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: 20230513 });
+        await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
         const barcodeArr = [];
         for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
           const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];

@@ -21,6 +21,7 @@ export default ({
     moduleDefination: {},
     printModuleBarcodeList: [],
     dayThreshold: 10,
+    lastScannedCell: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -38,6 +39,7 @@ export default ({
     setDayMaster: set('dayMaster'),
     setModuleDefination: set('moduleDefination'),
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
+    setLastScannedCell: set('lastScannedCell'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -65,6 +67,26 @@ export default ({
       if (records && records.length) {
         const cellBarcodeDetail = records;
         commit('setCellBarcodeDetails', { cellBarcode, cellBarcodeDetail, index });
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'moduleassemblycellscanning',
+          query: `?query=linename=="${payload.linename}"%26%26date==${payload.date}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      debugger;
+      if (records && records.length) {
+        const latestBarcode = records;
+        commit('setLastScannedCell', latestBarcode[0]);
         commit('setLoading', false);
         return records;
       }
