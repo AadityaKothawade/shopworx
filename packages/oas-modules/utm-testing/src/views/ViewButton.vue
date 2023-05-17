@@ -20,8 +20,8 @@
               </tr>
               <tr v-for="(item, index) in csvData"
                 :key="index">
-                <th v-for="h in header"
-                  :key="h">{{ item[h] }}</th>
+                <td v-for="h in item.split(',')"
+                  :key="h">{{ h }}</td>
               </tr>
             </table>
           </div>
@@ -93,22 +93,23 @@ export default {
       }
     },
     async handleButtonClick() {
+      this.header = [];
+      this.csvData = [];
       this.showAndCloseView();
       const file = this.fileData.file.target.files[0];
-      if (file.name.split('.')[1] === 'csv') {
+      if (file.name.split('.')[1].toLowerCase() === 'csv') {
         this.isCSV = true;
         const reader = new FileReader();
         reader.readAsText(file);
         reader.onload = (e) => {
           const allLines = e.target.result.split('\n');
           const lines = allLines;
-          const header = lines[0].split(',');
-          const output = lines.slice(1).map((line) => {
-            const fields = line.split(',');
-            return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+          lines[0].split(',').forEach((element) => {
+            this.header.push(element.replaceAll('"', ''));
           });
-          this.csvData = output;
-          this.header = header;
+          lines.slice(1).forEach((line) => {
+            this.csvData.push(line.replace('\r', '').replaceAll('"', ''));
+          });
         };
       }
       if (file.name.split('.')[1] === 'pdf') {
@@ -145,6 +146,8 @@ export default {
   border: 1px solid #888;
   width: 50%;
   max-height: 80%;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .pdf-modal-content {
   background-color: #fefefe;
@@ -157,11 +160,23 @@ export default {
 }
 
 table {
-  width: 100%;
+  width: 90%;
+  margin: 5%;
+  border-collapse: collapse;
 }
 
-td, th {
+th {
   text-align: left;
-  padding: 8px;
+  padding: 4px;
+  border: 1px solid black;
+  background-color: gray;
+  height: 30px;
+}
+
+td {
+  text-align: left;
+  padding: 4px;
+  height: 30px;
+  border: 1px solid black;
 }
 </style>

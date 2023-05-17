@@ -105,15 +105,38 @@ export default {
       };
       this.filesData = { ...this.filesData };
       if (Object.keys(this.filesData).length === 3) {
-        const payload = {
-          qualityresult: 'OK/NOTOK',
-          utmvalue: 20,
-          file1_id: this.filesData[1].id,
-          file2_id: this.filesData[2].id,
-          file3_id: this.filesData[3].id,
-          assetid: this.assetid,
+        const reader = new FileReader();
+        reader.readAsText(this.filesData[2].file.target.files[0]);
+        reader.onload = async (e) => {
+          const allLines = e.target.result.split('\n');
+          const lines = allLines;
+          const header = lines[7].split(',');
+          const output = lines.slice(10).map((line) => {
+            line = line.replaceAll('\r', '');
+            line = line.replaceAll('"', '');
+            const fields = line.split(',');
+            return Object.fromEntries(header.map((h, i) => [h.replaceAll('"', '').toLowerCase(), fields[i]]));
+          });
+          let maxValue = output[0]['load kn'];
+          let maxLoadObj = output[0];
+          for (let i = 0; i < output.length; i += 1) {
+            if (output[i]['load kn'] > maxValue) {
+              maxValue = output[i]['load kn'];
+              maxLoadObj = output[i];
+            }
+          }
+          const payload = {
+            dispmm: maxLoadObj['disp. mm'],
+            utmload: maxLoadObj['load kn'],
+            timeinsec: maxLoadObj['time sec.\r'],
+            qualityresult: maxLoadObj['load kn'] > this.utmmaster[0].minvalue ? 'OK' : 'NG',
+            file1_id: this.filesData[1].id,
+            file2_id: this.filesData[2].id,
+            file3_id: this.filesData[3].id,
+            assetid: this.assetid,
+          };
+          await this.uploadFileId(payload);
         };
-        await this.uploadFileId(payload);
       }
     },
   },
