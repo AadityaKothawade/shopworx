@@ -14,7 +14,7 @@
         <v-col cols="12" md="10" sm="12">
           <v-col cols="12" v-show="!isLoad">
             <v-row>
-              <v-col cols="4" v-for="image in imageList" :key="image">
+              <v-col cols="4" v-for="(image, index) in imageList" :key="index">
                 <v-img :src=image.url aspect-ratio="1">
                 </v-img>
               </v-col>
