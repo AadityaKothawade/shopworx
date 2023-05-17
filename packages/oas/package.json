@@ -36,6 +36,7 @@
     "@shopworx/plw-quality-gate": "^4.5.8",
     "@shopworx/production-log": "^4.6.1",
     "@shopworx/quality-gate": "^4.6.1",
+    "@shopworx/eol-quality-gate": "^4.6.1",
     "@shopworx/report-viewer": "^4.6.1",
     "@shopworx/rework": "^4.6.1",
     "@shopworx/services": "^4.6.1",

@@ -30,6 +30,7 @@ import PDITesting from '@shopworx/pdi-testing';
 import PlwQualityGate from '@shopworx/plw-quality-gate';
 import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
 import QualityGate from '@shopworx/quality-gate';
+import EOLQualityGate from '@shopworx/eol-quality-gate';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -221,6 +222,12 @@ Vue.use(ocvManualCellSorting, {
 });
 
 Vue.use(QualityGate, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(EOLQualityGate, {
   router,
   store,
   i18n,
