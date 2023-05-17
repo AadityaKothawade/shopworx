@@ -6,18 +6,18 @@
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <QualityGate></QualityGate>
+      <EOLQualityGate></EOLQualityGate>
     </v-fade-transition>
   </v-container>
 </template>
 
 <script>
-import QualityGate from './QualityGate.vue';
+import EOLQualityGate from './EOLQualityGate.vue';
 
 export default {
   name: 'Index',
   components: {
-    QualityGate,
+    EOLQualityGate,
   },
   data() {
     return {

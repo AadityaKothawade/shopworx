@@ -1,5 +1,5 @@
-import routes from './src/quality-gate-routes';
-import store from './src/quality-gate-store';
+import routes from './src/eol-quality-gate-routes';
+import store from './src/eol-quality-gate-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
