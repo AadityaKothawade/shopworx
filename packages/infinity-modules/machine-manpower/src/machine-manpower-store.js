@@ -173,10 +173,12 @@ export default ({
       const shiftVal = shiftName?.value;
       const dateVal = date?.value;
       if (shiftVal && dateVal) {
-        const selectedShift = shiftList.find((s) => s.name === shiftVal);
-        if (selectedShift) {
+        // const selectedShift = shiftList.find((s) => s.name === shiftVal);
+        const selectedShift = shiftList.filter((s) => s.name === shiftVal);
+        if (selectedShift && selectedShift.length) {
           const [year, month, day] = dateVal.split('-');
-          const { starttime, endtime } = selectedShift;
+          const { starttime } = selectedShift[0];
+          const { endtime } = selectedShift[selectedShift.length - 1];
           let startHour = parseInt(starttime.split(':')[0], 10);
           let endHour = parseInt(endtime.split(':')[0], 10);
           let diff = endHour - startHour;
