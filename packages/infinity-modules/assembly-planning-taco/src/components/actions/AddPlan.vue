@@ -441,7 +441,6 @@ export default {
     },
     selectedMatrix() {
       if (this.selectedPart && this.selectedLine && this.selectedModuleCode) {
-        debugger;
         const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.linename === this.selectedLine
