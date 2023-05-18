@@ -120,7 +120,6 @@ export default {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {
-        debugger;
         this.isPreviousMachineOk = '';
         this.setAlert({
           show: true,
