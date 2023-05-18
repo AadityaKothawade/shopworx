@@ -1,10 +1,9 @@
 <template>
   <div>
-    <v-dialog v-model="popupOpen" max-width="80%" max-Height="100%">
+    <v-dialog v-model="popupOpen" max-width="80%" max-Height="100%" persistent>
       <v-card>
-        <v-card-text>
-          <iframe title="" v-if="docUrl" :src="docUrl" width="100%" height="550px">
-            <!-- <pdf :src="docUrl" style="width: 100%; margin: 0 auto;" /> -->
+        <v-card-text class="iframeContainer">
+          <iframe title="" v-if="docUrl" :src="docUrl">
           </iframe>
         </v-card-text>
         <v-card-actions class="justify-center">
@@ -26,12 +25,10 @@ export default {
     return {
       popupOpen: false,
       docUrl: '',
-      fileloading: false,
     };
   },
   watch: {
     termsService() {
-      console.log('adas', this.termsService);
       if (this.termsService) {
         this.loadPdfData();
         this.popupOpen = true;
@@ -49,7 +46,7 @@ export default {
       this.setTermsServices(false);
     },
     loadPdfData() {
-      const pdfData = '/assets/ShopWorx EULA SaaS v0.4.pdf#zoom=80#toolbar=0';
+      const pdfData = '/assets/TermsOfServices.pdf#zoom=120#toolbar=0';
       this.docUrl = pdfData;
     },
   },
@@ -59,3 +56,16 @@ export default {
   },
 };
 </script>
+<style>
+.iframe-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+iframe {
+  width: 100%;
+  height: 75vh;
+}
+</style>
