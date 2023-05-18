@@ -35,8 +35,13 @@
                 :imageList="imageList" :buttonText="$t('refresh')"
                 :isLoad=isLoad
                 @buttonClick="refreshData"/>
-                <v-btn class="text-none mt-4" color="secondary" @click="saveData">
+                <v-btn class="text-none mt-4" color="secondary" @click="saveData(true)"
+                :disabled="!isTestPassed">
                   {{ $t('save') }}
+                </v-btn>
+                <v-btn class="text-none mt-4 ml-4" color="red" @click="saveData(false)"
+                :disabled="!isFail">
+                  {{ $t('fail') }}
                 </v-btn>
               </v-col>
             </v-row>
@@ -77,6 +82,8 @@ export default {
       isTestPassed: null,
       altmasters: [],
       imageList: [],
+      isFail: false,
+      socketDataCounter: 0,
       plan: {},
       dialog: false,
       isLoad: false,
@@ -94,15 +101,35 @@ export default {
       this.socket.on('connect', () => {
         console.log('Connect');
       });
-      this.socket.on('update_alttesting', (data) => {
-        const objIndex = this.altmasters.findIndex(
-          ((obj) => (obj.parametername === data.parametername)),
-        );
-        const obj = this.altmasters[objIndex];
-        obj.physicalValue = data.value;
-        obj.isValid = (obj.minvalue <= data.value && data.value < obj.maxvalue);
-        this.altmasters[objIndex] = obj;
-        this.altmasters = [...this.altmasters];
+      this.socket.on('update_alttest', (data) => {
+        if (data.linename === this.linename && this.batteryPackBarCode !== ''
+          && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
+          this.socketDataCounter += 1;
+          const objIndex = this.altmasters.findIndex(
+            ((obj) => (obj.parametername === data.testtype)),
+          );
+          if (objIndex > -1) {
+            const obj = this.altmasters[objIndex];
+            obj.physicalValue = data.testvalue;
+            // (obj.minvalue <= data.value && data.value < obj.maxvalue);
+            obj.isValid = data.testresult === 'OK';
+            obj.unit = data.unit;
+            this.altmasters[objIndex] = obj;
+            this.altmasters = [...this.altmasters];
+            if (this.socketDataCounter >= this.altmasters.length
+            || data.testresult !== 'OK') {
+              this.isTestPassed = true;
+              this.altmasters.every((item) => {
+                if (!item.isValid) {
+                  this.isTestPassed = false;
+                  this.isFail = true;
+                  return false;
+                }
+                return true;
+              });
+            }
+          }
+        }
       });
     } else {
       this.dialog = true;
@@ -116,31 +143,32 @@ export default {
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
       'fetchALTImagesLink', 'getImage']),
-    async saveData() {
+    async saveData(isPassed) {
       const payloadList = [];
       this.altmasters.forEach((item) => {
-        payloadList.push({
-          planid: this.plan.planid,
-          lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
-          machinename: this.plan.machinename,
-          assetid: this.plan.assetid,
-          linename: this.plan.linename,
-          batterypackbarcode: this.batteryPackBarCode,
-          parametername: item.parametername,
-          parametervalue: item.physicalValue,
-          expectedvaluerange: item.expectedvaluerange,
-          minvalue: item.minvalue,
-          maxvalue: item.maxvalue,
-          status: item.isValid ? 'OK' : 'NG',
-          alttestresult: this.isTestPassed ? 'ALT Test Passed' : 'ALT Test Failed',
-          timestamp: new Date().getTime(),
-          serialno: item.serialno,
-          remark: item.remark,
-          parameterdescription: item.parameterdescription,
-        });
+        if (item.isValid !== undefined) {
+          payloadList.push({
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            machinename: this.plan.machinename,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+            batterypackbarcode: this.batteryPackBarCode,
+            parametername: item.parametername,
+            parametervalue: item.physicalValue,
+            expectedvaluerange: item.expectedvaluerange,
+            minvalue: item.minvalue,
+            maxvalue: item.maxvalue,
+            unit: item.unit,
+            status: item.isValid ? 'OK' : 'NG',
+            alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
+            timestamp: new Date().getTime(),
+            parameterdescription: item.parameterdescription,
+          });
+        }
       });
       const response = await this.saveALTTestingRecordsData({ payload: payloadList });
       if (response) {
@@ -149,6 +177,11 @@ export default {
           type: 'success',
           message: 'Successfully data update',
         });
+        this.batteryPackBarCode = '';
+        this.isTestPassed = null;
+        this.isFail = false;
+        this.socketDataCounter = 0;
+        this.altmasters = [];
         this.imageList = [];
       } else {
         this.setAlert({
@@ -168,14 +201,6 @@ export default {
     printData() {
     },
     startTest() {
-      this.isTestPassed = true;
-      this.altmasters.every((item) => {
-        if (!item.isValid) {
-          this.isTestPassed = false;
-          return false;
-        }
-        return true;
-      });
     },
     async refreshData() {
       this.isLoad = true;
