@@ -1,9 +1,9 @@
 <template>
   <div>
-    <v-dialog v-model="popupOpen" max-width="750px" max-Height="550px">
+    <v-dialog v-model="popupOpen" max-width="80%" max-Height="100%">
       <v-card>
         <v-card-text>
-          <iframe title="" v-if="docUrl" :src="docUrl" width="700px" height="550px">
+          <iframe title="" v-if="docUrl" :src="docUrl" width="100%" height="550px">
             <!-- <pdf :src="docUrl" style="width: 100%; margin: 0 auto;" /> -->
           </iframe>
         </v-card-text>

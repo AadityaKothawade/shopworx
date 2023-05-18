@@ -104,15 +104,15 @@ export default {
       this[`${actionName}`]();
     },
     openSupport() {
-      window.open('https://entrib.zohodesk.com/portal/en/kb/shopworx', '_blank');
-    },
-    openSubmitTicket() {
       const script = document.createElement('script');
       script.type = 'text/javascript';
       script.setAttribute('nonce', 'ShopWorx Support Portal');
       script.src = 'https://desk.zoho.com/portal/api/web/inapp/641008000008495001?orgId=758264048';
       script.defer = true;
       document.head.appendChild(script);
+    },
+    openSubmitTicket() {
+      window.open('https://entrib.zohodesk.com/portal/en/newticket?departmentId=641008000000006907', '_blank');
     },
     openTerms() {
       this.setTermsServices(true);
