@@ -88,10 +88,10 @@
     "REWORK_UPDATE": "Rework updated!",
     "SCRAP_UPDATE": "Scrap updated!",
     "PERMISSION_UPDATE": "Role permission updated!",
-    "MATRIX_UPDATE": "Part matrix updated!",  
+    "MATRIX_UPDATE": "Part matrix updated!",
     "ERROR_CREATING_ORDER": "Error while creating order.",
     "ERROR_CREATING_ORDER_PRODUCT": "Error while creating bulk records for 'Order Product'.",
-    "ERROR_CREATING_ORDER_ROADMAP": "Error while creating bulk records for 'Order Roadmap'.", 
+    "ERROR_CREATING_ORDER_ROADMAP": "Error while creating bulk records for 'Order Roadmap'.",
     "ORDER_CREATED": "Order created successfully.",
     "ORDER_PRODUCT_CREATED": "Bulk record created for 'Order Product' successfully.",
     "ORDER_ROADMAP_CREATED": "Bulk record created for 'Order Roadmap' successfully.",
@@ -409,6 +409,7 @@
     "keyboardShortcuts": "Keyboard shortcuts",
     "support": "Support",
     "terms": "Terms of service",
+    "submitticket": "Submit Ticket",
     "privacy": "Privacy policy"
   },
   "user": {

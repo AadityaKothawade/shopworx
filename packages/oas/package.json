@@ -46,6 +46,7 @@
     "@shopworx/user-dashboard": "^4.6.1",
     "@shopworx/utm-testing": "^4.6.1",
     "@shopworx/voltage-ir-testing": "^4.5.8",
+    "@shopworx/missing-serial-number": "^4.6.1",
     "ag-grid-community": "^25.0.1",
     "ag-grid-enterprise": "^25.0.1",
     "ag-grid-vue": "^25.0.0",
