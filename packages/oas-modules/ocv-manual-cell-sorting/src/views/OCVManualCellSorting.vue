@@ -44,16 +44,23 @@ export default {
       cellSortingList: [],
       cellCountPerModule: 36,
       selectedItem: {},
+      isConnectedToDevice: false,
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
       console.log('Connect');
     });
     this.socket.on('update_ocvmanualcellsorting', (data) => {
+      if (data.status === 'disconnected') {
+        this.isConnectedToDevice = false;
+        console.log('Please check the V/IR Tester device connected to system or not!!!');
+        return;
+      }
+      this.isConnectedToDevice = true;
       if (this.cellSortingList[this.currentIndex].cellbarcode
       && this.cellSortingList[this.currentIndex]) {
         this.cellSortingList[this.currentIndex].voltage = data.voltage;
@@ -64,7 +71,8 @@ export default {
           const obj = this.cellGear[i];
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
           this.cellSortingList[this.currentIndex].linename = this.linename;
-          this.cellSortingList[this.currentIndex].stationname = this.stationname;
+          this.cellSortingList[this.currentIndex].machinename = this.machinename;
+          this.cellSortingList[this.currentIndex].machinename = this.machinename;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].isValidVoltage = true;
@@ -105,6 +113,7 @@ export default {
       const payload = [];
       for (let i = 0; i < this.cellSortingList.length; i += 1) {
         if (this.cellSortingList[i].voltage) {
+          this.cellSortingList[i].manualmode = true;
           payload.push(this.cellSortingList[i]);
         }
       }

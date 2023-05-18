@@ -11,7 +11,7 @@
                 @change="getModule()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
@@ -54,7 +54,7 @@ import {
 } from 'vuex';
 
 import socketioclient from 'socket.io-client';
-import MenuButton from './MenuButton.vue';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
 import ConstantString from '../constant/ConstantString';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -79,13 +79,14 @@ export default {
       changeValueIndex: null,
       plan: {},
       dialog: false,
+      isConnectedToDevice: false,
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
@@ -94,6 +95,12 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_virtesting', (data) => {
+        if (data.status === 'disconnected') {
+          this.isConnectedToDevice = false;
+          console.log('Please check the V/IR Tester device connected to system or not!!!');
+          return;
+        }
+        this.isConnectedToDevice = true;
         if (!this.isComplete || this.changeValueIndex !== null) {
           const today = new Date();
           let month = today.getMonth() + 1;
@@ -111,7 +118,7 @@ export default {
             customer: this.plan.customer,
             model: this.plan.model,
             variant: this.plan.variant,
-            stationname: this.plan.stationname,
+            machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             packbarcode: this.moduleBarCode.packbarcode,

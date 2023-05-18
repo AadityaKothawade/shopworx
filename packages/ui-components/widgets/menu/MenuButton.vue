@@ -5,11 +5,15 @@
     </v-row>
     <v-row v-if = "items" class="d-flex justify-space-between">
       <div v-for="item in items" :key="item._id">
-        <v-btn elevation="5" small
-        v-if="item.modulename===selectedItem.modulename || item.isFilled" color="secondary"
-        class="text-none ma-1" @click="handleStationClick(item)">{{item.modulename}}</v-btn>
-        <v-btn v-else class="text-none ma-1" @click="handleStationClick(item)"
-        elevation="5" color="secondary" outlined small>{{item.modulename}}</v-btn>
+        <v-btn elevation="5"
+  small v-if="item.modulename===selectedItem.modulename || item.isFilled" color="secondary"
+        class="text-none ma-1"
+        @click="$emit('handleStationClick', item)">{{item.modulename}}</v-btn>
+        <v-btn v-else class="text-none ma-1" @click="$emit('handleStationClick', item)"
+        elevation="5"
+      color="secondary"
+  outlined
+  small>{{item.modulename}}</v-btn>
       </div>
     </v-row>
   </div>
@@ -22,7 +26,6 @@ export default {
     label: String,
     items: Array,
     selectedItem: Object,
-    handleStationClick: Function,
   },
   data() {
     return {

@@ -23,20 +23,17 @@
                     class="pt-0 pb-0 mt-0 mb-0">
                       <strong>{{ String(item.index + 1).padStart(3, '0') }}</strong>
                    </v-col>
-                    <v-col cols="6" md="6" sm="6"
-                    :class="[!item.isValidGear || !item.isValidBatch
-                    ? 'pt-0 pb-0 mt-0 mb-0 text-red'
-                    : 'pt-0 pb-0 mt-0 mb-0']"
+                    <v-col cols="6" md="6" sm="6" class="pt-0 pb-0 mt-0 mb-0"
+                    :class="`${item.colorCode}`"
                     ><strong>
                         <v-text-field outlined dense height="20"
                         :value="item.cellBarcode"
                         ref="textFields"
                         @change="focusNextField($event, item.index)">
-                        </v-text-field></strong></v-col>
+                        </v-text-field></strong>
+                    </v-col>
                     <v-col cols="2" md="2" sm="2"
-                    :class="[item.isValidGear === true ?
-                    'pt-0 pb-0 mt-0 mb-0 text-green'
-                    : 'pt-0 pb-0 mt-0 mb-0 text-red']"><strong>
+                    :class="`${item.colorCode}`" class="pt-0 pb-0 mt-0 mb-0"><strong>
                         <v-text-field outlined dense height="20" :disabled=true
                         :value="item.gear"
                         :id="item.gearId">
@@ -138,4 +135,49 @@ export default {
 .text-green input {
   color: green !important;
 }
+
+.text-non-ocv input {
+  color: aqua !important;
+}
+
+.text-non-gear input {
+  color: blue !important;
+}
+
+.text-gear-not-ok input {
+  color: burlywood !important;
+}
+
+.text-result-not-ok input {
+  color: yellowgreen !important;
+}
+
+.text-batch-not-valid input {
+  color: blueviolet !important;
+}
+
+.gear-not-in-ocv input {
+  color: rgb(128, 0, 0) !important;
+}
+
+.judgementresult-not-ok input {
+  color: rgb(19, 0, 128) !important;
+}
+
+.duplicate-cell input {
+  color: rgb(209, 212, 189) !important;
+}
+
+.not-match-with-first-cell input {
+  color: rgb(56, 50, 50) !important;
+}
+
+.multiple-batches input {
+  color: rgb(243, 13, 216) !important;
+}
+
+.ok-cell input {
+  color: green !important;
+}
+
 </style>

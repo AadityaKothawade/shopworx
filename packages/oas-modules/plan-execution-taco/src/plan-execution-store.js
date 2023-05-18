@@ -57,7 +57,7 @@ export default ({
           'element/updateRecordById',
           {
             elementName: 'planning',
-            id: id,
+            id,
             payload: {
               status: 'inProgress',
               actualstart: new Date(serverTime).getTime(),
@@ -91,7 +91,7 @@ export default ({
         'element/updateRecordById',
         {
           elementName: 'planning',
-          id: id,
+          id,
           payload: {
             status: 'complete',
             actualend: new Date(serverTime).getTime(),

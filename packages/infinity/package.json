@@ -14,6 +14,7 @@
 		"@shopworx/admin": "^4.6.1",
 		"@shopworx/assembly-planning": "^4.6.1",
 		"@shopworx/assembly-planning-dover": "^4.6.1",
+		"@shopworx/assembly-planning-taco": "^4.6.1",
 		"@shopworx/assets": "^4.6.1",
 		"@shopworx/calibration-app": "^4.6.1",
 		"@shopworx/checklist-report": "^4.6.1",

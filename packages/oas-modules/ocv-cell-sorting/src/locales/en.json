@@ -7,7 +7,7 @@
   "import": "Import",
   "export": "Export",
   "createdAt": "Created At",
-  "stationName": "OCV Cell Sorting",
+  "machineName": "OCV Cell Sorting",
   "error": {
     "productNotFound": "Product not found."
   }

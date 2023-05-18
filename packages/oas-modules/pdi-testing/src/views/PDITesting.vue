@@ -1,4 +1,5 @@
 <template>
+<div>
   <v-flex>
     <template v-if="loading">
       <v-progress-linear indeterminate></v-progress-linear>
@@ -14,12 +15,16 @@
               outlined dense>
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>{{ plan.linename }}</strong></pre>
+            <pre><strong>{{ plan.moduledescription }}</strong></pre>
+            <div class="mt-4"><span><strong>{{ $t('printLabel') }}</strong></span></div>
+                <v-btn class="text-none mt-2" color="secondary" @click="printData">
+                  {{ $t('print') }}
+                </v-btn>
           </v-col>
           <v-col cols="12" md="9" sm="12">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
-              :handleStationClick="handleStationClick"></menu-button>
+              @handleStationClick="handleStationClick"></menu-button>
             </v-row>
             <v-row>
               <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"
@@ -55,6 +60,34 @@
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
+  <div v-show="false">
+    <v-card>
+      <table id="table">
+        <tr>
+          <th>{{ $t('srno') }}</th>
+          <th>{{ $t('station') }}</th>
+          <th>{{ $t('checkPoint') }}</th>
+          <th>{{ $t('specification') }}</th>
+          <th>{{ $t('checkingMethod') }}</th>
+          <th>{{ $t('okng') }}</th>
+          <th>{{ $t('ngRemark') }}</th>
+          <th>{{ $t('reworkRemark') }}</th>
+        </tr>
+        <tr v-for="(item) in printCheckListData"
+          :key="item._id">
+          <td>{{ item.sequence }}</td>
+          <td>{{ item.machinename }}</td>
+          <td>{{ item.parametername }}</td>
+          <td>{{ item.parameterdescription }}</td>
+          <td>{{ item.standards }}</td>
+          <td>{{ item.status }}</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table>
+    </v-card>
+  </div>
+</div>
 </template>
 <script>
 import {
@@ -63,7 +96,8 @@ import {
   mapMutations,
 } from 'vuex';
 
-import MenuButton from './MenuButton.vue';
+import Printd from 'printd';
+import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CanTest from './CanTesting.vue';
 import VisualCheck from './VisualCheck.vue';
 import CheckList from './CheckList.vue';
@@ -111,19 +145,33 @@ export default {
       selectedItem: {},
       plan: {},
       dialog: false,
+      printCheckListData: [],
+      tableStyle: `
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      
+      td, th {
+        text-align: left;
+        padding: 8px;
+        border: 1px solid black;
+      }`,
     };
   },
+  mounted() {
+    this.print = new Printd();
+  },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
       await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiVisualCheckMasters(this.linename);
-      await this.fetchPdiCheckListMasters(this.linename);
+      await this.fetchPdiCheckMasters(this.machinename);
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
@@ -135,12 +183,14 @@ export default {
   },
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
-      'fileData', 'planning']),
+      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
+    ...mapState('altTesting', ['altSaveMaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiVisualCheckMasters', 'fetchPdiCheckListMasters',
-      'savePDICheckListMaster', 'savePDIVisualCheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
-      'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList']),
+    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
+      'savePDICheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
+      'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
+      'fetchPdiPrintingData']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -172,25 +222,25 @@ export default {
       const payload = [];
       this.PDIVisualCheckMaster.forEach((value) => {
         payload.push({
-          ...{
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            stationname: this.plan.stationname,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            status,
-            batterypackbarcode: this.batteryPackBarCode,
-            visualcheckimage: value.visualcheckimage,
-            parameterdetails: value.parameterdetails,
-            parameternname: value.parametername,
-            serialno: value.serialno,
-          },
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          machinename: this.plan.machinename,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          status,
+          batterypackbarcode: this.batteryPackBarCode,
+          visualcheckimage: value.standards,
+          parameterdetails: value.specification,
+          parameternname: value.parameter,
+          remark: value.remark,
+          inputtype: value.inputtype,
+          group: value.group,
         });
       });
-      const apiStatus = await this.savePDIVisualCheckMaster({ payload });
+      const apiStatus = await this.savePDICheckMaster({ payload });
       if (apiStatus) {
         this.setAlert({
           show: true,
@@ -224,7 +274,7 @@ export default {
         this.PDICheckListMaster.push({
           ...value,
           ...{
-            status: index % 2 === 0,
+            status: '',
             index,
           },
         });
@@ -234,26 +284,24 @@ export default {
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
-          ...{
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            stationname: this.plan.stationname,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            batterypackbarcode: this.batteryPackBarCode,
-            specifications: value.specifications,
-            status: value.status,
-            remark: value.remark,
-            serialno: value.serialno,
-            checkpoint: value.checkpoint,
-            checkingmethod: value.checkingmethod,
-          },
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          machinename: this.plan.machinename,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          batterypackbarcode: this.batteryPackBarCode,
+          specifications: value.specification,
+          parameternname: value.parameter,
+          status: value.status,
+          checkLogMethod: value.standards,
+          inputtype: value.inputtype,
+          group: value.group,
         });
       });
-      const apiStatus = await this.savePDICheckListMaster({ payload });
+      const apiStatus = await this.savePDICheckMaster({ payload });
       if (apiStatus) {
         this.setAlert({
           show: true,
@@ -273,7 +321,7 @@ export default {
             customer: this.plan.customer,
             model: this.plan.model,
             variant: this.plan.variant,
-            stationname: this.plan.stationname,
+            machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             batterypackbarcode: this.batteryPackBarCode,
@@ -355,7 +403,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batteryPackBarCode,
@@ -389,6 +437,47 @@ export default {
         canmasterdata[key] = canData;
       });
       return canmasterdata;
+    },
+    async printData() {
+      this.printCheckListData = [];
+      let count = 0;
+      await this.fetchPdiPrintMaster(this.linename);
+      const data = this.pdiPrintSequenceMaster;
+      Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
+        const recode = await this.fetchPdiPrintingData({
+          elementname: _key,
+          batterypackbarcode: this.batteryPackBarCode,
+        });
+        if (recode) {
+          if (_key === 'repowertestdata') {
+            await recode[0].DataList.forEach((element) => {
+              const index = data
+                .findIndex((object) => object.parametername === element.Name);
+              const obj = data[index];
+              obj.status = element.Value;
+              data[index] = obj;
+              this.printCheckListData = [...data];
+            });
+            count += 1;
+          } else {
+            await recode.forEach((element) => {
+              const index = data
+                .findIndex((object) => object.parametername === element.parametername);
+              const obj = data[index];
+              obj.status = element.status;
+              data[index] = obj;
+              this.printCheckListData = [...data];
+            });
+            count += 1;
+          }
+        } else {
+          count += 1;
+        }
+        if (count === Object.keys(this.pdiPrintElementMaster).length
+        && this.printCheckListData.length !== 0) {
+          this.print.print(document.getElementById('table'), [this.tableStyle]);
+        }
+      });
     },
   },
 };

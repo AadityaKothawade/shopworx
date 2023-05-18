@@ -6,18 +6,18 @@
       </template>
     </portal>
     <v-fade-transition mode="out-in">
-      <battery-module-quality-gate></battery-module-quality-gate>
+      <PlwQualityGate></PlwQualityGate>
     </v-fade-transition>
   </v-container>
 </template>
 
 <script>
-import BatteryModuleQualityGate from './BatteryModuleQualityGate.vue';
+import PlwQualityGate from './PlwQualityGate.vue';
 
 export default {
   name: 'Index',
   components: {
-    BatteryModuleQualityGate,
+    PlwQualityGate,
   },
   data() {
     return {

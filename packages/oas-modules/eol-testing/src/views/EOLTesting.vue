@@ -23,7 +23,7 @@
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
               <v-col cols="12" md="9" sm="12" class="pa-0">
                   <v-card-text>
@@ -32,8 +32,7 @@
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
                       :barcode="tabCanmasterMap[tabItem.id].batteryPackBarCode"
-                      :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined ?
-                      canmasterStatusMap[tabItem.id][key] : false"
+                      :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
                     <EOLTestResult indexRef='Re Power Test' testResultMessage=''
@@ -100,10 +99,10 @@ export default {
   },
   async created() {
     await this.fetchCamsMasters();
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
@@ -211,7 +210,7 @@ export default {
           fileextension: param[param.length - 1],
           filetype,
           filecontent: 'file',
-          assetid: 10,
+          assetid: this.plan.assetid,
         };
         await this.postFileData({ filePayload });
         this.saveData(inputRef, selectedTabId);
@@ -235,7 +234,7 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          stationname: this.plan.stationname,
+          machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,

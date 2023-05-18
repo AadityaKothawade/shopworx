@@ -1,0 +1,14 @@
+{
+  "eolQualityGate": "EOL Quality Gate",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "Type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "submit": "Submit",
+  "checkPointMethod": "Check Point Method",
+  "barcode": "Barcode",
+  "yes": "Yes",
+  "no": "No",
+  "checkListAlertMessage": "Inspection complete and Ready for next Stage?"
+}
