@@ -33,7 +33,7 @@
                       <v-col cols="3" v-if="isPassed">
                         <strong class="green--text">{{  $t('utmTestPassed') }}</strong>
                       </v-col>
-                      <v-col cols="3" v-else>
+                      <v-col cols="3" v-if="isPassed === false">
                         <strong class="red--text">{{  $t('utmTestFailed') }}</strong>
                       </v-col>
                     </v-row>
@@ -64,7 +64,7 @@ export default {
       batteryPackBarCode: '',
       assetid: '',
       filesData: {},
-      isPassed: true,
+      isPassed: null,
       isShow: true,
     };
   },
@@ -125,6 +125,7 @@ export default {
               maxLoadObj = output[i];
             }
           }
+          this.isPassed = maxLoadObj['load kn'] > this.utmmaster[0].minvalue;
           const payload = {
             dispmm: maxLoadObj['disp. mm'],
             utmload: maxLoadObj['load kn'],
