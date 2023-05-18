@@ -25,6 +25,7 @@ export default {
   computed: {
     ...mapState('shopfloor', ['allFields', 'selectedFields']),
     queries() {
+      console.log('this.$route.query', this.$route.query);
       return this.$route.query;
     },
     selected: {
@@ -40,6 +41,9 @@ export default {
     queries() {
       this.setFromQuery();
     },
+  },
+  mounted() {
+    this.setFromQuery();
   },
   methods: {
     ...mapMutations('shopfloor', ['setSelectedFields']),
@@ -65,20 +69,24 @@ export default {
       }
     },
     setFromQuery() {
-      const { config } = this.queries;
-      const data = config && config && JSON.parse(config);
-      if (data && data.fields && data.fields.length) {
-        const fieldsFromUrl = data.fields;
-        this.setSelectedFields(fieldsFromUrl);
-        this.setSelectFields(fieldsFromUrl);
-      } else if (this.selectedFields && this.selectedFields.length) {
-        const fieldsFromUrl = this.selectedFields;
-        this.setSelectedFields(fieldsFromUrl);
-      } else {
-        const autoSelectedFields = ['availability', 'performance', 'quality'];
-        this.setSelectedFields(autoSelectedFields);
-        this.setSelectFields(autoSelectedFields);
-        localStorage.setItem('selectedFields', autoSelectedFields);
+      try {
+        const { config } = this.queries;
+        const data = config && JSON.parse(config);
+        if (data && data.fields && data.fields.length) {
+          const fieldsFromUrl = data.fields;
+          this.setSelectedFields(fieldsFromUrl);
+          this.setSelectFields(fieldsFromUrl);
+        } else if (this.selectedFields && this.selectedFields.length) {
+          const fieldsFromUrl = this.selectedFields;
+          this.setSelectedFields(fieldsFromUrl);
+        } else {
+          const autoSelectedFields = ['availability', 'performance', 'quality'];
+          this.setSelectedFields(autoSelectedFields);
+          this.setSelectFields(autoSelectedFields);
+          localStorage.setItem('selectedFields', autoSelectedFields);
+        }
+      } catch (error) {
+        console.error(error);
       }
     },
   },

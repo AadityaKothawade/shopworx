@@ -156,12 +156,8 @@ export default {
   computed: {
     ...mapState('shopfloor', ['selectedFields', 'currentTime']),
     showOperatorName() {
-      const { query } = this.$route;
-      const { config } = query;
-      const data = JSON.parse(config);
       const { operatorname } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0
-        ? this.selectedFields : data.fields;
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'operatorname');
@@ -173,12 +169,8 @@ export default {
       return '';
     },
     showWeightPerHour() {
-      const { query } = this.$route;
-      const { config } = query;
-      const data = JSON.parse(config);
       const { weightperhour } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0
-        ? this.selectedFields : data.fields;
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'weightperhour');
@@ -190,12 +182,8 @@ export default {
       return '';
     },
     showPlannedQuantity() {
-      const { query } = this.$route;
-      const { config } = query;
-      const data = JSON.parse(config);
       const { plannedquantity } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0
-        ? this.selectedFields : data.fields;
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'plannedquantity');
@@ -292,12 +280,8 @@ export default {
     },
     qualityText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { quality } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'quality');
@@ -311,12 +295,8 @@ export default {
     },
     availabilityText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { availability } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'availability');
@@ -330,12 +310,8 @@ export default {
     },
     performanceText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { performance } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'performance');
@@ -367,6 +343,24 @@ export default {
         this.card = 0;
       } else {
         this.card += 1;
+      }
+    },
+    getSelectedFields() {
+      try {
+        let allQueryFields;
+        const { query } = this.$route;
+        const { config } = query;
+        const data = config && config ? JSON.parse(config) : '';
+        if (data && Object.keys(data).length) {
+          const fields = this.selectedFields && this.selectedFields.length > 0
+            ? this.selectedFields : data.fields;
+          allQueryFields = fields;
+        } else {
+          allQueryFields = false;
+        }
+        return allQueryFields;
+      } catch (error) {
+        return false;
       }
     },
   },

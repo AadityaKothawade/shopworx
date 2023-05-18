@@ -179,12 +179,8 @@ export default {
     ...mapState('shopfloor', ['selectedFields', 'currentTime']),
     showOperatorName() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { operatorname } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'operatorname');
@@ -198,12 +194,8 @@ export default {
     },
     showWeightPerHour() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
+        const fields = this.getSelectedFields();
         const { weightperhour } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'weightperhour');
@@ -217,17 +209,9 @@ export default {
     },
     showPlannedQuantity() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { plannedquantity } = this.machine;
-        // const selectfields = this.selectedFields && this.selectedFields.length > 0
-        // ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '')
-        // && localStorage.getItem('selectedFields').split(',');
-        // const configfields = selectfields && selectfields.length > 0 ? selectfields : fields;
-        // const allFields = Array.isArray(configfields) ? configfields : [configfields];
-        const allFields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
+        const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'plannedquantity');
           if (index >= 0) {
@@ -324,12 +308,8 @@ export default {
     },
     qualityText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { quality } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'quality');
@@ -343,12 +323,8 @@ export default {
     },
     availabilityText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { availability } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'availability');
@@ -362,12 +338,8 @@ export default {
     },
     performanceText() {
       if (this.machine) {
-        const { query } = this.$route;
-        const { config } = query;
-        const data = JSON.parse(config);
         const { performance } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0
-          ? this.selectedFields : data.fields;
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'performance');
@@ -399,6 +371,24 @@ export default {
         this.card = 0;
       } else {
         this.card += 1;
+      }
+    },
+    getSelectedFields() {
+      try {
+        let allQueryFields;
+        const { query } = this.$route;
+        const { config } = query;
+        const data = config && config ? JSON.parse(config) : '';
+        if (data && Object.keys(data).length) {
+          const fields = this.selectedFields && this.selectedFields.length > 0
+            ? this.selectedFields : data.fields;
+          allQueryFields = fields;
+        } else {
+          allQueryFields = false;
+        }
+        return allQueryFields;
+      } catch (error) {
+        return false;
       }
     },
   },
