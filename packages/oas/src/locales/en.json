@@ -318,7 +318,8 @@
     "planExecutionTaco": "Plan Execution",
     "ocvManualCellSorting": "OCV Manual Cell Sorting",
     "generateDispenserNumber": "Generate Dispenser Number",
-    "qualityGate": "Quality Gate"
+    "qualityGate": "Quality Gate",
+    "eolQualityGate": "EOL Quality Gate"
   },
   "account": {
     "account": "Account",
