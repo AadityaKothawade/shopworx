@@ -356,7 +356,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan']),
+    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan', 'fetchFromMissingStripNumber']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -371,11 +371,16 @@ export default {
         const isCarcassRecord = records
           .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
           .length === 1;
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
         this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
-          const carcassCT = records.find((r) => r.assetid === 6);
-          this.cycletime.carcassweight = carcassCT.weight;
+          if (isCarcassRecord) {
+            const carcassCT = records.find((r) => r.assetid === 6);
+            this.cycletime.carcassweight = carcassCT.weight;
+          }
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
