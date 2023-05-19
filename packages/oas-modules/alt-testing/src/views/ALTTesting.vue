@@ -14,10 +14,10 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="batteryPackBarCode">
+                outlined dense @change="getALTMaster" v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('altLabel') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -30,12 +30,18 @@
               <v-col>
                 <ALTTestResult :title="$t('altTesting')" :buttonText="$t('startTest')"
                 :altMasterData="altmasters" :testResult="isTestPassed"
-                :buttonClick="startTest"/>
+                @buttonClick="startTest"/>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
-                :buttonClick="refreshData"/>
-                <v-btn class="text-none mt-4" color="secondary" @click="saveData">
+                :isLoad=isLoad
+                @buttonClick="refreshData"/>
+                <v-btn class="text-none mt-4" color="secondary" @click="saveData(true)"
+                :disabled="!isTestPassed">
                   {{ $t('save') }}
+                </v-btn>
+                <v-btn class="text-none mt-4 ml-4" color="red" @click="saveData(false)"
+                :disabled="!isFail">
+                  {{ $t('fail') }}
                 </v-btn>
               </v-col>
             </v-row>
@@ -76,70 +82,93 @@ export default {
       isTestPassed: null,
       altmasters: [],
       imageList: [],
+      isFail: false,
+      socketDataCounter: 0,
       plan: {},
       dialog: false,
+      isLoad: false,
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchALTMasters(this.linename);
-      this.altmasters = await this.setALTMaster(this.altMasters);
-      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
-      this.socket.on('update_alttesting', (data) => {
-        const objIndex = this.altmasters.findIndex(
-          ((obj) => (obj.parametername === data.parametername)),
-        );
-        const obj = this.altmasters[objIndex];
-        obj.physicalValue = data.value;
-        obj.isValid = (obj.minvalue <= data.value && data.value < obj.maxvalue);
-        this.altmasters[objIndex] = obj;
-        this.altmasters = [...this.altmasters];
+      this.socket.on('update_alttest', (data) => {
+        if (data.linename === this.linename && this.batteryPackBarCode !== ''
+          && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
+          this.socketDataCounter += 1;
+          const objIndex = this.altmasters.findIndex(
+            ((obj) => (obj.parametername === data.testtype)),
+          );
+          if (objIndex > -1) {
+            const obj = this.altmasters[objIndex];
+            obj.physicalValue = data.testvalue;
+            // (obj.minvalue <= data.value && data.value < obj.maxvalue);
+            obj.isValid = data.testresult === 'OK';
+            obj.unit = data.unit;
+            this.altmasters[objIndex] = obj;
+            this.altmasters = [...this.altmasters];
+            if (this.socketDataCounter >= this.altmasters.length
+            || data.testresult !== 'OK') {
+              this.isTestPassed = true;
+              this.altmasters.every((item) => {
+                if (!item.isValid) {
+                  this.isTestPassed = false;
+                  this.isFail = true;
+                  return false;
+                }
+                return true;
+              });
+            }
+          }
+        }
       });
     } else {
       this.dialog = true;
     }
   },
   computed: {
-    ...mapState('altTesting', ['loading', 'altMasters', 'planning']),
+    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
-      'fetchInProgressPlanList']),
-    async saveData() {
+      'fetchInProgressPlanList',
+      'fetchALTImagesLink', 'getImage']),
+    async saveData(isPassed) {
       const payloadList = [];
       this.altmasters.forEach((item) => {
-        payloadList.push({
-          planid: this.plan.planid,
-          lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
-          stationname: this.plan.stationname,
-          assetid: this.plan.assetid,
-          linename: this.plan.linename,
-          batterypackbarcode: this.batteryPackBarCode,
-          parametername: item.parametername,
-          parametervalue: item.physicalValue,
-          expectedvaluerange: item.expectedvaluerange,
-          minvalue: item.minvalue,
-          maxvalue: item.maxvalue,
-          status: item.isValid ? 'OK' : 'NG',
-          alttestresult: this.isTestPassed ? 'ALT Test Passed' : 'ALT Test Failed',
-          timestamp: new Date().getTime(),
-          serialno: item.serialno,
-          remark: item.remark,
-          parameterdescription: item.parameterdescription,
-        });
+        if (item.isValid !== undefined) {
+          payloadList.push({
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            machinename: this.plan.machinename,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+            batterypackbarcode: this.batteryPackBarCode,
+            parametername: item.parametername,
+            parametervalue: item.physicalValue,
+            expectedvaluerange: item.expectedvaluerange,
+            minvalue: item.minvalue,
+            maxvalue: item.maxvalue,
+            unit: item.unit,
+            status: item.isValid ? 'OK' : 'NG',
+            alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
+            timestamp: new Date().getTime(),
+            parameterdescription: item.parameterdescription,
+          });
+        }
       });
       const response = await this.saveALTTestingRecordsData({ payload: payloadList });
       if (response) {
@@ -148,6 +177,12 @@ export default {
           type: 'success',
           message: 'Successfully data update',
         });
+        this.batteryPackBarCode = '';
+        this.isTestPassed = null;
+        this.isFail = false;
+        this.socketDataCounter = 0;
+        this.altmasters = [];
+        this.imageList = [];
       } else {
         this.setAlert({
           show: true,
@@ -156,29 +191,35 @@ export default {
         });
       }
     },
+    async getALTMaster() {
+      await this.fetchALTMasters({
+        linename: this.linename,
+        batterypackbarcode: this.batteryPackBarCode,
+      });
+      this.altmasters = await this.setALTMaster(this.altMasters);
+    },
     printData() {
     },
     startTest() {
-      this.isTestPassed = true;
-      this.altmasters.every((item) => {
-        if (!item.isValid) {
-          this.isTestPassed = false;
-          return false;
-        }
-        return true;
-      });
     },
-    refreshData() {
-      this.imageList = [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-        'https://reqres.in/img/faces/9-image.jpg',
-        'https://reqres.in/img/faces/10-image.jpg',
-        'https://reqres.in/img/faces/11-image.jpg',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM_jbzbHfsySZ7piezi2_otJKFros5mfnCEg&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpb65-qkfkpXRyeUNOizycEHkijNagAUvanw&usqp=CAU',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSedXxYyNAjd_KJuA18V3oGlVZhQMl5fC5hUg&usqp=CAU',
-      ];
+    async refreshData() {
+      this.isLoad = true;
+      await this.fetchALTImagesLink(this.batteryPackBarCode);
+      const sops = [];
+      if (this.altImages.length) {
+        await Promise.all(this.altImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      this.imageList = sops;
+      if (this.imageList) {
+        this.isLoad = false;
+      }
     },
     setALTMaster(altmasterdata) {
       const altMasterData = [];

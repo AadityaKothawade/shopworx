@@ -25,6 +25,7 @@ export default {
   computed: {
     ...mapState('shopfloor', ['allFields', 'selectedFields']),
     queries() {
+      console.log('this.$route.query', this.$route.query);
       return this.$route.query;
     },
     selected: {
@@ -36,28 +37,26 @@ export default {
       },
     },
   },
+  watch: {
+    queries() {
+      this.setFromQuery();
+    },
+  },
   mounted() {
     this.setFromQuery();
   },
   methods: {
     ...mapMutations('shopfloor', ['setSelectedFields']),
     ...mapMutations('helper', ['setAlert']),
+    ...mapMutations('webApp', ['setSelectFields']),
     setFields(fields) {
       localStorage.setItem('selectedFields', fields);
       if (fields.includes('operatorname') && fields.length - 1 <= 5) {
-        const query = {
-          ...this.queries,
-          fields,
-        };
-        this.$router.replace({ query }).catch(() => {});
         this.setSelectedFields(fields);
+        this.setSelectFields(fields);
       } else if (fields.length - 1 <= 4) {
-        const query = {
-          ...this.queries,
-          fields,
-        };
-        this.$router.replace({ query }).catch(() => {});
         this.setSelectedFields(fields);
+        this.setSelectFields(fields);
       } else {
         this.setAlert({
           show: true,
@@ -65,33 +64,29 @@ export default {
           message: 'Select only four fields',
         });
         fields.splice(-1);
-        const query = {
-          ...this.queries,
-          fields,
-        };
-        this.$router.replace({ query }).catch(() => {});
         this.setSelectedFields(fields);
+        this.setSelectFields(fields);
       }
     },
     setFromQuery() {
-      if (this.queries.fields && this.queries.fields.length) {
-        const fieldsFromUrl = this.queries.fields;
-        this.setSelectedFields(fieldsFromUrl);
-      } else if (this.selectedFields && this.selectedFields.length) {
-        const fieldsFromUrl = this.selectedFields;
-        this.setSelectedFields(fieldsFromUrl);
-      } else if (localStorage.getItem('selectedFields') !== null || '') {
-        const fieldsFromUrl = localStorage.getItem('selectedFields');
-        this.setSelectedFields(fieldsFromUrl.split(','));
-      } else {
-        const autoSelectedFields = ['availability', 'performance', 'quality'];
-        const query = {
-          ...this.queries,
-          ...autoSelectedFields,
-        };
-        this.$router.replace({ query }).catch(() => {});
-        this.setSelectedFields(autoSelectedFields);
-        localStorage.setItem('selectedFields', autoSelectedFields);
+      try {
+        const { config } = this.queries;
+        const data = config && JSON.parse(config);
+        if (data && data.fields && data.fields.length) {
+          const fieldsFromUrl = data.fields;
+          this.setSelectedFields(fieldsFromUrl);
+          this.setSelectFields(fieldsFromUrl);
+        } else if (this.selectedFields && this.selectedFields.length) {
+          const fieldsFromUrl = this.selectedFields;
+          this.setSelectedFields(fieldsFromUrl);
+        } else {
+          const autoSelectedFields = ['availability', 'performance', 'quality'];
+          this.setSelectedFields(autoSelectedFields);
+          this.setSelectFields(autoSelectedFields);
+          localStorage.setItem('selectedFields', autoSelectedFields);
+        }
+      } catch (error) {
+        console.error(error);
       }
     },
   },

@@ -95,6 +95,10 @@ class ElementService {
     return this.request.put(`/server/elements/${elementName}/records${queryParam}`, payload);
   }
 
+  updateMultipleRecords(elementName, payload) {
+    return this.request.put(`/server/elements/${elementName}/updatemultiplerecords`, payload);
+  }
+
   updateElementStatusById(id, payload) {
     return this.request.put(`/server/elements/schema/${id}`, payload);
   }

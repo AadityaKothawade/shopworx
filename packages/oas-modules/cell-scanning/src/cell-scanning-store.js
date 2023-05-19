@@ -18,6 +18,10 @@ export default ({
     yearMaster: {},
     monthMaster: {},
     dayMaster: {},
+    moduleDefination: {},
+    printModuleBarcodeList: [],
+    dayThreshold: 10,
+    lastScannedCell: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -33,6 +37,9 @@ export default ({
     setYearMaster: set('yearMaster'),
     setMonthMaster: set('monthMaster'),
     setDayMaster: set('dayMaster'),
+    setModuleDefination: set('moduleDefination'),
+    setPrintModuleBarcodeList: set('printModuleBarcodeList'),
+    setLastScannedCell: set('lastScannedCell'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -41,11 +48,19 @@ export default ({
   actions: {
     fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
       commit('setLoading', true);
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - this.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'ocv',
-          query: `?query=cellbarcode=="${cellBarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=cellbarcode=="${cellBarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -58,19 +73,57 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-    fetchLatestBarcode: async ({ dispatch, commit }, linename) => {
+    fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'moduleassemblycellscanning',
+          query: `?query=linename=="${payload.linename}"%26%26date==${payload.date}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const latestBarcode = records;
+        commit('setLastScannedCell', latestBarcode[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchLatestBarcode: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'barcodedata',
-          query: `?query=linename=="${linename}"&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
+          query: `?query=linename=="${payload.linename}"%26%26moduledescription=="${payload.moduledescription}"%26%26date==${payload.date}&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       if (records && records.length) {
         const latestBarcode = records;
         commit('setLatestBarcodes', latestBarcode[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchPrintModuleBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPrintModuleBarcodeList', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=linename=="${payload.linename}"%26%26packbarcodestring=="${payload.packbarcodestring}"%26%26date==${payload.date}&sortquery=createdtime==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPrintModuleBarcodeList', records);
         commit('setLoading', false);
         return records;
       }
@@ -85,7 +138,7 @@ export default ({
         {
           elementName: 'planning',
           query:
-          `?query=linename=="${payload.linename}"%26%26stationname=="${payload.stationname}"%26%26status=="inProgress"`,
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -120,7 +173,6 @@ export default ({
       return false;
     },
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
-      debugger;
       const records = await dispatch(
         'element/postBulkRecords',
         {
@@ -147,6 +199,31 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedefination',
+          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          if (!list[item.barcodetype]) {
+            list[item.barcodetype] = [];
+          }
+          list[item.barcodetype].push(item.name);
+        });
+        commit('setModuleDefination', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
     },
     fetchProductType: async ({ dispatch, commit }) => {
       commit('setLoading', true);
@@ -255,7 +332,7 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'datecode',
+          elementName: 'daycode',
           query: '',
 
         },

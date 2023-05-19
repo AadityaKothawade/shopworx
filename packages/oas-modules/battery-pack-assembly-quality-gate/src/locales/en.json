@@ -9,5 +9,7 @@
   "submit": "Submit",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plane or select a valid machine"
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
+  "checkPointMethod": "Check Point Method",
+  "sendtoplateeatching": "Send to Plate Eatching"
 }

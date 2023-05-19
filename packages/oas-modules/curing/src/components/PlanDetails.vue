@@ -387,6 +387,7 @@ export default {
       'updateGTInventory',
       'fetchMachinePlans',
       'fetchMachineDowntime',
+      'fetchFromMissingStripNumber',
     ]),
     async init() {
       this.cycletime = {
@@ -479,11 +480,14 @@ export default {
           && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
         this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
         const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
         if (!this.isCurrentCycle) {
           this.isValidStrip = !!defaltionRecord && !curingRecord;
         } else {
           this.isValidStrip = true;
         }
+        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.alert = {

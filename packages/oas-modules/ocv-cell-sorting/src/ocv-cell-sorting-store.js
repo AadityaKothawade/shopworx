@@ -28,14 +28,14 @@ export default ({
       }
       return false;
     },
-    fetchCellSortingList: async ({ dispatch, commit }, { startDate, endDate }) => {
+    fetchCellSortingList: async ({ dispatch, commit }, { machinename, startDate, endDate }) => {
       commit('setLoading', true);
       commit('setCellSortingList', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'ocv',
-          query: `?query=date>=${startDate}%26%26date<${endDate}`,
+          query: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<${endDate}`,
         },
         { root: true },
       );

@@ -58,8 +58,11 @@
                   {{ $t('import') }}</v-btn>
                   <input type="file" class="d-none" accept=".csv" ref="import_ocv_sort_file_input"
                   @change="onFileSelected" @click="resetFileUploader">
-                  <v-btn color="primary" outlined x-small @click="exportReport()">
+                  <v-btn color="primary" outlined x-small class="mr-2"
+                  @click="exportReport(true)">
                     {{ $t('export') }}</v-btn>
+                  <v-btn color="primary" outlined x-small @click="exportReport(false)">
+                    {{ $t('export-sample') }}</v-btn>
                 </v-card-title>
             <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
@@ -113,20 +116,16 @@ export default {
   async created() {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     await this.fetchCellGear(this.linename);
-    await this.fetchCellSortingList({ startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
+    await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
-      value: 'date',
+      value: 'strDate',
       sortable: true,
     }, {
-      text: 'Line Name',
-      value: 'linename',
-      sortable: true,
-    }, {
-      text: 'Station Name',
-      value: 'stationname',
+      text: 'Machine Name',
+      value: 'machinename',
       sortable: true,
     }, {
       text: 'Cell Barcode',
@@ -168,8 +167,17 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
     async reset() {
-      await this.fetchCellSortingList({ startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
-      this.cellProductionList = this.cellSortingList;
+      await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
+      // this.cellProductionList = this.cellSortingList;
+      this.cellProductionList = this.cellSortingList
+        .map((cellItem) => ({
+          ...cellItem, // Association, same as Object.assign
+          strDate: this.geStrDate(cellItem.date),
+        }));
+    },
+    geStrDate(date) {
+      const dateStr = JSON.stringify(date);
+      return `${dateStr.substring(6, 8)}-${dateStr.substring(4, 6)}-${dateStr.substring(0, 4)}`;
     },
     formatDate(date) {
       if (!date) return null;
@@ -220,7 +228,7 @@ export default {
         const item = payload[0];
         item.assetid = this.assetid;
         item.linename = this.linename;
-        item.stationname = this.stationname;
+        item.machinename = this.machinename;
         for (let cellGearIndex = 0; cellGearIndex < this.cellGear.length; cellGearIndex += 1) {
           const cell = this.cellGear[cellGearIndex];
           let { voltage } = item;
@@ -234,7 +242,7 @@ export default {
       }
       this.saveOcvRecordsData({ payload });
     },
-    exportReport() {
+    exportReport(isData) {
       const cellRecords = [];
       for (let index = 0; index < this.cellProductionList.length; index += 1) {
         const cellRow = this.cellProductionList[index];
@@ -251,17 +259,24 @@ export default {
         });
         cellRecords.push(cellRecord);
       }
-      this.exportJSONToCSV(cellRecords);
+      this.exportJSONToCSV(cellRecords, isData);
     },
-    exportJSONToCSV(cellRecords) {
+    exportJSONToCSV(cellRecords, isData) {
       const arr = typeof cellRecords !== 'object' ? JSON.parse(cellRecords) : cellRecords;
       const str = `${Object.keys(arr[0])
         .map((value) => `${value}`)
         .join(',')}\r\n`;
+      const csvContent = arr.reduce((st, next) => {
+        st += `${Object.values(next).map((value) => `${value}`).join(',')}\r\n`;
+        return st;
+      }, str);
+      const csvData = isData ? csvContent : str;
       const element = document.createElement('a');
-      element.href = `data:text/csv;charset=utf-8,${encodeURI(str)}`;
+      element.href = `data:text/csv;charset=utf-8,${encodeURI(csvData)}`;
       element.target = '_blank';
-      element.download = 'export.csv';
+      const date = new Date();
+      const fileName = isData ? `ocv-${date.getDate()}-${String(date.getMonth() + 1).padStart(2, '0')}-${new Date().getFullYear()}.csv` : 'ocv-sample.csv';
+      element.download = fileName;
       element.click();
     },
   },

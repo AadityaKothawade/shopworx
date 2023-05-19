@@ -119,9 +119,9 @@ export default {
         sortable: true,
       }];
     }
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.fetchPlans({ key: 'machinename', value: this.stationname });
+    this.fetchPlans({ key: 'machinename', value: this.machinename });
   },
   computed: {
     ...mapState('plan-execution-taco', ['loading', 'plans']),

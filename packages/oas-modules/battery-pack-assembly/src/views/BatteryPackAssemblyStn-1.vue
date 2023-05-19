@@ -17,7 +17,7 @@
                 outlined dense v-model="packBarcode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.linename }}</strong></pre>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -68,7 +68,7 @@ import {
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
-import Sop from './Sop.vue';
+import Sop from '../../../../ui-components/widgets/sop/Sop.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
@@ -86,6 +86,7 @@ export default {
       childPartData: [],
       torqueMasterData: [],
       torqueData: {},
+      torqueAllData: [],
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
@@ -98,15 +99,15 @@ export default {
     };
   },
   async created() {
-    this.stationname = localStorage.getItem('selectedSubAsset');
+    this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     const response = await this.fetchInProgressPlanList({
-      stationname: this.stationname, linename: this.linename,
+      machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchChildPartData(this.stationname);
-      await this.fetchTorqueData(this.stationname);
+      await this.fetchChildPartData(this.machinename);
+      await this.fetchTorqueData(this.machinename);
       this.childPartMasterData = this.childpart;
       this.torqueMasterData = this.torque;
       await this.childPartMasterData.forEach((element) => {
@@ -115,7 +116,7 @@ export default {
           value: '',
         });
       });
-      this.socket = socketioclient.connect('http://localhost:11090');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -127,6 +128,23 @@ export default {
           this.torqueData[physicalKey] = data.torque;
           this.torqueData[`${physicalKey}max`] = maxTorque;
           this.torqueData[`${physicalKey}min`] = minTorque;
+          this.torqueAllData.push({
+            linename: this.linename,
+            machinename: this.machinename,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            lineplanid: this.plan.lineplanid,
+            planid: this.plan.planid,
+            parametername: physicalKey,
+            mintorque: minTorque,
+            maxtorque: maxTorque,
+            value: data.torque,
+            torquestatus: (data.torque >= minTorque && data.torque < maxTorque) ? 'OK' : 'NG',
+            sequence: this.noOfScrew + 1,
+            assetid: this.plan.assetid,
+            timestamp: new Date().getTime(),
+          });
           if (data.torque >= minTorque && data.torque < maxTorque) {
             this.successTorque += 1;
           } else {
@@ -144,10 +162,11 @@ export default {
   },
   methods: {
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData']),
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
     skipClick() {
     },
     async doneClick() {
+      await this.saveAllTorqueData(this.torqueAllData);
       let payload = {};
       payload = {
         planid: this.plan.planid,
@@ -155,7 +174,7 @@ export default {
         customer: this.plan.customer,
         model: this.plan.model,
         variant: this.plan.variant,
-        stationname: this.plan.stationname,
+        machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         packbarcode: this.packBarcode,

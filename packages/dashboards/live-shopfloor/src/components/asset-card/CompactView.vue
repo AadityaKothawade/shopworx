@@ -157,7 +157,7 @@ export default {
     ...mapState('shopfloor', ['selectedFields', 'currentTime']),
     showOperatorName() {
       const { operatorname } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'operatorname');
@@ -170,7 +170,7 @@ export default {
     },
     showWeightPerHour() {
       const { weightperhour } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'weightperhour');
@@ -183,7 +183,7 @@ export default {
     },
     showPlannedQuantity() {
       const { plannedquantity } = this.machine;
-      const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+      const fields = this.getSelectedFields();
       const allFields = Array.isArray(fields) ? fields : [fields];
       if (allFields && allFields.length > 0) {
         const index = allFields.findIndex((obj) => obj === 'plannedquantity');
@@ -281,7 +281,7 @@ export default {
     qualityText() {
       if (this.machine) {
         const { quality } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'quality');
@@ -296,7 +296,7 @@ export default {
     availabilityText() {
       if (this.machine) {
         const { availability } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'availability');
@@ -311,7 +311,7 @@ export default {
     performanceText() {
       if (this.machine) {
         const { performance } = this.machine;
-        const fields = this.selectedFields && this.selectedFields.length > 0 ? this.selectedFields : (localStorage.getItem('selectedFields') !== null || '') && localStorage.getItem('selectedFields').split(',');
+        const fields = this.getSelectedFields();
         const allFields = Array.isArray(fields) ? fields : [fields];
         if (allFields && allFields.length > 0) {
           const index = allFields.findIndex((obj) => obj === 'performance');
@@ -343,6 +343,24 @@ export default {
         this.card = 0;
       } else {
         this.card += 1;
+      }
+    },
+    getSelectedFields() {
+      try {
+        let allQueryFields;
+        const { query } = this.$route;
+        const { config } = query;
+        const data = config && config ? JSON.parse(config) : '';
+        if (data && Object.keys(data).length) {
+          const fields = this.selectedFields && this.selectedFields.length > 0
+            ? this.selectedFields : data.fields;
+          allQueryFields = fields;
+        } else {
+          allQueryFields = false;
+        }
+        return allQueryFields;
+      } catch (error) {
+        return false;
       }
     },
   },

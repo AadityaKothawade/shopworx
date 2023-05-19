@@ -557,5 +557,16 @@ export default ({
       }
       return false;
     },
+    updateMultipleRecords: async (_, { elementName, payload }) => {
+      try {
+        const { data } = await ElementService.updateMultipleRecords(elementName, payload);
+        if (data && data.length) {
+          return true;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
   },
 });
