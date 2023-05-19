@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+
+### Bug Fixes
+
+* **ALTTesting:** Fetch the image based on batterypackbarcode and display ([81f62f6](https://bitbucket.org/entrib/shopworx/commits/81f62f6bfe9c4e2acfe443808750d959386a94c8))
+* V/IR and OCV Manual Scanning station if tester device disconnected or not running log message and need to display it on UI ([fd0a3eb](https://bitbucket.org/entrib/shopworx/commits/fd0a3eb163804feaf47e6c09e6b7faed42e693b1))
+
+
+
+
+
 ## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
 
 
