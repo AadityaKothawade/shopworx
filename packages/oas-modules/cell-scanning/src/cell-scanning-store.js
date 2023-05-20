@@ -22,7 +22,7 @@ export default ({
     printModuleBarcodeList: [],
     dayThreshold: 10,
     lastScannedCell: {},
-    latestPackBarcodes: {},
+    latestPackBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -41,7 +41,7 @@ export default ({
     setModuleDefination: set('moduleDefination'),
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
-    setLatestPackBarcodes: set('latestPackBarcodes'),
+    setLatestPackBarcode: set('latestPackBarcode'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -124,7 +124,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        commit('setLatestPackBarcodes', records[0]);
+        commit('setLatestPackBarcode', records[0]);
         commit('setLoading', false);
         return records;
       }

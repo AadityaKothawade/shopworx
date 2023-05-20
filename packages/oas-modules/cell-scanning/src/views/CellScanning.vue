@@ -186,7 +186,7 @@ export default {
         const { date } = this.businessTime;
         await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
         this.latestBarcode.moduleorder = this.latestBarcode.moduleorder === undefined ? 0 : this.latestBarcode.moduleorder;
-        if (this.latestBarcode.modulebarcode === this.moduleList.length) {
+        if (this.latestBarcode.moduleorder === this.modulecellmaster.length) {
           this.modulecellmaster.forEach((value, index) => {
             cellCount += value.numberofcells;
             this.moduleList.push({
@@ -282,6 +282,7 @@ export default {
           if (remainingList.length > 0) {
             this.handleStationClick(remainingList[0]);
           } else {
+            this.latestBarcode.moduleorder = 0;
             await this.updateInProgressBarcode(this.latestBarcode.packbarcode);
             this.reset();
           }
