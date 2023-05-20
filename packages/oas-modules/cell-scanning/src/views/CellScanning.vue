@@ -668,14 +668,15 @@ export default {
         linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
       if (this.latestBarcode.packbarcodestring) {
-        await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
+        const { modulebarcode, modulestring, packbarcodestring } = this.latestBarcode;
+        // await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
         const barcodeArr = [];
-        for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
-          const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
-          barcodeArr.push({
-            modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
-          });
-        }
+        // for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
+        //  const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
+        barcodeArr.push({
+          modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
+        });
+        // }
         console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {
         console.log(`No barcode presnet for current date ${date}`);
