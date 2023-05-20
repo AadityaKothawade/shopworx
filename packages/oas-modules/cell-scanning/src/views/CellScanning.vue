@@ -148,7 +148,7 @@ export default {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster',
-      'moduleDefination', 'printModuleBarcodeList']),
+      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -157,7 +157,7 @@ export default {
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
-      'updateInProgressBarcode']),
+      'updateInProgressBarcode', 'fetchLatestPackBarcode']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -185,6 +185,7 @@ export default {
         let cellCount = 0;
         const { date } = this.businessTime;
         await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
+        this.latestBarcode.moduleorder = this.latestBarcode.moduleorder === undefined ? 0 : this.latestBarcode.moduleorder;
         if (this.latestBarcode.modulebarcode === this.moduleList.length) {
           this.modulecellmaster.forEach((value, index) => {
             cellCount += value.numberofcells;
@@ -301,12 +302,17 @@ export default {
       await this.fetchLatestBarcode({
         linename: this.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
+      await this.fetchLatestPackBarcode({
+        linename: this.linename,
+      });
       const latestBarcodeInfo = this.latestBarcode.packbarcode
-        ? this.latestBarcode : { packbarcode: 0, serialnumber: 0 };
-      if (this.latestBarcode.year !== +year) {
+        ? this.latestBarcode : { serialnumber: 0 };
+      if (this.latestPackBarcode.year !== +year) {
         // generate new pack barcode from start of the year
         latestBarcodeInfo.packbarcode = 0;
         latestBarcodeInfo.serialnumber = 0;
+      } else {
+        latestBarcodeInfo.packbarcode = this.latestPackBarcode.packbarcode;
       }
       if (this.latestBarcode.date !== +date) {
         // generate new module barcode from start of the day
