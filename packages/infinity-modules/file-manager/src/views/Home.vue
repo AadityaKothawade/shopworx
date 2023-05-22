@@ -15,15 +15,42 @@
           <v-card-title>
             <select-module></select-module>
           </v-card-title>
-          <v-card-text id="home-container">
-         <base-loading v-if="loading"></base-loading>
-         <no-result v-if="noResult"></no-result>
-            <record-list>
-              <template #default="{ record, title }">
-                <record :record="record" :title="title"></record>
-              </template>
-            </record-list>
+          <v-card-text>
+            <v-tabs
+              v-model='tab'
+              background-color='transparent'
+              color='basil'
+              grow
+            >
+              <v-tab style="text-transform: none !important;"
+                v-for='tab in tabs'
+                :key='tab'
+              >
+                {{ $t(`${tab}`) }}
+              </v-tab>
+            </v-tabs>
           </v-card-text>
+          <v-tabs-items v-model='tab'>
+            <v-tab-item
+              v-for='(tab) in tabs'
+              :key='tab'
+            >
+            <v-card-text v-if="tab == 'parts'" id='home-container'>
+              <base-loading v-if='loading'></base-loading>
+              <no-result v-if='noResult'></no-result>
+                <record-list>
+                  <template #default='{ record, title }'>
+                    <record :record='record' :title='title'></record>
+                  </template>
+                </record-list>
+            </v-card-text>
+            <v-card-text v-if="tab == 'station'">
+              <base-loading v-if='loading'></base-loading>
+              <no-result v-if='noResult'></no-result>
+                <station-recode-list :recode="recode"></station-recode-list>
+            </v-card-text>
+            </v-tab-item>
+          </v-tabs-items>
         </v-card>
       </v-flex>
     </v-layout>
@@ -37,6 +64,7 @@ import RecordList from '../components/RecordList.vue';
 import Record from '../components/Record.vue';
 import BaseLoading from '../components/base/loading.vue';
 import NoResult from '../components/base/NoResult.vue';
+import StationRecodeList from './StationRecodeList.vue';
 
 export default {
   name: 'Home',
@@ -46,9 +74,16 @@ export default {
     Record,
     BaseLoading,
     NoResult,
+    StationRecodeList,
   },
   computed: {
     ...mapState('fileManager', ['loading', 'noResult']),
+  },
+  data() {
+    return {
+      tab: null,
+      tabs: ['parts', 'station'],
+    };
   },
 };
 </script>

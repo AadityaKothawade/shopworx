@@ -8,5 +8,7 @@
   "error": {
     "ERROR_UPLOADING_FILE": "Error while uploading file.",
     "ERROR_UPDATING_RECORD": "Error while adding additional information with uploaded file."
-  }
+  },
+  "parts": "Parts",
+  "station": "Station"
 }
