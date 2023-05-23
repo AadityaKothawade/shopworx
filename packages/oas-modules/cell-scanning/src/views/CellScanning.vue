@@ -472,12 +472,7 @@ export default {
       this.isSaveEnable = isSaveBtn;
     },
     countTotalFiledCell() {
-      let count = 0;
-      this.moduleWiseCellScaningList.forEach((cellList) => {
-        const filterList = cellList.filter((cellScan) => cellScan.cellBarcode !== '');
-        count += filterList.length;
-      });
-      this.filledCellAlleModule = count;
+      this.filledCellAlleModule += 1;
     },
     validateCell(cell) {
       let errorMessage = null;
@@ -688,7 +683,7 @@ export default {
       await this.getBusinessTime();
       const { date } = this.businessTime;
       await this.fetchLatestBarcode({
-        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
+        linename: this.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
       if (this.latestBarcode.packbarcodestring) {
         const { modulebarcode, modulestring, packbarcodestring } = this.latestBarcode;
