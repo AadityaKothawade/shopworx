@@ -1,10 +1,7 @@
 {
   "trayAssembly": "Tray Assembly",
-  "packBarcode": "Pack Barcode",
-  "batteryPack": "Battery Pack",
-  "type": "type",
+  "type": "Type",
   "save": "Save",
-  "batteryPackNumber": "Battery Pack Number",
   "childPart": "Child Part",
   "torqueing": "Torqueing",
   "sop": "SOP",

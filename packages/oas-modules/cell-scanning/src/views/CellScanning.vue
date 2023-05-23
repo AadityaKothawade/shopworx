@@ -96,6 +96,7 @@ export default {
       cellFilledInCurrentModule: 0,
       totalCellAlleModule: 0,
       filledCellAlleModule: 0,
+      dayThreshold: 10,
     };
   },
   async created() {
@@ -398,7 +399,7 @@ export default {
     },
     async handleCellScanning(value, index) {
       if (value !== '') {
-        const records = await this.fetchCellDetails({ cellBarcode: value, index });
+        const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
         const record = records && records.length ? records[0] : {};
         const cellScaningListCopy = this.getCellScanningCopyList(
           index,
