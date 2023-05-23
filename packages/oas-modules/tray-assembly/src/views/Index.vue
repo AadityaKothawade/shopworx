@@ -13,7 +13,7 @@
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
-import TrayAssembly from './trayAssembly.vue';
+import TrayAssembly from './TrayAssembly.vue';
 
 export default {
   name: 'Index',
