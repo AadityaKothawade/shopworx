@@ -44,7 +44,7 @@
                   </template>
                 </record-list>
             </v-card-text>
-            <v-card-text v-if="tab == 'station'" id='home-container'>
+            <v-card-text v-if="tab == 'machine'" id='home-container'>
               <base-loading v-if='loading'></base-loading>
               <no-result v-if='noResult'></no-result>
                 <station-recode-list></station-recode-list>
@@ -82,7 +82,7 @@ export default {
   data() {
     return {
       tab: null,
-      tabs: ['parts', 'station'],
+      tabs: ['parts', 'machine'],
     };
   },
 };
