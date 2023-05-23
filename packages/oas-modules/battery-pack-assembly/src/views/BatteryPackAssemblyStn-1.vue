@@ -90,10 +90,7 @@ export default {
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-      ],
+      imageList: [],
       plan: {},
       dialog: false,
     };
