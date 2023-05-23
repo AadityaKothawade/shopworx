@@ -19,7 +19,7 @@
             <v-tabs
               v-model='tab'
               background-color='transparent'
-              color='basil'
+              color='primary'
               grow
             >
               <v-tab style="text-transform: none !important;"
@@ -44,10 +44,10 @@
                   </template>
                 </record-list>
             </v-card-text>
-            <v-card-text v-if="tab == 'station'">
+            <v-card-text v-if="tab == 'station'" id='home-container'>
               <base-loading v-if='loading'></base-loading>
               <no-result v-if='noResult'></no-result>
-                <station-recode-list :recode="recode"></station-recode-list>
+                <station-recode-list></station-recode-list>
             </v-card-text>
             </v-tab-item>
           </v-tabs-items>
@@ -93,7 +93,7 @@ export default {
   border-radius: 10px;
 }
 #home-container {
-  height: calc(100vh - 220px);
+  height: calc(100vh - 275px);
   overflow: auto;
 }
 </style>
