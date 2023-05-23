@@ -154,10 +154,10 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque']),
+    ...mapState('batteryPackAssemblyStn2', ['loading', 'planning', 'childpart', 'torque']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
+    ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
     skipClick() {
     },

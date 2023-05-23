@@ -1,0 +1,17 @@
+{
+  "trayAssembly": "Tray Assembly",
+  "packBarcode": "Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "childPart": "Child Part",
+  "torqueing": "Torqueing",
+  "sop": "SOP",
+  "error": "Error",
+  "skip": "Skip",
+  "done": "Done",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine"
+}
