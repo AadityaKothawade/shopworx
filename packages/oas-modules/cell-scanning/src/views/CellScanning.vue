@@ -36,7 +36,6 @@
                       {{ $t('lastbarcode') }}
                     </v-btn>
                 </v-col>
-                <v-divider></v-divider>
               </v-col>
               <v-col cols="12" md="10" sm="8">
                 <v-row class="ml-4 mr-4 mt-4">
@@ -85,6 +84,14 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key=index>
+      <div class="qr">
+        <qr-code :text="item.modulebarcode" :size=50></qr-code>
+      </div>
+      <div class="br">
+        <Barcode :value="item.modulebarcode" :width=1.1 :height=50></Barcode>
+      </div>
+    </div>
   </div>
   <Dialog v-else
     :title="$t('alert')"
@@ -98,7 +105,8 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
-
+import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
@@ -110,6 +118,7 @@ export default {
     MenuButton,
     CellScanningTable,
     Dialog,
+    Barcode,
   },
   data() {
     return {
@@ -127,7 +136,21 @@ export default {
       cellFilledInCurrentModule: 0,
       totalCellAlleModule: 0,
       filledCellAlleModule: 0,
+      latestBarcodeData: {},
+      tableStyle: `
+      .br {
+        float: left;
+      }
+
+      .qr {
+        float: left;
+        padding-left: 10px;
+        padding-top: 10px;
+      }`,
     };
+  },
+  mounted() {
+    this.print = new Printd();
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
@@ -677,6 +700,10 @@ export default {
           modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
         });
         // }
+        this.latestBarcodeData = barcodeArr;
+        if (this.latestBarcodeData) {
+          setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
+        }
         console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {
         console.log(`No barcode presnet for current date ${date}`);
@@ -696,5 +723,15 @@ export default {
 <style>
 .text-green-span {
   color: green !important;
+}
+
+.br {
+  float: left;
+}
+
+.qr {
+  float: left;
+  padding-left: 10px;
+  padding-top: 10px;
 }
 </style>
