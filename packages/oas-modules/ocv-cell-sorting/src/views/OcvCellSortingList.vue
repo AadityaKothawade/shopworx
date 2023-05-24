@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="2" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
@@ -33,7 +33,7 @@
                     <v-text-field v-model="computedEndDateFormatted" label="End Date"
                     persistent-hint
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
-                      s</v-text-field>
+                      </v-text-field>
                   </template>
                   <v-date-picker v-model="endDate"
                   :max="currentDate" no-title @input="endDateMenu = false">
@@ -49,7 +49,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="10" sm="12">
+          <v-col cols="12" md="10" sm="8">
               <v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" outlined x-small class="mr-2"

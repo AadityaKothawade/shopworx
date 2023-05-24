@@ -16,8 +16,8 @@
             <v-tabs-items v-model="tab" class="mt-4 pt-0">
               <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
                 <v-row>
-                  <v-col cols="6" md="3" sm="4">
-                <pre><strong>{{ $t('batteryPack') }}</strong></pre>
+                  <v-col cols="3" md="2" sm="4">
+                <span><strong>{{ $t('batteryPack') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 @change = 'getBatteryPack($event, tabItem.id)'
                 outlined dense>
@@ -25,7 +25,7 @@
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
-              <v-col cols="12" md="9" sm="12" class="pa-0">
+              <v-col cols="12" md="10" sm="8" class="pa-0">
                   <v-card-text>
                     <EOLTestResult
                     v-for="(value, key) in tabCanmasterMap[tabItem.id]?.canParameterList"

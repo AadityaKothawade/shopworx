@@ -7,7 +7,7 @@
       <v-card-text>
         <v-row>
           <v-col>
-            <v-row>
+            <v-row v-if="cellSortingList">
               <OCVManualCellSortingTable :selectedModule="selectedItem"
               :cellSortingList="cellSortingList"
               :onValueChange="handleocvManualCellSorting">

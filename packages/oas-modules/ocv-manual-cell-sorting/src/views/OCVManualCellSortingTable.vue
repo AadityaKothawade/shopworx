@@ -1,7 +1,7 @@
 <template>
   <div>
       <v-row class="pa-1 ma-0">
-          <v-col cols="12" :key="index">
+          <v-col cols="12">
               <v-row class="pt-0 pb-0 mt-0 mb-0">
                   <v-col cols="2" md="2" sm="2" style="text-align: center;"
                   class="pt-0 pb-0 mt-0 mb-0">

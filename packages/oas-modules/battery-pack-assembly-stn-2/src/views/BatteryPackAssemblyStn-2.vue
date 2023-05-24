@@ -9,9 +9,6 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <strong>{{ $t('batteryPackAssemblyStn2') }}</strong>
-              </v-col>
-              <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="packbarcode" @change="validatePreviousMachine()">
