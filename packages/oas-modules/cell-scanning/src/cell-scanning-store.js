@@ -20,7 +20,6 @@ export default ({
     dayMaster: {},
     moduleDefination: {},
     printModuleBarcodeList: [],
-    dayThreshold: 10,
     lastScannedCell: {},
     latestPackBarcode: {},
   },
@@ -48,10 +47,10 @@ export default ({
     },
   },
   actions: {
-    fetchCellDetails: async ({ dispatch, commit, state }, { cellBarcode, index }) => {
+    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index, dayThreshold }) => {
       commit('setLoading', true);
       const today = new Date();
-      let dateFrom = today.setDate(today.getDate() - state.dayThreshold);
+      let dateFrom = today.setDate(today.getDate() - dayThreshold);
       dateFrom = new Date(dateFrom);
       let month = dateFrom.getMonth() + 1;
       month = month < 10 ? `0${month}` : month;

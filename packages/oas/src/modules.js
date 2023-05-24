@@ -33,6 +33,7 @@ import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
+import TrayAssembly from '@shopworx/tray-assembly';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -242,6 +243,12 @@ Vue.use(QualityGate, {
 });
 
 Vue.use(EOLQualityGate, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TrayAssembly, {
   router,
   store,
   i18n,

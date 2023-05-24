@@ -320,7 +320,8 @@
     "ocvManualCellSorting": "OCV Manual Cell Sorting",
     "generateDispenserNumber": "Generate Dispenser Number",
     "qualityGate": "Quality Gate",
-    "eolQualityGate": "EOL Quality Gate"
+    "eolQualityGate": "EOL Quality Gate",
+    "trayAssembly": "Tray Assembly"
   },
   "account": {
     "account": "Account",

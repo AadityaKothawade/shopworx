@@ -6,22 +6,26 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="4" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <strong>{{ $t('batteryPackAssembly') }}</strong>
+                <strong>{{ $t('batteryPackAssemblyStn2') }}</strong>
               </v-col>
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packBarcode">
+                outlined dense v-model="packbarcode" @change="validatePreviousMachine()">
+                </v-text-field>
+                <span><strong>{{ $t('trayBarcode') }}</strong></span>
+                <v-text-field class="v-text-width mr-3"
+                outlined dense v-model="traybarcode" @change="getTrayDetails()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="8" sm="12">
+          <v-col cols="12" md="10" sm="8">
             <v-row>
               <v-col class="pb-0">
                 <v-row>
@@ -60,6 +64,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
@@ -77,7 +82,8 @@ export default {
   },
   data() {
     return {
-      packBarcode: '',
+      packbarcode: '',
+      traybarcode: '',
       childPartMasterData: [],
       childPartData: [],
       torqueMasterData: [],
@@ -86,17 +92,16 @@ export default {
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-      ],
+      imageList: [],
       plan: {},
       dialog: false,
+      dayThreshold: 10,
     };
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -154,11 +159,15 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque']),
+    ...mapState('batteryPackAssemblyStn2', ['loading', 'planning', 'childpart', 'torque', 'trayDetails',
+      'previousMachineStatus']),
   },
   methods: {
-    ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
+    ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'fetchTrayDetails',
+      'checkPreviousMachineStatus']),
+    ...mapMutations('helper', ['setAlert']),
+
     skipClick() {
     },
     async doneClick() {
@@ -173,7 +182,8 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        packbarcode: this.packBarcode,
+        packbarcode: this.packbarcode,
+        trayBarcode: this.traybarcode,
       };
       this.childPartData.forEach((element) => {
         const key = (element.key.split(' ').join('')).toLowerCase();
@@ -181,6 +191,39 @@ export default {
       });
       payload = { ...payload, ...this.torqueData };
       await this.saveBatteryPackAssemblyData(payload);
+    },
+    async validatePreviousMachine() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.packbarcode,
+      });
+      if (this.previousMachineStatus) {
+        // pack is ok in last station
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
+    async getTrayDetails() {
+      await this.fetchTrayDetails({
+        machinename: this.machinename,
+        traybarcode: this.traybarcode,
+        dayThreshold: this.dayThreshold,
+      });
+      if (this.trayDetails.traybarcode) {
+        // set child part details here
+      } else {
+        // invalid tray
+      }
     },
   },
 };

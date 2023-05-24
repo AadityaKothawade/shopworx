@@ -147,6 +147,7 @@ export default {
         padding-left: 10px;
         padding-top: 10px;
       }`,
+      dayThreshold: 10,
     };
   },
   mounted() {
@@ -502,7 +503,7 @@ export default {
     },
     async handleCellScanning(value, index) {
       if (value !== '') {
-        const records = await this.fetchCellDetails({ cellBarcode: value, index });
+        const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
         const record = records && records.length ? records[0] : {};
         const cellScaningListCopy = this.getCellScanningCopyList(
           index,
