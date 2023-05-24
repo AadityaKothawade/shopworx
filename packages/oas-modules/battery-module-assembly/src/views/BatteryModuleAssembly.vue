@@ -54,6 +54,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,

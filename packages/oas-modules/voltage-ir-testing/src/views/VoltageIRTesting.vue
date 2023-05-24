@@ -1,4 +1,8 @@
 <template>
+  <v-flex>
+    <template v-if="loading">
+      <v-progress-linear indeterminate></v-progress-linear>
+    </template>
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
@@ -45,7 +49,9 @@
       :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
+  </v-flex>
 </template>
+
 <script>
 import {
   mapState,

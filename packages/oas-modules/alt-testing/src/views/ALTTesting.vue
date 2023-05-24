@@ -56,13 +56,13 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
   mapMutations,
 } from 'vuex';
-
 import socketioclient from 'socket.io-client';
 import ALTTestResult from './ALTTestResult.vue';
 import ALTTestPhotos from './ALTTestPhotos.vue';
@@ -141,8 +141,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
-      'fetchInProgressPlanList',
-      'fetchALTImagesLink', 'getImage']),
+      'fetchInProgressPlanList', 'fetchALTImagesLink', 'getImage']),
     async saveData(isPassed) {
       const payloadList = [];
       this.altmasters.forEach((item) => {

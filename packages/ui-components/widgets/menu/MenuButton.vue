@@ -27,12 +27,5 @@ export default {
     items: Array,
     selectedItem: Object,
   },
-  data() {
-    return {
-      select: null,
-    };
-  },
-  mounted() {
-  },
 };
 </script>

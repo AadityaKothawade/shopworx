@@ -37,6 +37,8 @@ export default ({
       return false;
     },
     saveEOLRecordsData: async ({ dispatch, commit }, { payload }) => {
+      commit('setLoading', true);
+      commit('setCantestresult', []);
       const records = await dispatch(
         'element/postBulkRecords',
         {

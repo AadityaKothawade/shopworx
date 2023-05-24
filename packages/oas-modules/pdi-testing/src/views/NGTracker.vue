@@ -56,8 +56,6 @@
 
 export default {
   name: 'ng-tracker',
-  components: {
-  },
   props: {
     saveNGTracking: {
       type: Function,
@@ -73,7 +71,6 @@ export default {
   },
   data() {
     return {
-      select: null,
       rowItems: [{
         issueDescription: '',
         action: '',

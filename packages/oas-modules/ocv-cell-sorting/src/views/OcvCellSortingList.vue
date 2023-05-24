@@ -99,7 +99,6 @@ export default {
   },
   data() {
     return {
-      productCode: null,
       linename: null,
       assetid: null,
       endDate: (new Date(Date.now() - (new Date())
@@ -110,8 +109,7 @@ export default {
         .toISOString().substr(0, 10),
       startDateMenu: false,
       endDateMenu: false,
-      headers: [
-      ],
+      headers: [],
       cellProductionList: [],
       currentDate: new Date().toISOString().substr(0, 10),
     };
@@ -194,11 +192,6 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split('-');
       return `${year}-${month}-${day}`;
-    },
-    parseDate(date) {
-      if (!date) return null;
-      const [month, day, year] = date.split('/');
-      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
     handleButtonClick(inputRef) {
       const element = this.$refs[inputRef];
@@ -296,17 +289,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.checklistHeader {
-  background: green;
-  color: #fff;
-  width: 100%;
-  font-weight: bold;
-}
-
-.inputClass {
-  height: 45px;
-  margin: 0px;
-}
-</style>

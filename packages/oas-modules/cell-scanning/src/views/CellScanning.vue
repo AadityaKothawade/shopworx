@@ -1,4 +1,8 @@
 <template>
+  <v-flex>
+  <template v-if="loading">
+    <v-progress-linear indeterminate></v-progress-linear>
+  </template>
   <div v-if="!dialog">
     <v-dialog
       v-model="isSaveDialog"
@@ -98,7 +102,9 @@
     :message="$t('inProgrssPlanningErrorMessage')"
     :btnText="$t('okay')"
     :dialog="dialog"></Dialog>
+  </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -170,15 +176,15 @@ export default {
   computed: {
     ...mapState('calendar', ['businessTime']),
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
-      'planning', 'modulecellmaster',
-      'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster',
+      'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
+      'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
-      'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
+      'fetchLatestBarcode', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
       'updateInProgressBarcode', 'fetchLatestPackBarcode']),
@@ -671,19 +677,6 @@ export default {
       const validBatch = cellScaningList[0].cellBarcode.slice(12, 17);
       const newBatch = barcode.slice(12, 17);
       return { isValid: validBatch === newBatch, newBatch };
-    },
-    findColorCode(cell, result) {
-      let colorCode = '';
-      if (!result) {
-        colorCode = 'text-non-ocv';
-      } else if (result.gear === '') {
-        colorCode = 'text-non-gear';
-      } else if (!cell.isValidGear) {
-        colorCode = 'text-gear-not-ok';
-      } else if (cell.judgementresult !== 'OK') {
-        colorCode = 'text-result-not-ok';
-      }
-      return colorCode;
     },
     priority(cellInfo) {
       let cellClass = '';

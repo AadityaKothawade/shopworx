@@ -35,7 +35,7 @@
                       :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
-                    <EOLTestResult indexRef='Re Power Test' testResultMessage=''
+                    <EOLTestResult indexRef='Re Power Test'
                       :testResult="testResult" :isDetailed=false></EOLTestResult>
                   </v-card-text>
                 </v-col>
@@ -53,13 +53,13 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
   mapMutations,
 } from 'vuex';
-
 import EOLTestResult from './EOLTestResult.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
@@ -283,7 +283,6 @@ export default {
 </script>
 
 <style>
-
 .v-text-field__details {
   margin: 1px !important;
 }

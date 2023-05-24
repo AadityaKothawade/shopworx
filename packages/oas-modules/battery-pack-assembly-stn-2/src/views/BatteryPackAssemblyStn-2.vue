@@ -60,6 +60,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -167,7 +168,6 @@ export default {
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'fetchTrayDetails',
       'checkPreviousMachineStatus']),
     ...mapMutations('helper', ['setAlert']),
-
     skipClick() {
     },
     async doneClick() {

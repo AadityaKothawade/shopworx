@@ -27,11 +27,8 @@
 </template>
 
 <script>
-
 export default {
   name: 'sop',
-  components: {
-  },
   props: {
     title: String,
     imageList: Array,

@@ -19,9 +19,5 @@ export default {
   components: {
     QualityGate,
   },
-  data() {
-    return {
-    };
-  },
 };
 </script>

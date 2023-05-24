@@ -28,10 +28,7 @@ export default {
   name: 'child-part',
   props: {
     title: String,
-    childPartData: [],
+    childPartData: Array,
   },
 };
 </script>
-<style>
-
-</style>

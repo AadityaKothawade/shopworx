@@ -67,13 +67,11 @@
 </template>
 
 <script>
-
 export default {
   name: 'ocv-manual-cell-sorting-table',
   props: {
     onValueChange: Function,
     cellSortingList: Array,
-    currentIndex: Number,
   },
   created() {
     setTimeout(() => this.$refs.textFields[0].focus(), 1000);

@@ -11,7 +11,6 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
-    setChildPartData: set('childpart'),
     setTorqueData: set('torque'),
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),

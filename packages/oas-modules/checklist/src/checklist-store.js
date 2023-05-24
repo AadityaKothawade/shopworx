@@ -16,9 +16,7 @@ export default ({
   mutations: {
     setLoading: set('loading'),
     setChecklistType: set('checklistType'),
-    setChecklists: set('checklists'),
     setSelectedChecklist: set('selectedChecklist'),
-    setLastRefreshedAt: set('lastRefreshedAt'),
     setProductDetails: set('productDetails'),
     setAllChecklist: set('allChecklist'),
     setSavedChecklist: set('savedChecklist'),
@@ -27,6 +25,8 @@ export default ({
     fetchChecklist: async ({ dispatch, commit, rootState }) => {
       commit('setLoading', true);
       commit('setChecklistType', []);
+      commit('setSelectedChecklist', []);
+      commit('setAllChecklist', []);
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',

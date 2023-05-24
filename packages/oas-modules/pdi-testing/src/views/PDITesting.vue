@@ -89,6 +89,7 @@
   </div>
 </div>
 </template>
+
 <script>
 import {
   mapState,
@@ -184,11 +185,10 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
-    ...mapState('altTesting', ['altSaveMaster']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
-      'savePDICheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
+      'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
       'fetchPdiPrintingData']),
     ...mapMutations('helper', ['setAlert']),

@@ -45,6 +45,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -162,8 +163,6 @@ export default {
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();
-    },
-    skipClick() {
     },
     findQualityStatus() {
       let qulityStatus = true;
@@ -323,7 +322,6 @@ export default {
         }
       });
     },
-    printData() {},
     deleteRawFields(data) {
       delete data.date;
       delete data.linename;

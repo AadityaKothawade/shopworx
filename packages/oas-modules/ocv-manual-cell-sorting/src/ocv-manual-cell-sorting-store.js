@@ -5,20 +5,10 @@ export default ({
   state: {
     loading: false,
     cellGear: [],
-    cellBarcodes: [],
-    cellBarcodeMapping: {},
-    latestBarcode: {},
-    barcodedata: false,
-    ocvModuleList: [],
   },
   mutations: {
     setCellGear: set('cellGear'),
     setLoading: set('loading'),
-    setCellBarcodes: set('cellBarcodes'),
-    setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
-      state.cellBarcodes[index - 1] = cellBarcodeDetail;
-      state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
-    },
   },
   actions: {
     fetchCellGear: async ({ commit, dispatch }, linename) => {

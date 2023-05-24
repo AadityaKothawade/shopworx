@@ -51,6 +51,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -168,8 +169,6 @@ export default {
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();
-    },
-    skipClick() {
     },
     findQualityStatus() {
       let qulityStatus = true;

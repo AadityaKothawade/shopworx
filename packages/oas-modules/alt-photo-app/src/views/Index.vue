@@ -3,6 +3,7 @@
    <HomeView />
   </v-app>
 </template>
+
 <script>
 import HomeView from './HomeView.vue';
 
