@@ -18,7 +18,8 @@
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
                   </template>
-                  <v-date-picker v-model="startDate" no-title @input="startDateMenu = false">
+                  <v-date-picker v-model="startDate"
+                  no-title @input="startDateMenu = false">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -34,7 +35,8 @@
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                       s</v-text-field>
                   </template>
-                  <v-date-picker v-model="endDate" no-title @input="endDateMenu = false">
+                  <v-date-picker v-model="endDate"
+                  :max="currentDate" no-title @input="endDateMenu = false">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -111,6 +113,7 @@ export default {
       headers: [
       ],
       cellProductionList: [],
+      currentDate: new Date().toISOString().substr(0, 10),
     };
   },
   async created() {

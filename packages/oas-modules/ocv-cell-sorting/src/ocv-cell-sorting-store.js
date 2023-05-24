@@ -35,7 +35,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'ocv',
-          query: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<${endDate}`,
+          query: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}`,
         },
         { root: true },
       );
