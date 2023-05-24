@@ -155,7 +155,11 @@ export default {
       value: 'judgementresult',
       sortable: true,
     }];
-    this.cellProductionList = this.cellSortingList;
+    this.cellProductionList = this.cellSortingList
+      .map((cellItem) => ({
+        ...cellItem, // Association, same as Object.assign
+        strDate: this.geStrDate(cellItem.date),
+      }));
   },
   computed: {
     ...mapState('ocvCellSorting', ['loading', 'cellSortingList', 'cellGear']),
