@@ -124,7 +124,11 @@ export default {
     await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
-      value: 'strDate',
+      value: 'date',
+      sortable: true,
+    }, {
+      text: 'DateTime',
+      value: 'datetime',
       sortable: true,
     }, {
       text: 'Machine Name',
@@ -158,7 +162,7 @@ export default {
     this.cellProductionList = this.cellSortingList
       .map((cellItem) => ({
         ...cellItem, // Association, same as Object.assign
-        strDate: this.geStrDate(cellItem.date),
+        date: this.geStrDate(cellItem.date),
       }));
   },
   computed: {
@@ -179,7 +183,7 @@ export default {
       this.cellProductionList = this.cellSortingList
         .map((cellItem) => ({
           ...cellItem, // Association, same as Object.assign
-          strDate: this.geStrDate(cellItem.date),
+          date: this.geStrDate(cellItem.date),
         }));
     },
     geStrDate(date) {
