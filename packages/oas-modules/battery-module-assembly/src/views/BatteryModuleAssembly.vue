@@ -88,6 +88,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -135,12 +136,36 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque']),
+    ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque',
+      'previousMachineStatus']),
   },
   methods: {
     ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
+      'checkPreviousMachineStatus']),
     skipClick() {
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // OK or BYPASS
+        this.getModuleTorque();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
     },
     async doneClick() {
       await this.saveAllTorqueData(this.torqueAllData);

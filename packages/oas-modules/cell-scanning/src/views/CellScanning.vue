@@ -274,14 +274,14 @@ export default {
         const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
         cells.forEach((cell) => {
           let item = {
+            linename: this.linename,
+            machinename: this.machinename,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
             customer: this.plan.customer,
             model: this.plan.model,
             variant: this.plan.variant,
-            machinename: this.plan.machinename,
             assetid: this.plan.assetid,
-            linename: this.plan.linename,
             packbarcode: this.moduleBarcodeList.packbarcode,
             modulebarcode: this.moduleBarcodeList.modulebarcode,
             status: cell.judgementresult,
@@ -345,7 +345,7 @@ export default {
       }
       let { packbarcode, serialnumber } = latestBarcodeInfo;
       const {
-        companycode, batterytypedescription, moduledescription, plantcode, stagecode,
+        companymodulecode, batterytypedescription, moduledescription, plantcode, stagecode,
       } = this.plan;
       this.moduleBarcodeList = {};
       const saveBarcodeArr = [];
@@ -364,7 +364,7 @@ export default {
         }
       }
       const obj = {
-        companycode,
+        companymodulecode,
         productcode: this.productTypeMaster.productcode,
         batterycode: batterytypedescription,
         modulecode,
@@ -480,7 +480,7 @@ export default {
       if (!cell) {
         errorMessage = 'CELL_NOT_FOUND';
       } else if (!cell.isValidBatch) {
-        errorMessage = 'INVALID_BATCH';
+        // errorMessage = 'INVALID_BATCH';
       } else if (!cell.isValidGear) {
         errorMessage = 'INVALID_GEAR';
       }
@@ -583,7 +583,21 @@ export default {
       this.cellFilledInCurrentModule = filterList.length;
       this.countTotalFiledCell();
     },
-    deleteRawFields(data) {
+    deleteRawFields(data, isPlan) {
+      if (isPlan) {
+        delete data.scheduledstart;
+        delete data.scheduledend;
+        delete data.starred;
+        delete data.trial;
+        delete data.sortindex;
+        delete data.status;
+        delete data.delaytime;
+        delete data.activecavity;
+        delete data.plannedquantity;
+        delete data.stdcycletime;
+        delete data.remark;
+        delete data.linestdcycletime;
+      }
       delete data._id;
       delete data.date;
       delete data.linename;
@@ -663,15 +677,25 @@ export default {
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
-      } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
-        cellClass = 'judgementresult-not-ok';
-        cellInfo.isInValid = true;
-      } else if (cellInfo.multipleBatches > 1) {
-        cellClass = 'multiple-batches';
-        cellInfo.isInValid = true;
       } else if (cellInfo.isDuplicateCell) {
         cellClass = 'duplicate-cell';
         cellInfo.isInValid = true;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Duplicate Cell',
+        });
+      } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
+        cellClass = 'judgementresult-not-ok';
+        cellInfo.isInValid = true;
+      } else if (cellInfo.multipleBatches > 3) {
+        cellClass = 'multiple-batches';
+        cellInfo.isInValid = true;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'More than 3 batches scanned',
+        });
       } else if (!cellInfo.isValidGear) {
         cellClass = 'not-match-with-first-cell';
         cellInfo.isInValid = true;

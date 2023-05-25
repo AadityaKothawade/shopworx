@@ -7,12 +7,14 @@ export default ({
     loading: false,
     torque: [],
     planning: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
     setChildPartData: set('childpart'),
     setTorqueData: set('torque'),
     setPlanning: set('planning'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchTorqueData: async ({ dispatch, commit }, payload) => {
@@ -79,5 +81,32 @@ export default ({
       { root: true },
     );
     return created;
+  },
+  checkPreviousMachineStatus: async ({ dispatch, commit }, {
+    elementName, machinename, key, barcode,
+  }) => {
+    commit('setLoading', true);
+    commit('setPreviousMachineStatus', {});
+    const records = await dispatch(
+      'element/getRecords',
+      {
+        elementName,
+        query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+      },
+      { root: true },
+    );
+    let result = { qualityresult: false };
+    if (records && records.length) {
+      if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+        result = { ...records[0], ...result };
+        result.qualityresult = true;
+      }
+      commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return true;
+    }
+    commit('setPreviousMachineStatus', result);
+    commit('setLoading', false);
+    return false;
   },
 });

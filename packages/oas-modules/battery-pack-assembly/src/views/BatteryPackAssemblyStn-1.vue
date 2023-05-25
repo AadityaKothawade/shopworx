@@ -162,6 +162,28 @@ export default {
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
     skipClick() {
     },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // OK or BYPASS
+        this.getModuleTorque();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
     async doneClick() {
       await this.saveAllTorqueData(this.torqueAllData);
       let payload = {};

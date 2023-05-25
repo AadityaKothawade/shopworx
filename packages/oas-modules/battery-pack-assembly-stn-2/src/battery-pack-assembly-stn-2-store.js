@@ -134,7 +134,6 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
       elementName, machinename, key, barcode,
     }) => {

@@ -95,65 +95,67 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_virtesting', (data) => {
-        if (data.status === 'disconnected') {
-          this.isConnectedToDevice = false;
-          console.log('Please check the V/IR Tester device connected to system or not!!!');
-          return;
-        }
-        this.isConnectedToDevice = true;
-        if (!this.isComplete || this.changeValueIndex !== null) {
-          const today = new Date();
-          let month = today.getMonth() + 1;
-          month = month < 10 ? `0${month}` : month;
-          let date = today.getDate();
-          date = date < 10 ? `0${date}` : date;
-          const dateStr = `${today.getFullYear()}-${month}-${date} `;
-          const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-          const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
-          && data.voltage < this.selectedModuleItem.virmaxvoltage)
-            ? ConstantString.OK : ConstantString.NOTOK;
-          const tempCheckPointData = {
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            machinename: this.plan.machinename,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            packbarcode: this.moduleBarCode.packbarcode,
-            modulebarcode: this.moduleBarCode.modulebarcode,
-            status: voltageStatus,
-            voltage: data.voltage,
-            resistance: data.resistance,
-            datetime: dateStr + timeStr,
-            checkpointnumber: this.moduleCheckPointdata.length + 1,
-            modulename: this.selectedModuleItem.modulename,
-            moduleorder: this.selectedModuleItem.moduleorder,
-          };
-          if (this.changeValueIndex !== null) {
-            this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
-            this.moduleCheckPointdata = [...this.moduleCheckPointdata];
-            this.changeValueIndex = null;
-          } else {
-            this.moduleCheckPointdata.push(tempCheckPointData);
+        if (data.linename === this.linename && data.machinename === this.machinename) {
+          if (data.status === 'disconnected') {
+            this.isConnectedToDevice = false;
+            console.log('Please check the V/IR Tester device connected to system or not!!!');
+            return;
           }
-        } else if (this.isComplete && !this.disabledSaveButton) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Please save checkpoint data',
-          });
-        } else {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Please scan another module barcode',
-          });
-        }
-        if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
-          this.isComplete = true;
-          this.disabledSaveButton = false;
+          this.isConnectedToDevice = true;
+          if (!this.isComplete || this.changeValueIndex !== null) {
+            const today = new Date();
+            let month = today.getMonth() + 1;
+            month = month < 10 ? `0${month}` : month;
+            let date = today.getDate();
+            date = date < 10 ? `0${date}` : date;
+            const dateStr = `${today.getFullYear()}-${month}-${date} `;
+            const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+            const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
+            && data.voltage < this.selectedModuleItem.virmaxvoltage)
+              ? ConstantString.OK : ConstantString.NOTOK;
+            const tempCheckPointData = {
+              planid: this.plan.planid,
+              lineplanid: this.plan.lineplanid,
+              customer: this.plan.customer,
+              model: this.plan.model,
+              variant: this.plan.variant,
+              machinename: this.plan.machinename,
+              assetid: this.plan.assetid,
+              linename: this.plan.linename,
+              packbarcode: this.moduleBarCode.packbarcode,
+              modulebarcode: this.moduleBarCode.modulebarcode,
+              status: voltageStatus,
+              voltage: data.voltage,
+              resistance: data.resistance,
+              datetime: dateStr + timeStr,
+              checkpointnumber: this.moduleCheckPointdata.length + 1,
+              modulename: this.selectedModuleItem.modulename,
+              moduleorder: this.selectedModuleItem.moduleorder,
+            };
+            if (this.changeValueIndex !== null) {
+              this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
+              this.moduleCheckPointdata = [...this.moduleCheckPointdata];
+              this.changeValueIndex = null;
+            } else {
+              this.moduleCheckPointdata.push(tempCheckPointData);
+            }
+          } else if (this.isComplete && !this.disabledSaveButton) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Please save checkpoint data',
+            });
+          } else {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Please scan another module barcode',
+            });
+          }
+          if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
+            this.isComplete = true;
+            this.disabledSaveButton = false;
+          }
         }
       });
     } else {
@@ -263,8 +265,7 @@ export default {
             }
           });
         });
-        // disabled logic for previous machine validation
-        if (false && invalidModuleList !== []) {
+        if (invalidModuleList !== []) {
           let errorMessage = '';
           if (invalidModuleList.length === 1) {
             errorMessage = `${invalidModuleList} is invalid module`;
