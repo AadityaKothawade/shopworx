@@ -272,6 +272,7 @@ export default {
         const dateStr = `${today.getFullYear()}-${month}-${date} `;
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
         const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
+        let isInValid = false;
         cells.forEach((cell) => {
           let item = {
             linename: this.linename,
@@ -290,10 +291,22 @@ export default {
             modulename: this.moduleList[this.selectedItem.index].modulename,
             moduleorder: this.moduleList[this.selectedItem.index].moduleorder,
           };
+          if (!isInValid) {
+            isInValid = cell.isInValid;
+          }
           // TODO remove fields from above payload
           item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
           cellPayload.push(item);
         });
+        // TODO 
+        if (isInValid) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Please correct Invalid Cell',
+          });
+          return;
+        }
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
           this.setAlert({

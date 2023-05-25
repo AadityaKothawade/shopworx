@@ -245,13 +245,21 @@ export default {
     },
     async getModule() {
       await this.fetchModuleBarcode(this.modulebarcode);
+      if (!this.moduleBarCode.packbarcode) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Module not processed in previous Machine',
+        });
+        return;
+      }
       await this.fetchModuleCheckPointList({
         linename: this.moduleBarCode.linename,
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
       });
       if (this.packbarcode === '') {
-        this.packbarcode = this.moduleBarCode.packbarcod;
+        this.packbarcode = this.moduleBarCode.packbarcode;
         await this.fetchAllModules({
           siteid: this.moduleBarCode.siteId,
           packbarcodeVal: this.moduleBarCode.packbarcode,
@@ -279,7 +287,7 @@ export default {
           });
         }
       }
-      if (this.packbarcode !== this.moduleBarCode.packbarcod) {
+      if (this.packbarcode !== this.moduleBarCode.packbarcode) {
         console.log('Pack barcode is not same as previous');
       }
       this.getData();
