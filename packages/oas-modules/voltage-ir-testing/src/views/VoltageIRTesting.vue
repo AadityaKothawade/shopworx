@@ -129,6 +129,7 @@ export default {
             datetime: dateStr + timeStr,
             checkpointnumber: this.moduleCheckPointdata.length + 1,
             modulename: this.selectedModuleItem.modulename,
+            moduleorder: this.selectedModuleItem.moduleorder,
           };
           if (this.changeValueIndex !== null) {
             this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
@@ -262,7 +263,8 @@ export default {
             }
           });
         });
-        if (invalidModuleList !== []) {
+        // disabled logic for previous machine validation
+        if (false && invalidModuleList !== []) {
           let errorMessage = '';
           if (invalidModuleList.length === 1) {
             errorMessage = `${invalidModuleList} is invalid module`;
