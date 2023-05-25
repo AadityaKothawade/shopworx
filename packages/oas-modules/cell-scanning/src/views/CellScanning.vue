@@ -298,7 +298,7 @@ export default {
           item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
           cellPayload.push(item);
         });
-        // TODO 
+        // TODO
         if (isInValid) {
           this.setAlert({
             show: true,

@@ -157,23 +157,23 @@ export default {
 }
 
 .gear-not-in-ocv input {
-  color: rgb(128, 0, 0) !important;
+  color: #FF0000 !important;
 }
 
 .judgementresult-not-ok input {
-  color: rgb(19, 0, 128) !important;
+  color: #FFA500 !important;
 }
 
 .duplicate-cell input {
-  color: rgb(209, 212, 189) !important;
+  color: #800000 !important;
 }
 
 .not-match-with-first-cell input {
-  color: rgb(56, 50, 50) !important;
+  color: blueviolet !important;
 }
 
 .multiple-batches input {
-  color: rgb(243, 13, 216) !important;
+  color: #FFFF00 !important;
 }
 
 .ok-cell input {
