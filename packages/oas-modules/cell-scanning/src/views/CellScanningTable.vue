@@ -73,6 +73,13 @@ export default {
   destroyed() {
     window.removeEventListener('resize', this.handleResize);
   },
+  watch: {
+    selectedModule(newValue, oldValue) {
+      if (newValue !== oldValue) {
+        this.$refs.textFields[0].focus();
+      }
+    },
+  },
   methods: {
     handleResize() {
       this.window.width = window.innerWidth;

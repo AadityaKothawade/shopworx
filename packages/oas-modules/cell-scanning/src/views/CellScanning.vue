@@ -142,6 +142,8 @@ export default {
       cellFilledInCurrentModule: 0,
       totalCellAlleModule: 0,
       filledCellAlleModule: 0,
+      oldScanCellCount: 0,
+      isInCompletePack: false,
       latestBarcodeData: {},
       tableStyle: `
       .br {
@@ -230,13 +232,14 @@ export default {
           this.filledCellAlleModule = 0;
           this.inprogressCompleteModule = 1;
           [this.selectedItem] = this.moduleList;
+          this.isInCompletePack = false;
         } else {
           this.inprogressCompleteModule = 1;
           this.modulecellmaster.forEach((module, index) => {
             cellCount += module.numberofcells;
             if (module.moduleorder <= this.latestBarcode.moduleorder) {
               this.inprogressCompleteModule += 1;
-              this.filledCellAlleModule += module.numberofcells;
+              this.oldScanCellCount += module.numberofcells;
               this.moduleList.push({
                 ...{
                   isFilled: true,
@@ -254,6 +257,8 @@ export default {
               });
             }
           });
+          this.filledCellAlleModule = this.oldScanCellCount;
+          this.isInCompletePack = true;
           this.selectedItem = this.moduleList[this.latestBarcode.moduleorder];
         }
         this.cellCountPerModule = this.selectedItem?.numberofcells;
@@ -492,7 +497,15 @@ export default {
       this.isSaveEnable = isSaveBtn;
     },
     countTotalFiledCell() {
-      this.filledCellAlleModule += 1;
+      let count = 0;
+      if (this.isInCompletePack) {
+        count = this.oldScanCellCount;
+      }
+      this.moduleWiseCellScaningList.forEach((cellList) => {
+        const filterList = cellList.filter((cellScan) => cellScan.cellBarcode !== '');
+        count += filterList.length;
+      });
+      this.filledCellAlleModule = count;
     },
     validateCell(cell) {
       let errorMessage = null;
