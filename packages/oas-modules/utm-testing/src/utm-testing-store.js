@@ -38,7 +38,7 @@ export default ({
       const records = await dispatch(
         'element/uploadFiles',
         {
-          elementName: 'canfiles',
+          elementName: 'files',
           payload: filePayload,
         },
         { root: true },
