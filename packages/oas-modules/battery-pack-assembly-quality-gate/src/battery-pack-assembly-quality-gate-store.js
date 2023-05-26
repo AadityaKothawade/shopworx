@@ -11,6 +11,7 @@ export default ({
     previousMachineStatus: {},
     savedCheckListData: [],
     batteryPackMaster: [],
+    latestBatteryPackBarcode: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -21,6 +22,7 @@ export default ({
     setPreviousMachineStatus: set('previousMachineStatus'),
     setSavedCheckListData: set('savedCheckListData'),
     setBatteryPackMaster: set('batteryPackMaster'),
+    setLatestBatteryPackBarcode: set('latestBatteryPackBarcode'),
   },
   actions: {
     clearSavedCheckList: async ({ commit }) => {
@@ -219,6 +221,27 @@ export default ({
       );
       if (records && records.length) {
         commit('setBatteryPackMaster', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+
+    fetchLatestBatteryPackBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setLatestBatteryPackBarcode', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackbarcodedata',
+          query:
+          `?query=linename=="${payload.linename}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLatestBatteryPackBarcode', records);
         commit('setLoading', false);
         return true;
       }
