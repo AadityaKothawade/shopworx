@@ -61,7 +61,7 @@ export default ({
       const records = await dispatch(
         'element/postRecord',
         {
-          elementName: 'utmmaster',
+          elementName: 'utmresult',
           payload,
         },
         { root: true },
