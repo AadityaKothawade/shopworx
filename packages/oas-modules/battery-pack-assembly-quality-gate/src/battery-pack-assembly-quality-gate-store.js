@@ -8,8 +8,9 @@ export default ({
     planning: {},
     checkListData: [],
     submitedResult: [],
-    previousMachineStatus: [],
+    previousMachineStatus: {},
     savedCheckListData: [],
+    batteryPackMaster: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -19,6 +20,7 @@ export default ({
     setSubmitedResult: set('submitedResult'),
     setPreviousMachineStatus: set('previousMachineStatus'),
     setSavedCheckListData: set('savedCheckListData'),
+    setBatteryPackMaster: set('batteryPackMaster'),
   },
   actions: {
     clearSavedCheckList: async ({ commit }) => {
@@ -58,10 +60,11 @@ export default ({
         },
         { root: true },
       );
-      let result = false;
+      let result = { qualityresult: false };
       if (records && records.length) {
         if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
-          result = true;
+          result = { ...records[0], ...result };
+          result.qualityresult = true;
         }
         commit('setPreviousMachineStatus', result);
         commit('setLoading', false);
@@ -196,6 +199,26 @@ export default ({
       );
       if (records && records.length) {
         commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchBatteryPackMaster: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setBatteryPackMaster', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackbarcodemaster',
+          query:
+          `?query=linename=="${payload.linename}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setBatteryPackMaster', records);
         commit('setLoading', false);
         return true;
       }
