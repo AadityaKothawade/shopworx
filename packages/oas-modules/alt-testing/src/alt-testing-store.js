@@ -1,5 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import FileService from '@shopworx/services/api/file.service';
+import _ from 'underscore';
 
 export default ({
   namespaced: true,
@@ -9,6 +10,7 @@ export default ({
     altImages: [],
     altSaveMaster: [],
     planning: {},
+    torque: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -16,6 +18,7 @@ export default ({
     setALTImages: set('altImages'),
     setALTSaveMaster: set('altSaveMaster'),
     setPlanning: set('planning'),
+    setTorqueData: set('torque'),
   },
   actions: {
     fetchALTMasters: async ({ dispatch, commit }, payload) => {
@@ -95,6 +98,39 @@ export default ({
     getImage: async (a, downloadLink) => {
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
+    },
+    fetchTorqueData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setTorqueData', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'torquemaster',
+          query: `?query=machinename=="${payload}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const sortBySequence = _.chain(records)
+          .sortBy('sequence')
+          .value();
+        commit('setTorqueData', sortBySequence);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    saveAllTorqueData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'torquedata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
     },
   },
 });
