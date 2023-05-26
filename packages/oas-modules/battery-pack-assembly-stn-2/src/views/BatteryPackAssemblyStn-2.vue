@@ -14,7 +14,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packbarcode" @change="validatePreviousMachine()">
+                outlined dense v-model="packbarcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('trayBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
@@ -192,7 +192,7 @@ export default {
       payload = { ...payload, ...this.torqueData };
       await this.saveBatteryPackAssemblyData(payload);
     },
-    async validatePreviousMachine() {
+    async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;

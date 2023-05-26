@@ -92,6 +92,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -136,13 +137,36 @@ export default {
     }
   },
   computed: {
-    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages']),
+    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages',
+      'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
-      'fetchALTImagesLink', 'getImage']),
+      'fetchALTImagesLink', 'getImage', 'checkPreviousMachineStatus']),
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // OK or BYPASS
+        await this.getALTMaster();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
     async saveData(isPassed) {
       const payloadList = [];
       this.altmasters.forEach((item) => {

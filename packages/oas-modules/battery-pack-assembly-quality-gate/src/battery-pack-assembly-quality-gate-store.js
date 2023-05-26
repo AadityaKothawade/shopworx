@@ -49,7 +49,7 @@ export default ({
       elementName, machinename, key, barcode,
     }) => {
       commit('setLoading', true);
-      commit('setPreviousMachineStatus', []);
+      commit('setPreviousMachineStatus', {});
       const records = await dispatch(
         'element/getRecords',
         {
@@ -60,7 +60,7 @@ export default ({
       );
       let result = false;
       if (records && records.length) {
-        if (records[0].qualityresult === 'OK') {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
           result = true;
         }
         commit('setPreviousMachineStatus', result);
