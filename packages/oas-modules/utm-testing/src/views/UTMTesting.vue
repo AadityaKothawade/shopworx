@@ -130,6 +130,7 @@ export default {
             dispmm: maxLoadObj['disp. mm'],
             utmload: maxLoadObj['load kn'],
             timeinsec: maxLoadObj['time sec.\r'],
+            minvalue: this.utmmaster[0].minvalue,
             qualityresult: maxLoadObj['load kn'] > this.utmmaster[0].minvalue ? 'OK' : 'NG',
             file1_id: this.filesData[1].id,
             file2_id: this.filesData[2].id,
