@@ -105,7 +105,7 @@ export default {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
-      'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
+      'clearSavedCheckList', 'updateCheckListStatusToSubmit', 'fetchBatteryPackMaster']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
       const {
@@ -117,7 +117,7 @@ export default {
         key: barcodekey,
         barcode: this.barcode,
       });
-      if (this.previousMachineStatus) {
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {
@@ -328,7 +328,9 @@ export default {
         }
       });
     },
-    printData() {},
+    async printData() {
+      await this.fetchBatteryPackMaster({ linename: this.linename });
+    },
     deleteRawFields(data) {
       delete data.date;
       delete data.linename;

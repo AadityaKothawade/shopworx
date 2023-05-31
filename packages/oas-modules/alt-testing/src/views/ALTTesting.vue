@@ -172,6 +172,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -248,13 +249,14 @@ export default {
     }
   },
   computed: {
-    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque']),
+    ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque',
+      'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
-      'fetchInProgressPlanList', 'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
-      'saveAllTorqueData']),
+      'fetchInProgressPlanList',
+      'fetchALTImagesLink', 'getImage']),
     async saveData(isPassed) {
       await this.saveAllTorqueData(this.torqueAllData);
       const payloadList = [];

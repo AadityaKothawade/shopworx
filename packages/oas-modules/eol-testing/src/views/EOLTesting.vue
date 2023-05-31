@@ -246,6 +246,7 @@ export default {
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+          qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
