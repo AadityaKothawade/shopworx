@@ -1,8 +1,12 @@
 <template>
+  <v-flex>
+    <template v-if="loading">
+      <v-progress-linear indeterminate></v-progress-linear>
+    </template>
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="3" sm="12">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
@@ -15,11 +19,11 @@
               </v-col>
             </v-row>
             <v-row>
-              <v-img max-height="150" max-width="225" class="mb-5"
+              <v-img max-height="120" max-width="200" class="mb-5"
                 src="./../../public/sop_diagram.png"></v-img>
             </v-row>
           </v-col>
-          <v-col cols="12" md="9" sm="12"
+          <v-col cols="12" md="10" sm="8"
           v-show="Object.keys( selectedModuleItem ).length != 0">
             <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
@@ -45,7 +49,9 @@
       :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
+  </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -298,9 +304,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.v-text-width {
-  max-width: 250px;
-}
-</style>

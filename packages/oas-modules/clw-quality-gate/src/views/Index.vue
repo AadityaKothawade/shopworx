@@ -19,9 +19,5 @@ export default {
   components: {
     CLWQualityGate,
   },
-  data() {
-    return {
-    };
-  },
 };
 </script>

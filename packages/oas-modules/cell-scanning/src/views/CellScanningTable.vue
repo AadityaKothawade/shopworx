@@ -54,7 +54,6 @@ export default {
   name: 'cell-scanning-table',
   props: {
     selectedModule: Object,
-    rowNo: Number,
     onValueChange: Function,
     cellScaningList: Array,
   },
@@ -73,6 +72,13 @@ export default {
   },
   destroyed() {
     window.removeEventListener('resize', this.handleResize);
+  },
+  watch: {
+    selectedModule(newValue, oldValue) {
+      if (newValue !== oldValue) {
+        this.$refs.textFields[0].focus();
+      }
+    },
   },
   methods: {
     handleResize() {

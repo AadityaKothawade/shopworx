@@ -7,9 +7,8 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="3" sm="4">
-            <strong>{{ $t('pdiTesting') }}</strong>
-            <pre><strong>{{ $t('batteryPack') }}</strong></pre>
+          <v-col cols="3" md="2" sm="4">
+            <span><strong>{{ $t('batteryPack') }}</strong></span>
             <v-text-field class="v-text-width mr-3"
               @change = 'getBatteryPack($event)'
               outlined dense>
@@ -21,7 +20,7 @@
                   {{ $t('print') }}
                 </v-btn>
           </v-col>
-          <v-col cols="12" md="9" sm="12">
+          <v-col cols="12" md="10" sm="8">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -89,6 +88,7 @@
   </div>
 </div>
 </template>
+
 <script>
 import {
   mapState,
@@ -184,11 +184,10 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
-    ...mapState('altTesting', ['altSaveMaster']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
-      'savePDICheckMaster', 'fetchPdiNGTestingMasters', 'savePdiNGTrackingMasters',
+      'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
       'fetchPdiPrintingData']),
     ...mapMutations('helper', ['setAlert']),

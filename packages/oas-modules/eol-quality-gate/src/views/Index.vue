@@ -19,9 +19,5 @@ export default {
   components: {
     EOLQualityGate,
   },
-  data() {
-    return {
-    };
-  },
 };
 </script>

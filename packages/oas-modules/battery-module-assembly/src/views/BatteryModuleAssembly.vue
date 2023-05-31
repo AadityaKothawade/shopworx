@@ -6,11 +6,8 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="4" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
-              <v-col cols="12">
-                <strong>{{ $t('batteryModuleAssembly') }}</strong>
-              </v-col>
               <v-col cols="12">
                 <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
@@ -22,7 +19,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="8" sm="12">
+          <v-col cols="12" md="10" sm="8">
             <v-row>
               <v-col class="pb-0">
                 <v-row>
@@ -54,6 +51,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,

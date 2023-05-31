@@ -84,7 +84,6 @@
 </template>
 
 <script>
-
 export default {
   name: 'visual-check',
   props: {
@@ -102,12 +101,6 @@ export default {
       type: String,
       default: '',
     },
-  },
-  data() {
-    return {
-    };
-  },
-  methods: {
   },
 };
 </script>

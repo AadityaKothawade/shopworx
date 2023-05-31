@@ -8,12 +8,12 @@
     <v-card-text class="font-weight-bold">
       <v-row>
         <v-col cols="3" md="2" sm="3">
-          <uploadFileButton :indexRef="indexRef" :canId="canId"
+          <UploadFileButton :indexRef="indexRef" :canId="canId"
           :isEnable="barcode !== ''"
-          :handleFileImport="handleFileImport"></uploadFileButton>
-          <viewButton class="mt-2" :indexRef="indexRef"
+          :handleFileImport="handleFileImport"></UploadFileButton>
+          <ViewButton class="mt-2" :indexRef="indexRef"
           :isEnable="isFileUploaded" :canmasters="canmasters"
-          :barcode="barcode"></viewButton>
+          :barcode="barcode"></ViewButton>
         </v-col>
         <v-col cols="12" md="10" sm="12">
           <v-row class="mb-0 mt-0 pb-0 pt-0">
@@ -58,20 +58,19 @@
 </template>
 
 <script>
-import uploadFileButton from './UploadButton.vue';
-import viewButton from './ViewButton.vue';
+import UploadFileButton from './UploadButton.vue';
+import ViewButton from './ViewButton.vue';
 
 export default {
   name: 'pdi-can-test-result',
   components: {
-    uploadFileButton,
-    viewButton,
+    UploadFileButton,
+    ViewButton,
   },
   props: {
     canmasters: {
       type: Array,
     },
-    testResultMessage: String,
     testResult: Boolean,
     indexRef: {
       type: String,
@@ -92,13 +91,6 @@ export default {
       type: Boolean,
       default: false,
     },
-  },
-  data() {
-    return {
-      select: null,
-    };
-  },
-  methods: {
   },
 };
 </script>

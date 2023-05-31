@@ -36,7 +36,6 @@
 </template>
 
 <script>
-
 export default {
   name: 'alt-test-photos',
   props: {
@@ -45,9 +44,5 @@ export default {
     buttonText: String,
     isLoad: Boolean,
   },
-  data() {
-    return {};
-  },
-  methods: {},
 };
 </script>

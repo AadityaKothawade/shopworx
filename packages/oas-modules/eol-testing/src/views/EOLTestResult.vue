@@ -71,7 +71,6 @@ export default {
     canmasters: {
       type: Array,
     },
-    testResultMessage: String,
     testResult: {
       type: Object,
     },
@@ -98,13 +97,6 @@ export default {
       type: Boolean,
       default: false,
     },
-  },
-  data() {
-    return {
-      select: null,
-    };
-  },
-  methods: {
   },
 };
 </script>

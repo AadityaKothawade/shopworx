@@ -65,7 +65,6 @@
 </template>
 
 <script>
-
 export default {
   name: 'check-list',
   props: {
@@ -83,12 +82,6 @@ export default {
     saveCheckList: {
       type: Function,
     },
-  },
-  data() {
-    return {
-    };
-  },
-  methods: {
   },
 };
 </script>

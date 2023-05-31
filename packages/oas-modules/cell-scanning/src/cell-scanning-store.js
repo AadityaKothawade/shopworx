@@ -25,10 +25,8 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
-    setCellBarcodes: set('cellBarcodes'),
     setLatestBarcodes: set('latestBarcode'),
     setBarcodedata: set('barcodedata'),
-    setOcvModuleList: set('ocvModuleList'),
     setPlanning: set('planning'),
     setModulecellmaster: set('modulecellmaster'),
     setProductTypeMaster: set('productTypeMaster'),

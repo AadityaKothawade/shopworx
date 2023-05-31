@@ -47,11 +47,11 @@
     </v-card>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
-  mapMutations,
 } from 'vuex';
 import UploadButton from './UploadButton.vue';
 import ViewButton from './ViewButton.vue';
@@ -61,11 +61,9 @@ export default {
   data() {
     return {
       linename: null,
-      batteryPackBarCode: '',
       assetid: '',
       filesData: {},
       isPassed: null,
-      isShow: true,
     };
   },
   components: {
@@ -82,7 +80,6 @@ export default {
     ...mapState('utmTesting', ['loading', 'utmmaster', 'fileData']),
   },
   methods: {
-    ...mapMutations('helper', ['setAlert']),
     ...mapActions('utmTesting', ['fetchUTMMaster', 'postFileData', 'uploadFileId']),
     async handleFileImport(inputRef, uploadedFile) {
       const file = uploadedFile.target.files[0];

@@ -1,5 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import FileService from '@shopworx/services/api/file.service';
+import _ from 'underscore';
 
 export default ({
   namespaced: true,
@@ -10,6 +11,7 @@ export default ({
     altSaveMaster: [],
     planning: {},
     previousMachineStatus: {},
+    torque: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -18,6 +20,7 @@ export default ({
     setALTSaveMaster: set('altSaveMaster'),
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
+    setTorqueData: set('torque'),
   },
   actions: {
     fetchALTMasters: async ({ dispatch, commit }, payload) => {
@@ -123,6 +126,39 @@ export default ({
       commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
+    },
+    fetchTorqueData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setTorqueData', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'torquemaster',
+          query: `?query=machinename=="${payload}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const sortBySequence = _.chain(records)
+          .sortBy('sequence')
+          .value();
+        commit('setTorqueData', sortBySequence);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    saveAllTorqueData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'torquedata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
     },
   },
 });
