@@ -256,7 +256,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
-      'fetchALTImagesLink', 'getImage']),
+      'fetchALTImagesLink', 'getImage', 'fetchTorqueData']),
     async saveData(isPassed) {
       await this.saveAllTorqueData(this.torqueAllData);
       const payloadList = [];
