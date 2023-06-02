@@ -43,6 +43,14 @@
           </v-col>
         </v-row>
       </v-card-text>
+      <div id="print" class="d-none d-print-block">
+      <div class="qr">
+        <qr-code :text="batterypackbarcode" :size=50></qr-code>
+      </div>
+      <div class="br">
+        <Barcode :value="batterypackbarcode" :width=1.1 :height=50></Barcode>
+      </div>
+    </div>
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
@@ -58,6 +66,8 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -68,6 +78,7 @@ export default {
     MenuButton,
     Checklist,
     Dialog,
+    Barcode,
   },
   data() {
     return {
@@ -79,7 +90,21 @@ export default {
       dialog: false,
       machinename: null,
       isPreviousMachineOk: '',
+      batterypackbarcode: '',
+      tableStyle: `
+      .br {
+        float: left;
+      }
+
+      .qr {
+        float: left;
+        padding-left: 10px;
+        padding-top: 10px;
+      }`,
     };
+  },
+  mounted() {
+    this.print = new Printd();
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
@@ -266,6 +291,8 @@ export default {
             machinename: this.machinename, barcode: this.barcode,
           });
         }
+        // TODO Print QR/ Barcode
+        // this.printData();
         this.resetCheckList();
         this.setAlert({
           show: true,
@@ -324,7 +351,9 @@ export default {
         batterypackbarcode: finalBatteryPackbarcode,
         assetid: this.machineDetails.assetid,
       };
+      this.batterypackbarcode = finalBatteryPackbarcode;
       await this.createBatteryPackBarcode(barcodePayload);
+      setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     checkListPayload(value, inputValue, status) {
       return {
