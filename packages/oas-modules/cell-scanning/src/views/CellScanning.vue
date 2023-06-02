@@ -356,7 +356,7 @@ export default {
       });
       const latestBarcodeInfo = this.latestBarcode.packbarcode
         ? this.latestBarcode : { serialnumber: 0 };
-      if (this.latestPackBarcode.year !== +year) {
+      if (this.latestPackBarcode && this.latestPackBarcode.year !== +year) {
         // generate new pack barcode from start of the year
         latestBarcodeInfo.packbarcode = 0;
         latestBarcodeInfo.serialnumber = 0;

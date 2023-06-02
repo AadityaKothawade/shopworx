@@ -8,6 +8,7 @@ export default ({
     fileData: {},
     cantestresult: [],
     planning: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -15,6 +16,7 @@ export default ({
     setFileData: set('fileData'),
     setCantestresult: set('cantestresult'),
     setPlanning: set('planning'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchCamsMasters: async ({ dispatch, commit }) => {
@@ -95,6 +97,32 @@ export default ({
         commit('setLoading', false);
         return true;
       }
+      commit('setLoading', false);
+      return false;
+    },
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      let result = false;
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+          result = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
     },

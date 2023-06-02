@@ -12,6 +12,7 @@ export default ({
     savedCheckListData: [],
     batteryPackMaster: [],
     latestBatteryPackBarcode: [],
+    barcodeDefination: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -23,6 +24,8 @@ export default ({
     setSavedCheckListData: set('savedCheckListData'),
     setBatteryPackMaster: set('batteryPackMaster'),
     setLatestBatteryPackBarcode: set('latestBatteryPackBarcode'),
+    setNewBatteryPackBarcode: set('newBatteryPackBarcode'),
+    setBarcodeDefination: set('barcodeDefination'),
   },
   actions: {
     clearSavedCheckList: async ({ commit }) => {
@@ -207,6 +210,31 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedefination',
+          query: `?query=customer=="${customer}"%26%26barcodetype=="Battery Pack"&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          if (!list[item.barcodetype]) {
+            list[item.barcodetype] = [];
+          }
+          list[item.barcodetype].push(item.name);
+        });
+        commit('setBarcodeDefination', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
     fetchBatteryPackMaster: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setBatteryPackMaster', {});
@@ -215,7 +243,7 @@ export default ({
         {
           elementName: 'batterypackbarcodemaster',
           query:
-          `?query=linename=="${payload.linename}"&sortquery=createdTimestamp==-1`,
+          `?query=linename=="${payload.linename}"&sortquery=firstpackno==1`,
         },
         { root: true },
       );
@@ -242,6 +270,25 @@ export default ({
       );
       if (records && records.length) {
         commit('setLatestBatteryPackBarcode', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    createBatteryPackBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setNewBatteryPackBarcode', {});
+      const records = await dispatch(
+        'element/postRecords',
+        {
+          elementName: 'batterypackbarcodedata',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setNewBatteryPackBarcode', records);
         commit('setLoading', false);
         return true;
       }

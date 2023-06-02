@@ -98,15 +98,19 @@ export default {
     this.resetCheckList();
   },
   computed: {
+    ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
-      'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+      'previousMachineStatus', 'submitedResult', 'savedCheckListData',
+      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
   },
   methods: {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
-      'clearSavedCheckList', 'updateCheckListStatusToSubmit', 'fetchBatteryPackMaster']),
+      'clearSavedCheckList', 'updateCheckListStatusToSubmit', 'fetchBatteryPackMaster',
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination']),
     ...mapMutations('helper', ['setAlert']),
+    ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
@@ -276,6 +280,49 @@ export default {
         });
       }
     },
+    async generateBatteryPackBarcode() {
+      await this.getBusinessTime();
+      const {
+        year, month,
+      } = this.businessTime;
+      await this.fetchLatestBatteryPackBarcode({
+        linename: this.linename,
+      });
+      const latestBarcodeInfo = this.latestBatteryPackBarcode.batterypackno
+        ? this.latestBatteryPackBarcode : { batterypackno: 0 };
+      if (latestBarcodeInfo && latestBarcodeInfo.year
+        && latestBarcodeInfo.year !== +year) {
+        // generate new pack barcode from start of the year
+        latestBarcodeInfo.batterypackno = 0;
+      }
+      let { batterypackno } = latestBarcodeInfo;
+      const {
+        drawingno, drawingversionno, companycode,
+      } = this.plan;
+      batterypackno = +batterypackno + 1;
+      let packNo = this.getNumber(6, +batterypackno);
+      packNo = this.createPackNo(packNo);
+      let monthyear = month < 10 ? `0${month}` : month;
+      monthyear = monthyear.concat('', year.toString().slice(2, 4));
+      const obj = {
+        drawingno: drawingno || '00546780600101',
+        drawingversionno: drawingversionno || '0D',
+        companycode,
+        monthyear,
+        batterypackno: packNo,
+      };
+      const bKey = 'Battery Pack';
+      let finalBatteryPackbarcode = '';
+      for (let i = 0; i < this.barcodeDefination[bKey].length; i += 1) {
+        const key = this.barcodeDefination[bKey][i];
+        const value = obj[key];
+        finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
+      }
+      const barcodePayload = {
+        finalBatteryPackbarcode,
+      };
+      console.log(barcodePayload);
+    },
     checkListPayload(value, inputValue, status) {
       return {
         linename: this.plan.linename,
@@ -329,7 +376,29 @@ export default {
       });
     },
     async printData() {
+      await this.fetchBarcodeDefination(this.plan.customer);
       await this.fetchBatteryPackMaster({ linename: this.linename });
+      this.generateBatteryPackBarcode();
+    },
+    getNumber(maxChar = 6, current) {
+      const currentLength = current.toString().length;
+      let newString = '';
+      let i = 0;
+      while (i < (maxChar - currentLength)) {
+        newString += '0';
+        i += 1;
+      }
+      return newString.concat(current);
+    },
+    createPackNo(no) {
+      for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
+        const temp = this.batteryPackMaster[i];
+        const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
+        if (previous.lastpackno < no && temp.firstpackno >= no) {
+          no = temp.firstpackno;
+        }
+      }
+      return no;
     },
     deleteRawFields(data) {
       delete data.date;

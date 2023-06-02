@@ -149,7 +149,7 @@ export default ({
       );
       let result = false;
       if (records && records.length) {
-        if (records[0].qualityresult === 'OK') {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
           result = true;
         }
         commit('setPreviousMachineStatus', result);
