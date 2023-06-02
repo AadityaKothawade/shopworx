@@ -305,8 +305,8 @@ export default {
       let monthyear = month < 10 ? `0${month}` : month;
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
       const obj = {
-        drawingno: drawingno || '00546780600101',
-        drawingversionno: drawingversionno || '0D',
+        drawingno,
+        drawingversionno,
         companycode,
         monthyear,
         batterypackno: packNo,
@@ -319,9 +319,12 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
-        finalBatteryPackbarcode,
+        linename: this.linename,
+        batterypackno: +packNo,
+        batterypackbarcode: finalBatteryPackbarcode,
+        assetid: this.machineDetails.assetid,
       };
-      console.log(barcodePayload);
+      await this.createBatteryPackBarcode(barcodePayload);
     },
     checkListPayload(value, inputValue, status) {
       return {
@@ -394,8 +397,9 @@ export default {
       for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
         const temp = this.batteryPackMaster[i];
         const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
-        if (previous.lastpackno < no && temp.firstpackno >= no) {
-          no = temp.firstpackno;
+        if (previous.lastpackno < +no && temp.firstpackno >= +no) {
+          no = +temp.firstpackno;
+          no = this.getNumber(6, +no);
         }
       }
       return no;

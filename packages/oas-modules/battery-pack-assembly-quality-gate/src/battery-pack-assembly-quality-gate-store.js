@@ -11,7 +11,7 @@ export default ({
     previousMachineStatus: {},
     savedCheckListData: [],
     batteryPackMaster: [],
-    latestBatteryPackBarcode: [],
+    latestBatteryPackBarcode: {},
     barcodeDefination: [],
   },
   mutations: {
@@ -269,7 +269,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        commit('setLatestBatteryPackBarcode', records);
+        commit('setLatestBatteryPackBarcode', records[0]);
         commit('setLoading', false);
         return true;
       }
@@ -280,7 +280,7 @@ export default ({
       commit('setLoading', true);
       commit('setNewBatteryPackBarcode', {});
       const records = await dispatch(
-        'element/postRecords',
+        'element/postRecord',
         {
           elementName: 'batterypackbarcodedata',
           payload,
