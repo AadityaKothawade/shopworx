@@ -206,10 +206,28 @@ export default {
       localStorage.setItem('selectedSubAsset', this.selectedSubAsset);
       localStorage.setItem('selectedOperator', JSON.stringify(this.selectedOptr));
       // this.setSelectedAsset(this.selectedAsset);
+      for (let i = 0; i < this.allMachinesData.length; i += 1) {
+        if (this.allMachinesData[i].machinename === this.selectedSubAsset) {
+          localStorage.setItem('selectedAssetId', this.allMachinesData[i].assetid);
+          localStorage.setItem('selectedLineCode', this.allMachinesData[i].linecode);
+          localStorage.setItem('selectedMachineDetails', JSON.stringify(this.deleteRawFields(this.allMachinesData[i])));
+        }
+      }
       this.setIsContextSet(true);
       this.$emit('onSuccess');
       this.setContextDialog(false);
       window.location.reload();
+    },
+    deleteRawFields(data) {
+      delete data._id;
+      delete data.siteId;
+      delete data.elementId;
+      delete data.customerId;
+      delete data.userId;
+      delete data.createdTimestamp;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      return data;
     },
   },
 };

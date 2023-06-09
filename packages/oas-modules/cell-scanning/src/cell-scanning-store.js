@@ -1,0 +1,355 @@
+import { set } from '@shopworx/services/util/store.helper';
+import _ from 'underscore';
+
+export default ({
+  namespaced: true,
+  state: {
+    loading: false,
+    cellBarcodes: [],
+    cellBarcodeMapping: {},
+    latestBarcode: {},
+    barcodedata: false,
+    ocvModuleList: [],
+    planning: {},
+    modulecellmaster: [],
+    productTypeMaster: {},
+    modulecodeMaster: [],
+    extensionMaster: [],
+    yearMaster: {},
+    monthMaster: {},
+    dayMaster: {},
+    moduleDefination: {},
+    printModuleBarcodeList: [],
+    dayThreshold: 10,
+    lastScannedCell: {},
+  },
+  mutations: {
+    setLoading: set('loading'),
+    setCellBarcodes: set('cellBarcodes'),
+    setLatestBarcodes: set('latestBarcode'),
+    setBarcodedata: set('barcodedata'),
+    setOcvModuleList: set('ocvModuleList'),
+    setPlanning: set('planning'),
+    setModulecellmaster: set('modulecellmaster'),
+    setProductTypeMaster: set('productTypeMaster'),
+    setModulecodeMaster: set('modulecodeMaster'),
+    setExtensionMaster: set('extensionMaster'),
+    setYearMaster: set('yearMaster'),
+    setMonthMaster: set('monthMaster'),
+    setDayMaster: set('dayMaster'),
+    setModuleDefination: set('moduleDefination'),
+    setPrintModuleBarcodeList: set('printModuleBarcodeList'),
+    setLastScannedCell: set('lastScannedCell'),
+    setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
+      state.cellBarcodes[index - 1] = cellBarcodeDetail;
+      state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
+    },
+  },
+  actions: {
+    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
+      commit('setLoading', true);
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - this.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'ocv',
+          query: `?query=cellbarcode=="${cellBarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const cellBarcodeDetail = records;
+        commit('setCellBarcodeDetails', { cellBarcode, cellBarcodeDetail, index });
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'moduleassemblycellscanning',
+          query: `?query=linename=="${payload.linename}"%26%26date==${payload.date}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const latestBarcode = records;
+        commit('setLastScannedCell', latestBarcode[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchLatestBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=linename=="${payload.linename}"%26%26moduledescription=="${payload.moduledescription}"%26%26date==${payload.date}&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const latestBarcode = records;
+        commit('setLatestBarcodes', latestBarcode[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchPrintModuleBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPrintModuleBarcodeList', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=linename=="${payload.linename}"%26%26packbarcodestring=="${payload.packbarcodestring}"%26%26date==${payload.date}&sortquery=createdtime==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPrintModuleBarcodeList', records);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchInProgressPlanList: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setPlanning', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query:
+          `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26status=="inProgress"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPlanning', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
+      commit('setLoading', true);
+      commit('setModulecellmaster', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulecellmaster',
+          query: `?query=linename=="${linename}"%26%26customer=="${customer}"%26%26variant=="${variant}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const sortByModuleOrder = _.chain(records)
+          .sortBy('moduleorder')
+          .value();
+        commit('setModulecellmaster', sortByModuleOrder);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
+      const records = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'barcodedata',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setBarcodedata', records);
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
+
+    saveAllCellBarcodeData: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'moduleassemblycellscanning',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedefination',
+          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          if (!list[item.barcodetype]) {
+            list[item.barcodetype] = [];
+          }
+          list[item.barcodetype].push(item.name);
+        });
+        commit('setModuleDefination', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchProductType: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'producttype',
+          query: '?query=producttype=="Module"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setProductTypeMaster', records[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchModulecodeMaster: async ({ dispatch, commit }, moduledescription) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulecodemaster',
+          query: `?query=moduledescription=="${moduledescription}"`,
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setModulecodeMaster', records);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchExtensionMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'extensionmaster',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setExtensionMaster', records);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchYearmaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'yearcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.year] = item.yearcode;
+        });
+        commit('setYearMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchMonthMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'monthcode',
+          query: '',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.month] = item.monthcode;
+        });
+        commit('setMonthMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchDayMaster: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'daycode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.day] = item.daycode;
+        });
+        commit('setDayMaster', list);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+  },
+
+});

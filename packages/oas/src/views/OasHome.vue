@@ -72,7 +72,8 @@ export default {
         // this.$router.replace({ name: 'selection' });
         // this.redirect(this.$route.fullPath);
       }
-      if (this.licensedAssets[0] === 10) {
+      if (this.licensedAssets[0] === 10
+      || this.licensedAssets[this.licensedAssets.indexOf(12)] === 12) {
         this.setAssetKey('linename');
         this.setContextDialog(true);
         this.setIsContextSet(false);

@@ -48,7 +48,7 @@ export default {
   },
   methods: {
     addNew() {
-      this.$router.push({ name: 'addAssemblyPlan' });
+      this.$router.push({ name: 'addAssemblyPlanDover' });
     },
   },
 };

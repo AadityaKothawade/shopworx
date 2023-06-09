@@ -41,7 +41,7 @@
         small
         class="text-none mr-2"
         color="primary"
-        :to="{ name: 'addAssemblyPlan' }"
+        :to="{ name: 'addAssemblyPlanDover' }"
       >
         <v-icon left small>mdi-plus</v-icon>
         {{ $t('assemblyPlanningDover.addPlan') }}
@@ -51,7 +51,7 @@
         outlined
         color="primary"
         v-if="!isMobile"
-        :to="{ name: 'reorderAssemblyPlans' }"
+        :to="{ name: 'reorderAssemblyPlansDover' }"
         class="text-none mr-2"
       >
         <v-icon left small>mdi-swap-vertical</v-icon>

@@ -92,6 +92,7 @@
         />
       </template>
       <v-date-picker
+        :min="minDate"
         v-model="inputvalue"
         @input="menu = false"
         @change="$emit('input', inputvalue)"
@@ -126,6 +127,12 @@ export default {
       menu: false,
       itemList: [],
     };
+  },
+  computed: {
+    minDate() {
+      const today = new Date();
+      return today.toISOString().substr(0, 10);
+    },
   },
   watch: {
     value(v) {

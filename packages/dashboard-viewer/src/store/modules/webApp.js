@@ -9,9 +9,11 @@ export default ({
       filters: {},
       sort: {},
       group: [],
+      fields: [],
     },
     storageLocation: {
       shopfloorDashboard: 'shopfloorDashboardConfig',
+      shopfloorFields: 'selectedFields',
     },
   },
   mutations: {
@@ -23,6 +25,7 @@ export default ({
       Vue.set(config, 'filters', {});
       Vue.set(config, 'sort', {});
       Vue.set(config, 'group', []);
+      Vue.set(config, 'fields', []);
     },
     setFilter: (state, { field, value }) => {
       const { config: { filters } } = state;
@@ -35,6 +38,10 @@ export default ({
     setGroup: (state, value) => {
       const { config } = state;
       Vue.set(config, 'group', [...value]);
+    },
+    setSelectFields: (state, value) => {
+      const { config } = state;
+      Vue.set(config, 'fields', [...value]);
     },
   },
   actions: {

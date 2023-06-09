@@ -52,16 +52,12 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 // import Plans from './Plans.vue';
 
 export default {
   name: 'Index',
   components: {
-  },
-  data() {
-    return {
-    };
   },
   computed: {
     ...mapState('child-part-entry', ['lastRefreshedAt', 'loading']),
@@ -69,7 +65,6 @@ export default {
   },
   methods: {
     ...mapActions('child-part-entry', ['fetchPlans']),
-    ...mapMutations('child-part-entry', []),
   },
   watch: {},
 };

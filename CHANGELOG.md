@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+
+### Bug Fixes
+
+* **ALTTesting:** Fetch the image based on batterypackbarcode and display ([81f62f6](https://bitbucket.org/entrib/shopworx/commits/81f62f6bfe9c4e2acfe443808750d959386a94c8))
+* V/IR and OCV Manual Scanning station if tester device disconnected or not running log message and need to display it on UI ([fd0a3eb](https://bitbucket.org/entrib/shopworx/commits/fd0a3eb163804feaf47e6c09e6b7faed42e693b1))
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* added comments info for planning ([81963d3](https://bitbucket.org/entrib/shopworx/commits/81963d3734033dcc277b9068ea9cd82e88d9e7be))
+* curing filters diff for diff line ([52bc8cb](https://bitbucket.org/entrib/shopworx/commits/52bc8cbcdae64435e56172058721d84df5017709))
+* duration from local var and not state ([9dc5243](https://bitbucket.org/entrib/shopworx/commits/9dc5243832f52aab75dd1e068d942b577ef28e26))
+* removed debugger statement ([edb5e43](https://bitbucket.org/entrib/shopworx/commits/edb5e43202b915f82df85b5f9d1003d23624abea))
+* **EOL:** fix for display boolean values ([882a985](https://bitbucket.org/entrib/shopworx/commits/882a98583b670034433f85f0b9df9cf9138c77ed))
+
+
+### Features
+
+* added building filters and focus events ([3ca508f](https://bitbucket.org/entrib/shopworx/commits/3ca508ffac3b9d7495d8873bf452126ac7fca0d7))
+* **file-manager:** SWX4-I1246 | File Manager App: File Preview ([791c5d5](https://bitbucket.org/entrib/shopworx/commits/791c5d50b449ff824a74d2b24f215dc61372cb02))
+
+
+
+
+
 ## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
 
 

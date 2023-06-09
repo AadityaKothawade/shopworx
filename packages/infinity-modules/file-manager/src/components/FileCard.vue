@@ -1,8 +1,17 @@
 <template>
     <v-card>
       <v-layout row wrap ml-5>
-        <v-flex >
-        <span v-text="item[currentModule.primarykey]"></span>
+        <v-flex class="d-flex align-center">
+          <router-link
+            :to="{
+              name: 'filePreview',
+              params: {
+                partname: item[currentModule.primarykey],
+                machinename: item.machinename,
+              }
+            }">
+            <span v-text="item[currentModule.primarykey]" />
+          </router-link>
         </v-flex>
         <v-flex xs2>
         <file-upload :fileData="item" />

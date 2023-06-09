@@ -51,6 +51,7 @@ export default ({
     extendedHeader: false,
     infinityLoading: false,
     isConnected: true,
+    termsService: false,
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -65,6 +66,7 @@ export default ({
     setIsConnected: set('isConnected'),
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
+    setTermsServices: set('termsService'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {

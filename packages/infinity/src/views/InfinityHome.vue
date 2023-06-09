@@ -14,6 +14,7 @@
         <router-view />
       </v-fade-transition>
     </v-main>
+    <terms-service />
     <infinity-footer :text="footer.text" v-if="showFooter" />
     <infinity-bottom v-if="$vuetify.breakpoint.smAndDown" />
   </v-app>
@@ -32,6 +33,7 @@ import InfinityDrawer from '@/components/core/InfinityDrawer.vue';
 import InfinityBottom from '@/components/core/InfinityBottom.vue';
 import InfinityFooter from '@/components/core/InfinityFooter.vue';
 import InfinityInsights from '@/components/insights/Insights.vue';
+import TermsService from './TermsofService.vue';
 
 export default {
   name: 'InfinityHome',
@@ -42,6 +44,7 @@ export default {
     InfinityBottom,
     InfinityFooter,
     InfinityInsights,
+    TermsService,
   },
   async created() {
     this.setInfinityLoading(true);

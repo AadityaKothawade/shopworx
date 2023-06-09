@@ -1,0 +1,35 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+
+### Bug Fixes
+
+* V/IR and OCV Manual Scanning station if tester device disconnected or not running log message and need to display it on UI ([fd0a3eb](https://bitbucket.org/entrib/shopworx/commits/fd0a3eb163804feaf47e6c09e6b7faed42e693b1))
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+**Note:** Version bump only for package @shopworx/voltage-ir-testing
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/cell-scanning
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+**Note:** Version bump only for package @shopworx/cell-scanning
