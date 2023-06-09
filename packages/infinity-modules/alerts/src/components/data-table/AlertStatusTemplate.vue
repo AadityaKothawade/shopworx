@@ -6,10 +6,10 @@
         class="mb-1"
         v-bind="attrs"
         v-on="on"
-        :color="getPlanStatus(status).color"
+        :color="getAlertStatus(status).color"
       ></v-avatar>
     </template>
-    {{ $t(`planning.${getPlanStatus(status).text}`) }}
+    {{ $t(`planning.${getAlertStatus(status).text}`) }}
   </v-tooltip>
 </template>
 
@@ -25,11 +25,11 @@ export default {
     },
   },
   computed: {
-    ...mapGetters('alerts', ['planStatus']),
+    ...mapGetters('alerts', ['alertStatus']),
   },
   methods: {
-    getPlanStatus(status) {
-      return this.planStatus(status);
+    getAlertStatus(status) {
+      return this.alertStatus(status);
     },
   },
 };

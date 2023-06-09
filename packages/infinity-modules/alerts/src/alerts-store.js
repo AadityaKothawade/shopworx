@@ -922,12 +922,12 @@ export default ({
       return partList;
     },
 
-    planStatus: () => (status) => {
+    alertStatus: () => (status) => {
       let result = { text: 'notStarted', color: 'info' };
       if (status === 'inProgress') {
-        result = { text: 'inProgress', color: 'success' };
+        result = { text: 'inProgress', color: 'red' };
       } else if (status === 'complete') {
-        result = { text: 'complete', color: 'accent' };
+        result = { text: 'complete', color: 'grey' };
       }
       return result;
     },

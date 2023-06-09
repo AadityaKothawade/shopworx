@@ -45,7 +45,7 @@ export default {
       'error',
       'alertData',
     ]),
-    ...mapGetters('alerts', ['planStatus']),
+    ...mapGetters('alerts', ['alertStatus']),
     ...mapGetters('webApp', ['group', 'filters']),
     status() {
       return this.filters.status.value;
@@ -53,8 +53,8 @@ export default {
   },
   methods: {
     ...mapActions('alerts', ['getAlertReportData']),
-    getPlanStatus(status) {
-      return this.planStatus(status);
+    getAlertStatus(status) {
+      return this.alertStatus(status);
     },
     updateStatus() {
       if (this.alertData && this.alertData.reportData && this.alertData.reportData.length) {

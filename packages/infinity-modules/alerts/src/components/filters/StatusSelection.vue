@@ -16,7 +16,7 @@
         v-bind="attrs"
         small
         :input-value="selected"
-        :color="planStatus(item.value).color"
+        :color="alertStatus(item.value).color"
       >
         {{ $t(`planning.${item.value}`) }}
       </v-chip>
@@ -47,7 +47,7 @@ export default {
   },
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('alerts', ['planStatus']),
+    ...mapGetters('alerts', ['alertStatus']),
     isStatusFilterInactive() {
       return !Object
         .keys(this.filters)

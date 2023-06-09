@@ -17,7 +17,7 @@
 import AlertStatusTemplate from './AlertStatusTemplate.vue';
 
 export default {
-  name: 'MachineView',
+  name: 'AlertView',
   components: {
     AlertStatusTemplate,
   },
