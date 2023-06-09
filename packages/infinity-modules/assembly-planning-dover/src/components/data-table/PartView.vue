@@ -71,14 +71,19 @@ export default {
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.remark'),
-          value: 'remark',
+          text: this.$t('assemblyPlanningDover.tenderNumber'),
+          value: 'tendernumber',
+          width: '10%',
+        },
+        {
+          text: this.$t('assemblyPlanningDover.dispatchLocation'),
+          value: 'lispatchlocation',
           width: '10%',
         },
         {
           text: this.$t('assemblyPlanningDover.line'),
           value: 'linename',
-          width: '15%',
+          width: '10%',
         },
         { text: this.$t('assemblyPlanningDover.plannedQty'), value: 'plannedquantity' },
         { text: this.$t('assemblyPlanningDover.planStart'), value: 'actualstart' },
@@ -86,7 +91,7 @@ export default {
           text: this.$t('assemblyPlanningDover.action'),
           value: 'action',
           sortable: false,
-          width: '20%',
+          width: '10%',
         },
       ],
     };
