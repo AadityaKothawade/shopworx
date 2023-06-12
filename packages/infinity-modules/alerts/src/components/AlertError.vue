@@ -20,7 +20,7 @@
         <v-btn
           color="primary"
           class="text-none"
-          @click="getPlanning"
+          @click="getAlert"
         >
           {{ $t('alerts.retry') }}
         </v-btn>
@@ -44,7 +44,7 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['resetConfig']),
-    getPlanning() {
+    getAlert() {
       localStorage.removeItem(this.storageLocation.planning);
       this.resetConfig();
       this.$router.go();

@@ -18,7 +18,7 @@
         :input-value="selected"
         :color="alertStatus(item.value).color"
       >
-        {{ $t(`planning.${item.value}`) }}
+        {{ $t(`alerts.${item.value}`) }}
       </v-chip>
     </template>
   </v-select>

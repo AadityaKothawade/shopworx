@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/alerts",
-  "version": "4.5.8",
+  "version": "4.6.2",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"

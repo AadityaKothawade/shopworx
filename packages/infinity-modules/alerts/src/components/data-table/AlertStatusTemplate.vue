@@ -9,7 +9,7 @@
         :color="getAlertStatus(status).color"
       ></v-avatar>
     </template>
-    {{ $t(`planning.${getAlertStatus(status).text}`) }}
+    {{ $t(`alerts.${getAlertStatus(status).text}`) }}
   </v-tooltip>
 </template>
 

@@ -16,9 +16,6 @@
         <div class="headline">
           {{ $t('alerts.loadingTitle') }}
         </div>
-        <!-- <div class="title">
-          {{ $t('alerts.loadingSubtitle') }}
-        </div> -->
       </v-col>
     </v-row>
   </v-container>

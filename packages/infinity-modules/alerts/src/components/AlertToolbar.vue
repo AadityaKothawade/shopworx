@@ -66,7 +66,6 @@ export default {
     },
     ...mapGetters('webApp', ['filters']),
     ...mapGetters('helper', ['locale']),
-    // ...mapGetters('alerts', ['isCalendarView']),
     viewType: {
       get() {
         return this.view;
@@ -106,15 +105,6 @@ export default {
       'setView',
       'setCalendarFocus',
     ]),
-    // setToday() {
-    //   this.setCalendarFocus(this.today);
-    // },
-    // setPrev() {
-    //   this.calendarRef.prev();
-    // },
-    // setNext() {
-    //   this.calendarRef.next();
-    // },
   },
 };
 </script>

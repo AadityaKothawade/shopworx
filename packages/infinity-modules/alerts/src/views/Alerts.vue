@@ -7,23 +7,6 @@
           v-text="'$info'"
         ></v-icon>
       </v-btn>
-      <!-- <v-tooltip bottom v-if="!isMobile">
-        <template #activator="{ on, attrs }">
-          <v-btn
-            icon
-            small
-            v-on="on"
-            v-bind="attrs"
-            class="ml-2 mb-1"
-            @click="gotToSettings"
-          >
-            <v-icon
-              v-text="'$settings'"
-            ></v-icon>
-          </v-btn>
-        </template>
-        {{ $t('alerts.settingsTitle') }}
-      </v-tooltip> -->
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
           <v-btn
@@ -32,7 +15,7 @@
             v-on="on"
             v-bind="attrs"
             class="ml-2 mb-1"
-            @click="refreshProductionPlans"
+            @click="refreshAlerts"
           >
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
@@ -83,11 +66,8 @@ export default {
   methods: {
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('alerts', ['getAlertReportData']),
-    refreshProductionPlans() {
+    refreshAlerts() {
       this.getAlertReportData();
-    },
-    gotToSettings() {
-      this.$router.push({ name: 'alertsSettings' });
     },
   },
 };
