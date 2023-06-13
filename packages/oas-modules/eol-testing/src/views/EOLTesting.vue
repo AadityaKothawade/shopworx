@@ -75,23 +75,7 @@ export default {
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
-      tabs: [{
-        name: 'Channel 1',
-        id: 'channel1',
-      },
-      {
-        name: 'Channel 2',
-        id: 'channel2',
-      },
-      {
-        name: 'Channel 3',
-        id: 'channel3',
-      },
-      {
-        name: 'Channel 4',
-        id: 'channel4',
-      },
-      ],
+      tabs: [],
       testResult: { 'Re Power Test': true },
       plan: {},
       dialog: false,
@@ -101,6 +85,9 @@ export default {
     await this.fetchCamsMasters();
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    this.selectedSubMachineDetails = JSON.parse(localStorage.getItem('selectedSubMachineDetails'));
+    this.tabs = this.selectedSubMachineDetails;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
