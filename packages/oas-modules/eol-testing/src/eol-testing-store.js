@@ -26,7 +26,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: '?sortquery=createdTimestamp==1',
+          query: '?query=isactive==true&sortquery=createdTimestamp==1',
         },
         { root: true },
       );
