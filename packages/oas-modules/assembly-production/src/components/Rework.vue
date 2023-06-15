@@ -12,7 +12,7 @@
             <v-autocomplete
               outlined
               dense
-              :items="downtimeReasons"
+              :items="reworkReasons"
               item-text="reasonname"
               item-value="reasonname"
               return-object
@@ -114,12 +114,12 @@ export default {
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
-    await this.fetchDowntimeReasons();
+    await this.fetchReworkReasons();
     await this.fetchQualityAndStoppage();
   },
   computed: {
-    ...mapState('child-part-entry', [
-      'downtimeReasons',
+    ...mapState('assembly-production', [
+      'reworkReasons',
       'qualityAndStoppage',
     ]),
     ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
@@ -127,12 +127,12 @@ export default {
       return this.$route.params.id;
     },
     reworkData() {
-      return this.qualityAndStoppage.filter((data) => data.type === 'stoppage');
+      return this.qualityAndStoppage.filter((data) => data.type === 'rework');
     },
   },
   methods: {
-    ...mapActions('child-part-entry', [
-      'fetchDowntimeReasons',
+    ...mapActions('assembly-production', [
+      'fetchReworkReasons',
       'fetchPlanById',
       'createRecord',
       'fetchQualityAndStoppage',
@@ -173,12 +173,7 @@ export default {
         variant,
         customer,
       } = this.selectedPlan;
-      const {
-        reasonname,
-        reasoncode,
-        category,
-        department,
-      } = this.selectedReason;
+      const { reasonname, reasoncode } = this.selectedReason;
       await this.getServerTime();
       const payload = {
         machinename: this.selectedSubAsset,
@@ -192,13 +187,11 @@ export default {
         customer,
         reasonname,
         reasoncode,
-        category,
-        department,
         timestamp: new Date(this.serverTime).getTime(),
         assetid: this.selectedPlan.assetid,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
-        type: 'stoppage',
+        type: 'rework',
       };
       const created = await this.createRecord({
         elementName: 'qualityandstoppage',

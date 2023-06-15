@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Child Part Entry
+        Assembly Production
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn
@@ -60,11 +60,11 @@ export default {
   components: {
   },
   computed: {
-    ...mapState('child-part-entry', ['lastRefreshedAt', 'loading']),
+    ...mapState('assembly-production', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
   methods: {
-    ...mapActions('child-part-entry', ['fetchPlans']),
+    ...mapActions('assembly-production', ['fetchPlans']),
   },
   watch: {},
 };

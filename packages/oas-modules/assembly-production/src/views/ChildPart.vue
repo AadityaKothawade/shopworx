@@ -8,7 +8,7 @@
             <v-btn
               small
               class="text-none"
-              @click="$router.push({ name: 'childPartEntry' })"
+              @click="$router.push({ name: 'assemblyProduction' })"
             >
               <v-icon left>mdi-arrow-left</v-icon>
               Back
@@ -95,18 +95,6 @@
           :loading="saving"
         >
           {{$t('clear')}}
-        </v-btn>
-        <v-btn
-          class="text-none"
-          color="warning"
-          @click="$router.push({
-            name: 'onHold',
-            params: { id: selectedPlan.planid, code: productCode }
-          })"
-          :disabled="!productCode"
-          :loading="saving"
-        >
-        {{$t('onHold')}}
         </v-btn>
         <v-btn
           class="text-none"
@@ -205,7 +193,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
-    ...mapState('child-part-entry', ['machineDetails']),
+    ...mapState('assembly-production', ['machineDetails']),
     id() {
       return this.$route.params.id;
     },
@@ -230,13 +218,12 @@ export default {
     }, 200);
   },
   methods: {
-    ...mapActions('child-part-entry', [
+    ...mapActions('assembly-production', [
       'fetchPlanById',
       'fetchBomList',
       'createBulkRecords',
       'fetchMachine',
       'fetchChildPart',
-      'fetchOnHoldData',
       'fetchPreviousMachine',
       'fetchChecklist',
     ]),
@@ -253,19 +240,7 @@ export default {
         this.reset();
         return false;
       }
-      const isOnHold = await this.fetchOnHoldData(this.productCode);
-      if (isOnHold) {
-        if (await this.$root.$confirm.open(
-          this.$t('acknowledgeIssue'),
-          this.$t('redirectToOnHold'),
-        )) {
-          this.$router.push({
-            name: 'onHold',
-            params: { id: this.selectedPlan.planid, code: this.productCode },
-          });
-        }
-        return false;
-      }
+      // TODO: Check previous machine on hold
       if (this.previousMachine && this.previousMachine.checklistrequired) {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,

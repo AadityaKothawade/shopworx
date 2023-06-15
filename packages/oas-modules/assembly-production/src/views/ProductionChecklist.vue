@@ -11,7 +11,7 @@
             <v-btn
               small
               class="text-none"
-              @click="$router.push({ name: 'childPartEntry' })"
+              @click="$router.push({ name: 'assemblyProduction' })"
             >
               <v-icon left>mdi-arrow-left</v-icon>
               Back
@@ -132,7 +132,7 @@ import {
 } from 'vuex';
 
 export default {
-  name: 'child-part-entry',
+  name: 'assembly-production',
   data() {
     return {
       productCode: null,
@@ -164,9 +164,9 @@ export default {
     await this.fetchChecklistMaster();
   },
   computed: {
-    ...mapState('child-part-entry', ['loading', 'machineDetails']),
+    ...mapState('assembly-production', ['loading', 'machineDetails']),
     ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
-    ...mapGetters('child-part-entry', ['checklistToFill']),
+    ...mapGetters('assembly-production', ['checklistToFill']),
     id() {
       return this.$route.params.id;
     },
@@ -177,7 +177,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('child-part-entry', [
+    ...mapActions('assembly-production', [
       'fetchChecklistMaster',
       'saveData',
       'fetchPlanById',

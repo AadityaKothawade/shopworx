@@ -1,5 +1,5 @@
-import routes from './src/child-part-entry-routes';
-import store from './src/child-part-entry-store';
+import routes from './src/assembly-production-routes';
+import store from './src/assembly-production-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('child-part-entry', store);
+    options.store.registerModule('assembly-production', store);
     loadLocaleMessages(options.i18n);
   },
 };
