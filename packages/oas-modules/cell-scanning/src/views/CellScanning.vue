@@ -95,6 +95,7 @@
       <div class="br">
         <Barcode :value="item.modulebarcode" :width=1.1 :height=50></Barcode>
       </div>
+      <!--TODO Print PackBarcode -->
     </div>
   </div>
   <Dialog v-else
@@ -309,15 +310,6 @@ export default {
           item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
           cellPayload.push(item);
         });
-        // TODO
-        if (isInValid) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Please correct Invalid Cell',
-          });
-          return;
-        }
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
           this.setAlert({
@@ -442,6 +434,10 @@ export default {
         createdtime: new Date().valueOf(),
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
+      const barcodeDetails = [{
+        modulebarcode: finalModulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
+      }];
+      this.printDataOnSaveModule(barcodeDetails);
     },
     getNumber(maxChar = 4, current) {
       const currentLength = current.toString().length;
@@ -583,6 +579,7 @@ export default {
             index,
             isDuplicateCell: false,
             gearId: `${Constants.GEAR}_${index}`,
+            isInValid: true,
             isValidGear: false,
             isValidBatch: false,
             colorCode: this.priority(record),
@@ -723,6 +720,12 @@ export default {
       }
       return cellClass;
     },
+    async printDataOnSaveModule(barcodeArr) {
+      this.latestBarcodeData = barcodeArr;
+      if (this.latestBarcodeData) {
+        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
+      }
+    },
     async printData() {
       await this.getBusinessTime();
       const { date } = this.businessTime;
@@ -750,7 +753,22 @@ export default {
     },
     onPositiveResponse() {
       this.isSaveDialog = false;
-      this.saveModule();
+      const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
+      let isInValid = false;
+      cells.forEach((cell) => {
+        if (!isInValid) {
+          isInValid = cell.isInValid;
+        }
+      });
+      if (isInValid) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please correct Invalid Cell',
+        });
+      } else {
+        this.saveModule();
+      }
     },
     onNegativeResponse() {
       this.isSaveDialog = false;
