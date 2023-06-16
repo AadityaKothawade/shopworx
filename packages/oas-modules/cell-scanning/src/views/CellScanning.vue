@@ -173,7 +173,7 @@ export default {
     await this.fetchDayMaster();
     await this.getBusinessTime();
     const { date } = this.businessTime;
-    await this.fetchLatestScannedCell({ linename: this.linename, date: 20230513 || date });
+    await this.fetchLatestScannedCell({ linename: this.linename, date: +date });
     this.reset();
   },
   computed: {
