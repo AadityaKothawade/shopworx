@@ -170,6 +170,9 @@ export default {
     id() {
       return this.$route.params.id;
     },
+    productionTrigger() {
+      return this.machineDetails.productiontrigger.toUpperCase().trim();
+    },
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -186,6 +189,7 @@ export default {
       'fetchMachine',
       'fetchChecklist',
       'createBulkRecords',
+      'agigingAndLeadTime',
     ]),
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
@@ -208,7 +212,10 @@ export default {
         }
       }
       // await this.fetchSavedChecklist(this.productCode);
-      const isProduced = await this.fetchCycletimeEntry(this.productCode);
+      const isProduced = await this.fetchCycletimeEntry({
+        machineName: this.selectedSubAsset,
+        productCode: this.productCode,
+      });
       if (isProduced && isProduced.length) {
         this.setAlert({
           show: true,
@@ -237,42 +244,52 @@ export default {
         isrejection,
         sequence,
       } = this.machineDetails;
-      const cycletimeData = {
-        ...this.selectedPlan,
-        cyclestarttime,
-        cycleendtime,
-        cycletimeinms,
-        cycletimeduration,
-        quantity: 1,
-        cavity: 1,
-        activecavity: 1,
-        purge: false,
-        timestamp: new Date(this.serverTime).getTime(),
-        productcode: this.productCode,
-        machinename: this.selectedSubAsset,
-        stdcycletime: stdCT.stdcycletime || 1,
-        isprodution,
-        isdowntime,
-        isrejection,
-        sequence,
-        operatorname: this.selectedOperator.operatorname,
-        operatorcode: this.selectedOperator.operatorcode,
-      };
-      delete cycletimeData._id;
-      delete cycletimeData.machinedetails;
-      delete cycletimeData.createdTimestamp;
-      delete cycletimeData.elementId;
-      delete cycletimeData.elementName;
-      delete cycletimeData.modifiedtimestamp;
-      delete cycletimeData.questions;
       const clRecord = await this.saveData({
         plan: this.selectedPlan,
         code: this.productCode,
       });
-      const ctRecord = await this.createBulkRecords({
-        elementName: 'cycletime',
-        payload: [cycletimeData],
-      });
+      let ctRecord = true;
+      if (this.productionTrigger === 'CHECKLIST') {
+        const cycletimeData = {
+          ...this.selectedPlan,
+          cyclestarttime,
+          cycleendtime,
+          cycletimeinms,
+          cycletimeduration,
+          quantity: 1,
+          cavity: 1,
+          activecavity: 1,
+          purge: false,
+          timestamp: new Date(this.serverTime).getTime(),
+          productcode: this.productCode,
+          machinename: this.selectedSubAsset,
+          stdcycletime: stdCT.stdcycletime || 1,
+          isprodution,
+          isdowntime,
+          isrejection,
+          sequence,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
+        };
+        // eslint-disable-next-line no-underscore-dangle
+        delete cycletimeData._id;
+        delete cycletimeData.machinedetails;
+        delete cycletimeData.createdTimestamp;
+        delete cycletimeData.elementId;
+        delete cycletimeData.elementName;
+        delete cycletimeData.modifiedtimestamp;
+        delete cycletimeData.questions;
+        ctRecord = await this.createBulkRecords({
+          elementName: 'cycletime',
+          payload: [cycletimeData],
+        });
+        this.agigingAndLeadTime({
+          productCode: this.productCode,
+          plan: this.selectedPlan,
+          machineDetails: this.machineDetails,
+          timestamp: new Date(this.serverTime).getTime(),
+        });
+      }
       if (clRecord && ctRecord) {
         this.setAlert({
           show: true,

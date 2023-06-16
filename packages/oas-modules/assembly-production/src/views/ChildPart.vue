@@ -197,6 +197,9 @@ export default {
     id() {
       return this.$route.params.id;
     },
+    productionTrigger() {
+      return this.machineDetails.productiontrigger.toUpperCase().trim() || 'CHILDPART';
+    },
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
@@ -226,6 +229,7 @@ export default {
       'fetchChildPart',
       'fetchPreviousMachine',
       'fetchChecklist',
+      'agigingAndLeadTime',
     ]),
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
@@ -339,42 +343,52 @@ export default {
         isrejection,
         sequence,
       } = this.machineDetails;
-      const cycletimeData = {
-        ...this.selectedPlan,
-        cyclestarttime,
-        cycleendtime,
-        cycletimeinms,
-        cycletimeduration,
-        quantity: 1,
-        cavity: 1,
-        activecavity: 1,
-        purge: false,
-        timestamp: new Date(this.serverTime).getTime(),
-        productcode: this.productCode,
-        machinename: this.selectedSubAsset,
-        stdcycletime: stdCT.stdcycletime || 1,
-        isprodution,
-        isdowntime,
-        isrejection,
-        sequence,
-        operatorname: this.selectedOperator.operatorname,
-        operatorcode: this.selectedOperator.operatorcode,
-      };
-      delete cycletimeData._id;
-      delete cycletimeData.machinedetails;
-      delete cycletimeData.createdTimestamp;
-      delete cycletimeData.elementId;
-      delete cycletimeData.elementName;
-      delete cycletimeData.modifiedtimestamp;
-      delete cycletimeData.questions;
       const cpRecord = await this.createBulkRecords({
         elementName: 'childparts',
         payload: this.childPartData,
       });
-      const ctRecord = await this.createBulkRecords({
-        elementName: 'cycletime',
-        payload: [cycletimeData],
-      });
+      let ctRecord = true;
+      if (this.productionTrigger === 'CHILDPART') {
+        const cycletimeData = {
+          ...this.selectedPlan,
+          cyclestarttime,
+          cycleendtime,
+          cycletimeinms,
+          cycletimeduration,
+          quantity: 1,
+          cavity: 1,
+          activecavity: 1,
+          purge: false,
+          timestamp: new Date(this.serverTime).getTime(),
+          productcode: this.productCode,
+          machinename: this.selectedSubAsset,
+          stdcycletime: stdCT.stdcycletime || 1,
+          isprodution,
+          isdowntime,
+          isrejection,
+          sequence,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
+        };
+        // eslint-disable-next-line no-underscore-dangle
+        delete cycletimeData._id;
+        delete cycletimeData.machinedetails;
+        delete cycletimeData.createdTimestamp;
+        delete cycletimeData.elementId;
+        delete cycletimeData.elementName;
+        delete cycletimeData.modifiedtimestamp;
+        delete cycletimeData.questions;
+        ctRecord = await this.createBulkRecords({
+          elementName: 'cycletime',
+          payload: [cycletimeData],
+        });
+        this.agigingAndLeadTime({
+          productCode: this.productCode,
+          plan: this.selectedPlan,
+          machineDetails: this.machineDetails,
+          timestamp: new Date(this.serverTime).getTime(),
+        });
+      }
       if (cpRecord && ctRecord) {
         this.setAlert({
           show: true,

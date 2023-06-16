@@ -36,7 +36,6 @@
     <template #item.actions="{ item }">
       <v-row
         align="center"
-        justify="left"
       >
         <v-col cols="3" align="left">
           <v-tooltip bottom>
@@ -170,42 +169,15 @@ export default {
       value: 'actions',
       sortable: true,
     }];
-    // if (this.assetKey === 'linename') {
-    // } else {
-    //   this.headers = [{
-    //     text: 'Plan ID',
-    //     value: 'planid',
-    //     sortable: true,
-    //   }, {
-    //     text: 'Asset Name',
-    //     value: `${this.assetKey}`,
-    //     sortable: true,
-    //   }, {
-    //     text: 'Part',
-    //     value: 'partname',
-    //     sortable: true,
-    //   },
-    //   {
-    //     text: 'PLANNED QTY',
-    //     value: 'plannedquantity',
-    //     sortable: true,
-    //     // align: 'right',
-    //     // width: '5%',
-    //   }, {
-    //     text: 'Action',
-    //     value: 'actions',
-    //     sortable: true,
-    //   }];
-    // }
     await this.fetchMachine();
     this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
   },
   computed: {
     ...mapState('assembly-production', ['loading', 'plans', 'machineDetails']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
-    productionTrigger() {
-      return this.machineDetails.productiontrigger.toUpperCase().trim() || 'childpart';
-    },
+    // productionTrigger() {
+    //   return this.machineDetails.productiontrigger.toUpperCase().trim() || 'childpart';
+    // },
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
