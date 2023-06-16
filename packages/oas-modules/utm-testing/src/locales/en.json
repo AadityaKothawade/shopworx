@@ -25,5 +25,6 @@
   "ng": "NG",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine"
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
+  "newCycle": "New UTM"
 }

@@ -37,6 +37,13 @@
                         <strong class="red--text">{{  $t('utmTestFailed') }}</strong>
                       </v-col>
                     </v-row>
+                    <v-row class="mt-3">
+                      <v-col cols="3" class="pa-0">
+                        <v-btn class="text-none mt-2" color="secondary" @click="newCycle">
+                          {{ $t('newCycle') }}
+                        </v-btn>
+                      </v-col>
+                    </v-row>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -137,6 +144,10 @@ export default {
           await this.uploadFileId(payload);
         };
       }
+    },
+    async newCycle() {
+      this.filesData = {};
+      this.isPassed = null;
     },
   },
 };
