@@ -32,15 +32,16 @@ export default ({
       commit('setLoading', true);
       commit('setCellSortingList', []);
       const records = await dispatch(
-        'element/getRecords',
+        'element/getRecordsByTags',
         {
           elementName: 'ocv',
-          query: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}`,
+          queryParam: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}`,
+          request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult'] },
         },
         { root: true },
       );
-      if (records && records.length) {
-        const cellSortingData = records;
+      if (records && records.results && records.results.length) {
+        const cellSortingData = records.results;
         commit('setCellSortingList', cellSortingData);
         commit('setLoading', false);
         return true;

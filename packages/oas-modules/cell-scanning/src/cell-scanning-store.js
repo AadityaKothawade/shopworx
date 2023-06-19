@@ -48,7 +48,7 @@ export default ({
     fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index, dayThreshold }) => {
       commit('setLoading', true);
       const today = new Date();
-      let dateFrom = today.setDate(today.getDate() - dayThreshold);
+      let dateFrom = today.setDate(today.getDate() - (100 || dayThreshold));
       dateFrom = new Date(dateFrom);
       let month = dateFrom.getMonth() + 1;
       month = month < 10 ? `0${month}` : month;
@@ -78,13 +78,13 @@ export default ({
         'element/getRecords',
         {
           elementName: 'moduleassemblycellscanning',
-          query: `?query=linename=="${payload.linename}"%26%26date==${payload.date}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
       if (records && records.length) {
         const latestBarcode = records;
-        commit('setLastScannedCell', latestBarcode[0]);
+        commit('setLastScannedCell', latestBarcode);
         commit('setLoading', false);
         return records;
       }
@@ -366,12 +366,30 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-    updateInProgressBarcode: async ({ dispatch, commit }, packbarcode) => {
+    updateInProgressBarcode: async ({ dispatch, commit }, packbarcodestring) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/updateRecordByQuery',
         {
           elementName: 'barcodedata',
+          queryParam: `?query=packbarcodestring=="${packbarcodestring}"%26%26status=="inProgress"`,
+          payload: { status: 'complete' },
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    updateCellBarcodeStatus: async ({ dispatch, commit }, packbarcode) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'moduleassemblycellscanning',
           queryParam: `?query=packbarcode=="${packbarcode}"%26%26status=="inProgress"`,
           payload: { status: 'complete' },
         },
