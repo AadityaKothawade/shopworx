@@ -97,6 +97,14 @@
       </div>
       <!--TODO Print PackBarcode -->
     </div>
+    <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key=index>
+      <div class="modulestring">
+        <div>{{ item.modulestring }}</div>
+      </div>
+      <div class="modulestring">
+        <div>{{ item.packbarcode }}</div>
+      </div>
+    </div>
   </div>
   <Dialog v-else
     :title="$t('alert')"
@@ -743,6 +751,7 @@ export default {
       this.latestBarcodeData = barcodeArr;
       if (this.latestBarcodeData) {
         setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
+        setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 1000);
       }
     },
     async printData() {
