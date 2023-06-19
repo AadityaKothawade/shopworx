@@ -1,58 +1,92 @@
 <template>
-<div>
-    <v-btn @click="uploadDialog=true">Upload</v-btn>
-    <v-dialog v-if="uploadDialog" v-model="uploadDialog" width="600px"  >
-      <form ref="fileform">
-        <div  class="text-center">
-          <v-icon class="icon-class">mdi-upload</v-icon>
-        </div>
-        <div  class="text-center">
-          <span class="header"  v-text="$t('headerMsg')" ></span>
-          <br>
-          <span  class="header" v-text="$t('bodyMsg')" > </span>
-        </div>
-        <div  class="text-center" >
-        <label class="custom-file-upload success" > SELECT FILE
-          <input type="file" id="files" ref="files"
-            accept=".mp4,.pdf,.png"
-            multiple
-            @change="handleFilesUpload()"/>
-        </label>
-        </div>
-        <div v-for="(file, key) in files" class="file-listing" :key="key">
-          <!-- <v-flex>
-            <img class="preview" v-bind:ref="'preview'+parseInt( key )"/>
-          </v-flex> -->
-          <v-row>
-            <v-col cols="9">
-              <span  class="text-name" v-text="file.name"></span>
-            </v-col>
-            <v-col>
-              <v-btn @click="removeFile( key )">Remove</v-btn>
-            </v-col>
-          </v-row>
-        </div>
-        <!-- <progress max="100" :value.prop="uploadPercentage"></progress> -->
-      </form>
-      <v-row style="background: #808080; width:102%" class="pb-2 mt-1">
+  <v-dialog v-model="uploadDialog" width="600">
+    <template v-slot:activator="{ on, attrs }">
+      <v-btn
+        small
+        v-on="on"
+        v-bind="attrs"
+        color="primary"
+        class="text-none"
+      >
+        <v-icon small left>
+          $upload
+        </v-icon>
+        Upload
+      </v-btn>
+    </template>
+    <v-card>
+      <v-card-text>
+        <form ref="fileform">
+          <div  class="text-center">
+            <v-icon class="icon-class">mdi-upload</v-icon>
+          </div>
+          <div  class="text-center">
+            <span class="title">
+              {{ $t('headerMsg') }}
+            </span>
+            <br>
+            <span class="subtitle-1">
+              {{ $t('bodyMsg') }}
+            </span>
+          </div>
+          <div  class="text-center" >
+            <label class="custom-file-upload primary" >
+              SELECT FILE
+              <input
+                multiple
+                id="files"
+                ref="files"
+                type="file"
+                accept=".mp4,.pdf,.png"
+                @change="handleFilesUpload()"
+              />
+            </label>
+          </div>
+          <div v-for="(file, key) in files" class="file-listing" :key="key">
+              <!-- <v-flex>
+                <img class="preview" v-bind:ref="'preview'+parseInt( key )"/>
+              </v-flex> -->
+            <v-row>
+              <v-col cols="9">
+                <span  class="text-name" v-text="file.name"></span>
+              </v-col>
+              <v-col style="text-align: right;">
+                <v-btn
+                  text
+                  icon
+                  small
+                  color="red"
+                  title="remove"
+                  @click="removeFile(key)"
+                >
+                  <v-icon>mdi-close</v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
+          </div>
+            <!-- <progress max="100" :value.prop="uploadPercentage"></progress> -->
+        </form>
+      </v-card-text>
+      <v-divider></v-divider>
+      <v-card-actions>
         <v-spacer></v-spacer>
-        <v-col cols="2"
-        md="2"
-        xl="2">
-        <v-btn @click="uploadDialog=false" class="submit-btn">Cancel</v-btn>
-      </v-col>
-      <v-col cols="2"
-        md="2"
-        xl="2">
-        <v-btn @click="submitFiles()"
+        <v-btn
+          @click="uploadDialog=false"
+          text
+          color="red"
+        >
+          Cancel
+        </v-btn>
+        <v-btn
+          @click="submitFiles()"
           :disabled="!files.length"
-          class="submit-btn success">
+          class="success"
+        >
           Submit
         </v-btn>
-      </v-col>
-      </v-row>
-    </v-dialog>
-</div>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script>
@@ -68,9 +102,17 @@ const contentEnum = Object.freeze({
 export default {
   name: 'FileUpload',
   props: {
-    fileData: {
-      type: Object,
-      required: true,
+    // fileData: {
+    //   type: Object,
+    //   required: true,
+    // },
+    machine: {
+      type: String,
+      default: undefined,
+    },
+    part: {
+      type: String,
+      default: undefined,
     },
   },
   computed: {
@@ -202,7 +244,7 @@ export default {
       this.$refs.files.click();
     },
     async submitFiles() {
-      const elementData = this.fileData;
+      const elementData = { machinename: this.machine, partname: this.part };
       delete elementData._id;
       delete elementData.questions;
       this.files.map(async (file) => {

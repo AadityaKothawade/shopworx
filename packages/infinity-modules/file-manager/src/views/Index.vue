@@ -28,22 +28,24 @@ export default {
     ...mapState('webApp', ['config', 'storageLocation', 'appSchema']),
   },
   async created() {
+    console.log('hello');
     this.loading = true;
     const appId = localStorage.getItem('appId');
     await this.getAppSchema(appId);
     if (this.appSchema && this.appSchema.modules && this.appSchema.assetId) {
       this.setAssetId(this.appSchema.assetId);
-      this.setModules(this.appSchema.modules);
+      // this.setModules(this.appSchema.modules);
     }
+    await this.getMaster();
+    await this.getMachines();
+    await this.getParts();
     this.loading = false;
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
-    ...mapMutations('fileManager', [
-      'setModules',
-      'setAssetId',
-    ]),
+    ...mapMutations('fileManager', ['setModules', 'setAssetId']),
     ...mapActions('webApp', ['getAppSchema']),
+    ...mapActions('fileManager', ['getMachines', 'getMaster', 'getParts']),
   },
 };
 </script>

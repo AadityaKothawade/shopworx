@@ -12,10 +12,8 @@
           flat
           class="border-round"
         >
-          <v-card-title>
+          <v-card-title class="pt-0 pb-0">
             <select-module></select-module>
-          </v-card-title>
-          <v-card-text>
             <v-tabs
               v-model='tab'
               background-color='transparent'
@@ -29,25 +27,30 @@
                 {{ $t(`${tab}`) }}
               </v-tab>
             </v-tabs>
-          </v-card-text>
+          </v-card-title>
           <v-tabs-items v-model='tab'>
             <v-tab-item
-              v-for='(tab) in tabs'
+              v-for='tab in tabs'
               :key='tab'
             >
+            <v-card-text v-if="tab == 'machine-wise-parts'" id='home-container'>
+              <base-loading v-if='loading'></base-loading>
+              <no-result v-if='noResult'></no-result>
+              <record-list>
+                <template #default='{ record, title }'>
+                  <record :record='record' :title='title'></record>
+                </template>
+              </record-list>
+            </v-card-text>
+            <v-card-text v-if="tab == 'machines'" id='home-container'>
+              <base-loading v-if='loading'></base-loading>
+              <no-result v-if='noResult'></no-result>
+                <Stations />
+            </v-card-text>
             <v-card-text v-if="tab == 'parts'" id='home-container'>
               <base-loading v-if='loading'></base-loading>
               <no-result v-if='noResult'></no-result>
-                <record-list>
-                  <template #default='{ record, title }'>
-                    <record :record='record' :title='title'></record>
-                  </template>
-                </record-list>
-            </v-card-text>
-            <v-card-text v-if="tab == 'machine'" id='home-container'>
-              <base-loading v-if='loading'></base-loading>
-              <no-result v-if='noResult'></no-result>
-                <station-recode-list></station-recode-list>
+                <Parts />
             </v-card-text>
             </v-tab-item>
           </v-tabs-items>
@@ -58,13 +61,14 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapMutations } from 'vuex';
 import SelectModule from '../components/input/SelectModule.vue';
 import RecordList from '../components/RecordList.vue';
 import Record from '../components/Record.vue';
 import BaseLoading from '../components/base/loading.vue';
 import NoResult from '../components/base/NoResult.vue';
-import StationRecodeList from './StationRecodeList.vue';
+import Stations from '../components/Stations.vue';
+import Parts from '../components/Parts.vue';
 
 export default {
   name: 'Home',
@@ -74,16 +78,29 @@ export default {
     Record,
     BaseLoading,
     NoResult,
-    StationRecodeList,
+    Stations,
+    Parts,
   },
   computed: {
-    ...mapState('fileManager', ['loading', 'noResult']),
+    ...mapState('fileManager', ['loading', 'noResult', 'selectedTab']),
   },
   data() {
     return {
-      tab: null,
-      tabs: ['parts', 'machine'],
+      tab: 0,
+      tabs: ['machines', 'machine-wise-parts', 'parts', 'general'],
     };
+  },
+  watch: {
+    tab(val) {
+      const selectedTab = this.tabs[val];
+      this.setSelectedTab(selectedTab);
+    },
+  },
+  mounted() {
+    this.setSelectedTab(this.tabs[this.tab]);
+  },
+  methods: {
+    ...mapMutations('fileManager', ['setSelectedTab']),
   },
 };
 </script>
@@ -93,7 +110,7 @@ export default {
   border-radius: 10px;
 }
 #home-container {
-  height: calc(100vh - 275px);
+  height: calc(100vh - 220px);
   overflow: auto;
 }
 </style>

@@ -125,7 +125,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 import pdf from 'vue-pdf';
 
 export default {
@@ -161,11 +161,18 @@ export default {
     };
   },
   computed: {
+    ...mapState('fileManager', ['selectedTab']),
     partname() {
-      return this.$route.params.partname;
+      return this.$route.query.partname;
     },
     machinename() {
-      return this.$route.params.machinename;
+      return this.$route.query.machinename;
+    },
+    selectedTab() {
+      return this.$route.query.tab;
+    },
+    module() {
+      return this.$route.query.module;
     },
   },
   mounted() {
@@ -176,7 +183,16 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     async fetchFileList() {
       this.loading = true;
-      const query = `?query=machinename=="${this.machinename}"&&partname=="${this.partname}"`;
+      let query = `?query=tab=="${this.selectedTab}"%26%26module=="${this.module}"`;
+      if (this.machinename) {
+        // eslint-disable-next-line
+        query += `%26%26machinename=="${this.machinename}"`;
+        console.log('query', query);
+      }
+      if (this.partname) {
+        // eslint-disable-next-line
+        query += `%26%26partname=="${this.partname}"`;
+      }
       const data = await this.getSOPs(query);
       const result = [];
       if (data) {
