@@ -37,6 +37,7 @@
   "action": "Action",
   "startPlan": "Start Plan",
   "stopPlan": "Stop Plan",
+  "noBom": "No BOM found for selected station and part!",
   "success": {
     "recordCreated": "Records created successfully.",
     "recordUpdated": "Records updated successfully.",

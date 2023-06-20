@@ -16,7 +16,7 @@
     </v-flex>
     <v-flex xs12>
       <span class="headline text-none black--text">
-        No BOM found for selected station and part!
+        {{ $t('noBom') }}
       </span>
     </v-flex>
   </v-layout>
