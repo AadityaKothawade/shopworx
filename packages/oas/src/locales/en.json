@@ -303,6 +303,8 @@
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
+    "bomDisplay": "BOM",
+    "delayObservation": "Delay Observation",
     "missingSerialNumber": "Missing Serial Number",
     "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",

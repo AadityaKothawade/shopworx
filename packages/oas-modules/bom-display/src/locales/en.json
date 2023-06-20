@@ -1,0 +1,9 @@
+{
+  "partName": "Part Name",
+  "machineName": "Machine Name",
+  "childPartName": "Child Part Name",
+  "childPartNumber": "Child Part Number",
+  "sequence": "Sequence",
+  "bom": "BOM",
+  "fetching": "Fetching..."
+}

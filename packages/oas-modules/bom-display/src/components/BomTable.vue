@@ -1,0 +1,150 @@
+<template>
+  <v-card flat class="transparent" style="height: 100%">
+    <v-progress-linear indeterminate v-show="loading"></v-progress-linear>
+    <ag-grid-vue
+      v-show="!loading"
+      :rowData="rowData"
+      :class="agGridTheme"
+      :statusBar="statusBar"
+      rowSelection="multiple"
+      :columnDefs="columnDefs"
+      :gridOptions="gridOptions"
+      :enableRangeSelection="true"
+      :defaultColDef="defaultColDef"
+      :rowClassRules="rowClassRules"
+      :localeText="agGridLocaleText"
+      :suppressRowClickSelection="true"
+      :suppressDragLeaveHidesColumns="true"
+      style="width: 100%; height: 500px"
+      @cellValueChanged="modifyData($event)"
+      @selection-changed="onSelectionChanged"
+    />
+  </v-card>
+</template>
+
+<script>
+import { mapState, mapActions, mapGetters } from 'vuex';
+import { AgGridVue } from 'ag-grid-vue';
+import 'ag-grid-community/dist/styles/ag-grid.css';
+import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+
+export default {
+  name: 'BomTable',
+  inject: ['theme'],
+  components: {
+    AgGridVue,
+  },
+  data() {
+    return {
+      loading: false,
+      statusBar: null,
+      rowData: null,
+      newData: [],
+      updateData: [],
+      columnDefs: [],
+      filteredTags: [],
+      isValid: true,
+      rowsSelected: false,
+      showUpdateBtn: false,
+      gridApi: null,
+      gridOptions: null,
+      gridColumnApi: null,
+      defaultColDef: null,
+      rowClassRules: null,
+    };
+  },
+  beforeMount() {
+    this.gridOptions = {
+      stopEditingWhenGridLosesFocus: true,
+    };
+    this.statusBar = {
+      statusPanels: [
+        {
+          statusPanel: 'agTotalAndFilteredRowCountComponent',
+          align: 'left',
+        },
+        { statusPanel: 'agSelectedRowCountComponent' },
+      ],
+    };
+    this.defaultColDef = {
+      filter: true,
+      editable: true,
+      resizable: true,
+      floatingFilter: true,
+      checkboxSelection: this.isFirstColumn,
+      headerCheckboxSelection: this.isFirstColumn,
+      headerCheckboxSelectionFilteredOnly: this.isFirstColumn,
+    };
+    this.setRowData();
+    this.setColumnDefs();
+    this.rowClassRules = {
+      yellow: 'data.edited',
+    };
+  },
+  watch: {
+    records() {
+      this.setRowData();
+      this.setColumnDefs();
+    },
+  },
+  async created() {
+    this.gridOptions = {};
+    this.defaultColDef = {
+      filter: true,
+      editable: true,
+      resizable: true,
+      checkboxSelection: this.isFirstColumn,
+      headerCheckboxSelection: this.isFirstColumn,
+      headerCheckboxSelectionFilteredOnly: this.isFirstColumn,
+    };
+    await this.getBomRecords();
+  },
+  mounted() {
+    this.gridApi = this.gridOptions.api;
+    this.gridColumnApi = this.gridOptions.columnApi;
+    this.getBomRecords();
+    this.gridApi.sizeColumnsToFit();
+  },
+  computed: {
+    ...mapState('bomdisplay', ['records']),
+    ...mapGetters('helper', ['agGridLocaleText', 'agGridTheme']),
+  },
+  methods: {
+    ...mapActions('helper', ['getServerTime']),
+    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('bomdisplay', ['fetchBOMRecords']),
+    async getBomRecords() {
+      this.loading = true;
+      await this.fetchBOMRecords();
+      this.loading = false;
+    },
+    setRowData() {
+      this.rowData = this.records;
+    },
+    setColumnDefs() {
+      this.columnDefs = [{
+        headerName: this.$t('sequence'),
+        field: 'sequence',
+      },
+      {
+        headerName: this.$t('partName'),
+        field: 'partname',
+      },
+      {
+        headerName: this.$t('machineName'),
+        field: 'machinename',
+      },
+      {
+        headerName: this.$t('childPartName'),
+        field: 'childpartname',
+      },
+      {
+        headerName: this.$t('childPartNumber'),
+        field: 'childpartnumber',
+      },
+      ];
+    },
+  },
+};
+</script>
