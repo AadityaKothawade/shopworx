@@ -9,7 +9,7 @@ import DowntimeLog from '@shopworx/downtime-log';
 import CellScanning from '@shopworx/cell-scanning';
 import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
-import ChildPartEntry from '@shopworx/child-part-entry';
+import ChildPartEntry from '@shopworx/assembly-production';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
 import ClwQualityGate from '@shopworx/clw-quality-gate';
@@ -17,6 +17,8 @@ import OcvCellSorting from '@shopworx/ocv-cell-sorting';
 import EOLTesting from '@shopworx/eol-testing';
 import PlanExecutionVista from '@shopworx/plan-execution-vista';
 import GenerateDispenserNumber from '@shopworx/generate-dispenser-number';
+import BomDisplay from '@shopworx/bom-display';
+import DelayObservation from '@shopworx/delay-observation';
 import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
@@ -219,6 +221,18 @@ Vue.use(PlanExecutionVista, {
 });
 
 Vue.use(GenerateDispenserNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BomDisplay, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DelayObservation, {
   router,
   store,
   i18n,

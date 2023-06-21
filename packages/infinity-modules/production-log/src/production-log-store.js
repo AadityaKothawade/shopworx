@@ -678,6 +678,25 @@ export default ({
         });
       }
     },
+    fetchAssets: async ({
+      rootState,
+      rootGetters,
+    }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      const { appSchema } = rootState.webApp;
+      let assetType = 'pieces';
+      if (appSchema) {
+        const schemaDetails = appSchema.filter((schema) => licensedAssets.includes(schema.assetId));
+        if (schemaDetails && schemaDetails.length > 0) {
+          if (schemaDetails[0].inKg) {
+            assetType = 'kgs';
+          } else {
+            assetType = 'pieces';
+          }
+        }
+      }
+      return assetType;
+    },
   },
   getters: {
     machineList: ({ machines }) => {

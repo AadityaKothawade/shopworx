@@ -1,47 +1,78 @@
-import { set } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
+/* eslint-disable no-param-reassign */
+import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
-    checklistType: [],
     checklists: {},
     selectedChecklist: [],
     lastRefreshedAt: null,
-    productDetails: null,
-    allChecklist: null,
+    allChecklist: [],
     savedChecklist: [],
+    drawer: false,
+    machines: [],
+    shifts: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setChecklistType: set('checklistType'),
     setChecklists: set('checklists'),
     setSelectedChecklist: set('selectedChecklist'),
     setLastRefreshedAt: set('lastRefreshedAt'),
-    setProductDetails: set('productDetails'),
     setAllChecklist: set('allChecklist'),
     setSavedChecklist: set('savedChecklist'),
+    toggleDrawer: toggle('drawer'),
+    setDrawer: set('drawer'),
+    setMachines: set('machines'),
+    setShifts: set('shifts'),
   },
   actions: {
-    fetchChecklist: async ({ dispatch, commit, rootState }) => {
+    fetchMachines: async ({ commit, rootState, dispatch }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=${assetKey}=="${selectedAsset}"&sortquery=sequence==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+    fetchShifts: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'businesshours',
+          query: '?sortquery=sortindex==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setShifts', records);
+        return true;
+      }
+      return false;
+    },
+    fetchChecklist: async ({ dispatch, commit, rootGetters }) => {
       commit('setLoading', true);
-      commit('setChecklistType', []);
-      const { selectedSubAsset } = rootState.helper;
+      const filters = rootGetters['webApp/filters'];
+      const machinename = filters.machinename.value;
+      commit('setAllChecklist', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${selectedSubAsset}"`,
+          query: `?query=machinename=="${machinename}"%26%26(checklisttype!='production'%26%26checklisttype!='Production'%26%26checklisttype!='PRODUCTION')`,
         },
         { root: true },
       );
       if (records && records.length) {
         const allChecklist = records;
-        const checklistType = [...new Set(records.map((rec) => rec.checklisttype))];
-        const [selectedChecklist] = checklistType;
-        commit('setChecklistType', checklistType);
-        commit('setSelectedChecklist', selectedChecklist);
         commit('setAllChecklist', allChecklist);
         commit('setLoading', false);
         return true;
@@ -49,53 +80,30 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchProduct: async ({ dispatch, commit, rootState }, productCode) => {
-      const { selectedSubAsset } = rootState.helper;
-      commit('setLoading', true);
-      commit('setProductDetails', null);
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'cycletime',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${productCode}"`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        await dispatch('fetchSavedChecklist', productCode);
-        const [productDetails] = records;
-        commit('setProductDetails', productDetails);
-      } else {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'error',
-          message: 'productNotFound',
-        }, {
-          root: true,
-        });
-      }
-      commit('setLoading', false);
-    },
     fetchSavedChecklist: async ({
       dispatch,
       commit,
-      rootState,
-      state,
-    }, productCode) => {
-      const { selectedSubAsset } = rootState.helper;
-      const { selectedChecklist } = state;
+      rootGetters,
+    }) => {
+      const filters = rootGetters['webApp/filters'];
+      const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
+      const machinename = filters.machinename.value;
+      const shift = filters.shiftName.value;
+      const type = filters.checklistType.value;
       commit('setSavedChecklist', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistdata',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26checklisttype=="${selectedChecklist}"%26%26productcode=="${productCode}"`,
+          query: `?query=machinename=="${machinename}"%26%26date==${date}%26%26checklisttype=="${type}"%26%26shiftName=="${shift}"`,
         },
         { root: true },
       );
       if (records && records.length) {
         const savedChecklist = records;
         commit('setSavedChecklist', savedChecklist);
+      } else {
+        dispatch('fetchChecklist');
       }
     },
     saveData: async ({
@@ -109,7 +117,7 @@ export default ({
       await dispatch('helper/getServerTime', null, { root: true });
       const { serverTime, selectedOperator } = rootState.helper;
       let { checklistToFill } = getters;
-      const { productDetails, savedChecklist } = state;
+      const { savedChecklist } = state;
       checklistToFill = Object.values(checklistToFill);
       const tempChecklistData = [];
       const checklistData = [];
@@ -124,14 +132,9 @@ export default ({
         delete cl.elementName;
         delete cl.elementId;
         delete cl.questions;
+        // eslint-disable-next-line no-underscore-dangle
         delete cl._id;
         delete cl.modifiedtimestamp;
-        cl.productcode = productDetails.productcode;
-        cl.planid = productDetails.planid;
-        cl.model = productDetails.model;
-        cl.partname = productDetails.partname;
-        cl.customer = productDetails.customer;
-        cl.productcreatedat = productDetails.createdTimestamp;
         cl.timestamp = new Date(serverTime).getTime();
         cl.operatorname = selectedOperator.operatorname;
         cl.operatorcode = selectedOperator.operatorcode;
@@ -146,8 +149,7 @@ export default ({
         { root: true },
       );
       if (created) {
-        commit('setSavedChecklist', []);
-        commit('setProductDetails', null);
+        // commit('setSavedChecklist', []);
         commit('helper/setAlert', {
           show: true,
           type: 'success',
@@ -179,6 +181,7 @@ export default ({
     },
     delete: async ({ dispatch }, checklist) => {
       const ids = [
+        // eslint-disable-next-line no-underscore-dangle
         ...checklist.map((p) => p._id),
       ];
       const deleted = await Promise.all(ids.map((id) => dispatch('deleteChecklistById', id)));
@@ -189,43 +192,73 @@ export default ({
     },
   },
   getters: {
-    checklistToFill: ({
-      productDetails,
-      allChecklist,
-      selectedChecklist,
-      savedChecklist,
-    }) => {
-      let checklist = null;
-      if (productDetails && savedChecklist.length) {
-        checklist = savedChecklist;
-      } else if (productDetails && !savedChecklist.length) {
-        checklist = allChecklist.filter((cl) => cl.checklisttype === selectedChecklist);
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = machines.map(({ machinename }) => ({
+          text: machinename,
+          value: machinename,
+        }));
       }
-      if (checklist && checklist.length) {
-        checklist = sortArray(checklist, 'parameter');
-        checklist = checklist.reduce((acc, curr) => {
-          let { group } = curr;
-          if (!group) {
-            group = 'GENERAL';
-          }
-          acc[group] = acc[group] || [];
-          if (curr.value === undefined) {
-            if (curr.inputtype.toLowerCase() === 'radio') {
-              curr.value = true;
+      return machineList;
+    },
+    checklistType: ({ allChecklist }) => {
+      let checklistType = [];
+      if (allChecklist && allChecklist.length) {
+        checklistType = [...new Set(allChecklist.map((item) => ({
+          text: item.checklisttype,
+          value: item.checklisttype,
+        })))];
+      }
+      return checklistType;
+    },
+    shiftList: ({ shifts }) => {
+      let shiftList = [];
+      if (shifts && shifts.length) {
+        const allShifts = shifts.filter((rec) => rec.type === 'shift');
+        shiftList = [...new Set(allShifts.map((item) => ({
+          ...item,
+          text: item.name,
+          value: item.name,
+        })))];
+      }
+      return shiftList;
+    },
+    checklistToFill: ({ allChecklist, savedChecklist }, _, __, rootGetters) => {
+      let checklist = null;
+      const { checklistType } = rootGetters['webApp/filters'];
+      const type = checklistType?.value;
+      if (type && savedChecklist && allChecklist.length) {
+        if (savedChecklist.length) {
+          checklist = savedChecklist;
+        } else if (!savedChecklist.length) {
+          checklist = allChecklist.filter((cl) => cl.checklisttype === type);
+        }
+        if (checklist && checklist.length) {
+          checklist = checklist.reduce((acc, curr) => {
+            let { group } = curr;
+            if (!group) {
+              group = 'GENERAL';
+            }
+            acc[group] = acc[group] || [];
+            if (curr.value === undefined) {
+              if (curr.inputtype.toLowerCase() === 'radio') {
+                curr.value = true;
+              } else {
+                curr.value = '';
+              }
             } else {
-              curr.value = '';
+              if (curr.value === 'false') {
+                curr.value = false;
+              }
+              if (curr.value === 'true') {
+                curr.value = true;
+              }
             }
-          } else {
-            if (curr.value === 'false') {
-              curr.value = false;
-            }
-            if (curr.value === 'true') {
-              curr.value = true;
-            }
-          }
-          acc[group].push(curr);
-          return acc;
-        }, {});
+            acc[group].push(curr);
+            return acc;
+          }, {});
+        }
       }
       return checklist;
     },
