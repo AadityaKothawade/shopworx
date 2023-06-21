@@ -76,7 +76,6 @@ export default ({
       );
       if (records && records.length) {
         commit('setPlans', records);
-        console.log('records', records);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setLoading', false);
         return true;
