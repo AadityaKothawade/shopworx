@@ -24,7 +24,7 @@ export default ({
     machines: [],
     parts: [],
     partmatrix: [],
-    filetypes: ['png', 'pdf'],
+    filetypes: ['png', 'pdf', 'mp4'],
     sop: null,
     machine: null,
     part: null,

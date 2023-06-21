@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('sop.noRecords') }}
+          {{ $t('sopView.noRecords') }}
         </span>
       </v-col>
     </v-row>

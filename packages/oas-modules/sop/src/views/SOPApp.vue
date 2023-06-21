@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      <span>{{ $t('sop.title') }}</span>
+      <span>{{ $t('sopView.title') }}</span>
       <v-btn icon small class="ml-4 mb-1">
         <v-icon>$info</v-icon>
       </v-btn>

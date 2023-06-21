@@ -1,6 +1,10 @@
 {
-  "sop": {
+  "sopView": {
     "title": "SOP App",
+    "general": "General",
+    "machine-wise-parts": "Machine-wise Parts",
+    "parts": "Parts",
+    "machines": "Machines",
     "setup": {
       "counter": "Step {current} of {total}",
       "importMaster": {
@@ -51,22 +55,18 @@
     },
     "loadingTitle": "In God we trust. All others must bring data.",
     "loadingSubtitle": "Loading app configurations",
-    "fetching": "Fetching manpowers...",
+    "fetching": "Fetching...",
     "noRecords": "No record for selected filters",
-    "errorFetching": "Error while fetching manpowers",
     "retry": "Retry",
     "resetFilters": "Reset filters",
     "records": "{current} of {total} records",
     "machine": "Machine",
-    "manpowerStart": "Manpower start",
-    "manpowerEnd": "Manpower end",
     "duration": "Duration",
     "reason": "Reason",
     "isPlanned": "Is planned",
     "action": "Action",
     "lastRefreshed": "Last refreshed at:",
     "split": "Split",
-    "splitManpower": "Split manpower",
     "reset": "Reset",
     "shift": "Shift",
     "startTime": "Start time",
@@ -77,7 +77,7 @@
       "endTimeRequired": "End time is required"
     },
     "assignReason": "Assign reason",
-    "assignReasonTitle": "Assign manpower reason",
+    "assignReasonTitle": "Assign reason",
     "from": "From",
     "to": "To",
     "save": "Save",
@@ -93,7 +93,6 @@
     "withoutReason": "Without reason",
     "status": "Status",
     "completed": "Completed",
-    "manpowerDuration": "Manpower duration",
     "allDurations": "All durations",
     "orderBy": "Order by",
     "newest": "Newest first",

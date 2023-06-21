@@ -61,6 +61,9 @@ export default {
       },
     },
     showFileType() {
+      if (this.type === 'general') {
+        return true;
+      }
       if (this.type === 'machine-wise-parts') {
         if (this.machine && this.part) {
           return true;

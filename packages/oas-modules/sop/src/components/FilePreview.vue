@@ -1,8 +1,15 @@
 <template>
-  <v-container fluid style="height:100%">
+  <v-container fluid style="height:100%" v-resize="onResize" ref="container">
       <SOPLoading v-if="loading"/>
       <span v-else>
         <span v-if="sop && fileurl">
+          <pdf
+            :src="fileurl"
+            style="width: 100%; margin: 0 auto;"
+            v-if="filetype === 'pdf'"
+            @loaded="loading = false"
+            v-show="!loading"
+          />
           <img
             :src="fileurl"
             alt="layout"
@@ -10,7 +17,18 @@
             width="100%"
             class="sopimg"
             ref="layout"
+            v-if="filetype === 'png'"
           />
+          <video
+            width="100%"
+            :height="videoheight"
+            v-if="filetype === 'mp4'"
+            controls
+            autoplay
+            loop
+          >
+            <source :src="fileurl" type="video/mp4">
+          </video>
         </span>
         <NoRecords v-else/>
       </span>
@@ -22,6 +40,7 @@ import {
   mapState,
   mapActions,
 } from 'vuex';
+import pdf from 'vue-pdf';
 import SOPLoading from './SOPLoading.vue';
 import NoRecords from './NoRecords.vue';
 
@@ -30,11 +49,13 @@ export default {
   components: {
     SOPLoading,
     NoRecords,
+    pdf,
   },
   data() {
     return {
       fileurl: null,
       loading: false,
+      videoheight: 100,
     };
   },
   computed: {
@@ -42,13 +63,17 @@ export default {
   },
   methods: {
     ...mapActions('sop', ['getFile']),
-    async fetchPreview(downloadlink) {
+    async fetchPreview(sop) {
       this.fileurl = null;
       this.loading = true;
-      if (downloadlink) {
-        this.fileurl = await this.getFile(downloadlink);
+      if (sop) {
+        this.fileurl = await this.getFile(sop.downloadlink);
       }
       this.loading = false;
+    },
+    onResize() {
+      const winHeight = window.innerHeight;
+      this.videoheight = winHeight - 148;
     },
   },
   watch: {

@@ -14,10 +14,10 @@
       </v-col>
       <v-col cols="12" align="center">
         <div class="headline">
-          {{ $t('sop.loadingTitle') }}
+          {{ $t('sopView.loadingTitle') }}
         </div>
         <div class="title">
-          {{ $t('sop.loadingSubtitle') }}
+          {{ $t('sopView.loadingSubtitle') }}
         </div>
       </v-col>
     </v-row>

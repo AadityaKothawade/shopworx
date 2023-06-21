@@ -8,7 +8,11 @@
       <v-spacer></v-spacer>
       <div class="mt-1">
         <span class="title" v-if="$vuetify.breakpoint.smAndUp">
-          <!-- {{ machine }} | {{ shift }} - {{ date }} -->
+          {{ module }}
+          <span v-if="type"> | {{ $t(`sopView.${type}`) }}</span>
+          <span v-if="machine"> | {{ machine }}</span>
+          <span v-if="part"> | {{ part }}</span>
+          <span v-if="sop"> | {{ sop.originalFilename }}</span>
         </span>
       </div>
       <v-btn
@@ -36,7 +40,10 @@ export default {
     };
   },
   computed: {
-    ...mapState('sop', ['drawer']),
+    ...mapState('sop', [
+      'drawer', 'module', 'type',
+      'machine', 'part', 'sop',
+    ]),
   },
   methods: {
     ...mapMutations('sop', ['toggleDrawer']),

@@ -9,7 +9,9 @@
     item-value="downloadlink"
     prepend-inner-icon="mdi-crosshairs"
     :loading="loading"
+    return-object
     :key="uuid"
+    :disabled="loading"
   ></v-select>
 </template>
 
