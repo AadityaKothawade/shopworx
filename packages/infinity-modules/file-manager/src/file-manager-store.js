@@ -71,7 +71,6 @@ export default ({
       }
     },
     updateData: async ({ commit, dispatch, state }, { id, elementData }) => {
-      console.log('elementData', elementData);
       const { currentModule, selectedTab } = state;
       const { machinename, partname } = elementData;
       // const { attributes } = currentModule;

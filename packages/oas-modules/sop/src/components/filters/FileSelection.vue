@@ -58,7 +58,6 @@ export default {
       if (this.machine) {
         // eslint-disable-next-line
         query += `%26%26machinename=="${this.machine}"`;
-        console.log('query', query);
       }
       if (this.part) {
         // eslint-disable-next-line
@@ -66,7 +65,6 @@ export default {
       }
       query += `%26%26extension=="${this.filetype}"`;
       const data = await this.fetchSOPs(query);
-      console.log('data', data);
       if (data) {
         this.sops = data;
       } else {

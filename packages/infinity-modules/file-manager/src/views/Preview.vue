@@ -195,7 +195,6 @@ export default {
       if (this.machinename) {
         // eslint-disable-next-line
         query += `%26%26machinename=="${this.machinename}"`;
-        console.log('query', query);
       }
       if (this.partname) {
         // eslint-disable-next-line
