@@ -322,7 +322,8 @@
     "ocvManualCellSorting": "OCV Manual Cell Sorting",
     "generateDispenserNumber": "Generate Dispenser Number",
     "qualityGate": "Quality Gate",
-    "eolQualityGate": "EOL Quality Gate"
+    "eolQualityGate": "EOL Quality Gate",
+    "sop": "SOP View"
   },
   "account": {
     "account": "Account",

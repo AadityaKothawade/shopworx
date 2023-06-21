@@ -16,17 +16,19 @@
       :suppressRowClickSelection="true"
       :suppressDragLeaveHidesColumns="true"
       style="width: 100%; height: 500px"
-      @cellValueChanged="modifyData($event)"
-      @selection-changed="onSelectionChanged"
     />
   </v-card>
 </template>
 
 <script>
 import { mapState, mapActions, mapGetters } from 'vuex';
+// eslint-disable-next-line import/no-unresolved
 import { AgGridVue } from 'ag-grid-vue';
+// eslint-disable-next-line import/no-unresolved
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line import/no-unresolved
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line import/no-unresolved
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
 
 export default {
