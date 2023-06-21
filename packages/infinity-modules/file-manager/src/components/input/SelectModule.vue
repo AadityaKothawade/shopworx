@@ -1,10 +1,9 @@
 <template>
   <v-select
     outline
-    return-object
     :items="modules"
-    item-text="type"
-    item-value="type"
+    item-text="module"
+    item-value="module"
     v-model="selectedModule"
     :label="$t('labels.selectModule')"
   ></v-select>

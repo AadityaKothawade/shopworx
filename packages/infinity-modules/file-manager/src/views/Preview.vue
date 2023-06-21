@@ -183,7 +183,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     async fetchFileList() {
       this.loading = true;
-      let query = `?query=tab=="${this.selectedTab}"%26%26module=="${this.module}"`;
+      let query = `?query=type=="${this.selectedTab}"%26%26module=="${this.module}"`;
       if (this.machinename) {
         // eslint-disable-next-line
         query += `%26%26machinename=="${this.machinename}"`;

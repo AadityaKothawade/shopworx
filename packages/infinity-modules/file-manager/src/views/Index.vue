@@ -28,7 +28,6 @@ export default {
     ...mapState('webApp', ['config', 'storageLocation', 'appSchema']),
   },
   async created() {
-    console.log('hello');
     this.loading = true;
     const appId = localStorage.getItem('appId');
     await this.getAppSchema(appId);
@@ -36,6 +35,7 @@ export default {
       this.setAssetId(this.appSchema.assetId);
       // this.setModules(this.appSchema.modules);
     }
+    await this.fetchModules();
     await this.getMaster();
     await this.getMachines();
     await this.getParts();
@@ -45,7 +45,7 @@ export default {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('fileManager', ['setModules', 'setAssetId']),
     ...mapActions('webApp', ['getAppSchema']),
-    ...mapActions('fileManager', ['getMachines', 'getMaster', 'getParts']),
+    ...mapActions('fileManager', ['getMachines', 'getMaster', 'getParts', 'fetchModules']),
   },
 };
 </script>

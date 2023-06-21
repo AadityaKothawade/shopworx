@@ -28,7 +28,7 @@
               </v-tab>
             </v-tabs>
           </v-card-title>
-          <v-tabs-items v-model='tab'>
+          <v-tabs-items v-model='tab' v-if="currentModule">
             <v-tab-item
               v-for='tab in tabs'
               :key='tab'
@@ -51,6 +51,8 @@
               <base-loading v-if='loading'></base-loading>
               <no-result v-if='noResult'></no-result>
                 <Parts />
+            </v-card-text>
+            <v-card-text v-if="tab == 'general'" id='home-container'>
             </v-card-text>
             </v-tab-item>
           </v-tabs-items>
@@ -82,7 +84,7 @@ export default {
     Parts,
   },
   computed: {
-    ...mapState('fileManager', ['loading', 'noResult', 'selectedTab']),
+    ...mapState('fileManager', ['loading', 'noResult', 'selectedTab', 'currentModule']),
   },
   data() {
     return {

@@ -35,6 +35,20 @@ export default ({
     setSelectedTab: set('selectedTab'),
   },
   actions: {
+    fetchModules: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sopcategories',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setModules', records);
+        return true;
+      }
+      return false;
+    },
     postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
       const records = await dispatch(
         'element/uploadFiles',
@@ -64,7 +78,7 @@ export default ({
       const payload = {
         partname,
         machinename,
-        tab: selectedTab,
+        type: selectedTab,
         module: currentModule,
       };
       // attributes.forEach((atr) => {
