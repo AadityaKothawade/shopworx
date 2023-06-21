@@ -9,6 +9,7 @@
     item-value="downloadlink"
     prepend-inner-icon="mdi-crosshairs"
     :loading="loading"
+    :key="uuid"
   ></v-select>
 </template>
 
@@ -25,6 +26,7 @@ export default {
     return {
       sops: [],
       loading: false,
+      uuid: 'sdf',
     };
   },
   computed: {
@@ -72,9 +74,14 @@ export default {
     },
   },
   watch: {
-    filetype() {
+    filetype(val) {
+      this.uuid = val;
+      this.setSOP(null);
       this.fetchFileList();
     },
+  },
+  beforeDestroy() {
+    this.setSOP(null);
   },
 };
 </script>

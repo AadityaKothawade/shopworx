@@ -45,11 +45,16 @@ export default {
     async fetchPreview(downloadlink) {
       this.fileurl = null;
       this.loading = true;
-      this.fileurl = await this.getFile(downloadlink);
+      if (downloadlink) {
+        this.fileurl = await this.getFile(downloadlink);
+      }
       this.loading = false;
     },
   },
   watch: {
+    filetype() {
+      this.fileurl = null;
+    },
     sop(val) {
       this.fetchPreview(val);
     },
