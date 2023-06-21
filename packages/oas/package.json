@@ -29,6 +29,8 @@
     "@shopworx/generate-dispenser-number": "^4.6.2",
     "@shopworx/machine-manpower": "^4.6.2",
     "@shopworx/missing-serial-number": "^4.6.2",
+    "@shopworx/bom-display": "^4.6.2",
+    "@shopworx/delay-observation": "^4.6.2",
     "@shopworx/ocv-cell-sorting": "^4.6.2",
     "@shopworx/ocv-manual-cell-sorting": "^4.6.2",
     "@shopworx/pdi-testing": "^4.6.2",
