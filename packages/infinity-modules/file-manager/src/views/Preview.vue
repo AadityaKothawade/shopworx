@@ -77,6 +77,14 @@
                         @loaded="fileloading = false"
                         v-show="!fileloading"
                       />
+                      <video
+                        width="550"
+                        height="240"
+                        controls
+                        v-if="item.extension === 'mp4' && item.dialog"
+                      >
+                        <source :src="`${item.url}`" type="video/mp4">
+                      </video>
                       <img
                         :src="item.url"
                         alt="layout"

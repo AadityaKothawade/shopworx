@@ -7,6 +7,7 @@
         v-bind="attrs"
         color="primary"
         class="text-none"
+        :class="className"
       >
         <v-icon small left>
           $upload
@@ -113,6 +114,9 @@ export default {
     part: {
       type: String,
       default: undefined,
+    },
+    className: {
+      type: String,
     },
   },
   computed: {
