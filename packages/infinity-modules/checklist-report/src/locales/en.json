@@ -11,6 +11,7 @@
   "lastUpdatedBy": "Last Updated By",
   "customer": "Customer",
   "download": "Generate PDF",
+  "part": "Part Name",
   "error": {
     "productNotFound": "Product not found."
   }

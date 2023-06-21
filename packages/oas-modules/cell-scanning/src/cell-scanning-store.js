@@ -22,6 +22,7 @@ export default ({
     printModuleBarcodeList: [],
     dayThreshold: 10,
     lastScannedCell: {},
+    latestPackBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -40,16 +41,17 @@ export default ({
     setModuleDefination: set('moduleDefination'),
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
+    setLatestPackBarcode: set('latestPackBarcode'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
     },
   },
   actions: {
-    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index }) => {
+    fetchCellDetails: async ({ dispatch, commit, state }, { cellBarcode, index }) => {
       commit('setLoading', true);
       const today = new Date();
-      let dateFrom = today.setDate(today.getDate() - this.dayThreshold);
+      let dateFrom = today.setDate(today.getDate() - state.dayThreshold);
       dateFrom = new Date(dateFrom);
       let month = dateFrom.getMonth() + 1;
       month = month < 10 ? `0${month}` : month;
@@ -105,6 +107,24 @@ export default ({
       if (records && records.length) {
         const latestBarcode = records;
         commit('setLatestBarcodes', latestBarcode[0]);
+        commit('setLoading', false);
+        return records;
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    fetchLatestPackBarcode: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=linename=="${payload.linename}"&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLatestPackBarcode', records[0]);
         commit('setLoading', false);
         return records;
       }
@@ -188,7 +208,6 @@ export default ({
       }
       return false;
     },
-
     saveAllCellBarcodeData: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
@@ -349,6 +368,24 @@ export default ({
       }
       commit('setLoading', false);
       return [];
+    },
+    updateInProgressBarcode: async ({ dispatch, commit }, packbarcode) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'barcodedata',
+          queryParam: `?query=packbarcode=="${packbarcode}"%26%26status=="inProgress"`,
+          payload: { status: 'complete' },
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 

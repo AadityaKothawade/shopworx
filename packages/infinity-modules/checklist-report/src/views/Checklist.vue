@@ -87,12 +87,17 @@
                         <b> {{ $t('productCode') }} </b>: {{ productCode }}
                       </div>
                     </v-col>
-                    <v-col cols="3" >
+                    <v-col cols="2" >
+                        <div style="margin-top: 20px;">
+                          <b> {{ $t('part') }} </b>: {{ partDetails.partname }}
+                        </div>
+                      </v-col>
+                    <v-col cols="2" >
                       <div style="margin-top: 20px;">
                         <b> {{ $t('model') }} </b>: {{ partDetails.model }}
                       </div>
                     </v-col>
-                    <v-col cols="3" >
+                    <v-col cols="2" >
                       <div style="margin-top: 20px;">
                         <b> {{ $t('customer') }} </b>: {{ partDetails.customer }}
                       </div>

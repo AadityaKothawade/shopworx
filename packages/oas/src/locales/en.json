@@ -303,6 +303,8 @@
     "tireBuilding": "Tire Building",
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
+    "bomDisplay": "BOM",
+    "delayObservation": "Delay Observation",
     "missingSerialNumber": "Missing Serial Number",
     "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",
@@ -312,7 +314,7 @@
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
-    "childPartEntry": "Child Part Entry",
+    "assemblyProduction": "Assembly Production",
     "checklist": "Checklist",
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",
@@ -320,7 +322,8 @@
     "ocvManualCellSorting": "OCV Manual Cell Sorting",
     "generateDispenserNumber": "Generate Dispenser Number",
     "qualityGate": "Quality Gate",
-    "eolQualityGate": "EOL Quality Gate"
+    "eolQualityGate": "EOL Quality Gate",
+    "sop": "SOP View"
   },
   "account": {
     "account": "Account",

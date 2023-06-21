@@ -1,66 +1,97 @@
 <template>
-    <v-card v-if="!dialog">
-      <v-card-text>
-        <v-row>
-          <v-col cols="3" md="2" sm="4">
+  <div v-if="!dialog">
+    <v-dialog
+      v-model="isSaveDialog"
+      width="500">
+      <template v-slot:activator="{ on, attrs }">
+        <v-card>
+          <v-card-text>
             <v-row>
-              <v-col>
-                <span><strong>{{ $t('model') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+              <v-col cols="3" md="2" sm="4">
+                <v-row>
+                  <v-col>
+                    <span><strong>{{ $t('model') }}</strong></span>
+                    <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                  </v-col>
+                </v-row>
+                <v-col cols="12" >
+                  <span><strong></strong></span>
+                  <span><strong></strong></span>
+                </v-col>
+                <v-divider></v-divider>
+                <v-col cols="12">
+                  <div><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong> / {{ moduleList.length }}  </strong> <strong>{{ $t('ticm') }}</strong></div>
+                </v-col>
+                <v-divider></v-divider>
+                <v-col cols="12" >
+                  <div><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong> / {{ cellCountPerModule }} </strong> <strong>{{ $t('tcom') }}</strong></div>
+                </v-col>
+                <v-divider></v-divider>
+                <v-col cols="12" >
+                  <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
+                </v-col>
+                <v-divider></v-divider>
+                <v-col cols="12" >
+                  <v-btn class="text-none mt-2" color="secondary" @click="printData">
+                      {{ $t('lastbarcode') }}
+                    </v-btn>
+                </v-col>
+                <v-divider></v-divider>
+              </v-col>
+              <v-col cols="12" md="10" sm="8">
+                <v-row class="ml-4 mr-4 mt-4">
+                  <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
+                </v-row>
+                <v-row class="ml-4 mr-4 mt-8">
+                  <CellScanningTable v-if="cellScaningList.length !== 0"
+                  :selectedModule="selectedItem" :cellScaningList="cellScaningList"
+                  :onValueChange="handleCellScanning">
+                  </CellScanningTable>
+                </v-row>
+                <v-row>
+                  <v-divider></v-divider>
+                </v-row>
+                <v-row class="ml-2 mt-5 mb-0 mr-2">
+                  <v-btn v-bind="attrs" v-on="on"
+                  color="secondary" :disabled="!isSaveEnable">{{ $t('save') }}</v-btn>
+                </v-row>
               </v-col>
             </v-row>
-            <v-col cols="12" >
-              <span><strong></strong></span>
-              <span><strong></strong></span>
-            </v-col>
-            <v-divider></v-divider>
-            <v-col cols="12">
-              <div><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong> / {{ moduleList.length }}  </strong> <strong>{{ $t('ticm') }}</strong></div>
-            </v-col>
-            <v-divider></v-divider>
-            <v-col cols="12" >
-              <div><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong> / {{ cellCountPerModule }} </strong> <strong>{{ $t('tcom') }}</strong></div>
-            </v-col>
-            <v-divider></v-divider>
-            <v-col cols="12" >
-              <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
-            </v-col>
-            <v-divider></v-divider>
-            <v-col cols="12" >
-              <v-btn class="text-none mt-2" color="secondary" @click="printData">
-                  {{ $t('lastbarcode') }}
-                </v-btn>
-            </v-col>
-            <v-divider></v-divider>
-          </v-col>
-          <v-col cols="12" md="10" sm="8">
-            <v-row class="ml-4 mr-4 mt-4">
-              <menu-button :items="moduleList" :selectedItem="selectedItem"
-              @handleStationClick="handleStationClick"></menu-button>
-            </v-row>
-            <v-row class="ml-4 mr-4 mt-8">
-              <CellScanningTable v-if="cellScaningList.length !== 0"
-              :selectedModule="selectedItem" :cellScaningList="cellScaningList"
-              :onValueChange="handleCellScanning">
-              </CellScanningTable>
-            </v-row>
-            <v-row>
-              <v-divider></v-divider>
-            </v-row>
-            <v-row class="ml-2 mt-5 mb-0 mr-2">
-              <v-btn @click="saveModule()"
-              color="secondary" :disabled="!isSaveEnable">{{ $t('save') }}</v-btn>
-            </v-row>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-    <Dialog v-else
-      :title="$t('alert')"
-      :message="$t('inProgrssPlanningErrorMessage')"
-      :btnText="$t('okay')"
-      :dialog="dialog"></Dialog>
-  </template>
+          </v-card-text>
+        </v-card>
+      </template>
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          {{ $t('alert') }}
+        </v-card-title>
+        <v-card-text>
+          {{ $t('checkListAlertMessage') }}
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="secondary"
+            class="text-none"
+            @click="onPositiveResponse">
+            {{ $t('yes') }}
+          </v-btn>
+          <v-btn
+            color="secondary"
+            class="text-none"
+            @click="onNegativeResponse">
+            {{ $t('no') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
+  <Dialog v-else
+    :title="$t('alert')"
+    :message="$t('inProgrssPlanningErrorMessage')"
+    :btnText="$t('okay')"
+    :dialog="dialog"></Dialog>
+</template>
 <script>
 import {
   mapState,
@@ -87,11 +118,11 @@ export default {
       cellCountPerModule: 0,
       moduleList: [],
       selectedItem: {},
-      moduleBarcodeList: [],
+      moduleBarcodeList: {},
       plan: {},
       dialog: false,
+      isSaveDialog: false,
       isSaveEnable: false,
-      totalModule: 0,
       inprogressCompleteModule: 0,
       cellFilledInCurrentModule: 0,
       totalCellAlleModule: 0,
@@ -117,7 +148,7 @@ export default {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster', 'yearMaster', 'monthMaster', 'dayMaster',
-      'moduleDefination', 'printModuleBarcodeList']),
+      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -125,7 +156,8 @@ export default {
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchOcvModuleList', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
-      'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell']),
+      'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
+      'updateInProgressBarcode', 'fetchLatestPackBarcode']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -136,7 +168,7 @@ export default {
       this.cellCountPerModule = 0;
       this.moduleList = [];
       this.selectedItem = {};
-      this.moduleBarcodeList = [];
+      this.moduleBarcodeList = {};
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
       this.linecode = localStorage.getItem('selectedLineCode');
@@ -151,23 +183,53 @@ export default {
           variant: this.plan.variant,
         });
         let cellCount = 0;
-        this.modulecellmaster.forEach((value, index) => {
-          cellCount += value.numberofcells;
-          this.moduleList.push({
-            ...{
-              isFilled: false,
-              index,
-            },
-            ...value,
+        const { date } = this.businessTime;
+        await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
+        this.latestBarcode.moduleorder = this.latestBarcode.moduleorder === undefined ? 0 : this.latestBarcode.moduleorder;
+        if (this.latestBarcode.moduleorder === this.modulecellmaster.length) {
+          this.modulecellmaster.forEach((value, index) => {
+            cellCount += value.numberofcells;
+            this.moduleList.push({
+              ...{
+                isFilled: false,
+                index,
+              },
+              ...value,
+            });
           });
-        });
-        [this.selectedItem] = this.moduleList;
+          this.filledCellAlleModule = 0;
+          this.inprogressCompleteModule = 1;
+          [this.selectedItem] = this.moduleList;
+        } else {
+          this.inprogressCompleteModule = 1;
+          this.modulecellmaster.forEach((module, index) => {
+            cellCount += module.numberofcells;
+            if (module.moduleorder <= this.latestBarcode.moduleorder) {
+              this.inprogressCompleteModule += 1;
+              this.filledCellAlleModule += module.numberofcells;
+              this.moduleList.push({
+                ...{
+                  isFilled: true,
+                  index,
+                },
+                ...module,
+              });
+            } else {
+              this.moduleList.push({
+                ...{
+                  isFilled: false,
+                  index,
+                },
+                ...module,
+              });
+            }
+          });
+          this.selectedItem = this.moduleList[this.latestBarcode.moduleorder];
+        }
         this.cellCountPerModule = this.selectedItem?.numberofcells;
         this.cellScaningList = this.setCellScaningList();
         this.totalCellAlleModule = cellCount;
         this.cellFilledInCurrentModule = 0;
-        this.filledCellAlleModule = 0;
-        this.inprogressCompleteModule = 1;
         await this.fetchBarcodeDefination(this.plan.customer);
         await this.fetchModulecodeMaster(this.plan.moduledescription);
       } else {
@@ -177,47 +239,53 @@ export default {
     async saveCurrentRecords() {
       if (this.barcodedata) {
         const cellPayload = [];
-        this.moduleList.forEach(async (module) => {
-          const today = new Date();
-          const dateTimestamp = today.getTime();
-          let month = today.getMonth() + 1;
-          month = month < 10 ? `0${month}` : month;
-          let date = today.getDate();
-          date = date < 10 ? `0${date}` : date;
-          const dateStr = `${today.getFullYear()}-${month}-${date} `;
-          const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-          const cells = this.moduleWiseCellScaningList[module.index];
-          cells.forEach((cell) => {
-            let item = {
-              planid: this.plan.planid,
-              lineplanid: this.plan.lineplanid,
-              customer: this.plan.customer,
-              model: this.plan.model,
-              variant: this.plan.variant,
-              machinename: this.plan.machinename,
-              assetid: this.plan.assetid,
-              linename: this.plan.linename,
-              packbarcode: this.moduleBarcodeList[module.index].packbarcode,
-              modulebarcode: this.moduleBarcodeList[module.index].modulebarcode,
-              status: cell.judgementresult,
-              datetime: dateStr + timeStr,
-              timestamp: dateTimestamp,
-              modulename: module.modulename,
-              moduleorder: module.moduleorder,
-            };
-            // TODO remove fields from above payload
-            item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
-            cellPayload.push(item);
-          });
+        const today = new Date();
+        const dateTimestamp = today.getTime();
+        let month = today.getMonth() + 1;
+        month = month < 10 ? `0${month}` : month;
+        let date = today.getDate();
+        date = date < 10 ? `0${date}` : date;
+        const dateStr = `${today.getFullYear()}-${month}-${date} `;
+        const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+        const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
+        cells.forEach((cell) => {
+          let item = {
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            machinename: this.plan.machinename,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+            packbarcode: this.moduleBarcodeList.packbarcode,
+            modulebarcode: this.moduleBarcodeList.modulebarcode,
+            status: cell.judgementresult,
+            datetime: dateStr + timeStr,
+            timestamp: dateTimestamp,
+            modulename: this.moduleList[this.selectedItem.index].modulename,
+            moduleorder: this.moduleList[this.selectedItem.index].moduleorder,
+          };
+          // TODO remove fields from above payload
+          item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
+          cellPayload.push(item);
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
-          this.reset();
           this.setAlert({
             show: true,
             type: 'success',
             message: 'CREATED_RECORD',
           });
+          const remainingList = this.moduleList.filter((module) => module.isFilled === false);
+          this.inprogressCompleteModule = this.moduleList.length - (remainingList.length === 0 ? remainingList.length : remainingList.length - 1);
+          if (remainingList.length > 0) {
+            this.handleStationClick(remainingList[0]);
+          } else {
+            this.latestBarcode.moduleorder = 0;
+            await this.updateInProgressBarcode(this.latestBarcode.packbarcode);
+            this.reset();
+          }
         } else {
           this.setAlert({
             show: true,
@@ -233,87 +301,109 @@ export default {
         year, month, day, date,
       } = this.businessTime;
       await this.fetchLatestBarcode({
-        linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
+        linename: this.linename, moduledescription: this.plan.moduledescription, date: +date,
+      });
+      await this.fetchLatestPackBarcode({
+        linename: this.linename,
       });
       const latestBarcodeInfo = this.latestBarcode.packbarcode
-        ? this.latestBarcode : { packbarcode: 0, serialnumber: 0 };
+        ? this.latestBarcode : { serialnumber: 0 };
+      if (this.latestPackBarcode.year !== +year) {
+        // generate new pack barcode from start of the year
+        latestBarcodeInfo.packbarcode = 0;
+        latestBarcodeInfo.serialnumber = 0;
+      } else {
+        latestBarcodeInfo.packbarcode = this.latestPackBarcode.packbarcode;
+      }
+      if (this.latestBarcode.date !== +date) {
+        // generate new module barcode from start of the day
+        latestBarcodeInfo.serialnumber = 0;
+      }
       let { packbarcode, serialnumber } = latestBarcodeInfo;
       const {
         companycode, batterytypedescription, moduledescription, plantcode, stagecode,
       } = this.plan;
-      const tempArr = [];
-      this.moduleBarcodeList = [];
+      this.moduleBarcodeList = {};
       const saveBarcodeArr = [];
-      const packno = this.getNumber(5, +packbarcode);
-      packbarcode = +packbarcode + 1;
-      let index = 0;
-
-      this.moduleList.forEach((module) => {
-        const newSerialNo = this.getNumber(4, +serialnumber);
-        index += 1;
-        serialnumber = +serialnumber + 1;
-        let modulecode = '';
-        for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
-          if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
-            modulecode = this.modulecodeMaster[i].modulecode;
-            break;
-          }
+      const module = this.moduleList[this.selectedItem.index];
+      serialnumber = +serialnumber + 1;
+      if (this.latestBarcode.status !== 'inProgress') {
+        packbarcode = +packbarcode + 1;
+      }
+      const packNo = this.getNumber(5, +packbarcode);
+      const newSerialNo = this.getNumber(4, +serialnumber);
+      let modulecode = '';
+      for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
+        if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
+          modulecode = this.modulecodeMaster[i].modulecode;
+          break;
         }
-        const obj = {
-          companycode,
-          productcode: this.productTypeMaster.productcode,
-          batterycode: batterytypedescription,
-          modulecode,
-          noofbatches: Object.keys(module.batchno).length || 1,
-          extensioncode: this.extensionMaster[0].extensioncode,
-          plantcode,
-          linecode: this.linecode,
-          yearcode: this.yearMaster[year],
-          monthcode: this.monthMaster[month],
-          daycode: this.dayMaster[day],
-          stagecode,
-          terminaltype: module.terminaltype,
-          shift: 0,
-          serialno: newSerialNo,
-        };
-        const mKey = 'Module';
-        const pKey = 'Pack';
-        let finalModulebarcode = '';
-        for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
-          const key = this.moduleDefination[mKey][i];
-          const value = obj[key];
-          finalModulebarcode = finalModulebarcode.concat('', value);
-        }
-        obj.packno = packno;
-        let packbarcodestring = '';
-        for (let i = 0; i < this.moduleDefination[pKey].length; i += 1) {
-          const key = this.moduleDefination[pKey][i];
-          const value = obj[key];
-          packbarcodestring = packbarcodestring.concat('', value);
-        }
-        const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
-        tempArr.push({
-          modulebarcode: finalModulebarcode, packbarcodestring, modulestring,
-        });
-        this.moduleBarcodeList.push({
-          modulebarcode: finalModulebarcode, packbarcodestring, modulestring, packbarcode: packbarcodestring,
-        });
-        /* eslint max-len: off */
-        saveBarcodeArr.push({
-          linename: this.linename, machinename: this.machinename, noofbatches: module.batchno, linecode: obj.linecode, modulebarcode: finalModulebarcode, packbarcodestring, modulestring, moduledescription, serialnumber, packbarcode, assetid: this.plan.assetid, createdtime: new Date().valueOf() + index,
-        });
+      }
+      const obj = {
+        companycode,
+        productcode: this.productTypeMaster.productcode,
+        batterycode: batterytypedescription,
+        modulecode,
+        noofbatches: this.moduleWiseCellScaningList[this.selectedItem.index].batchno,
+        extensioncode: this.extensionMaster[0].extensioncode,
+        plantcode,
+        linecode: this.linecode,
+        yearcode: this.yearMaster[year],
+        monthcode: this.monthMaster[month],
+        daycode: this.dayMaster[day],
+        stagecode,
+        terminaltype: module.terminaltype,
+        shift: 0,
+        serialno: newSerialNo,
+        packno: packNo,
+      };
+      const mKey = 'Module';
+      const pKey = 'Pack';
+      let finalModulebarcode = '';
+      for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
+        const key = this.moduleDefination[mKey][i];
+        const value = obj[key];
+        finalModulebarcode = finalModulebarcode.concat('', value);
+      }
+      let packbarcodestring = '';
+      for (let i = 0; i < this.moduleDefination[pKey].length; i += 1) {
+        const key = this.moduleDefination[pKey][i];
+        const value = obj[key];
+        packbarcodestring = packbarcodestring.concat('', value);
+      }
+      const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
+      this.moduleBarcodeList = {
+        modulebarcode: finalModulebarcode,
+        packbarcode: packbarcodestring,
+      };
+      /* eslint max-len: off */
+      saveBarcodeArr.push({
+        linename: this.linename,
+        machinename: this.machinename,
+        noofbatches: module.batchno,
+        linecode: obj.linecode,
+        modulebarcode: finalModulebarcode,
+        packbarcodestring,
+        modulestring,
+        moduledescription,
+        serialnumber,
+        packbarcode,
+        assetid: this.plan.assetid,
+        status: 'inProgress',
+        moduleorder: this.selectedItem.moduleorder,
+        createdtime: new Date().valueOf(),
       });
       await this.saveBarcodeData({ payload: saveBarcodeArr });
     },
-    getNumber(maxChar = 4, previous) {
-      const currentLength = previous.toString().length;
+    getNumber(maxChar = 4, current) {
+      const currentLength = current.toString().length;
       let newString = '';
       let i = 0;
       while (i < (maxChar - currentLength)) {
         newString += '0';
         i += 1;
       }
-      return newString.concat(previous + 1);
+      return newString.concat(current);
     },
     setCellScaningList() {
       const cellList = [];
@@ -344,10 +434,6 @@ export default {
       }
     },
     verifySaveButtonStatus() {
-      if (this.moduleList.length !== this.moduleWiseCellScaningList.length) {
-        this.isSaveEnable = false;
-        return;
-      }
       let isSaveBtn = true;
       this.moduleWiseCellScaningList.forEach((cellList) => {
         if (cellList) {
@@ -516,11 +602,6 @@ export default {
         this.moduleList.forEach((element) => {
           element.isFilled = (currentIndex === element.index ? true : element.isFilled);
         });
-        const remainingList = this.moduleList.filter((module) => module.isFilled === false);
-        this.inprogressCompleteModule = this.moduleList.length - (remainingList.length === 0 ? remainingList.length : remainingList.length - 1);
-        if (remainingList.length > 0) {
-          this.handleStationClick(remainingList[0]);
-        }
       }
     },
     getCellScanningCopyList(index, cellScaningList, gear) {
@@ -587,18 +668,26 @@ export default {
         linename: this.plan.linename, moduledescription: this.plan.moduledescription, date: +date,
       });
       if (this.latestBarcode.packbarcodestring) {
-        await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
+        const { modulebarcode, modulestring, packbarcodestring } = this.latestBarcode;
+        // await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
         const barcodeArr = [];
-        for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
-          const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
-          barcodeArr.push({
-            modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
-          });
-        }
+        // for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
+        //  const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
+        barcodeArr.push({
+          modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
+        });
+        // }
         console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {
         console.log(`No barcode presnet for current date ${date}`);
       }
+    },
+    onPositiveResponse() {
+      this.isSaveDialog = false;
+      this.saveModule();
+    },
+    onNegativeResponse() {
+      this.isSaveDialog = false;
     },
   },
 };

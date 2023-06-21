@@ -66,25 +66,85 @@
                   <div class="body-2">
                     {{ $t('production.produced') }}
                   </div>
-                  <div class="text-uppercase title font-weight-regular mb-2 info--text">
+                  <div v-if="assetType === 'pieces'" class="text-uppercase title
+                    font-weight-regular mb-2 info--text">
                     {{ data.produced }}
                   </div>
+                  <v-row v-if="assetType === 'kgs'">
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{ $t('production.qty')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 info--text">
+                        {{ data.produced }}
+                      </div>
+                    </v-col>
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{$t('production.kgs')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 info--text">
+                        {{ (((data.netweight / 1000) / data.produced) * data.produced)
+                          .toFixed(2) }}
+                      </div>
+                    </v-col>
+                  </v-row>
                 </v-col>
                 <v-col cols="4">
                   <div class="body-2">
                     {{ $t('production.accepted') }}
                   </div>
-                  <div class="text-uppercase title font-weight-regular mb-2 success--text">
+                  <div v-if="assetType === 'pieces'" class="text-uppercase title
+                    font-weight-regular mb-2 success--text">
                     {{ data.accepted }}
                   </div>
+                  <v-row v-if="assetType === 'kgs'">
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{ $t('production.qty')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 success--text">
+                        {{ data.accepted }}
+                      </div>
+                    </v-col>
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{$t('production.kgs')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 success--text">
+                        {{ (((data.netweight / 1000) / data.produced) * data.accepted)
+                          .toFixed(2) }}
+                      </div>
+                    </v-col>
+                  </v-row>
                 </v-col>
                 <v-col cols="4">
                   <div class="body-2">
                     {{ $t('production.rejected') }}
                   </div>
-                  <div class="text-uppercase title font-weight-regular mb-2 error--text">
-                    {{ parseInt(data.rejected, 10) }}
+                  <div v-if="assetType === 'pieces'" class="text-uppercase title
+                    font-weight-regular mb-2 error--text">
+                    {{ data.rejected }}
                   </div>
+                  <v-row v-if="assetType === 'kgs'">
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{ $t('production.qty')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 error--text">
+                        {{ parseInt(data.rejected, 10) }}
+                      </div>
+                    </v-col>
+                    <v-col cols="6">
+                      <div class="body-2">
+                        {{$t('production.kgs')}}
+                      </div>
+                      <div class="text-uppercase title font-weight-regular mb-2 error--text">
+                        {{ (((data.netweight / 1000) / data.produced) *
+                          parseInt(data.rejected, 10)).toFixed(2) }}
+                      </div>
+                    </v-col>
+                  </v-row>
                 </v-col>
               </v-row>
               <v-data-table
@@ -108,11 +168,16 @@
                 <template #item.action="{ item, index }">
                   <edit-rejection
                     :hour="data.hour"
+                    :productioninkgs="((data.netweight / 1000) / data.produced)"
+                    :assetType="assetType"
                     :rejection="item"
                     :updating="updating"
                     :updated="updated"
                     :rejectionReasons="rejectionReasons"
-                    :acceptedQty="parseInt(data.produced, 10) - getRejected(data.rejections, index)"
+                    :acceptedQty="assetType === 'kgs'
+                      ? (parseInt(((data.netweight / 1000)/ data.produced)
+                      * (parseInt(data.produced, 10) - getRejected(data.rejections, index)), 10))
+                      : (parseInt(data.produced, 10) - getRejected(data.rejections, index))"
                     @on-update="updateRejection"
                   />
                 </template>
@@ -126,15 +191,19 @@
                     <v-col cols="12" sm="4">
                       <validation-provider
                         name="rejectedQuantity"
-                        :rules="`required|numeric|min_value:1|max_value:${data.accepted}`"
+                        :rules="`required|numeric|min_value:1|max_value:assetType === 'kgs'
+                          ? (${((data.netweight / 1000) / data.produced) * data.accepted})
+                          : data.accepted`"
                         #default="{ errors }"
                       >
                         <v-text-field
                           dense
                           outlined
                           type="number"
-                          :suffix="$t('production.pieces')"
-                          :label="$t('production.quantity')"
+                          :suffix="assetType === 'kgs'
+                            ? $t('production.kilograms') : $t('production.pieces')"
+                          :label="assetType === 'kgs' ? $t('production.weight')
+                            : $t('production.quantity')"
                           :disabled="saving"
                           hide-details="auto"
                           v-model="data.newRejection.qty"
@@ -254,6 +323,7 @@ export default {
       dialog: false,
       updating: false,
       updated: false,
+      assetType: '',
     };
   },
   watch: {
@@ -277,6 +347,7 @@ export default {
       'fetchHourlyProduction',
       'reFetchProductionList',
       'addRejection',
+      'fetchAssets',
     ]),
     ...mapActions('element', ['updateRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
@@ -297,11 +368,22 @@ export default {
         planId: this.production.planid,
         machineName: this.production.machinename,
       });
+      const assetType = await this.fetchAssets();
+      this.assetType = assetType;
       this.loading = false;
     },
     async addNewRejection(data) {
       this.saving = true;
       const { qty, reason, remark } = data.newRejection;
+      let newqty = 0;
+      if (this.assetType === 'kgs') {
+        const newqtyinkgs = data.netweight / 1000;
+        const newqtyincount = (qty / newqtyinkgs) * data.produced;
+        const newqtycount = Math.round(newqtyincount);
+        newqty = newqtycount;
+      } else {
+        newqty = qty;
+      }
       const { assetid, linename } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
@@ -310,7 +392,7 @@ export default {
         planid: this.production.planid,
         partname: this.production.partname,
         machinename: this.production.machinename,
-        quantity: parseInt(qty, 10),
+        quantity: parseInt(newqty, 10),
         remark,
         ...reason,
         timestamp: this.getHourStart(data.displayhour),
@@ -319,8 +401,8 @@ export default {
       };
       const id = await this.addRejection(payload);
       if (id) {
-        this.updateHourlyStats(payload, qty, data, id);
-        this.updateShiftStats(qty);
+        this.updateHourlyStats(payload, newqty, data, id);
+        this.updateShiftStats(newqty);
         this.$nextTick(() => {
           this.$refs.form.forEach((f) => {
             f.reset();
@@ -379,6 +461,14 @@ export default {
       const { assetid } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       payload = { ...payload, reason, assetid };
+      if (this.assetType === 'kgs') {
+        const findhourIndex = this.hourlyData.findIndex((d) => d.hour === hour);
+        const newqtyinkgs = this.hourlyData[findhourIndex].netweight / 1000;
+        const newqtyincount = (payload.quantity / newqtyinkgs)
+         * this.hourlyData[findhourIndex].produced;
+        const newqty = Math.round(newqtyincount);
+        payload.quantity = newqty;
+      }
       const updated = await this.updateRecordById({
         elementName: 'rejection',
         id,

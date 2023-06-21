@@ -95,7 +95,7 @@ export default {
   },
   async created() {
     // this.setOasLoading(true);
-    const machines = await this.getRecords({ elementName: 'machine' });
+    const machines = await this.getRecords({ elementName: 'machine', query: '?sortquery=sequence==1' });
     if (machines.length) {
       this.allMachinesData = machines;
       this.machines = machines.map((mac) => mac.machinename);

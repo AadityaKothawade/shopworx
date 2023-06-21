@@ -56,6 +56,11 @@ export default {
         { text: '', value: 'status' },
         { text: this.$t('assemblyPlanningDover.plan'), value: 'planid' },
         {
+          text: this.$t('assemblyPlanningDover.part'),
+          value: 'partname',
+          width: '10%',
+        },
+        {
           text: this.$t('assemblyPlanningDover.model'),
           value: 'model',
           width: '10%',
@@ -71,14 +76,14 @@ export default {
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.remark'),
-          value: 'remark',
+          text: this.$t('assemblyPlanningDover.tenderNumber'),
+          value: 'tendernumber',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.part'),
-          value: 'partname',
-          width: '20%',
+          text: this.$t('assemblyPlanningDover.dispatchLocation'),
+          value: 'dispatchlocation',
+          width: '10%',
         },
         { text: this.$t('assemblyPlanningDover.plannedQty'), value: 'plannedquantity' },
         { text: this.$t('assemblyPlanningDover.planStart'), value: 'actualstart' },
@@ -86,7 +91,7 @@ export default {
           text: this.$t('assemblyPlanningDover.action'),
           value: 'action',
           sortable: false,
-          width: '20%',
+          width: '10%',
         },
       ],
     };

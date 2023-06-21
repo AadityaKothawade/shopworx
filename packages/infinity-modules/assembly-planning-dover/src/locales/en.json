@@ -74,6 +74,8 @@
     "reorderPlans": "Re-order plans",
     "importPlan": "...or import instead",
     "remark": "Remark",
+    "tenderNumber": "PO/Tender Number",
+    "dispatchLocation": "Dispatch Location",
     "filters": "Filters",
     "list": "List",
     "week": "Week",

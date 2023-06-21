@@ -392,7 +392,10 @@
     "batteryModuleAssembly": "Battery Module Assembly",
     "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
     "batteryModuleQualityGate": "Battery Module Quality Gate",
-    "plwQualityGate": "PLW Quality Gate"
+    "plwQualityGate": "PLW Quality Gate",
+    "clwQualityGate": "CLW Quality Gate",
+    "eolQualityGate": "EOL Quality Gate",
+    "utmTesting": "UTM Testing"
   },
   "account": {
     "account": "Account",
