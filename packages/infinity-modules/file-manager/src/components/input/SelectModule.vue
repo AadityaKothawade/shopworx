@@ -1,17 +1,16 @@
 <template>
   <v-select
     outline
-    return-object
     :items="modules"
-    item-text="type"
-    item-value="type"
+    item-text="module"
+    item-value="module"
     v-model="selectedModule"
     :label="$t('labels.selectModule')"
   ></v-select>
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
+import { mapState, mapMutations } from 'vuex';
 
 export default {
   name: 'SelectModule',
@@ -25,15 +24,14 @@ export default {
         this.setCurrentModule(val);
         this.setNoResult(null);
         this.setLoading(true);
-        this.setMaster([]);
-        await this.getMaster();
+        // this.setMaster([]);
+        // await this.getMaster();
         this.setLoading(null);
       },
     },
   },
   methods: {
-    ...mapMutations('fileManager', ['setCurrentModule', 'setMaster', 'setLoading', 'setNoResult']),
-    ...mapActions('fileManager', ['getMaster']),
+    ...mapMutations('fileManager', ['setCurrentModule', 'setLoading', 'setNoResult']),
   },
 };
 </script>
