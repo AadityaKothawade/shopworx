@@ -314,7 +314,7 @@
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
-    "childPartEntry": "Child Part Entry",
+    "assemblyProduction": "Assembly Production",
     "checklist": "Checklist",
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",

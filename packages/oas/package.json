@@ -20,7 +20,7 @@
     "@shopworx/battery-pack-assembly-stn-2": "^4.6.2",
     "@shopworx/cell-scanning": "^4.6.2",
     "@shopworx/checklist": "^4.6.2",
-    "@shopworx/child-part-entry": "^4.6.2",
+    "@shopworx/assembly-production": "^4.6.2",
     "@shopworx/clw-quality-gate": "^4.6.2",
     "@shopworx/curing": "^4.6.2",
     "@shopworx/downtime-log": "^4.6.2",

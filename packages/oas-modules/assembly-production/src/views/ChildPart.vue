@@ -8,7 +8,7 @@
             <v-btn
               small
               class="text-none"
-              @click="$router.push({ name: 'childPartEntry' })"
+              @click="$router.push({ name: 'assemblyProduction' })"
             >
               <v-icon left>mdi-arrow-left</v-icon>
               Back
@@ -95,18 +95,6 @@
           :loading="saving"
         >
           {{$t('clear')}}
-        </v-btn>
-        <v-btn
-          class="text-none"
-          color="warning"
-          @click="$router.push({
-            name: 'onHold',
-            params: { id: selectedPlan.planid, code: productCode }
-          })"
-          :disabled="!productCode"
-          :loading="saving"
-        >
-        {{$t('onHold')}}
         </v-btn>
         <v-btn
           class="text-none"
@@ -205,9 +193,12 @@ export default {
   },
   computed: {
     ...mapState('helper', ['serverTime', 'selectedSubAsset', 'selectedOperator']),
-    ...mapState('child-part-entry', ['machineDetails']),
+    ...mapState('assembly-production', ['machineDetails']),
     id() {
       return this.$route.params.id;
+    },
+    productionTrigger() {
+      return this.machineDetails.productiontrigger.toUpperCase().trim() || 'CHILDPART';
     },
   },
   async created() {
@@ -230,15 +221,15 @@ export default {
     }, 200);
   },
   methods: {
-    ...mapActions('child-part-entry', [
+    ...mapActions('assembly-production', [
       'fetchPlanById',
       'fetchBomList',
       'createBulkRecords',
       'fetchMachine',
       'fetchChildPart',
-      'fetchOnHoldData',
       'fetchPreviousMachine',
       'fetchChecklist',
+      'agigingAndLeadTime',
     ]),
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
@@ -253,19 +244,7 @@ export default {
         this.reset();
         return false;
       }
-      const isOnHold = await this.fetchOnHoldData(this.productCode);
-      if (isOnHold) {
-        if (await this.$root.$confirm.open(
-          this.$t('acknowledgeIssue'),
-          this.$t('redirectToOnHold'),
-        )) {
-          this.$router.push({
-            name: 'onHold',
-            params: { id: this.selectedPlan.planid, code: this.productCode },
-          });
-        }
-        return false;
-      }
+      // TODO: Check previous machine on hold
       if (this.previousMachine && this.previousMachine.checklistrequired) {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,
@@ -364,42 +343,52 @@ export default {
         isrejection,
         sequence,
       } = this.machineDetails;
-      const cycletimeData = {
-        ...this.selectedPlan,
-        cyclestarttime,
-        cycleendtime,
-        cycletimeinms,
-        cycletimeduration,
-        quantity: 1,
-        cavity: 1,
-        activecavity: 1,
-        purge: false,
-        timestamp: new Date(this.serverTime).getTime(),
-        productcode: this.productCode,
-        machinename: this.selectedSubAsset,
-        stdcycletime: stdCT.stdcycletime || 1,
-        isprodution,
-        isdowntime,
-        isrejection,
-        sequence,
-        operatorname: this.selectedOperator.operatorname,
-        operatorcode: this.selectedOperator.operatorcode,
-      };
-      delete cycletimeData._id;
-      delete cycletimeData.machinedetails;
-      delete cycletimeData.createdTimestamp;
-      delete cycletimeData.elementId;
-      delete cycletimeData.elementName;
-      delete cycletimeData.modifiedtimestamp;
-      delete cycletimeData.questions;
       const cpRecord = await this.createBulkRecords({
         elementName: 'childparts',
         payload: this.childPartData,
       });
-      const ctRecord = await this.createBulkRecords({
-        elementName: 'cycletime',
-        payload: [cycletimeData],
-      });
+      let ctRecord = true;
+      if (this.productionTrigger === 'CHILDPART') {
+        const cycletimeData = {
+          ...this.selectedPlan,
+          cyclestarttime,
+          cycleendtime,
+          cycletimeinms,
+          cycletimeduration,
+          quantity: 1,
+          cavity: 1,
+          activecavity: 1,
+          purge: false,
+          timestamp: new Date(this.serverTime).getTime(),
+          productcode: this.productCode,
+          machinename: this.selectedSubAsset,
+          stdcycletime: stdCT.stdcycletime || 1,
+          isprodution,
+          isdowntime,
+          isrejection,
+          sequence,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
+        };
+        // eslint-disable-next-line no-underscore-dangle
+        delete cycletimeData._id;
+        delete cycletimeData.machinedetails;
+        delete cycletimeData.createdTimestamp;
+        delete cycletimeData.elementId;
+        delete cycletimeData.elementName;
+        delete cycletimeData.modifiedtimestamp;
+        delete cycletimeData.questions;
+        ctRecord = await this.createBulkRecords({
+          elementName: 'cycletime',
+          payload: [cycletimeData],
+        });
+        this.agigingAndLeadTime({
+          productCode: this.productCode,
+          plan: this.selectedPlan,
+          machineDetails: this.machineDetails,
+          timestamp: new Date(this.serverTime).getTime(),
+        });
+      }
       if (cpRecord && ctRecord) {
         this.setAlert({
           show: true,

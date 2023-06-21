@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
@@ -8,25 +9,16 @@ export default ({
     plans: [],
     lastRefreshedAt: null,
     machineDetails: null,
-    holdReasons: [],
-    onHoldData: [],
     productionChecklist: [],
-    reworkReasons: [],
     qualityAndStoppage: [],
     downtimeReasons: [],
-    // savedChecklist: [],
   },
   mutations: {
     setLoading: set('loading'),
     setPlans: set('plans'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setMachineDetails: set('machineDetails'),
-    setHoldReasons: set('holdReasons'),
-    setOnHoldData: set('onHoldData'),
     setProductionChecklist: set('productionChecklist'),
-    setReworkReasons: set('reworkReasons'),
-    setQualityAndStoppage: set('qualityAndStoppage'),
-    setDowntimeReasons: set('downtimeReasons'),
     // setSavedChecklist: set('savedChecklist'),
   },
   actions: {
@@ -43,36 +35,6 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachineDetails', records[0]);
-        return true;
-      }
-      return false;
-    },
-    fetchReworkReasons: async ({ dispatch, commit }) => {
-      commit('setReworkReasons', []);
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'reworkreasons',
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setReworkReasons', records);
-        return true;
-      }
-      return false;
-    },
-    fetchDowntimeReasons: async ({ dispatch, commit }) => {
-      commit('setDowntimeReasons', []);
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'downtimereasons',
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setDowntimeReasons', records);
         return true;
       }
       return false;
@@ -112,7 +74,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26checklisttype=="Production"`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26(checklisttype=="PRODUCTION"%7C%7Cchecklisttype=="Production"%7C%7Cchecklisttype=="production")`,
         },
         { root: true },
       );
@@ -122,21 +84,6 @@ export default ({
         return true;
       }
       commit('setLoading', false);
-      return false;
-    },
-    fetchHoldReasons: async ({ dispatch, commit }) => {
-      commit('setHoldReasons', []);
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'holdreasons',
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setHoldReasons', records);
-        return true;
-      }
       return false;
     },
     fetchPlans: async ({ dispatch, commit }, payload) => {
@@ -233,6 +180,100 @@ export default ({
         });
       }
     },
+    agigingAndLeadTime: async ({ dispatch }, {
+      productCode,
+      plan,
+      machineDetails,
+      timestamp,
+    }) => {
+      if (machineDetails.sequence === 1) {
+        const payload = {
+          productcode: productCode,
+          machinename: machineDetails.machinename,
+          linename: machineDetails.linename,
+          sequence: machineDetails.sequence,
+          planid: plan.planid,
+          partname: plan.partname,
+          model: plan.model,
+          customer: plan.customer,
+          variant: plan.variant,
+          dispatchlocation: plan.dispatchlocation,
+          lastupdated: timestamp,
+          timestamp,
+          assetid: plan.assetid,
+        };
+        await dispatch('createRecord', {
+          elementName: 'productaging',
+          payload,
+        });
+      }
+      if (machineDetails.sequence !== 1 && !machineDetails.isproduction) {
+        await dispatch(
+          'element/updateRecordByQuery',
+          {
+            elementName: 'productaging',
+            queryParam: `?query=productcode=="${productCode}"`,
+            payload: {
+              machinename: machineDetails.machinename,
+              linename: machineDetails.linename,
+              sequence: machineDetails.sequence,
+              lastupdated: timestamp,
+              assetid: machineDetails.assetid,
+            },
+          },
+          { root: true },
+        );
+      }
+      if (machineDetails.isproduction) {
+        await dispatch(
+          'element/deleteRecordByQuery',
+          {
+            elementName: 'productaging',
+            queryParam: `?query=productcode=="${productCode}"`,
+          },
+          { root: true },
+        );
+        await dispatch('createLeadTimeRecord', {
+          plan,
+          productCode,
+          timestamp,
+        });
+      }
+    },
+    createLeadTimeRecord: async ({ dispatch }, {
+      plan,
+      productCode,
+      timestamp,
+    }) => {
+      const firstMac = await dispatch('fetchPreviousMachine', 1);
+      if (firstMac) {
+        const cycleTimeData = await dispatch('fetchCycletimeEntry', {
+          machineName: firstMac.machinename,
+          productCode,
+        });
+        if (cycleTimeData && cycleTimeData.length) {
+          const { cyclestarttime } = cycleTimeData[0];
+          const leadTime = timestamp - cyclestarttime;
+          const payload = {
+            productcode: productCode,
+            linename: firstMac.linename,
+            planid: plan.planid,
+            partname: plan.partname,
+            model: plan.model,
+            customer: plan.customer,
+            variant: plan.variant,
+            dispatchlocation: plan.dispatchlocation,
+            leadtime: leadTime,
+            timestamp,
+            assetid: plan.assetid,
+          };
+          await dispatch('createRecord', {
+            elementName: 'leadtime',
+            payload,
+          });
+        }
+      }
+    },
     fetchPlanById: async ({ dispatch, commit }, planId) => {
       const records = await dispatch(
         'element/getRecords',
@@ -245,23 +286,6 @@ export default ({
       commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
       if (records && records.length) {
         return records[0];
-      }
-      return false;
-    },
-    fetchOnHoldData: async ({ dispatch, commit, rootState }, productCode) => {
-      commit('setOnHoldData', []);
-      const { selectedSubAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'onhold',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${productCode}"%26%26status=="inProgress"`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setOnHoldData', records);
-        return true;
       }
       return false;
     },
@@ -281,13 +305,12 @@ export default ({
       }
       return [];
     },
-    fetchCycletimeEntry: async ({ dispatch, rootState }, productCode) => {
-      const { selectedSubAsset } = rootState.helper;
+    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cycletime',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -310,25 +333,6 @@ export default ({
         return records;
       }
       return [];
-    },
-    fetchQualityAndStoppage: async ({ dispatch, commit, rootState }) => {
-      commit('setQualityAndStoppage', []);
-      const { selectedSubAsset, serverTime } = rootState.helper;
-      let date = new Date(serverTime).toISOString().slice(0, 10);
-      date = +date.split('-').join('');
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'qualityandstoppage',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26date==${date}`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        commit('setQualityAndStoppage', records);
-        return true;
-      }
-      return false;
     },
     deleteRecordById: async ({ dispatch }, { id }) => {
       const deleted = await dispatch(
@@ -363,42 +367,6 @@ export default ({
       );
       return created;
     },
-    updateOnHoldRecordById: async ({ dispatch, commit, rootState }, { rec, ack }) => {
-      await dispatch('helper/getServerTime', null, { root: true });
-      const { serverTime } = rootState.helper;
-      const records = await dispatch(
-        'element/updateRecordById',
-        {
-          elementName: 'onhold',
-          id: rec._id,
-          payload: {
-            status: 'complete',
-            endtime: new Date(serverTime).getTime(),
-            duration: (new Date(serverTime).getTime() - rec.starttime),
-            acknowledgement: ack,
-          },
-        },
-        { root: true },
-      );
-      if (records) {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'success',
-          message: 'recordUpdated',
-        }, {
-          root: true,
-        });
-      } else {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'success',
-          message: 'recordUpdationError',
-        }, {
-          root: true,
-        });
-      }
-      return records;
-    },
     saveData: async ({
       dispatch,
       commit,
@@ -420,6 +388,7 @@ export default ({
         delete cl.elementName;
         delete cl.elementId;
         delete cl.questions;
+        // eslint-disable-next-line no-underscore-dangle
         delete cl._id;
         delete cl.modifiedtimestamp;
         cl.productcode = code;
@@ -450,6 +419,7 @@ export default ({
           root: true,
         });
         commit('setLoading', false);
+        dispatch('fetchChecklistMaster');
         return true;
       }
       commit('helper/setAlert', {

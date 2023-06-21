@@ -47,6 +47,9 @@
                   <plan-id-template :planid="item.planid" :trial="item.trial" />
                 </td>
                 <td>
+                  {{ item.partname }}
+                </td>
+                <td>
                   {{ item.model }}
                 </td>
                 <td>
@@ -56,10 +59,10 @@
                   {{ item.customer }}
                 </td>
                 <td>
-                  {{ item.remark }}
+                  {{ item.tendernumber }}
                 </td>
                 <td>
-                  {{ item.partname }}
+                  {{ item.dispatchlocation }}
                 </td>
                 <td>
                   {{ item.plannedquantity }}
@@ -116,6 +119,11 @@ export default {
         },
         { text: this.$t('assemblyPlanningDover.plan'), value: 'planid' },
         {
+          text: this.$t('assemblyPlanningDover.part'),
+          value: 'partname',
+          width: '25%',
+        },
+        {
           text: this.$t('assemblyPlanningDover.model'),
           value: 'model',
           width: '10%',
@@ -131,14 +139,14 @@ export default {
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.remark'),
-          value: 'remark',
+          text: this.$t('assemblyPlanningDover.tenderNumber'),
+          value: 'tendernumber',
           width: '10%',
         },
         {
-          text: this.$t('assemblyPlanningDover.part'),
-          value: 'partname',
-          width: '25%',
+          text: this.$t('assemblyPlanningDover.dispatchLocation'),
+          value: 'dispatchlocation',
+          width: '10%',
         },
         {
           text: this.$t('assemblyPlanningDover.plannedQty'),

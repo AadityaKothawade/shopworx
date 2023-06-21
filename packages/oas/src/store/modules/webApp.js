@@ -18,6 +18,7 @@ export default ({
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
       manpower: 'manpowerConfig',
+      checklist: 'checklistConfig',
     },
   },
   mutations: {

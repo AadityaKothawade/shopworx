@@ -57,9 +57,9 @@
                       clearable
                       filled
                       :label="$t('assemblyPlanningDover.customer')"
-                      :items="customers"
-                      item-text="customername"
-                      item-value="customername"
+                      :items="customerList"
+                      item-text="customer"
+                      item-value="customer"
                       :disabled="saving || !selectedVariant"
                       v-model="selectedCustomer"
                       @change="filterLine"
@@ -75,14 +75,28 @@
                       item-value="linename"
                       :disabled="saving || !selectedCustomer"
                       v-model="selectedLine"
-                      @change="setPlanParameters"
                     ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningDover.dispatchLocation')"
+                      :items="locations"
+                      item-text="dispatchlocation"
+                      item-value="dispatchlocation"
+                      :disabled="saving || !selectedLine"
+                      v-model="selectedDispatchLocation"
+                      @change="setPlanParameters"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col cols="12" sm="4">
                     <v-text-field
-                      :label="$t('assemblyPlanningDover.remark')"
+                      :label="$t('assemblyPlanningDover.tenderNumber')"
                       outlined
-                      v-model="plan.remark"
+                      v-model="plan.tendernumber"
                       required
                     ></v-text-field>
                   </v-col>
@@ -275,7 +289,8 @@
                   outlined
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity || !plan.remark"
+                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity
+                    || !plan.tendernumber"
                   :loading="savingAndExit"
                   @click="onSaveAndExit"
                 >
@@ -285,7 +300,7 @@
                   color="primary"
                   class="text-none"
                   :disabled="savingAndExit || !selectedPart || !plan.plannedquantity
-                    || !plan.remark"
+                    || !plan.tendernumber"
                   :loading="savingAndNew"
                   type="submit"
                 >
@@ -321,7 +336,7 @@ export default {
       savingAndNew: false,
       fetchingMatrix: false,
       variantList: [],
-      // customerList: [],
+      customerList: [],
       lineList: [],
       modelList: [],
       partMatrixList: [],
@@ -330,12 +345,13 @@ export default {
       selectedCustomer: null,
       selectedLine: null,
       selectedPart: null,
+      selectedDispatchLocation: null,
       plan: {},
       // remark: '',
     };
   },
   computed: {
-    ...mapState('assemblyPlanningDover', ['parts', 'partMatrix', 'customerList']),
+    ...mapState('assemblyPlanningDover', ['parts', 'partMatrix', 'locations']),
     ...mapGetters('assemblyPlanningDover', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     saving() {
@@ -344,9 +360,9 @@ export default {
     partList() {
       return this.parts;
     },
-    customers() {
-      return this.customerList;
-    },
+    // customers() {
+    //   return this.customerList;
+    // },
     estimatedEndDisplay() {
       let res = '';
       if (this.plan.scheduledend) {
@@ -376,7 +392,7 @@ export default {
     },
   },
   async created() {
-    await this.fetchCustomerList();
+    await this.fetchLocations();
     this.initPlan();
   },
   methods: {
@@ -387,7 +403,7 @@ export default {
       'fetchLastPlan',
       'createPlans',
       'fetchModel',
-      'fetchCustomerList',
+      'fetchLocations',
     ]),
     initPlan() {
       this.plan = {
@@ -410,7 +426,7 @@ export default {
       this.initPlan();
       this.editParams = false;
       this.variantList = [];
-      // this.customers = [];
+      this.customerList = [];
       this.lineList = [];
       this.modelList = [];
       this.selectedModel = null;
@@ -425,7 +441,7 @@ export default {
     async fetchPartByPartName() {
       this.initPlan();
       this.variantList = [];
-      // this.customers = [];
+      this.customerList = [];
       this.lineList = [];
       this.modelList = [];
       this.selectedVariant = null;
@@ -435,6 +451,10 @@ export default {
       if (this.selectedPart) {
         this.fetchingMatrix = true;
         this.modelList = await this.fetchModel({ partname: this.selectedPart });
+        if (this.modelList && this.modelList.length) {
+          this.selectedModel = this.modelList[0].model;
+          this.filterVariant();
+        }
         this.fetchingMatrix = false;
       }
     },
@@ -442,11 +462,17 @@ export default {
       this.initPlan();
       this.variantList = [];
       this.lineList = [];
+      this.customerList = [];
       this.selectedVariant = null;
       this.selectedLine = null;
+      this.selectedCustomer = null;
       if (this.selectedModel) {
         this.variantList = this.modelList
           .filter((m) => m.model === this.selectedModel);
+        if (this.variantList && this.variantList.length) {
+          this.selectedVariant = this.variantList[0].variant;
+          this.filterCustomer();
+        }
       }
     },
     filterCustomer() {
@@ -454,14 +480,22 @@ export default {
       this.lineList = [];
       this.selectedCustomer = null;
       this.selectedLine = null;
+      if (this.selectedVariant) {
+        this.customerList = this.modelList
+          .filter((m) => m.model === this.selectedModel);
+        if (this.customerList && this.customerList.length) {
+          this.selectedCustomer = this.customerList[0].customer;
+          this.filterLine();
+        }
+      }
     },
     filterLine() {
       this.initPlan();
       this.lineList = [];
       this.selectedLine = null;
       if (this.selectedCustomer) {
-        this.lineList = this.variantList
-          .filter((variant) => variant.variant === this.selectedVariant);
+        this.lineList = this.customerList
+          .filter((customer) => customer.customer === this.selectedCustomer);
         this.partMatrixList = this.lineList;
       }
     },
@@ -473,6 +507,7 @@ export default {
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
         this.plan.customer = this.selectedCustomer;
+        this.plan.dispatchlocation = this.selectedDispatchLocation;
         this.plan.linename = this.selectedLine;
         this.plan.activecavity = 1;
         this.plan.machinedetails = [];
