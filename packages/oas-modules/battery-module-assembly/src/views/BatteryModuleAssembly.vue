@@ -31,10 +31,10 @@
                 <Sop class="mt-4" :title="$t('sop')"
                 :imageList="imageList"></Sop>
                 <v-row class="ma-4">
-                  <v-btn class="text-none" color="secondary" @click="skipClick">
+                  <v-btn class="text-none" :disabled="!moduleBarcode" color="secondary" @click="skipClick">
                   {{ $t('skip') }}
                 </v-btn>
-                <v-btn class="text-none ml-4" color="secondary" @click="doneClick">
+                <v-btn class="text-none ml-4" :disabled="!moduleBarcode" color="secondary" @click="doneClick">
                   {{ $t('done') }}
                 </v-btn>
                 </v-row>
@@ -194,6 +194,12 @@ export default {
       };
       payload = { ...payload, ...this.torqueData };
       await this.saveBatteryPackAssemblyData(payload);
+      this.moduleBarcode = ''
+      this.torqueData = {};
+      this.torqueAllData = [];
+      this.noOfScrew = 0;
+      this.successTorque = 0;
+      this.errorTorque = 0;
     },
     async getModuleTorque() {
       await this.fetchTorqueData({
