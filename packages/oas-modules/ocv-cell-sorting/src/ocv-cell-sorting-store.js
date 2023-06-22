@@ -35,7 +35,7 @@ export default ({
         'element/getRecordsByTags',
         {
           elementName: 'ocv',
-          queryParam: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}`,
+          queryParam: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`,
           request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult'] },
         },
         { root: true },

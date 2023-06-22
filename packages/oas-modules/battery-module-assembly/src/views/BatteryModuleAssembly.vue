@@ -31,10 +31,8 @@
                 <Sop class="mt-4" :title="$t('sop')"
                 :imageList="imageList"></Sop>
                 <v-row class="ma-4">
-                  <v-btn class="text-none" :disabled="!moduleBarcode" color="secondary" @click="skipClick">
-                  {{ $t('skip') }}
-                </v-btn>
-                <v-btn class="text-none ml-4" :disabled="!moduleBarcode" color="secondary" @click="doneClick">
+                <v-btn class="text-none ml-4" color="secondary" :disabled="!moduleBarcode"
+                @click="doneClick">
                   {{ $t('done') }}
                 </v-btn>
                 </v-row>
@@ -92,13 +90,17 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://');
+      this.socket = socketioclient.connect('http://10.9.8.82');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
       this.socket.on('update_torque', (data) => {
         if (data.linename === this.linename) {
-          if (this.noOfScrew < this.torqueMasterData.length) {
+          if (data.status === 'disconnected') {
+            console.log('DC Tool Disconnected!!!');
+            return;
+          }
+          if (this.moduleBarcode && this.noOfScrew < this.torqueMasterData.length) {
             const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
             const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
             const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
@@ -194,7 +196,7 @@ export default {
       };
       payload = { ...payload, ...this.torqueData };
       await this.saveBatteryPackAssemblyData(payload);
-      this.moduleBarcode = ''
+      this.moduleBarcode = '';
       this.torqueData = {};
       this.torqueAllData = [];
       this.noOfScrew = 0;
@@ -205,6 +207,13 @@ export default {
       await this.fetchTorqueData({
         machinename: this.machinename, modulename: this.moduleBarcode,
       });
+      const torqueList = {};
+      for (let i = 0; i < this.torque.length; i += 1) {
+        if (!torqueList[this.torque[i].gunname]) {
+          torqueList[this.torque[i].gunname] = [this.torque[i]];
+        }
+        torqueList[this.torque[i].gunname].push(this.torque[i]);
+      }
       this.torqueMasterData = this.torque;
     },
   },
