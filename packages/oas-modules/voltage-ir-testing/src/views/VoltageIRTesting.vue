@@ -264,6 +264,7 @@ export default {
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
       });
+      // TODO check previous station battery type and running battery pack
       if (this.packbarcode === '') {
         this.packbarcode = this.moduleBarCode.packbarcode;
         await this.fetchAllModules({
@@ -274,7 +275,7 @@ export default {
         this.moduleCheckPointList.forEach((module) => {
           this.moduleStatusList.forEach((_module) => {
             if (module.modulename === _module.modulename
-            && _module.status === 'NOTOK') {
+            && _module.status === 'inProgress') {
               invalidModuleList.push(module.modulename);
             }
           });

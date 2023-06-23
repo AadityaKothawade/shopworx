@@ -4,7 +4,7 @@
             <strong>{{ selectedModule.modulename }}</strong>
         </v-row>
         <v-row class="ma-0 pt-1">
-            <v-col cols="12" md="6" sm="12" v-for="index in numberOfCols" :key="index">
+            <v-col cols="12" md="6" sm="12" v-for="index in numberOfCols" :key="`h-${index}`">
                 <v-row>
                     <v-col cols="3" md="3" sm="3"
                     style="text-align: center;"><strong>{{$t('cellNumber')}}</strong></v-col>

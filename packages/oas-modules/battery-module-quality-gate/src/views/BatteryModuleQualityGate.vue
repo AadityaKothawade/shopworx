@@ -111,7 +111,7 @@ export default {
         key: barcodekey,
         barcode: this.barcode,
       });
-      if (this.previousMachineStatus) {
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {

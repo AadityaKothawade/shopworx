@@ -88,14 +88,21 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key=index>
+    <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`m-${index}`">
       <div class="qr">
         <qr-code :text="item.modulebarcode" :size=50></qr-code>
       </div>
       <div class="br">
         <Barcode :value="item.modulebarcode" :width=1.1 :height=50></Barcode>
       </div>
-      <!--TODO Print PackBarcode -->
+    </div>
+    <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`p-${index}`">
+      <div class="modulestring">
+        <div>{{ item.modulestring }}</div>
+      </div>
+      <div class="modulestring">
+        <div>{{ item.packbarcode }}</div>
+      </div>
     </div>
   </div>
   <Dialog v-else
@@ -120,7 +127,7 @@ import Constants from '../constant/ConstantString';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
-  name: 'ocvCellShorting',
+  name: 'ocvCellScanning',
   components: {
     MenuButton,
     CellScanningTable,
@@ -150,8 +157,12 @@ export default {
       .br {
         float: left;
       }
-
       .qr {
+        float: left;
+        padding-left: 10px;
+        padding-top: 10px;
+      }
+      .modulestring {
         float: left;
         padding-left: 10px;
         padding-top: 10px;
@@ -166,14 +177,15 @@ export default {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.linecode = localStorage.getItem('selectedLineCode');
+    this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
     await this.fetchYearmaster();
     await this.fetchMonthMaster();
     await this.fetchDayMaster();
     await this.getBusinessTime();
-    const { date } = this.businessTime;
-    await this.fetchLatestScannedCell({ linename: this.linename, date: +date });
+    await this.updateCellBarcodeList();
+    this.setLoading(false);
     this.reset();
   },
   computed: {
@@ -181,19 +193,33 @@ export default {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
-      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode']),
+      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
+    ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('cellScanning', ['fetchCellDetails', 'saveBarcodeData', 'saveAllCellBarcodeData',
       'fetchLatestBarcode', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
-      'updateInProgressBarcode', 'fetchLatestPackBarcode']),
+      'updateInProgressBarcode', 'fetchLatestPackBarcode', 'updateCellBarcodeStatus']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
+    },
+    async updateCellBarcodeList() {
+      const { date } = this.businessTime;
+      await this.fetchLatestScannedCell({ linename: this.linename, date: +date });
+      this.batchList = {};
+      this.cellbarcodeList = [];
+      this.firstCellDetails = {};
+      for (let b = 0; b < this.lastScannedCell.length; b += 1) {
+        const newBatch = this.lastScannedCell[b].cellbarcode.slice(12, 17);
+        this.batchList[newBatch] = {};
+        this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
+        this.firstCellDetails = this.lastScannedCell[b];
+      }
     },
     async reset() {
       this.cellScaningList = [];
@@ -219,7 +245,7 @@ export default {
         const { date } = this.businessTime;
         await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
         this.latestBarcode.moduleorder = this.latestBarcode.moduleorder === undefined ? 0 : this.latestBarcode.moduleorder;
-        if (this.latestBarcode.moduleorder === this.modulecellmaster.length) {
+        if ((this.latestBarcode.status === 'complete') || (this.latestBarcode.moduleorder === this.modulecellmaster.length)) {
           this.modulecellmaster.forEach((value, index) => {
             cellCount += value.numberofcells;
             this.moduleList.push({
@@ -234,6 +260,10 @@ export default {
           this.inprogressCompleteModule = 1;
           [this.selectedItem] = this.moduleList;
           this.isInCompletePack = false;
+          // reset fields
+          this.firstCellDetails = '';
+          this.batchList = {};
+          this.cellbarcodeList = [];
         } else {
           this.inprogressCompleteModule = 1;
           this.modulecellmaster.forEach((module, index) => {
@@ -308,6 +338,7 @@ export default {
           }
           // TODO remove fields from above payload
           item = { ...item, ...cell.ocvcell, ...this.deleteRawFields(this.plan) };
+          item.status = 'inProgress';
           cellPayload.push(item);
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
@@ -321,9 +352,11 @@ export default {
           this.inprogressCompleteModule = this.moduleList.length - (remainingList.length === 0 ? remainingList.length : remainingList.length - 1);
           if (remainingList.length > 0) {
             this.handleStationClick(remainingList[0]);
+            await this.updateCellBarcodeList();
           } else {
             this.latestBarcode.moduleorder = 0;
-            await this.updateInProgressBarcode(this.latestBarcode.packbarcode);
+            await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);
+            await this.updateCellBarcodeStatus(this.latestBarcode.packbarcodestring);
             this.reset();
           }
         } else {
@@ -541,7 +574,7 @@ export default {
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
-        const totalBatch = {};
+        const totalBatch = this.batchList || {};
         if (record._id) {
           const currentCell = {
             _id: record._id,
@@ -568,6 +601,8 @@ export default {
               cellScaningListCopy[index].isDuplicateCell = true;
             }
           }
+          // check duplicate cell in all cell of current battery pack
+          cellScaningListCopy[index].isDuplicateCell = cellScaningListCopy[index].isDuplicateCell ? true : this.cellbarcodeList.includes(cellScaningListCopy[index].cellBarcode);
           currentCell.multipleBatches = Object.keys(totalBatch).length;
           currentCell.colorCode = this.priority(currentCell);
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
@@ -676,15 +711,17 @@ export default {
       return cellScaningList;
     },
     validateGear(index, cellScaningList, gear, judgementresult) {
-      if (index === 0) return true;
+      if (!this.firstCellDetails.gear && index === 0) return true;
+      const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
       if (judgementresult === Constants.NOTOK) return true;
-      if (!cellScaningList[0]) return false;
-      return cellScaningList[0].gear === gear;
+      if (!firstCell.gear) return false;
+      return firstCell.gear === gear;
     },
     validateBatchNo(index, cellScaningList, barcode) {
-      if (index === 0) return { isValid: true, newBatch: barcode.slice(12, 17) };
-      if (!cellScaningList[0]) return false;
-      const validBatch = cellScaningList[0].cellBarcode.slice(12, 17);
+      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice(12, 17) };
+      const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
+      if (!firstCell) return false;
+      const validBatch = firstCell.cellbarcode.slice(12, 17);
       const newBatch = barcode.slice(12, 17);
       return { isValid: validBatch === newBatch, newBatch };
     },
@@ -723,7 +760,8 @@ export default {
     async printDataOnSaveModule(barcodeArr) {
       this.latestBarcodeData = barcodeArr;
       if (this.latestBarcodeData) {
-        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
+        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 1000);
+        setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 2000);
       }
     },
     async printData() {

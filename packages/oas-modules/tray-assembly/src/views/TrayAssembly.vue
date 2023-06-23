@@ -80,8 +80,6 @@ export default {
       successTorque: 0,
       errorTorque: 0,
       imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
       ],
       plan: {},
       dialog: false,
@@ -110,36 +108,48 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_torque', (data) => {
-        if (this.noOfScrew < this.torqueMasterData.length) {
-          const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
-          const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
-          const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
-          this.torqueData[physicalKey] = data.torque;
-          this.torqueData[`${physicalKey}max`] = maxTorque;
-          this.torqueData[`${physicalKey}min`] = minTorque;
-          this.torqueAllData.push({
-            linename: this.linename,
-            machinename: this.machinename,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            lineplanid: this.plan.lineplanid,
-            planid: this.plan.planid,
-            parametername: physicalKey,
-            mintorque: minTorque,
-            maxtorque: maxTorque,
-            value: data.torque,
-            torquestatus: (data.torque >= minTorque && data.torque < maxTorque) ? 'OK' : 'NG',
-            sequence: this.noOfScrew + 1,
-            assetid: this.plan.assetid,
-            timestamp: new Date().getTime(),
-          });
-          if (data.torque >= minTorque && data.torque < maxTorque) {
-            this.successTorque += 1;
-          } else {
-            this.errorTorque += 1;
+        if (data.linename === this.linename) {
+          if (this.noOfScrew < this.torqueMasterData.length) {
+            const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
+            const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
+            const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
+            this.torqueData[physicalKey] = data.peaktorque;
+            this.torqueData[`${physicalKey}max`] = maxTorque;
+            this.torqueData[`${physicalKey}min`] = minTorque;
+            this.torqueAllData.push({
+              linename: this.linename,
+              machinename: this.machinename,
+              customer: this.plan.customer,
+              model: this.plan.model,
+              variant: this.plan.variant,
+              lineplanid: this.plan.lineplanid,
+              planid: this.plan.planid,
+              parametername: physicalKey,
+              mintorque: minTorque,
+              maxtorque: maxTorque,
+              value: data.peaktorque,
+              torquestatus: (data.peaktorque >= minTorque && data.peaktorque < maxTorque) ? 'OK' : 'NG',
+              sequence: this.noOfScrew + 1,
+              peakangle: data.peakangle,
+              cycleresult: data.cycleresult,
+              peaktorque: data.peaktorque,
+              torqueresult: data.torqueresult,
+              angleresult: data.angleresult,
+              cycletime: data.cycletime,
+              torquehighlimit: data.torquehighlimit,
+              torquelowlimit: data.torquelowlimit,
+              gunname: data.gunname,
+              barcode: this.barcode,
+              assetid: this.plan.assetid,
+              timestamp: new Date().getTime(),
+            });
+            if (data.peaktorque >= minTorque && data.peaktorque < maxTorque) {
+              this.successTorque += 1;
+            } else {
+              this.errorTorque += 1;
+            }
+            this.noOfScrew += 1;
           }
-          this.noOfScrew += 1;
         }
       });
     } else {

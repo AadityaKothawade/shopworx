@@ -175,6 +175,9 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
+    async fetchPaginationRecords() {
+      // TODO
+    },
     async reset() {
       await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       // this.cellProductionList = this.cellSortingList;
