@@ -16,9 +16,9 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
-    setChecklists: set('checklists'),
+    setChecklistType: set('checklistType'),
     setSelectedChecklist: set('selectedChecklist'),
-    setLastRefreshedAt: set('lastRefreshedAt'),
+    setProductDetails: set('productDetails'),
     setAllChecklist: set('allChecklist'),
     setSavedChecklist: set('savedChecklist'),
     toggleDrawer: toggle('drawer'),

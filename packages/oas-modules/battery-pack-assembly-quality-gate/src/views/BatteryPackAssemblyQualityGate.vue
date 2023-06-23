@@ -6,7 +6,7 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="4" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <span><strong>{{ $t('barcode') }}</strong></span>
@@ -24,7 +24,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col v-if="barcode" cols="12" md="8" sm="12">
+          <v-col v-if="barcode" cols="12" md="10" sm="8">
             <v-row class="ml-4 mr-4 mt-4" :disabled="!isPreviousMachineOk">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -43,6 +43,14 @@
           </v-col>
         </v-row>
       </v-card-text>
+      <div id="print" class="d-none d-print-block">
+      <div class="qr">
+        <qr-code :text="batterypackbarcode" :size=50></qr-code>
+      </div>
+      <div class="br">
+        <Barcode :value="batterypackbarcode" :width=1.1 :height=50></Barcode>
+      </div>
+    </div>
     </v-card>
     <Dialog v-else
       :title="$t('alert')"
@@ -51,12 +59,15 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
   mapMutations,
 } from 'vuex';
+import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -67,6 +78,7 @@ export default {
     MenuButton,
     Checklist,
     Dialog,
+    Barcode,
   },
   data() {
     return {
@@ -78,7 +90,21 @@ export default {
       dialog: false,
       machinename: null,
       isPreviousMachineOk: '',
+      batterypackbarcode: '',
+      tableStyle: `
+      .br {
+        float: left;
+      }
+
+      .qr {
+        float: left;
+        padding-left: 10px;
+        padding-top: 10px;
+      }`,
     };
+  },
+  mounted() {
+    this.print = new Printd();
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
@@ -97,15 +123,19 @@ export default {
     this.resetCheckList();
   },
   computed: {
+    ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
-      'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+      'previousMachineStatus', 'submitedResult', 'savedCheckListData',
+      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
   },
   methods: {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
-      'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
+      'clearSavedCheckList', 'updateCheckListStatusToSubmit', 'fetchBatteryPackMaster',
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination']),
     ...mapMutations('helper', ['setAlert']),
+    ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
@@ -116,7 +146,7 @@ export default {
         key: barcodekey,
         barcode: this.barcode,
       });
-      if (this.previousMachineStatus) {
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
       } else {
@@ -168,8 +198,6 @@ export default {
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();
-    },
-    skipClick() {
     },
     findQualityStatus() {
       let qulityStatus = true;
@@ -263,6 +291,8 @@ export default {
             machinename: this.machinename, barcode: this.barcode,
           });
         }
+        // TODO Print QR/ Barcode
+        // this.printData();
         this.resetCheckList();
         this.setAlert({
           show: true,
@@ -276,6 +306,54 @@ export default {
           message: 'ERROR',
         });
       }
+    },
+    async generateBatteryPackBarcode() {
+      await this.getBusinessTime();
+      const {
+        year, month,
+      } = this.businessTime;
+      await this.fetchLatestBatteryPackBarcode({
+        linename: this.linename,
+      });
+      const latestBarcodeInfo = this.latestBatteryPackBarcode.batterypackno
+        ? this.latestBatteryPackBarcode : { batterypackno: 0 };
+      if (latestBarcodeInfo && latestBarcodeInfo.year
+        && latestBarcodeInfo.year !== +year) {
+        // generate new pack barcode from start of the year
+        latestBarcodeInfo.batterypackno = 0;
+      }
+      let { batterypackno } = latestBarcodeInfo;
+      const {
+        drawingno, drawingversionno, companycode,
+      } = this.plan;
+      batterypackno = +batterypackno + 1;
+      let packNo = this.getNumber(6, +batterypackno);
+      packNo = this.createPackNo(packNo);
+      let monthyear = month < 10 ? `0${month}` : month;
+      monthyear = monthyear.concat('', year.toString().slice(2, 4));
+      const obj = {
+        drawingno,
+        drawingversionno,
+        companycode,
+        monthyear,
+        batterypackno: packNo,
+      };
+      const bKey = 'Battery Pack';
+      let finalBatteryPackbarcode = '';
+      for (let i = 0; i < this.barcodeDefination[bKey].length; i += 1) {
+        const key = this.barcodeDefination[bKey][i];
+        const value = obj[key];
+        finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
+      }
+      const barcodePayload = {
+        linename: this.linename,
+        batterypackno: +packNo,
+        batterypackbarcode: finalBatteryPackbarcode,
+        assetid: this.machineDetails.assetid,
+      };
+      this.batterypackbarcode = finalBatteryPackbarcode;
+      await this.createBatteryPackBarcode(barcodePayload);
+      setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     checkListPayload(value, inputValue, status) {
       return {
@@ -329,7 +407,32 @@ export default {
         }
       });
     },
-    printData() {},
+    async printData() {
+      await this.fetchBarcodeDefination(this.plan.customer);
+      await this.fetchBatteryPackMaster({ linename: this.linename });
+      this.generateBatteryPackBarcode();
+    },
+    getNumber(maxChar = 6, current) {
+      const currentLength = current.toString().length;
+      let newString = '';
+      let i = 0;
+      while (i < (maxChar - currentLength)) {
+        newString += '0';
+        i += 1;
+      }
+      return newString.concat(current);
+    },
+    createPackNo(no) {
+      for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
+        const temp = this.batteryPackMaster[i];
+        const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
+        if (previous.lastpackno < +no && temp.firstpackno >= +no) {
+          no = +temp.firstpackno;
+          no = this.getNumber(6, +no);
+        }
+      }
+      return no;
+    },
     deleteRawFields(data) {
       delete data.date;
       delete data.linename;

@@ -16,8 +16,8 @@
             <v-tabs-items v-model="tab" class="mt-4 pt-0">
               <v-tab-item v-for="tabItem in tabs" :key="tabItem.id">
                 <v-row>
-                  <v-col cols="6" md="3" sm="4">
-                <pre><strong>{{ $t('batteryPack') }}</strong></pre>
+                  <v-col cols="3" md="2" sm="4">
+                <span><strong>{{ $t('batteryPack') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 @change = 'getBatteryPack($event, tabItem.id)'
                 outlined dense>
@@ -25,7 +25,7 @@
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
-              <v-col cols="12" md="9" sm="12" class="pa-0">
+              <v-col cols="12" md="10" sm="8" class="pa-0">
                   <v-card-text>
                     <EOLTestResult
                     v-for="(value, key) in tabCanmasterMap[tabItem.id]?.canParameterList"
@@ -35,7 +35,7 @@
                       :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
-                    <EOLTestResult indexRef='Re Power Test' testResultMessage=''
+                    <EOLTestResult indexRef='Re Power Test'
                       :testResult="testResult" :isDetailed=false></EOLTestResult>
                   </v-card-text>
                 </v-col>
@@ -53,13 +53,13 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
   mapMutations,
 } from 'vuex';
-
 import EOLTestResult from './EOLTestResult.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
@@ -75,23 +75,7 @@ export default {
       canmasterMapList: {},
       canmasterStatusMap: {},
       tabCanmasterMap: {},
-      tabs: [{
-        name: 'Channel 1',
-        id: 'channel1',
-      },
-      {
-        name: 'Channel 2',
-        id: 'channel2',
-      },
-      {
-        name: 'Channel 3',
-        id: 'channel3',
-      },
-      {
-        name: 'Channel 4',
-        id: 'channel4',
-      },
-      ],
+      tabs: [],
       testResult: { 'Re Power Test': true },
       plan: {},
       dialog: false,
@@ -101,6 +85,9 @@ export default {
     await this.fetchCamsMasters();
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    this.selectedSubMachineDetails = JSON.parse(localStorage.getItem('selectedSubMachineDetails'));
+    this.tabs = this.selectedSubMachineDetails;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -246,6 +233,7 @@ export default {
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+          qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
@@ -283,7 +271,6 @@ export default {
 </script>
 
 <style>
-
 .v-text-field__details {
   margin: 1px !important;
 }

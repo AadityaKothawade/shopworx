@@ -38,7 +38,7 @@ export default ({
       const records = await dispatch(
         'element/uploadFiles',
         {
-          elementName: 'canfiles',
+          elementName: 'filemaster',
           payload: filePayload,
         },
         { root: true },
@@ -61,7 +61,7 @@ export default ({
       const records = await dispatch(
         'element/postRecord',
         {
-          elementName: 'utmmaster',
+          elementName: 'utmresult',
           payload,
         },
         { root: true },

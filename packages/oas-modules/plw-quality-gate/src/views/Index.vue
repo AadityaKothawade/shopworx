@@ -19,9 +19,5 @@ export default {
   components: {
     PlwQualityGate,
   },
-  data() {
-    return {
-    };
-  },
 };
 </script>

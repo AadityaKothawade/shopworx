@@ -6,7 +6,7 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="2" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <v-menu v-model="startDateMenu" :close-on-content-click="false"
@@ -18,7 +18,8 @@
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
                   </template>
-                  <v-date-picker v-model="startDate" no-title @input="startDateMenu = false">
+                  <v-date-picker v-model="startDate"
+                  no-title @input="startDateMenu = false">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -32,9 +33,10 @@
                     <v-text-field v-model="computedEndDateFormatted" label="End Date"
                     persistent-hint
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
-                      s</v-text-field>
+                      </v-text-field>
                   </template>
-                  <v-date-picker v-model="endDate" no-title @input="endDateMenu = false">
+                  <v-date-picker v-model="endDate"
+                  :max="currentDate" no-title @input="endDateMenu = false">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -47,7 +49,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="10" sm="12">
+          <v-col cols="12" md="10" sm="8">
               <v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" outlined x-small class="mr-2"
@@ -97,7 +99,6 @@ export default {
   },
   data() {
     return {
-      productCode: null,
       linename: null,
       assetid: null,
       endDate: (new Date(Date.now() - (new Date())
@@ -108,9 +109,9 @@ export default {
         .toISOString().substr(0, 10),
       startDateMenu: false,
       endDateMenu: false,
-      headers: [
-      ],
+      headers: [],
       cellProductionList: [],
+      currentDate: new Date().toISOString().substr(0, 10),
     };
   },
   async created() {
@@ -121,7 +122,11 @@ export default {
     await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
     this.headers = [{
       text: 'Date',
-      value: 'strDate',
+      value: 'date',
+      sortable: true,
+    }, {
+      text: 'DateTime',
+      value: 'datetime',
       sortable: true,
     }, {
       text: 'Machine Name',
@@ -152,7 +157,11 @@ export default {
       value: 'judgementresult',
       sortable: true,
     }];
-    this.cellProductionList = this.cellSortingList;
+    this.cellProductionList = this.cellSortingList
+      .map((cellItem) => ({
+        ...cellItem, // Association, same as Object.assign
+        date: this.geStrDate(cellItem.date),
+      }));
   },
   computed: {
     ...mapState('ocvCellSorting', ['loading', 'cellSortingList', 'cellGear']),
@@ -166,13 +175,16 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
+    async fetchPaginationRecords() {
+      // TODO
+    },
     async reset() {
       await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
       // this.cellProductionList = this.cellSortingList;
       this.cellProductionList = this.cellSortingList
         .map((cellItem) => ({
           ...cellItem, // Association, same as Object.assign
-          strDate: this.geStrDate(cellItem.date),
+          date: this.geStrDate(cellItem.date),
         }));
     },
     geStrDate(date) {
@@ -183,11 +195,6 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split('-');
       return `${year}-${month}-${day}`;
-    },
-    parseDate(date) {
-      if (!date) return null;
-      const [month, day, year] = date.split('/');
-      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
     handleButtonClick(inputRef) {
       const element = this.$refs[inputRef];
@@ -248,7 +255,10 @@ export default {
         const cellRow = this.cellProductionList[index];
         const cellRecord = {};
         this.headers.forEach((element) => {
-          cellRecord[element.value] = cellRow[element.value];
+          cellRecord[element.value] = '';
+          if (cellRow[element.value] !== undefined) {
+            cellRecord[element.value] = cellRow[element.value];
+          }
         });
         cellRecords.push(cellRecord);
       }
@@ -282,17 +292,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.checklistHeader {
-  background: green;
-  color: #fff;
-  width: 100%;
-  font-weight: bold;
-}
-
-.inputClass {
-  height: 45px;
-  margin: 0px;
-}
-</style>

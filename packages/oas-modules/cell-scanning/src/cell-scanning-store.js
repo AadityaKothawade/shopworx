@@ -20,16 +20,13 @@ export default ({
     dayMaster: {},
     moduleDefination: {},
     printModuleBarcodeList: [],
-    dayThreshold: 10,
     lastScannedCell: {},
     latestPackBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
-    setCellBarcodes: set('cellBarcodes'),
     setLatestBarcodes: set('latestBarcode'),
     setBarcodedata: set('barcodedata'),
-    setOcvModuleList: set('ocvModuleList'),
     setPlanning: set('planning'),
     setModulecellmaster: set('modulecellmaster'),
     setProductTypeMaster: set('productTypeMaster'),
@@ -48,10 +45,10 @@ export default ({
     },
   },
   actions: {
-    fetchCellDetails: async ({ dispatch, commit, state }, { cellBarcode, index }) => {
+    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index, dayThreshold }) => {
       commit('setLoading', true);
       const today = new Date();
-      let dateFrom = today.setDate(today.getDate() - state.dayThreshold);
+      let dateFrom = today.setDate(today.getDate() - dayThreshold);
       dateFrom = new Date(dateFrom);
       let month = dateFrom.getMonth() + 1;
       month = month < 10 ? `0${month}` : month;
@@ -81,13 +78,13 @@ export default ({
         'element/getRecords',
         {
           elementName: 'moduleassemblycellscanning',
-          query: `?query=linename=="${payload.linename}"%26%26date==${payload.date}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
       if (records && records.length) {
         const latestBarcode = records;
-        commit('setLastScannedCell', latestBarcode[0]);
+        commit('setLastScannedCell', latestBarcode);
         commit('setLoading', false);
         return records;
       }
@@ -171,7 +168,6 @@ export default ({
       return false;
     },
     fetchModulecellmaster: async ({ dispatch, commit }, { linename, customer, variant }) => {
-      commit('setLoading', true);
       commit('setModulecellmaster', []);
       const records = await dispatch(
         'element/getRecords',
@@ -186,10 +182,8 @@ export default ({
           .sortBy('moduleorder')
           .value();
         commit('setModulecellmaster', sortByModuleOrder);
-        commit('setLoading', false);
         return true;
       }
-      commit('setLoading', false);
       return false;
     },
     saveBarcodeData: async ({ dispatch, commit }, { payload }) => {
@@ -283,7 +277,6 @@ export default ({
       return [];
     },
     fetchExtensionMaster: async ({ dispatch, commit }) => {
-      commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -295,14 +288,11 @@ export default ({
       );
       if (records && records.length) {
         commit('setExtensionMaster', records);
-        commit('setLoading', false);
         return records;
       }
-      commit('setLoading', false);
       return [];
     },
     fetchYearmaster: async ({ dispatch, commit }) => {
-      commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -318,14 +308,11 @@ export default ({
           list[item.year] = item.yearcode;
         });
         commit('setYearMaster', list);
-        commit('setLoading', false);
         return records;
       }
-      commit('setLoading', false);
       return [];
     },
     fetchMonthMaster: async ({ dispatch, commit }) => {
-      commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -340,14 +327,11 @@ export default ({
           list[item.month] = item.monthcode;
         });
         commit('setMonthMaster', list);
-        commit('setLoading', false);
         return records;
       }
-      commit('setLoading', false);
       return [];
     },
     fetchDayMaster: async ({ dispatch, commit }) => {
-      commit('setLoading', true);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -363,18 +347,34 @@ export default ({
           list[item.day] = item.daycode;
         });
         commit('setDayMaster', list);
-        commit('setLoading', false);
         return records;
       }
-      commit('setLoading', false);
       return [];
     },
-    updateInProgressBarcode: async ({ dispatch, commit }, packbarcode) => {
+    updateInProgressBarcode: async ({ dispatch, commit }, packbarcodestring) => {
       commit('setLoading', true);
       const records = await dispatch(
         'element/updateRecordByQuery',
         {
           elementName: 'barcodedata',
+          queryParam: `?query=packbarcodestring=="${packbarcodestring}"%26%26status=="inProgress"`,
+          payload: { status: 'complete' },
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    updateCellBarcodeStatus: async ({ dispatch, commit }, packbarcode) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'moduleassemblycellscanning',
           queryParam: `?query=packbarcode=="${packbarcode}"%26%26status=="inProgress"`,
           payload: { status: 'complete' },
         },

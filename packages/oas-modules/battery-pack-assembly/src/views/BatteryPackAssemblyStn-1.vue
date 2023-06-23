@@ -6,11 +6,8 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="4" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
-              <v-col cols="12">
-                <strong>{{ $t('batteryPackAssembly') }}</strong>
-              </v-col>
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
@@ -25,7 +22,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" md="8" sm="12">
+          <v-col cols="12" md="10" sm="8">
             <v-row>
               <v-col class="pb-0">
                 <v-row>
@@ -60,6 +57,7 @@
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -90,10 +88,7 @@ export default {
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [
-        'https://images.ctfassets.net/yadj1kx9rmg0/wtrHxeu3zEoEce2MokCSi/cf6f68efdcf625fdc060607df0f3baef/quwowooybuqbl6ntboz3.jpg',
-        'https://reqres.in/img/faces/8-image.jpg',
-      ],
+      imageList: [],
       plan: {},
       dialog: false,
     };
@@ -101,6 +96,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -164,6 +160,28 @@ export default {
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
     skipClick() {
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // OK or BYPASS
+        this.getModuleTorque();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
     },
     async doneClick() {
       await this.saveAllTorqueData(this.torqueAllData);

@@ -6,7 +6,7 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="4" sm="6">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <span><strong>{{ $t('barcode') }}</strong></span>
@@ -15,14 +15,13 @@
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
-                <!-- <div class="mt-4"><span><strong>{{ $t('barcode') }}</strong></span></div> -->
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
               </v-col>
             </v-row>
           </v-col>
-          <v-col v-if="barcode" cols="12" md="8" sm="12">
+          <v-col v-if="barcode" cols="12" md="10" sm="8">
             <v-row class="ml-4 mr-4 mt-4" :disabled="!isPreviousMachineOk">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -69,28 +68,6 @@ export default {
   data() {
     return {
       moduleList: [],
-      moduleList1: [
-        {
-          _id: 'MODULE_PANEL',
-          modulename: 'Module Panel',
-        },
-        {
-          _id: 'VOLTAGE_RANGE',
-          modulename: 'Voltage Range',
-        },
-        {
-          _id: 'LABELS_STICKERS',
-          modulename: 'Labels/ Stickers',
-        },
-        {
-          _id: 'COOLING_BELT',
-          modulename: 'Cooling Belt',
-        },
-        {
-          _id: 'SIDE_BRACKET',
-          modulename: 'Side Bracket',
-        },
-      ],
       selectedItem: {},
       packAssemblyRowItems: [],
       barcode: '',
@@ -188,8 +165,6 @@ export default {
     handleStationClick(item) {
       this.selectedItem = item;
       this.resetCheckList();
-    },
-    skipClick() {
     },
     findQualityStatus() {
       let qulityStatus = true;

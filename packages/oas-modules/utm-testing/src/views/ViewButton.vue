@@ -155,6 +155,7 @@ export default {
   overflow-y: auto;
   overflow-x: hidden;
 }
+
 .pdf-modal-content {
   background-color: #fefefe;
   margin: 5% auto;

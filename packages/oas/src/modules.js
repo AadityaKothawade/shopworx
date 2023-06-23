@@ -9,7 +9,7 @@ import DowntimeLog from '@shopworx/downtime-log';
 import CellScanning from '@shopworx/cell-scanning';
 import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
-import ChildPartEntry from '@shopworx/assembly-production';
+import AssemblyProduction from '@shopworx/assembly-production';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
 import ClwQualityGate from '@shopworx/clw-quality-gate';
@@ -36,6 +36,7 @@ import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
 import sop from '@shopworx/sop';
+import TrayAssembly from '@shopworx/tray-assembly';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -118,7 +119,7 @@ Vue.use(CellScanning, {
   i18n,
 });
 
-Vue.use(ChildPartEntry, {
+Vue.use(AssemblyProduction, {
   router,
   store,
   i18n,
@@ -263,6 +264,12 @@ Vue.use(QualityGate, {
 });
 
 Vue.use(EOLQualityGate, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TrayAssembly, {
   router,
   store,
   i18n,

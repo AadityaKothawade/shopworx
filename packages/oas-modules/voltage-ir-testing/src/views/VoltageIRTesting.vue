@@ -1,8 +1,12 @@
 <template>
+  <v-flex>
+    <template v-if="loading">
+      <v-progress-linear indeterminate></v-progress-linear>
+    </template>
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="6" md="3" sm="12">
+          <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
@@ -15,11 +19,11 @@
               </v-col>
             </v-row>
             <v-row>
-              <v-img max-height="150" max-width="225" class="mb-5"
+              <v-img max-height="120" max-width="200" class="mb-5"
                 src="./../../public/sop_diagram.png"></v-img>
             </v-row>
           </v-col>
-          <v-col cols="12" md="9" sm="12"
+          <v-col cols="12" md="10" sm="8"
           v-show="Object.keys( selectedModuleItem ).length != 0">
             <v-row class="ml-4 mr-4 mt-4">
               <menu-button :items="moduleList" :selectedItem="selectedModuleItem">
@@ -45,7 +49,9 @@
       :message="$t('inProgrssPlanningErrorMessage')"
       :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
+  </v-flex>
 </template>
+
 <script>
 import {
   mapState,
@@ -95,64 +101,67 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_virtesting', (data) => {
-        if (data.status === 'disconnected') {
-          this.isConnectedToDevice = false;
-          console.log('Please check the V/IR Tester device connected to system or not!!!');
-          return;
-        }
-        this.isConnectedToDevice = true;
-        if (!this.isComplete || this.changeValueIndex !== null) {
-          const today = new Date();
-          let month = today.getMonth() + 1;
-          month = month < 10 ? `0${month}` : month;
-          let date = today.getDate();
-          date = date < 10 ? `0${date}` : date;
-          const dateStr = `${today.getFullYear()}-${month}-${date} `;
-          const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-          const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
-          && data.voltage < this.selectedModuleItem.virmaxvoltage)
-            ? ConstantString.OK : ConstantString.NOTOK;
-          const tempCheckPointData = {
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            machinename: this.plan.machinename,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            packbarcode: this.moduleBarCode.packbarcode,
-            modulebarcode: this.moduleBarCode.modulebarcode,
-            status: voltageStatus,
-            voltage: data.voltage,
-            resistance: data.resistance,
-            datetime: dateStr + timeStr,
-            checkpointnumber: this.moduleCheckPointdata.length + 1,
-            modulename: this.selectedModuleItem.modulename,
-          };
-          if (this.changeValueIndex !== null) {
-            this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
-            this.moduleCheckPointdata = [...this.moduleCheckPointdata];
-            this.changeValueIndex = null;
-          } else {
-            this.moduleCheckPointdata.push(tempCheckPointData);
+        if (data.linename === this.linename && data.machinename === this.machinename) {
+          if (data.status === 'disconnected') {
+            this.isConnectedToDevice = false;
+            console.log('Please check the V/IR Tester device connected to system or not!!!');
+            return;
           }
-        } else if (this.isComplete && !this.disabledSaveButton) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Please save checkpoint data',
-          });
-        } else {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Please scan another module barcode',
-          });
-        }
-        if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
-          this.isComplete = true;
-          this.disabledSaveButton = false;
+          this.isConnectedToDevice = true;
+          if (!this.isComplete || this.changeValueIndex !== null) {
+            const today = new Date();
+            let month = today.getMonth() + 1;
+            month = month < 10 ? `0${month}` : month;
+            let date = today.getDate();
+            date = date < 10 ? `0${date}` : date;
+            const dateStr = `${today.getFullYear()}-${month}-${date} `;
+            const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
+            const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
+            && data.voltage < this.selectedModuleItem.virmaxvoltage)
+              ? ConstantString.OK : ConstantString.NOTOK;
+            const tempCheckPointData = {
+              planid: this.plan.planid,
+              lineplanid: this.plan.lineplanid,
+              customer: this.plan.customer,
+              model: this.plan.model,
+              variant: this.plan.variant,
+              machinename: this.plan.machinename,
+              assetid: this.plan.assetid,
+              linename: this.plan.linename,
+              packbarcode: this.moduleBarCode.packbarcode,
+              modulebarcode: this.moduleBarCode.modulebarcode,
+              status: voltageStatus,
+              voltage: data.voltage,
+              resistance: data.resistance,
+              datetime: dateStr + timeStr,
+              checkpointnumber: this.moduleCheckPointdata.length + 1,
+              modulename: this.selectedModuleItem.modulename,
+              moduleorder: this.selectedModuleItem.moduleorder,
+            };
+            if (this.changeValueIndex !== null) {
+              this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
+              this.moduleCheckPointdata = [...this.moduleCheckPointdata];
+              this.changeValueIndex = null;
+            } else {
+              this.moduleCheckPointdata.push(tempCheckPointData);
+            }
+          } else if (this.isComplete && !this.disabledSaveButton) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Please save checkpoint data',
+            });
+          } else {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Please scan another module barcode',
+            });
+          }
+          if (this.selectedModuleItem.vircheckpoint === this.moduleCheckPointdata.length) {
+            this.isComplete = true;
+            this.disabledSaveButton = false;
+          }
         }
       });
     } else {
@@ -242,13 +251,22 @@ export default {
     },
     async getModule() {
       await this.fetchModuleBarcode(this.modulebarcode);
+      if (!this.moduleBarCode.packbarcode) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Module not processed in previous Machine',
+        });
+        return;
+      }
       await this.fetchModuleCheckPointList({
         linename: this.moduleBarCode.linename,
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
       });
+      // TODO check previous station battery type and running battery pack
       if (this.packbarcode === '') {
-        this.packbarcode = this.moduleBarCode.packbarcod;
+        this.packbarcode = this.moduleBarCode.packbarcode;
         await this.fetchAllModules({
           siteid: this.moduleBarCode.siteId,
           packbarcodeVal: this.moduleBarCode.packbarcode,
@@ -257,7 +275,7 @@ export default {
         this.moduleCheckPointList.forEach((module) => {
           this.moduleStatusList.forEach((_module) => {
             if (module.modulename === _module.modulename
-            && _module.status === 'NOTOK') {
+            && _module.status === 'inProgress') {
               invalidModuleList.push(module.modulename);
             }
           });
@@ -276,7 +294,7 @@ export default {
           });
         }
       }
-      if (this.packbarcode !== this.moduleBarCode.packbarcod) {
+      if (this.packbarcode !== this.moduleBarCode.packbarcode) {
         console.log('Pack barcode is not same as previous');
       }
       this.getData();
@@ -287,9 +305,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.v-text-width {
-  max-width: 250px;
-}
-</style>

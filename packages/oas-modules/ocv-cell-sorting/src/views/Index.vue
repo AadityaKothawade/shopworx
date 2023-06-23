@@ -12,7 +12,6 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
 import ListProductionPlans from './OcvCellSortingList.vue';
 
 export default {
@@ -20,18 +19,5 @@ export default {
   components: {
     ListProductionPlans,
   },
-  data() {
-    return {
-    };
-  },
-  computed: {
-    ...mapState('checklist', ['lastRefreshedAt', 'loading']),
-    ...mapState('helper', ['selectedAsset', 'assetKey']),
-  },
-  methods: {
-    ...mapActions('checklist', ['fetchPlans']),
-    ...mapMutations('checklist', []),
-  },
-  watch: {},
 };
 </script>

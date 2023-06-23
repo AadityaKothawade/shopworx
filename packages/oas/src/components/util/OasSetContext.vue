@@ -44,6 +44,14 @@
             dense
             label="Select Machine"
           ></v-autocomplete>
+          <v-autocomplete v-if="subMachine.length && selectedSubAst
+            && filteredSubMachine.length && assetKey && assetKey === 'linename'"
+            v-model="selectedSubAstSubMachine"
+            :items="filteredSubMachine"
+            outlined
+            dense
+            label="Select Sub Machine"
+          ></v-autocomplete>
           <v-autocomplete
             outlined
             dense
@@ -87,6 +95,7 @@ export default {
   data() {
     return {
       machines: [],
+      subMachine: [],
       lines: [],
       operators: [],
       // selectedOperator: null,
@@ -108,6 +117,10 @@ export default {
         }
       }
     }
+    const subMachine = await this.getRecords({ elementName: 'submachine', query: '?sortquery=channelorder==1' });
+    if (subMachine && subMachine.length) {
+      this.subMachine = subMachine;
+    }
     const operators = await this.getRecords({ elementName: 'operator' });
     if (operators.length) {
       this.operators = operators.map((op) => ({
@@ -122,6 +135,7 @@ export default {
       'contextDialog',
       'selectedAsset',
       'selectedSubAsset',
+      'selectedSubMachine',
       'selectedOperator',
       'isContextSet',
       'assetKey',
@@ -148,6 +162,14 @@ export default {
       },
       set(val) {
         this.setSelectedSubAsset(val);
+      },
+    },
+    selectedSubAstSubMachine: {
+      get() {
+        return this.selectedSubMachine;
+      },
+      set(val) {
+        this.setSelectedSubMachine(val);
       },
     },
     selectedOptr: {
@@ -190,6 +212,22 @@ export default {
         return filteredMac;
       },
     },
+    filteredSubMachine: {
+      get() {
+        let filteredMac1 = [];
+        if (this.assetKey === 'linename' && this.selectedAsset && this.selectedSubAsset) {
+          filteredMac1 = this.subMachine.filter((mac) => mac.linename === this.selectedAsset
+          && mac.machinename === this.selectedSubAsset);
+          filteredMac1 = [...new Set(filteredMac1.map((mac) => mac.submachine))];
+        } else {
+          filteredMac1 = [...new Set(this.subMachine.map((mac) => mac.submachine))];
+        }
+        if (!this.selectedSubAstSubMachine && filteredMac1.length) {
+          [this.selectedSubAstSubMachine] = filteredMac1;
+        }
+        return filteredMac1;
+      },
+    },
   },
   methods: {
     ...mapActions('element', ['getRecords']),
@@ -199,6 +237,7 @@ export default {
       'setContextDialog',
       'setIsContextSet',
       'setSelectedSubAsset',
+      'setSelectedSubMachine',
       'setSelectedOperator',
     ]),
     save() {
@@ -213,6 +252,15 @@ export default {
           localStorage.setItem('selectedMachineDetails', JSON.stringify(this.deleteRawFields(this.allMachinesData[i])));
         }
       }
+      const subMachineArr = [];
+      if (this.subMachine.length) {
+        const filteredMac1 = this.subMachine.filter((mac) => mac.linename === this.selectedAsset
+          && mac.submachine === this.selectedSubAstSubMachine);
+        for (let i = 0; i < filteredMac1.length; i += 1) {
+          subMachineArr.push(this.deleteRawFields(filteredMac1[i]));
+        }
+      }
+      localStorage.setItem('selectedSubMachineDetails', JSON.stringify(subMachineArr));
       this.setIsContextSet(true);
       this.$emit('onSuccess');
       this.setContextDialog(false);

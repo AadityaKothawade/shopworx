@@ -101,7 +101,6 @@
 </template>
 
 <script>
-
 export default {
   name: 'check-list',
   props: {

@@ -323,7 +323,8 @@
     "generateDispenserNumber": "Generate Dispenser Number",
     "qualityGate": "Quality Gate",
     "eolQualityGate": "EOL Quality Gate",
-    "sop": "SOP View"
+    "sop": "SOP View",
+    "trayAssembly": "Tray Assembly"
   },
   "account": {
     "account": "Account",

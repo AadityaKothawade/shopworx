@@ -66,6 +66,7 @@
     </v-dialog>
   </div>
 </template>
+
 <script>
 import {
   mapActions,
@@ -196,7 +197,6 @@ export default {
 </script>
 
 <style scoped>
-
 .container {
   text-align: center;
   padding: 15px;

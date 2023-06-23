@@ -12,7 +12,6 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
 import OCVManualCellSorting from './OCVManualCellSorting.vue';
 
 export default {
@@ -20,18 +19,5 @@ export default {
   components: {
     OCVManualCellSorting,
   },
-  data() {
-    return {
-    };
-  },
-  computed: {
-    ...mapState('ocvManualCellSorting', ['lastRefreshedAt', 'loading']),
-    ...mapState('helper', ['selectedAsset', 'assetKey']),
-  },
-  methods: {
-    ...mapActions('ocvManualCellSorting', ['fetchPlans']),
-    ...mapMutations('ocvManualCellSorting', []),
-  },
-  watch: {},
 };
 </script>

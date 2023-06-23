@@ -25,8 +25,8 @@
     </v-card>
   </v-flex>
 </template>
-<script>
 
+<script>
 export default {
   name: 'torqueing',
   props: {
