@@ -9,7 +9,7 @@ import DowntimeLog from '@shopworx/downtime-log';
 import CellScanning from '@shopworx/cell-scanning';
 import ProductionLog from '@shopworx/production-log';
 import MachineManpower from '@shopworx/machine-manpower';
-import ChildPartEntry from '@shopworx/assembly-production';
+import AssemblyProduction from '@shopworx/assembly-production';
 import UserDashboard from '@shopworx/user-dashboard';
 import Checklist from '@shopworx/checklist';
 import ClwQualityGate from '@shopworx/clw-quality-gate';
@@ -119,7 +119,7 @@ Vue.use(CellScanning, {
   i18n,
 });
 
-Vue.use(ChildPartEntry, {
+Vue.use(AssemblyProduction, {
   router,
   store,
   i18n,
