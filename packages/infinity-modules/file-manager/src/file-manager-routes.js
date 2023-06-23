@@ -10,8 +10,8 @@ const routes = [
       name: 'fileManager',
       component: () => import(/* webpackChunkName: "file-home" */ './views/Home.vue'),
     }, {
-      path: 'preview/:machinename/:partname',
-      name: 'filePreview',
+      path: 'preview',
+      name: 'preview',
       component: () => import(/* webpackChunkName: "file-preview" */ './views/Preview.vue'),
     }],
   },

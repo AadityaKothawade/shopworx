@@ -37,16 +37,18 @@
           <v-text-field
             v-model.number="item.quantity"
             type="number"
-            :label="$t('production.qty')"
+            :label="assetType === 'kgs' ? $t('production.weight')
+              : $t('production.quantity')"
             outlined
             dense
             class="mt-1"
-            :suffix="$t('production.pieces')"
+            :suffix="assetType === 'kgs'
+              ? $t('production.kilograms') : $t('production.pieces')"
             :rules="[(v) => (
               (v > 0 &&
               Number.isInteger(Number(v)) > 0
-              && parseInt(v, 10) <= acceptedQty) || (this.isAdmin && v >= 0 &&
-              Number.isInteger(Number(v)) >= 0
+              && parseInt(v, 10) <= acceptedQty)
+              || (this.isAdmin && v >= 0 && Number.isInteger(Number(v)) >= 0
               && parseInt(v, 10) <= acceptedQty)
             )
               || $t('production.validations.quantity')]"
@@ -115,6 +117,14 @@ export default {
       type: Number,
       default: 0,
     },
+    productioninkgs: {
+      type: Number,
+      default: 0,
+    },
+    assetType: {
+      type: String,
+      default: '',
+    },
     hour: {
       type: [Number, String],
       default: 0,
@@ -147,6 +157,11 @@ export default {
       if (val) {
         this.item = { ...this.rejection };
         this.item.editedBy = this.fullName;
+        if (this.assetType === 'kgs') {
+          const itemforquantity = { ...this.rejection };
+          this.item.quantity = parseInt((this.productioninkgs * itemforquantity.quantity)
+            .toFixed(2), 10);
+        }
       }
     },
     updated(val) {
