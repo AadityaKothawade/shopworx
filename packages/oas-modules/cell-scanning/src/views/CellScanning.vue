@@ -166,6 +166,7 @@ export default {
         float: left;
         padding-left: 10px;
         padding-top: 10px;
+        font-weight: bold;
       }`,
       dayThreshold: 10,
     };
@@ -782,7 +783,8 @@ export default {
         // }
         this.latestBarcodeData = barcodeArr;
         if (this.latestBarcodeData) {
-          setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
+          setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 1000);
+          setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 2000);
         }
         console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {

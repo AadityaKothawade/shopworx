@@ -14,7 +14,7 @@
                   max-width="290px" min-width="290px">
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field v-model="computedStartDateFormatted" label="Start Date"
-                    persistent-hint
+                      persistent-hint
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
                   </template>
@@ -35,15 +35,26 @@
                       prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
                       </v-text-field>
                   </template>
-                  <v-date-picker v-model="endDate"
-                  :max="currentDate" no-title @input="endDateMenu = false">
+                  <v-date-picker
+                    v-model="endDate"
+                    :max="maxdate"
+                    :min="startDate"
+                    no-title
+                    @input="endDateMenu = false"
+                  >
                   </v-date-picker>
                 </v-menu>
               </v-col>
             </v-row>
             <v-row>
               <v-col cols="12">
-                <v-btn block class="text-none" color="secondary" @click="reset">
+                <v-btn
+                  block
+                  class="text-none"
+                  color="secondary"
+                  @click="reset"
+                  :disabled="loading"
+                >
                   {{ $t('applyFilter') }}
                 </v-btn>
               </v-col>
@@ -52,19 +63,39 @@
           <v-col cols="12" md="10" sm="8">
               <v-card-title>
                   <v-spacer></v-spacer>
-                  <v-btn color="primary" outlined x-small class="mr-2"
-                  @click="reset()">
-                  <v-icon small color="darken-2">mdi mdi-refresh</v-icon></v-btn>
-                  <v-btn color="primary" outlined x-small class="mr-2"
-                  @click="handleButtonClick('import_ocv_sort_file_input')">
-                  {{ $t('import') }}</v-btn>
-                  <input type="file" class="d-none" accept=".csv" ref="import_ocv_sort_file_input"
-                  @change="onFileSelected" @click="resetFileUploader">
-                  <v-btn color="primary" outlined x-small class="mr-2"
-                  @click="exportReport(true)">
-                    {{ $t('export') }}</v-btn>
+                  <v-btn
+                    color="primary"
+                    outlined
+                    x-small
+                    class="mr-2"
+                    @click="reset()"
+                    :disabled="loading"
+                  >
+                    <v-icon small color="darken-2">mdi mdi-refresh</v-icon>
+                  </v-btn>
+                  <v-btn
+                    color="primary" outlined x-small class="mr-2"
+                    @click="handleButtonClick('import_ocv_sort_file_input')"
+                    :disabled="loading"
+                  >
+                    {{ $t('import') }}
+                  </v-btn>
+                  <input
+                    type="file" class="d-none"
+                    accept=".csv" ref="import_ocv_sort_file_input"
+                    @change="onFileSelected"
+                    @click="resetFileUploader"
+                  >
+                  <v-btn
+                    color="primary" outlined x-small class="mr-2"
+                    @click="exportReport(true)"
+                    :disabled="loading"
+                  >
+                    {{ $t('export') }}
+                  </v-btn>
                   <v-btn color="primary" outlined x-small @click="exportReport(false)">
-                    {{ $t('export-sample') }}</v-btn>
+                    {{ $t('export-sample') }}
+                  </v-btn>
                 </v-card-title>
             <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
@@ -99,6 +130,7 @@ export default {
   },
   data() {
     return {
+      perpagerecord: 1000,
       linename: null,
       assetid: null,
       endDate: (new Date(Date.now() - (new Date())
@@ -119,7 +151,7 @@ export default {
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
     await this.fetchCellGear(this.linename);
-    await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.endDate.replaceAll('-', ''), endDate: this.startDate.replaceAll('-', '') });
+    await this.reset();
     this.headers = [{
       text: 'Date',
       value: 'date',
@@ -171,22 +203,76 @@ export default {
     computedEndDateFormatted() {
       return this.formatDate(this.endDate);
     },
+    maxdate() {
+      const strdate = new Date(this.startDate);
+      strdate.setDate(strdate.getDate() + 7);
+      return new Date(strdate).toISOString().substr(0, 10);
+    },
+  },
+  watch: {
+    startDate(val) {
+      this.endDate = val;
+    },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvCellSorting', ['fetchCellSortingList', 'saveOcvRecordsData', 'fetchCellGear']),
-    async fetchPaginationRecords() {
-      // TODO
-    },
+    ...mapMutations('ocvCellSorting', ['setLoading']),
+
     async reset() {
-      await this.fetchCellSortingList({ machinename: this.machinename, startDate: this.startDate.replaceAll('-', ''), endDate: this.endDate.replaceAll('-', '') });
-      // this.cellProductionList = this.cellSortingList;
-      this.cellProductionList = this.cellSortingList
-        .map((cellItem) => ({
+      this.cellProductionList = [];
+      const startDate = this.startDate.replaceAll('-', '');
+      const endDate = this.endDate.replaceAll('-', '');
+      const queryParam = `?query=machinename=="${this.machinename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1&pagenumber=1&pagesize=${this.perpagerecord}`;
+      const response = await this.fetchCellSortingList({ queryParam });
+      if (response) {
+        this.cellProductionList = response.results.map((cellItem) => ({
           ...cellItem, // Association, same as Object.assign
           date: this.geStrDate(cellItem.date),
         }));
+        await this.fetchPaginationRecords(response.totalCount);
+        this.setLoading(false);
+      }
     },
+
+    async fetchPaginationRecords(totalCount) {
+      this.setLoading(true);
+      let pages = Math.floor(totalCount / this.perpagerecord);
+      const remaining = totalCount % this.perpagerecord;
+      if (remaining > 0 && pages > 0) {
+        pages += 1;
+      }
+      pages -= 1;
+      const arr = [];
+      for (let index = 0; index < pages; index += 1) {
+        arr.push({ pagenumber: index + 2, pagesize: this.perpagerecord });
+      }
+      const startDate = this.startDate.replaceAll('-', '');
+      const endDate = this.endDate.replaceAll('-', '');
+      await Promise.all(arr.map(async (a) => {
+        this.setLoading(true);
+        const queryParam = `?query=machinename=="${this.machinename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1&pagenumber=${a.pagenumber}&pagesize=${this.perpagerecord}`;
+        const data = await this.fetchCellSortingList({ queryParam });
+        const cellProductionList = data.results.map((cellItem) => ({
+          ...cellItem, // Association, same as Object.assign
+          date: this.geStrDate(cellItem.date),
+        }));
+        this.cellProductionList.push(...cellProductionList);
+      }));
+      this.setLoading(false);
+    },
+
+    // async reset() {
+    //   const startDate = this.startDate.replaceAll('-', '');
+    //   const endDate = this.endDate.replaceAll('-', '');
+    //   const machinename = this.machinename;
+    //   await this.fetchCellSortingList({ machinename, startDate, endDate });
+    //   this.cellProductionList = this.cellSortingList
+    //     .map((cellItem) => ({
+    //       ...cellItem, // Association, same as Object.assign
+    //       date: this.geStrDate(cellItem.date),
+    //     }));
+    // },
     geStrDate(date) {
       const dateStr = JSON.stringify(date);
       return `${dateStr.substring(6, 8)}-${dateStr.substring(4, 6)}-${dateStr.substring(0, 4)}`;

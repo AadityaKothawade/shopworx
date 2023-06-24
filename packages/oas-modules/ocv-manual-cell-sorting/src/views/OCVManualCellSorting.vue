@@ -45,7 +45,7 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      cellCountPerModule: 36,
+      cellCountPerModule: 16,
       selectedItem: {},
       isConnectedToDevice: false,
     };
