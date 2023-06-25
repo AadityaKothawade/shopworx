@@ -106,7 +106,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://10.9.8.82');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
