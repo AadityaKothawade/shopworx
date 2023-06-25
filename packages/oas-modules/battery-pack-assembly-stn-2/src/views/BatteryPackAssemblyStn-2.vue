@@ -220,7 +220,7 @@ export default {
       await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
     },
     validateAllTorque() {
-      let result = this.torqueAllData.length >= this.totalScrews;
+      const result = this.torqueAllData.length >= this.totalScrews;
       if (!result) {
         this.setAlert({
           show: true,
