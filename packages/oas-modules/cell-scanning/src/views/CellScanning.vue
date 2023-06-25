@@ -97,11 +97,11 @@
       </div>
     </div>
     <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`p-${index}`">
-      <div class="modulestring">
-        <div>{{ item.modulestring }}</div>
+      <div class="br">
+        <Barcode :value="item.packbarcode" :width=1.1 :height=50></Barcode>
       </div>
       <div class="modulestring">
-        <div>{{ item.packbarcode }}</div>
+        <div>{{ item.modulestring }}</div>
       </div>
     </div>
   </div>
@@ -194,7 +194,8 @@ export default {
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
-      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell']),
+      'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
+      'batteryPackMaster']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -204,7 +205,8 @@ export default {
       'fetchLatestBarcode', 'fetchInProgressPlanList', 'fetchModulecellmaster',
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
-      'updateInProgressBarcode', 'fetchLatestPackBarcode', 'updateCellBarcodeStatus']),
+      'updateInProgressBarcode', 'fetchLatestPackBarcode', 'updateCellBarcodeStatus',
+      'fetchBatteryPackMaster']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -371,6 +373,7 @@ export default {
     },
     async generateBarcodeString() {
       await this.getBusinessTime();
+      await this.fetchBatteryPackMaster({ linename: this.linename });
       const {
         year, month, day, date,
       } = this.businessTime;
@@ -404,7 +407,9 @@ export default {
       if (this.latestBarcode.status !== 'inProgress') {
         packbarcode = +packbarcode + 1;
       }
-      const packNo = this.getNumber(5, +packbarcode);
+      // const packNo = this.getNumber(5, +packbarcode);
+      const packNo = this.createPackNo(+packbarcode);
+      packbarcode = +packNo;
       const newSerialNo = this.getNumber(4, +serialnumber);
       let modulecode = '';
       for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
@@ -482,6 +487,21 @@ export default {
         i += 1;
       }
       return newString.concat(current);
+    },
+    createPackNo(no) {
+      for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
+        const temp = this.batteryPackMaster[i];
+        const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
+        if (temp.firstpackno <= +no && temp.lastpackno >= +no) {
+          no = this.getNumber(6, +no);
+          break;
+        } else if (previous.lastpackno < +no && temp.firstpackno >= +no) {
+          no = +temp.firstpackno;
+          no = this.getNumber(6, +no);
+          break;
+        }
+      }
+      return no;
     },
     setCellScaningList() {
       const cellList = [];
@@ -761,8 +781,8 @@ export default {
     async printDataOnSaveModule(barcodeArr) {
       this.latestBarcodeData = barcodeArr;
       if (this.latestBarcodeData) {
-        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 1000);
-        setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 2000);
+        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 500);
+        setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 1000);
       }
     },
     async printData() {
@@ -773,18 +793,14 @@ export default {
       });
       if (this.latestBarcode.packbarcodestring) {
         const { modulebarcode, modulestring, packbarcodestring } = this.latestBarcode;
-        // await this.fetchPrintModuleBarcode({ linename: this.plan.linename, packbarcodestring: this.latestBarcode.packbarcodestring, date: +date });
         const barcodeArr = [];
-        // for (let i = 0; i < this.printModuleBarcodeList.length; i += 1) {
-        //  const { modulebarcode, modulestring, packbarcodestring } = this.printModuleBarcodeList[i];
         barcodeArr.push({
           modulebarcode, modulestring, packbarcodestring, packbarcode: packbarcodestring,
         });
-        // }
         this.latestBarcodeData = barcodeArr;
         if (this.latestBarcodeData) {
-          setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 1000);
-          setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 2000);
+          setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 500);
+          setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 1000);
         }
         console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {

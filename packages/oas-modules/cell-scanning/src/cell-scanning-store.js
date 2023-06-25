@@ -39,6 +39,7 @@ export default ({
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
     setLatestPackBarcode: set('latestPackBarcode'),
+    setBatteryPackMaster: set('batteryPackMaster'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -387,6 +388,25 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchBatteryPackMaster: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setBatteryPackMaster', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackbarcodemaster',
+          query:
+          `?query=linename=="${payload.linename}"&sortquery=firstpackno==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setBatteryPackMaster', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
-
 });
