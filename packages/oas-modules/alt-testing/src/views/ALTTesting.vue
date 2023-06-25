@@ -197,7 +197,7 @@ export default {
       this.plan = this.planning;
       await this.fetchTorqueData(this.machinename);
       this.torqueMasterData = this.torque;
-      this.socket = socketioclient.connect('http://10.9.8.82');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -266,7 +266,7 @@ export default {
                 torquehighlimit: data.torquehighlimit,
                 torquelowlimit: data.torquelowlimit,
                 gunname: data.gunname,
-                barcode: this.packBarcode,
+                barcode: this.batteryPackBarCode,
                 assetid: this.plan.assetid,
                 timestamp: new Date().getTime(),
                 torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
@@ -295,10 +295,25 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
-      'fetchALTImagesLink', 'getImage', 'fetchTorqueData']),
+      'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
+      'saveBulkRecords']),
+    async saveAllTorqueData() {
+      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+    },
+    validateAllTorque() {
+      const result = this.torqueAllData.length >= this.totalScrews;
+      if (!result) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ALL_SCREWS_NOT_TIGHTEN',
+        });
+      }
+      return result;
+    },
     async saveData(isPassed) {
-      if (this.torqueAllData.length >= this.totalScrews) {
-        await this.saveAllTorqueData(this.torqueAllData);
+      if (this.validateAllTorque()) {
+        await this.saveAllTorqueData();
         const payloadList = [];
         this.altmasters.forEach((item) => {
           if (item.isValid !== undefined) {
@@ -346,13 +361,6 @@ export default {
             message: response.error,
           });
         }
-      } else {
-        // all screws not tightened
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'SCREWS_NOT_TIGHTEN',
-        });
       }
     },
     async getALTMaster() {
@@ -360,6 +368,7 @@ export default {
         linename: this.linename,
         batterypackbarcode: this.batteryPackBarCode,
       });
+      this.altmasters = [];
       this.altmasters = await this.setALTMaster(this.altMasters);
       this.getModuleTorque();
     },

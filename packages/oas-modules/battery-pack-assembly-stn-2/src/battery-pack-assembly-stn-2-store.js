@@ -95,6 +95,17 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
     saveAllTorqueData: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
