@@ -90,15 +90,18 @@
     </v-dialog>
     <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`m-${index}`">
       <div class="qr">
-        <qr-code :text="item.modulebarcode" :size=50></qr-code>
+        <qr-code :text="item.modulebarcode" :size=80 :color="black"></qr-code>
       </div>
       <div class="br">
-        <Barcode :value="item.modulebarcode" :width=1.1 :height=50></Barcode>
+        <Barcode :value="item.modulebarcode" :width=0.8 :height=50 :color="black"></Barcode>
       </div>
     </div>
     <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`p-${index}`">
       <div class="br">
-        <Barcode :value="item.packbarcode" :width=1.1 :height=50></Barcode>
+        <qr-code :text="item.packbarcode" :size=80 :color="black"></qr-code>
+      </div>
+      <div class="br">
+        <Barcode :value="item.packbarcode" :width=0.8 :height=50 :color="black"></Barcode>
       </div>
       <div class="modulestring">
         <div>{{ item.modulestring }}</div>
@@ -167,6 +170,7 @@ export default {
         padding-left: 10px;
         padding-top: 10px;
         font-weight: bold;
+        font-size: 24px;
       }`,
       dayThreshold: 10,
     };
