@@ -3,9 +3,9 @@
     <v-card class="pa-1">
       <v-card-text>
         <v-row>
-          <v-col cols="6" align="left">
+          <v-col cols="6" align="center">
             <pre><strong>{{ '&nbsp;' }}</strong></pre>
-            <v-row class="pa-3" justify="left" >
+            <v-row class="pa-3" justify="center" >
               <h1> {{ gunname }} ( {{ nominalTorque }} ) </h1>
             </v-row>
           </v-col>
@@ -32,7 +32,7 @@
 export default {
   name: 'torqueing',
   props: {
-    nominalTorque: Number,
+    nominalTorque: String,
     gunname: String,
     title: String,
     torqueingSuccess: Number,

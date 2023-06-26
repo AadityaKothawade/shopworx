@@ -36,7 +36,9 @@
                  && item.totalnooftorque
                  && item.totalnooftorque !== 0"
                   cols="12" md="12" sm="12">
-                    <Torqueing :gunname=item.gunname
+                    <Torqueing
+                    :nominalTorque=item.nominaltorque
+                    :gunname=item.gunname
                     :title="$t('torqueing')"
                     :torqueingSuccess=item.successTorque
                     :torqueingTotal=item.totalnooftorque
@@ -140,40 +142,40 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
-              const obj = {
-                linename: this.linename,
-                machinename: this.machinename,
-                customer: this.plan.customer,
-                model: this.plan.model,
-                variant: this.plan.variant,
-                lineplanid: this.plan.lineplanid,
-                planid: this.plan.planid,
-                parametername: torqueKey,
-                mintorque: +mintorque,
-                maxtorque: +maxtorque,
-                value: data.peaktorque,
-                peakangle: data.peakangle,
-                cycleresult: data.cycleresult,
-                peaktorque: data.peaktorque,
-                torqueresult: data.torqueresult,
-                angleresult: data.angleresult,
-                cycletime: data.cycletime,
-                torquehighlimit: data.torquehighlimit,
-                torquelowlimit: data.torquelowlimit,
-                gunname: data.gunname,
-                barcode: this.packbarcode,
-                assetid: this.plan.assetid,
-                timestamp: new Date().getTime(),
-                torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
-              };
-              obj[torqueKey] = data.peaktorque;
               if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
+                this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
+                const obj = {
+                  linename: this.linename,
+                  machinename: this.machinename,
+                  customer: this.plan.customer,
+                  model: this.plan.model,
+                  variant: this.plan.variant,
+                  lineplanid: this.plan.lineplanid,
+                  planid: this.plan.planid,
+                  parametername: torqueKey,
+                  mintorque: +mintorque,
+                  maxtorque: +maxtorque,
+                  value: data.peaktorque,
+                  peakangle: data.peakangle,
+                  cycleresult: data.cycleresult,
+                  peaktorque: data.peaktorque,
+                  torqueresult: data.torqueresult,
+                  angleresult: data.angleresult,
+                  cycletime: data.cycletime,
+                  torquehighlimit: data.torquehighlimit,
+                  torquelowlimit: data.torquelowlimit,
+                  gunname: data.gunname,
+                  barcode: this.packbarcode,
+                  assetid: this.plan.assetid,
+                  timestamp: new Date().getTime(),
+                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                };
+                obj[torqueKey] = data.peaktorque;
+                this.torqueAllData.push(obj);
               } else {
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
-              this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-              this.torqueAllData.push(obj);
             }
           }
         }
@@ -323,6 +325,7 @@ export default {
           torqueList[this.torque[i].gunname].torque = this.torque[i];
           torqueList[this.torque[i].gunname].totalnooftorque = +this.torque[i].totalnooftorque;
           torqueList[this.torque[i].gunname].gunname = this.torque[i].gunname;
+          torqueList[this.torque[i].gunname].nominaltorque = this.torque[i].nominaltorque;
           torqueList[this.torque[i].gunname].noOfScrew = 0;
           torqueList[this.torque[i].gunname].successTorque = 0;
           torqueList[this.torque[i].gunname].errorTorque = 0;

@@ -766,13 +766,13 @@ export default {
       } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
         cellClass = 'judgementresult-not-ok';
         cellInfo.isInValid = true;
-      } else if (cellInfo.multipleBatches > 3) {
+      } else if (cellInfo.multipleBatches > 10) {
         cellClass = 'multiple-batches';
         cellInfo.isInValid = true;
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'More than 3 batches scanned',
+          message: 'More than 10 batches scanned',
         });
       } else if (!cellInfo.isValidGear) {
         cellClass = 'not-match-with-first-cell';
