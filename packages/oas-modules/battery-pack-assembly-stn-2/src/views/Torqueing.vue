@@ -32,7 +32,7 @@
 export default {
   name: 'torqueing',
   props: {
-    nominalTorque: Number,
+    nominalTorque: String,
     gunname: String,
     title: String,
     torqueingSuccess: Number,
