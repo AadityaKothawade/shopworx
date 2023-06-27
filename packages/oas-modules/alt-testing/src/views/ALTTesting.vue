@@ -87,7 +87,7 @@
             </tr>
             <tr>
               <td style="font-size: 17px;">
-                PACK NO
+                PACK NO:
               </td>
               <td colspan = "2" style="font-size: 17px;">
                 <b>{{ batteryPackBarCode }}</b>
@@ -95,7 +95,7 @@
             </tr>
             <tr>
               <td style="font-size: 17px;">
-                PACK NAME
+                PACK NAME:
               </td>
               <td colspan = "2"  style="font-size: 17px;">
                 <b>{{ plan.moduledescription }}</b>
@@ -161,7 +161,7 @@ export default {
     return {
       linename: null,
       batteryPackBarCode: '',
-      isTestPassed: null,
+      isTestPassed: true,
       altmasters: [],
       imageList: [],
       isFail: false,
@@ -376,9 +376,9 @@ export default {
     },
     printData() {
       this.altmasters.forEach((obj) => {
-        if (obj.parametername === 'Coolant') {
+        if (obj.parametername === 'Coolant Test' && obj.physicalValue) {
           this.coolantTestValue = `${obj.physicalValue} ${obj.unit}`;
-        } else if (obj.parametername === 'Body') {
+        } else if (obj.parametername === 'Body Test' && obj.physicalValue) {
           this.bodyTestValue = `${obj.physicalValue} ${obj.unit}`;
         }
       });
