@@ -39,12 +39,13 @@ export default ({
       }
       return false;
     },
-    fetchPreviousMachine: async ({ dispatch }, sequence) => {
+    fetchPreviousMachine: async ({ rootState, dispatch }, sequence) => {
+      const { assetKey, selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=sequence==${sequence}`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26sequence==${sequence}`,
         },
         { root: true },
       );

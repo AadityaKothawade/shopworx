@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/etching-machine",
-  "version": "4.6.2",
+  "version": "4.6.4",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
