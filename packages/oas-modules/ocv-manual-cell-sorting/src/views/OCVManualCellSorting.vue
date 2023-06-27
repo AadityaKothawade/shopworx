@@ -1,13 +1,15 @@
 <template>
+  <v-flex>
+    <template v-if="loading">
+      <v-progress-linear indeterminate></v-progress-linear>
+    </template>
     <v-card>
-      <v-card-title></v-card-title>
       <v-card-text>
         <v-row>
           <v-col>
-            <v-row>
+            <v-row v-if="cellSortingList">
               <OCVManualCellSortingTable :selectedModule="selectedItem"
               :cellSortingList="cellSortingList"
-              :currentIndex="currentIndex"
               :onValueChange="handleocvManualCellSorting">
               </OCVManualCellSortingTable>
             </v-row>
@@ -19,14 +21,15 @@
         </v-row>
       </v-card-text>
     </v-card>
+  </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
   mapMutations,
 } from 'vuex';
-
 import socketioclient from 'socket.io-client';
 import OCVManualCellSortingTable from './OCVManualCellSortingTable.vue';
 import Constants from '../constant/ConstantString';

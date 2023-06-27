@@ -32,8 +32,8 @@
         </v-row>
   </v-flex>
 </template>
-<script>
 
+<script>
 import CanTestResult from './CanTestResult.vue';
 
 export default {
@@ -65,10 +65,6 @@ export default {
         this.can2MasterDataKeys.push(value);
       }
     });
-  },
-  computed: {
-  },
-  methods: {
   },
 };
 </script>

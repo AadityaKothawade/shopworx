@@ -54,19 +54,12 @@
 </template>
 
 <script>
-
 export default {
   name: 'alt-test-result',
   props: {
     title: String,
     altMasterData: Array,
     testResult: Boolean,
-  },
-  data() {
-    return {
-    };
-  },
-  methods: {
   },
 };
 </script>

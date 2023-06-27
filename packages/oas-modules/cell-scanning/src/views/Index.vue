@@ -12,7 +12,6 @@
 </template>
 
 <script>
-import { mapState, mapMutations, mapActions } from 'vuex';
 import CellScanning from './CellScanning.vue';
 
 export default {
@@ -20,18 +19,5 @@ export default {
   components: {
     CellScanning,
   },
-  data() {
-    return {
-    };
-  },
-  computed: {
-    ...mapState('cellScanning', ['lastRefreshedAt', 'loading']),
-    ...mapState('helper', ['selectedAsset', 'assetKey']),
-  },
-  methods: {
-    ...mapActions('cellScanning', ['fetchPlans']),
-    ...mapMutations('cellScanning', []),
-  },
-  watch: {},
 };
 </script>

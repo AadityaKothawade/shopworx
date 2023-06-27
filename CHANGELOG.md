@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+
+### Features
+
+* **file-manager:** SWX4-I1374 | SOP Upload ([def4659](https://bitbucket.org/entrib/shopworx/commits/def4659e24834cee69fc5b874f3ae2cd394921b6))
+* **sop:** SWX4-I1375 | SOP App ([cceeafd](https://bitbucket.org/entrib/shopworx/commits/cceeafd2695860063d115c13147224963adbd23e))
+
+
+
+
+
 ## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
 
 

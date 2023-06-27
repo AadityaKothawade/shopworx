@@ -8,12 +8,16 @@ export default ({
     childpart: [],
     torque: [],
     planning: {},
+    trayDetails: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
     setChildPartData: set('childpart'),
     setTorqueData: set('torque'),
     setPlanning: set('planning'),
+    setTrayDetails: set('trayDetails'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchChildPartData: async ({ dispatch, commit }, payload) => {
@@ -101,6 +105,60 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    fetchTrayDetails: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setTrayDetails', {});
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - payload.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'trayassembly',
+          query:
+          `?query=machinename=="${payload.machinename}"%26%26traybarcode=="${payload.traybarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setTrayDetails', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      let result = false;
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+          result = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
     },
   },
 });

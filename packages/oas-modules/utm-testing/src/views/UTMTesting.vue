@@ -37,6 +37,13 @@
                         <strong class="red--text">{{  $t('utmTestFailed') }}</strong>
                       </v-col>
                     </v-row>
+                    <v-row class="mt-3">
+                      <v-col cols="3" class="pa-0">
+                        <v-btn class="text-none mt-2" color="secondary" @click="newCycle">
+                          {{ $t('newCycle') }}
+                        </v-btn>
+                      </v-col>
+                    </v-row>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -47,11 +54,11 @@
     </v-card>
   </v-flex>
 </template>
+
 <script>
 import {
   mapState,
   mapActions,
-  mapMutations,
 } from 'vuex';
 import UploadButton from './UploadButton.vue';
 import ViewButton from './ViewButton.vue';
@@ -61,11 +68,9 @@ export default {
   data() {
     return {
       linename: null,
-      batteryPackBarCode: '',
       assetid: '',
       filesData: {},
       isPassed: null,
-      isShow: true,
     };
   },
   components: {
@@ -82,7 +87,6 @@ export default {
     ...mapState('utmTesting', ['loading', 'utmmaster', 'fileData']),
   },
   methods: {
-    ...mapMutations('helper', ['setAlert']),
     ...mapActions('utmTesting', ['fetchUTMMaster', 'postFileData', 'uploadFileId']),
     async handleFileImport(inputRef, uploadedFile) {
       const file = uploadedFile.target.files[0];
@@ -130,6 +134,7 @@ export default {
             dispmm: maxLoadObj['disp. mm'],
             utmload: maxLoadObj['load kn'],
             timeinsec: maxLoadObj['time sec.\r'],
+            minvalue: this.utmmaster[0].minvalue,
             qualityresult: maxLoadObj['load kn'] > this.utmmaster[0].minvalue ? 'OK' : 'NG',
             file1_id: this.filesData[1].id,
             file2_id: this.filesData[2].id,
@@ -139,6 +144,10 @@ export default {
           await this.uploadFileId(payload);
         };
       }
+    },
+    async newCycle() {
+      this.filesData = {};
+      this.isPassed = null;
     },
   },
 };

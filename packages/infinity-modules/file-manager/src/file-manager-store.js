@@ -1,6 +1,9 @@
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
+// eslint-disable-next-line
+const groupByKey = (list, key) => list.reduce((hash, obj) => ({...hash, [obj[key]]:( hash[obj[key]] || [] ).concat(obj)}), {})
+
 export default ({
   namespaced: true,
   state: {
@@ -10,9 +13,12 @@ export default ({
     master: [],
     loading: null,
     noResult: null,
-    modules: [],
+    modules: ['Part SOP', 'Drawing', 'Kaizen'],
+    machines: [],
+    parts: [],
     currentModule: null,
     assetId: null,
+    selectedTab: null,
   },
   mutations: {
     setPartMatrixElement: set('partMatrixElement'),
@@ -24,8 +30,25 @@ export default ({
     setModules: set('modules'),
     setCurrentModule: set('currentModule'),
     setAssetId: set('assetId'),
+    setMachines: set('machines'),
+    setParts: set('parts'),
+    setSelectedTab: set('selectedTab'),
   },
   actions: {
+    fetchModules: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sopcategories',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setModules', records);
+        return true;
+      }
+      return false;
+    },
     postFileData: async ({ commit, dispatch }, { filePayload, elementData }) => {
       const records = await dispatch(
         'element/uploadFiles',
@@ -48,12 +71,18 @@ export default ({
       }
     },
     updateData: async ({ commit, dispatch, state }, { id, elementData }) => {
-      const { currentModule } = state;
-      const { attributes } = currentModule;
-      const payload = {};
-      attributes.forEach((atr) => {
-        payload[atr] = elementData[atr];
-      });
+      const { currentModule, selectedTab } = state;
+      const { machinename, partname } = elementData;
+      // const { attributes } = currentModule;
+      const payload = {
+        partname,
+        machinename,
+        type: selectedTab,
+        module: currentModule,
+      };
+      // attributes.forEach((atr) => {
+      //   payload[atr] = elementData[atr];
+      // });
       const records = await dispatch(
         'element/updateRecordById',
         {
@@ -82,12 +111,11 @@ export default ({
       }
     },
     getMaster: async ({ commit, state, dispatch }) => {
-      const { currentModule, assetId } = state;
-      const { masterElement } = currentModule;
+      const { assetId } = state;
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: masterElement,
+          elementName: 'partmatrix',
           query: `?query=assetid==${assetId}`,
         },
         { root: true },
@@ -97,6 +125,36 @@ export default ({
         return true;
       }
       commit('setNoResult', true);
+      return false;
+    },
+    getMachines: async ({ commit, state, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=assetid==${state.assetId}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+    getParts: async ({ commit, state, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'part',
+          query: `?query=assetid==${state.assetId}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setParts', records);
+        return true;
+      }
       return false;
     },
     getSOPs: async ({ dispatch }, query) => {
@@ -145,13 +203,11 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
-          name: machinename,
-          value: machinename,
-        }));
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({ machinename }));
       }
       return machineList;
     },
+
     masterList: ({ master, currentModule }) => {
       if (master && master.length && currentModule) {
         // const { currentModule } = currentModule;
@@ -173,6 +229,13 @@ export default ({
           return acc;
         }, {});
         /** End of TODO */
+      }
+      return [];
+    },
+
+    machinewiseParts: ({ master, currentModule }) => {
+      if (master && master.length && currentModule) {
+        return groupByKey(master, 'machinename');
       }
       return [];
     },

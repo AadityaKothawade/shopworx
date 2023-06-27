@@ -1,10 +1,9 @@
 {
   "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
   "packBarcode": "Pack Barcode",
-  "batteryPack": "Battery Pack",
+  "trayBarcode": "Tray Barcode",
   "type": "type",
   "save": "Save",
-  "batteryPackNumber": "Battery Pack Number",
   "childPart": "Child Part",
   "torqueing": "Torqueing",
   "sop": "SOP",
