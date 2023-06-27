@@ -35,6 +35,7 @@ import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
+import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
 import store from './store';
@@ -72,6 +73,12 @@ Vue.use(TireBuilding, {
 });
 
 Vue.use(MissingSerialNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(EtchingMachine, {
   router,
   store,
   i18n,

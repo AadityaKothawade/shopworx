@@ -28,7 +28,7 @@
               <v-col cols="12" md="10" sm="8" class="pa-0">
                   <v-card-text>
                     <EOLTestResult
-                    v-for="(value, key) in tabCanmasterMap[tabItem.id]?.canParameterList"
+                      v-for="(value, key) in tabCanmasterMap[tabItem.id].canParameterList"
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
                       :barcode="tabCanmasterMap[tabItem.id].batteryPackBarCode"

@@ -1,0 +1,206 @@
+<template>
+  <v-flex>
+    <template v-if="loading">
+      <v-progress-linear indeterminate></v-progress-linear>
+    </template>
+    <v-card>
+      <v-card-text>
+        <v-row>
+          <v-col cols="3" md="2" sm="4">
+            <v-row>
+              <v-col cols="12">
+                <v-menu v-model="startDateMenu" :close-on-content-click="false"
+                  transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="computedStartDateFormatted" label="Start Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                    </v-text-field>
+                  </template>
+                  <v-date-picker v-model="startDate"
+                  no-title @input="startDateMenu = false">
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-menu v-model="endDateMenu" :close-on-content-click="false"
+                transition="scale-transition" offset-y
+                  max-width="290px" min-width="290px">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field v-model="computedEndDateFormatted" label="End Date"
+                    persistent-hint
+                      prepend-icon="mdi-calendar" readonly v-bind="attrs" v-on="on">
+                      </v-text-field>
+                  </template>
+                  <v-date-picker v-model="endDate"
+                  :max="currentDate" no-title @input="endDateMenu = false">
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-btn block class="text-none" color="secondary" @click="fetchData">
+                  {{ $t('applyFilter') }}
+                </v-btn>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="12" md="10" sm="8">
+            <v-text-field
+              v-model="search"
+              append-icon="mdi-magnify"
+              label="Search by serial number"
+              single-line
+            ></v-text-field>
+            <v-data-table
+              :items="batterypackdata"
+              :headers="headers"
+              :items-per-page="5"
+              :search="search"
+              fixed-header
+            >
+              <!-- eslint-disable-next-line -->
+              <template #item.etchingsend="{ item }">
+                {{ item.etchingsend ? 'Done' : 'Pending' }}
+              </template>
+              <!-- eslint-disable-next-line -->
+              <template #item.actions="{ item }">
+                <v-btn
+                  small
+                  color="secondary"
+                  @click="sendtoetching(item)"
+                  :disabled="loading"
+                >
+                  {{ $t('sendtoetching') }}
+                </v-btn>
+              </template>
+            </v-data-table>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
+  </v-flex>
+</template>
+
+<script>
+import {
+  mapState,
+  mapActions,
+  mapMutations,
+} from 'vuex';
+
+export default {
+  name: 'EtchingMachine',
+  components: {
+  },
+  data() {
+    return {
+      search: '',
+      linename: null,
+      assetid: null,
+      endDate: (new Date(Date.now() - (new Date())
+        .getTimezoneOffset() * 60000))
+        .toISOString().substr(0, 10),
+      startDate: (new Date(Date.now() - (new Date())
+        .getTimezoneOffset() * 60000))
+        .toISOString().substr(0, 10),
+      startDateMenu: false,
+      endDateMenu: false,
+      headers: [{
+        text: 'Business Date',
+        value: 'date',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Serial No.',
+        value: 'batterypackbarcode',
+        sortable: true,
+      }, {
+        text: 'Type',
+        value: 'batterytypedescription',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Pack No',
+        value: 'packno',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Etching Send',
+        value: 'etchingsend',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Action',
+        value: 'actions',
+        sortable: true,
+        filterable: false,
+      }],
+      batterypackdata: [],
+      currentDate: new Date().toISOString().substr(0, 10),
+    };
+  },
+  async created() {
+    this.linename = localStorage.getItem('linename');
+    this.assetid = localStorage.getItem('selectedAssetId');
+    this.machinename = localStorage.getItem('selectedSubAsset');
+    this.fetchData();
+  },
+  computed: {
+    ...mapState('etchingMachine', ['loading']),
+    computedStartDateFormatted() {
+      return this.formatDate(this.startDate);
+    },
+    computedEndDateFormatted() {
+      return this.formatDate(this.endDate);
+    },
+  },
+  methods: {
+    ...mapMutations('helper', ['setAlert']),
+    ...mapActions('etchingMachine', ['fetchBatteryPackBarcodeData', 'sendToEtching', 'updateBatteryPackBarcode']),
+    async fetchData() {
+      const startDate = this.startDate.replaceAll('-', '');
+      const endDate = this.endDate.replaceAll('-', '');
+      const query = `?query=linename=="${this.linename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`;
+      const batterypackdata = await this.fetchBatteryPackBarcodeData({ query });
+      if (batterypackdata) {
+        this.batterypackdata = batterypackdata;
+      } else {
+        this.batterypackdata = [];
+      }
+    },
+    async sendtoetching(item) {
+      const payload = {
+        assetid: this.assetid,
+        linename: this.linename,
+        batterypackbarcode: item.batterypackbarcode,
+        packno: item.packno,
+      };
+      const res = await this.sendToEtching({ payload });
+      if (res) {
+        const id = item._id;
+        await this.updateBatteryPackBarcode(id);
+        this.fetchData();
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'sendtoetching',
+        });
+      }
+    },
+    geStrDate(date) {
+      const dateStr = JSON.stringify(date);
+      return `${dateStr.substring(6, 8)}-${dateStr.substring(4, 6)}-${dateStr.substring(0, 4)}`;
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split('-');
+      return `${year}-${month}-${day}`;
+    },
+  },
+};
+</script>
