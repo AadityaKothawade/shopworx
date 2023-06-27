@@ -141,22 +141,27 @@ export default {
       text: this.$t('assetName'),
       value: `${this.assetKey}`,
       sortable: true,
+      width: '10%',
     }, {
       text: this.$t('part'),
       value: 'partname',
       sortable: true,
+      width: '15%',
     }, {
       text: this.$t('model'),
       value: 'model',
       sortable: true,
+      width: '15%',
     }, {
       text: this.$t('customer'),
       value: 'customer',
       sortable: true,
+      width: '10%',
     }, {
       text: this.$t('dispatchLocation'),
       value: 'dispatchlocation',
       sortable: true,
+      width: '10%',
     },
     {
       text: this.$t('plannedQuantity'),
