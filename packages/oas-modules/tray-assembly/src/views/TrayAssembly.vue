@@ -242,7 +242,7 @@ export default {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
-        let payload = {
+        const payload = {
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
           customer: this.plan.customer,

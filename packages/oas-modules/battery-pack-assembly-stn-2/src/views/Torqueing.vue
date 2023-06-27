@@ -3,9 +3,9 @@
     <v-card class="pa-1">
       <v-card-text>
         <v-row>
-          <v-col cols="6" align="center">
+          <v-col cols="6" align="start">
             <pre><strong>{{ '&nbsp;' }}</strong></pre>
-            <v-row class="pa-3" justify="center" >
+            <v-row class="pa-3" justify="start" >
               <h1> {{ gunname }} ( {{ nominalTorque }} ) </h1>
             </v-row>
           </v-col>
