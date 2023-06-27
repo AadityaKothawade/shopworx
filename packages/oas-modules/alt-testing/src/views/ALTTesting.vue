@@ -71,8 +71,8 @@
             </v-row>
           </v-col>
         </v-row>
-        <div id="print" class="d-none d-print-block">
-          <table>
+        <div id="print" class="d-none d-print-block" style="width:300px; height: 150px;">
+          <table style="width:300px; height: 150px;">
             <tr>
               <td style="font-size: 20px;">
                 <b v-if="isTestPassed == false">AIR FAIL</b>
@@ -161,7 +161,7 @@ export default {
     return {
       linename: null,
       batteryPackBarCode: '',
-      isTestPassed: true,
+      isTestPassed: null,
       altmasters: [],
       imageList: [],
       isFail: false,
