@@ -97,9 +97,9 @@
                     {{ $t('export-sample') }}
                   </v-btn>
                 </v-card-title>
-            <v-card-text style="height:400px; overflow: auto;">
+            <v-card-text>
               <v-data-table :items="cellProductionList" :headers="headers"
-              :items-per-page="5" fixed-header>
+              :items-per-page="5" fixed-header :height=400>
                 <!-- eslint-disable-next-line -->
                 <template #item.actions="{ item, index }">
                   <v-btn small color="secondary">
@@ -153,29 +153,9 @@ export default {
     await this.fetchCellGear(this.linename);
     await this.reset();
     this.headers = [{
-      text: 'DateTime',
-      value: 'datetime',
-      sortable: true,
-      width: '120px',
-    }, {
-      text: 'Machine Name',
-      value: 'machinename',
-      sortable: false,
-      width: '120px',
-    }, {
       text: 'Cell Barcode',
       value: 'cellbarcode',
       sortable: true,
-      width: '120px',
-    }, {
-      text: 'Gear',
-      value: 'gear',
-      sortable: true,
-      width: '120px',
-    }, {
-      text: 'Gear Range',
-      value: 'gearrange',
-      sortable: false,
       width: '120px',
     }, {
       text: 'Voltage',
@@ -188,11 +168,6 @@ export default {
       sortable: true,
       width: '120px',
     }, {
-      text: 'Judgement Result',
-      value: 'judgementresult',
-      sortable: false,
-      width: '160px',
-    }, {
       text: 'NCVoltage',
       value: 'ncvoltage',
       sortable: false,
@@ -203,10 +178,35 @@ export default {
       sortable: false,
       width: '120px',
     }, {
+      text: 'Gear',
+      value: 'gear',
+      sortable: true,
+      width: '120px',
+    }, {
+      text: 'Gear Range',
+      value: 'gearrange',
+      sortable: false,
+      width: '120px',
+    }, {
+      text: 'Judgement Result',
+      value: 'judgementresult',
+      sortable: false,
+      width: '160px',
+    }, {
       text: 'GearNgType',
       value: 'gearngtype',
       sortable: false,
       width: '130px',
+    }, {
+      text: 'DateTime',
+      value: 'datetime',
+      sortable: true,
+      width: '120px',
+    }, {
+      text: 'Machine Name',
+      value: 'machinename',
+      sortable: false,
+      width: '120px',
     }, {
       text: 'Manual Mode',
       value: 'ismanual',
