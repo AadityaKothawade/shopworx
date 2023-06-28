@@ -122,8 +122,8 @@ export default ({
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'sop',
-          query: `?query=machinename=="${payload.machinename}"&&model=="${payload.model}"`,
+          elementName: 'filemaster',
+          query: `?query=machinename=="${payload.machinename}"&&partname=="${payload.model}"`,
         },
         { root: true },
       );
