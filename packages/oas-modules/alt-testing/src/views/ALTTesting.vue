@@ -71,55 +71,55 @@
             </v-row>
           </v-col>
         </v-row>
-        <div id="print" class="d-none d-print-block" style="width:300px; height: 150px;">
-          <table style="width:300px; height: 150px;">
+        <div id="print" class="d-none d-print-block">
+          <table class="tablestyle">
             <tr>
-              <td style="font-size: 20px;">
+              <td class="alttestlabel" style="text-align: start;">
                 <b v-if="isTestPassed == false">AIR FAIL</b>
                 <b v-if="isTestPassed == true">AIR OK</b>
               </td>
-              <td style="font-size: 20px;">
+              <td class="alttestlabel" style="text-align: start;">
                 <b>{{ currentDate }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="text-align: start;" class="alttestlabel">
                 <b>{{ currentTime }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 17px;">
-                PACK NO:
+              <td style="text-align: start;" class="alttestlabel">
+                PACK NO
               </td>
-              <td colspan = "2" style="font-size: 17px;">
+              <td colspan = "2" style="text-align: start;" class="alttestlabel">
                 <b>{{ batteryPackBarCode }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 17px;">
-                PACK NAME:
+              <td style="text-align: start;" class="alttestlabel">
+                PACK NAME
               </td>
-              <td colspan = "2"  style="font-size: 17px;">
+              <td colspan = "2"  style="text-align: start;" class="alttestlabel">
                 <b>{{ plan.moduledescription }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 20px;">
+              <td style="text-align: start;" class="alttestlabel">
                 BODY
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="text-align: start;" class="alttestlabel">
                 COOLANT
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="text-align: center;" class="alttestlabel">
                 STATION
               </td>
             </tr>
             <tr>
-              <td style="font-size: 20px;">
+              <td style="text-align: start;" class="alttestlabel">
                <b>{{ bodyTestValue }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="text-align: start;" class="alttestlabel">
                 <b>{{ coolantTestValue }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="text-align: center;" class="alttestlabel">
                <b>{{ machinename }}</b>
               </td>
             </tr>
@@ -439,3 +439,22 @@ export default {
   },
 };
 </script>
+<style>
+  .tablestyle {
+    margin-top: 124px;
+    margin-left:40px;
+    width:310px;
+    height: 155px;
+  }
+  .alttestlabel {
+    font-size: 20px;
+    font-weight: bold;
+    color: #000;
+  }
+  .tablestyle tr {
+    height: 30px !important;
+  }
+  .tablestyle td {
+    padding: 4px;
+  }
+</style>

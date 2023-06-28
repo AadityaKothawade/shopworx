@@ -36,7 +36,7 @@ export default ({
         {
           elementName: 'ocv',
           queryParam,
-          request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult'] },
+          request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult', 'ncvoltage', 'kvalue', 'gearngtype', 'ismanual'] },
         },
         { root: true },
       );

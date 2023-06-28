@@ -97,7 +97,7 @@
                     {{ $t('export-sample') }}
                   </v-btn>
                 </v-card-title>
-            <v-card-text>
+            <v-card-text style="height:400px; overflow: auto;">
               <v-data-table :items="cellProductionList" :headers="headers"
               :items-per-page="5" fixed-header>
                 <!-- eslint-disable-next-line -->
@@ -153,41 +153,65 @@ export default {
     await this.fetchCellGear(this.linename);
     await this.reset();
     this.headers = [{
-      text: 'Date',
-      value: 'date',
-      sortable: true,
-    }, {
       text: 'DateTime',
       value: 'datetime',
       sortable: true,
+      width: '120px',
     }, {
       text: 'Machine Name',
       value: 'machinename',
-      sortable: true,
+      sortable: false,
+      width: '120px',
     }, {
       text: 'Cell Barcode',
       value: 'cellbarcode',
       sortable: true,
+      width: '120px',
     }, {
       text: 'Gear',
       value: 'gear',
       sortable: true,
+      width: '120px',
     }, {
       text: 'Gear Range',
       value: 'gearrange',
-      sortable: true,
+      sortable: false,
+      width: '120px',
     }, {
       text: 'Voltage',
       value: 'voltage',
       sortable: true,
+      width: '120px',
     }, {
       text: 'Resistance',
       value: 'resistance',
       sortable: true,
+      width: '120px',
     }, {
       text: 'Judgement Result',
       value: 'judgementresult',
-      sortable: true,
+      sortable: false,
+      width: '160px',
+    }, {
+      text: 'NCVoltage',
+      value: 'ncvoltage',
+      sortable: false,
+      width: '120px',
+    }, {
+      text: 'KValue',
+      value: 'kvalue',
+      sortable: false,
+      width: '120px',
+    }, {
+      text: 'GearNgType',
+      value: 'gearngtype',
+      sortable: false,
+      width: '130px',
+    }, {
+      text: 'Manual Mode',
+      value: 'ismanual',
+      sortable: false,
+      width: '120px',
     }];
     this.cellProductionList = this.cellSortingList
       .map((cellItem) => ({
@@ -341,9 +365,9 @@ export default {
         const cellRow = this.cellProductionList[index];
         const cellRecord = {};
         this.headers.forEach((element) => {
-          cellRecord[element.value] = '';
+          cellRecord[element.text] = '';
           if (cellRow[element.value] !== undefined) {
-            cellRecord[element.value] = cellRow[element.value];
+            cellRecord[element.text] = cellRow[element.value];
           }
         });
         cellRecords.push(cellRecord);
