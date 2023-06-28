@@ -43,7 +43,7 @@
                   </v-col>
               </v-card>
                 <Sop class="mt-4" :title="$t('sop')"
-                :imageList="imageList"></Sop>
+                :imageList="sopList"></Sop>
                 <v-row class="ma-4">
                 <v-btn class="text-none ml-4" color="secondary"
                 :disabled="!moduleBarcode"
@@ -93,7 +93,7 @@ export default {
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [],
+      sopList: [],
       plan: {},
       dialog: false,
       totalScrews: 0,
@@ -108,6 +108,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -170,14 +171,14 @@ export default {
   },
   computed: {
     ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque',
-      'previousMachineStatus']),
+      'previousMachineStatus', 'sopImages']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryModuleAssembly', ['setLoading']),
     ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
-      'checkPreviousMachineStatus']),
+      'checkPreviousMachineStatus', 'fetchSOPLink', 'getImage']),
     skipClick() {
     },
     async verifyBarcode() {
@@ -261,6 +262,25 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+    },
+    async fetchSOPImages() {
+      this.isLoad = true;
+      await this.fetchSOPLink(this.plan);
+      const sops = [];
+      if (this.sopImages.length) {
+        await Promise.all(this.sopImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      this.sopList = sops;
+      if (this.sopList) {
+        this.isLoad = false;
+      }
     },
   },
 };
