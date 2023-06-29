@@ -123,7 +123,7 @@ export default {
     },
     convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
       const allLines = input.split('\n');
-      const lines = allLines.slice(3);
+      const lines = allLines.slice(2);
       const header = lines[0].split(',');
       const output = lines.slice(1).map((line) => {
         const fields = line.split(',');
