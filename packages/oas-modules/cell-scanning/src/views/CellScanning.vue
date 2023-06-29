@@ -464,6 +464,7 @@ export default {
         linename: this.linename,
         machinename: this.machinename,
         noofbatches: module.batchno,
+        modulename: module.modulename,
         linecode: obj.linecode,
         modulebarcode: finalModulebarcode,
         packbarcodestring,
