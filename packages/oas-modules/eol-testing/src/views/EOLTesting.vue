@@ -19,11 +19,15 @@
                   <v-col cols="3" md="2" sm="4">
                 <span><strong>{{ $t('batteryPack') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
+                v-model="tabItem.batterypackbarcode"
                 @change = 'getBatteryPack($event, tabItem.id)'
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <v-btn class="text-none mt-2" color="secondary" @click="startNewEOLCycle(tabItem)">
+                  {{ $t('startNewEOLCycle') }}
+                </v-btn>
               </v-col>
               <v-col cols="12" md="10" sm="8" class="pa-0">
                   <v-card-text>
@@ -31,7 +35,7 @@
                     v-for="(value, key) in tabCanmasterMap[tabItem.id]?.canParameterList"
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
-                      :barcode="tabCanmasterMap[tabItem.id].batteryPackBarCode"
+                      :barcode="tabCanmasterMap[tabItem.id].batterypackbarcode"
                       :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
@@ -98,7 +102,7 @@ export default {
       this.tabs.forEach((tab) => {
         tabListMap[tab.id] = {
           ...{
-            ...{ batteryPackBarCode: '' },
+            ...{ batterypackbarcode: '' },
             ...{
               canParameterList: this.canmasterMapList ? { ...this.canmasterMapList } : {},
             },
@@ -145,7 +149,7 @@ export default {
     async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedTabId) {
       const file = uploadedFile.target.files[0];
       const fileName = file.name.split('.')[0];
-      if (fileName === `${this.tabCanmasterMap[selectedTabId].batteryPackBarCode}_${inputRef}`) {
+      if (fileName === `${this.tabCanmasterMap[selectedTabId].batterypackbarcode}_${inputRef}`) {
         const canList = this.tabCanmasterMap[selectedTabId].canParameterList[inputRef];
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
@@ -224,7 +228,7 @@ export default {
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
-          batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,
+          batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
           parameterexpectedvalue: item.expectedvalue,
@@ -264,7 +268,27 @@ export default {
       return canmasterMap;
     },
     getBatteryPack(barcode, tabId) {
-      this.tabCanmasterMap[tabId].batteryPackBarCode = barcode;
+      this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
+    },
+    async startNewEOLCycle(tabdetails) {
+      for (let i = 0; i < this.tabs.length; i += 1) {
+        if (this.tabs[i].id === tabdetails.id) {
+          this.tabs[i].batterypackbarcode = '';
+        }
+      }
+      const temp = {};
+      for (let i = 0; i < this.canmasters.length; i += 1) {
+        if (!temp[this.canmasters[i].cannumber]) {
+          temp[this.canmasters[i].cannumber] = [this.canmasters[i]];
+        } else {
+          temp[this.canmasters[i].cannumber].push(this.canmasters[i]);
+        }
+      }
+      this.tabCanmasterMap[tabdetails.id] = {
+        batterypackbarcode: '',
+        canParameterList: temp,
+      };
+      this.canmasterStatusMap[tabdetails.id] = undefined;
     },
   },
 };
