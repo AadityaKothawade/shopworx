@@ -80,13 +80,12 @@ export default {
       canmasterStatusMap: {},
       tabCanmasterMap: {},
       tabs: [],
-      testResult: { 'Re Power Test': true },
+      testResult: {},
       plan: {},
       dialog: false,
     };
   },
   async created() {
-    await this.fetchCamsMasters();
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
@@ -97,6 +96,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      await this.fetchCamsMasters(this.plan);
       this.canmasterMapList = await this.setCanMasterData(this.canmasters);
       const tabListMap = {};
       this.tabs.forEach((tab) => {
@@ -119,8 +119,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData',
-      'fetchInProgressPlanList']),
+    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData',
+      'fetchInProgressPlanList', 'saveBulkRecords']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
@@ -237,14 +237,62 @@ export default {
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
-          qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
           timestamp: new Date().getTime(),
         });
       });
-      this.saveEOLRecordsData({ payload: payloadList });
+      const canResultObj = [{
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        customer: this.plan.customer,
+        model: this.plan.model,
+        variant: this.plan.variant,
+        machinename: this.plan.machinename,
+        linename: this.plan.linename,
+        assetid: this.plan.assetid,
+        batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
+        canfileid: this.fileData.id,
+        channelnumber: selectedTabId,
+        canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+        qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
+        timestamp: new Date().getTime(),
+      }];
+      this.saveCANParameters(payloadList);
+      this.saveCANResult(canResultObj);
+    },
+    async saveCANParameters(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'cantestparameterresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
+    },
+    async saveCANResult(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'cantestresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
     },
     setCanMasterData(canmasters) {
       const canmasterMap = {};
