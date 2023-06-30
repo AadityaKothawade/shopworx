@@ -87,7 +87,6 @@ export default ({
         },
         { root: true },
       );
-      debugger;
       if (records && records.length) {
         const latestBarcode = records;
         commit('setLastScannedCell', latestBarcode);
