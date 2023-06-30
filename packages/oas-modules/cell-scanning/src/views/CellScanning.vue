@@ -189,7 +189,10 @@ export default {
     await this.fetchMonthMaster();
     await this.fetchDayMaster();
     await this.getBusinessTime();
-    await this.updateCellBarcodeList();
+    await this.fetchLatestPackBarcode({
+      linename: this.linename,
+    });
+    await this.updateCellBarcodeList(this.latestPackBarcode.packbarcodestring);
     this.setLoading(false);
     this.reset();
   },
@@ -215,9 +218,9 @@ export default {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
     },
-    async updateCellBarcodeList() {
+    async updateCellBarcodeList(packbarcode = null) {
       const { date } = this.businessTime;
-      await this.fetchLatestScannedCell({ linename: this.linename, date: +date });
+      await this.fetchLatestScannedCell({ linename: this.linename, date: +date, packbarcode });
       this.batchList = {};
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
@@ -322,6 +325,7 @@ export default {
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
         const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
         let isInValid = false;
+        const { packbarcode, modulebarcode } = this.moduleBarcodeList.packbarcode;
         cells.forEach((cell) => {
           let item = {
             linename: this.linename,
@@ -332,8 +336,8 @@ export default {
             model: this.plan.model,
             variant: this.plan.variant,
             assetid: this.plan.assetid,
-            packbarcode: this.moduleBarcodeList.packbarcode,
-            modulebarcode: this.moduleBarcodeList.modulebarcode,
+            packbarcode,
+            modulebarcode,
             status: cell.judgementresult,
             datetime: dateStr + timeStr,
             timestamp: dateTimestamp,
@@ -359,7 +363,7 @@ export default {
           this.inprogressCompleteModule = this.moduleList.length - (remainingList.length === 0 ? remainingList.length : remainingList.length - 1);
           if (remainingList.length > 0) {
             this.handleStationClick(remainingList[0]);
-            await this.updateCellBarcodeList();
+            await this.updateCellBarcodeList(packbarcode);
           } else {
             this.latestBarcode.moduleorder = 0;
             await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);

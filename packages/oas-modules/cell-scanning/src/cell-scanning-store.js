@@ -75,14 +75,19 @@ export default ({
     },
     fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
+      let query = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      if (payload.packbarcode) {
+        query = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'moduleassemblycellscanning',
-          query: `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`,
+          query,
         },
         { root: true },
       );
+      debugger;
       if (records && records.length) {
         const latestBarcode = records;
         commit('setLastScannedCell', latestBarcode);
