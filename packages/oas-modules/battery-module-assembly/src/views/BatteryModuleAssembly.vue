@@ -245,7 +245,7 @@ export default {
       }
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {

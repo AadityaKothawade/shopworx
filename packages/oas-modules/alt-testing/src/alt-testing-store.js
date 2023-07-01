@@ -30,7 +30,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'alttestingmaster',
-          query: `?query=linename=="${payload.linename}"&&batterypackbarcode==${payload.batterypackbarcode}`,
+          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"&sortquery=serialno==1`,
         },
         { root: true },
       );

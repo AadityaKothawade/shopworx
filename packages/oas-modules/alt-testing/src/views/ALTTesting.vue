@@ -225,7 +225,7 @@ export default {
       this.plan = this.planning;
       await this.fetchTorqueData(this.machinename);
       this.torqueMasterData = this.torque;
-      this.socket = socketioclient.connect('http://10.9.8.82');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -324,7 +324,28 @@ export default {
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
-      'saveBulkRecords']),
+      'saveBulkRecords', 'checkPreviousMachineStatus']),
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
     async saveAllTorqueData() {
       await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
     },
@@ -392,10 +413,7 @@ export default {
       }
     },
     async getALTMaster() {
-      await this.fetchALTMasters({
-        linename: this.linename,
-        batterypackbarcode: this.batteryPackBarCode,
-      });
+      await this.fetchALTMasters(this.plan);
       this.altmasters = [];
       this.altmasters = await this.setALTMaster(this.altMasters);
       this.getModuleTorque();

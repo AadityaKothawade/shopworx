@@ -115,15 +115,36 @@ export default {
     }
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning']),
+    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning', 'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData',
-      'fetchInProgressPlanList', 'saveBulkRecords']),
+      'fetchInProgressPlanList', 'saveBulkRecords', 'checkPreviousMachineStatus']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
     },
     convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
       const allLines = input.split('\n');
