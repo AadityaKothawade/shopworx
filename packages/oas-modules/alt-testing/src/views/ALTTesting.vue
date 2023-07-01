@@ -72,54 +72,80 @@
           </v-col>
         </v-row>
         <div id="print" class="d-none d-print-block">
-          <table class="tablestyle">
+          <table style="width:310px; height: 155px;">
             <tr>
-              <td class="alttestlabel" style="text-align: start;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b v-if="isTestPassed == false">AIR FAIL</b>
                 <b v-if="isTestPassed == true">AIR OK</b>
               </td>
-              <td class="alttestlabel" style="text-align: start;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ currentDate }}</b>
               </td>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ currentTime }}</b>
               </td>
             </tr>
             <tr>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 PACK NO
               </td>
-              <td colspan = "2" style="text-align: start;" class="alttestlabel">
+              <td colspan = "2" style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ batteryPackBarCode }}</b>
               </td>
             </tr>
             <tr>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 PACK NAME
               </td>
-              <td colspan = "2"  style="text-align: start;" class="alttestlabel">
+              <td colspan = "2"  style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ plan.moduledescription }}</b>
               </td>
             </tr>
             <tr>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 BODY
               </td>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 COOLANT
               </td>
-              <td style="text-align: center;" class="alttestlabel">
+              <td style="
+              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 STATION
               </td>
             </tr>
             <tr>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                <b>{{ bodyTestValue }}</b>
               </td>
-              <td style="text-align: start;" class="alttestlabel">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ coolantTestValue }}</b>
               </td>
-              <td style="text-align: center;" class="alttestlabel">
+              <td style="
+              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                <b>{{ machinename }}</b>
               </td>
             </tr>
@@ -199,7 +225,7 @@ export default {
       this.plan = this.planning;
       await this.fetchTorqueData(this.machinename);
       this.torqueMasterData = this.torque;
-      this.socket = socketioclient.connect('http://');
+      this.socket = socketioclient.connect('http://10.9.8.82');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -441,20 +467,12 @@ export default {
 </script>
 <style>
   .tablestyle {
-    margin-top: 124px;
-    margin-left:40px;
-    width:310px;
-    height: 155px;
+    width:310px; height: 155px;
   }
   .alttestlabel {
-    font-size: 20px;
-    font-weight: bold;
-    color: #000;
+    font-size: 12px !important; font-weight: bold; color: #000;
   }
   .tablestyle tr {
     height: 30px !important;
-  }
-  .tablestyle td {
-    padding: 4px;
   }
 </style>
