@@ -14,7 +14,7 @@
               v-model="productCode"
               required
               ref="productInput"
-              :label="$t('productCode')"
+              :label="$t('checklistReport.productCode')"
               @keyup.enter="fetchSavedChecklist(productCode)"
               @keyup.tab="fetchSavedChecklist(productCode)"
             ></v-text-field>
@@ -26,7 +26,7 @@
               @click="fetchSavedChecklist(productCode)"
               :disabled="!productCode"
             >
-              {{$t('search')}}
+              {{$t('checklistReport.search')}}
             </v-btn>
           </v-col>
           <v-col cols="1">
@@ -36,7 +36,7 @@
               @click="reset"
               :disabled="!productCode"
             >
-              {{$t('reset')}}
+              {{$t('checklistReport.reset')}}
             </v-btn>
           </v-col>
           <v-spacer></v-spacer>
@@ -48,7 +48,7 @@
               :disabled="checklistData === null"
             >
               <v-icon left>mdi-file-pdf</v-icon>
-              {{$t('download')}}
+              {{$t('checklistReport.download')}}
             </v-btn>
           </v-col>
         </v-row>
@@ -84,22 +84,22 @@
                     </v-col>
                     <v-col cols="3" >
                       <div style="margin-top: 20px;">
-                        <b> {{ $t('productCode') }} </b>: {{ productCode }}
+                        <b> {{ $t('checklistReport.productCode') }} </b>: {{ productCode }}
                       </div>
                     </v-col>
                     <v-col cols="2" >
                         <div style="margin-top: 20px;">
-                          <b> {{ $t('part') }} </b>: {{ partDetails.partname }}
+                          <b> {{ $t('checklistReport.part') }} </b>: {{ partDetails.partname }}
                         </div>
                       </v-col>
                     <v-col cols="2" >
                       <div style="margin-top: 20px;">
-                        <b> {{ $t('model') }} </b>: {{ partDetails.model }}
+                        <b> {{ $t('checklistReport.model') }} </b>: {{ partDetails.model }}
                       </div>
                     </v-col>
                     <v-col cols="2" >
                       <div style="margin-top: 20px;">
-                        <b> {{ $t('customer') }} </b>: {{ partDetails.customer }}
+                        <b> {{ $t('checklistReport.customer') }} </b>: {{ partDetails.customer }}
                       </div>
                     </v-col>
                   </v-row>
@@ -111,13 +111,14 @@
                 <v-card-text>
                   <v-row style="color: #fff">
                     <v-col cols="4">
-                      <b> {{ $t('stage') }} </b>: {{ cl.machinename }}
+                      <b> {{ $t('checklistReport.stage') }} </b>: {{ cl.machinename }}
                     </v-col>
                     <v-col cols="4">
-                      <b> {{ $t('productcreatedat') }} </b> : {{ cl.productcreatedat }}
+                      <b> {{ $t('checklistReport.productcreatedat') }}
+                      </b> : {{ cl.productcreatedat }}
                     </v-col>
                     <v-col cols="4">
-                      <b> {{ $t('lastUpdatedBy') }} </b> : {{ cl.operatorname }}
+                      <b> {{ $t('checklistReport.lastUpdatedBy') }} </b> : {{ cl.operatorname }}
                     </v-col>
                   </v-row>
                 </v-card-text>

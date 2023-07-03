@@ -27,9 +27,15 @@ export default {
   computed: {
     ...mapState('checklistReport', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
+    ...mapState('webApp', ['storageLocation']),
+  },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
   },
   methods: {
     ...mapActions('checklistReport', ['fetchPlans']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapMutations('checklistReport', []),
   },
   watch: {},
