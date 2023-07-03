@@ -82,17 +82,17 @@
                         height="52"
                       />
                     </v-col>
-                    <v-col cols="3" >
+                    <v-col cols="2" >
                       <div style="margin-top: 20px;">
                         <b> {{ $t('checklistReport.productCode') }} </b>: {{ productCode }}
                       </div>
                     </v-col>
-                    <v-col cols="2" >
+                    <v-col cols="3" >
                         <div style="margin-top: 20px;">
                           <b> {{ $t('checklistReport.part') }} </b>: {{ partDetails.partname }}
                         </div>
                       </v-col>
-                    <v-col cols="2" >
+                    <v-col cols="3" >
                       <div style="margin-top: 20px;">
                         <b> {{ $t('checklistReport.model') }} </b>: {{ partDetails.model }}
                       </div>

@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Traceability Report
+       {{ $t('traceabilityReport.title') }}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
@@ -28,8 +28,13 @@ export default {
     ...mapState('traceabilityReport', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
+  },
   methods: {
     ...mapActions('traceabilityReport', ['fetchPlans']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapMutations('traceabilityReport', []),
   },
   watch: {},

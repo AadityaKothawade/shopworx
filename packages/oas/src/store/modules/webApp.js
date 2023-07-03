@@ -5,6 +5,7 @@ import { set } from '@shopworx/services/util/store.helper';
 export default ({
   state: {
     appSchema: null,
+    overrideLabel: null,
     activeAppId: null,
     config: {
       filters: {},
@@ -23,6 +24,7 @@ export default ({
   },
   mutations: {
     setAppSchema: set('appSchema'),
+    setOverrideLabel: set('overrideLabel'),
     setActiveAppId: set('activeAppId'),
     setConfig: set('config'),
     resetConfig: (state) => {
@@ -57,6 +59,7 @@ export default ({
         if (data && data.results) {
           try {
             commit('setAppSchema', JSON.parse(data.results.schema));
+            commit('setOverrideLabel', JSON.parse(data.results.label));
           } catch (e) {
             /* commit('helper/setAlert', {
               show: true,
