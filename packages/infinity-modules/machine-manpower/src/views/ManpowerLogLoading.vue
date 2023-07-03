@@ -14,10 +14,10 @@
       </v-col>
       <v-col cols="12" align="center">
         <div class="headline">
-          {{ $t('manpower.loadingTitle') }}
+          {{ $t('machineManpower.loadingTitle') }}
         </div>
         <div class="title">
-          {{ $t('manpower.loadingSubtitle') }}
+          {{ $t('machineManpower.loadingSubtitle') }}
         </div>
       </v-col>
     </v-row>

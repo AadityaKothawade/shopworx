@@ -4,7 +4,7 @@ import { sortArray } from '@shopworx/services/util/sort.service';
 export default ({
   namespaced: true,
   state: {
-    drawer: true,
+    drawer: false,
     machines: [],
     shifts: [],
     manpowerList: [],

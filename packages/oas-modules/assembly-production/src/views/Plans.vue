@@ -52,7 +52,7 @@
               </v-btn>
             </template>
             <span class="text-center">
-              {{ $t('startPlan') }}
+              {{ $t('assemblyProduction.startPlan') }}
             </span>
           </v-tooltip>
           <v-tooltip bottom>
@@ -69,7 +69,7 @@
               </v-btn>
             </template>
             <span class="text-center">
-              {{ $t('stopPlan') }}
+              {{ $t('assemblyProduction.stopPlan') }}
             </span>
           </v-tooltip>
         </v-col>
@@ -134,43 +134,43 @@ export default {
   },
   async created() {
     this.headers = [{
-      text: this.$t('planid'),
+      text: this.$t('assemblyProduction.planId'),
       value: 'planid',
       sortable: true,
     }, {
-      text: this.$t('assetName'),
+      text: this.$t('assemblyProduction.assetName'),
       value: `${this.assetKey}`,
       sortable: true,
       width: '10%',
     }, {
-      text: this.$t('part'),
+      text: this.$t('assemblyProduction.part'),
       value: 'partname',
       sortable: true,
       width: '15%',
     }, {
-      text: this.$t('model'),
+      text: this.$t('assemblyProduction.model'),
       value: 'model',
       sortable: true,
       width: '15%',
     }, {
-      text: this.$t('customer'),
+      text: this.$t('assemblyProduction.customer'),
       value: 'customer',
       sortable: true,
       width: '10%',
     }, {
-      text: this.$t('dispatchLocation'),
+      text: this.$t('assemblyProduction.dispatchLocation'),
       value: 'dispatchlocation',
       sortable: true,
       width: '10%',
     },
     {
-      text: this.$t('plannedQuantity'),
+      text: this.$t('assemblyProduction.plannedQuantity'),
       value: 'plannedquantity',
       sortable: true,
       // align: 'right',
       // width: '5%',
     }, {
-      text: this.$t('action'),
+      text: this.$t('assemblyProduction.action'),
       value: 'actions',
       sortable: true,
     }];

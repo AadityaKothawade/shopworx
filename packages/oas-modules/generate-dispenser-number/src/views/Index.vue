@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Generate Dispenser Number
+        {{ $t('generateDispenserNumber.title')}}
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn
@@ -15,7 +15,7 @@
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
           </template>
-          Click to refresh
+          {{ $t('generateDispenserNumber.clickToRefresh')}}
         </v-tooltip>
       </template>
     </portal>
@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { mapState, mapMutations } from 'vuex';
+import { mapState, mapMutations, mapActions } from 'vuex';
 import Generate from './Generate.vue';
 
 export default {
@@ -34,8 +34,13 @@ export default {
   components: {
     Generate,
   },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
+  },
   methods: {
     ...mapState('generate-dispenser-number', ['loading']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapMutations('generate-dispenser-number', ['setDispenserNumber']),
   },
 };
