@@ -170,8 +170,8 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchPdiCamsMasters(this.linename);
-      await this.fetchPdiCheckMasters(this.machinename);
+      await this.fetchPdiCanMasters(this.plan);
+      await this.fetchPdiCheckMasters(this.plan);
       this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
@@ -186,7 +186,7 @@ export default {
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
   },
   methods: {
-    ...mapActions('pdiTesting', ['fetchPdiCamsMasters', 'fetchPdiCheckMasters',
+    ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
       'fetchPdiPrintingData']),
