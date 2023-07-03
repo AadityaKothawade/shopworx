@@ -1,5 +1,6 @@
 {
   "checklistReport": {
+    "title": "Checklist Report",
     "productCode": "Product Code",
     "search": "Search",
     "reset": "Reset",
@@ -9,6 +10,7 @@
     "lastUpdatedBy": "Last Updated By",
     "customer": "Customer",
     "download": "Generate PDF",
-    "part": "Part Name"
+    "part": "Part Name",
+    "noSavedChecklist": "No saved checklist found for the product code!"
   }
 }

@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Checklist Report
+       {{ $t('checklistReport.title') }}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
