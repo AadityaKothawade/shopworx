@@ -34,7 +34,8 @@
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('part')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
+              {{$t('delayObservation.part')}} :
+              <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
             </div>
           </v-col>
         </v-row>
@@ -275,7 +276,7 @@ export default {
           sortable: false,
         },
         {
-          text: this.$t('delayObservation.acknowledgement'),
+          text: this.$t('delayObservation.reasonCode'),
           value: 'reasoncode',
           sortable: false,
         },
