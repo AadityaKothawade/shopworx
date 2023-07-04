@@ -11,22 +11,25 @@
               @click="$router.push({ name: 'delayObservation' })"
             >
               <v-icon left>mdi-arrow-left</v-icon>
-              {{$t('back')}}
+              {{$t('delayObservation.back')}}
             </v-btn>
           </v-col>
           <v-col cols="2">
             <div class="white--text">
-              {{$t('planId')}} : <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
+              {{$t('delayObservation.planId')}} :
+              <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('model')}} : <span v-if="selectedPlan">{{selectedPlan.model}}</span>
+              {{$t('delayObservation.model')}} :
+              <span v-if="selectedPlan">{{selectedPlan.model}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('customer')}} : <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
+              {{$t('delayObservation.customer')}} :
+               <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
             </div>
           </v-col>
           <v-col cols="3">
@@ -43,7 +46,7 @@
         <v-row no-gutters class="mt-6">
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('productCode')}}
+              {{$t('delayObservation.productCode')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -62,7 +65,7 @@
         <v-row no-gutters>
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('selectFGCode')}}
+              {{$t('delayObservation.selectFGCode')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -83,7 +86,7 @@
           </v-col>
           <v-col v-if="selectedFGcode == 'Rework'" cols="2">
             <div class="black--text mt-2 ms-4 subtitle-1">
-              {{$t('selectRework')}}
+              {{$t('delayObservation.selectRework')}}
             </div>
           </v-col>
           <v-col v-if="selectedFGcode == 'Rework'" cols="4">
@@ -106,7 +109,7 @@
         <v-row no-gutters>
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('selectReason')}}
+              {{$t('delayObservation.selectReason')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -138,7 +141,7 @@
           </v-col>
           <v-col cols="2">
             <div class="black--text ms-4 subtitle-1">
-              {{$t('remark')}}
+              {{$t('delayObservation.remark')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -161,7 +164,7 @@
           :disabled="isSaveDisabled"
           :loading="saving"
         >
-        {{$t('save')}}
+        {{$t('delayObservation.save')}}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -187,7 +190,7 @@
               @click="acknowledge(item)"
             >
               <v-icon left small>mdi-cancel</v-icon>
-              {{ $t('closeIssue') }}
+              {{ $t('delayObservation.closeIssue') }}
             </v-btn>
           </template>
         </v-data-table>
@@ -199,7 +202,8 @@
       <v-card>
         <v-card-title>
           <span class="headline" v-if="selectedRecord">
-            {{ $t('acknowledgement', { productCode: selectedRecord.productcode }) }}
+            {{ $t('delayObservation.acknowledgement',
+            { productCode: selectedRecord.productcode }) }}
           </span>
         </v-card-title>
         <v-card-text class="pb-0">
@@ -211,13 +215,13 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text @click="dialog = false" color="blue darken-1">
-            {{$t('cancel')}}
+            {{$t('delayObservation.cancel')}}
           </v-btn>
           <v-btn
             color="primary"
             @click="updateRecord"
           >
-          {{ $t('update') }}
+          {{ $t('delayObservation.update') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -251,32 +255,32 @@ export default {
       ],
       headers: [
         {
-          text: this.$t('productCode'),
+          text: this.$t('delayObservation.productCode'),
           value: 'productcode',
           sortable: false,
         },
         {
-          text: this.$t('type'),
+          text: this.$t('delayObservation.type'),
           value: 'type',
           sortable: false,
         },
         {
-          text: this.$t('category'),
+          text: this.$t('delayObservation.category'),
           value: 'category',
           sortable: false,
         },
         {
-          text: this.$t('reason'),
+          text: this.$t('delayObservation.reason'),
           value: 'reason',
           sortable: false,
         },
         {
-          text: this.$t('reasonCode'),
+          text: this.$t('delayObservation.acknowledgement'),
           value: 'reasoncode',
           sortable: false,
         },
         {
-          text: this.$t('startTime'),
+          text: this.$t('delayObservation.startTime'),
           value: 'starttime',
           sortable: false,
         },

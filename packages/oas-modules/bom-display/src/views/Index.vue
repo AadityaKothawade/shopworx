@@ -1,10 +1,10 @@
 <template>
   <v-container fluid>
     <portal to="app-header">
-      {{$t('bom')}}
+      {{$t('bomDisplay.bom')}}
     </portal>
     <bom-table v-if="!loading" />
-    <span v-else>{{$t('fetching')}}</span>
+    <span v-else>{{$t('bomDisplay.fetching')}}</span>
   </v-container>
 </template>
 
@@ -24,13 +24,12 @@ export default {
   },
   async created() {
     this.loading = true;
-    await Promise.all([
-      this.getBusinessTime(),
-    ]);
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
     this.loading = false;
   },
   methods: {
-    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
   },
 };
 </script>
