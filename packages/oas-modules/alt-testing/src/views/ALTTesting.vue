@@ -239,9 +239,8 @@ export default {
           if (objIndex > -1) {
             const obj = this.altmasters[objIndex];
             obj.physicalValue = data.testvalue;
-            // (obj.minvalue <= data.value && data.value < obj.maxvalue);
             obj.isValid = data.testresult === 'OK';
-            obj.unit = data.unit;
+            obj.unit = data.unit || this.altmasters[objIndex].unit;
             this.altmasters[objIndex] = obj;
             this.altmasters = [...this.altmasters];
             if (this.socketDataCounter >= this.altmasters.length

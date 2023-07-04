@@ -156,6 +156,7 @@ export default {
       oldScanCellCount: 0,
       isInCompletePack: false,
       latestBarcodeData: {},
+      black: '#000',
       tableStyle: `
       .br {
         float: left;
@@ -170,9 +171,10 @@ export default {
         padding-left: 10px;
         padding-top: 10px;
         font-weight: bold;
-        font-size: 24px;
+        font-size: 26px;
       }`,
       dayThreshold: 10,
+      maxBatches: 10,
     };
   },
   mounted() {
@@ -458,7 +460,7 @@ export default {
         const value = obj[key];
         packbarcodestring = packbarcodestring.concat('', value);
       }
-      const modulestring = module.terminaltype === '1' ? module.modulename.concat(' +ve') : module.modulename.concat(' -ve');
+      const modulestring = module.terminaltype === '1' ? module.modulename.concat(' (+ve)') : module.modulename.concat(' (-ve)');
       this.moduleBarcodeList = {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
@@ -771,7 +773,7 @@ export default {
       } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
         cellClass = 'judgementresult-not-ok';
         cellInfo.isInValid = true;
-      } else if (cellInfo.multipleBatches > 10) {
+      } else if (cellInfo.multipleBatches > this.maxBatches) {
         cellClass = 'multiple-batches';
         cellInfo.isInValid = true;
         this.setAlert({
@@ -811,7 +813,7 @@ export default {
           setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 500);
           setTimeout(() => this.print.print(document.getElementById('printpackcode'), [this.tableStyle]), 1000);
         }
-        console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
+        // console.log(`Print Barcode ${JSON.stringify(barcodeArr)}`);
       } else {
         console.log(`No barcode presnet for current date ${date}`);
       }

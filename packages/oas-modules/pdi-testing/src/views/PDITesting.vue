@@ -10,6 +10,7 @@
           <v-col cols="3" md="2" sm="4">
             <span><strong>{{ $t('batteryPack') }}</strong></span>
             <v-text-field class="v-text-width mr-3"
+              v-model="batterypackbarcode"
               @change = 'getBatteryPack($event)'
               outlined dense>
             </v-text-field>
@@ -29,25 +30,27 @@
               <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"
               :canMasterData="canMasterData" :handleFileImport="handleFileImport"
               :canmasterStatusMap="canmasterStatusMap"
-              :barcode="batteryPackBarCode"></CanTest>
+              :barcode="batterypackbarcode"></CanTest>
             </v-row>
             <v-row>
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
               :saveVisualCheck="saveVisualCheck"
               :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
-              :barcode="batteryPackBarCode"></VisualCheck>
+              :barcode="batterypackbarcode"></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
               :saveCheckList="saveCheckList" :key="selectedItem._id"
               :indexRef='selectedItem.modulename'
               :PDICheckListMaster="PDICheckListMaster"
-              :barcode="batteryPackBarCode"></CheckList>
+              :barcode="batterypackbarcode"></CheckList>
             </v-row>
             <v-row>
               <NGTracker v-if="selectedItem._id=='NG_TRACKER'"
-              :indexRef='selectedItem.modulename' :saveNGTracking="saveNGTracking"
-              :barcode="batteryPackBarCode"></NGTracker>
+              :indexRef='selectedItem.modulename'
+              :ngTrackers="ngTrackers"
+              :saveNGTracking="saveNGTracking"
+              :barcode="batterypackbarcode"></NGTracker>
             </v-row>
           </v-col>
         </v-row>
@@ -117,13 +120,18 @@ export default {
   data() {
     return {
       linename: null,
-      batteryPackBarCode: '',
+      batterypackbarcode: '',
       canMasterData: {},
       canmasterStatusMap: {},
       PDICanMaster: [],
       PDICheckListMaster: [],
       PDIVisualCheckMaster: [],
       assetid: null,
+      ngTrackers: [{
+        issueDescription: '',
+        action: '',
+        status: false,
+      }],
       moduleList: [
         {
           _id: 'CAN_TEST',
@@ -172,9 +180,9 @@ export default {
       this.plan = this.planning;
       await this.fetchPdiCanMasters(this.plan);
       await this.fetchPdiCheckMasters(this.plan);
-      this.PDICanMaster = this.pdiCanMaster;
       this.resetCheckList();
       this.resetVisualCheck();
+      this.PDICanMaster = this.pdiCanMaster;
       this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
       [this.selectedItem] = this.moduleList;
     } else {
@@ -195,11 +203,11 @@ export default {
       this.selectedItem = item;
     },
     getBatteryPack(barcode) {
-      this.batteryPackBarCode = barcode;
+      this.batterypackbarcode = barcode;
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
       const allLines = input.split('\n');
-      const lines = allLines.slice(3);
+      const lines = allLines.slice(2);
       const header = lines[0].split(',');
       const output = lines.slice(1).map((line) => {
         const fields = line.split(',');
@@ -230,7 +238,7 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           status,
-          batterypackbarcode: this.batteryPackBarCode,
+          batterypackbarcode: this.batterypackbarcode,
           visualcheckimage: value.standards,
           parameterdetails: value.specification,
           parameternname: value.parameter,
@@ -244,7 +252,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'ADDED',
+          message: 'CREATED_RECORD',
         });
         this.resetVisualCheck();
       }
@@ -291,7 +299,7 @@ export default {
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
-          batterypackbarcode: this.batteryPackBarCode,
+          batterypackbarcode: this.batterypackbarcode,
           specifications: value.specification,
           parameternname: value.parameter,
           status: value.status,
@@ -305,12 +313,13 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'ADDED',
+          message: 'CREATED_RECORD',
         });
         this.resetCheckList();
       }
     },
     async saveNGTracking(ngtrackers) {
+      debugger;
       const payload = [];
       ngtrackers.forEach((value) => {
         payload.push({
@@ -323,7 +332,7 @@ export default {
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
-            batterypackbarcode: this.batteryPackBarCode,
+            batterypackbarcode: this.batterypackbarcode,
           },
           ...value,
         });
@@ -333,7 +342,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'ADDED',
+          message: 'CREATED_RECORD',
         });
       }
       return apiStatus;
@@ -405,7 +414,7 @@ export default {
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
-          batterypackbarcode: this.batteryPackBarCode,
+          batterypackbarcode: this.batterypackbarcode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
           expectedvalue: item.expectedvalue,
@@ -445,7 +454,7 @@ export default {
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
-          batterypackbarcode: this.batteryPackBarCode,
+          batterypackbarcode: this.batterypackbarcode,
         });
         if (recode) {
           if (_key === 'repowertestdata') {
@@ -477,6 +486,18 @@ export default {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }
       });
+    },
+    // TODO call this function for clear data
+    resetCan() {
+      this.batterypackbarcode = '';
+      this.canmasterStatusMap = {};
+      this.PDICanMaster = this.pdiCanMaster;
+      this.ngTrackers = [{
+        issueDescription: '',
+        action: '',
+        status: false,
+      }];
+      this.canMasterData = this.setCanMasterData(this.pdiCanMaster);
     },
   },
 };
