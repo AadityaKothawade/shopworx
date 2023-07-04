@@ -240,10 +240,12 @@ export default {
         this.resetCheckList();
         this.barcode = '';
         this.isPreviousMachineOk = '';
+        [this.selectedItem] = this.moduleList;
+        this.resetCheckList();
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'ADDED',
+          message: 'CREATED_RECORD',
         });
       } else {
         this.setAlert({
@@ -297,7 +299,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'SAVE / ADDED',
+          message: 'CREATED_RECORD',
         });
       } else {
         this.setAlert({
