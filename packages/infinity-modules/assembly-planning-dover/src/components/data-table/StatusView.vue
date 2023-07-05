@@ -87,7 +87,7 @@ export default {
         },
         { text: this.$t('assemblyPlanningDover.line'), value: 'linename' },
         { text: this.$t('assemblyPlanningDover.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('assemblyPlanningDover.planStart'), value: 'actualstart' },
+        { text: this.$t('assemblyPlanningDover.smh'), value: 'smh' },
         {
           text: this.$t('assemblyPlanningDover.action'),
           value: 'action',
