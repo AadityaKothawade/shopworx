@@ -112,7 +112,7 @@
                 </v-btn>
               </template>
               <span class="text-center">
-                {{ $t('checklist') }}
+                {{ $t('assemblyProduction.checklist') }}
               </span>
             </v-tooltip>
         </v-col>
