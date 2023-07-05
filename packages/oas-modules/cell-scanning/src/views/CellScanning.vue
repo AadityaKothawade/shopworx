@@ -100,11 +100,10 @@
       <div class="br">
         <qr-code :text="item.packbarcode" :size=80 :color="black"></qr-code>
       </div>
-      <div class="br">
-        <Barcode :value="item.packbarcode" :width=0.8 :height=50 :color="black"></Barcode>
-      </div>
       <div class="modulestring">
-        <div>{{ item.modulestring }}</div>
+        <div>{{ item.modulestring }}  <br/>
+          <span style="font-size: 32px;">{{ item.packbarcode }} </span>
+        </div>
       </div>
     </div>
   </div>
@@ -168,7 +167,7 @@ export default {
       }
       .modulestring {
         float: left;
-        padding-left: 10px;
+        padding-left: 20px;
         padding-top: 10px;
         font-weight: bold;
         font-size: 26px;
@@ -327,7 +326,7 @@ export default {
         const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
         const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
         let isInValid = false;
-        const { packbarcode, modulebarcode } = this.moduleBarcodeList.packbarcode;
+        const { packbarcode } = this.moduleBarcodeList;
         cells.forEach((cell) => {
           let item = {
             linename: this.linename,
@@ -339,7 +338,7 @@ export default {
             variant: this.plan.variant,
             assetid: this.plan.assetid,
             packbarcode,
-            modulebarcode,
+            modulebarcode: this.moduleBarcodeList.modulebarcode,
             status: cell.judgementresult,
             datetime: dateStr + timeStr,
             timestamp: dateTimestamp,
