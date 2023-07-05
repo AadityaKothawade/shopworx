@@ -396,7 +396,14 @@
     "plwQualityGate": "PLW Quality Gate",
     "clwQualityGate": "CLW Quality Gate",
     "eolQualityGate": "EOL Quality Gate",
-    "utmTesting": "UTM Testing"
+    "utmTesting": "UTM Testing",
+    "generateDispenserNumber": "Generate Dispenser Number",
+    "machineManpower": "Machine Manpower",
+    "assemblyProduction": "Assembly Production",
+    "bomDisplay": "BOM Display",
+    "delayObservation": "Delay Observation",
+    "sop": "SOP View",
+    "checklist": "Checklist"
   },
   "account": {
     "account": "Account",
