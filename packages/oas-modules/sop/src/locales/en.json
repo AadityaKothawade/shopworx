@@ -4,6 +4,10 @@
     "general": "General",
     "machine-wise-parts": "Machine-wise Parts",
     "parts": "Parts",
+    "part": "Part",
+    "file": "File",
+    "fileType": "File Type",
+    "module": "Module",
     "machines": "Machines",
     "setup": {
       "counter": "Step {current} of {total}",

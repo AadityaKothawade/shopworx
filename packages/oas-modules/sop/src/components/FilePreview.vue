@@ -3,13 +3,17 @@
       <SOPLoading v-if="loading"/>
       <span v-else>
         <span v-if="sop && fileurl">
-          <pdf
-            :src="fileurl"
-            style="width: 100%; margin: 0 auto;"
-            v-if="filetype === 'pdf'"
-            @loaded="loading = false"
-            v-show="!loading"
-          />
+          <v-flex v-if="filetype === 'pdf'">
+            <pdf
+              :src="fileurl"
+              style="width: 100%; margin: 0 auto;"
+              @loaded="loading = false"
+              v-show="!loading"
+              v-for="i in pdfPages"
+              :key="i"
+              :page="i"
+            />
+          </v-flex>
           <img
             :src="fileurl"
             alt="layout"
@@ -59,7 +63,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('sop', ['sop', 'filetype']),
+    ...mapState('sop', ['sop', 'filetype', 'pdfPages']),
   },
   methods: {
     ...mapActions('sop', ['getFile']),
@@ -68,6 +72,9 @@ export default {
       this.loading = true;
       if (sop) {
         this.fileurl = await this.getFile(sop.downloadlink);
+        // this.fileurl.promise.then((file) => {
+        //   this.numPages = file.numPages;
+        // });
       }
       this.loading = false;
     },

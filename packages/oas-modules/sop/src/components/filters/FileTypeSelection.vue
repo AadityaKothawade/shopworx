@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="File Type"
+    :label="$t('sopView.fileType')"
     v-model="selectedFileType"
     :items="filetypes"
     prepend-inner-icon="mdi-crosshairs"

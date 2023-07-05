@@ -103,7 +103,6 @@ export default ({
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });
       const { overrideLabel } = rootState.webApp;
-      debugger;
       if (overrideLabel) {
         i18n.mergeLocaleMessage(currentLocale, overrideLabel);
       }
