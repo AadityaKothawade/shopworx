@@ -253,7 +253,8 @@ export default {
           customer: this.plan.customer,
           variant: this.plan.variant,
         });
-        this.maxBatches = this.modulecellmaster.length ? (this.modulecellmaster[0].maxbatches || this.maxBatches) : 3;
+        const batch = this.modulecellmaster.length ? (this.modulecellmaster[0].maxbatches || this.maxBatches) : 3;
+        this.maxBatches = batch;
         let cellCount = 0;
         const { date } = this.businessTime;
         await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
