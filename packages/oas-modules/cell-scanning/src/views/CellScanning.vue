@@ -173,7 +173,7 @@ export default {
         font-size: 26px;
       }`,
       dayThreshold: 10,
-      maxBatches: 10,
+      maxBatches: 3,
     };
   },
   mounted() {
@@ -183,6 +183,7 @@ export default {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.linecode = localStorage.getItem('selectedLineCode');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -252,6 +253,7 @@ export default {
           customer: this.plan.customer,
           variant: this.plan.variant,
         });
+        this.maxBatches = this.modulecellmaster.length ? (this.modulecellmaster[0].maxbatches || this.maxBatches) : 3;
         let cellCount = 0;
         const { date } = this.businessTime;
         await this.fetchLatestBarcode({ linename: this.linename, moduledescription: this.plan.moduledescription, date: +date });
