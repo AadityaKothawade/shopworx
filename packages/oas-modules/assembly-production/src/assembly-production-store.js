@@ -54,12 +54,12 @@ export default ({
       }
       return false;
     },
-    fetchChecklist: async ({ dispatch }, { mac, code }) => {
+    fetchChecklist: async ({ dispatch }, { mac, code, planId }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistdata',
-          query: `?query=machinename=="${mac}"%26%26productcode=="${code}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${mac}"%26%26productcode=="${code}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -306,12 +306,12 @@ export default ({
       }
       return [];
     },
-    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode }) => {
+    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode, planId }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cycletime',
-          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -320,13 +320,13 @@ export default ({
       }
       return [];
     },
-    fetchChildPart: async ({ dispatch, rootState }, productCode) => {
+    fetchChildPart: async ({ dispatch, rootState }, { productCode, planId }) => {
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'childparts',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
