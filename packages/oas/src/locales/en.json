@@ -98,7 +98,10 @@
     "ROLE_CREATED": "Role created successfully!",
     "EXPORT_REQUEST": "Data export request created. You will recieve an email with the download link shortly.",
     "PLAN_STARTED": "Plan started successfully.",
-    "PLAN_COMPLETE": "Plan completed successfully."
+    "PLAN_COMPLETE": "Plan completed successfully.",
+    "recordCreated": "Records created successfully.",
+    "recordUpdated": "Records updated successfully.",
+    "recordDeleted": "Record deleted."
   },
   "error": {
     "ERROR_CREATING_RECORD": "Error in adding record.",
@@ -150,7 +153,13 @@
     "EMPTY_SPAREPART": "Invalid spare part quantity. Please correct and retry.",
     "PLAN_ALREADY_RUNNING": "Operation not allowed. Please stop the running plan and try again.",
     "ERROR_PLAN_STARTED": "Error while startig plan.",
-    "ERROR_PLAN_COMPLETE": "Error while completing plan."
+    "ERROR_PLAN_COMPLETE": "Error while completing plan.",
+    "recordCreationError": "Error while creating records.",
+    "recordUpdationError": "Error while updating records.",
+    "alreadyProduced": "Data already entered.",
+    "recordDeletionError": "Error while deleting record.",
+    "timeError": "Total loss time should not be greater than 24 hours.",
+    "productNotFound": "Product not found."
   },
   "fields": {
     "email": "Email",
