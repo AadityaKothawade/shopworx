@@ -16,22 +16,26 @@
           </v-col>
           <v-col cols="2">
             <div class="white--text">
-              {{$t('planId')}} : <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
+              {{$t('assemblyProduction.planId')}} :
+              <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('model')}} : <span v-if="selectedPlan">{{selectedPlan.model}}</span>
+              {{$t('assemblyProduction.model')}} :
+              <span v-if="selectedPlan">{{selectedPlan.model}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('customer')}} : <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
+              {{$t('assemblyProduction.customer')}} :
+              <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
+              {{$t('assemblyProduction.part')}} :
+              <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
             </div>
           </v-col>
         </v-row>
@@ -46,7 +50,7 @@
         <v-row no-gutters>
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('productCode')}}
+              {{$t('assemblyProduction.productCode')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -64,7 +68,7 @@
         <v-row no-gutters>
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('childPartCode')}}
+              {{$t('assemblyProduction.childPartCode')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -81,7 +85,8 @@
           </v-col>
           <v-col cols="4">
             <div class="black--text ml-4 mt-2 subtitle-1">
-              {{$t('nextPart')}} : <span class="red--text">{{nextChildPart}} </span>
+              {{$t('assemblyProduction.nextPart')}} :
+              <span class="red--text">{{nextChildPart}} </span>
             </div>
           </v-col>
         </v-row>
@@ -94,7 +99,7 @@
           @click="reset"
           :loading="saving"
         >
-          {{$t('clear')}}
+          {{$t('assemblyProduction.clear')}}
         </v-btn>
         <v-btn
           class="text-none"
@@ -103,7 +108,7 @@
           :disabled="!childPartData.length || counter < this.bomList.length"
           :loading="saving"
         >
-        {{$t('save')}}
+        {{$t('assemblyProduction.save')}}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -126,7 +131,7 @@
               @click="deleteRow(index)"
             >
               <v-icon left small>mdi-cancel</v-icon>
-              {{ $t('remove') }}
+              {{ $t('assemblyProduction.remove') }}
             </v-btn>
           </template>
         </v-data-table>
@@ -268,7 +273,7 @@ export default {
       if (this.bomList[counter]) {
         this.nextChildPart = this.bomList[counter].childpartname;
       } else {
-        this.nextChildPart = this.$t('scanComplete');
+        this.nextChildPart = this.$t('assemblyProduction.scanComplete');
       }
     },
     async scanChildPart() {

@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Machine"
+    :label="$t('machineManpower.machine')"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"

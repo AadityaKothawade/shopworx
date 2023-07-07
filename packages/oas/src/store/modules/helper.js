@@ -99,6 +99,14 @@ export default ({
       commit('setIsConnected', false);
       return false;
     },
+    getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
+      const { currentLocale } = state;
+      await dispatch('webApp/getAppSchema', appId, { root: true });
+      const { overrideLabel } = rootState.webApp;
+      if (overrideLabel) {
+        i18n.mergeLocaleMessage(currentLocale, overrideLabel);
+      }
+    },
   },
   getters: {
     primaryLogo: ({ appConfig }) => appConfig.primaryLogo,

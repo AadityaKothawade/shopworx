@@ -23,11 +23,11 @@
           </div>
           <div  class="text-center">
             <span class="title">
-              {{ $t('headerMsg') }}
+              {{ $t('fileManager.headerMsg') }}
             </span>
             <br>
             <span class="subtitle-1">
-              {{ $t('bodyMsg') }}
+              {{ $t('fileManager.bodyMsg') }}
             </span>
           </div>
           <div  class="text-center" >
