@@ -34,6 +34,7 @@
     "@shopworx/ocv-cell-sorting": "^4.6.4",
     "@shopworx/ocv-manual-cell-sorting": "^4.6.4",
     "@shopworx/pdi-testing": "^4.6.4",
+    "@shopworx/etching-machine": "^4.6.4",
     "@shopworx/plan-execution": "^4.6.4",
     "@shopworx/plan-execution-taco": "^4.6.4",
     "@shopworx/plan-execution-vista": "^4.6.4",
