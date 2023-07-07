@@ -37,10 +37,10 @@
                 </v-card>
                 <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
                   <v-card-title>
-                    <strong>{{$t('torqueing')}}</strong>
+                    <h3>{{$t('torqueing')}}</h3>
                     </v-card-title>
                   <v-divider></v-divider>
-                <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
                  <v-col class="pa-0" v-if="item
                  && item.totalnooftorque
                  && item.totalnooftorque !== 0"
@@ -223,7 +223,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       this.torqueMasterData = this.torque;
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
@@ -461,7 +461,7 @@ export default {
       return altMasterData;
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {

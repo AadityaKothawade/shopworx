@@ -24,10 +24,10 @@
               <v-col class="pb-0">
                 <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
                   <v-card-title>
-                    <strong>{{$t('torqueing')}}</strong>
+                    <h3>{{$t('torqueing')}}</h3>
                     </v-card-title>
                   <v-divider></v-divider>
-                  <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                  <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
                   <v-col class="pa-0" v-if="item
                   && item.totalnooftorque
                   && item.totalnooftorque !== 0"
