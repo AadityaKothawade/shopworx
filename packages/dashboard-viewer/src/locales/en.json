@@ -91,7 +91,8 @@
     "poPredictionDashboard": "Overall Prediction Information",
     "sopDashboard": "SOP Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
-    "managementTrendDashboard": "Management Trend Dashboard"
+    "vistaUtilityDashboard": "Utility Dashboard",
+    "vistaProductionDashboard": "Production Dashboard"
   },
   "snackbar": {
     "close": "Close",

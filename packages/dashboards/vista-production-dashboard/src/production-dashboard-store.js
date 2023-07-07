@@ -6,7 +6,6 @@ export default ({
   namespaced: true,
   state: {
     selectedTheme: null,
-    selectedScreen: null,
     loading: false,
     currentTime: null,
     shifts: [],
@@ -17,7 +16,6 @@ export default ({
     setShifts: set('shifts'),
     setCurrentTime: set('currentTime'),
     setSelectedTheme: set('selectedTheme'),
-    setSelectedScreen: set('selectedScreen'),
   },
   actions: {
     setLoading: ({ commit }, value) => commit('setLoading', value),
