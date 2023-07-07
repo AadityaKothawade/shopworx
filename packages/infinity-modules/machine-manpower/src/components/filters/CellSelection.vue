@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Cell"
+    :label="$t('machineManpower.cell')"
     v-model="cell"
     :items="cells"
     prepend-inner-icon="mdi-crosshairs"

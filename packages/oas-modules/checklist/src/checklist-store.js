@@ -112,12 +112,30 @@ export default ({
       getters,
       state,
       rootState,
+      rootGetters,
     }) => {
       commit('setLoading', true);
       await dispatch('helper/getServerTime', null, { root: true });
-      const { serverTime, selectedOperator } = rootState.helper;
+      const { shiftName, date } = rootGetters['webApp/filters'];
+      const { selectedOperator } = rootState.helper;
       let { checklistToFill } = getters;
-      const { savedChecklist } = state;
+      const { savedChecklist, shifts } = state;
+      const dateVal = date?.value;
+      const [year, month, day] = dateVal.split('-');
+      const shiftVal = shiftName?.value;
+      const selectedShift = shifts.filter((s) => s.name === shiftVal);
+      const { starttime } = selectedShift[0];
+      const startHour = parseInt(starttime.split(':')[0], 10);
+      const st = `0${startHour}`.slice(-2);
+      const startMins = starttime.split(':')[1];
+      const timestamp = new Date(
+        year,
+        month - 1,
+        day,
+        parseInt(st, 10),
+        parseInt(startMins, 10),
+        0,
+      ).getTime();
       checklistToFill = Object.values(checklistToFill);
       const tempChecklistData = [];
       const checklistData = [];
@@ -135,7 +153,7 @@ export default ({
         // eslint-disable-next-line no-underscore-dangle
         delete cl._id;
         delete cl.modifiedtimestamp;
-        cl.timestamp = new Date(serverTime).getTime();
+        cl.timestamp = timestamp;
         cl.operatorname = selectedOperator.operatorname;
         cl.operatorcode = selectedOperator.operatorcode;
         checklistData.push(cl);

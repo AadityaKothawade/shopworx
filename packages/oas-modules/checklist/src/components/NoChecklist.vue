@@ -5,7 +5,7 @@
     </v-flex>
     <v-flex xs12>
       <span class="headline text-none black--text">
-        {{ $t('noChecklist') }}
+        {{ $t('checklist.noChecklist') }}
       </span>
     </v-flex>
   </v-layout>

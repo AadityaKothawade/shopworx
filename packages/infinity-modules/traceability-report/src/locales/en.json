@@ -1,17 +1,12 @@
 {
-  "productCode": "Product Code",
-  "search": "Search",
-  "reset": "Reset",
-  "model": "Model",
-  "createdAt": "Created At",
-  "saveChecklist": "Save Checklist",
-  "value": "Value",
-  "stage": "Stage",
-  "productcreatedat": "Product Created At",
-  "lastUpdatedBy": "Last Updated By",
-  "customer": "Customer",
-  "download": "Generate PDF",
-  "error": {
-    "productNotFound": "Product not found."
+  "traceabilityReport": {
+    "title": " Traceability Report",
+    "productCode": "Product Code",
+    "search": "Search",
+    "reset": "Reset",
+    "model": "Model",
+    "customer": "Customer",
+    "download": "Generate PDF",
+    "noData": "No saved Traceability data found for the product code!"
   }
 }

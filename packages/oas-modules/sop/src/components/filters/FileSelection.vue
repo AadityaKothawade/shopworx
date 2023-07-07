@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="File"
+    :label="$t('sopView.file')"
     v-model="selectedFile"
     :items="sops"
     item-text="originalFilename"

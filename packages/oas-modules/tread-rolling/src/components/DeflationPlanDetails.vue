@@ -481,7 +481,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updateGTInventory', 'fetchLastCycle', 'updatePlan']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchFromMissingStripNumber', 'fetchPart', 'updateGTInventory', 'fetchLastCycle', 'updatePlan']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -501,13 +501,18 @@ export default {
         const inflationRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'inProgress');
         const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
         this.isValidStrip = isInflationRecord && isCarcassRecord;
+        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           // eslint-disable-next-line
-          this.cycletimeId = inflationRecord._id;
-          this.cycletime.carcassweight = inflationRecord.carcassweight;
-          this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
+          if (inflationRecord) {
+            this.cycletimeId = inflationRecord._id;
+            this.cycletime.carcassweight = inflationRecord.carcassweight;
+            this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
+          }
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,

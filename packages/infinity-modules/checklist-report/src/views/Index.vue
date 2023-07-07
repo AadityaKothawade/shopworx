@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Checklist Report
+       {{ $t('checklistReport.title') }}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
@@ -27,9 +27,15 @@ export default {
   computed: {
     ...mapState('checklistReport', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
+    ...mapState('webApp', ['storageLocation']),
+  },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
   },
   methods: {
     ...mapActions('checklistReport', ['fetchPlans']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapMutations('checklistReport', []),
   },
   watch: {},

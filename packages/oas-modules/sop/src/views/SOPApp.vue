@@ -46,14 +46,15 @@ export default {
     } else {
       this.resetConfig();
     }
-    await this.getAppSchema();
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
     this.setExtendedHeader(true);
     this.loading = false;
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapActions('webApp', ['getAppSchema']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
   },
   watch: {
     config: {

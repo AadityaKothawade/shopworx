@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Module"
+    :label="$t('sopView.module')"
     v-model="selectedModule"
     :items="modules"
     item-text="module"

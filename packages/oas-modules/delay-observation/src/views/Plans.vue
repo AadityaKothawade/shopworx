@@ -10,7 +10,7 @@
     height="calc(100vh - 112px)"
   >
     <template #loading>
-      {{$t('fetchingPlans')}}
+      {{$t('delayObservation.fetchingPlans')}}
     </template>
     <template #no-data>
       <v-container fill-height>
@@ -26,7 +26,7 @@
           </v-col>
           <v-col cols="12" align="center">
             <span class="headline">
-              {{$t('noPlansAvailable')}}
+              {{$t('delayObservation.noPlansAvailable')}}
             </span>
           </v-col>
         </v-row>
@@ -62,42 +62,48 @@ export default {
     };
   },
   async created() {
-    this.headers = [{
-      text: this.$t('planId'),
-      value: 'planid',
-      sortable: true,
-    }, {
-      text: this.$t('assetName'),
-      value: `${this.assetKey}`,
-      sortable: true,
-    }, {
-      text: this.$t('model'),
-      value: 'model',
-      sortable: true,
-    }, {
-      text: this.$t('customer'),
-      value: 'customer',
-      sortable: true,
-    }, {
-      text: this.$t('dispatchLocation'),
-      value: 'dispatchlocation',
-      sortable: true,
-    }, {
-      text: this.$t('partName'),
-      value: 'partname',
-      sortable: true,
-    },
-    {
-      text: this.$t('planquantity'),
-      value: 'plannedquantity',
-      sortable: true,
-    }, {
-      text: this.$t('Action'),
-      value: 'actions',
-      sortable: true,
-    }];
-    await this.fetchMachine();
-    await this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
+    setTimeout(async () => {
+      this.headers = [{
+        text: this.$t('delayObservation.planId'),
+        value: 'planid',
+        sortable: true,
+      }, {
+        text: this.$t('delayObservation.assetName'),
+        value: `${this.assetKey}`,
+        sortable: true,
+        width: '15%',
+      }, {
+        text: this.$t('delayObservation.part'),
+        value: 'partname',
+        sortable: true,
+        width: '15%',
+      }, {
+        text: this.$t('delayObservation.model'),
+        value: 'model',
+        sortable: true,
+        width: '15%',
+      }, {
+        text: this.$t('delayObservation.customer'),
+        value: 'customer',
+        sortable: true,
+        width: '15%',
+      }, {
+        text: this.$t('delayObservation.dispatchLocation'),
+        value: 'dispatchlocation',
+        sortable: true,
+        width: '10%',
+      }, {
+        text: this.$t('delayObservation.planquantity'),
+        value: 'plannedquantity',
+        sortable: true,
+      }, {
+        text: this.$t('delayObservation.action'),
+        value: 'actions',
+        sortable: true,
+      }];
+      await this.fetchMachine();
+      await this.fetchPlans({ key: this.assetKey, value: this.selectedAsset });
+    }, 200);
   },
   computed: {
     ...mapState('delay-observation', ['loading', 'plans', 'machineDetails']),
