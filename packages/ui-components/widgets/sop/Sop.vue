@@ -16,7 +16,7 @@
                 v-for="(image, index) in imageList"
                 :key="index"
                 contain
-                :src="image">
+                :src="image.url">
               </v-carousel-item>
             </v-carousel>
           </v-col>

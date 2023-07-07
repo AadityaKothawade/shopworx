@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 import _ from 'underscore';
 
 export default ({
@@ -9,6 +10,7 @@ export default ({
     torque: [],
     planning: {},
     previousMachineStatus: {},
+    sopImages: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -16,6 +18,7 @@ export default ({
     setTorqueData: set('torque'),
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
+    setSOPImages: set('sopImages'),
   },
   actions: {
     fetchChildPartData: async ({ dispatch, commit }, payload) => {
@@ -93,6 +96,17 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
     saveAllTorqueData: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
@@ -130,6 +144,29 @@ export default ({
       commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
+    },
+    fetchSOPLink: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setSOPImages', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'filemaster',
+          query: `?query=machinename=="${payload.machinename}"&&partname=="${payload.model}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSOPImages', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getImage: async (a, downloadLink) => {
+      const { data } = await FileService.getInlineImage(downloadLink);
+      return window.URL.createObjectURL(data);
     },
   },
 });

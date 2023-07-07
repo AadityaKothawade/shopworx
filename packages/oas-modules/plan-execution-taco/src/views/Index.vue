@@ -10,7 +10,7 @@
               v-on="on"
               v-bind="attrs"
               :disabled="loading"
-              @click="fetchPlans({key: assetKey, value: selectedAsset}, 'assetKey')"
+              @click="refershPlan()"
             >
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
@@ -64,6 +64,10 @@ export default {
     return {
     };
   },
+  async created() {
+    this.machinename = localStorage.getItem('selectedSubAsset');
+    this.linename = localStorage.getItem('linename');
+  },
   computed: {
     ...mapState('plan-execution-taco', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
@@ -71,6 +75,9 @@ export default {
   methods: {
     ...mapActions('plan-execution-taco', ['fetchPlans']),
     ...mapMutations('plan-execution-taco', []),
+    async refershPlan() {
+      this.fetchPlans({ key: 'machinename', value: this.machinename });
+    },
   },
   watch: {},
 };

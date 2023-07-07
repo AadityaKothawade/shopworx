@@ -20,6 +20,7 @@
                       item-value="companycode"
                       :loading="companyCodeLoading"
                       v-model="selectedCompanyCode"
+                      return-object
                     ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="4">
@@ -133,7 +134,38 @@
                     ></v-autocomplete>
                   </v-col>
                 </v-row>
-                 <v-row>
+                <v-row>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningTaco.drawingno')"
+                      :items="partMatrixListData"
+                      item-text="drawingno"
+                      item-value="drawingno"
+                      :loading="fetchingPartMatrix"
+                      :disabled="saving || !selectedModuleCode"
+                      v-model="selectedDrawingno"
+                      return-object
+                    ></v-autocomplete>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <v-autocomplete
+                      clearable
+                      filled
+                      :label="$t('assemblyPlanningTaco.drawingversionno')"
+                      :items="partMatrixListData"
+                      item-text="drawingversionno"
+                      item-value="drawingversionno"
+                      :loading="fetchingPartMatrix"
+                      :disabled="saving || !selectedDrawingno"
+                      v-model="selectedDrawingVersionNo"
+                      return-object
+                      @change="filterPart"
+                    ></v-autocomplete>
+                  </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="8">
                     <v-text-field
                       :label="$t('assemblyPlanningTaco.remark')"
@@ -390,6 +422,7 @@ export default {
       fetchingMatrix: false,
       fetchingPlantCode: false,
       fetchingPartMatrix: false,
+      fetchingCompanyCode: false,
       companyCodeLoading: false,
       stageCodeLoading: false,
       variantList: [],
@@ -410,6 +443,8 @@ export default {
       selectedPart: null,
       selectedBatteryType: null,
       selectedModuleCode: null,
+      selectedDrawingno: null,
+      selectedDrawingVersionNo: null,
       partMatrixListData: [],
       plan: {},
       // remark: '',
@@ -528,6 +563,8 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       this.selectedStage = null;
+      this.selectedDrawingno = null;
+      this.selectedDrawingVersionNo = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
@@ -543,6 +580,8 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       this.selectedStage = null;
+      this.selectedDrawingno = null;
+      this.selectedDrawingVersionNo = null;
       if (this.selectedModel) {
         this.fetchingMatrix = true;
         this.variantList = await this.fetchModel({ model: this.selectedModel });
@@ -664,7 +703,7 @@ export default {
       // }, {});
       const payload = [];
       // eslint-disable-next-line
-      for (let i = 0; i < this.selectedMatrix.length; i++) {
+      for (let i = 0; i < this.selectedMatrix.length; i += 1) {
         const obj = {
           machinename: this.selectedMatrix[i].machinename,
           stdcycletime: this.selectedMatrix[i].stdcycletime,
@@ -680,7 +719,8 @@ export default {
           trial: this.plan.trial,
           sortindex: this.plan.sortindex,
           status: this.plan.status,
-          companycode: this.selectedCompanyCode,
+          companycode: this.selectedCompanyCode.companycode,
+          companymodulecode: this.selectedCompanyCode.companymodulecode,
           plantcode: this.selectedPlantCode,
           batterytypedescription: this.selectedBatteryType,
           model: this.selectedModel,
@@ -692,6 +732,8 @@ export default {
           stagedescription: this.selectedStage.stagedescription,
           remark: this.plan.remark,
           linestdcycletime: this.plan.linestdcycletime,
+          drawingno: this.selectedDrawingno.drawingno,
+          drawingversionno: this.selectedDrawingVersionNo.drawingversionno,
           familyName: 'family',
           // ...partMatrix,
           lineplanid,
