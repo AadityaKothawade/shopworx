@@ -16,7 +16,7 @@
     </v-flex>
     <v-flex xs12>
       <span class="headline text-none black--text">
-        No saved checklist found for the product code!
+        {{ $t('checklistReport.noSavedChecklist') }}
       </span>
     </v-flex>
   </v-layout>

@@ -132,7 +132,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=assetid==${state.assetId}`,
+          query: `?query=assetid==${state.assetId}&sortquery=sequence==1`,
         },
         { root: true },
       );
@@ -203,7 +203,7 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({ machinename }));
+        machineList = machines.map(({ machinename }) => ({ machinename }));
       }
       return machineList;
     },
