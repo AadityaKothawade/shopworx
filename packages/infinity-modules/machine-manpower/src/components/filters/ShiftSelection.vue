@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    :label="$t('manpower.shift')"
+    :label="$t('machineManpower.shift')"
     v-model="shift"
     :items="shifts"
     prepend-inner-icon="$shiftHours"

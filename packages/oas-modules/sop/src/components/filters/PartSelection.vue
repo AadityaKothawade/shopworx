@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Part"
+    :label="$t('sopView.part')"
     v-model="selectedPart"
     :items="partList"
     item-text="partname"

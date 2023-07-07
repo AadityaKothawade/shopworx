@@ -16,7 +16,7 @@
     </v-flex>
     <v-flex xs12>
       <span class="headline text-none black--text">
-        No saved Traceability data found for the product code!
+        {{ $t('noData') }}
       </span>
     </v-flex>
   </v-layout>

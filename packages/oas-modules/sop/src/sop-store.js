@@ -1,5 +1,4 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
 // eslint-disable-next-line
 const groupByKey = (list, key) => list.reduce((hash, obj) => ({...hash, [obj[key]]:( hash[obj[key]] || [] ).concat(obj)}), {})
 
@@ -7,19 +6,6 @@ export default ({
   namespaced: true,
   state: {
     modules: [],
-    types: [{
-      name: 'Machine-wise Parts',
-      value: 'machine-wise-parts',
-    }, {
-      name: 'Machines',
-      value: 'machines',
-    }, {
-      name: 'Parts',
-      value: 'parts',
-    }, {
-      name: 'General',
-      value: 'general',
-    }],
     type: null,
     machines: [],
     parts: [],
@@ -35,6 +21,7 @@ export default ({
     module: null,
     error: false,
     lastRefreshedAt: null,
+    pdfPages: 1,
   },
   mutations: {
     setModule: set('module'),
@@ -51,6 +38,7 @@ export default ({
     toggleDrawer: toggle('drawer'),
     setLoading: set('loading'),
     setError: set('error'),
+    setPDFPages: set('pdfPages'),
   },
   actions: {
     fetchModules: async ({ commit, dispatch }) => {
@@ -72,7 +60,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'machine',
-          query: '?sortquery=sortindex==1',
+          query: '?sortquery=sequence==1',
         },
         { root: true },
       );
@@ -121,13 +109,22 @@ export default ({
       }
       return false;
     },
-    getFile: async ({ dispatch }, downloadLink) => {
+    getFile: async ({ state, dispatch, commit }, downloadLink) => {
+      const { filetype } = state;
       const records = await dispatch(
         'file/downloadMedia',
         downloadLink,
         { root: true },
       );
       if (records) {
+        if (filetype === 'pdf') {
+          const reader = new FileReader();
+          reader.readAsBinaryString(records);
+          reader.onloadend = () => {
+            const count = reader.result.match(/\/Type[\s]*\/Page[^s]/g).length;
+            commit('setPDFPages', count);
+          };
+        }
         return window.URL.createObjectURL(records);
       }
       return false;
@@ -148,7 +145,7 @@ export default ({
       }
       if (type === 'machines') {
         if (machines && machines.length) {
-          machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          machineList = machines.map(({ machinename }) => ({
             text: machinename,
             value: machinename,
           }));

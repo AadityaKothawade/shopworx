@@ -535,6 +535,7 @@ export default {
           return acc;
         }, 0);
         let ctAvg = 0;
+        this.plan.smh = +((totalStdCycletime / 3600000) * this.plan.plannedquantity).toFixed(2);
         if (machineCount !== 0) {
           ctAvg = Math.floor(totalStdCycletime / machineCount);
         }
