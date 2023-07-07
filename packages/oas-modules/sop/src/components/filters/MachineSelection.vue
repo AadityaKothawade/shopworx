@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Machine"
+    :label="$t('sopView.machine')"
     v-model="selectedMachine"
     :items="machines"
     :loading="loading"

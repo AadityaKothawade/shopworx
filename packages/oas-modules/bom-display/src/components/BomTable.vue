@@ -114,7 +114,6 @@ export default {
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
-    ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('bomdisplay', ['fetchBOMRecords']),
     async getBomRecords() {
       this.loading = true;
@@ -126,23 +125,23 @@ export default {
     },
     setColumnDefs() {
       this.columnDefs = [{
-        headerName: this.$t('sequence'),
+        headerName: this.$t('bomDisplay.sequence'),
         field: 'sequence',
       },
       {
-        headerName: this.$t('partName'),
+        headerName: this.$t('bomDisplay.part'),
         field: 'partname',
       },
       {
-        headerName: this.$t('machineName'),
+        headerName: this.$t('bomDisplay.machine'),
         field: 'machinename',
       },
       {
-        headerName: this.$t('childPartName'),
+        headerName: this.$t('bomDisplay.childPartName'),
         field: 'childpartname',
       },
       {
-        headerName: this.$t('childPartNumber'),
+        headerName: this.$t('bomDisplay.childPartNumber'),
         field: 'childpartnumber',
       },
       ];

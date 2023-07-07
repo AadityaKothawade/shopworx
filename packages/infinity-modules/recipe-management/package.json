@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/recipe-management",
-  "version": "4.6.2",
+  "version": "4.6.4",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.2",
+    "@shopworx/services": "^4.6.4",
     "socket.io-client": "^2.3.1",
     "vuex": "^3.5.1"
   },

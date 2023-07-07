@@ -63,8 +63,13 @@ export default {
     ...mapState('assembly-production', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    this.getSchemaAndLabel(appId);
+  },
   methods: {
     ...mapActions('assembly-production', ['fetchPlans']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
   },
   watch: {},
 };

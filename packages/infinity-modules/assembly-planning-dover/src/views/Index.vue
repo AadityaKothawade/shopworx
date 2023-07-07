@@ -52,7 +52,7 @@ export default {
       this.resetConfig();
     }
     const appId = localStorage.getItem('appId');
-    await this.getAppSchema(appId);
+    await this.getSchemaAndLabel(appId);
     await this.getOnboardingState();
     if (this.onboarded) {
       await Promise.all([
@@ -75,7 +75,8 @@ export default {
       'removeNotStartedPlan',
       'setPlanView',
     ]),
-    ...mapActions('webApp', ['getAppSchema']),
+    // ...mapActions('webApp', ['getSchemaAndLabel']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapActions('assemblyPlanningDover', [
       'getOnboardingState',
       'fetchShifts',
