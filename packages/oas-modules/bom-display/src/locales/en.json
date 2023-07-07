@@ -1,9 +1,11 @@
 {
-  "partName": "Part Name",
-  "machineName": "Machine Name",
-  "childPartName": "Child Part Name",
-  "childPartNumber": "Child Part Number",
-  "sequence": "Sequence",
-  "bom": "BOM",
-  "fetching": "Fetching..."
+  "bomDisplay": {
+    "part": "Part Name",
+    "machine": "Machine Name",
+    "childPartName": "Child Part Name",
+    "childPartNumber": "Child Part Number",
+    "sequence": "Sequence",
+    "bom": "BOM",
+    "fetching": "Fetching..."
+  }
 }

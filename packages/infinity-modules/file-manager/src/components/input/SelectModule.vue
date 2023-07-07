@@ -5,7 +5,7 @@
     item-text="module"
     item-value="module"
     v-model="selectedModule"
-    :label="$t('labels.selectModule')"
+    :label="$t('fileManager.labels.selectModule')"
   ></v-select>
 </template>
 

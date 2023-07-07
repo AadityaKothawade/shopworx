@@ -1,6 +1,12 @@
 <template>
-  <v-select dense outlined label="Type" v-model="type" :items="clType"
-    prepend-inner-icon="mdi-crosshairs"></v-select>
+  <v-select
+    dense
+    outlined
+    :label="$t('checklist.type')"
+    v-model="type"
+    :items="clType"
+    prepend-inner-icon="mdi-crosshairs"
+  ></v-select>
 </template>
 
 <script>

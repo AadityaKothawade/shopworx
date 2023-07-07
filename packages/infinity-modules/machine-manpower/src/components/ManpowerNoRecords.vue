@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('manpower.noRecords') }}
+          {{ $t('machineManpower.noRecords') }}
         </span>
       </v-col>
       <!-- <v-col cols="12" align="center">
@@ -22,7 +22,7 @@
           class="text-none"
           @click="resetFilters"
         >
-          {{ $t('manpower.resetFilters') }}
+          {{ $t('machineManpower.resetFilters') }}
         </v-btn>
       </v-col> -->
     </v-row>

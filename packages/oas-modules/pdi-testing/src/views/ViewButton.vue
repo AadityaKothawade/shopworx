@@ -28,7 +28,7 @@
               <v-col cols="6">
                 <v-btn class="text-none"
                 @click="showAndCloseView"
-                >{{ $t('cancle') }}</v-btn>
+                >{{ $t('cancel') }}</v-btn>
               </v-col>
               <v-col cols="6" class="text-right">
                 <v-btn class="text-none mr-1" color="secondary"

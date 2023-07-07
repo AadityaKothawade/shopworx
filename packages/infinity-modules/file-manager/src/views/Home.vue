@@ -24,7 +24,7 @@
                 v-for='tab in tabs'
                 :key='tab'
               >
-                {{ $t(`${tab}`) }}
+                {{ $t(`fileManager.${tab}`) }}
               </v-tab>
             </v-tabs>
           </v-card-title>
@@ -117,7 +117,12 @@ export default {
   data() {
     return {
       tab: 0,
-      tabs: ['machine-wise-parts', 'machines', 'parts', 'general'],
+      tabs: [
+        'machine-wise-parts',
+        'machines',
+        'parts',
+        'general',
+      ],
     };
   },
   watch: {

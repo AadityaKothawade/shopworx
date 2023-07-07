@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      <span>{{ $t('manpower.title') }}</span>
+      <span>{{ $t('machineManpower.title') }}</span>
       <v-btn icon small class="ml-4 mb-1">
         <v-icon
           v-text="'$info'"
@@ -25,7 +25,7 @@
             <v-icon>mdi-refresh</v-icon>
           </v-btn>
         </template>
-        {{ $t('manpower.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
+        {{ $t('machineManpower.lastRefreshed') }} <strong>{{ lastRefreshedAt }}</strong>
       </v-tooltip>
     </portal>
     <manpower-log-loading v-if="loading" />
@@ -69,14 +69,15 @@ export default {
     } else {
       this.resetConfig();
     }
-    await this.getAppSchema();
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
     this.setExtendedHeader(true);
     this.loading = false;
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapActions('webApp', ['getAppSchema']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapActions('machineManpower', [
       'fetchManpowerList',
     ]),

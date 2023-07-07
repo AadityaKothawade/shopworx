@@ -22,26 +22,33 @@
           <v-col cols="12" md="10" sm="8">
             <v-row>
               <v-col class="pb-0">
-                <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
-                  <v-row>
-                 <v-col v-if="item
-                 && item.torque
-                 && item.torque.length !== 0"
-                  cols="12" md="6" sm="6">
-                    <Torqueing :gunname=item.gunname
-                    :title="$t('torqueing')"
-                    :torqueingSuccess=item.successTorque
-                    :torqueingTotal=item.torque.length
-                    :torqueingError=item.errorTorque></Torqueing>
+                <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
+                  <v-card-title>
+                    <strong>{{$t('torqueing')}}</strong>
+                    </v-card-title>
+                  <v-divider></v-divider>
+                  <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                  <v-col class="pa-0" v-if="item
+                  && item.totalnooftorque
+                  && item.totalnooftorque !== 0"
+                    cols="12" md="12" sm="12">
+                      <Torqueing
+                      :nominalTorque=item.nominaltorque
+                      :gunname=item.gunname
+                      :title="$t('torqueing')"
+                      :torqueingSuccess=item.successTorque
+                      :torqueingTotal=item.totalnooftorque
+                      :torqueingError=item.errorTorque></Torqueing>
+                    </v-col>
                   </v-col>
-                </v-row>
-              </v-col>
+              </v-card>
                 <Sop class="mt-4" :title="$t('sop')"
-                :imageList="imageList"></Sop>
+                :imageList="sopList"></Sop>
                 <v-row class="ma-4">
-                <v-btn class="text-none ml-4" color="secondary" :disabled="!moduleBarcode"
-                @click="doneClick">
-                  {{ $t('done') }}
+                <v-btn class="text-none ml-4" color="secondary"
+                :disabled="!moduleBarcode"
+                @click="saveData">
+                  {{ $t('save') }}
                 </v-btn>
                 </v-row>
               </v-col>
@@ -62,6 +69,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import socketioclient from 'socket.io-client';
 import Torqueing from './Torqueing.vue';
@@ -85,9 +93,10 @@ export default {
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [],
+      sopList: [],
       plan: {},
       dialog: false,
+      totalScrews: 0,
     };
   },
   async created() {
@@ -99,7 +108,8 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://10.9.8.82');
+      this.fetchSOPImages();
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -111,46 +121,46 @@ export default {
           }
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
-            if (this.moduleBarcode
-            && noOfScrew
-            < this.torqueMasterDataArr[data.gunname].torque.length) {
+            if (this.packBarcode && noOfScrew
+            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
-              } = this.torqueMasterDataArr[data.gunname].torque[noOfScrew];
-              const obj = {
-                linename: this.linename,
-                machinename: this.machinename,
-                customer: this.plan.customer,
-                model: this.plan.model,
-                variant: this.plan.variant,
-                lineplanid: this.plan.lineplanid,
-                planid: this.plan.planid,
-                parametername,
-                mintorque: +mintorque,
-                maxtorque: +maxtorque,
-                value: data.peaktorque,
-                peakangle: data.peakangle,
-                cycleresult: data.cycleresult,
-                peaktorque: data.peaktorque,
-                torqueresult: data.torqueresult,
-                angleresult: data.angleresult,
-                cycletime: data.cycletime,
-                torquehighlimit: data.torquehighlimit,
-                torquelowlimit: data.torquelowlimit,
-                gunname: data.gunname,
-                barcode: this.moduleBarcode,
-                assetid: this.plan.assetid,
-                timestamp: new Date().getTime(),
-                torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
-              };
-              obj[obj.parametername] = data.peaktorque;
+              } = this.torqueMasterDataArr[data.gunname].torque;
+              const torqueKey = parametername.concat('', noOfScrew);
               if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
+                this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
+                const obj = {
+                  linename: this.linename,
+                  machinename: this.machinename,
+                  customer: this.plan.customer,
+                  model: this.plan.model,
+                  variant: this.plan.variant,
+                  lineplanid: this.plan.lineplanid,
+                  planid: this.plan.planid,
+                  parametername: torqueKey,
+                  mintorque: +mintorque,
+                  maxtorque: +maxtorque,
+                  value: data.peaktorque,
+                  peakangle: data.peakangle,
+                  cycleresult: data.cycleresult,
+                  peaktorque: data.peaktorque,
+                  torqueresult: data.torqueresult,
+                  angleresult: data.angleresult,
+                  cycletime: data.cycletime,
+                  torquehighlimit: data.torquehighlimit,
+                  torquelowlimit: data.torquelowlimit,
+                  gunname: data.gunname,
+                  barcode: this.packBarcode,
+                  assetid: this.plan.assetid,
+                  timestamp: new Date().getTime(),
+                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                };
+                obj[torqueKey] = data.peaktorque;
+                this.torqueAllData.push(obj);
               } else {
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
-              this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-              this.torqueAllData.push(obj);
             }
           }
         }
@@ -161,12 +171,14 @@ export default {
   },
   computed: {
     ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque',
-      'previousMachineStatus']),
+      'previousMachineStatus', 'sopImages']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
+    ...mapMutations('batteryModuleAssembly', ['setLoading']),
     ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
-      'checkPreviousMachineStatus']),
+      'checkPreviousMachineStatus', 'fetchSOPLink', 'getImage']),
     skipClick() {
     },
     async verifyBarcode() {
@@ -191,50 +203,84 @@ export default {
         });
       }
     },
-    async doneClick() {
-      await this.saveAllTorqueData(this.torqueAllData);
-      let payload = {};
-      payload = {
-        planid: this.plan.planid,
-        lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
-        machinename: this.plan.machinename,
-        assetid: this.plan.assetid,
-        linename: this.plan.linename,
-        qualityresult: 'OK',
-        modulebarcode: this.moduleBarcode,
-      };
-      payload = { ...payload, ...this.torqueData };
-      await this.saveBatteryPackAssemblyData(payload);
-      this.moduleBarcode = '';
-      this.torqueData = {};
-      this.torqueAllData = [];
-      this.noOfScrew = 0;
-      this.successTorque = 0;
-      this.errorTorque = 0;
-      this.torqueMasterDataArr = [];
+    async saveData() {
+      if (this.torqueAllData.length >= this.totalScrews) {
+        await this.saveAllTorqueData(this.torqueAllData);
+        let payload = {};
+        payload = {
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          machinename: this.plan.machinename,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          qualityresult: 'OK',
+          modulebarcode: this.moduleBarcode,
+        };
+        payload = { ...payload, ...this.torqueData };
+        const response = await this.saveBatteryPackAssemblyData(payload);
+        this.moduleBarcode = '';
+        this.torqueData = {};
+        this.torqueAllData = [];
+        this.noOfScrew = 0;
+        this.successTorque = 0;
+        this.errorTorque = 0;
+        this.torqueMasterDataArr = [];
+        if (response) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'CREATED_RECORD',
+          });
+        }
+      } else {
+        // all screws not tightened
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'SCREWS_NOT_TIGHTEN',
+        });
+      }
     },
     async getModuleTorque() {
-      await this.fetchTorqueData({
-        machinename: this.machinename, modulename: this.moduleBarcode,
-      });
+      await this.fetchTorqueData(this.plan);
       const torqueList = {};
+      this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {
         if (!torqueList[this.torque[i].gunname]) {
           torqueList[this.torque[i].gunname] = {};
-          torqueList[this.torque[i].gunname].torque = [this.torque[i]];
+          torqueList[this.torque[i].gunname].torque = this.torque[i];
+          torqueList[this.torque[i].gunname].totalnooftorque = +this.torque[i].totalnooftorque;
           torqueList[this.torque[i].gunname].gunname = this.torque[i].gunname;
+          torqueList[this.torque[i].gunname].nominaltorque = this.torque[i].nominaltorque;
           torqueList[this.torque[i].gunname].noOfScrew = 0;
           torqueList[this.torque[i].gunname].successTorque = 0;
           torqueList[this.torque[i].gunname].errorTorque = 0;
-        } else {
-          torqueList[this.torque[i].gunname].torque.push(this.torque[i]);
+          this.totalScrews += +this.torque[i].totalnooftorque;
         }
       }
-      this.torqueMasterData = this.torque;
       this.torqueMasterDataArr = torqueList;
+    },
+    async fetchSOPImages() {
+      this.isLoad = true;
+      await this.fetchSOPLink(this.plan);
+      const sops = [];
+      if (this.sopImages.length) {
+        await Promise.all(this.sopImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      this.sopList = sops;
+      if (this.sopList) {
+        this.isLoad = false;
+      }
     },
   },
 };

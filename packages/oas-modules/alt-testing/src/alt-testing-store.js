@@ -30,7 +30,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'alttestingmaster',
-          query: `?query=linename=="${payload.linename}"&&batterypackbarcode==${payload.batterypackbarcode}`,
+          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"&sortquery=serialno==1`,
         },
         { root: true },
       );
@@ -148,6 +148,17 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
     },
     saveAllTorqueData: async ({ dispatch }, payload) => {
       const created = await dispatch(
