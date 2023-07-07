@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 import _ from 'underscore';
 
 export default ({
@@ -8,12 +9,14 @@ export default ({
     torque: [],
     planning: {},
     previousMachineStatus: {},
+    sopImages: [],
   },
   mutations: {
     setLoading: set('loading'),
     setTorqueData: set('torque'),
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
+    setSOPImages: set('sopImages'),
   },
   actions: {
     fetchTorqueData: async ({ dispatch, commit }, payload) => {
@@ -23,7 +26,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload.machinename}"`,
+          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );
@@ -106,6 +109,29 @@ export default ({
       commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
+    },
+    fetchSOPLink: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setSOPImages', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'filemaster',
+          query: `?query=machinename=="${payload.machinename}"&&partname=="${payload.model}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSOPImages', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getImage: async (a, downloadLink) => {
+      const { data } = await FileService.getInlineImage(downloadLink);
+      return window.URL.createObjectURL(data);
     },
   },
 });

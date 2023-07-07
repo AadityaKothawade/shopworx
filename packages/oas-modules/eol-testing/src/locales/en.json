@@ -4,7 +4,7 @@
   "type": "type",
   "upload": "Upload",
   "view": "View",
-  "cancle": "Cancle",
+  "cancel": "Cancel",
   "download": "Download",
   "print": "Print",
   "parameter": "Parameter",
@@ -17,5 +17,6 @@
   "ng": "NG",
   "okay": "Okay",
   "alert": "Alert",
-  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine"
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
+  "startNewEOLCycle": "Start New Pack"
 }

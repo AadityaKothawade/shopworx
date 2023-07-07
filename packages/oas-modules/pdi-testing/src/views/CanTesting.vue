@@ -11,21 +11,6 @@
                     :indexRef="can1MasterDataKey" :handleFileImport="handleFileImport"
                     :barcode="barcode">
                     </CanTestResult>
-                      <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
-                      <v-card-title>
-                      <strong>{{ 'CAN2' }}</strong>
-                      </v-card-title>
-                      <v-divider></v-divider>
-                    <v-col v-for="key in can2MasterDataKeys" :key="key">
-                      <CanTestResult :canmasters="canMasterData[key]"
-                      :canId="key"
-                      :isFileUploaded="canmasterStatusMap[key] !== undefined"
-                      :testResult="canmasterStatusMap[key]"
-                      :indexRef="key" :handleFileImport="handleFileImport"
-                      :barcode="barcode">
-                      </CanTestResult>
-                    </v-col>
-                    </v-card>
                   </v-card-text>
                 </v-row>
           </v-col>

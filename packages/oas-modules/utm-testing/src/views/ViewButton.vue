@@ -29,7 +29,7 @@
             <v-row class="pl-4 pr-4">
               <v-col class="text-right">
                 <v-btn class="text-none mr-1"
-                @click="showAndCloseView">{{ $t('cancle') }}</v-btn>
+                @click="showAndCloseView">{{ $t('cancel') }}</v-btn>
                 <v-btn class="text-none" color="secondary"
                 @click="printReport">{{ $t('print') }}</v-btn>
               </v-col>

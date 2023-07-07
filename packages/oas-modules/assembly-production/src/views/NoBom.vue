@@ -16,7 +16,7 @@
     </v-flex>
     <v-flex xs12>
       <span class="headline text-none black--text">
-        {{ $t('noBom') }}
+        {{ $t('assemblyProduction.noBom') }}
       </span>
     </v-flex>
   </v-layout>

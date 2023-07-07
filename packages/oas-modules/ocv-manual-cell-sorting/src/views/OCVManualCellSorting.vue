@@ -6,7 +6,9 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col>
+          <v-col cols="3" md="2" sm="4">
+          </v-col>
+          <v-col cols="12" md="10" sm="8">
             <v-row v-if="cellSortingList">
               <OCVManualCellSortingTable :selectedModule="selectedItem"
               :cellSortingList="cellSortingList"
@@ -45,7 +47,7 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      cellCountPerModule: 36,
+      cellCountPerModule: 16,
       selectedItem: {},
       isConnectedToDevice: false,
     };

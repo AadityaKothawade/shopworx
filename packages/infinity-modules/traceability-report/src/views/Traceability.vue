@@ -14,7 +14,7 @@
               v-model="productCode"
               required
               ref="productInput"
-              :label="$t('productCode')"
+              :label="$t('traceabilityReport.productCode')"
               @change="setTraceabilityData(null)"
               @keyup.enter="fetchTraceabilityData(productCode)"
               @keyup.tab="fetchTraceabilityData(productCode)"
@@ -27,7 +27,7 @@
               @click="fetchTraceabilityData(productCode)"
               :disabled="!productCode"
             >
-              {{$t('search')}}
+              {{$t('traceabilityReport.search')}}
             </v-btn>
           </v-col>
           <v-col cols="1">
@@ -37,7 +37,7 @@
               @click="reset"
               :disabled="!productCode"
             >
-              {{$t('reset')}}
+              {{$t('traceabilityReport.reset')}}
             </v-btn>
           </v-col>
           <v-spacer></v-spacer>
@@ -49,7 +49,7 @@
               :disabled="traceabilityData === null"
             >
               <v-icon left>mdi-file-pdf</v-icon>
-              {{$t('download')}}
+              {{$t('traceabilityReport.download')}}
             </v-btn>
           </v-col>
         </v-row>
@@ -82,19 +82,25 @@
                     height="52"
                   />
                 </v-col>
-                <v-col cols="3" >
+                <v-col cols="2" >
                   <div style="margin-top: 20px;">
-                    <b> {{ $t('productCode') }} </b>: {{ productCode }}
+                    <b> {{ $t('traceabilityReport.productCode') }} </b>: {{ productCode }}
                   </div>
                 </v-col>
                 <v-col cols="3" >
                   <div style="margin-top: 20px;">
-                    <b> {{ $t('model') }} </b>: {{ traceabilityData.model }}
+                    <b> {{ $t('traceabilityReport.part') }} </b>: {{ productCode }}
                   </div>
                 </v-col>
                 <v-col cols="3" >
                   <div style="margin-top: 20px;">
-                    <b> {{ $t('customer') }} </b>: {{ traceabilityData.customer }}
+                    <b> {{ $t('traceabilityReport.model') }} </b>: {{ traceabilityData.model }}
+                  </div>
+                </v-col>
+                <v-col cols="2" >
+                  <div style="margin-top: 20px;">
+                    <b> {{ $t('traceabilityReport.customer') }}
+                    </b>: {{ traceabilityData.customer }}
                   </div>
                 </v-col>
               </v-row>

@@ -6,16 +6,16 @@
     <v-card-text>
       <v-row class="primary white--text subtitle-1">
         <v-col cols="6">
-          {{ $t('parameter') }}
+          {{ $t('checklist.parameter') }}
         </v-col>
         <v-col>
-          {{ $t('standards') }}
+          {{ $t('checklist.standards') }}
         </v-col>
         <v-col>
-          {{ $t('acceptanceCriteria') }}
+          {{ $t('checklist.acceptanceCriteria') }}
         </v-col>
         <v-col>
-          {{ $t('value') }}
+          {{ $t('checklist.value') }}
         </v-col>
       </v-row>
     </v-card-text>
@@ -44,7 +44,7 @@
                         dense
                         v-model="item.value"
                         required
-                        :label="$t('value')"
+                        :label="$t('checklist.value')"
                         :rules="textRules"
                         class="inputClass"
                       ></v-text-field>
@@ -70,7 +70,7 @@
                 @click="saveData();"
                 :disabled="!isValid"
               >
-                {{ $t('saveChecklist') }}
+                {{ $t('checklist.saveChecklist') }}
               </v-btn>
             </v-col>
           </v-row>

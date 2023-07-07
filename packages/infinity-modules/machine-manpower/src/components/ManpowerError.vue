@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" align="center">
         <span class="headline">
-          {{ $t('manpower.errorFetching') }}
+          {{ $t('machineManpower.errorFetching') }}
         </span>
       </v-col>
       <v-col cols="12" align="center">
@@ -22,7 +22,7 @@
           class="text-none"
           @click="getManpowers"
         >
-          {{ $t('manpower.retry') }}
+          {{ $t('machineManpower.retry') }}
         </v-btn>
       </v-col>
     </v-row>

@@ -120,6 +120,7 @@ export default {
         } else if (error.name === 'StreamApiNotSupportedError') {
           this.emit = 'browser seems to be lacking features';
         }
+        console.log(this.emit);
       } finally {
         // hide loading indicator
       }

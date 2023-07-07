@@ -42,6 +42,8 @@ export default {
     } else {
       this.resetConfig();
     }
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
     this.setExtendedHeader(true);
     this.loading = false;
   },
@@ -50,6 +52,9 @@ export default {
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('checklist', [
       'fetchChecklistist',
+    ]),
+    ...mapActions('helper', [
+      'getSchemaAndLabel',
     ]),
     refreshChecklist() {
       this.fetchChecklist();
