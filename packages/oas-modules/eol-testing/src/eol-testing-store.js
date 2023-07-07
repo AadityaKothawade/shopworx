@@ -14,19 +14,18 @@ export default ({
     setLoading: set('loading'),
     setCanmasters: set('canmasters'),
     setFileData: set('fileData'),
-    setCantestresult: set('cantestresult'),
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
-    fetchCamsMasters: async ({ dispatch, commit }) => {
+    fetchCamsMasters: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setCanmasters', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: '?query=isactive==true&sortquery=createdTimestamp==1',
+          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
         },
         { root: true },
       );
@@ -36,24 +35,6 @@ export default ({
         return true;
       }
       commit('setLoading', false);
-      return false;
-    },
-    saveEOLRecordsData: async ({ dispatch, commit }, { payload }) => {
-      commit('setLoading', true);
-      commit('setCantestresult', []);
-      const records = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'cantestresult',
-          payload,
-        },
-        { root: true },
-      );
-      if (records) {
-        commit('setCantestresult', records);
-        commit('setLoading', false);
-        return true;
-      }
       return false;
     },
     postFileData: async ({ commit, dispatch }, { filePayload }) => {
@@ -125,6 +106,17 @@ export default ({
       commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
+    },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
     },
   },
 });

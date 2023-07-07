@@ -6,7 +6,9 @@
     <v-card>
       <v-card-text>
         <v-row>
-          <v-col cols="12" md="12" sm="12">
+          <v-col cols="3" md="2" sm="4" style="border-right:1px;">
+          </v-col>
+          <v-col cols="12" md="10" sm="8">
             <v-row>
               <v-col cols="12">
                 <v-card class="pa-1">
@@ -38,7 +40,7 @@
                       </v-col>
                     </v-row>
                     <v-row class="mt-3">
-                      <v-col cols="3" class="pa-0">
+                      <v-col cols="3" class="pa-3">
                         <v-btn class="text-none mt-2" color="secondary" @click="newCycle">
                           {{ $t('newCycle') }}
                         </v-btn>

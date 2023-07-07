@@ -35,7 +35,7 @@
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn v-if="item.status === 'notStarted'"
-      small color="secondary" @click="startPlan(item._id)">
+      small color="secondary" @click="startPlan({id: item._id, key: 'machinename', machinename})">
         <v-icon left small>mdi-play</v-icon>
         Start Plan
       </v-btn>

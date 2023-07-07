@@ -28,23 +28,22 @@ export default ({
       }
       return false;
     },
-    fetchCellSortingList: async ({ dispatch, commit }, { machinename, startDate, endDate }) => {
+    fetchCellSortingList: async ({ dispatch, commit }, { queryParam }) => {
       commit('setLoading', true);
       commit('setCellSortingList', []);
       const records = await dispatch(
         'element/getRecordsByTags',
         {
           elementName: 'ocv',
-          queryParam: `?query=machinename=="${machinename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`,
-          request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult'] },
+          queryParam,
+          request: { tags: ['date', 'datetime', 'machinename', 'cellbarcode', 'gear', 'gearrange', 'voltage', 'resistance', 'judgementresult', 'ncvoltage', 'kvalue', 'gearngtype', 'ismanual'] },
         },
         { root: true },
       );
       if (records && records.results && records.results.length) {
         const cellSortingData = records.results;
         commit('setCellSortingList', cellSortingData);
-        commit('setLoading', false);
-        return true;
+        return records;
       }
       commit('setLoading', false);
       return false;
