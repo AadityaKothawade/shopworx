@@ -347,7 +347,7 @@ export default {
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
       const {
-        isprodution,
+        isproduction,
         isdowntime,
         isrejection,
         sequence,
@@ -372,7 +372,7 @@ export default {
           productcode: this.productCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
-          isprodution,
+          isproduction,
           isdowntime,
           isrejection,
           sequence,

@@ -245,11 +245,12 @@ export default {
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
       const {
-        isprodution,
+        isproduction,
         isdowntime,
         isrejection,
         sequence,
       } = this.machineDetails;
+      debugger;
       const clRecord = await this.saveData({
         plan: this.selectedPlan,
         code: this.productCode,
@@ -270,7 +271,7 @@ export default {
           productcode: this.productCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
-          isprodution,
+          isproduction,
           isdowntime,
           isrejection,
           sequence,
