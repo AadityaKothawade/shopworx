@@ -26,7 +26,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );

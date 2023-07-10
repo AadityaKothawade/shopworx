@@ -28,10 +28,10 @@
               <v-col style="width:100%">
                 <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
                   <v-card-title>
-                    <strong>{{$t('torqueing')}}</strong>
+                    <h3>{{$t('torqueing')}}</h3>
                     </v-card-title>
                   <v-divider></v-divider>
-                <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
                  <v-col class="pa-0" v-if="item
                  && item.totalnooftorque
                  && item.totalnooftorque !== 0"
@@ -46,13 +46,17 @@
                   </v-col>
                 </v-col>
                 </v-card>
-                <v-card class="pa-1" v-if="childPartData.length !== 0">
-                  <v-row>
-                    <v-col v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
+                <v-card class="pa-1 mt-2" v-if="packbarcode && childPartData.length !== 0">
+                  <v-card-title>
+                    <h3>{{$t('childPart')}}</h3>
+                    </v-card-title>
+                  <v-divider></v-divider>
+                    <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
+                      <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
                       <ChildPart :title="$t('childPart')"
-                      :childPartData="childPartData"></ChildPart>
+                      :item="item"></ChildPart>
+                      </v-col>
                     </v-col>
-                  </v-row>
                 </v-card>
                 <Sop class="mt-4" :title="$t('sop')"
                 :imageList="sopList"></Sop>
@@ -309,8 +313,8 @@ export default {
     printData() {
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.machinename);
-      await this.fetchChildPartData(this.machinename);
+      await this.fetchTorqueData(this.plan);
+      await this.fetchChildPartData(this.plan);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
       await this.childPartMasterData.forEach((element) => {

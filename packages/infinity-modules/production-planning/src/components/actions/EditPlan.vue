@@ -247,7 +247,7 @@
                       <v-text-field
                         :label="$t('planning.quantity')"
                         type="number"
-                        :disabled="saving || inProgress"
+                        :disabled="saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-package-variant-closed"
                         outlined
