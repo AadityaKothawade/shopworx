@@ -3,7 +3,7 @@
     <v-row>
           <v-col cols="12" md="12" sm="12">
                 <v-row>
-                  <v-card-text>
+                  <v-card-text v-if="can1MasterDataKey">
                     <CanTestResult :canmasters="canMasterData[can1MasterDataKey]"
                     :canId="can1MasterDataKey"
                     :isFileUploaded="canmasterStatusMap[can1MasterDataKey] !== undefined"
@@ -11,6 +11,9 @@
                     :indexRef="can1MasterDataKey" :handleFileImport="handleFileImport"
                     :barcode="barcode">
                     </CanTestResult>
+                  </v-card-text>
+                  <v-card-text class="mt-2" v-if="!can1MasterDataKey">
+                    No CAN Master
                   </v-card-text>
                 </v-row>
           </v-col>
@@ -37,8 +40,7 @@ export default {
   },
   data() {
     return {
-      can1MasterDataKey: {},
-      can2MasterDataKeys: [],
+      can1MasterDataKey: '',
     };
   },
   async created() {
@@ -46,8 +48,6 @@ export default {
     Object.values(sortedKeys).forEach((value, index) => {
       if (index === 0) {
         this.can1MasterDataKey = value;
-      } else {
-        this.can2MasterDataKeys.push(value);
       }
     });
   },

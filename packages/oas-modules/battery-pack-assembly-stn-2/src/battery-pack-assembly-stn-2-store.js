@@ -30,7 +30,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'bom',
-          query: `?query=machinename=="${payload}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );
@@ -52,7 +52,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );
