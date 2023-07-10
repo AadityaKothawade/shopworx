@@ -311,6 +311,8 @@
     "processDashboard": "Live Process",
     "machineStatusDashboard": "Machine Status Dashboard",
     "multisiteDashboard": "Multisite Dashboard",
+    "vistaProductionDashboard": "Production Dashboard",
+    "vistaUtilityDashboard": "Utility Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",

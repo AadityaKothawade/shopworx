@@ -148,7 +148,7 @@ export default {
   },
   methods: {
     ...mapActions('report', ['executeReport']),
-    ...mapActions('managementTrendDashboard', ['getShifts', 'getBatches']),
+    ...mapActions('vistaUtilityDashboard', ['getShifts', 'getBatches']),
     async fetchData() {
       const response = await this.fetchReport('monthoeewidget', 'month');
       if (response) {

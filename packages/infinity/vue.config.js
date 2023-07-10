@@ -5,14 +5,16 @@ module.exports = {
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://10.153.219.10/server',
+        // target: 'http://192.168.1.211/server',
+        // target: 'http://192.168.1.211/server',
+        target: 'http://192.168.1.39/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
       '/assets': {
-        target: 'http://10.153.219.10/assets',
+        target: 'http://192.168.1.39/assets',
         changeOrigin: true,
         pathRewrite: {
           '^/assets': '',
@@ -26,7 +28,7 @@ module.exports = {
         },
       },
       '/sse': {
-        target: 'http://10.153.219.10/sse',
+        target: 'http://192.168.1.39/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',

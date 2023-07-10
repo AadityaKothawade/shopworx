@@ -1,7 +1,7 @@
 <template>
   <div>
     <portal to="dashboard-title">
-      M78 DEBONING TREND DASHBOARD
+      {{ $t('utilityDashboard.title') }}
     </portal>
     <v-container
       fluid
@@ -14,93 +14,6 @@
     >
       <div
         :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`"
-        v-if="selectedScreen.value === 'first'"
-      >
-        <v-row
-          no-gutters
-          class="rowheight"
-          style="margin: 0px -5px 10px;"
-        >
-          <v-col cols="4" style="padding: 0 5px;">
-            <ProductionTrend
-              :scale="scale"
-              trendType="week"
-              title="Production Trend This Week"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <YieldTrend
-              :scale="scale"
-              trendType="week"
-              title="Yield This Week"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <CapacityUtilisationTrend
-              :scale="scale"
-              trendType="week"
-              title="Capacity Utilisation This Week"
-            />
-          </v-col>
-        </v-row>
-        <v-row
-          no-gutters
-          class="rowheight"
-          style="margin: 0px -5px 10px;"
-        >
-          <v-col cols="4" style="padding: 0 5px;">
-            <ProductionTrend
-              :scale="scale"
-              trendType="month"
-              title="Production Trend This Month"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <YieldTrend
-              :scale="scale"
-              trendType="month"
-              title="Yield This Month"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <CapacityUtilisationTrend
-              :scale="scale"
-              trendType="month"
-              title="Capacity Utilisation This Month"
-            />
-          </v-col>
-        </v-row>
-        <v-row
-          no-gutters
-          class="rowheight"
-          style="margin: 0px -5px 0px;"
-        >
-          <v-col cols="4" style="padding: 0 5px;">
-            <ProductionTrend
-              :scale="scale"
-              trendType="year"
-              title="Production Trend This Year"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <YieldTrend
-              :scale="scale"
-              trendType="year"
-              title="Yield This Year"
-            />
-          </v-col>
-          <v-col cols="4" style="padding: 0 5px;">
-            <CapacityUtilisationTrend
-              :scale="scale"
-              trendType="year"
-              title="Capacity Utilisation This Year"
-            />
-          </v-col>
-        </v-row>
-      </div>
-      <div
-        :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`"
-        v-else
       >
         <v-row
           no-gutters
@@ -206,9 +119,6 @@ import {
   mapMutations,
 } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
-import ProductionTrend from '../components/widgets/ProductionTrend.vue';
-import CapacityUtilisationTrend from '../components/widgets/CapacityUtilisationTrend.vue';
-import YieldTrend from '../components/widgets/YieldTrend.vue';
 import OEE from '../components/widgets/OEE.vue';
 import OEETrend from '../components/widgets/OEETrend.vue';
 import Energy from '../components/widgets/Energy.vue';
@@ -233,9 +143,6 @@ export default {
     };
   },
   components: {
-    ProductionTrend,
-    CapacityUtilisationTrend,
-    YieldTrend,
     OEE,
     OEETrend,
     Energy,
@@ -263,7 +170,6 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
-    ...mapState('managementTrendDashboard', ['selectedScreen']),
 
     logoName() {
       return this.$vuetify.theme.dark
@@ -296,7 +202,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHomeButton']),
-    ...mapActions('managementTrendDashboard', ['setLoading', 'getServerTime']),
+    ...mapActions('vistaUtilityDashboard', ['setLoading', 'getServerTime']),
     ...mapActions('user', ['getMe']),
     onResize() {
       const winHeight = window.innerHeight;

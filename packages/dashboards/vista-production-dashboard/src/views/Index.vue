@@ -27,7 +27,7 @@ export default {
   created() {},
   beforeDestroy() {},
   computed: {
-    ...mapState('realtimeStatusDashboard', ['loading']),
+    ...mapState('vistaUtilityDashboard', ['loading']),
   },
   methods: {},
 };

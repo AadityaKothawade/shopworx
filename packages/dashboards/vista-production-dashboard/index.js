@@ -1,5 +1,5 @@
-import routes from './src/management-dashboard-routes';
-import store from './src/management-dashboard-store';
+import routes from './src/production-dashboard-routes';
+import store from './src/production-dashboard-store';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/d');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('managementTrendDashboard', store);
+    options.store.registerModule('vistaProductionDashboard', store);
     loadLocaleMessages(options.i18n);
   },
 };
