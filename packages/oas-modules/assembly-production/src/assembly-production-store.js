@@ -100,6 +100,22 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        let planArray = records.filter((plan) => plan.status === 'inProgress').map((plan) => plan.planid);
+        if (planArray && planArray.length) {
+          planArray = `{${planArray.toString()}}`;
+          const productionData = await dispatch('getReportData', planArray);
+          records.forEach((plan) => {
+            plan.isComplete = false;
+            productionData.forEach((prod) => {
+              if (plan.planid === prod.planid) {
+                plan.produced = prod.qty;
+                if (plan.plannedquantity <= plan.produced) {
+                  plan.isComplete = true;
+                }
+              }
+            });
+          });
+        }
         commit('setPlans', records);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setLoading', false);
@@ -107,6 +123,27 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+    getReportData: async ({ dispatch, rootState }, planArray) => {
+      const { activeSite } = rootState.user;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
+      const data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'assemblyoasproduction',
+          payload: {
+            siteid: activeSite,
+            planFilter: planArray,
+            lineFilter: selectedAsset,
+            machineVal: selectedSubAsset,
+          },
+        },
+        { root: true },
+      );
+      if (data) {
+        return JSON.parse(data);
+      }
+      return null;
     },
     startPlan: async ({
       rootState,

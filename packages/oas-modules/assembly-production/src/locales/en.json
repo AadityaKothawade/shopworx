@@ -7,6 +7,7 @@
     "scanComplete": "Scan Complete.",
     "nextPart": "Next part to scan",
     "childPartCode": "Child Part Code",
+    "checklist": "Checklist",
     "save": "Save",
     "clear": "Clear",
     "remove": "Remove",
@@ -20,6 +21,7 @@
     "action": "Action",
     "startPlan": "Start Plan",
     "stopPlan": "Stop Plan",
+    "produced": "Produced",
     "noBom": "No BOM found for selected station and part!",
     "success": {
       "recordCreated": "Records created successfully.",
