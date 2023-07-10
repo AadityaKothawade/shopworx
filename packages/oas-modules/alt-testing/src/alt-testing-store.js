@@ -30,7 +30,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'alttestingmaster',
-          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"&sortquery=serialno==1`,
+          query: `?query=model=="${payload.model}"&sortquery=serialno==1`,
         },
         { root: true },
       );
@@ -134,7 +134,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );

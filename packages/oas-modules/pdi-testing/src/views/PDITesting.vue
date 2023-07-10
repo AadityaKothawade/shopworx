@@ -16,12 +16,15 @@
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
             <pre><strong>{{ plan.moduledescription }}</strong></pre>
-            <div class="mt-4"><span><strong>{{ $t('printLabel') }}</strong></span></div>
-                <v-btn class="text-none mt-2" color="secondary" @click="printData">
-                  {{ $t('print') }}
-                </v-btn>
+            <div class="mt-4" >
+                <span><strong>{{ $t('printLabel') }}</strong></span>
+            </div>
+              <v-btn :disabled="!batterypackbarcode"
+              class="text-none mt-2" color="secondary" @click="printData">
+                {{ $t('print') }}
+              </v-btn>
           </v-col>
-          <v-col cols="12" md="10" sm="8">
+          <v-col cols="12" md="10" sm="8" v-if="batterypackbarcode">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>

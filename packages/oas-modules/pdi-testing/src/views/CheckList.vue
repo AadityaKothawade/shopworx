@@ -20,7 +20,7 @@
                         <v-row class="mb-0 mt-2 pb-0 pt-0"
                         v-for="(item, index) in PDICheckListMaster"
                         :key="index">
-                        <v-col cols="12">
+                        <v-col>
                             <v-row>
                             <v-col cols="1" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong>{{ index+1 }}</strong>
@@ -28,11 +28,11 @@
                             <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                                 <strong>{{ item.parameter }}</strong>
                             </v-col>
-                            <v-col v-if="item.specification" cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0"
+                            v-if="item.specification">
                                 <strong
-                                v-for="(specification, indexDesc) in item.specification.split('|')"
-                                :key="index+'specification'+indexDesc">
-                                {{ specification }}</strong>
+                                v-for="(description, indexDesc) in item.specification.split('|')"
+                                :key="index+'description'+indexDesc">{{ description}}</strong>
                             </v-col>
                             <v-col v-else cols="3" class="mb-0 mt-0 pt-0"></v-col>
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
@@ -41,14 +41,16 @@
                             <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
                               <v-switch class="mb-0 mt-0 pb-0 pt-0"
                               v-if="item.inputtype === 'Radio'"
-                              v-model="item.status" inset></v-switch>
-                              <v-text-field class="v-text-width mr-3"
-                              v-if="item.inputtype === 'Text'" v-model="item.status"
+                              v-model="item.remark" inset></v-switch>
+                              <v-textarea class="v-text-width mr-3"
+                              v-if="item.inputtype === 'Text'" v-model="item.remark"
                               outlined dense>
-                              </v-text-field>
+                              </v-textarea>
                             </v-col>
                             </v-row>
-                            <v-divider></v-divider>
+                            <v-row>
+                              <v-divider></v-divider>
+                            </v-row>
                         </v-col>
                         </v-row>
                     </v-col>
