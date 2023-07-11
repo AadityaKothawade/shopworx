@@ -191,7 +191,6 @@ export default {
   methods: {
     ...mapActions('assembly-production', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
     itemRowBackground(item) {
-      debugger;
       if (item.isComplete) {
         return 'planCompleteClass';
       }

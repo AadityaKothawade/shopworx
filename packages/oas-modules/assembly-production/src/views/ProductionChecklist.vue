@@ -250,7 +250,6 @@ export default {
         isrejection,
         sequence,
       } = this.machineDetails;
-      debugger;
       const clRecord = await this.saveData({
         plan: this.selectedPlan,
         code: this.productCode,

@@ -288,6 +288,7 @@ export default ({
         const cycleTimeData = await dispatch('fetchCycletimeEntry', {
           machineName: firstMac.machinename,
           productCode,
+          planId: plan.planid,
         });
         if (cycleTimeData && cycleTimeData.length) {
           const { cyclestarttime } = cycleTimeData[0];
