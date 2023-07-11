@@ -234,6 +234,7 @@ export default {
           if (response) {
             this.moduleCheckPointdata = [];
             this.selectedModuleItem = {};
+            this.packbarcode = '';
             this.setAlert({
               show: true,
               type: 'success',
