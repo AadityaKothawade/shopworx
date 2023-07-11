@@ -280,7 +280,7 @@ export default {
             }
           });
         });
-        if (invalidModuleList !== []) {
+        if (invalidModuleList.length !== 0) {
           let errorMessage = '';
           if (invalidModuleList.length === 1) {
             errorMessage = `${invalidModuleList} is invalid module`;
