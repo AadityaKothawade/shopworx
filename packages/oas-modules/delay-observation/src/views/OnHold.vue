@@ -133,9 +133,9 @@
                   <v-list-item-title>
                     {{ selectedReason.item.reason }}
                   </v-list-item-title>
-                  <v-list-item-subtitle
-                    v-text="selectedReason.item.reasoncode"
-                  ></v-list-item-subtitle>
+                  <v-list-item-subtitle>
+                    {{ selectedReason.item.reasoncode }}
+                  </v-list-item-subtitle>
                 </v-list-item-content>
               </template>
             </v-autocomplete>
@@ -185,14 +185,35 @@
           </template>
           <!-- eslint-disable-next-line -->
           <template #item.actions="{ item, index }">
-            <v-btn
-              small
-              color="secondary"
-              @click="acknowledge(item)"
-            >
-              <v-icon left small>mdi-cancel</v-icon>
-              {{ $t('delayObservation.closeIssue') }}
-            </v-btn>
+            <v-flex v-if="item.status === 'inProgress'">
+              <v-btn
+                small
+                color="secondary"
+                @click="acknowledge(item)"
+              >
+                <v-icon left small>mdi-check</v-icon>
+                {{ $t('delayObservation.closeIssue') }}
+              </v-btn>
+              <v-btn
+                small
+                color="primary"
+                @click="selectedRecord = item; updateRecord(true);"
+                class="ml-1"
+              >
+                <v-icon left small>mdi-clock</v-icon>
+                {{ $t('delayObservation.holdIssue') }}
+              </v-btn>
+            </v-flex>
+            <v-flex v-else>
+              <v-btn
+                small
+                color="warning"
+                @click="selectedRecord = item; resumeHold(item)"
+              >
+                <v-icon left small>mdi-play</v-icon>
+                {{ $t('delayObservation.resumeIssue') }}
+              </v-btn>
+            </v-flex>
           </template>
         </v-data-table>
       </v-card-text>
@@ -220,7 +241,7 @@
           </v-btn>
           <v-btn
             color="primary"
-            @click="updateRecord"
+            @click="updateRecord(false)"
           >
           {{ $t('delayObservation.update') }}
           </v-btn>
@@ -338,7 +359,10 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
-      await this.fetchOnHoldData(this.productCode);
+      await this.fetchOnHoldData({
+        productCode: this.productCode,
+        planId: this.selectedPlan.planid,
+      });
     },
     async updateRework(value) {
       if (value === null) {
@@ -348,6 +372,69 @@ export default {
     async updateFgCode(value) {
       if (value === null) {
         await this.fetchHoldReasons(value);
+      }
+    },
+    async resumeHold(item) {
+      await this.updateRecord(false);
+      await this.getServerTime();
+      const payload = item;
+      // eslint-disable-next-line no-underscore-dangle
+      delete payload._id;
+      delete payload.breakName;
+      delete payload.createdTimestamp;
+      delete payload.customerId;
+      delete payload.date;
+      delete payload.day;
+      delete payload.displayHour;
+      delete payload.endtime;
+      delete payload.duration;
+      delete payload.acknowledgement;
+      delete payload.elementId;
+      delete payload.elementName;
+      delete payload.holidayName;
+      delete payload.hour;
+      delete payload.hourlyAvailableTime;
+      delete payload.hourlyBreakTime;
+      delete payload.isBreak;
+      delete payload.isHoliday;
+      delete payload.modifiedtimestamp;
+      delete payload.month;
+      delete payload.questions;
+      delete payload.remark;
+      delete payload.shiftAvailableTime;
+      delete payload.shiftBreakTime;
+      delete payload.shiftHour;
+      delete payload.shiftName;
+      delete payload.siteId;
+      delete payload.userId;
+      delete payload.week;
+      delete payload.year;
+      delete payload.timestamp;
+
+      payload.starttime = new Date(this.serverTime).getTime();
+      payload.timestamp = new Date(this.serverTime).getTime();
+      payload.status = 'inProgress';
+      const ohRecord = await this.createRecord({
+        elementName: 'onhold',
+        payload,
+      });
+      if (ohRecord) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'recordCreated',
+        });
+        await this.fetchOnHoldData({
+          productCode: this.productCode,
+          planId: this.selectedPlan.planid,
+        });
+        this.reset();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'recordCreationError',
+        });
       }
     },
     async save() {
@@ -392,7 +479,10 @@ export default {
           type: 'success',
           message: 'recordCreated',
         });
-        await this.fetchOnHoldData(this.productCode);
+        await this.fetchOnHoldData({
+          productCode: this.productCode,
+          planId: this.selectedPlan.planid,
+        });
         this.reset();
       } else {
         this.setAlert({
@@ -403,7 +493,6 @@ export default {
       }
     },
     reset() {
-      this.productCode = '';
       this.selectedFGcode = null;
       this.selectedRework = null;
       this.selectedReason = null;
@@ -413,14 +502,18 @@ export default {
       this.selectedRecord = item;
       this.dialog = true;
     },
-    async updateRecord() {
+    async updateRecord(isHold) {
       const updated = await this.updateOnHoldRecordById({
         rec: this.selectedRecord,
         ack: this.acknowledgement,
+        isHold,
       });
       if (updated) {
         this.dialog = false;
-        await this.fetchOnHoldData(this.productCode);
+        await this.fetchOnHoldData({
+          productCode: this.productCode,
+          planId: this.selectedPlan.planid,
+        });
       }
     },
   },

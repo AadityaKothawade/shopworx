@@ -159,7 +159,7 @@ export default {
         width: 100%;
         border-collapse: collapse;
       }
-      
+
       td, th {
         text-align: left;
         padding: 8px;
@@ -319,7 +319,6 @@ export default {
       }
     },
     async saveNGTracking(ngtrackers) {
-      debugger;
       const payload = [];
       ngtrackers.forEach((value) => {
         payload.push({
