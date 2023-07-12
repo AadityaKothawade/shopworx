@@ -12,7 +12,7 @@
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
-                @change="getModule()">
+                @change="verifyBarcode()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -91,6 +91,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -128,8 +129,8 @@ export default {
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
-              packbarcode: this.moduleBarCode.packbarcode,
-              modulebarcode: this.moduleBarCode.modulebarcode,
+              packbarcode: this.previousMachineStatus.packbarcode,
+              modulebarcode: this.previousMachineStatus.modulebarcode,
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
@@ -170,12 +171,13 @@ export default {
   },
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
-      'planning', 'moduleStatusList']),
+      'planning', 'moduleStatusList', 'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules']),
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
+      'checkPreviousMachineStatus']),
     getData() {
       this.moduleList = [];
       this.moduleCheckPointList.forEach((element, i) => {
@@ -185,12 +187,42 @@ export default {
         });
       });
       const selectModule = this.moduleList.find(
-        (module) => module.modulename === this.moduleBarCode.modulename,
+        (module) => module.modulename === this.previousMachineStatus.modulename,
       );
       if (selectModule !== undefined) {
         this.moduleCheckPointdata = [];
         this.isComplete = false;
         this.selectedModuleItem = selectModule;
+      }
+    },
+    async verifyBarcode() {
+      let {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      // TODO remove below 3 lines
+      previousmachinename = previousmachinename || 'Cell Scanning';
+      barcodekey = barcodekey || 'modulebarcode';
+      elementname = elementname || 'moduleassemblycellscanning';
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.modulebarcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        await this.fetchModuleCheckPointList({
+          linename: this.previousMachineStatus.linename,
+          customer: this.previousMachineStatus.customer,
+          variant: this.previousMachineStatus.variant,
+        });
+        this.getData();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
       }
     },
     async saveData() {
