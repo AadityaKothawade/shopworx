@@ -86,6 +86,7 @@ export default {
       plan: {},
       dialog: false,
       isConnectedToDevice: false,
+      dayThreshold: 10,
     };
   },
   async created() {
@@ -196,18 +197,15 @@ export default {
       }
     },
     async verifyBarcode() {
-      let {
+      const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
-      // TODO remove below 3 lines
-      previousmachinename = previousmachinename || 'Cell Scanning';
-      barcodekey = barcodekey || 'modulebarcode';
-      elementname = elementname || 'moduleassemblycellscanning';
       await this.checkPreviousMachineStatus({
         elementName: elementname,
         machinename: previousmachinename,
         key: barcodekey,
         barcode: this.modulebarcode,
+        fromdate: this.getFromDate(),
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         await this.fetchModuleCheckPointList({
@@ -334,6 +332,16 @@ export default {
     },
     async handleVoltage(index) {
       this.changeValueIndex = index;
+    },
+    getFromDate() {
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - this.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      return +`${today.getFullYear()}${month}${date}`;
     },
   },
 };
