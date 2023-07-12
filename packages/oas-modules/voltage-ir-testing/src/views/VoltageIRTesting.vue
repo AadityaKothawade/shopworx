@@ -219,7 +219,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+          message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
         });
       }
     },
