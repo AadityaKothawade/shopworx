@@ -17,12 +17,12 @@ export default ({
     fetchPlans: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPlans', []);
-      const { key, value } = payload;
+      const { key, value, linename } = payload;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=${key}=="${value}"%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
+          query: `?query=linename=="${linename}"%26%26${key}=="${value}"%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
         },
         { root: true },
       );
@@ -40,9 +40,10 @@ export default ({
       rootState,
       commit,
       dispatch,
-    }, { id, key, machinename }) => {
+    }, payload) => {
       const { plans } = state;
       const { serverTime } = rootState.helper;
+      const { id } = payload;
       const inProgressPlans = plans.find((plan) => plan.status === 'inProgress');
       if (inProgressPlans) {
         commit('helper/setAlert', {
@@ -73,7 +74,7 @@ export default ({
           }, {
             root: true,
           });
-          await dispatch('fetchPlans', { key, value: machinename });
+          await dispatch('fetchPlans', payload);
         } else {
           commit('helper/setAlert', {
             show: true,
@@ -85,8 +86,10 @@ export default ({
         }
       }
     },
-    completePlan: async ({ rootState, commit, dispatch }, id) => {
-      const { assetKey, selectedAsset, serverTime } = rootState.helper;
+    completePlan: async ({ rootState, commit, dispatch }, payload) => {
+      const { serverTime } = rootState.helper;
+      const { id } = payload;
+      debugger;
       const records = await dispatch(
         'element/updateRecordById',
         {
@@ -107,7 +110,7 @@ export default ({
         }, {
           root: true,
         });
-        await dispatch('fetchPlans', { key: assetKey, value: selectedAsset });
+        await dispatch('fetchPlans', payload);
       } else {
         commit('helper/setAlert', {
           show: true,

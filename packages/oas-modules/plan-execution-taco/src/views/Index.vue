@@ -76,7 +76,7 @@ export default {
     ...mapActions('plan-execution-taco', ['fetchPlans']),
     ...mapMutations('plan-execution-taco', []),
     async refershPlan() {
-      this.fetchPlans({ key: 'machinename', value: this.machinename });
+      this.fetchPlans({ key: 'machinename', value: this.machinename, linename: this.linename });
     },
   },
   watch: {},
