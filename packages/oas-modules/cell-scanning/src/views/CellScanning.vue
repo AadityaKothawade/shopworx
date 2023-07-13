@@ -370,9 +370,15 @@ export default {
             await this.updateCellBarcodeList(packbarcode);
           } else {
             this.latestBarcode.moduleorder = 0;
-            await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);
-            await this.updateCellBarcodeStatus(this.latestBarcode.packbarcodestring);
-            this.reset();
+            if (this.moduleList.length === 1) {
+              await this.updateInProgressBarcode(packbarcode);
+              await this.updateCellBarcodeStatus(packbarcode);
+              this.reset();
+            } else {
+              await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);
+              await this.updateCellBarcodeStatus(this.latestBarcode.packbarcodestring);
+              this.reset();
+            }
           }
         } else {
           this.setAlert({
@@ -502,17 +508,23 @@ export default {
       return newString.concat(current);
     },
     createPackNo(no) {
+      let isChange = false;
       for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
         const temp = this.batteryPackMaster[i];
         const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
         if (temp.firstpackno <= +no && temp.lastpackno >= +no) {
           no = this.getNumber(6, +no);
+          isChange = true;
           break;
         } else if (previous.lastpackno < +no && temp.firstpackno >= +no) {
           no = +temp.firstpackno;
           no = this.getNumber(6, +no);
+          isChange = true;
           break;
         }
+      }
+      if (!isChange) {
+        no = this.getNumber(6, +no);
       }
       return no;
     },
