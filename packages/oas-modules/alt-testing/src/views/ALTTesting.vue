@@ -232,7 +232,7 @@ export default {
       this.plan = this.planning;
       await this.fetchTorqueData(this.plan);
       this.torqueMasterData = this.torque;
-      this.socket = socketioclient.connect('http://192.168.1.130');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
