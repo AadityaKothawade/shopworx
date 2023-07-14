@@ -246,7 +246,8 @@ export default {
       localStorage.setItem('selectedOperator', JSON.stringify(this.selectedOptr));
       // this.setSelectedAsset(this.selectedAsset);
       for (let i = 0; i < this.allMachinesData.length; i += 1) {
-        if (this.allMachinesData[i].machinename === this.selectedSubAsset) {
+        if (this.allMachinesData[i].machinename === this.selectedSubAsset
+        && this.allMachinesData[i].linename === this.selectedAst) {
           localStorage.setItem('selectedAssetId', this.allMachinesData[i].assetid);
           localStorage.setItem('selectedLineCode', this.allMachinesData[i].linecode);
           localStorage.setItem('selectedMachineDetails', JSON.stringify(this.deleteRawFields(this.allMachinesData[i])));

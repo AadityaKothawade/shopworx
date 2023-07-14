@@ -20,6 +20,12 @@
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
+                <!-- TODO remove v-if for display the device status -->
+                <v-col class="pa-2 pt-5" v-if="false">
+                  <v-row v-for="(item, key, index) in deviceStatus" v-bind:key="index">
+                    <strong :class="getStatus(item)"> {{ key }}  </strong>
+                  </v-row>
+                </v-col>
               </v-col>
             </v-row>
           </v-col>
@@ -205,6 +211,7 @@ export default {
       currentTime: '',
       bodyTestValue: '',
       coolantTestValue: '',
+      deviceStatus: {},
       tableStyle: `
       td {
         padding: 4px;
@@ -230,6 +237,16 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_alttest', (data) => {
+        if (data.linename === this.linename && data.status === 'disconnected') {
+          console.log(`${data.testtype} device Disconnected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
+        if (data.linename === this.linename && data.status === 'connected') {
+          console.log(`${data.testtype} device connected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
         if (data.linename === this.linename && this.batteryPackBarCode !== ''
           && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
           this.socketDataCounter += 1;
@@ -261,7 +278,13 @@ export default {
       this.socket.on('update_torque', (data) => {
         if (data.linename === this.linename) {
           if (data.status === 'disconnected') {
-            console.log('DC Tool Disconnected!!!');
+            console.log('DC tool Disconnected!!!');
+            this.deviceStatus[data.gunname] = data.status;
+            return;
+          }
+          if (data.status === 'connected') {
+            console.log('DC tool connected!!!');
+            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
@@ -479,6 +502,12 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
+    getStatus(status) {
+      if (status === 'connected') {
+        return 'connected';
+      }
+      return 'disconnected';
+    },
   },
 };
 </script>
@@ -491,5 +520,11 @@ export default {
   }
   .tablestyle tr {
     height: 30px !important;
+  }
+  .connected {
+    color: green;
+  }
+  .disconnected {
+    color: red;
   }
 </style>

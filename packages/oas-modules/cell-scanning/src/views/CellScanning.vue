@@ -156,6 +156,7 @@ export default {
       isInCompletePack: false,
       latestBarcodeData: {},
       black: '#000',
+      batchPosition: {},
       tableStyle: `
       .br {
         float: left;
@@ -227,7 +228,7 @@ export default {
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
       for (let b = 0; b < this.lastScannedCell.length; b += 1) {
-        const newBatch = this.lastScannedCell[b].cellbarcode.slice(12, 17);
+        const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
         this.batchList[newBatch] = {};
         this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
         this.firstCellDetails = this.lastScannedCell[b];
@@ -310,7 +311,17 @@ export default {
         this.cellScaningList = this.setCellScaningList();
         this.totalCellAlleModule = cellCount;
         this.cellFilledInCurrentModule = 0;
-        await this.fetchBarcodeDefination(this.plan.customer);
+        const barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
+        this.batchPosition = {};
+        for (let i = 0; i < barcodeDefinationParam.length; i += 1) {
+          if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'batchno') {
+            this.batchPosition = {
+              start: barcodeDefinationParam[i].position,
+              end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
+            };
+            break;
+          }
+        }
         await this.fetchModulecodeMaster(this.plan.moduledescription);
       } else {
         this.dialog = true;
@@ -370,9 +381,15 @@ export default {
             await this.updateCellBarcodeList(packbarcode);
           } else {
             this.latestBarcode.moduleorder = 0;
-            await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);
-            await this.updateCellBarcodeStatus(this.latestBarcode.packbarcodestring);
-            this.reset();
+            if (this.moduleList.length === 1) {
+              await this.updateInProgressBarcode(packbarcode);
+              await this.updateCellBarcodeStatus(packbarcode);
+              this.reset();
+            } else {
+              await this.updateInProgressBarcode(this.latestBarcode.packbarcodestring);
+              await this.updateCellBarcodeStatus(this.latestBarcode.packbarcodestring);
+              this.reset();
+            }
           }
         } else {
           this.setAlert({
@@ -502,17 +519,28 @@ export default {
       return newString.concat(current);
     },
     createPackNo(no) {
+      let isChange = false;
       for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
         const temp = this.batteryPackMaster[i];
         const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
+        if (no <= this.batteryPackMaster[0].firstpackno) {
+          no = this.getNumber(6, +this.batteryPackMaster[0].firstpackno);
+          isChange = true;
+          break;
+        }
         if (temp.firstpackno <= +no && temp.lastpackno >= +no) {
           no = this.getNumber(6, +no);
+          isChange = true;
           break;
         } else if (previous.lastpackno < +no && temp.firstpackno >= +no) {
           no = +temp.firstpackno;
           no = this.getNumber(6, +no);
+          isChange = true;
           break;
         }
+      }
+      if (!isChange) {
+        no = this.getNumber(6, +no);
       }
       return no;
     },
@@ -752,11 +780,11 @@ export default {
       return firstCell.gear === gear;
     },
     validateBatchNo(index, cellScaningList, barcode) {
-      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice(12, 17) };
+      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17)) };
       const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
       if (!firstCell) return false;
-      const validBatch = firstCell.cellbarcode.slice(12, 17);
-      const newBatch = barcode.slice(12, 17);
+      const validBatch = firstCell.cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
+      const newBatch = barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
     priority(cellInfo) {

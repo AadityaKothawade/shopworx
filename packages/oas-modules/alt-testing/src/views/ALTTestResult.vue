@@ -24,7 +24,7 @@
                 <strong>{{ item.parametername }}</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-1 pt-0">
-                <strong>{{ item.expectedvaluerange }}</strong>
+                <strong>{{ item.expectedvaluerange }}&nbsp;( {{ item.unit }} )</strong>
               </v-col>
               <v-col cols="3" class="mb-0 mt-0 pb-1 pt-0">
                 <strong>

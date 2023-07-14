@@ -60,7 +60,7 @@ export default ({
         const groupByRecords = _.groupBy(records, 'group');
         const visualchecklist = groupByRecords.Visual || [];
         commit('setPdiVisualCheckMaster', visualchecklist);
-        const checklist = groupByRecords['Check List'] || []
+        const checklist = groupByRecords['Check List'] || [];
         commit('setPdiCheckListMaster', checklist);
         commit('setLoading', false);
         return true;
