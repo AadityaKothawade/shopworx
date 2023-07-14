@@ -512,6 +512,11 @@ export default {
       for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
         const temp = this.batteryPackMaster[i];
         const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
+        if (no <= this.batteryPackMaster[0].firstpackno) {
+          no = this.getNumber(6, +this.batteryPackMaster[0].firstpackno);
+          isChange = true;
+          break;
+        }
         if (temp.firstpackno <= +no && temp.lastpackno >= +no) {
           no = this.getNumber(6, +no);
           isChange = true;
