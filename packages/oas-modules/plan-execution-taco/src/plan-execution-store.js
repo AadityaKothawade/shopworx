@@ -89,7 +89,6 @@ export default ({
     completePlan: async ({ rootState, commit, dispatch }, payload) => {
       const { serverTime } = rootState.helper;
       const { id } = payload;
-      debugger;
       const records = await dispatch(
         'element/updateRecordById',
         {
