@@ -809,7 +809,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'More than 10 batches scanned',
+          message: `More than ${this.maxBatches} batches scanned`,
         });
       } else if (!cellInfo.isValidGear) {
         cellClass = 'not-match-with-first-cell';
