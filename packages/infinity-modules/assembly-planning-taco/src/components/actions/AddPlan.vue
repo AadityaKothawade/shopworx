@@ -135,37 +135,6 @@
                   </v-col>
                 </v-row>
                 <v-row>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanningTaco.drawingno')"
-                      :items="partMatrixListData"
-                      item-text="drawingno"
-                      item-value="drawingno"
-                      :loading="fetchingPartMatrix"
-                      :disabled="saving || !selectedModuleCode"
-                      v-model="selectedDrawingno"
-                      return-object
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanningTaco.drawingversionno')"
-                      :items="partMatrixListData"
-                      item-text="drawingversionno"
-                      item-value="drawingversionno"
-                      :loading="fetchingPartMatrix"
-                      :disabled="saving || !selectedDrawingno"
-                      v-model="selectedDrawingVersionNo"
-                      return-object
-                      @change="filterPart"
-                    ></v-autocomplete>
-                  </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="8">
                     <v-text-field
                       :label="$t('assemblyPlanningTaco.remark')"
@@ -443,8 +412,6 @@ export default {
       selectedPart: null,
       selectedBatteryType: null,
       selectedModuleCode: null,
-      selectedDrawingno: null,
-      selectedDrawingVersionNo: null,
       partMatrixListData: [],
       plan: {},
       // remark: '',
@@ -563,8 +530,6 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       this.selectedStage = null;
-      this.selectedDrawingno = null;
-      this.selectedDrawingVersionNo = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
@@ -580,8 +545,6 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       this.selectedStage = null;
-      this.selectedDrawingno = null;
-      this.selectedDrawingVersionNo = null;
       if (this.selectedModel) {
         this.fetchingMatrix = true;
         this.variantList = await this.fetchModel({ model: this.selectedModel });
@@ -639,12 +602,16 @@ export default {
             stdcycletime,
             linename,
             delaytime,
+            drawingno,
+            drawingversionno,
           } = part;
           this.plan.machinedetails.push({
             machinename,
             stdcycletime,
             linename,
             delaytime,
+            drawingno,
+            drawingversionno,
           });
         });
       }
@@ -732,8 +699,8 @@ export default {
           stagedescription: this.selectedStage.stagedescription,
           remark: this.plan.remark,
           linestdcycletime: this.plan.linestdcycletime,
-          drawingno: this.selectedDrawingno.drawingno,
-          drawingversionno: this.selectedDrawingVersionNo.drawingversionno,
+          drawingno: this.selectedMatrix[i].drawingno,
+          drawingversionno: this.selectedMatrix[i].drawingversionno,
           familyName: 'family',
           // ...partMatrix,
           lineplanid,
