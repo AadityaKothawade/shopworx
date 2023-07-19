@@ -46,7 +46,8 @@ export default {
     },
   },
   async mounted() {
-    this.getMachines();
+    await this.getMachines();
+    this.selectedMachine = localStorage.getItem('machine');
   },
   methods: {
     ...mapMutations('sop', ['setMachine']),
@@ -69,6 +70,9 @@ export default {
     type() {
       this.getMachines();
       this.setMachine(null);
+    },
+    selectedMachine(val) {
+      localStorage.setItem('machine', val);
     },
   },
   beforeDestroy() {

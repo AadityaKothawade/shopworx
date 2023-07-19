@@ -51,10 +51,16 @@ export default {
       },
     },
   },
+  mounted() {
+    this.selectedType = localStorage.getItem('type');
+  },
   methods: {
     ...mapMutations('sop', ['setType']),
   },
   watch: {
+    selectedType(val) {
+      localStorage.setItem('type', val);
+    },
   },
 };
 </script>

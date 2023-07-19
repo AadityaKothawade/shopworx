@@ -24,11 +24,12 @@ export default {
   data() {
     return {
       loading: false,
+      onload: true,
     };
   },
   computed: {
     ...mapGetters('sop', ['submachineList']),
-    ...mapState('sop', ['type', 'machine']),
+    ...mapState('sop', ['type', 'machine', 'submachine']),
     selectedSubMachine: {
       get() {
         return this.submachine;
@@ -38,15 +39,21 @@ export default {
       },
     },
   },
+  mounted() {
+    this.selectedSubMachine = localStorage.getItem('submachine');
+  },
   methods: {
     ...mapMutations('sop', ['setSubMachine']),
   },
   watch: {
-    type() {
-      this.setSubMachine(null);
-    },
     machine() {
-      this.setSubMachine(null);
+      if (!this.onload) {
+        this.setSubMachine(null);
+      }
+      this.onload = false;
+    },
+    selectedSubMachine(val) {
+      localStorage.setItem('submachine', val);
     },
   },
   beforeDestroy() {
