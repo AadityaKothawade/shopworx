@@ -352,64 +352,73 @@ export default {
     async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
       const canData = this.canMasterData[selectedCanId];
-      const uploadData = {};
-      for (let index = 0; index < fileData.length; index += 1) {
-        const currentRow = fileData[index];
-        uploadData[currentRow.Name] = currentRow['Physical value'];
-      }
-      const updatedCanMasterList = [];
-      let isPassed = true;
-      for (let index = 0; index < canData.length; index += 1) {
-        let isValid = true;
-        const canItem = canData[index];
-        let csvValue = uploadData[canItem.parameternname];
-        if (csvValue === undefined) {
-          console.log(`${canItem.parameternname} -- ${csvValue}`);
+      const fileName = file.name.split('.')[0];
+      if (fileName === `${this.batterypackbarcode}_${selectedCanId}`) {
+        const uploadData = {};
+        for (let index = 0; index < fileData.length; index += 1) {
+          const currentRow = fileData[index];
+          uploadData[currentRow.Name] = currentRow['Physical value'];
         }
-        let parshValue = Number(csvValue);
-        if (Number.isNaN(parshValue)) {
+        const updatedCanMasterList = [];
+        let isPassed = true;
+        for (let index = 0; index < canData.length; index += 1) {
+          let isValid = true;
+          const canItem = canData[index];
+          let csvValue = uploadData[canItem.parameternname];
           if (csvValue === undefined) {
-            csvValue = 'Parameter missing in CSV';
+            console.log(`${canItem.parameternname} -- ${csvValue}`);
+          }
+          let parshValue = Number(csvValue);
+          if (Number.isNaN(parshValue)) {
+            if (csvValue === undefined) {
+              csvValue = 'Parameter missing in CSV';
+              isPassed = false;
+              isValid = false;
+            } else {
+              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+            }
+          }
+          if (canItem.isboolean) {
+            if (!(csvValue === canItem.expectedvalue)) {
+              isPassed = false;
+              isValid = false;
+            }
+            csvValue = canItem[csvValue];
+          } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
-          } else {
-            parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
           }
+          const updatedCanItem = {
+            ...canItem,
+            isValid,
+            parshValue,
+            physicalValue: csvValue,
+          };
+          updatedCanMasterList.push(updatedCanItem);
         }
-        if (canItem.isboolean) {
-          if (!(csvValue === canItem.expectedvalue)) {
-            isPassed = false;
-            isValid = false;
-          }
-          csvValue = canItem[csvValue];
-        } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
-          isPassed = false;
-          isValid = false;
-        }
-        const updatedCanItem = {
-          ...canItem,
-          isValid,
-          parshValue,
-          physicalValue: csvValue,
+        this.canmasterStatusMap[selectedCanId] = isPassed;
+        this.canMasterData[selectedCanId] = updatedCanMasterList;
+        const param = file.name.split('.');
+        const formData = new FormData();
+        formData.append(`files_${param}`, file);
+        const filetype = 'file';
+        const filePayload = {
+          formData,
+          filename: `${param[0]}`,
+          fileextension: param[param.length - 1],
+          filetype,
+          filecontent: 'file',
+          assetid: canData[0].assetid,
         };
-        updatedCanMasterList.push(updatedCanItem);
+        await this.postFileData({ filePayload });
+        this.saveData(selectedCanId);
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please upload valid file',
+        });
       }
-      this.canmasterStatusMap[selectedCanId] = isPassed;
-      this.canMasterData[selectedCanId] = updatedCanMasterList;
-      const param = file.name.split('.');
-      const formData = new FormData();
-      formData.append(`files_${param}`, file);
-      const filetype = 'file';
-      const filePayload = {
-        formData,
-        filename: `${param[0]}`,
-        fileextension: param[param.length - 1],
-        filetype,
-        filecontent: 'file',
-        assetid: canData[0].assetid,
-      };
-      await this.postFileData({ filePayload });
-      this.saveData(selectedCanId);
     },
     saveData(selectedCanId) {
       const currentCans = this.canMasterData[selectedCanId];
