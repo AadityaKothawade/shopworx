@@ -26,6 +26,9 @@ export default {
         name: this.$t('sopView.machine-wise-parts'),
         value: 'machine-wise-parts',
       }, {
+        name: this.$t('sopView.machines-sub-machines'),
+        value: 'machines-sub-machines',
+      }, {
         name: this.$t('sopView.machines'),
         value: 'machines',
       }, {

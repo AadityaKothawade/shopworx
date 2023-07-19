@@ -50,7 +50,7 @@ export default {
   },
   methods: {
     ...mapMutations('sop', ['setMachine']),
-    ...mapActions('sop', ['fetchMachines', 'fetchPartMatrix']),
+    ...mapActions('sop', ['fetchMachines', 'fetchPartMatrix', 'fetchSubMachines']),
     async getMachines() {
       this.loading = true;
       if (this.type === 'machine-wise-parts') {
@@ -58,6 +58,9 @@ export default {
       }
       if (this.type === 'machines') {
         await this.fetchMachines();
+      }
+      if (this.type === 'machines-sub-machines') {
+        await this.fetchSubMachines();
       }
       this.loading = false;
     },
