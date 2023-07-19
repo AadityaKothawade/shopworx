@@ -178,6 +178,7 @@
           disable-pagination
           hide-default-footer
           fixed-header
+          item-key="_id"
         >
           <!-- eslint-disable-next-line -->
           <template #item.starttime="{ item }">
@@ -333,6 +334,7 @@ export default {
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
+    this.setOnHoldData([]);
     this.bomLoading = false;
   },
   watch: {
@@ -357,6 +359,7 @@ export default {
       'updateOnHoldRecordById',
     ]),
     ...mapActions('helper', ['getServerTime']),
+    ...mapMutations('delay-observation', ['setOnHoldData']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
       await this.fetchOnHoldData({
