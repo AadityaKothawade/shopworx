@@ -15,6 +15,7 @@ export default ({
     noResult: null,
     modules: ['Part SOP', 'Drawing', 'Kaizen'],
     machines: [],
+    submachines: [],
     parts: [],
     currentModule: null,
     assetId: null,
@@ -31,6 +32,7 @@ export default ({
     setCurrentModule: set('currentModule'),
     setAssetId: set('assetId'),
     setMachines: set('machines'),
+    setSubMachines: set('submachines'),
     setParts: set('parts'),
     setSelectedTab: set('selectedTab'),
   },
@@ -142,6 +144,21 @@ export default ({
       }
       return false;
     },
+    getSubMachines: async ({ commit, state, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'submachine',
+          query: `?query=assetid==${state.assetId}&sortquery=sequence==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSubMachines', records);
+        return true;
+      }
+      return false;
+    },
     getParts: async ({ commit, state, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -236,6 +253,13 @@ export default ({
     machinewiseParts: ({ master, currentModule }) => {
       if (master && master.length && currentModule) {
         return groupByKey(master, 'machinename');
+      }
+      return [];
+    },
+
+    machinewiseSubmachines: ({ submachines, currentModule }) => {
+      if (submachines && submachines.length && currentModule) {
+        return groupByKey(submachines, 'machinename');
       }
       return [];
     },

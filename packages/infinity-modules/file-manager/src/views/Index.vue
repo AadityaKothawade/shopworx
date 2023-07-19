@@ -38,6 +38,7 @@ export default {
     await this.fetchModules();
     await this.getMaster();
     await this.getMachines();
+    await this.getSubMachines();
     await this.getParts();
     this.loading = false;
   },
@@ -45,7 +46,7 @@ export default {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('fileManager', ['setModules', 'setAssetId']),
     ...mapActions('helper', ['getSchemaAndLabel']),
-    ...mapActions('fileManager', ['getMachines', 'getMaster', 'getParts', 'fetchModules']),
+    ...mapActions('fileManager', ['getMachines', 'getSubMachines', 'getMaster', 'getParts', 'fetchModules']),
   },
 };
 </script>

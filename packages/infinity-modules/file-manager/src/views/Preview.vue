@@ -69,19 +69,29 @@
                         <v-progress-circular indeterminate color="primary" />
                       </div>
                       <!-- {{ showFile(item.downloadlink) }} -->
-                      <pdf
-                        :src="`${item.url}`"
-                        style="width: 100%; margin: 0 auto;"
-                        v-if="item.extension === 'pdf'"
-                        @progress="fileloading = true"
-                        @loaded="fileloading = false"
-                        v-show="!fileloading"
-                      />
+                      <span v-if="item.extension === 'pdf'">
+                        <pdf
+                          :src="`${item.url}`"
+                          @num-pages="pdfPages = $event"
+                          v-show="false"
+                          v-if="item.dialog"
+                          style="width: 100%; margin: 0 auto; height: 100%;"
+                        />
+                        <pdf
+                          :src="`${item.url}`"
+                          style="width: 100%; margin: 0 auto; height: 100%;"
+                          v-for="i in pdfPages"
+                          :page="i"
+                          :key="i"
+                          @progress="fileloading = true"
+                          @loaded="fileloading = false"
+                        />
+                      </span>
                       <video
                         width="550"
                         height="240"
                         controls
-                        v-if="item.extension === 'mp4' && item.dialog"
+                        v-else-if="item.extension === 'mp4' && item.dialog"
                       >
                         <source :src="`${item.url}`" type="video/mp4">
                       </video>
@@ -143,6 +153,7 @@ export default {
   },
   data() {
     return {
+      pdfPages: 1,
       headers: [
         {
           text: 'File Name',
@@ -166,6 +177,7 @@ export default {
       sops: [],
       loading: false,
       fileloading: false,
+      countpages: true,
     };
   },
   computed: {

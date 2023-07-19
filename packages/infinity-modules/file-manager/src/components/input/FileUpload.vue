@@ -111,6 +111,10 @@ export default {
       type: String,
       default: undefined,
     },
+    submachine: {
+      type: String,
+      default: undefined,
+    },
     part: {
       type: String,
       default: undefined,
@@ -248,7 +252,11 @@ export default {
       this.$refs.files.click();
     },
     async submitFiles() {
-      const elementData = { machinename: this.machine, partname: this.part };
+      const elementData = {
+        machinename: this.machine,
+        submachine: this.submachine,
+        partname: this.part,
+      };
       delete elementData._id;
       delete elementData.questions;
       this.files.map(async (file) => {
