@@ -157,6 +157,7 @@ export default {
       latestBarcodeData: {},
       black: '#000',
       batchPosition: {},
+      barcodeDefinationParam: [],
       tableStyle: `
       .br {
         float: left;
@@ -312,6 +313,7 @@ export default {
         this.totalCellAlleModule = cellCount;
         this.cellFilledInCurrentModule = 0;
         const barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
+        this.barcodeDefinationParam = barcodeDefinationParam;
         this.batchPosition = {};
         for (let i = 0; i < barcodeDefinationParam.length; i += 1) {
           if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'batchno') {
@@ -404,7 +406,7 @@ export default {
       await this.getBusinessTime();
       await this.fetchBatteryPackMaster({ linename: this.linename });
       const {
-        year, month, day, date,
+        year, month, day, date, shiftName,
       } = this.businessTime;
       await this.fetchLatestBarcode({
         linename: this.linename, moduledescription: this.plan.moduledescription, date: +date,
@@ -436,10 +438,20 @@ export default {
       if (this.latestBarcode.status !== 'inProgress') {
         packbarcode = +packbarcode + 1;
       }
-      // const packNo = this.getNumber(5, +packbarcode);
-      const packNo = this.createPackNo(+packbarcode);
+      const mKey = 'Module';
+      const pKey = 'Pack';
+      let packNoLength = 6;
+      let moduleSerialNoLength = 4;
+      for (let i = 0; i < this.barcodeDefinationParam.length; i += 1) {
+        if (this.barcodeDefinationParam[i].barcodetype === pKey && this.barcodeDefinationParam[i].name === 'packno') {
+          packNoLength = this.barcodeDefinationParam[i].size || packNoLength;
+        } else if (this.barcodeDefinationParam[i].barcodetype === mKey && this.barcodeDefinationParam[i].name === 'serialno') {
+          moduleSerialNoLength = this.barcodeDefinationParam[i].size || moduleSerialNoLength;
+        }
+      }
+      const packNo = this.createPackNo(packNoLength, +packbarcode);
       packbarcode = +packNo;
-      const newSerialNo = this.getNumber(4, +serialnumber);
+      const newSerialNo = this.getNumber(moduleSerialNoLength, +serialnumber);
       let modulecode = '';
       for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
         if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
@@ -465,8 +477,11 @@ export default {
         serialno: newSerialNo,
         packno: packNo,
       };
-      const mKey = 'Module';
-      const pKey = 'Pack';
+      // this logic is for MG Line only
+      if (this.plan.customer === 'MG') {
+        const shiftPos = shiftName.split(' ')[1];
+        obj.shift = shiftPos;
+      }
       let finalModulebarcode = '';
       for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
         const key = this.moduleDefination[mKey][i];
@@ -518,29 +533,29 @@ export default {
       }
       return newString.concat(current);
     },
-    createPackNo(no) {
+    createPackNo(packnolength, no) {
       let isChange = false;
       for (let i = 0; i < this.batteryPackMaster.length; i += 1) {
         const temp = this.batteryPackMaster[i];
         const previous = this.batteryPackMaster[i - 1] ? this.batteryPackMaster[i - 1] : '';
         if (no <= this.batteryPackMaster[0].firstpackno) {
-          no = this.getNumber(6, +this.batteryPackMaster[0].firstpackno);
+          no = this.getNumber(packnolength, +this.batteryPackMaster[0].firstpackno);
           isChange = true;
           break;
         }
         if (temp.firstpackno <= +no && temp.lastpackno >= +no) {
-          no = this.getNumber(6, +no);
+          no = this.getNumber(packnolength, +no);
           isChange = true;
           break;
         } else if (previous.lastpackno < +no && temp.firstpackno >= +no) {
           no = +temp.firstpackno;
-          no = this.getNumber(6, +no);
+          no = this.getNumber(packnolength, +no);
           isChange = true;
           break;
         }
       }
       if (!isChange) {
-        no = this.getNumber(6, +no);
+        no = this.getNumber(packnolength, +no);
       }
       return no;
     },
@@ -809,7 +824,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'More than 10 batches scanned',
+          message: `More than ${this.maxBatches} batches scanned`,
         });
       } else if (!cellInfo.isValidGear) {
         cellClass = 'not-match-with-first-cell';

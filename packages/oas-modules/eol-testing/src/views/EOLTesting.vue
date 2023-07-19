@@ -183,9 +183,18 @@ export default {
           let isValid = true;
           const canItem = canList[index];
           let csvValue = uploadData[canItem.parameternname];
+          if (csvValue === undefined) {
+            console.log(`${canItem.parameternname} -- ${csvValue}`);
+          }
           let parshValue = Number(csvValue);
           if (Number.isNaN(parshValue)) {
-            parshValue = Number(csvValue.slice(0, -1));
+            if (csvValue === undefined) {
+              csvValue = 'Parameter missing in CSV';
+              isPassed = false;
+              isValid = false;
+            } else {
+              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+            }
           }
           if (canItem.isboolean) {
             if (!(csvValue === canItem.expectedvalue)) {

@@ -25,7 +25,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
+          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
         },
         { root: true },
       );
