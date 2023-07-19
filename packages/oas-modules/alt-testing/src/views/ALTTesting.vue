@@ -21,7 +21,7 @@
                   {{ $t('print') }}
                 </v-btn>
                 <!-- TODO remove v-if for display the device status -->
-                <v-col class="pa-2 pt-5" v-if="false">
+                <v-col class="pa-2 pt-5">
                   <v-row v-for="(item, key, index) in deviceStatus" v-bind:key="index">
                     <strong :class="getStatus(item)"> {{ key }}  </strong>
                   </v-row>
