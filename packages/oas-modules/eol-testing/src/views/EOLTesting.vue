@@ -200,7 +200,7 @@ export default {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
-              csvValue = canItem[+canItem.expectedvalue ? "0" : 1];
+              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
             } else {
               csvValue = canItem[csvValue];
             }
