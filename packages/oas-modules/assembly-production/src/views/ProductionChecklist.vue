@@ -203,6 +203,7 @@ export default {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,
           code: this.productCode,
+          planId: this.selectedPlan.planid,
         });
         if (!checklistFilled) {
           const message = `Checklist not filled at - '${this.previousMachine.machinename}'`;
@@ -219,6 +220,7 @@ export default {
       const isProduced = await this.fetchCycletimeEntry({
         machineName: this.selectedSubAsset,
         productCode: this.productCode,
+        planId: this.selectedPlan.planid,
       });
       if (isProduced && isProduced.length) {
         this.setAlert({
@@ -243,7 +245,7 @@ export default {
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
       const {
-        isprodution,
+        isproduction,
         isdowntime,
         isrejection,
         sequence,
@@ -268,7 +270,7 @@ export default {
           productcode: this.productCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
-          isprodution,
+          isproduction,
           isdowntime,
           isrejection,
           sequence,

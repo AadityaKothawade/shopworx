@@ -26,6 +26,9 @@ export default {
         name: this.$t('sopView.machine-wise-parts'),
         value: 'machine-wise-parts',
       }, {
+        name: this.$t('sopView.machines-sub-machines'),
+        value: 'machines-sub-machines',
+      }, {
         name: this.$t('sopView.machines'),
         value: 'machines',
       }, {
@@ -48,10 +51,16 @@ export default {
       },
     },
   },
+  mounted() {
+    this.selectedType = localStorage.getItem('type');
+  },
   methods: {
     ...mapMutations('sop', ['setType']),
   },
   watch: {
+    selectedType(val) {
+      localStorage.setItem('type', val);
+    },
   },
 };
 </script>

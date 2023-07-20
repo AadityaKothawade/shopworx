@@ -16,71 +16,139 @@
       </v-chip>
     </v-card-title>
     <v-card-text>
+      <v-row class="mt-4">
+        <v-col cols="4" class="py-0">
+          <div>
+            {{ $t('assemblyPlanningDover.part') }}
+          </div>
+          <div class="title white--text">
+            {{ part }}
+          </div>
+        </v-col>
+        <v-col cols="4" class="py-0">
+          <div>
+            {{ $t('assemblyPlanningDover.model') }}
+          </div>
+          <div class="title white--text">
+            {{ model }}
+          </div>
+        </v-col>
+        <v-col cols="4" class="py-0">
+          <div>
+            {{ $t('assemblyPlanningDover.customer') }}
+          </div>
+          <div class="title white--text">
+            {{ customer }}
+          </div>
+        </v-col>
+      </v-row>
       <template v-if="status === 'notStarted'">
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledStart') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledend }}
-        </div>
+        <v-row>
+          <v-col cols="4" class="py-0">
+            <div>
+              {{ $t('assemblyPlanningDover.variant') }}
+            </div>
+            <div class="title white--text">
+              {{ variant }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.scheduledStart') }}
+            </div>
+            <div class="title white--text">
+              {{ scheduledstart }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.scheduledEnd') }}
+            </div>
+            <div class="title white--text">
+              {{ scheduledend }}
+            </div>
+          </v-col>
+        </v-row>
       </template>
       <template v-else-if="status === 'inProgress'">
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualStart') }}
-        </div>
-        <div class="title white--text">
-          {{ actualstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.scheduledEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ scheduledend }}
-        </div>
+        <v-row>
+          <v-col cols="4" class="py-0">
+            <div>
+              {{ $t('assemblyPlanningDover.variant') }}
+            </div>
+            <div class="title white--text">
+              {{ variant }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.actualStart') }}
+            </div>
+            <div class="title white--text">
+              {{ actualstart }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.scheduledEnd') }}
+            </div>
+            <div class="title white--text">
+              {{ scheduledend }}
+            </div>
+          </v-col>
+        </v-row>
       </template>
       <template v-else>
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualStart') }}
-        </div>
-        <div class="title white--text">
-          {{ actualstart }}
-        </div>
-        <div class="mt-4">
-        {{ $t('assemblyPlanningDover.actualEnd') }}
-        </div>
-        <div class="title white--text">
-          {{ actualend }}
-        </div>
+        <v-row>
+          <v-col cols="4" class="py-0">
+            <div>
+              {{ $t('assemblyPlanningDover.variant') }}
+            </div>
+            <div class="title white--text">
+              {{ variant }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.actualStart') }}
+            </div>
+            <div class="title white--text">
+              {{ actualstart }}
+            </div>
+          </v-col>
+          <v-col cols="4" class="py-0">
+            <div class="mt-4">
+              {{ $t('assemblyPlanningDover.actualEnd') }}
+            </div>
+            <div class="title white--text">
+              {{ actualend }}
+            </div>
+          </v-col>
+        </v-row>
       </template>
       <v-row class="mt-4">
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.planCt') }}
+            {{ $t('assemblyPlanningDover.planCt') }}
           </div>
           <div class="title white--text">
-            {{ planCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ planCt }} {{ $t('assemblyPlanningDover.hrs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.standardCt') }}
+            {{ $t('assemblyPlanningDover.standardCt') }}
           </div>
           <div class="title white--text">
-            {{ standardCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ standardCt }} {{ $t('assemblyPlanningDover.hrs') }}
           </div>
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-        {{ $t('assemblyPlanningDover.averageCt') }}
+            {{ $t('assemblyPlanningDover.averageCt') }}
           </div>
           <div class="title white--text">
-            {{ averageCt }} {{ $t('assemblyPlanningDover.secs') }}
+            {{ averageCt }}
           </div>
         </v-col>
         <v-col cols="4">
@@ -89,30 +157,6 @@
           </div>
           <div class="title white--text">
             {{ runtime }}
-          </div>
-        </v-col>
-        <v-col cols="4" v-if="purgedShots">
-          <div>
-            {{ $t('assemblyPlanningDover.purgedShots') }}
-          </div>
-          <div class="title white--text">
-            {{ purgedShots }}
-          </div>
-        </v-col>
-        <v-col cols="4" v-if="purgedRuntime">
-          <div>
-            {{ $t('assemblyPlanningDover.purgedRuntime') }}
-          </div>
-          <div class="title white--text">
-            {{ purgedRuntimeText }}
-          </div>
-        </v-col>
-        <v-col cols="4" v-if="isPress">
-          <div>
-            {{ $t('assemblyPlanningDover.strokes') }}
-          </div>
-          <div class="title white--text">
-            {{ strokes }}
           </div>
         </v-col>
       </v-row>
@@ -161,18 +205,20 @@ export default {
     ...mapState('assemblyPlanningDover', ['selectedPlan']),
     ...mapGetters('assemblyPlanningDover', ['selectedAsset', 'planStatus']),
     ...mapGetters('helper', ['locale']),
-    isPress() {
-      let result = false;
-      if (this.selectedPlan[0] && this.selectedPlan[0].assetid) {
-        result = this.selectedAsset(this.selectedPlan[0].assetid) === 'press';
-      }
-      return result;
-    },
     isDark() {
       return this.theme.isDark;
     },
     status() {
       return this.selectedPlan[0].status;
+    },
+    customer() {
+      return this.selectedPlan[0].customer;
+    },
+    model() {
+      return this.selectedPlan[0].model;
+    },
+    variant() {
+      return this.selectedPlan[0].variant;
     },
     trial() {
       return this.selectedPlan[0].trial;
@@ -195,36 +241,30 @@ export default {
     actualend() {
       return this.getFormattedDate(this.selectedPlan[0].actualend);
     },
-    equipment() {
-      return this.selectedPlan[0].moldname || this.selectedPlan[0].toolname;
-    },
     standardCt() {
-      return this.standardMatrix.reduce((acc, cur) => {
+      let sct = this.standardMatrix.reduce((acc, cur) => {
         acc += (+cur.stdcycletime * 1000);
         return acc;
       }, 0);
+      if (sct) {
+        sct = (sct / 3600000).toFixed(2);
+      }
+      return sct;
     },
     planCt() {
-      return this.selectedPlan[0].machinedetails.reduce((acc, cur) => {
+      let pct = this.selectedPlan[0].machinedetails.reduce((acc, cur) => {
         acc += (+cur.stdcycletime * 1000);
         return acc;
       }, 0);
-    },
-    strokes() {
-      return this.selectedPlan[0].strokes;
+      if (pct) {
+        pct = (pct / 3600000).toFixed(2);
+      }
+      return pct;
     },
     averageCt() {
-      return this.selectedPlan[0].averagecycletime || 0;
-    },
-    purgedShots() {
-      return this.selectedPlan[0].purged;
-    },
-    purgedRuntime() {
-      return this.selectedPlan[0].purgedruntime;
-    },
-    purgedRuntimeText() {
-      if (this.purgedRuntime) {
-        const d = Number(this.purgedRuntime / 1000);
+      const { averagecycletime } = this.selectedPlan[0];
+      if (averagecycletime) {
+        const d = Number(averagecycletime / 1000);
         const h = Math.floor(d / 3600);
         const m = Math.floor((d % 3600) / 60);
         const s = Math.floor((d % 3600) % 60);
@@ -252,7 +292,7 @@ export default {
       && matrix.linename === this.line
     ));
     if (this.status !== 'notStarted') {
-      const reportData = await this.getReportData('plansummary');
+      const reportData = await this.getReportData('assemblyplansummary');
       for (let i = 0; i < this.selectedPlan.length; i += 1) {
         for (let j = 0; j < reportData.length; j += 1) {
           if (this.selectedPlan[i].partname === reportData[j].partname) {

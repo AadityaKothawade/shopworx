@@ -10,11 +10,13 @@
         <ModuleSelection />
         <TypeSelection />
         <MachineSelection
-          v-if="type === 'machine-wise-parts' || type === 'machines'"
+          v-if="type === 'machine-wise-parts' || type === 'machines'
+          || type === 'machines-sub-machines'"
         />
         <PartSelection
           v-if="type === 'parts' || type === 'machine-wise-parts'"
         />
+        <SubMachineSelection v-if="type === 'machines-sub-machines'"/>
         <FileTypeSelection v-if="showFileType"/>
         <FileSelection v-if="filetype" />
       </div>
@@ -26,6 +28,7 @@
 import { mapState, mapMutations } from 'vuex';
 import TypeSelection from './filters/TypeSelection.vue';
 import MachineSelection from './filters/MachineSelection.vue';
+import SubMachineSelection from './filters/SubMachineSelection.vue';
 import ModuleSelection from './filters/ModuleSelection.vue';
 import PartSelection from './filters/PartSelection.vue';
 import FileTypeSelection from './filters/FileTypeSelection.vue';
@@ -35,6 +38,7 @@ export default {
   name: 'SOPDrawer',
   components: {
     MachineSelection,
+    SubMachineSelection,
     ModuleSelection,
     TypeSelection,
     PartSelection,
@@ -48,6 +52,7 @@ export default {
       'filetype',
       'machine',
       'part',
+      'submachine',
     ]),
     filterchange() {
       return `${this.type}${this.machine}${this.part}`;
@@ -73,6 +78,9 @@ export default {
         return true;
       }
       if (this.type === 'parts' && this.part) {
+        return true;
+      }
+      if (this.type === 'machines-sub-machines' && this.submachine) {
         return true;
       }
       return false;

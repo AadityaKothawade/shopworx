@@ -25,6 +25,8 @@ export default {
   data() {
     return {
       loading: false,
+      onloadm: true,
+      onloadt: true,
     };
   },
   computed: {
@@ -42,6 +44,7 @@ export default {
   async mounted() {
     this.loading = true;
     await this.fetchParts();
+    this.selectedPart = localStorage.getItem('part');
     this.loading = false;
   },
   methods: {
@@ -50,10 +53,19 @@ export default {
   },
   watch: {
     type() {
-      this.setPart(null);
+      if (!this.onloadt) {
+        this.setPart(null);
+      }
+      this.onloadt = false;
     },
     machine() {
-      this.setPart(null);
+      if (!this.onloadm) {
+        this.setPart(null);
+      }
+      this.onloadm = false;
+    },
+    selectedPart(val) {
+      localStorage.setItem('part', val);
     },
   },
   beforeDestroy() {

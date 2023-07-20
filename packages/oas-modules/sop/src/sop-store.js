@@ -13,6 +13,8 @@ export default ({
     filetypes: ['png', 'pdf', 'mp4'],
     sop: null,
     machine: null,
+    submachines: null,
+    submachine: null,
     part: null,
     filetype: null,
     drawer: true,
@@ -29,6 +31,7 @@ export default ({
     setType: set('type'),
     setMachines: set('machines'),
     setMachine: set('machine'),
+    setSubMachines: set('submachines'),
     setParts: set('parts'),
     setPart: set('part'),
     setPartMatrix: set('partmatrix'),
@@ -39,6 +42,7 @@ export default ({
     setLoading: set('loading'),
     setError: set('error'),
     setPDFPages: set('pdfPages'),
+    setSubMachine: set('submachine'),
   },
   actions: {
     fetchModules: async ({ commit, dispatch }) => {
@@ -66,6 +70,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+    fetchSubMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'submachine',
+          query: '?sortquery=sequence==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSubMachines', records);
         return true;
       }
       return false;
@@ -131,11 +150,24 @@ export default ({
     },
   },
   getters: {
-    machineList: ({ machines, type, partmatrix }) => {
+    machineList: ({
+      machines, submachines,
+      type, partmatrix,
+    }) => {
       let machineList = [];
       if (type === 'machine-wise-parts') {
         if (partmatrix && partmatrix.length) {
           const machinenames = partmatrix.map((p) => p.machinename);
+          // machineList = machinenames;
+          machineList = [...new Set(machinenames)].map((machinename) => ({
+            text: machinename,
+            value: machinename,
+          }));
+        }
+      }
+      if (type === 'machines-sub-machines') {
+        if (submachines && submachines.length) {
+          const machinenames = submachines.map((s) => s.machinename);
           // machineList = machinenames;
           machineList = [...new Set(machinenames)].map((machinename) => ({
             text: machinename,
@@ -167,6 +199,22 @@ export default ({
         }
       } else {
         partList = parts;
+      }
+      return partList;
+    },
+    submachineList: ({
+      type,
+      submachines,
+      machine,
+    }) => {
+      let partList = [];
+      if (type === 'machines-sub-machines') {
+        if (submachines && submachines.length) {
+          const machinewiseparts = groupByKey(submachines, 'machinename');
+          partList = machinewiseparts[machine];
+        }
+      } else {
+        partList = submachines;
       }
       return partList;
     },

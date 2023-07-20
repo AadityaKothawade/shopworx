@@ -98,14 +98,14 @@ export default ({
       }
       return false;
     },
-    fetchOnHoldData: async ({ dispatch, commit, rootState }, productCode) => {
+    fetchOnHoldData: async ({ dispatch, commit, rootState }, { productCode, planId }) => {
       commit('setOnHoldData', []);
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'onhold',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${productCode}"%26%26status=="inProgress"`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${productCode}"%26%26planid=="${planId}"%26%26(status=="inProgress"%7C%7Cstatus=="onHold")`,
         },
         { root: true },
       );
@@ -126,20 +126,25 @@ export default ({
       );
       return created;
     },
-    updateOnHoldRecordById: async ({ dispatch, commit, rootState }, { rec, ack }) => {
+    updateOnHoldRecordById: async ({ dispatch, commit, rootState }, { rec, ack, isHold }) => {
       await dispatch('helper/getServerTime', null, { root: true });
       const { serverTime } = rootState.helper;
+      const payload = {
+        status: 'complete',
+        endtime: new Date(serverTime).getTime(),
+        duration: (new Date(serverTime).getTime() - rec.starttime),
+        acknowledgement: ack,
+      };
+      if (isHold) {
+        payload.status = 'onHold';
+      }
       const records = await dispatch(
         'element/updateRecordById',
         {
           elementName: 'onhold',
+          // eslint-disable-next-line no-underscore-dangle
           id: rec._id,
-          payload: {
-            status: 'complete',
-            endtime: new Date(serverTime).getTime(),
-            duration: (new Date(serverTime).getTime() - rec.starttime),
-            acknowledgement: ack,
-          },
+          payload,
         },
         { root: true },
       );

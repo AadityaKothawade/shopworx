@@ -162,7 +162,7 @@ export default {
         width: 100%;
         border-collapse: collapse;
       }
-      
+
       td, th {
         text-align: left;
         padding: 8px;

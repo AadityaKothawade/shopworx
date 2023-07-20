@@ -33,6 +33,14 @@ export default {
       },
     },
   },
+  watch: {
+    selectedFileType(val) {
+      localStorage.setItem('filetype', val);
+    },
+  },
+  mounted() {
+    this.selectedFileType = localStorage.getItem('filetype');
+  },
   methods: {
     ...mapMutations('sop', ['setFileType']),
   },

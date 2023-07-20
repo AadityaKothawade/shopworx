@@ -8,6 +8,7 @@
     hide-default-footer
     fixed-header
     height="calc(100vh - 112px)"
+    :item-class="itemRowBackground"
   >
     <template #loading>
       Fetching plans...
@@ -138,11 +139,6 @@ export default {
       value: 'planid',
       sortable: true,
     }, {
-      text: this.$t('assemblyProduction.assetName'),
-      value: `${this.assetKey}`,
-      sortable: true,
-      width: '10%',
-    }, {
       text: this.$t('assemblyProduction.part'),
       value: 'partname',
       sortable: true,
@@ -167,8 +163,11 @@ export default {
       text: this.$t('assemblyProduction.plannedQuantity'),
       value: 'plannedquantity',
       sortable: true,
-      // align: 'right',
-      // width: '5%',
+    },
+    {
+      text: this.$t('assemblyProduction.produced'),
+      value: 'produced',
+      sortable: true,
     }, {
       text: this.$t('assemblyProduction.action'),
       value: 'actions',
@@ -191,6 +190,12 @@ export default {
   },
   methods: {
     ...mapActions('assembly-production', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
+    itemRowBackground(item) {
+      if (item.isComplete) {
+        return 'planCompleteClass';
+      }
+      return '';
+    },
     async stopPlan(planId) {
       if (await this.$root.$confirm.open(
         'Complete Plan',
@@ -202,3 +207,9 @@ export default {
   },
 };
 </script>
+
+<style>
+.planCompleteClass {
+  background-color: #21c77b;
+}
+</style>
