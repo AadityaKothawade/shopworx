@@ -24,6 +24,7 @@ export default {
   data() {
     return {
       loading: false,
+      onload: true,
     };
   },
   computed: {
@@ -40,19 +41,29 @@ export default {
   async created() {
     this.loading = true;
     await this.fetchModules();
+    const module = localStorage.getItem('module');
+    this.setModule(module);
     this.loading = false;
+  },
+  watch: {
+    selectedModule(val) {
+      localStorage.setItem('module', val);
+      if (!this.onload) {
+        this.setType();
+        localStorage.setItem('type', '');
+        this.setMachine(null);
+        localStorage.setItem('machine', null);
+        this.setPart(null);
+        localStorage.setItem('part', null);
+        this.setFileType(null);
+        localStorage.setItem('filetype', null);
+      }
+      this.onload = false;
+    },
   },
   methods: {
     ...mapMutations('sop', ['setModule', 'setType', 'setMachine', 'setPart', 'setFileType']),
     ...mapActions('sop', ['fetchModules']),
-  },
-  watch: {
-    selectedModule() {
-      this.setType();
-      this.setMachine(null);
-      this.setPart(null);
-      this.setFileType(null);
-    },
   },
 };
 </script>

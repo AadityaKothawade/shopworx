@@ -57,6 +57,7 @@
       "importPlans": "Import plans"
     },
     "smh": "Std. Man Hours",
+    "hrs": "hrs.",
     "settingsTitle": "Settings",
     "lastRefreshed": "Last refreshed at:",
     "title": "Assembly Planning Dover",
@@ -173,6 +174,7 @@
     "standardStrokes": "Standard strokes per part",
     "cannotEditTitle": "Cannot edit plan",
     "cannotEditSubtitle": "You cannot edit a completed or aborted plan",
-    "goBack": "Go back"
+    "goBack": "Go back",
+    "stagewiseProduction": "Stagewise Production"
   }
 }

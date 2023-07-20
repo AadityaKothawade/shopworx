@@ -3,6 +3,8 @@
     "title": "SOP App",
     "general": "General",
     "machine-wise-parts": "Machine-wise Parts",
+    "machines-sub-machines": "Machines-Sub-Machines",
+    "sub-machines": "Sub-Machines",
     "parts": "Parts",
     "part": "Part",
     "file": "File",

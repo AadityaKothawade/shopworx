@@ -1,5 +1,5 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
+// import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -33,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=${assetKey}=="${selectedAsset}"&sortquery=sortindex==1`,
+          query: `?query=${assetKey}=="${selectedAsset}"&sortquery=sequence==1`,
         },
         { root: true },
       );
@@ -146,7 +146,7 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+        machineList = machines.map(({ machinename }) => ({
           text: machinename,
           value: machinename,
         }));

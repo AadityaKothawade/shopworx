@@ -117,6 +117,7 @@ export default {
             sortindex: i,
             hourrange: h.key,
             machinename: this.machine,
+            linename: targetManpower.linename || '-',
             targetmanpower: targetManpower.targetmanpower,
             timestamp: h.timestamp,
             manpower: i < index ? 0 : this.count,

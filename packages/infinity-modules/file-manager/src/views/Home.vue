@@ -33,53 +33,58 @@
               v-for='tab in tabs'
               :key='tab'
             >
-            <v-card-text v-if="tab == 'machine-wise-parts'" id='home-container'>
-              <base-loading v-if='loading'></base-loading>
-              <no-result v-if='noResult'></no-result>
-              <record-list>
-                <template #default='{ record, title }'>
-                  <record :record='record' :title='title'></record>
-                </template>
-              </record-list>
-            </v-card-text>
-            <v-card-text v-if="tab == 'machines'" id='home-container'>
-              <base-loading v-if='loading'></base-loading>
-              <no-result v-if='noResult'></no-result>
-                <Stations />
-            </v-card-text>
-            <v-card-text v-if="tab == 'parts'" id='home-container'>
-              <base-loading v-if='loading'></base-loading>
-              <no-result v-if='noResult'></no-result>
-                <Parts />
-            </v-card-text>
-            <v-card-text
-              v-if="tab == 'general'" id='home-container'
-              class="pt-12"
-              style="text-align: center;"
-            >
-            <v-row class="pt-12">
-              <v-col><file-upload className="pt-6 pb-6 pl-8 pr-8"/></v-col>
-              <v-col>
-                <v-btn
-                  small
-                  color="success"
-                  class="text-none pt-6 pb-6 pl-8 pr-8"
-                  :to="{
-                    name: 'preview',
-                    query: {
-                      tab: selectedTab,
-                      module: currentModule,
-                    },
-                  }"
-                >
-                  <v-icon small left>
-                    mdi-eye-outline
-                  </v-icon>
-                  Preview
-                </v-btn>
-              </v-col>
-            </v-row>
-            </v-card-text>
+              <v-card-text v-if="tab == 'machine-wise-parts'" id='home-container'>
+                <base-loading v-if='loading'></base-loading>
+                <no-result v-if='noResult'></no-result>
+                <record-list>
+                  <template #default='{ record, title }'>
+                    <record :record='record' :title='title'></record>
+                  </template>
+                </record-list>
+              </v-card-text>
+              <v-card-text v-if="tab == 'machines'" id='home-container'>
+                <base-loading v-if='loading'></base-loading>
+                <no-result v-if='noResult'></no-result>
+                  <Stations />
+              </v-card-text>
+              <v-card-text v-if="tab == 'parts'" id='home-container'>
+                <base-loading v-if='loading'></base-loading>
+                <no-result v-if='noResult'></no-result>
+                  <Parts />
+              </v-card-text>
+              <v-card-text
+                v-if="tab == 'general'" id='home-container'
+                class="pt-12"
+                style="text-align: center;"
+              >
+                <v-row class="pt-12">
+                  <v-col><file-upload className="pt-6 pb-6 pl-8 pr-8"/></v-col>
+                  <v-col>
+                    <v-btn
+                      small
+                      color="success"
+                      class="text-none pt-6 pb-6 pl-8 pr-8"
+                      :to="{
+                        name: 'preview',
+                        query: {
+                          tab: selectedTab,
+                          module: currentModule,
+                        },
+                      }"
+                    >
+                      <v-icon small left>
+                        mdi-eye-outline
+                      </v-icon>
+                      Preview
+                    </v-btn>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+              <v-card-text v-if="tab == 'machines-sub-machines'" id='home-container'>
+                <base-loading v-if='loading'></base-loading>
+                <no-result v-if='noResult'></no-result>
+                <StationsWiseSubStations />
+              </v-card-text>
             </v-tab-item>
           </v-tabs-items>
         </v-card>
@@ -97,6 +102,7 @@ import BaseLoading from '../components/base/loading.vue';
 import FileUpload from '../components/input/FileUpload.vue';
 import NoResult from '../components/base/NoResult.vue';
 import Stations from '../components/Stations.vue';
+import StationsWiseSubStations from '../components/StationsWiseSubStations.vue';
 import Parts from '../components/Parts.vue';
 
 export default {
@@ -110,6 +116,7 @@ export default {
     Stations,
     Parts,
     FileUpload,
+    StationsWiseSubStations,
   },
   computed: {
     ...mapState('fileManager', ['loading', 'noResult', 'selectedTab', 'currentModule']),
@@ -122,6 +129,7 @@ export default {
         'machines',
         'parts',
         'general',
+        'machines-sub-machines',
       ],
     };
   },

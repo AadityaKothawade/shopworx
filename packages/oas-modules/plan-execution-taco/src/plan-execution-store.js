@@ -40,7 +40,7 @@ export default ({
       rootState,
       commit,
       dispatch,
-    }, payload) => {
+    }, { id, key, machinename }) => {
       const { plans } = state;
       const { serverTime } = rootState.helper;
       const { id } = payload;
@@ -74,7 +74,7 @@ export default ({
           }, {
             root: true,
           });
-          await dispatch('fetchPlans', payload);
+          await dispatch('fetchPlans', { key, value: machinename });
         } else {
           commit('helper/setAlert', {
             show: true,

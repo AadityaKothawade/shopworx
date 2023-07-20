@@ -239,7 +239,10 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
-      const isProduced = await this.fetchChildPart(this.productCode);
+      const isProduced = await this.fetchChildPart({
+        productCode: this.productCode,
+        planId: this.selectedPlan.planid,
+      });
       if (isProduced && isProduced.length) {
         this.setAlert({
           show: true,
@@ -254,6 +257,7 @@ export default {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,
           code: this.productCode,
+          planId: this.selectedPlan.planid,
         });
         if (!checklistFilled) {
           const message = `Checklist not filled at - '${this.previousMachine.machinename}'`;
@@ -343,7 +347,7 @@ export default {
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
       const {
-        isprodution,
+        isproduction,
         isdowntime,
         isrejection,
         sequence,
@@ -368,7 +372,7 @@ export default {
           productcode: this.productCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
-          isprodution,
+          isproduction,
           isdowntime,
           isrejection,
           sequence,

@@ -1,10 +1,13 @@
 <template>
   <v-container fluid>
     <v-row>
-      <v-col cols="12" lg="5" xl="6">
+      <v-col cols="12" lg="6" xl="6">
         <plan-info />
       </v-col>
-      <v-col cols="12" lg="7" xl="6">
+      <v-col cols="12" lg="6" xl="6">
+        <stage-wise-production />
+      </v-col>
+      <!-- <v-col cols="12" lg="7" xl="6">
         <v-row>
           <v-col cols="12">
             <cycletime-trend />
@@ -20,24 +23,24 @@
             </v-row>
           </v-col>
         </v-row>
-      </v-col>
+      </v-col> -->
     </v-row>
   </v-container>
 </template>
 
 <script>
 import PlanInfo from './details/PlanInfo.vue';
-import CycletimeTrend from './details/CycletimeTrend.vue';
-import RejectionPareto from './details/RejectionPareto.vue';
-import DowntimePareto from './details/DowntimePareto.vue';
+import StageWiseProduction from './details/StageWiseProduction.vue';
+// import RejectionPareto from './details/RejectionPareto.vue';
+// import DowntimePareto from './details/DowntimePareto.vue';
 
 export default {
   name: 'PlanDetails',
   components: {
     PlanInfo,
-    CycletimeTrend,
-    RejectionPareto,
-    DowntimePareto,
+    StageWiseProduction,
+    // RejectionPareto,
+    // DowntimePareto,
   },
 };
 </script>
