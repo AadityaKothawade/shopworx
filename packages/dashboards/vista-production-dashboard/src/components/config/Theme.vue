@@ -43,7 +43,7 @@ export default {
     }
   },
   computed: {
-    ...mapState('managementTrendDashboard', ['selectedTheme']),
+    ...mapState('vistaProductionDashboard', ['selectedTheme']),
     queries() {
       return this.$route.query;
     },
@@ -57,7 +57,7 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('managementTrendDashboard', ['setSelectedTheme']),
+    ...mapMutations('vistaProductionDashboard', ['setSelectedTheme']),
     setThemeFromQuery(value) {
       const theme = this.themes.find((v) => v.value === value);
       if (theme) {

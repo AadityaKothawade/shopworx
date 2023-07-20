@@ -16,12 +16,15 @@
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
             <pre><strong>{{ plan.moduledescription }}</strong></pre>
-            <div class="mt-4"><span><strong>{{ $t('printLabel') }}</strong></span></div>
-                <v-btn class="text-none mt-2" color="secondary" @click="printData">
-                  {{ $t('print') }}
-                </v-btn>
+            <div class="mt-4" >
+                <span><strong>{{ $t('printLabel') }}</strong></span>
+            </div>
+              <v-btn :disabled="!batterypackbarcode"
+              class="text-none mt-2" color="secondary" @click="printData">
+                {{ $t('print') }}
+              </v-btn>
           </v-col>
-          <v-col cols="12" md="10" sm="8">
+          <v-col cols="12" md="10" sm="8" v-if="batterypackbarcode">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -360,9 +363,18 @@ export default {
         let isValid = true;
         const canItem = canData[index];
         let csvValue = uploadData[canItem.parameternname];
+        if (csvValue === undefined) {
+          console.log(`${canItem.parameternname} -- ${csvValue}`);
+        }
         let parshValue = Number(csvValue);
         if (Number.isNaN(parshValue)) {
-          parshValue = Number(csvValue.slice(0, -1));
+          if (csvValue === undefined) {
+            csvValue = 'Parameter missing in CSV';
+            isPassed = false;
+            isValid = false;
+          } else {
+            parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+          }
         }
         if (canItem.isboolean) {
           if (!(csvValue === canItem.expectedvalue)) {

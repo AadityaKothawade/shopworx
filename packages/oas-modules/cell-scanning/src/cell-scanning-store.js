@@ -224,7 +224,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'barcodedefination',
-          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
+          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack"%7C%7Cbarcodetype=="Cell")&sortquery=position==1`,
         },
         { root: true },
       );

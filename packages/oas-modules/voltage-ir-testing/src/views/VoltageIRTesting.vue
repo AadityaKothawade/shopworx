@@ -12,7 +12,7 @@
                 <span><strong>{{ $t('moduleBarCode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
-                @change="getModule()">
+                @change="verifyBarcode()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -86,11 +86,13 @@ export default {
       plan: {},
       dialog: false,
       isConnectedToDevice: false,
+      dayThreshold: 10,
     };
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -128,8 +130,8 @@ export default {
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
-              packbarcode: this.moduleBarCode.packbarcode,
-              modulebarcode: this.moduleBarCode.modulebarcode,
+              packbarcode: this.previousMachineStatus.packbarcode,
+              modulebarcode: this.previousMachineStatus.modulebarcode,
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
@@ -170,12 +172,13 @@ export default {
   },
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
-      'planning', 'moduleStatusList']),
+      'planning', 'moduleStatusList', 'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules']),
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
+      'checkPreviousMachineStatus']),
     getData() {
       this.moduleList = [];
       this.moduleCheckPointList.forEach((element, i) => {
@@ -185,12 +188,39 @@ export default {
         });
       });
       const selectModule = this.moduleList.find(
-        (module) => module.modulename === this.moduleBarCode.modulename,
+        (module) => module.modulename === this.previousMachineStatus.modulename,
       );
       if (selectModule !== undefined) {
         this.moduleCheckPointdata = [];
         this.isComplete = false;
         this.selectedModuleItem = selectModule;
+      }
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.modulebarcode,
+        fromdate: this.getFromDate(),
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        await this.fetchModuleCheckPointList({
+          linename: this.previousMachineStatus.linename,
+          customer: this.previousMachineStatus.customer,
+          variant: this.previousMachineStatus.variant,
+        });
+        this.getData();
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
+        });
       }
     },
     async saveData() {
@@ -234,6 +264,7 @@ export default {
           if (response) {
             this.moduleCheckPointdata = [];
             this.selectedModuleItem = {};
+            this.packbarcode = '';
             this.setAlert({
               show: true,
               type: 'success',
@@ -280,7 +311,7 @@ export default {
             }
           });
         });
-        if (invalidModuleList !== []) {
+        if (invalidModuleList.length !== 0) {
           let errorMessage = '';
           if (invalidModuleList.length === 1) {
             errorMessage = `${invalidModuleList} is invalid module`;
@@ -301,6 +332,16 @@ export default {
     },
     async handleVoltage(index) {
       this.changeValueIndex = index;
+    },
+    getFromDate() {
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - this.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      return +`${today.getFullYear()}${month}${date}`;
     },
   },
 };

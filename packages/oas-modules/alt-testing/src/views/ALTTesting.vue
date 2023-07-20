@@ -20,6 +20,12 @@
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
+                <!-- TODO remove v-if for display the device status -->
+                <v-col class="pa-2 pt-5">
+                  <v-row v-for="(item, key, index) in deviceStatus" v-bind:key="index">
+                    <strong :class="getStatus(item)"> {{ key }}  </strong>
+                  </v-row>
+                </v-col>
               </v-col>
             </v-row>
           </v-col>
@@ -37,10 +43,10 @@
                 </v-card>
                 <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
                   <v-card-title>
-                    <strong>{{$t('torqueing')}}</strong>
+                    <h3>{{$t('torqueing')}}</h3>
                     </v-card-title>
                   <v-divider></v-divider>
-                <v-col v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
                  <v-col class="pa-0" v-if="item
                  && item.totalnooftorque
                  && item.totalnooftorque !== 0"
@@ -205,6 +211,7 @@ export default {
       currentTime: '',
       bodyTestValue: '',
       coolantTestValue: '',
+      deviceStatus: {},
       tableStyle: `
       td {
         padding: 4px;
@@ -223,13 +230,23 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       this.torqueMasterData = this.torque;
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
       this.socket.on('update_alttest', (data) => {
+        if (data.linename === this.linename && data.status === 'disconnected') {
+          console.log(`${data.testtype} device Disconnected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
+        if (data.linename === this.linename && data.status === 'connected') {
+          console.log(`${data.testtype} device connected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
         if (data.linename === this.linename && this.batteryPackBarCode !== ''
           && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
           this.socketDataCounter += 1;
@@ -261,7 +278,13 @@ export default {
       this.socket.on('update_torque', (data) => {
         if (data.linename === this.linename) {
           if (data.status === 'disconnected') {
-            console.log('DC Tool Disconnected!!!');
+            console.log('DC tool Disconnected!!!');
+            this.deviceStatus[data.gunname] = data.status;
+            return;
+          }
+          if (data.status === 'connected') {
+            console.log('DC tool connected!!!');
+            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
@@ -461,7 +484,7 @@ export default {
       return altMasterData;
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {
@@ -479,6 +502,12 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
+    getStatus(status) {
+      if (status === 'connected') {
+        return 'connected';
+      }
+      return 'disconnected';
+    },
   },
 };
 </script>
@@ -491,5 +520,11 @@ export default {
   }
   .tablestyle tr {
     height: 30px !important;
+  }
+  .connected {
+    color: green;
+  }
+  .disconnected {
+    color: red;
   }
 </style>

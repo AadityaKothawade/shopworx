@@ -19,7 +19,6 @@
       <v-card flat class="transparent">
         <v-card-text>
           <theme class="mb-5"/>
-          <screen />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -29,13 +28,11 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './config/Theme.vue';
-import Screen from './config/Screen.vue';
 
 export default {
   name: 'ConfigDrawer',
   components: {
     Theme,
-    Screen,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
