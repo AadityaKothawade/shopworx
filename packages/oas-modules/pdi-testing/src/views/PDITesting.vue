@@ -200,7 +200,7 @@ export default {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData']),
+      'fetchPdiPrintingData', 'saveBulkRecords']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -382,8 +382,10 @@ export default {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
+              csvValue = canItem[+canItem.expectedvalue ? "0" : 1];
+            } else {
+              csvValue = canItem[csvValue];
             }
-            csvValue = canItem[csvValue];
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -424,6 +426,8 @@ export default {
       const currentCans = this.canMasterData[selectedCanId];
       const canStatusMap = this.canmasterStatusMap[selectedCanId];
       const payloadList = [];
+      let candetails = {};
+      const now = new Date().getTime();
       currentCans.forEach((item) => {
         payloadList.push({
           planid: this.plan.planid,
@@ -445,10 +449,62 @@ export default {
           canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
-          timestamp: new Date().getTime(),
+          timestamp: now,
         });
+        candetails = {
+          cannumber: item.cannumber,
+          canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
+          canfileid: this.fileData.id,
+          timestamp: now,
+        };
       });
-      this.savePDICanRecordsData({ payload: payloadList });
+      const canResultObj = [{
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        customer: this.plan.customer,
+        model: this.plan.model,
+        variant: this.plan.variant,
+        machinename: this.plan.machinename,
+        linename: this.plan.linename,
+        assetid: this.plan.assetid,
+        batterypackbarcode: this.batterypackbarcode,
+        qualityresult: canStatusMap ? 'OK' : 'NOTOK',
+        ...candetails,
+      }];
+      this.saveCANParameters(payloadList);
+      this.saveCANResult(canResultObj);
+    },
+    async saveCANParameters(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'pdicantestparameterresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
+    },
+    async saveCANResult(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'pditesting' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
     },
     setCanMasterData(canmasters) {
       const canmasterdata = {};
@@ -469,7 +525,7 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
-      await this.fetchPdiPrintMaster(this.linename);
+      await this.fetchPdiPrintMaster(this.plan);
       const data = this.pdiPrintSequenceMaster;
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
         const recode = await this.fetchPdiPrintingData({
