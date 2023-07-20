@@ -210,6 +210,7 @@ export default {
             ...canItem,
             isValid,
             parshValue,
+            actualvalue: parshValue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
