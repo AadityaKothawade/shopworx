@@ -213,6 +213,7 @@ export default {
             ...canItem,
             isValid,
             parshValue,
+            parameterstringvalue: csvValue,
             physicalValue: uploadData[canItem.parameternname] || csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -264,6 +265,7 @@ export default {
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
+          parameterstringvalue: item.parameterstringvalue,
           parameterexpectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
