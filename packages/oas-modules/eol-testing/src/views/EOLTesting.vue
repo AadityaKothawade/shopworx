@@ -194,7 +194,7 @@ export default {
               isValid = false;
             } else {
               // remove special char and char from received csvValue
-              parshValue = csvValue.replace(/[^0-9]/g, '');
+              parshValue = +csvValue.replace(/[^0-9.]/g, '');
             }
           }
           if (canItem.isboolean) {
@@ -213,7 +213,7 @@ export default {
             ...canItem,
             isValid,
             parshValue,
-            physicalValue: csvValue,
+            physicalValue: uploadData[canItem.parameternname] || csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
         }
