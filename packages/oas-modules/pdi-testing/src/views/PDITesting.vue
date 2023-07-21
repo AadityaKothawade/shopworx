@@ -376,7 +376,7 @@ export default {
               isValid = false;
             } else {
               // remove special char and char from received csvValue
-              csvValue = csvValue.replace(/[^0-9]/g, '');
+              parshValue = csvValue.replace(/[^0-9]/g, '');
             }
           }
           if (canItem.isboolean) {
