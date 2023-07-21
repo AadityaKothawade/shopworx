@@ -648,7 +648,7 @@ export default {
           this.cellScaningList.slice(),
           record ? record.gear : null,
         );
-        let batchDetails = this.validateBatchNo(index,
+        const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
         const totalBatch = this.batchList || {};
