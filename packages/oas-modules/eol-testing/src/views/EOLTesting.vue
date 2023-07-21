@@ -193,7 +193,8 @@ export default {
               isPassed = false;
               isValid = false;
             } else {
-              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+              // remove special char and char from received csvValue
+              csvValue = csvValue.replace(/[^0-9]/g, '');
             }
           }
           if (canItem.isboolean) {
