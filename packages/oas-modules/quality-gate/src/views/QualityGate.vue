@@ -86,12 +86,12 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      await this.fetchCheckmaster(this.plan);
+      this.generateChecklistGroup();
+      this.resetCheckList();
     } else {
       this.dialog = true;
     }
-    await this.fetchCheckmaster(this.machinename);
-    this.generateChecklistGroup();
-    this.resetCheckList();
   },
   computed: {
     ...mapState('qualityGate', ['loading', 'planning', 'checkmaster',

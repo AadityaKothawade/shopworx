@@ -25,7 +25,7 @@ export default ({
       commit('setSavedCheckListData', []);
       commit('setSubmitedResult', []);
     },
-    fetchCheckmaster: async ({ dispatch, commit }, machinename) => {
+    fetchCheckmaster: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
       const elementName = 'checklistmaster';
@@ -33,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );
