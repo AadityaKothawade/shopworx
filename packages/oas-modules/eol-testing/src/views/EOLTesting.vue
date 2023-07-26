@@ -215,7 +215,7 @@ export default {
             parshValue,
             parameterstringvalue: csvValue,
             actualvalue: uploadData[canItem.parameternname],
-            physicalValue: csvValue
+            physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
         }
