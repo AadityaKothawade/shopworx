@@ -214,7 +214,8 @@ export default {
             isValid,
             parshValue,
             parameterstringvalue: csvValue,
-            physicalValue: uploadData[canItem.parameternname] || csvValue,
+            actualvalue: uploadData[canItem.parameternname],
+            physicalValue: csvValue
           };
           updatedCanMasterList.push(updatedCanItem);
         }
@@ -264,7 +265,7 @@ export default {
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
-          parametervalue: item.physicalValue,
+          parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
           parameterexpectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
