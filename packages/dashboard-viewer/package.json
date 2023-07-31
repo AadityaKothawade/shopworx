@@ -16,6 +16,7 @@
     "@shopworx/carcass-dashboard": "^4.6.4",
     "@shopworx/carcass-weight-variation-dashboard": "^4.6.4",
     "@shopworx/energy-dashboard": "^4.6.4",
+    "@shopworx/line-dashboard": "^4.6.4",
     "@shopworx/live-shopfloor": "^4.6.4",
     "@shopworx/machine-status-dashboard": "^4.6.4",
     "@shopworx/maintenance-dashboard": "^4.6.4",
