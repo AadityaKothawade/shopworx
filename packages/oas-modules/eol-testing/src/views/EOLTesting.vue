@@ -175,14 +175,17 @@ export default {
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
           const currentRow = fileData[index];
-          uploadData[currentRow.Name] = currentRow['Physical value'];
+          uploadData[currentRow.Name] = {};
+          uploadData[currentRow.Name].value = currentRow['Physical value'];
+          uploadData[currentRow.Name].description = currentRow.Description;
         }
         const updatedCanMasterList = [];
         let isPassed = true;
         for (let index = 0; index < canList.length; index += 1) {
           let isValid = true;
           const canItem = canList[index];
-          let csvValue = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname].value;
+          const { description } = uploadData[canItem.parameternname];
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -201,10 +204,11 @@ export default {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
-              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
+              csvValue = canItem[canItem.expectedvalue] || canItem.expectedvalue;
             } else {
               csvValue = canItem[csvValue];
             }
+            csvValue = description;
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -214,7 +218,8 @@ export default {
             isValid,
             parshValue,
             parameterstringvalue: csvValue,
-            physicalValue: uploadData[canItem.parameternname] || csvValue,
+            actualvalue: uploadData[canItem.parameternname].value,
+            physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
         }
@@ -264,8 +269,9 @@ export default {
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
-          parametervalue: item.physicalValue,
+          parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
+          modifiedparametervalue: item.parshValue,
           parameterexpectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
@@ -335,7 +341,8 @@ export default {
         for (let index = 0; index < canmasters.length; index += 1) {
           const canMaster = canmasters[index];
           if (canMaster.isboolean) {
-            canMaster.expectedvaluerange = canMaster[canMaster.expectedvalue];
+            const tempVal = canMaster.expectedvalue;
+            canMaster.expectedvaluerange = canMaster[tempVal] || tempVal;
           } else {
             canMaster.expectedvaluerange = `${canMaster.minvalue} ~ ${canMaster.maxvalue}`;
           }

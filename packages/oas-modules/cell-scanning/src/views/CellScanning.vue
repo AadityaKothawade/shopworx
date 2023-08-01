@@ -229,7 +229,7 @@ export default {
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
       for (let b = 0; b < this.lastScannedCell.length; b += 1) {
-        const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
+        const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
         this.batchList[newBatch] = {};
         this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
         this.firstCellDetails = this.lastScannedCell[b];
@@ -639,7 +639,7 @@ export default {
       }
       return isDublicate;
     },
-    async handleCellScanning(value, index) {
+    async handleCellScanning(value, index, lastbarcode = undefined, className = undefined) {
       if (value !== '') {
         const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
         const record = records && records.length ? records[0] : {};
@@ -681,7 +681,7 @@ export default {
           // check duplicate cell in all cell of current battery pack
           cellScaningListCopy[index].isDuplicateCell = cellScaningListCopy[index].isDuplicateCell ? true : this.cellbarcodeList.includes(cellScaningListCopy[index].cellBarcode);
           currentCell.multipleBatches = Object.keys(totalBatch).length;
-          currentCell.colorCode = this.priority(currentCell);
+          currentCell.colorCode = this.priority(currentCell, totalBatch);
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
           const currentCell = {
@@ -694,7 +694,7 @@ export default {
             isInValid: true,
             isValidGear: false,
             isValidBatch: false,
-            colorCode: this.priority(record),
+            colorCode: this.priority(record, totalBatch),
           };
           cellScaningListCopy[index] = currentCell;
           this.validateCell(cellScaningListCopy[index]);
@@ -714,8 +714,14 @@ export default {
           gear: '',
           index,
           gearId: `${Constants.GEAR}_${index}`,
+          isInValid: false,
           isValidGear: false,
         };
+        // delete cellbarcode batch which is more than maxbatches
+        if (lastbarcode && className === 'multiple-batches') {
+          const bt = lastbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
+          delete this.batchList[bt];
+        }
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
@@ -795,15 +801,25 @@ export default {
       return firstCell.gear === gear;
     },
     validateBatchNo(index, cellScaningList, barcode) {
-      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17)) };
+      if (!barcode) return {};
+      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16)) };
       const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
       if (!firstCell) return false;
-      const validBatch = firstCell.cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
-      const newBatch = barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 17));
+      const validBatch = firstCell.cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
+      const newBatch = barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    priority(cellInfo) {
+    priority(cellInfo, totalBatch = []) {
       let cellClass = '';
+      let multipleBatch = cellInfo.multipleBatches;
+      cellInfo.isInValid = false;
+      const batchList = Object.keys(totalBatch);
+      for (let i = 0; i < this.maxBatches && i < batchList.length; i += 1) {
+        if (batchList[i] === cellInfo.batchno) {
+          multipleBatch = this.maxBatches - 1;
+          break;
+        }
+      }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
@@ -818,7 +834,7 @@ export default {
       } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
         cellClass = 'judgementresult-not-ok';
         cellInfo.isInValid = true;
-      } else if (cellInfo.multipleBatches > this.maxBatches) {
+      } else if (multipleBatch > this.maxBatches) {
         cellClass = 'multiple-batches';
         cellInfo.isInValid = true;
         this.setAlert({
