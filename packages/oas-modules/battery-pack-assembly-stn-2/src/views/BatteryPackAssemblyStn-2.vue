@@ -195,7 +195,7 @@ export default {
   },
   methods: {
     ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'fetchTrayDetails',
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'fetchTrayDetails',
       'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     ...mapMutations('helper', ['setAlert']),
     skipClick() {
@@ -224,7 +224,9 @@ export default {
       }
     },
     async saveAllTorqueData() {
-      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      if (this.torqueAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      }
     },
     validateAllTorque() {
       const result = this.torqueAllData.length >= this.totalScrews;
@@ -287,6 +289,11 @@ export default {
             message: 'CREATED_RECORD',
           });
         } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_RECORD',
+          });
           console.log('Error in logging record');
         }
       }
