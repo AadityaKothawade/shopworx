@@ -357,14 +357,17 @@ export default {
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
           const currentRow = fileData[index];
-          uploadData[currentRow.Name] = currentRow['Physical value'];
+          uploadData[currentRow.Name] = {};
+          uploadData[currentRow.Name].value = currentRow['Physical value'];
+          uploadData[currentRow.Name].description = currentRow.Description;
         }
         const updatedCanMasterList = [];
         let isPassed = true;
         for (let index = 0; index < canData.length; index += 1) {
           let isValid = true;
           const canItem = canData[index];
-          let csvValue = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname].value;
+          const { description } = uploadData[canItem.parameternname];
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -387,6 +390,7 @@ export default {
             } else {
               csvValue = canItem[csvValue];
             }
+            csvValue = description;
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
