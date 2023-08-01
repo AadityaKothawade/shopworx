@@ -386,7 +386,7 @@ export default {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
-              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
+              csvValue = canItem[canItem.expectedvalue] || canItem.expectedvalue;
             } else {
               csvValue = canItem[csvValue];
             }
@@ -400,7 +400,7 @@ export default {
             isValid,
             parshValue,
             parameterstringvalue: csvValue,
-            actualvalue: uploadData[canItem.parameternname],
+            actualvalue: uploadData[canItem.parameternname].value,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -521,7 +521,7 @@ export default {
         const canData = [];
         value.forEach((item) => {
           if (item.isboolean) {
-            item.expectedvaluerange = item[item.expectedvalue];
+            item.expectedvaluerange = item[item.expectedvalue] || item.expectedvalue;
           } else {
             item.expectedvaluerange = `${item.minvalue} ~ ${item.maxvalue}`;
           }
