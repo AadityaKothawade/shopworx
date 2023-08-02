@@ -72,8 +72,6 @@ export default ({
       return false;
     },
     getReport: async ({ dispatch }, { payload, reportName }) => {
-      console.log('reportName', reportName);
-      console.log('payload', payload);
       const reportData = await dispatch(
         'report/executeReport',
         {
@@ -99,7 +97,6 @@ export default ({
       return [...new Set(lines)];
     },
     machinesByLine: ({ machines, selectedLine }) => {
-      console.log('selectedLine', selectedLine);
       const machineList = machines.filter((m) => selectedLine.includes(m.linename));
       return machineList.map((m) => m.machinename);
     },

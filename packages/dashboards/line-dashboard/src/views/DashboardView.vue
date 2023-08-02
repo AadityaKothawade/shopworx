@@ -13,6 +13,7 @@
       v-resize="onResize"
     >
       <div :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`">
+      <!-- <div :style="`height: ${height}px; width: 100%; margin: 0 auto;`"> -->
         <v-row
           no-gutters
           style="margin: 0px -5px 10px;"
@@ -100,17 +101,17 @@
                     <v-col cols="1">
                       LINE
                     </v-col>
-                    <v-col cols="1">
+                    <v-col cols="2">
                       AREA
                     </v-col>
                     <v-col cols="1">
                       TARGET
                     </v-col>
-                    <v-col cols="2">
-                      BATTERY PACK PASS
+                    <v-col cols="1" title="BATTERY PACK PASS">
+                      PASS
                     </v-col>
-                    <v-col cols="2">
-                      BATTERY PACK FAIL
+                    <v-col cols="1" title="BATTERY PACK FAIL">
+                      FAIL
                     </v-col>
                     <v-col cols="1">
                       TOTAL
@@ -127,7 +128,7 @@
                   </v-row>
                 </div>
                 <div
-                  style="height: 44px; background: #283B52; border-bottom: 1px solid #fff;"
+                  style="background: #283B52; border-bottom: 1px solid #fff;"
                   v-for="res in result" :key="res.id"
                 >
                   <v-row style="padding: 0px 10px;">
@@ -135,7 +136,7 @@
                       <!-- LINE -->
                       {{ res.line }}
                     </v-col>
-                    <v-col cols="1">
+                    <v-col cols="2">
                       <!-- AREA -->
                       {{ res.machine }}
                     </v-col>
@@ -143,11 +144,11 @@
                       <!-- TARGET  -->
                       {{ res.target }}
                     </v-col>
-                    <v-col cols="2">
+                    <v-col cols="1">
                       <!-- BATTERY PACK PASS  -->
                       {{ res.ok }}
                     </v-col>
-                    <v-col cols="2">
+                    <v-col cols="1">
                       <!-- BATTERY PACK FAIL -->
                       {{ res.notok }}
                     </v-col>
@@ -157,7 +158,9 @@
                     </v-col>
                     <v-col cols="2">
                       <!-- POTAINTIAL (%) -->
-                      {{ Math.round(((res.ok + res.notok) / res.target) * 100) / 100 || 0 }}
+                      {{
+                        res.target ? Math.round(((res.ok + res.notok) / res.target) * 100) / 100 : 0
+                      }}
                     </v-col>
                     <v-col cols="1">
                       <!-- FTT (%) -->
@@ -325,7 +328,6 @@ export default {
     ...mapActions('user', ['getMe']),
     async onSubmit() {
       this.fetching = true;
-      console.log('this.selectedShift', this.selectedShift);
       const starttime = this.datatotimestamp(this.datefrom, 'starttime');
       const endtime = this.datatotimestamp(this.dateto, 'endtime');
       const start = this.dateFormat(this.datefrom);
@@ -342,7 +344,19 @@ export default {
             shiftVal: this.selectedShift.name,
           };
           const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26(actualstart>=${starttime}%7C%7Cactualstart>=${starttime}%26%26actualend<${endtime})`;
-          const reportName = 'linedashboardpdi';
+          let reportName = '';
+          if (machine === 'ALT Testing') {
+            reportName = 'linedashboardalt';
+          }
+          if (machine === 'PDI') {
+            reportName = 'linedashboardpdi';
+          }
+          if (machine === 'EOL') {
+            reportName = 'linedashboardeol';
+          }
+          if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4', 'Battery Pack Station 1', 'Battery Pack Station 2', 'Battery Pack Station 3'].includes(machine)) {
+            reportName = 'linedashboardbatterypackassembly';
+          }
           const planningdata = await this.getPlans(query);
           const reportData = await this.getReport({ payload, reportName });
           let target = 0;
@@ -356,15 +370,11 @@ export default {
             ...reportData,
           };
           finalresult.push(result);
-          console.log('payload', payload);
-          console.log('reportData', reportData);
           return result;
         }));
-        console.log('machinewise', machinewise);
         return machinewise;
       }));
       this.result = finalresult;
-      console.log('d', finalresult);
       this.fetching = false;
     },
     onResize() {
