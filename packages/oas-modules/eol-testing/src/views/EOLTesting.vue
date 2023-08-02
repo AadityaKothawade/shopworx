@@ -200,8 +200,10 @@ export default {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
+              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
+            } else {
+              csvValue = canItem[csvValue];
             }
-            csvValue = canItem[csvValue];
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -210,6 +212,7 @@ export default {
             ...canItem,
             isValid,
             parshValue,
+            actualvalue: parshValue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
