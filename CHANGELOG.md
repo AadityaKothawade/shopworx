@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+### Features
+
+* **etching-machine:** SWX4-I1390 | TACO EV | Screen for Etching Machine ([e5600ca](https://bitbucket.org/entrib/shopworx/commits/e5600ca56cd08385c92c94fbee977f16374477d2))
+* **file-manager:** SWX4-I1400 | Added option to upload file for machines submachine ([2a34404](https://bitbucket.org/entrib/shopworx/commits/2a34404c767aa15ca58be30789be881e2e042ac4))
+* **production-planning:** SWX4-I1396 | SARK | Edit Plan Quantity for In Progress Plans ([848600a](https://bitbucket.org/entrib/shopworx/commits/848600af1b9c7af420dbb0c66f8eba75f660c723))
+* **sop:** SWX4-I1401 | Dover SOP View Filter for Sub-Machines ([c21ce6a](https://bitbucket.org/entrib/shopworx/commits/c21ce6a143cdf41193b20254d92ae2b276ac30d7))
+* **sop:** SWX4-I1407 | SOP view added last select as a default selection ([75f5481](https://bitbucket.org/entrib/shopworx/commits/75f548124860b0dd7ca252bf5f3e3395324fb138))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 
