@@ -19,22 +19,26 @@
           </v-col>
           <v-col cols="2">
             <div class="white--text">
-              {{$t('planId')}} : <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
+              {{$t('assemblyProduction.planId')}} :
+              <span v-if="selectedPlan">{{selectedPlan.planid}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('model')}} : <span v-if="selectedPlan">{{selectedPlan.model}}</span>
+              {{$t('assemblyProduction.model')}} :
+              <span v-if="selectedPlan">{{selectedPlan.model}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('customer')}} : <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
+              {{$t('assemblyProduction.customer')}} :
+              <span v-if="selectedPlan">{{selectedPlan.customer}}</span>
             </div>
           </v-col>
           <v-col cols="3">
             <div class="white--text">
-              {{$t('partName')}} : <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
+              {{$t('assemblyProduction.part')}} :
+              <span v-if="selectedPlan">{{selectedPlan.partname}}</span>
             </div>
           </v-col>
         </v-row>
@@ -45,7 +49,7 @@
         <v-row>
           <v-col cols="2">
             <div class="black--text mt-2 subtitle-1">
-              {{$t('productCode')}}
+              {{$t('assemblyProduction.productCode')}}
             </div>
           </v-col>
           <v-col cols="4">
@@ -68,7 +72,7 @@
               @click="save"
               :disabled="!productCode || disableSave || !isValid"
             >
-              {{$t('save')}}
+              {{$t('assemblyProduction.save')}}
             </v-btn>
           </v-col>
         </v-row>
@@ -199,6 +203,7 @@ export default {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,
           code: this.productCode,
+          planId: this.selectedPlan.planid,
         });
         if (!checklistFilled) {
           const message = `Checklist not filled at - '${this.previousMachine.machinename}'`;
@@ -215,6 +220,7 @@ export default {
       const isProduced = await this.fetchCycletimeEntry({
         machineName: this.selectedSubAsset,
         productCode: this.productCode,
+        planId: this.selectedPlan.planid,
       });
       if (isProduced && isProduced.length) {
         this.setAlert({
@@ -239,7 +245,7 @@ export default {
       const [stdCT] = this.selectedPlan.machinedetails
         .filter((mac) => mac.machinename === this.selectedSubAsset);
       const {
-        isprodution,
+        isproduction,
         isdowntime,
         isrejection,
         sequence,
@@ -264,7 +270,7 @@ export default {
           productcode: this.productCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
-          isprodution,
+          isproduction,
           isdowntime,
           isrejection,
           sequence,

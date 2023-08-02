@@ -24,14 +24,14 @@ export default ({
     setPlanning: set('planning'),
   },
   actions: {
-    fetchPdiCamsMasters: async ({ dispatch, commit }, linename) => {
+    fetchPdiCanMasters: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPdiCanMaster', []);
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'pdicanmaster',
-          query: `?query=linename=="${linename}"`,
+          elementName: 'canmaster',
+          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
         },
         { root: true },
       );
@@ -44,7 +44,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPdiCheckMasters: async ({ dispatch, commit }, machinename) => {
+    fetchPdiCheckMasters: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPdiVisualCheckMaster', []);
       commit('setPdiCheckListMaster', []);
@@ -52,14 +52,16 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${machinename}"`,
+          query: `?query=machinename=="${payload.machinename}"&sortquery=createdTimestamp==1`,
         },
         { root: true },
       );
       if (records && records.length) {
         const groupByRecords = _.groupBy(records, 'group');
-        commit('setPdiVisualCheckMaster', groupByRecords.Visual);
-        commit('setPdiCheckListMaster', groupByRecords['Check List']);
+        const visualchecklist = groupByRecords.Visual || [];
+        commit('setPdiVisualCheckMaster', visualchecklist);
+        const checklist = groupByRecords['Check List'] || [];
+        commit('setPdiCheckListMaster', checklist);
         commit('setLoading', false);
         return true;
       }

@@ -16,7 +16,7 @@
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('openClosed') }}</v-col>
                         </v-row>
                         <v-divider></v-divider>
-                        <v-row class="mb-0 mt-2 pb-0 pt-0" v-for="(item, index) in rowItems"
+                        <v-row class="mb-0 mt-2 pb-0 pt-0" v-for="(item, index) in ngTrackers"
                         :key="index">
                         <v-col>
                             <v-row>
@@ -68,32 +68,22 @@ export default {
       type: String,
       default: '',
     },
-  },
-  data() {
-    return {
-      rowItems: [{
-        issueDescription: '',
-        action: '',
-        status: false,
-      }],
-    };
+    ngTrackers: {
+      type: Array,
+    },
   },
   methods: {
     addRow() {
-      this.rowItems.push({
+      this.ngTrackers.push({
         issueDescription: '',
         action: '',
         status: false,
       });
     },
     async handleButtonClick() {
-      const apiStatus = await this.saveNGTracking(this.rowItems);
+      const apiStatus = await this.saveNGTracking(this.ngTrackers);
       if (apiStatus) {
-        this.rowItems = [{
-          issueDescription: '',
-          action: '',
-          status: false,
-        }];
+        // console.log('Hello');
       }
     },
   },

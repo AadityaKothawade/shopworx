@@ -23,11 +23,11 @@
           </div>
           <div  class="text-center">
             <span class="title">
-              {{ $t('headerMsg') }}
+              {{ $t('fileManager.headerMsg') }}
             </span>
             <br>
             <span class="subtitle-1">
-              {{ $t('bodyMsg') }}
+              {{ $t('fileManager.bodyMsg') }}
             </span>
           </div>
           <div  class="text-center" >
@@ -108,6 +108,10 @@ export default {
     //   required: true,
     // },
     machine: {
+      type: String,
+      default: undefined,
+    },
+    submachine: {
       type: String,
       default: undefined,
     },
@@ -248,7 +252,11 @@ export default {
       this.$refs.files.click();
     },
     async submitFiles() {
-      const elementData = { machinename: this.machine, partname: this.part };
+      const elementData = {
+        machinename: this.machine,
+        submachine: this.submachine,
+        partname: this.part,
+      };
       delete elementData._id;
       delete elementData.questions;
       this.files.map(async (file) => {

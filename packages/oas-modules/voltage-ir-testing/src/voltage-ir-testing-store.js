@@ -9,6 +9,7 @@ export default ({
     moduleStatusList: [],
     moduleCheckPointList: [],
     planning: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -16,6 +17,7 @@ export default ({
     setModuleBarCode: set('moduleBarCode'),
     setPlanning: set('planning'),
     setModuleStatusList: set('moduleStatusList'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchModuleBarcode: async ({ dispatch, commit }, payload) => {
@@ -106,6 +108,33 @@ export default ({
         commit('setLoading', false);
         return true;
       }
+      commit('setLoading', false);
+      return false;
+    },
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode, fromdate,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${fromdate}&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      let result = { qualityresult: false };
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS' || records[0].status === 'complete') {
+          result = { ...records[0], ...result };
+          result.qualityresult = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
     },

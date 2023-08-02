@@ -4,19 +4,12 @@
           <v-col cols="12" md="12" sm="12">
                 <v-row>
                   <v-card-text>
-                    <CanTestResult :canmasters="canMasterData[can1MasterDataKey]"
-                    :canId="can1MasterDataKey"
-                    :isFileUploaded="canmasterStatusMap[can1MasterDataKey] !== undefined"
-                    :testResult="canmasterStatusMap[can1MasterDataKey]"
-                    :indexRef="can1MasterDataKey" :handleFileImport="handleFileImport"
-                    :barcode="barcode">
-                    </CanTestResult>
                       <v-card class="pb-1 pt-1 pr-1 pl-1 mt-2">
                       <v-card-title>
-                      <strong>{{ 'CAN2' }}</strong>
+                      <strong>{{ 'CAN' }}</strong>
                       </v-card-title>
                       <v-divider></v-divider>
-                    <v-col v-for="key in can2MasterDataKeys" :key="key">
+                    <v-col v-for="key in canMasterDataKeys" :key="key">
                       <CanTestResult :canmasters="canMasterData[key]"
                       :canId="key"
                       :isFileUploaded="canmasterStatusMap[key] !== undefined"
@@ -26,6 +19,9 @@
                       </CanTestResult>
                     </v-col>
                     </v-card>
+                  </v-card-text>
+                  <v-card-text class="mt-2" v-if="canMasterDataKeys.length">
+                    No CAN Master
                   </v-card-text>
                 </v-row>
           </v-col>
@@ -52,18 +48,13 @@ export default {
   },
   data() {
     return {
-      can1MasterDataKey: {},
-      can2MasterDataKeys: [],
+      canMasterDataKeys: [],
     };
   },
   async created() {
     const sortedKeys = Object.keys(this.canMasterData).sort();
-    Object.values(sortedKeys).forEach((value, index) => {
-      if (index === 0) {
-        this.can1MasterDataKey = value;
-      } else {
-        this.can2MasterDataKeys.push(value);
-      }
+    Object.values(sortedKeys).forEach((value) => {
+      this.canMasterDataKeys.push(value);
     });
   },
 };

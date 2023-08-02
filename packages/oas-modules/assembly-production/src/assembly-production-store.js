@@ -54,12 +54,12 @@ export default ({
       }
       return false;
     },
-    fetchChecklist: async ({ dispatch }, { mac, code }) => {
+    fetchChecklist: async ({ dispatch }, { mac, code, planId }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'checklistdata',
-          query: `?query=machinename=="${mac}"%26%26productcode=="${code}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${mac}"%26%26productcode=="${code}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -100,6 +100,22 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        let planArray = records.filter((plan) => plan.status === 'inProgress').map((plan) => plan.planid);
+        if (planArray && planArray.length) {
+          planArray = `{${planArray.toString()}}`;
+          const productionData = await dispatch('getReportData', planArray);
+          records.forEach((plan) => {
+            plan.isComplete = false;
+            productionData.forEach((prod) => {
+              if (plan.planid === prod.planid) {
+                plan.produced = prod.qty;
+                if (plan.plannedquantity <= plan.produced) {
+                  plan.isComplete = true;
+                }
+              }
+            });
+          });
+        }
         commit('setPlans', records);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setLoading', false);
@@ -107,6 +123,27 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+    getReportData: async ({ dispatch, rootState }, planArray) => {
+      const { activeSite } = rootState.user;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
+      const data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'assemblyoasproduction',
+          payload: {
+            siteid: activeSite,
+            planFilter: planArray,
+            lineFilter: selectedAsset,
+            machineVal: selectedSubAsset,
+          },
+        },
+        { root: true },
+      );
+      if (data) {
+        return JSON.parse(data);
+      }
+      return null;
     },
     startPlan: async ({
       rootState,
@@ -251,6 +288,7 @@ export default ({
         const cycleTimeData = await dispatch('fetchCycletimeEntry', {
           machineName: firstMac.machinename,
           productCode,
+          planId: plan.planid,
         });
         if (cycleTimeData && cycleTimeData.length) {
           const { cyclestarttime } = cycleTimeData[0];
@@ -306,12 +344,12 @@ export default ({
       }
       return [];
     },
-    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode }) => {
+    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode, planId }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cycletime',
-          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -320,13 +358,13 @@ export default ({
       }
       return [];
     },
-    fetchChildPart: async ({ dispatch, rootState }, productCode) => {
+    fetchChildPart: async ({ dispatch, rootState }, { productCode, planId }) => {
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'childparts',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );

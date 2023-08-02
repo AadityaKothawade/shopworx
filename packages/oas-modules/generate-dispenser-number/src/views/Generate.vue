@@ -8,7 +8,7 @@
               dense
               outlined
               v-model="dispenserNumber"
-              label="Dispenser Number"
+              :label="$t('generateDispenserNumber.dispenserNumber')"
               append-icon="mdi-barcode"
             />
           </v-col>
@@ -17,14 +17,14 @@
             <v-btn
             color="primary"
             @click="generateDispenserNumber">
-              Generate Code
+              {{ $t('generateDispenserNumber.generateCode')}}
             </v-btn>
           </v-col>
           <v-col cols="2">
             <v-btn
             color="error"
             @click="setDispenserNumber(null)">
-              Reset
+              {{ $t('reset')}}
             </v-btn>
           </v-col>
         </v-row>
@@ -38,7 +38,7 @@
             :disabled="dispenserNumber === null"
             color="success"
             @click="printBarcode">
-              Print
+              {{ $t('generateDispenserNumber.print')}}
             </v-btn>
           </v-col>
         </v-row>

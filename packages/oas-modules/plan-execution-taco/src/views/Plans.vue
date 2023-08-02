@@ -35,7 +35,8 @@
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn v-if="item.status === 'notStarted'"
-      small color="secondary" @click="startPlan(item._id)">
+      small color="secondary"
+      @click="startPlan({id: item._id, key: 'machinename', value: machinename, linename})">
         <v-icon left small>mdi-play</v-icon>
         Start Plan
       </v-btn>
@@ -121,7 +122,7 @@ export default {
     }
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.fetchPlans({ key: 'machinename', value: this.machinename });
+    this.fetchPlans({ key: 'machinename', value: this.machinename, linename: this.linename });
   },
   computed: {
     ...mapState('plan-execution-taco', ['loading', 'plans']),
@@ -139,7 +140,9 @@ export default {
         'Complete Plan',
         `Are you sure you want to complete plan: ${planId}?`,
       )) {
-        await this.completePlan(planId);
+        await this.completePlan({
+          id: planId, key: 'machinename', value: this.machinename, linename: this.linename,
+        });
       }
     },
   },

@@ -20,23 +20,47 @@
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
+                <!-- TODO remove v-if for display the device status -->
+                <v-col class="pa-2 pt-5">
+                  <v-row v-for="(item, key, index) in deviceStatus" v-bind:key="index">
+                    <strong :class="getStatus(item)"> {{ key }}  </strong>
+                  </v-row>
+                </v-col>
               </v-col>
             </v-row>
           </v-col>
           <v-col cols="12" md="10" sm="8">
             <v-row>
-              <v-col>
-                <v-row>
-                  <v-col cols="12" md="8" sm="12">
+              <v-col class="pb-0">
+                <v-card class="pa-1" v-if="altmasters.length !== 0">
+                  <v-row>
+                    <v-col cols="12" md="12" sm="12">
                     <ALTTestResult :title="$t('altTesting')" :buttonText="$t('startTest')"
                     :altMasterData="altmasters" :testResult="isTestPassed"
                     @buttonClick="startTest"/>
                   </v-col>
-                  <v-col v-if="torqueMasterData.length !== 0" cols="12" md="4" sm="12">
-                    <Torqueing :title="$t('torqueing')" :torqueingSuccess=successTorque
-                    :torqueingTotal=torqueMasterData.length :torqueingError=errorTorque></Torqueing>
+                  </v-row>
+                </v-card>
+                <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
+                  <v-card-title>
+                    <h3>{{$t('torqueing')}}</h3>
+                    </v-card-title>
+                  <v-divider></v-divider>
+                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                 <v-col class="pa-0" v-if="item
+                 && item.totalnooftorque
+                 && item.totalnooftorque !== 0"
+                  cols="12" md="12" sm="12">
+                    <Torqueing
+                    :nominalTorque=item.nominaltorque
+                    :gunname=item.gunname
+                    :title="$t('torqueing')"
+                    :torqueingSuccess=item.successTorque
+                    :torqueingTotal=item.totalnooftorque
+                    :torqueingError=item.errorTorque></Torqueing>
                   </v-col>
-                </v-row>
+                </v-col>
+                </v-card>
                 <ALTTestPhotos class="mt-4" :title="$t('photos')"
                 :imageList="imageList" :buttonText="$t('refresh')"
                 :isLoad=isLoad
@@ -54,54 +78,80 @@
           </v-col>
         </v-row>
         <div id="print" class="d-none d-print-block">
-          <table>
+          <table style="width:310px; height: 155px;">
             <tr>
-              <td style="font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b v-if="isTestPassed == false">AIR FAIL</b>
                 <b v-if="isTestPassed == true">AIR OK</b>
               </td>
-              <td style="font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ currentDate }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ currentTime }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 17px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 PACK NO
               </td>
-              <td colspan = "2" style="font-size: 17px;">
+              <td colspan = "2" style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ batteryPackBarCode }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 17px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 PACK NAME
               </td>
-              <td colspan = "2"  style="font-size: 17px;">
+              <td colspan = "2"  style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ plan.moduledescription }}</b>
               </td>
             </tr>
             <tr>
-              <td style="font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 BODY
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 COOLANT
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="
+              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 STATION
               </td>
             </tr>
             <tr>
-              <td style="font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                <b>{{ bodyTestValue }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="
+              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                 <b>{{ coolantTestValue }}</b>
               </td>
-              <td style="text-align: center; font-size: 20px;">
+              <td style="
+              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              >
                <b>{{ machinename }}</b>
               </td>
             </tr>
@@ -152,6 +202,7 @@ export default {
       dialog: false,
       isLoad: false,
       torqueMasterData: [],
+      torqueMasterDataArr: {},
       torqueAllData: [],
       noOfScrew: 0,
       successTorque: 0,
@@ -160,6 +211,7 @@ export default {
       currentTime: '',
       bodyTestValue: '',
       coolantTestValue: '',
+      deviceStatus: {},
       tableStyle: `
       td {
         padding: 4px;
@@ -178,13 +230,23 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchTorqueData(this.machinename);
+      await this.fetchTorqueData(this.plan);
       this.torqueMasterData = this.torque;
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
       this.socket.on('update_alttest', (data) => {
+        if (data.linename === this.linename && data.status === 'disconnected') {
+          console.log(`${data.testtype} device Disconnected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
+        if (data.linename === this.linename && data.status === 'connected') {
+          console.log(`${data.testtype} device connected!!!`);
+          this.deviceStatus[data.testtype] = data.status;
+          return;
+        }
         if (data.linename === this.linename && this.batteryPackBarCode !== ''
           && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
           this.socketDataCounter += 1;
@@ -194,9 +256,8 @@ export default {
           if (objIndex > -1) {
             const obj = this.altmasters[objIndex];
             obj.physicalValue = data.testvalue;
-            // (obj.minvalue <= data.value && data.value < obj.maxvalue);
             obj.isValid = data.testresult === 'OK';
-            obj.unit = data.unit;
+            obj.unit = data.unit || this.altmasters[objIndex].unit;
             this.altmasters[objIndex] = obj;
             this.altmasters = [...this.altmasters];
             if (this.socketDataCounter >= this.altmasters.length
@@ -215,33 +276,61 @@ export default {
         }
       });
       this.socket.on('update_torque', (data) => {
-        if (this.noOfScrew < this.torqueMasterData.length) {
-          const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
-          const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
-          const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
-          this.torqueAllData.push({
-            linename: this.linename,
-            machinename: this.machinename,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            lineplanid: this.plan.lineplanid,
-            planid: this.plan.planid,
-            parametername: physicalKey,
-            mintorque: minTorque,
-            maxtorque: maxTorque,
-            value: data.torque,
-            torquestatus: (data.torque >= minTorque && data.torque < maxTorque) ? 'OK' : 'NG',
-            sequence: this.noOfScrew + 1,
-            assetid: this.plan.assetid,
-            timestamp: new Date().getTime(),
-          });
-          if (data.torque >= minTorque && data.torque < maxTorque) {
-            this.successTorque += 1;
-          } else {
-            this.errorTorque += 1;
+        if (data.linename === this.linename) {
+          if (data.status === 'disconnected') {
+            console.log('DC tool Disconnected!!!');
+            this.deviceStatus[data.gunname] = data.status;
+            return;
           }
-          this.noOfScrew += 1;
+          if (data.status === 'connected') {
+            console.log('DC tool connected!!!');
+            this.deviceStatus[data.gunname] = data.status;
+            return;
+          }
+          if (this.torqueMasterDataArr[data.gunname]) {
+            const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
+            if (this.batteryPackBarCode && noOfScrew
+            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
+              const {
+                maxtorque, mintorque, parametername,
+              } = this.torqueMasterDataArr[data.gunname].torque;
+              const torqueKey = parametername.concat('', noOfScrew);
+              if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
+                this.torqueMasterDataArr[data.gunname].successTorque += 1;
+                this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
+                const obj = {
+                  linename: this.linename,
+                  machinename: this.machinename,
+                  customer: this.plan.customer,
+                  model: this.plan.model,
+                  variant: this.plan.variant,
+                  lineplanid: this.plan.lineplanid,
+                  planid: this.plan.planid,
+                  parametername: torqueKey,
+                  mintorque: +mintorque,
+                  maxtorque: +maxtorque,
+                  value: data.peaktorque,
+                  peakangle: data.peakangle,
+                  cycleresult: data.cycleresult,
+                  peaktorque: data.peaktorque,
+                  torqueresult: data.torqueresult,
+                  angleresult: data.angleresult,
+                  cycletime: data.cycletime,
+                  torquehighlimit: data.torquehighlimit,
+                  torquelowlimit: data.torquelowlimit,
+                  gunname: data.gunname,
+                  barcode: this.batteryPackBarCode,
+                  assetid: this.plan.assetid,
+                  timestamp: new Date().getTime(),
+                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                };
+                obj[torqueKey] = data.peaktorque;
+                this.torqueAllData.push(obj);
+              } else {
+                this.torqueMasterDataArr[data.gunname].errorTorque += 1;
+              }
+            }
+          }
         }
       });
     } else {
@@ -256,68 +345,106 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
-      'fetchALTImagesLink', 'getImage', 'fetchTorqueData']),
-    async saveData(isPassed) {
-      await this.saveAllTorqueData(this.torqueAllData);
-      const payloadList = [];
-      this.altmasters.forEach((item) => {
-        if (item.isValid !== undefined) {
-          payloadList.push({
-            planid: this.plan.planid,
-            lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            machinename: this.plan.machinename,
-            assetid: this.plan.assetid,
-            linename: this.plan.linename,
-            batterypackbarcode: this.batteryPackBarCode,
-            parametername: item.parametername,
-            parametervalue: item.physicalValue,
-            expectedvaluerange: item.expectedvaluerange,
-            minvalue: item.minvalue,
-            maxvalue: item.maxvalue,
-            unit: item.unit,
-            status: item.isValid ? 'OK' : 'NG',
-            alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
-            timestamp: new Date().getTime(),
-            parameterdescription: item.parameterdescription,
-          });
-        }
+      'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
+      'saveBulkRecords', 'checkPreviousMachineStatus']),
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
       });
-      const response = await this.saveALTTestingRecordsData({ payload: payloadList });
-      if (response) {
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'Successfully data update',
-        });
-        this.batteryPackBarCode = '';
-        this.isTestPassed = null;
-        this.isFail = false;
-        this.socketDataCounter = 0;
-        this.altmasters = [];
-        this.imageList = [];
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
       } else {
+        this.isPreviousMachineOk = '';
         this.setAlert({
           show: true,
           type: 'error',
-          message: response.error,
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
         });
       }
     },
+    async saveAllTorqueData() {
+      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+    },
+    validateAllTorque() {
+      const result = this.torqueAllData.length >= this.totalScrews;
+      if (!result) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ALL_SCREWS_NOT_TIGHTEN',
+        });
+      }
+      return result;
+    },
+    async saveData(isPassed) {
+      if (this.validateAllTorque()) {
+        await this.saveAllTorqueData();
+        const payloadList = [];
+        this.altmasters.forEach((item) => {
+          if (item.isValid !== undefined) {
+            payloadList.push({
+              planid: this.plan.planid,
+              lineplanid: this.plan.lineplanid,
+              customer: this.plan.customer,
+              model: this.plan.model,
+              variant: this.plan.variant,
+              machinename: this.plan.machinename,
+              assetid: this.plan.assetid,
+              linename: this.plan.linename,
+              batterypackbarcode: this.batteryPackBarCode,
+              parametername: item.parametername,
+              parametervalue: item.physicalValue,
+              expectedvaluerange: item.expectedvaluerange,
+              minvalue: item.minvalue,
+              maxvalue: item.maxvalue,
+              unit: item.unit,
+              status: item.isValid ? 'OK' : 'NG',
+              alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
+              timestamp: new Date().getTime(),
+              parameterdescription: item.parameterdescription,
+            });
+          }
+        });
+        const response = await this.saveALTTestingRecordsData({ payload: payloadList });
+        if (response) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data update',
+          });
+          this.torqueMasterDataArr = [];
+          this.batteryPackBarCode = '';
+          this.isTestPassed = null;
+          this.isFail = false;
+          this.socketDataCounter = 0;
+          this.altmasters = [];
+          this.imageList = [];
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: response.error,
+          });
+        }
+      }
+    },
     async getALTMaster() {
-      await this.fetchALTMasters({
-        linename: this.linename,
-        batterypackbarcode: this.batteryPackBarCode,
-      });
+      await this.fetchALTMasters(this.plan);
+      this.altmasters = [];
       this.altmasters = await this.setALTMaster(this.altMasters);
+      this.getModuleTorque();
     },
     printData() {
       this.altmasters.forEach((obj) => {
-        if (obj.parametername === 'Coolant') {
+        if (obj.parametername === 'Coolant Test' && obj.physicalValue) {
           this.coolantTestValue = `${obj.physicalValue} ${obj.unit}`;
-        } else if (obj.parametername === 'Body') {
+        } else if (obj.parametername === 'Body Test' && obj.physicalValue) {
           this.bodyTestValue = `${obj.physicalValue} ${obj.unit}`;
         }
       });
@@ -356,6 +483,48 @@ export default {
       });
       return altMasterData;
     },
+    async getModuleTorque() {
+      await this.fetchTorqueData(this.plan);
+      const torqueList = {};
+      this.totalScrews = 0;
+      for (let i = 0; i < this.torque.length; i += 1) {
+        if (!torqueList[this.torque[i].gunname]) {
+          torqueList[this.torque[i].gunname] = {};
+          torqueList[this.torque[i].gunname].torque = this.torque[i];
+          torqueList[this.torque[i].gunname].totalnooftorque = +this.torque[i].totalnooftorque;
+          torqueList[this.torque[i].gunname].gunname = this.torque[i].gunname;
+          torqueList[this.torque[i].gunname].nominaltorque = this.torque[i].nominaltorque;
+          torqueList[this.torque[i].gunname].noOfScrew = 0;
+          torqueList[this.torque[i].gunname].successTorque = 0;
+          torqueList[this.torque[i].gunname].errorTorque = 0;
+          this.totalScrews += +this.torque[i].totalnooftorque;
+        }
+      }
+      this.torqueMasterDataArr = torqueList;
+    },
+    getStatus(status) {
+      if (status === 'connected') {
+        return 'connected';
+      }
+      return 'disconnected';
+    },
   },
 };
 </script>
+<style>
+  .tablestyle {
+    width:310px; height: 155px;
+  }
+  .alttestlabel {
+    font-size: 12px !important; font-weight: bold; color: #000;
+  }
+  .tablestyle tr {
+    height: 30px !important;
+  }
+  .connected {
+    color: green;
+  }
+  .disconnected {
+    color: red;
+  }
+</style>

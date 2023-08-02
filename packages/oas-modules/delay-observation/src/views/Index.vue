@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('delayObservation')}}
+        {{$t('delayObservation.delayObservation')}}
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn
@@ -15,14 +15,14 @@
               <v-icon>mdi-refresh</v-icon>
             </v-btn>
           </template>
-          {{ $t('clickToRefresh') }}
+          {{ $t('delayObservation.clickToRefresh') }}
         </v-tooltip>
         <v-btn
           text
           class="text-none px-0 mr-2"
           disabled
         >
-          {{$t('lastRefreshed')}}: {{ lastRefreshedAt }}
+          {{$t('delayObservation.lastRefreshed')}}: {{ lastRefreshedAt }}
         </v-btn>
       </template>
     </portal>
@@ -44,8 +44,13 @@ export default {
     ...mapState('delay-observation', ['lastRefreshedAt', 'loading']),
     ...mapState('helper', ['selectedAsset', 'assetKey']),
   },
+  async created() {
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
+  },
   methods: {
     ...mapActions('delay-observation', ['fetchPlans']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
   },
   watch: {},
 };

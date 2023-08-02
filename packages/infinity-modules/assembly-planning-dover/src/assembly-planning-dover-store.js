@@ -736,6 +736,7 @@ export default ({
           payload: {
             siteid: activeSite,
             planFilter: `{${selectedPlan[0].planid}}`,
+            lineFilter: selectedPlan[0].linename,
           },
         },
         { root: true },

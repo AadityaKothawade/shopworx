@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Features
+
+* **production-planning:** SWX4-I1396 | SARK | Edit Plan Quantity for In Progress Plans ([848600a](https://bitbucket.org/entrib/shopworx/commits/848600af1b9c7af420dbb0c66f8eba75f660c723))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 **Note:** Version bump only for package @shopworx/production-planning

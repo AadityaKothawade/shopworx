@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="Machine"
+    :label="$t('sopView.machine')"
     v-model="selectedMachine"
     :items="machines"
     :loading="loading"
@@ -46,11 +46,12 @@ export default {
     },
   },
   async mounted() {
-    this.getMachines();
+    await this.getMachines();
+    this.selectedMachine = localStorage.getItem('machine');
   },
   methods: {
     ...mapMutations('sop', ['setMachine']),
-    ...mapActions('sop', ['fetchMachines', 'fetchPartMatrix']),
+    ...mapActions('sop', ['fetchMachines', 'fetchPartMatrix', 'fetchSubMachines']),
     async getMachines() {
       this.loading = true;
       if (this.type === 'machine-wise-parts') {
@@ -59,6 +60,9 @@ export default {
       if (this.type === 'machines') {
         await this.fetchMachines();
       }
+      if (this.type === 'machines-sub-machines') {
+        await this.fetchSubMachines();
+      }
       this.loading = false;
     },
   },
@@ -66,6 +70,9 @@ export default {
     type() {
       this.getMachines();
       this.setMachine(null);
+    },
+    selectedMachine(val) {
+      localStorage.setItem('machine', val);
     },
   },
   beforeDestroy() {

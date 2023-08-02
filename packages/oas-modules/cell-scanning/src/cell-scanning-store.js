@@ -39,6 +39,7 @@ export default ({
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
     setLatestPackBarcode: set('latestPackBarcode'),
+    setBatteryPackMaster: set('batteryPackMaster'),
     setCellBarcodeDetails(state, { cellBarcode, cellBarcodeDetail, index }) {
       state.cellBarcodes[index - 1] = cellBarcodeDetail;
       state.cellBarcodeMapping[cellBarcode] = cellBarcodeDetail;
@@ -74,11 +75,15 @@ export default ({
     },
     fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
+      let query = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      if (payload.packbarcode) {
+        query = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'moduleassemblycellscanning',
-          query: `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`,
+          query,
         },
         { root: true },
       );
@@ -219,7 +224,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'barcodedefination',
-          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack")&sortquery=position==1`,
+          query: `?query=customer=="${customer}"%26%26(barcodetype=="Module"%7C%7Cbarcodetype=="Pack"%7C%7Cbarcodetype=="Cell")&sortquery=position==1`,
         },
         { root: true },
       );
@@ -387,6 +392,25 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchBatteryPackMaster: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setBatteryPackMaster', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackbarcodemaster',
+          query:
+          `?query=linename=="${payload.linename}"&sortquery=firstpackno==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setBatteryPackMaster', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
-
 });

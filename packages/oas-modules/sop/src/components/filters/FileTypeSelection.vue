@@ -2,7 +2,7 @@
   <v-select
     dense
     outlined
-    label="File Type"
+    :label="$t('sopView.fileType')"
     v-model="selectedFileType"
     :items="filetypes"
     prepend-inner-icon="mdi-crosshairs"
@@ -32,6 +32,14 @@ export default {
         this.setFileType(val);
       },
     },
+  },
+  watch: {
+    selectedFileType(val) {
+      localStorage.setItem('filetype', val);
+    },
+  },
+  mounted() {
+    this.selectedFileType = localStorage.getItem('filetype');
   },
   methods: {
     ...mapMutations('sop', ['setFileType']),

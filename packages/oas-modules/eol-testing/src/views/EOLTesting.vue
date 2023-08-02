@@ -19,19 +19,23 @@
                   <v-col cols="3" md="2" sm="4">
                 <span><strong>{{ $t('batteryPack') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
+                v-model="tabItem.batterypackbarcode"
                 @change = 'getBatteryPack($event, tabItem.id)'
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <v-btn class="text-none mt-2" color="secondary" @click="startNewEOLCycle(tabItem)">
+                  {{ $t('startNewEOLCycle') }}
+                </v-btn>
               </v-col>
               <v-col cols="12" md="10" sm="8" class="pa-0">
                   <v-card-text>
                     <EOLTestResult
-                    v-for="(value, key) in tabCanmasterMap[tabItem.id]?.canParameterList"
+                      v-for="(value, key) in tabCanmasterMap[tabItem.id].canParameterList"
                       :handleFileImport="handleFileImport" :key="key" :tabId="tabItem.id"
                       :testResult="canmasterStatusMap[tabItem.id]" :canmasters="value"
-                      :barcode="tabCanmasterMap[tabItem.id].batteryPackBarCode"
+                      :barcode="tabCanmasterMap[tabItem.id].batterypackbarcode"
                       :isFileUploaded="canmasterStatusMap[tabItem.id] !== undefined"
                       :indexRef='key'>
                     </EOLTestResult>
@@ -76,13 +80,12 @@ export default {
       canmasterStatusMap: {},
       tabCanmasterMap: {},
       tabs: [],
-      testResult: { 'Re Power Test': true },
+      testResult: {},
       plan: {},
       dialog: false,
     };
   },
   async created() {
-    await this.fetchCamsMasters();
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
@@ -93,12 +96,13 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      await this.fetchCamsMasters(this.plan);
       this.canmasterMapList = await this.setCanMasterData(this.canmasters);
       const tabListMap = {};
       this.tabs.forEach((tab) => {
         tabListMap[tab.id] = {
           ...{
-            ...{ batteryPackBarCode: '' },
+            ...{ batterypackbarcode: '' },
             ...{
               canParameterList: this.canmasterMapList ? { ...this.canmasterMapList } : {},
             },
@@ -111,19 +115,40 @@ export default {
     }
   },
   computed: {
-    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning']),
+    ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning', 'previousMachineStatus']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData', 'saveEOLRecordsData',
-      'fetchInProgressPlanList']),
+    ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData',
+      'fetchInProgressPlanList', 'saveBulkRecords', 'checkPreviousMachineStatus']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
     },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.barcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
     convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
       const allLines = input.split('\n');
-      const lines = allLines.slice(3);
+      const lines = allLines.slice(2);
       const header = lines[0].split(',');
       const output = lines.slice(1).map((line) => {
         const fields = line.split(',');
@@ -145,7 +170,7 @@ export default {
     async validateAndUploadFileData(inputRef, fileData, uploadedFile, selectedTabId) {
       const file = uploadedFile.target.files[0];
       const fileName = file.name.split('.')[0];
-      if (fileName === `${this.tabCanmasterMap[selectedTabId].batteryPackBarCode}_${inputRef}`) {
+      if (fileName === `${this.tabCanmasterMap[selectedTabId].batterypackbarcode}_${inputRef}`) {
         const canList = this.tabCanmasterMap[selectedTabId].canParameterList[inputRef];
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
@@ -158,16 +183,27 @@ export default {
           let isValid = true;
           const canItem = canList[index];
           let csvValue = uploadData[canItem.parameternname];
+          if (csvValue === undefined) {
+            console.log(`${canItem.parameternname} -- ${csvValue}`);
+          }
           let parshValue = Number(csvValue);
           if (Number.isNaN(parshValue)) {
-            parshValue = Number(csvValue.slice(0, -1));
+            if (csvValue === undefined) {
+              csvValue = 'Parameter missing in CSV';
+              isPassed = false;
+              isValid = false;
+            } else {
+              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+            }
           }
           if (canItem.isboolean) {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
+              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
+            } else {
+              csvValue = canItem[csvValue];
             }
-            csvValue = canItem[csvValue];
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -176,6 +212,7 @@ export default {
             ...canItem,
             isValid,
             parshValue,
+            actualvalue: parshValue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -224,7 +261,7 @@ export default {
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
-          batterypackbarcode: this.tabCanmasterMap[selectedTabId].batteryPackBarCode,
+          batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
           parametervalue: item.physicalValue,
           parameterexpectedvalue: item.expectedvalue,
@@ -233,14 +270,62 @@ export default {
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
           canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
-          qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
           timestamp: new Date().getTime(),
         });
       });
-      this.saveEOLRecordsData({ payload: payloadList });
+      const canResultObj = [{
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        customer: this.plan.customer,
+        model: this.plan.model,
+        variant: this.plan.variant,
+        machinename: this.plan.machinename,
+        linename: this.plan.linename,
+        assetid: this.plan.assetid,
+        batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
+        canfileid: this.fileData.id,
+        channelnumber: selectedTabId,
+        canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
+        qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
+        timestamp: new Date().getTime(),
+      }];
+      this.saveCANParameters(payloadList);
+      this.saveCANResult(canResultObj);
+    },
+    async saveCANParameters(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'cantestparameterresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
+    },
+    async saveCANResult(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'cantestresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
     },
     setCanMasterData(canmasters) {
       const canmasterMap = {};
@@ -264,7 +349,27 @@ export default {
       return canmasterMap;
     },
     getBatteryPack(barcode, tabId) {
-      this.tabCanmasterMap[tabId].batteryPackBarCode = barcode;
+      this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
+    },
+    async startNewEOLCycle(tabdetails) {
+      for (let i = 0; i < this.tabs.length; i += 1) {
+        if (this.tabs[i].id === tabdetails.id) {
+          this.tabs[i].batterypackbarcode = '';
+        }
+      }
+      const temp = {};
+      for (let i = 0; i < this.canmasters.length; i += 1) {
+        if (!temp[this.canmasters[i].cannumber]) {
+          temp[this.canmasters[i].cannumber] = [this.canmasters[i]];
+        } else {
+          temp[this.canmasters[i].cannumber].push(this.canmasters[i]);
+        }
+      }
+      this.tabCanmasterMap[tabdetails.id] = {
+        batterypackbarcode: '',
+        canParameterList: temp,
+      };
+      this.canmasterStatusMap[tabdetails.id] = undefined;
     },
   },
 };

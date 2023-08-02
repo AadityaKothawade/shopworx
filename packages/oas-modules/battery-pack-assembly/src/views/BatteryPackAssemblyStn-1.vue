@@ -11,7 +11,8 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packBarcode">
+                outlined dense v-model="packbarcode"
+                @change="getModuleTorque()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -24,24 +25,46 @@
           </v-col>
           <v-col cols="12" md="10" sm="8">
             <v-row>
-              <v-col class="pb-0">
-                <v-row>
-                  <v-col v-if="childPartData.length !== 0" cols="12" md="6" sm="6">
-                    <ChildPart :title="$t('childPart')" :childPartData="childPartData"></ChildPart>
+              <v-col style="width:100%">
+                <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
+                  <v-card-title>
+                    <h3>{{$t('torqueing')}}</h3>
+                    </v-card-title>
+                  <v-divider></v-divider>
+                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                 <v-col class="pa-0" v-if="item
+                 && item.totalnooftorque
+                 && item.totalnooftorque !== 0"
+                  cols="12" md="12" sm="12">
+                    <Torqueing
+                    :nominalTorque=item.nominaltorque
+                    :gunname=item.gunname
+                    :title="$t('torqueing')"
+                    :torqueingSuccess=item.successTorque
+                    :torqueingTotal=item.totalnooftorque
+                    :torqueingError=item.errorTorque></Torqueing>
                   </v-col>
-                  <v-col v-if="torqueMasterData.length !== 0" cols="12" md="6" sm="6">
-                    <Torqueing :title="$t('torqueing')" :torqueingSuccess=successTorque
-                    :torqueingTotal=torqueMasterData.length :torqueingError=errorTorque></Torqueing>
-                  </v-col>
-                </v-row>
+                </v-col>
+                </v-card>
+                <v-card class="pa-1 mt-2" v-if="packbarcode && childPartData.length !== 0">
+                  <v-card-title>
+                    <h3>{{$t('childPart')}}</h3>
+                    </v-card-title>
+                  <v-divider></v-divider>
+                    <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
+                      <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
+                      <ChildPart :title="$t('childPart')"
+                      :item="item"></ChildPart>
+                      </v-col>
+                    </v-col>
+                </v-card>
                 <Sop class="mt-4" :title="$t('sop')"
-                :imageList="imageList"></Sop>
+                :imageList="sopList"></Sop>
                 <v-row class="ma-4">
-                  <v-btn class="text-none" color="secondary" @click="skipClick">
-                  {{ $t('skip') }}
-                </v-btn>
-                <v-btn class="text-none ml-4" color="secondary" @click="doneClick">
-                  {{ $t('done') }}
+                <v-btn class="text-none ml-4" color="secondary"
+                :disabled="!packbarcode"
+                @click="saveData">
+                  {{ $t('save') }}
                 </v-btn>
                 </v-row>
               </v-col>
@@ -62,6 +85,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
@@ -79,18 +103,20 @@ export default {
   },
   data() {
     return {
-      packBarcode: '',
+      packbarcode: '',
       childPartMasterData: [],
       childPartData: [],
       torqueMasterData: [],
+      torqueMasterDataArr: {},
       torqueData: {},
       torqueAllData: [],
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
-      imageList: [],
+      sopList: [],
       plan: {},
       dialog: false,
+      totalScrews: 0,
     };
   },
   async created() {
@@ -102,51 +128,61 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchChildPartData(this.machinename);
-      await this.fetchTorqueData(this.machinename);
-      this.childPartMasterData = this.childpart;
-      this.torqueMasterData = this.torque;
-      await this.childPartMasterData.forEach((element) => {
-        this.childPartData.push({
-          key: element.childpartname,
-          value: '',
-        });
-      });
+      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
       this.socket.on('update_torque', (data) => {
-        if (this.noOfScrew < this.torqueMasterData.length) {
-          const maxTorque = this.torqueMasterData[this.noOfScrew].maxtorque;
-          const minTorque = this.torqueMasterData[this.noOfScrew].mintorque;
-          const physicalKey = this.torqueMasterData[this.noOfScrew].parametername;
-          this.torqueData[physicalKey] = data.torque;
-          this.torqueData[`${physicalKey}max`] = maxTorque;
-          this.torqueData[`${physicalKey}min`] = minTorque;
-          this.torqueAllData.push({
-            linename: this.linename,
-            machinename: this.machinename,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
-            lineplanid: this.plan.lineplanid,
-            planid: this.plan.planid,
-            parametername: physicalKey,
-            mintorque: minTorque,
-            maxtorque: maxTorque,
-            value: data.torque,
-            torquestatus: (data.torque >= minTorque && data.torque < maxTorque) ? 'OK' : 'NG',
-            sequence: this.noOfScrew + 1,
-            assetid: this.plan.assetid,
-            timestamp: new Date().getTime(),
-          });
-          if (data.torque >= minTorque && data.torque < maxTorque) {
-            this.successTorque += 1;
-          } else {
-            this.errorTorque += 1;
+        if (data.linename === this.linename) {
+          if (data.status === 'disconnected') {
+            console.log('DC Tool Disconnected!!!');
+            return;
           }
-          this.noOfScrew += 1;
+          if (this.torqueMasterDataArr[data.gunname]) {
+            const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
+            if (this.packbarcode && noOfScrew
+            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
+              const {
+                maxtorque, mintorque, parametername,
+              } = this.torqueMasterDataArr[data.gunname].torque;
+              const torqueKey = parametername.concat('', noOfScrew);
+              if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
+                this.torqueMasterDataArr[data.gunname].successTorque += 1;
+                this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
+                const obj = {
+                  linename: this.linename,
+                  machinename: this.machinename,
+                  customer: this.plan.customer,
+                  model: this.plan.model,
+                  variant: this.plan.variant,
+                  lineplanid: this.plan.lineplanid,
+                  planid: this.plan.planid,
+                  parametername: torqueKey,
+                  mintorque: +mintorque,
+                  maxtorque: +maxtorque,
+                  value: data.peaktorque,
+                  peakangle: data.peakangle,
+                  cycleresult: data.cycleresult,
+                  peaktorque: data.peaktorque,
+                  torqueresult: data.torqueresult,
+                  angleresult: data.angleresult,
+                  cycletime: data.cycletime,
+                  torquehighlimit: data.torquehighlimit,
+                  torquelowlimit: data.torquelowlimit,
+                  gunname: data.gunname,
+                  barcode: this.packbarcode,
+                  assetid: this.plan.assetid,
+                  timestamp: new Date().getTime(),
+                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                };
+                obj[torqueKey] = data.peaktorque;
+                this.torqueAllData.push(obj);
+              } else {
+                this.torqueMasterDataArr[data.gunname].errorTorque += 1;
+              }
+            }
+          }
         }
       });
     } else {
@@ -154,11 +190,14 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque']),
+    ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages']),
   },
   methods: {
+    ...mapMutations('helper', ['setAlert']),
+    ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData']),
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'saveBulkRecords',
+      'fetchSOPLink', 'getImage']),
     skipClick() {
     },
     async verifyBarcode() {
@@ -183,10 +222,8 @@ export default {
         });
       }
     },
-    async doneClick() {
-      await this.saveAllTorqueData(this.torqueAllData);
-      let payload = {};
-      payload = {
+    async saveChildPart() {
+      const payload = {
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
         customer: this.plan.customer,
@@ -195,16 +232,132 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        packbarcode: this.packBarcode,
+        packbarcode: this.packbarcode,
       };
+      const childPartList = [];
       this.childPartData.forEach((element) => {
-        const key = (element.key.split(' ').join('')).toLowerCase();
-        payload[key] = element.value;
+        const finalPayload = { ...{}, ...payload };
+        finalPayload.childpartname = element.key;
+        finalPayload.childpartcode = element.value;
+        childPartList.push(finalPayload);
       });
-      payload = { ...payload, ...this.torqueData };
-      await this.saveBatteryPackAssemblyData(payload);
+      if (childPartList.length) {
+        await this.saveBulkRecords({ payload: childPartList, elementName: 'childparts' });
+      }
+    },
+    async saveAllTorqueData() {
+      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+    },
+    validateAllTorque() {
+      const result = this.torqueAllData.length >= this.totalScrews;
+      if (!result) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ALL_SCREWS_NOT_TIGHTEN',
+        });
+      }
+      return result;
+    },
+    validateAllChildPart() {
+      let scannedChildPart = 0;
+      this.childPartData.forEach((element) => {
+        if (element.value) {
+          scannedChildPart += 1;
+        }
+      });
+      const result = this.childPartData.length === scannedChildPart;
+      if (!result) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ALL_CHILD_PART_NOT_SCANNED',
+        });
+      }
+      return result;
+    },
+    async saveData() {
+      if (this.validateAllTorque() && this.validateAllChildPart()) {
+        await this.saveAllTorqueData();
+        await this.saveChildPart();
+        const payload = {
+          planid: this.plan.planid,
+          lineplanid: this.plan.lineplanid,
+          customer: this.plan.customer,
+          model: this.plan.model,
+          variant: this.plan.variant,
+          machinename: this.plan.machinename,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+          qualityresult: 'OK',
+          packbarcode: this.packbarcode,
+        };
+        const response = await this.saveBatteryPackAssemblyData(payload);
+        this.packbarcode = '';
+        this.torqueData = {};
+        this.torqueAllData = [];
+        this.noOfScrew = 0;
+        this.successTorque = 0;
+        this.errorTorque = 0;
+        this.torqueMasterDataArr = [];
+        this.childPartData = [];
+        if (response) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'CREATED_RECORD',
+          });
+        }
+      }
     },
     printData() {
+    },
+    async getModuleTorque() {
+      await this.fetchTorqueData(this.plan);
+      await this.fetchChildPartData(this.plan);
+      this.childPartMasterData = this.childpart;
+      this.childPartData = [];
+      await this.childPartMasterData.forEach((element) => {
+        this.childPartData.push({
+          key: element.childpartname,
+          value: '',
+        });
+      });
+      const torqueList = {};
+      this.totalScrews = 0;
+      for (let i = 0; i < this.torque.length; i += 1) {
+        if (!torqueList[this.torque[i].gunname]) {
+          torqueList[this.torque[i].gunname] = {};
+          torqueList[this.torque[i].gunname].torque = this.torque[i];
+          torqueList[this.torque[i].gunname].totalnooftorque = +this.torque[i].totalnooftorque;
+          torqueList[this.torque[i].gunname].gunname = this.torque[i].gunname;
+          torqueList[this.torque[i].gunname].nominaltorque = this.torque[i].nominaltorque;
+          torqueList[this.torque[i].gunname].noOfScrew = 0;
+          torqueList[this.torque[i].gunname].successTorque = 0;
+          torqueList[this.torque[i].gunname].errorTorque = 0;
+          this.totalScrews += +this.torque[i].totalnooftorque;
+        }
+      }
+      this.torqueMasterDataArr = torqueList;
+    },
+    async fetchSOPImages() {
+      this.isLoad = true;
+      await this.fetchSOPLink(this.plan);
+      const sops = [];
+      if (this.sopImages.length) {
+        await Promise.all(this.sopImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      this.sopList = sops;
+      if (this.sopList) {
+        this.isLoad = false;
+      }
     },
   },
 };

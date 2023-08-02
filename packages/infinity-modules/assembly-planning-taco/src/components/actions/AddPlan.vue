@@ -20,6 +20,7 @@
                       item-value="companycode"
                       :loading="companyCodeLoading"
                       v-model="selectedCompanyCode"
+                      return-object
                     ></v-autocomplete>
                   </v-col>
                   <v-col cols="12" sm="4">
@@ -82,9 +83,9 @@
                       clearable
                       filled
                       :label="$t('assemblyPlanningTaco.customer')"
-                      :items="customers"
-                      item-text="customername"
-                      item-value="customername"
+                      :items="customerList"
+                      item-text="customer"
+                      item-value="customer"
                       :disabled="saving || !selectedVariant"
                       v-model="selectedCustomer"
                       @change="filterLine"
@@ -111,29 +112,16 @@
                       filled
                       :label="$t('assemblyPlanningTaco.line')"
                       :items="lineList"
+                      :loading="fetchingPartMatrix"
                       item-text="linename"
                       item-value="linename"
                       :disabled="saving || !selectedStage"
                       v-model="selectedLine"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanningTaco.moduleCode')"
-                      :items="partMatrixListData"
-                      item-text="moduledescription"
-                      item-value="modulecode"
-                      :loading="fetchingPartMatrix"
-                      :disabled="saving || !selectedLine"
-                      v-model="selectedModuleCode"
-                      return-object
                       @change="filterPart"
                     ></v-autocomplete>
                   </v-col>
                 </v-row>
-                 <v-row>
+                <v-row>
                   <v-col cols="12" sm="8">
                     <v-text-field
                       :label="$t('assemblyPlanningTaco.remark')"
@@ -390,13 +378,14 @@ export default {
       fetchingMatrix: false,
       fetchingPlantCode: false,
       fetchingPartMatrix: false,
+      fetchingCompanyCode: false,
       companyCodeLoading: false,
       stageCodeLoading: false,
       variantList: [],
       plantCodeList: [],
       companyCodeList: [],
       stageCodeList: [],
-      // customerList: [],
+      customerList: [],
       lineList: [],
       partList: [],
       partMatrixList: [],
@@ -409,7 +398,6 @@ export default {
       selectedStage: null,
       selectedPart: null,
       selectedBatteryType: null,
-      selectedModuleCode: null,
       partMatrixListData: [],
       plan: {},
       // remark: '',
@@ -440,13 +428,12 @@ export default {
       return res;
     },
     selectedMatrix() {
-      if (this.selectedPart && this.selectedLine && this.selectedModuleCode) {
+      if (this.selectedPart && this.selectedLine && this.selectedModel) {
         const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.linename === this.selectedLine
           && matrix.batterycode === this.selectedBatteryType
           && matrix.model === this.selectedModel
-          && matrix.modulecode === this.selectedModuleCode.modulecode
         ));
         return partMatrix.sort((a, b) => a.sequence - b.sequence);
       }
@@ -521,7 +508,6 @@ export default {
       this.selectedCompanyCode = null;
       this.selectedPlantCode = null;
       this.selectedBatteryType = null;
-      this.selectedModuleCode = null;
       this.selectedModel = null;
       this.selectedVariant = null;
       this.selectedCustomer = null;
@@ -557,10 +543,10 @@ export default {
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
-      // if (this.selectedVariant) {
-      //   this.customerList = this.variantList
-      //     .filter((variant) => variant.variant === this.selectedVariant);
-      // }
+      if (this.selectedVariant) {
+        this.customerList = this.variantList
+          .filter((variant) => variant.variant === this.selectedVariant);
+      }
     },
     filterLine() {
       this.initPlan();
@@ -578,7 +564,7 @@ export default {
       this.initPlan();
       this.partList = [];
       this.selectedPart = null;
-      if (this.selectedLine && this.selectedModuleCode) {
+      if (this.selectedLine && this.selectedModel) {
         this.partList = this.lineList
           .filter((line) => line.linename === this.selectedLine);
         this.partMatrixList = this.partList;
@@ -588,7 +574,7 @@ export default {
     },
     async setPlanParameters() {
       this.initPlan();
-      if (this.selectedPart && this.selectedLine && this.selectedModuleCode) {
+      if (this.selectedPart && this.selectedLine && this.selectedModel) {
         this.plan.partname = this.selectedPart.partname;
         this.plan.linename = this.selectedLine;
         // this.plan.modulecode = this.selectedModuleCode;
@@ -600,12 +586,16 @@ export default {
             stdcycletime,
             linename,
             delaytime,
+            drawingno,
+            drawingversionno,
           } = part;
           this.plan.machinedetails.push({
             machinename,
             stdcycletime,
             linename,
             delaytime,
+            drawingno,
+            drawingversionno,
           });
         });
       }
@@ -664,7 +654,7 @@ export default {
       // }, {});
       const payload = [];
       // eslint-disable-next-line
-      for (let i = 0; i < this.selectedMatrix.length; i++) {
+      for (let i = 0; i < this.selectedMatrix.length; i += 1) {
         const obj = {
           machinename: this.selectedMatrix[i].machinename,
           stdcycletime: this.selectedMatrix[i].stdcycletime,
@@ -680,18 +670,21 @@ export default {
           trial: this.plan.trial,
           sortindex: this.plan.sortindex,
           status: this.plan.status,
-          companycode: this.selectedCompanyCode,
+          companycode: this.selectedCompanyCode.companycode,
+          companymodulecode: this.selectedCompanyCode.companymodulecode,
           plantcode: this.selectedPlantCode,
           batterytypedescription: this.selectedBatteryType,
           model: this.selectedModel,
           variant: this.selectedVariant,
           customer: this.selectedCustomer,
-          modulecode: this.selectedModuleCode.modulecode,
-          moduledescription: this.selectedModuleCode.moduledescription,
+          modulecode: this.selectedMatrix[i].modulecode,
+          moduledescription: this.selectedMatrix[i].moduledescription,
           stagecode: this.selectedStage.stagecode,
           stagedescription: this.selectedStage.stagedescription,
           remark: this.plan.remark,
           linestdcycletime: this.plan.linestdcycletime,
+          drawingno: this.selectedMatrix[i].drawingno,
+          drawingversionno: this.selectedMatrix[i].drawingversionno,
           familyName: 'family',
           // ...partMatrix,
           lineplanid,
