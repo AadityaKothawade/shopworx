@@ -18,7 +18,8 @@
                 <div class="mt-4"><span><strong>
                   {{ $t('sendtoplateeatching') }}
                 </strong></span></div>
-                <v-btn class="text-none mt-2" color="secondary" @click="printData">
+                <v-btn class="text-none mt-2" color="secondary"
+                :disabled="!barcode" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
               </v-col>
@@ -115,12 +116,12 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
+      await this.fetchCheckmaster(this.plan);
+      this.generateChecklistGroup();
+      this.resetCheckList();
     } else {
       this.dialog = true;
     }
-    await this.fetchCheckmaster(this.machinename);
-    this.generateChecklistGroup();
-    this.resetCheckList();
   },
   computed: {
     ...mapState('calendar', ['businessTime']),
@@ -140,6 +141,7 @@ export default {
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
+      this.newBarcode = this.barcode;
       await this.checkPreviousMachineStatus({
         elementName: elementname,
         machinename: previousmachinename,
@@ -157,6 +159,14 @@ export default {
           message: `Pack is invalid in previous machine ${previousmachinename}`,
         });
       }
+    },
+    /** Temp fun without validation */
+    async withoutValidation() {
+      this.isPreviousMachineOk = 'OK';
+      await this.fetchCheckListData({
+        machinename: this.machinename, barcode: this.barcode,
+      });
+      this.resetCheckList();
     },
     async checkAlreadySubmitOrNot() {
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
@@ -314,6 +324,7 @@ export default {
       const {
         year, month,
       } = this.businessTime;
+      /**
       await this.fetchLatestBatteryPackBarcode({
         linename: this.linename,
       });
@@ -325,12 +336,13 @@ export default {
         latestBarcodeInfo.batterypackno = 0;
       }
       let { batterypackno } = latestBarcodeInfo;
-      const {
-        drawingno, drawingversionno, companycode,
-      } = this.plan;
       batterypackno = +batterypackno + 1;
       let packNo = this.getNumber(6, +batterypackno);
       packNo = this.createPackNo(packNo);
+      */
+      const {
+        drawingno, drawingversionno, companycode,
+      } = this.plan;
       let monthyear = month < 10 ? `0${month}` : month;
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
       const obj = {
@@ -338,7 +350,7 @@ export default {
         drawingversionno,
         companycode,
         monthyear,
-        batterypackno: packNo,
+        batterypackno: this.newBarcode,
       };
       const bKey = 'Battery Pack';
       let finalBatteryPackbarcode = '';
@@ -349,7 +361,7 @@ export default {
       }
       const barcodePayload = {
         linename: this.linename,
-        batterypackno: +packNo,
+        batterypackno: +this.newBarcode,
         batterypackbarcode: finalBatteryPackbarcode,
         assetid: this.machineDetails.assetid,
       };

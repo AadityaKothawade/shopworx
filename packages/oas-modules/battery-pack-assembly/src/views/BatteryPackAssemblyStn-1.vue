@@ -196,7 +196,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'saveBulkRecords',
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage']),
     skipClick() {
     },
@@ -246,7 +246,9 @@ export default {
       }
     },
     async saveAllTorqueData() {
-      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      if (this.torqueAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      }
     },
     validateAllTorque() {
       const result = this.torqueAllData.length >= this.totalScrews;
@@ -306,6 +308,12 @@ export default {
             show: true,
             type: 'success',
             message: 'CREATED_RECORD',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_RECORD',
           });
         }
       }

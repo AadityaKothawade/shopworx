@@ -32,7 +32,7 @@ export default ({
       commit('setSavedCheckListData', []);
       commit('setSubmitedResult', []);
     },
-    fetchCheckmaster: async ({ dispatch, commit }, machinename) => {
+    fetchCheckmaster: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setCheckmaster', []);
       const elementName = 'checklistmaster';
@@ -40,7 +40,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
         },
         { root: true },
       );
@@ -61,7 +61,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );

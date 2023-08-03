@@ -205,7 +205,9 @@ export default {
     },
     async saveData() {
       if (this.torqueAllData.length >= this.totalScrews) {
-        await this.saveAllTorqueData(this.torqueAllData);
+        if (this.torqueAllData.length) {
+          await this.saveAllTorqueData(this.torqueAllData);
+        }
         let payload = {};
         payload = {
           planid: this.plan.planid,
@@ -221,18 +223,24 @@ export default {
         };
         payload = { ...payload, ...this.torqueData };
         const response = await this.saveBatteryPackAssemblyData(payload);
-        this.moduleBarcode = '';
-        this.torqueData = {};
-        this.torqueAllData = [];
-        this.noOfScrew = 0;
-        this.successTorque = 0;
-        this.errorTorque = 0;
-        this.torqueMasterDataArr = [];
         if (response) {
+          this.moduleBarcode = '';
+          this.torqueData = {};
+          this.torqueAllData = [];
+          this.noOfScrew = 0;
+          this.successTorque = 0;
+          this.errorTorque = 0;
+          this.torqueMasterDataArr = [];
           this.setAlert({
             show: true,
             type: 'success',
             message: 'CREATED_RECORD',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_RECORD',
           });
         }
       } else {

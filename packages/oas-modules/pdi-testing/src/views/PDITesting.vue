@@ -200,7 +200,7 @@ export default {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData']),
+      'fetchPdiPrintingData', 'saveBulkRecords']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
@@ -357,14 +357,17 @@ export default {
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
           const currentRow = fileData[index];
-          uploadData[currentRow.Name] = currentRow['Physical value'];
+          uploadData[currentRow.Name] = {};
+          uploadData[currentRow.Name].value = currentRow['Physical value'];
+          uploadData[currentRow.Name].description = currentRow.Description;
         }
         const updatedCanMasterList = [];
         let isPassed = true;
         for (let index = 0; index < canData.length; index += 1) {
           let isValid = true;
           const canItem = canData[index];
-          let csvValue = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname].value;
+          const { description } = uploadData[canItem.parameternname];
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -375,17 +378,19 @@ export default {
               isPassed = false;
               isValid = false;
             } else {
-              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+              // remove special char and char from received csvValue
+              parshValue = +csvValue.replace(/[^0-9.]/g, '');
             }
           }
           if (canItem.isboolean) {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
-              csvValue = canItem[+canItem.expectedvalue ? '0' : '1'];
+              csvValue = canItem[canItem.expectedvalue] || canItem.expectedvalue;
             } else {
               csvValue = canItem[csvValue];
             }
+            csvValue = description;
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -394,7 +399,8 @@ export default {
             ...canItem,
             isValid,
             parshValue,
-            actualvalue: parshValue,
+            parameterstringvalue: csvValue,
+            actualvalue: uploadData[canItem.parameternname].value,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -427,6 +433,8 @@ export default {
       const currentCans = this.canMasterData[selectedCanId];
       const canStatusMap = this.canmasterStatusMap[selectedCanId];
       const payloadList = [];
+      let candetails = {};
+      const now = new Date().getTime();
       currentCans.forEach((item) => {
         payloadList.push({
           planid: this.plan.planid,
@@ -439,7 +447,9 @@ export default {
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
           parametername: item.parameternname,
-          parametervalue: item.physicalValue,
+          parametervalue: item.actualvalue,
+          parameterstringvalue: item.parameterstringvalue,
+          modifiedparametervalue: item.parshValue,
           expectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
@@ -448,10 +458,62 @@ export default {
           canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
-          timestamp: new Date().getTime(),
+          timestamp: now,
         });
+        candetails = {
+          cannumber: item.cannumber,
+          canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
+          canfileid: this.fileData.id,
+          timestamp: now,
+        };
       });
-      this.savePDICanRecordsData({ payload: payloadList });
+      const canResultObj = [{
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        customer: this.plan.customer,
+        model: this.plan.model,
+        variant: this.plan.variant,
+        machinename: this.plan.machinename,
+        linename: this.plan.linename,
+        assetid: this.plan.assetid,
+        batterypackbarcode: this.batterypackbarcode,
+        qualityresult: canStatusMap ? 'OK' : 'NOTOK',
+        ...candetails,
+      }];
+      this.saveCANParameters(payloadList);
+      this.saveCANResult(canResultObj);
+    },
+    async saveCANParameters(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'pdicantestparameterresult' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
+    },
+    async saveCANResult(payload) {
+      const response = await this.saveBulkRecords({ payload, elementName: 'pditesting' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        });
+      }
     },
     setCanMasterData(canmasters) {
       const canmasterdata = {};
@@ -459,7 +521,7 @@ export default {
         const canData = [];
         value.forEach((item) => {
           if (item.isboolean) {
-            item.expectedvaluerange = item[item.expectedvalue];
+            item.expectedvaluerange = item[item.expectedvalue] || item.expectedvalue;
           } else {
             item.expectedvaluerange = `${item.minvalue} ~ ${item.maxvalue}`;
           }
@@ -472,7 +534,7 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
-      await this.fetchPdiPrintMaster(this.linename);
+      await this.fetchPdiPrintMaster(this.plan);
       const data = this.pdiPrintSequenceMaster;
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
         const recode = await this.fetchPdiPrintingData({

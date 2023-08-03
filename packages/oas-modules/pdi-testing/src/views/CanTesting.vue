@@ -20,8 +20,8 @@
                     </v-col>
                     </v-card>
                   </v-card-text>
-                  <v-card-text class="mt-2" v-if="canMasterDataKeys.length">
-                    No CAN Master
+                  <v-card-text class="mt-2" v-if="!canMasterDataKeys.length">
+                  No CAN Master
                   </v-card-text>
                 </v-row>
           </v-col>
