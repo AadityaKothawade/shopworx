@@ -126,6 +126,7 @@ export default {
       if (response) {
         this.isSaveEnabled = false;
         this.cellSortingList = this.setCellSortingList();
+        this.currentIndex = 0;
         this.setAlert({
           show: true,
           type: 'success',
