@@ -502,9 +502,26 @@ export default {
         const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
         const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
-        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
-        this.isValidStrip = isInflationRecord && isCarcassRecord;
-        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
+        const missingStripData = metalStripRecords.find((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip);
+        const recordsIndex = records && records.length > 0
+          ? records.findIndex((obj) => obj.metalstrip === missingStripData.metalstrip
+          && obj.assetid === 7) : -1;
+        let alreadyProcessed = false;
+        if (recordsIndex >= 0) {
+          alreadyProcessed = true;
+        }
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip).length === 1;
+        if (alreadyProcessed) {
+          this.isValidStrip = !alreadyProcessed;
+        } else if (isInflationRecord && isCarcassRecord) {
+          this.isValidStrip = isInflationRecord && isCarcassRecord;
+        } else if (isAlreadyAdded) {
+          this.isValidStrip = isAlreadyAdded;
+        } else {
+          this.isValidStrip = false;
+        }
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           // eslint-disable-next-line
