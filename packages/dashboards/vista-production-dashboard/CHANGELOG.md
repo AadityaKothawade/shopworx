@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 **Note:** Version bump only for package @shopworx/management-trend-dashboard
