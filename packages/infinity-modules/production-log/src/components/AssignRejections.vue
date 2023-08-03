@@ -391,6 +391,7 @@ export default {
         linename,
         planid: this.production.planid,
         partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         quantity: parseInt(newqty, 10),
         remark,
