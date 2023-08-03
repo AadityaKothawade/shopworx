@@ -78,6 +78,8 @@ export default {
     } else {
       this.resetConfig();
     }
+    const appId = localStorage.getItem('appId');
+    await this.getSchemaAndLabel(appId);
     await this.getDataOnboardingState();
     if (this.dataOnboarded) {
       await this.getElementOnboardingState();
@@ -97,7 +99,8 @@ export default {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
     ...mapMutations('productionLog', ['setElementOnboarded']),
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapActions('webApp', ['getAppSchema']),
+    // ...mapActions('webApp', ['getAppSchema']),
+    ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapActions('productionLog', [
       'getDataOnboardingState',
       'getElementOnboardingState',
@@ -114,7 +117,7 @@ export default {
     },
     async initApp() {
       await Promise.all([
-        this.getAppSchema(),
+        // this.getAppSchema(),
         this.fetchOperators(),
         this.fetchRejectionReasons(),
         this.fetchReworkReasons(),
