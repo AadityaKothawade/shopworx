@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+
+### Features
+
+* **line-dashboard:** SWX4-I1414 | TACO EV | Line Dashboard ([8e3c35d](https://bitbucket.org/entrib/shopworx/commits/8e3c35dbec0dae2f23a5c9bb014288d37a6f3e84))
+* **production-log:** SWX4-I1421 | Added component class in forms ([eb4ec43](https://bitbucket.org/entrib/shopworx/commits/eb4ec43167ce93ab596b330d08a6382c39f1083b))
+
+
+
+
+
 ## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
 
 
