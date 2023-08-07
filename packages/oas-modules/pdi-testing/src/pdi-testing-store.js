@@ -95,7 +95,7 @@ export default ({
     },
     fetchPdiPrintingData: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"`;
+      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"&sortquery=createdTimestamp==-1`;
       if (payload.elementname === 'repowertestdata') {
         _query += '&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1';
       }
