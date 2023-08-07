@@ -468,11 +468,14 @@ export default {
         this.finalCANResult = '';
         const now = new Date().getTime();
         let isResultWritten = false;
+        const totalCAN = Object.entries(this.canResultObj).length;
+        let index = 0;
         Object.entries(this.canResultObj).forEach(async (entry) => {
           const [key, value] = entry;
           const filePayload = value.fileData;
           const currentCans = this.canMasterData[key];
           const canStatusMap = this.canmasterStatusMap[key];
+          index += 1;
           if (currentCans) {
             await this.postFileData({ filePayload });
             const tempCANResult = this.setCANParam(currentCans, canStatusMap);
@@ -496,6 +499,10 @@ export default {
             }
             const canParamList = tempCANResult.canparameters;
             await this.saveCANParameters(canParamList);
+            if (totalCAN === index && this.finalCANResult) {
+              const m = this.moduleList[1];
+              this.selectedItem = m;
+            }
           }
         });
       }
@@ -606,7 +613,15 @@ export default {
             });
             count += 1;
           } else {
-            await recode.forEach((element) => {
+            const newRecordObj = {};
+            const newArr = [];
+            for (let i = 0; i < recode.length; i += 1) {
+              if (!newRecordObj[recode[i].parametername]) {
+                newRecordObj[recode[i].parametername] = {};
+                newArr.push(recode[i]);
+              }
+            }
+            await newArr.forEach((element) => {
               const index = data
                 .findIndex((object) => object.parametername === element.parametername);
               if (index >= 0) {
