@@ -68,7 +68,7 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchPdiPrintMaster: async ({ dispatch, commit }, linenmae) => {
+    fetchPdiPrintMaster: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setPdiPrintSequenceMaster', []);
       commit('setPdiPrintElementMaster', {});
@@ -76,7 +76,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pdiprintingmaster',
-          query: `?query=linename=="${linenmae}"`,
+          query: `?query=linename=="${payload.linename}"%26%26model=="${payload.model}"&sortquery=sequence==1`,
         },
         { root: true },
       );
@@ -221,6 +221,17 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
     },
   },
 });

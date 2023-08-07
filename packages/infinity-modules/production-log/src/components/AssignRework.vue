@@ -246,6 +246,7 @@ export default {
         linename,
         planid: this.production.planid,
         partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         reworkquantity: parseInt(qty, 10),
         remark,
