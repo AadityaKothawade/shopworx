@@ -145,10 +145,6 @@ export default {
           modulename: 'Visual Check',
         },
         {
-          _id: 'CHECK_LIST',
-          modulename: 'Check List',
-        },
-        {
           _id: 'NG_TRACKER',
           modulename: 'NG Tracker',
         },
@@ -419,6 +415,7 @@ export default {
           filecontent: 'file',
           assetid: canData[0].assetid,
         };
+        //TODO Store it in locally 
         await this.postFileData({ filePayload });
         this.saveData(selectedCanId);
       } else {
