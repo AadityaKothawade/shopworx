@@ -72,6 +72,9 @@
   <div v-show="false">
     <v-card>
       <table id="table">
+        <tr><td colspan="8">Date : {{ this.dateTime }}</td></tr>
+        <tr><td colspan="8">Model : {{ this.modelName }}</td></tr>
+        <tr><td colspan="8">PackBarcode : {{ this.batterypackbarcode }}</td></tr>
         <tr>
           <th>{{ $t('srno') }}</th>
           <th>{{ $t('station') }}</th>
@@ -160,6 +163,8 @@ export default {
       plan: {},
       dialog: false,
       printCheckListData: [],
+      modelName: '',
+      dateTime: '',
       tableStyle: `
       table {
         width: 100%;
@@ -592,6 +597,8 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
+      this.modelName = this.plan.model;
+      this.dateTime = '';
       await this.fetchPdiPrintMaster(this.plan);
       const data = this.pdiPrintSequenceMaster;
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
@@ -619,6 +626,13 @@ export default {
             for (let i = 0; i < recode.length; i += 1) {
               if (!newRecordObj[recode[i].parametername]) {
                 newRecordObj[recode[i].parametername] = {};
+                this.modelName = recode[i].model;
+                this.dateTime = (''
+                  .concat(recode[i].day)
+                  .concat('/')
+                  .concat(recode[i].month)
+                  .concat('/')
+                  .concat(recode[i].year)) || '';
                 newArr.push(recode[i]);
               }
             }
