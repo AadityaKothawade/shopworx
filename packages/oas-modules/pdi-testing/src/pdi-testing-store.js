@@ -95,9 +95,19 @@ export default ({
     },
     fetchPdiPrintingData: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"&sortquery=createdTimestamp==-1`;
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - (payload.dayThreshold || 10));
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"%26%26date>=${fullDate}`;
       if (payload.elementname === 'repowertestdata') {
         _query += '&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1';
+      } else {
+        _query += '&sortquery=createdTimestamp==-1';
       }
       const records = await dispatch(
         'element/getRecords',

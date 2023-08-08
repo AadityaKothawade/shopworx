@@ -598,6 +598,7 @@ export default {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
+          dayThreshold: 15,
         });
         if (recode) {
           if (_key === 'repowertestdata') {
