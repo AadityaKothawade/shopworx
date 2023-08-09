@@ -91,7 +91,7 @@
           <td>{{ item.machinename }}</td>
           <td>{{ item.parametername }}</td>
           <td>{{ item.parameterdescription }}</td>
-          <td>{{ item.group }}</td>
+          <td>{{ item.checkingmethod }}</td>
           <td>{{ item.status }}</td>
           <td></td>
           <td></td>
@@ -614,8 +614,6 @@ export default {
                 .findIndex((object) => object.parametername === element.Name);
               const obj = data[index];
               obj.status = element.Value;
-              obj.machinename = element.machinename;
-              obj.group = _key;
               data[index] = obj;
               this.printCheckListData = [...data];
             });
@@ -642,8 +640,6 @@ export default {
               if (index >= 0) {
                 const obj = data[index];
                 obj.status = element.status;
-                obj.machinename = element.machinename;
-                obj.group = element.group;
                 data[index] = obj;
                 this.printCheckListData = [...data];
               }
@@ -653,8 +649,9 @@ export default {
         } else {
           count += 1;
         }
-        if (count === Object.keys(this.pdiPrintElementMaster).length
-        && this.printCheckListData.length !== 0) {
+        console.log(count);
+        // if (count === Object.keys(this.pdiPrintElementMaster).length
+        if (this.printCheckListData.length !== 0) {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }
       });
