@@ -601,19 +601,23 @@ export default {
       this.dateTime = '';
       await this.fetchPdiPrintMaster(this.plan);
       const data = this.pdiPrintSequenceMaster;
+      this.printCheckListData = data;
+      const tempParamCount = Object.keys(this.pdiPrintElementMaster).length;
+      let tempCount = 0;
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
           dayThreshold: 15,
         });
+        tempCount += 1;
         if (recode) {
           if (_key === 'repowertestdata') {
             await recode[0].DataList.forEach((element) => {
               const index = data
                 .findIndex((object) => object.parametername === element.Name);
               const obj = data[index];
-              obj.status = element.Value;
+              obj.status = element.Value || '';
               data[index] = obj;
               this.printCheckListData = [...data];
             });
@@ -639,7 +643,7 @@ export default {
                 .findIndex((object) => object.parametername === element.parametername);
               if (index >= 0) {
                 const obj = data[index];
-                obj.status = element.status;
+                obj.status = element[obj.valuekey] || '';
                 data[index] = obj;
                 this.printCheckListData = [...data];
               }
@@ -650,8 +654,7 @@ export default {
           count += 1;
         }
         console.log(count);
-        // if (count === Object.keys(this.pdiPrintElementMaster).length
-        if (this.printCheckListData.length !== 0) {
+        if (tempParamCount === tempCount && this.printCheckListData.length !== 0) {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }
       });
