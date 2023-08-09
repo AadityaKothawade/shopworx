@@ -644,6 +644,7 @@ export default {
               if (index >= 0) {
                 const obj = data[index];
                 obj.status = element[obj.valuekey] || '';
+                obj.status += ' '.concat(element.unit || '');
                 data[index] = obj;
                 this.printCheckListData = [...data];
               }
