@@ -6,11 +6,13 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    lines: [],
     currentTime: null,
     currentShift: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
+    selectedLine: null,
     shifts: [],
     inProgressPlan: null,
     productionStatus: {
@@ -54,6 +56,8 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
+    setLines: set('lines'),
+    setSelectedLine: set('selectedLine'),
     setCurrentTime: set('currentTime'),
     setCurrentShift: set('currentShift'),
     setCurrentHour: set('currentHour'),
@@ -85,7 +89,19 @@ export default ({
       }
       return false;
     },
-
+    getMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'machine' },
+        { root: true },
+      );
+      if (records && records.length) {
+        let lines = records.map((s) => s.linename);
+        lines = [...new Set(lines)];
+        commit('setLines', lines);
+      }
+      return false;
+    },
     getServerTime: async ({ commit }) => {
       const { data } = await HourService.getCurrentTime();
       if (data && data.results) {
