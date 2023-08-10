@@ -60,7 +60,7 @@ export default {
     };
   },
   async created() {
-    const sortedKeys = Object.keys(this.canMasterData).sort();
+    const sortedKeys = Object.keys(this.canMasterData);
     Object.values(sortedKeys).forEach((value) => {
       this.canMasterDataKeys.push(value);
     });
