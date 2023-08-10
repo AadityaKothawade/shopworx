@@ -579,7 +579,8 @@ export default {
       const canmasterdata = {};
       Object.entries(canmasters).forEach(([key, value]) => {
         const canData = [];
-        value.forEach((item) => {
+        const sortedBySequenceAscending = value.slice().sort((a, b) => a.sequence - b.sequence);
+        sortedBySequenceAscending.forEach((item) => {
           if (item.isboolean) {
             item.expectedvaluerange = item[item.expectedvalue] || item.expectedvalue;
           } else {
