@@ -484,8 +484,8 @@ export default {
           if (currentCans) {
             await this.postFileData({ filePayload });
             const tempCANResult = this.setCANParam(currentCans, canStatusMap);
-            if (!isResultWritten && !this.finalCANResult) {
-              this.finalCANResult = tempCANResult.canresult;
+            this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
+            if (!isResultWritten && !tempCANResult.canresult) {
               const canResultObj = [{
                 planid: this.plan.planid,
                 lineplanid: this.plan.lineplanid,
@@ -496,7 +496,7 @@ export default {
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
                 batterypackbarcode: this.batterypackbarcode,
-                qualityresult: this.finalCANResult ? 'OK' : 'NOTOK',
+                qualityresult: this.finalCANResult,
                 timestamp: now,
               }];
               isResultWritten = true;
@@ -504,7 +504,7 @@ export default {
             }
             const canParamList = tempCANResult.canparameters;
             await this.saveCANParameters(canParamList);
-            if (totalCAN === index && this.finalCANResult) {
+            if (totalCAN === index && !isResultWritten) {
               const m = this.moduleList[1];
               this.selectedItem = m;
             }
