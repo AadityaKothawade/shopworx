@@ -6,11 +6,13 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    lines: [],
     currentTime: null,
     currentShift: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
+    selectedLine: null,
     shifts: [],
     inProgressPlan: null,
     productionStatus: {
@@ -54,6 +56,8 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
+    setLines: set('lines'),
+    setSelectedLine: set('selectedLine'),
     setCurrentTime: set('currentTime'),
     setCurrentShift: set('currentShift'),
     setCurrentHour: set('currentHour'),
@@ -85,7 +89,19 @@ export default ({
       }
       return false;
     },
-
+    getMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'machine' },
+        { root: true },
+      );
+      if (records && records.length) {
+        let lines = records.map((s) => s.linename);
+        lines = [...new Set(lines)];
+        commit('setLines', lines);
+      }
+      return false;
+    },
     getServerTime: async ({ commit }) => {
       const { data } = await HourService.getCurrentTime();
       if (data && data.results) {
@@ -125,25 +141,26 @@ export default ({
       return now - shiftStartTime;
     },
 
-    fetchInProgressPlan: async ({ commit, dispatch }) => {
+    fetchInProgressPlan: async ({ commit, dispatch }, lineName) => {
       commit('setInProgressPlan', null);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: '?query=status=="inProgress"',
+          // TODO - pass linename
+          query: `?query=linename=="${lineName}"%26%26status=="inProgress"`,
         },
         { root: true },
       );
       if (records && records.length) {
         commit('setInProgressPlan', records[0]);
       }
-      dispatch('getReportData');
+      dispatch('getReportData', lineName);
     },
 
     getReportData: async ({
       state, dispatch, rootState,
-    }) => {
+    }, lineName) => {
       const {
         currentDate,
         currentShift,
@@ -159,12 +176,14 @@ export default ({
       monthStart[monthStart.length - 1] = '1';
       monthStart = +(monthStart.join(''));
       const { activeSite } = rootState.user;
+      // TODO - pass linename
       const payload = {
         siteid: activeSite,
         dateVal: currentDate, // 20221110 ,
         shiftVal: currentShift,
         planFilter: planID,
         monthStart,
+        lineFilter: lineName,
       };
       let data = await dispatch(
         'report/executeReport',
@@ -329,9 +348,18 @@ export default ({
           runtime: 0,
           workingTime: 0,
         });
-        const a = (result.runtime / result.workingTime) * 100;
-        const p = (result.actual / result.target) * 100;
-        const q = ((result.actual - result.rejected) / result.actual) * 100;
+        let a = 0;
+        let p = 0;
+        let q = 0;
+        if (result.workingTime !== 0) {
+          a = (result.runtime / result.workingTime) * 100;
+        }
+        if (result.target !== 0) {
+          p = (result.actual / result.target) * 100;
+        }
+        if (result.actual !== 0) {
+          q = ((result.actual - result.rejected) / result.actual) * 100;
+        }
         const oee = (a * p * q) / 10000;
         lineSummary = {
           a: {

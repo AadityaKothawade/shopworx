@@ -34,16 +34,19 @@ export default {
     await this.getShifts();
     await this.getBusinessTime();
     this.serverTime = this.currentTime;
-    await this.fetchInProgressPlan();
+    await this.fetchInProgressPlan(this.lineName);
     this.timeInterval = setInterval(async () => {
       await this.getBusinessTime();
-      await this.fetchInProgressPlan();
+      await this.fetchInProgressPlan(this.lineName);
     }, 60000);
     this.setLoading(false);
   },
   beforeDestroy() {},
   computed: {
     ...mapState('assemblyDashboard', ['loading']),
+    lineName() {
+      return this.$route.query.line;
+    },
   },
   methods: {
     ...mapActions('assemblyDashboard', [
