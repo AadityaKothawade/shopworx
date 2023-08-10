@@ -279,12 +279,10 @@ export default {
         if (data.linename === this.linename) {
           if (data.status === 'disconnected') {
             console.log('DC tool Disconnected!!!');
-            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (data.status === 'connected') {
             console.log('DC tool connected!!!');
-            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
