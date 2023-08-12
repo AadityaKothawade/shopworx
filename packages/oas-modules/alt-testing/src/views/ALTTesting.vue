@@ -403,6 +403,7 @@ export default {
               maxvalue: item.maxvalue,
               unit: item.unit,
               status: item.isValid ? 'OK' : 'NG',
+              qualityresult: isPassed ? 'OK' : 'NG',
               alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
               timestamp: new Date().getTime(),
               parameterdescription: item.parameterdescription,
