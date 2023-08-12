@@ -12,6 +12,7 @@ export default ({
     pdiPrintElementMaster: {},
     fileData: {},
     planning: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -22,6 +23,7 @@ export default ({
     setPdiPrintElementMaster: set('pdiPrintElementMaster'),
     setFileData: set('fileData'),
     setPlanning: set('planning'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchPdiCanMasters: async ({ dispatch, commit }, payload) => {
@@ -242,6 +244,49 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      let result = { qualityresult: false };
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+          result = { ...records[0], ...result };
+          result.qualityresult = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
+    },
+    checkBarcodeAlreadyProcessed: async ({ dispatch, commit }, { plan, batterypackbarcode }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pditesting',
+          query: `?query=linename=="${plan.linename}"%26%26machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records.length) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 });

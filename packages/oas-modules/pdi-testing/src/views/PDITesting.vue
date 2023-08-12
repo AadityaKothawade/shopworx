@@ -27,7 +27,7 @@
                 {{ $t('print') }}
               </v-btn>
           </v-col>
-          <v-col cols="12" md="10" sm="8" v-if="batterypackbarcode">
+          <v-col cols="12" md="10" sm="8" v-if="isNewPack">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -165,6 +165,7 @@ export default {
       printCheckListData: [],
       modelName: '',
       dateTime: '',
+      isNewPack: false,
       tableStyle: `
       table {
         width: 100%;
@@ -184,6 +185,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -202,19 +204,19 @@ export default {
   },
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
-      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
+      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData', 'saveBulkRecords']),
+      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
     },
-    getBatteryPack(barcode) {
-      this.batterypackbarcode = barcode;
+    getBatteryPack() {
+      this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
       const allLines = input.split('\n');
@@ -670,6 +672,7 @@ export default {
       this.resetVisualCheck();
       this.visualCheckListParam = [];
       this.isEnableSave = false;
+      this.isNewPack = false;
       this.ngTrackers = [{
         issueDescription: '',
         action: '',
@@ -677,6 +680,45 @@ export default {
       }];
       this.canMasterData = this.setCanMasterData(this.pdiCanMaster);
       [this.selectedItem] = this.moduleList;
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.batterypackbarcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
+        this.isNewPack = true;
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is invalid in previous machine ${previousmachinename}`,
+        });
+      }
+    },
+    async checkAlreadyProcessed() {
+      const res = await this.checkBarcodeAlreadyProcessed({
+        plan: this.plan,
+        batterypackbarcode: this.batterypackbarcode,
+      });
+      if (res) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Battery Pack is already processed on this station',
+        });
+      } else {
+        this.isNewPack = true;
+        // TODO enable for previous station verification
+        // this.verifyBarcode();
+      }
     },
   },
 };

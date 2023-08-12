@@ -94,10 +94,11 @@ export default ({
         },
         { root: true },
       );
-      let result = false;
+      let result = { qualityresult: false };
       if (records && records.length) {
         if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
-          result = true;
+          result = { ...records[0], ...result };
+          result.qualityresult = true;
         }
         commit('setPreviousMachineStatus', result);
         commit('setLoading', false);
