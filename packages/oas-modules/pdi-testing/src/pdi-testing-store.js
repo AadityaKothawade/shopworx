@@ -277,7 +277,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pditesting',
-          query: `?query=linename=="${plan.linename}"%26%26machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );

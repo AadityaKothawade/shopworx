@@ -239,12 +239,12 @@ export default {
       this.socket.on('update_alttest', (data) => {
         if (data.linename === this.linename && data.status === 'disconnected') {
           console.log(`${data.testtype} device Disconnected!!!`);
-          this.deviceStatus[data.testtype] = data.status;
+          // this.deviceStatus[data.testtype] = data.status;
           return;
         }
         if (data.linename === this.linename && data.status === 'connected') {
           console.log(`${data.testtype} device connected!!!`);
-          this.deviceStatus[data.testtype] = data.status;
+          // this.deviceStatus[data.testtype] = data.status;
           return;
         }
         if (data.linename === this.linename && this.batteryPackBarCode !== ''
