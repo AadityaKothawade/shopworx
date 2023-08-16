@@ -408,8 +408,11 @@ export default {
         for (let index = 0; index < canData.length; index += 1) {
           let isValid = true;
           const canItem = canData[index];
-          let csvValue = uploadData[canItem.parameternname].value;
-          const { description } = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].value : undefined;
+          const actualvalue = csvValue;
+          const description = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].description : 'Parameter missing in CSV';
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -442,7 +445,7 @@ export default {
             isValid,
             parshValue,
             parameterstringvalue: csvValue,
-            actualvalue: uploadData[canItem.parameternname].value,
+            actualvalue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
