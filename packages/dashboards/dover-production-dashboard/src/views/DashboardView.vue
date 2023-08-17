@@ -81,6 +81,20 @@
                 :data="oeeYTD"
                 chartType="singleColumn"/>
               </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <chart-container
+                :scale="scale"
+                :title="$t('rework')"
+                :data="rework"
+                chartType="pareto"/>
+              </v-col>
+              <v-col cols="4" style="padding: 0 5px;">
+                <chart-container
+                :scale="scale"
+                :title="$t('shortage')"
+                :data="shortage"
+                chartType="pareto"/>
+              </v-col>
             </v-row>
           </v-col>
         </v-row>
@@ -160,7 +174,7 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
-    ...mapState('doverProductionDashboard', ['currentTime', 'currentShift', 'finalProdYTD', 'finalProdDay', 'stagewiseMTD', 'stagewiseDay', 'wip', 'oeeDay', 'oeeYTD']),
+    ...mapState('doverProductionDashboard', ['currentTime', 'currentShift', 'finalProdYTD', 'finalProdDay', 'stagewiseMTD', 'stagewiseDay', 'wip', 'oeeDay', 'oeeYTD', 'rework', 'shortage']),
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`

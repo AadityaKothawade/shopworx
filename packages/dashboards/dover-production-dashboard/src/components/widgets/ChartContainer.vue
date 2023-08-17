@@ -16,6 +16,9 @@
       <span v-if="chartType === 'singleColumn'">
         <single-column-chart :scale="scale" :chartData="data" />
       </span>
+      <span v-if="chartType === 'pareto'">
+        <pareto-chart :scale="scale" :chartData="data" />
+      </span>
     </v-card-text>
   </v-card>
 </template>
@@ -23,12 +26,14 @@
 <script>
 import MultiColumnChart from './MultiColumnChart.vue';
 import SingleColumnChart from './SingleColumnChart.vue';
+import ParetoChart from './ParetoChart.vue';
 
 export default {
   name: 'Production',
   components: {
     MultiColumnChart,
     SingleColumnChart,
+    ParetoChart,
   },
   props: {
     title: {

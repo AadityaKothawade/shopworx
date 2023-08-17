@@ -4,9 +4,10 @@
   "productionDay": "Production Summary (Daily)",
   "stagewiseMTD": "Stagewise Summary (Monthly)",
   "stagewiseDay": "Stagewise Summary (Daily)",
-  "wip": "Work In Process",
+  "wip": "Work In Process (Daily)",
   "oeeMTD": "OEE (Monthly)",
+  "oeeYTD": "OEE (YTD)",
   "oeeDay": "OEE (Daily)",
-  "rework": "Rework",
-  "shortage": "Shortages"
+  "rework": "Rework (Monthly)",
+  "shortage": "Shortages (Monthly)"
 }

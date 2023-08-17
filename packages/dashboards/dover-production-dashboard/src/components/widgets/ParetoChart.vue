@@ -20,6 +20,9 @@ export default {
       type: Number,
       default: 2,
     },
+    chartData: {
+      type: Object,
+    },
   },
   data() {
     return {
@@ -28,14 +31,13 @@ export default {
     };
   },
   computed: {
-    ...mapState('doverProductionDashboard', ['dtSummary']),
     ...mapState('helper', ['isFullscreen']),
   },
   beforeDestroy() {
     clearInterval(this.interval);
   },
   watch: {
-    dtSummary(val) {
+    chartData(val) {
       this.setOption(val);
     },
     isFullscreen() {
@@ -55,7 +57,7 @@ export default {
       const data = [];
       val.forEach((obj) => {
         categories.push(obj.name);
-        data.push(obj.y);
+        data.push(obj.value);
       });
       this.chartoption = {
         chart: {
@@ -73,6 +75,7 @@ export default {
           crosshair: true,
           labels: {
             style: {
+              fontSize: '8px',
               color: '#fff',
             },
           },
