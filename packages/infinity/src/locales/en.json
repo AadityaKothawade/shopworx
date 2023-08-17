@@ -312,6 +312,7 @@
     "machineStatusDashboard": "Machine Status Dashboard",
     "multisiteDashboard": "Multisite Dashboard",
     "vistaProductionDashboard": "Production Dashboard",
+    "doverProductionDashboard": "Production Dashboard",
     "vistaUtilityDashboard": "Utility Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
