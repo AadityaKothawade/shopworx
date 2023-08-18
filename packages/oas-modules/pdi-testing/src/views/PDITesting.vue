@@ -718,9 +718,9 @@ export default {
           message: 'Battery Pack is already processed on this station',
         });
       } else {
-        this.isNewPack = true;
+        // this.isNewPack = true;
         // TODO enable for previous station verification
-        // this.verifyBarcode();
+        this.verifyBarcode();
       }
     },
   },
