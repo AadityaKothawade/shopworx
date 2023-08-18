@@ -127,7 +127,8 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
-              if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
+              // TODO Add logic based in cycleresult, torqueresult, angleresult
+              if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
@@ -154,8 +155,14 @@ export default {
                   barcode: this.packBarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
-                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                  torquestatus: 'OK',
                 };
+                if (data.anglelowlimit) {
+                  obj.anglelowlimit = data.anglelowlimit;
+                }
+                if (data.anglehighlimit) {
+                  obj.anglehighlimit = data.anglehighlimit;
+                }
                 obj[torqueKey] = data.peaktorque;
                 this.torqueAllData.push(obj);
               } else {
