@@ -237,40 +237,42 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_alttest', (data) => {
-        if (data.linename === this.linename && data.status === 'disconnected') {
-          console.log(`${data.testtype} device Disconnected!!!`);
-          // this.deviceStatus[data.testtype] = data.status;
-          return;
-        }
-        if (data.linename === this.linename && data.status === 'connected') {
-          console.log(`${data.testtype} device connected!!!`);
-          // this.deviceStatus[data.testtype] = data.status;
-          return;
-        }
-        if (data.linename === this.linename && this.batteryPackBarCode !== ''
-          && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
-          this.socketDataCounter += 1;
-          const objIndex = this.altmasters.findIndex(
-            ((obj) => (obj.parametername === data.testtype)),
-          );
-          if (objIndex > -1) {
-            const obj = this.altmasters[objIndex];
-            obj.physicalValue = data.testvalue;
-            obj.isValid = data.testresult === 'OK';
-            obj.unit = data.unit || this.altmasters[objIndex].unit;
-            this.altmasters[objIndex] = obj;
-            this.altmasters = [...this.altmasters];
-            if (this.socketDataCounter >= this.altmasters.length
-            || data.testresult !== 'OK') {
-              this.isTestPassed = true;
-              this.altmasters.every((item) => {
-                if (!item.isValid) {
-                  this.isTestPassed = false;
-                  this.isFail = true;
-                  return false;
-                }
-                return true;
-              });
+        if (data.linename === this.linename) {
+          if (data.status === 'disconnected') {
+            console.log(`${data.testtype} device Disconnected!!!`);
+            // this.deviceStatus[data.testtype] = data.status;
+            return;
+          }
+          if (data.status === 'connected') {
+            console.log(`${data.testtype} device connected!!!`);
+            // this.deviceStatus[data.testtype] = data.status;
+            return;
+          }
+          if (this.batteryPackBarCode !== ''
+            && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
+            this.socketDataCounter += 1;
+            const objIndex = this.altmasters.findIndex(
+              ((obj) => (obj.parametername === data.testtype)),
+            );
+            if (objIndex > -1) {
+              const obj = this.altmasters[objIndex];
+              obj.physicalValue = data.testvalue;
+              obj.isValid = data.testresult === 'OK';
+              obj.unit = data.unit || this.altmasters[objIndex].unit;
+              this.altmasters[objIndex] = obj;
+              this.altmasters = [...this.altmasters];
+              if (this.socketDataCounter >= this.altmasters.length
+              || data.testresult !== 'OK') {
+                this.isTestPassed = true;
+                this.altmasters.every((item) => {
+                  if (!item.isValid) {
+                    this.isTestPassed = false;
+                    this.isFail = true;
+                    return false;
+                  }
+                  return true;
+                });
+              }
             }
           }
         }
@@ -382,6 +384,8 @@ export default {
     },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {
+        // Print ALT result
+        this.printData();
         await this.saveAllTorqueData();
         const payloadList = [];
         this.altmasters.forEach((item) => {
