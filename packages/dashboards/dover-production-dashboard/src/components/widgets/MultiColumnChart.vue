@@ -93,7 +93,6 @@ export default {
   },
   watch: {
     chartData(val) {
-      debugger;
       this.setChartData(val);
     },
     isFullscreen() {

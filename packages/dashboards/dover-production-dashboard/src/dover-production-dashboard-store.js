@@ -1,19 +1,21 @@
 import { set } from '@shopworx/services/util/store.helper';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
-import ReportData from './dummy-data/dummydata.json';
+// import ReportData from './dummy-data/dummydata.json';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
     lines: [],
+    months: ['-', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     currentTime: null,
     currentShift: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
     selectedLine: null,
+    year: null,
     shifts: [],
     finalProdYTD: {},
     finalProdDay: {},
@@ -41,6 +43,7 @@ export default ({
     setStagewiseDay: set('stagewiseDay'),
     setOEEDay: set('oeeDay'),
     setWIP: set('wip'),
+    setYear: set('year'),
     setOEEYTD: set('oeeYTD'),
     setRework: set('rework'),
     setShortage: set('shortage'),
@@ -95,37 +98,61 @@ export default ({
           commit('setCurrentShift', data.shiftName);
           commit('setCurrentHour', data.hour);
           commit('setDisplayHour', data.displayHour);
+          commit('setYear', data.year);
           commit('setCurrentDate', +data.date);
           return true;
         }
       }
       return false;
     },
-    getReportData: async ({ dispatch, commit }) => {
-      const data = ReportData;
-      dispatch('finalProdYTD', data.finalProdYTD);
-      dispatch('finalProdDay', data.finalProdDay);
-      // commit('setFinalProdDay', data.finalProdDay);
-      dispatch('stagewiseMTD', data.stagewiseMTD);
-      // commit('setStagewiseMTD', data.stagewiseMTD);
-      dispatch('stagewiseDay', data.stagewiseDay);
-      // commit('setStagewiseDay', data.stagewiseDay);
-      dispatch('wip', data.wip);
-      // commit('setWIP', data.wip);
-      dispatch('oeeDay', data.oeeDay);
-      // commit('setOEEDay', data.oeeDay);
-      dispatch('oeeYTD', data.oeeYTD);
-      // commit('setOEEYTD', data.oeeYTD);
-      commit('setRework', data.rework);
-      commit('setShortage', data.shortage);
+    getReportData: async ({
+      state, rootState, dispatch, commit,
+    }, lineName) => {
+      const { currentDate, year } = state;
+      let monthStart = `${currentDate}`;
+      monthStart = monthStart.split('');
+      monthStart[monthStart.length - 2] = '0';
+      monthStart[monthStart.length - 1] = '1';
+      const yearStart = +`${year}0101`;
+      monthStart = +(monthStart.join(''));
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        dateVal: currentDate, // 20230717,
+        yearStart, // yearStart: 20230101,
+        monthStart, // monthStart: 20230701,
+        lineFilter: lineName,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doverproductiondashboard',
+          payload,
+        },
+        { root: true },
+      );
+      if (data) {
+        data = JSON.parse(data);
+        dispatch('finalProdYTD', data.finalProdYTD);
+        dispatch('finalProdDay', data.finalProdDay);
+        dispatch('stagewiseMTD', data.stagewiseMTD);
+        dispatch('stagewiseDay', data.stagewiseDay);
+        dispatch('wip', data.wip);
+        dispatch('oeeDay', data.oeeDay);
+        dispatch('oeeYTD', data.oeeYTD);
+        commit('setRework', data.rework);
+        commit('setShortage', data.shortage);
+      }
     },
-    finalProdYTD: async ({ commit }, data) => {
+    finalProdYTD: async ({ commit, state }, data) => {
+      const { months } = state;
       const category = [];
       const produced = [];
       const dispatched = [];
       const chartData = {};
       data.forEach((d) => {
-        category.push(d.name);
+        const month = months[d.name];
+        category.push(month);
         produced.push(d.produced);
         dispatched.push(d.dispatched);
       });
