@@ -108,7 +108,6 @@ export default {
   },
   methods: {
     setChartData(chartData) {
-      console.log('CHART OPTIONS', this.chartoption);
       this.chartoption.xAxis.categories = chartData.categories;
       this.chartoption.series = chartData.series;
       // this.chartoption.xAxis.setCategories(chartData.categories);
