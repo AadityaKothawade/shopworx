@@ -45,7 +45,6 @@ export default {
       required: true,
     },
     data: {
-      type: Object,
       required: true,
     },
     scale: {

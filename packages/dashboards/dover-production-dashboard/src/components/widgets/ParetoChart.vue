@@ -21,7 +21,7 @@ export default {
       default: 2,
     },
     chartData: {
-      type: Array,
+      required: true,
     },
   },
   data() {
