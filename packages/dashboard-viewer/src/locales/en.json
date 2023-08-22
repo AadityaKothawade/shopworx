@@ -65,6 +65,7 @@
   },
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
+    "lineDashboard": "Production Status",
     "camsoDashboard": "Curing Dashboard",
     "carcassDashboard": "Carcass Dashboard",
     "carcassWeightVariationDashboard": "Carcass Weight Variation Dashboard",
