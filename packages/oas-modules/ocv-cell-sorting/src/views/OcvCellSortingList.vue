@@ -150,7 +150,7 @@ export default {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
-    await this.fetchCellGear(this.linename);
+    await this.fetchCellGear({ machinename: this.machinename });
     await this.reset();
     this.headers = [{
       text: 'Cell Barcode',

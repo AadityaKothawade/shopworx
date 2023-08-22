@@ -239,12 +239,12 @@ export default {
       this.socket.on('update_alttest', (data) => {
         if (data.linename === this.linename && data.status === 'disconnected') {
           console.log(`${data.testtype} device Disconnected!!!`);
-          this.deviceStatus[data.testtype] = data.status;
+          // this.deviceStatus[data.testtype] = data.status;
           return;
         }
         if (data.linename === this.linename && data.status === 'connected') {
           console.log(`${data.testtype} device connected!!!`);
-          this.deviceStatus[data.testtype] = data.status;
+          // this.deviceStatus[data.testtype] = data.status;
           return;
         }
         if (data.linename === this.linename && this.batteryPackBarCode !== ''
@@ -279,12 +279,10 @@ export default {
         if (data.linename === this.linename) {
           if (data.status === 'disconnected') {
             console.log('DC tool Disconnected!!!');
-            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (data.status === 'connected') {
             console.log('DC tool connected!!!');
-            this.deviceStatus[data.gunname] = data.status;
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
@@ -405,6 +403,7 @@ export default {
               maxvalue: item.maxvalue,
               unit: item.unit,
               status: item.isValid ? 'OK' : 'NG',
+              qualityresult: isPassed ? 'OK' : 'NG',
               alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
               timestamp: new Date().getTime(),
               parameterdescription: item.parameterdescription,
