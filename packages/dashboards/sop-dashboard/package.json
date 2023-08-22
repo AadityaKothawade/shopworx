@@ -1,14 +1,14 @@
 {
   "name": "@shopworx/sop-dashboard",
-  "version": "4.6.6",
+  "version": "4.6.7",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/assets": "^4.6.6",
-    "@shopworx/services": "^4.6.6",
-    "@shopworx/ui-components": "^4.6.6",
+    "@shopworx/assets": "^4.6.7",
+    "@shopworx/services": "^4.6.7",
+    "@shopworx/ui-components": "^4.6.7",
     "vue-pdf": "^4.3.0",
     "vuex": "^3.5.1"
   },

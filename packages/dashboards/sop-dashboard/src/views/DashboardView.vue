@@ -14,8 +14,7 @@
       <template v-if="station">
         <v-responsive
           :width="width"
-          :min-height="height"
-          :max-height="height"
+          height="100%"
           style="margin: 0 auto"
         >
           <StationInfo
@@ -151,6 +150,7 @@ export default {
       producedQty: '-',
       imageurl: '',
       timeout: null,
+      uuid: 'sdlfkjsdlfj',
     };
   },
   components: {
@@ -177,7 +177,7 @@ export default {
     if (this.serverTime) {
       this.now = formatDate(this.serverTime, 'HH:mm');
     }
-    this.fetchData();
+    // this.fetchData();
   },
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
@@ -249,7 +249,7 @@ export default {
         planid = records[0].planid;
         this.planedQty = records[0].plannedquantity;
         const station = this.selectedStation ? this.selectedStation : this.queries.station;
-        const query = `?query=machinename=="${station}"&&partname=="${partname}"`;
+        const query = `?query=machinename=="${station}"%26%26partname=="${partname}"&sortquery=createdTimestamp==1`;
         if (fetchSOP) {
           this.producedQty = '-';
           downloadLinks = await this.getSOPs(query);
@@ -257,15 +257,16 @@ export default {
       }
       this.rec = downloadLinks;
       if (downloadLinks.length && fetchSOP) {
-        await Promise.all(downloadLinks.map(async (d) => {
+        await Promise.all(downloadLinks.map(async (d, index) => {
           const result = await this.getImage(d.downloadlink);
           const obj = {
             url: result,
             extension: d.extension,
+            index,
           };
           sops.push(obj);
         }));
-        this.station.sops = sops;
+        this.station.sops = sops.sort((a, b) => a.index - b.index);
       } else if (fetchSOP) {
         this.station.sops = sops;
       }
@@ -352,7 +353,7 @@ export default {
   background: #354493;
   border-radius: 6px;
   padding: 0 1% 0 1%;
-  margin-bottom: 10px;
+  margin-bottom: 2px;
 }
 .sopimg {
   width: 100%;
