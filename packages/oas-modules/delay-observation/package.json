@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/delay-observation",
-  "version": "4.6.6",
+  "version": "4.6.7",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.6",
+    "@shopworx/services": "^4.6.7",
     "vuex": "^3.5.1"
   },
   "devDependencies": {
