@@ -242,7 +242,6 @@ export default {
       const minutes = Math.abs(tzMins % 60);
       const sign = (tzMins >= 0) ? '+' : '-';
       this.timezoneOffset = `GMT${sign}${`${hours}`.padStart(2, '0')}:${`${minutes}`.padStart(2, '0')}`;
-      console.log(this.timezoneOffset);
     },
     async fetchRecords() {
       this.loading = true;
