@@ -702,7 +702,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+          message: `Pack is not tested on ${previousmachinename}`,
         });
       }
     },
@@ -715,12 +715,12 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'Battery Pack is already processed on this station',
+          message: 'Duplicate battery packbarcode',
         });
       } else {
-        this.isNewPack = true;
+        // this.isNewPack = true;
         // TODO enable for previous station verification
-        // this.verifyBarcode();
+        this.verifyBarcode();
       }
     },
   },
