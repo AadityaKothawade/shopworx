@@ -50,7 +50,7 @@ export default {
   },
   async mounted() {
     await this.getMachines();
-    this.getLines();
+    await this.getLines();
 
     if (this.queries && this.queries.line) {
       this.setLineFromQuery(this.queries.line);

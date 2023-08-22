@@ -343,7 +343,7 @@ export default {
             siteid: this.siteId,
             shiftVal: this.selectedShift.name,
           };
-          const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26(actualstart>=${starttime}%7C%7Cactualstart>=${starttime}%26%26actualend<${endtime})`;
+          const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26actualstart>=${starttime}%26%26actualstart<=${endtime}`;
           let reportName = '';
           if (machine === 'ALT Testing') {
             reportName = 'linedashboardalt';
