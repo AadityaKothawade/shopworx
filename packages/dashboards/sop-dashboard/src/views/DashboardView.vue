@@ -165,7 +165,7 @@ export default {
       this.now = formatDate(val, 'HH:mm');
     },
     currentStation() {
-      this.setLoading(true);
+      // this.setLoading(true);
       this.fetchData();
     },
     intervalTime() {
@@ -182,9 +182,19 @@ export default {
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen', 'currentShift', 'serverTime']),
-    ...mapState('sopDashboard', ['selectedStation', 'stations', 'intervalTime']),
+    ...mapState('sopDashboard', ['selectedStation', 'selectedLine', 'stations', 'intervalTime']),
     queries() {
-      return this.$route.query;
+      const locationurl = window.location.href;
+      // eslint-disable-next-line
+      const [hash, query] = locationurl.split('#')[1].split('?');
+      const obj = Object.fromEntries(new URLSearchParams(query));
+      if (obj.line) {
+        this.setSelectedLine(obj.line);
+      }
+      if (obj.station) {
+        this.setSelectedStation(obj.station);
+      }
+      return obj;
     },
     currentStation() {
       return this.selectedStation;
@@ -228,6 +238,7 @@ export default {
       'getImage',
     ]),
     ...mapMutations('helper', ['setConfigDrawer']),
+    ...mapMutations('sopDashboard', ['setSelectedStation', 'setSelectedLine']),
     ...mapActions('user', ['getMe']),
     slideInterval() {
       clearInterval(this.timeInterval);
@@ -266,6 +277,7 @@ export default {
           };
           sops.push(obj);
         }));
+        this.station.sops = [];
         this.station.sops = sops.sort((a, b) => a.index - b.index);
       } else if (fetchSOP) {
         this.station.sops = sops;
