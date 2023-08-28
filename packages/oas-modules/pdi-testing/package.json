@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/pdi-testing",
-  "version": "4.6.7",
+  "version": "4.6.8",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.7",
+    "@shopworx/services": "^4.6.8",
     "ag-grid-community": "^29.1.0",
     "ag-grid-vue": "^29.1.0",
     "vue-property-decorator": "^8.0.0",
