@@ -19,6 +19,7 @@
     "@shopworx/battery-pack-assembly": "^4.6.7",
     "@shopworx/battery-pack-assembly-quality-gate": "^4.6.7",
     "@shopworx/battery-pack-assembly-stn-2": "^4.6.7",
+    "@shopworx/battery-pack-modulelinking": "^4.6.7",
     "@shopworx/bom-display": "^4.6.7",
     "@shopworx/cell-scanning": "^4.6.7",
     "@shopworx/checklist": "^4.6.7",
