@@ -21,5 +21,6 @@
   "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
   "station": "Station",
   "ngRemark": "NG Remark",
-  "reworkRemark": "Rework Remark"
+  "reworkRemark": "Rework Remark",
+  "startNewCycle": "Start New Pack"
 }

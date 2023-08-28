@@ -12,6 +12,7 @@ export default ({
     pdiPrintElementMaster: {},
     fileData: {},
     planning: {},
+    previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -22,6 +23,7 @@ export default ({
     setPdiPrintElementMaster: set('pdiPrintElementMaster'),
     setFileData: set('fileData'),
     setPlanning: set('planning'),
+    setPreviousMachineStatus: set('previousMachineStatus'),
   },
   actions: {
     fetchPdiCanMasters: async ({ dispatch, commit }, payload) => {
@@ -31,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
+          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=canposition==1`,
         },
         { root: true },
       );
@@ -95,9 +97,19 @@ export default ({
     },
     fetchPdiPrintingData: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"`;
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - (payload.dayThreshold || 10));
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      let _query = `?query=batterypackbarcode=="${payload.batterypackbarcode}"%26%26date>=${fullDate}`;
       if (payload.elementname === 'repowertestdata') {
         _query += '&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1';
+      } else {
+        _query += '&sortquery=createdTimestamp==-1';
       }
       const records = await dispatch(
         'element/getRecords',
@@ -232,6 +244,49 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    checkPreviousMachineStatus: async ({ dispatch, commit }, {
+      elementName, machinename, key, barcode,
+    }) => {
+      commit('setLoading', true);
+      commit('setPreviousMachineStatus', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      let result = { qualityresult: false };
+      if (records && records.length) {
+        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+          result = { ...records[0], ...result };
+          result.qualityresult = true;
+        }
+        commit('setPreviousMachineStatus', result);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
+    },
+    checkBarcodeAlreadyProcessed: async ({ dispatch, commit }, { plan, batterypackbarcode }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'pditesting',
+          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records.length) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 });

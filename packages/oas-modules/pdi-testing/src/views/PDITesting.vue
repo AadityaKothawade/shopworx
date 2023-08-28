@@ -16,6 +16,9 @@
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
             <pre><strong>{{ plan.moduledescription }}</strong></pre>
+            <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
+                  {{ $t('startNewCycle') }}
+                </v-btn>
             <div class="mt-4" >
                 <span><strong>{{ $t('printLabel') }}</strong></span>
             </div>
@@ -24,7 +27,7 @@
                 {{ $t('print') }}
               </v-btn>
           </v-col>
-          <v-col cols="12" md="10" sm="8" v-if="batterypackbarcode">
+          <v-col cols="12" md="10" sm="8" v-if="isNewPack">
             <v-row class="mt-1">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
@@ -33,7 +36,8 @@
               <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"
               :canMasterData="canMasterData" :handleFileImport="handleFileImport"
               :canmasterStatusMap="canmasterStatusMap"
-              :barcode="batterypackbarcode"></CanTest>
+              :barcode="batterypackbarcode" :saveCANData="saveCANData"
+              :isEnableSave="isEnableSave"></CanTest>
             </v-row>
             <v-row>
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
@@ -68,6 +72,9 @@
   <div v-show="false">
     <v-card>
       <table id="table">
+        <tr><td colspan="8">Date : {{ this.dateTime }}</td></tr>
+        <tr><td colspan="8">Model : {{ this.modelName }}</td></tr>
+        <tr><td colspan="8">PackBarcode : {{ this.batterypackbarcode }}</td></tr>
         <tr>
           <th>{{ $t('srno') }}</th>
           <th>{{ $t('station') }}</th>
@@ -84,7 +91,7 @@
           <td>{{ item.machinename }}</td>
           <td>{{ item.parametername }}</td>
           <td>{{ item.parameterdescription }}</td>
-          <td>{{ item.standards }}</td>
+          <td>{{ item.checkingmethod }}</td>
           <td>{{ item.status }}</td>
           <td></td>
           <td></td>
@@ -130,6 +137,9 @@ export default {
       PDICheckListMaster: [],
       PDIVisualCheckMaster: [],
       assetid: null,
+      canResultObj: {},
+      finalCANResult: '',
+      isEnableSave: false,
       ngTrackers: [{
         issueDescription: '',
         action: '',
@@ -145,10 +155,6 @@ export default {
           modulename: 'Visual Check',
         },
         {
-          _id: 'CHECK_LIST',
-          modulename: 'Check List',
-        },
-        {
           _id: 'NG_TRACKER',
           modulename: 'NG Tracker',
         },
@@ -157,6 +163,9 @@ export default {
       plan: {},
       dialog: false,
       printCheckListData: [],
+      modelName: '',
+      dateTime: '',
+      isNewPack: false,
       tableStyle: `
       table {
         width: 100%;
@@ -176,6 +185,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -194,19 +204,19 @@ export default {
   },
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
-      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster']),
+      'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData', 'saveBulkRecords']),
+      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     ...mapMutations('helper', ['setAlert']),
     handleStationClick(item) {
       this.selectedItem = item;
     },
-    getBatteryPack(barcode) {
-      this.batterypackbarcode = barcode;
+    getBatteryPack() {
+      this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
       const allLines = input.split('\n');
@@ -229,35 +239,64 @@ export default {
       );
     },
     async saveVisualCheck(status) {
-      const payload = [];
-      this.PDIVisualCheckMaster.forEach((value) => {
-        payload.push({
+      const now = new Date().getTime();
+      if (this.finalCANResult) {
+        const payload = [];
+        this.PDIVisualCheckMaster.forEach((value) => {
+          let statusVal = value.remark;
+          if (value.inputtype && value.inputtype.toLowerCase() === 'radio') {
+            statusVal = value.remark ? 'OK' : 'NG';
+          }
+          payload.push({
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            customer: this.plan.customer,
+            model: this.plan.model,
+            variant: this.plan.variant,
+            machinename: this.plan.machinename,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+            status: statusVal,
+            batterypackbarcode: this.batterypackbarcode,
+            visualcheckimage: value.standards,
+            standards: value.standards,
+            parameterdetails: value.specification,
+            parametername: value.parameter,
+            parameterdescription: value.specification,
+            remark: value.remark,
+            inputtype: value.inputtype,
+            group: value.group,
+          });
+        });
+        const canResultObj = [{
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
           machinename: this.plan.machinename,
-          assetid: this.plan.assetid,
           linename: this.plan.linename,
-          status,
+          assetid: this.plan.assetid,
           batterypackbarcode: this.batterypackbarcode,
-          visualcheckimage: value.standards,
-          parameterdetails: value.specification,
-          parameternname: value.parameter,
-          remark: value.remark,
-          inputtype: value.inputtype,
-          group: value.group,
-        });
-      });
-      const apiStatus = await this.savePDICheckMaster({ payload });
-      if (apiStatus) {
+          qualityresult: status ? 'OK' : 'NOTOK',
+          timestamp: now,
+        }];
+        this.visualCheckListParam = payload;
+        await this.saveCANResult(canResultObj);
+        const apiStatus = await this.savePDICheckMaster({ payload });
+        if (apiStatus) {
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'CREATED_RECORD',
+          });
+        }
+      } else {
         this.setAlert({
           show: true,
-          type: 'success',
-          message: 'CREATED_RECORD',
+          type: 'error',
+          message: 'Invalid CAN',
         });
-        this.resetVisualCheck();
       }
     },
     resetVisualCheck() {
@@ -318,7 +357,6 @@ export default {
           type: 'success',
           message: 'CREATED_RECORD',
         });
-        this.resetCheckList();
       }
     },
     async saveNGTracking(ngtrackers) {
@@ -354,6 +392,10 @@ export default {
       const canData = this.canMasterData[selectedCanId];
       const fileName = file.name.split('.')[0];
       if (fileName === `${this.batterypackbarcode}_${selectedCanId}`) {
+        if (!this.canResultObj[selectedCanId]) {
+          this.canResultObj[selectedCanId] = {};
+        }
+        this.isEnableSave = true;
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
           const currentRow = fileData[index];
@@ -366,8 +408,11 @@ export default {
         for (let index = 0; index < canData.length; index += 1) {
           let isValid = true;
           const canItem = canData[index];
-          let csvValue = uploadData[canItem.parameternname].value;
-          const { description } = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].value : undefined;
+          const actualvalue = csvValue;
+          const description = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].description : 'Parameter missing in CSV';
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -400,7 +445,7 @@ export default {
             isValid,
             parshValue,
             parameterstringvalue: csvValue,
-            actualvalue: uploadData[canItem.parameternname].value,
+            actualvalue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -419,8 +464,7 @@ export default {
           filecontent: 'file',
           assetid: canData[0].assetid,
         };
-        await this.postFileData({ filePayload });
-        this.saveData(selectedCanId);
+        this.canResultObj[selectedCanId].fileData = filePayload;
       } else {
         this.setAlert({
           show: true,
@@ -429,13 +473,54 @@ export default {
         });
       }
     },
-    saveData(selectedCanId) {
-      const currentCans = this.canMasterData[selectedCanId];
-      const canStatusMap = this.canmasterStatusMap[selectedCanId];
+    async saveCANData() {
+      if (Object.keys(this.canResultObj).length) {
+        this.finalCANResult = '';
+        const now = new Date().getTime();
+        let isResultWritten = false;
+        const totalCAN = Object.entries(this.canResultObj).length;
+        let index = 0;
+        Object.entries(this.canResultObj).forEach(async (entry) => {
+          const [key, value] = entry;
+          const filePayload = value.fileData;
+          const currentCans = this.canMasterData[key];
+          const canStatusMap = this.canmasterStatusMap[key];
+          index += 1;
+          if (currentCans) {
+            await this.postFileData({ filePayload });
+            const tempCANResult = this.setCANParam(currentCans, canStatusMap);
+            this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
+            if (!isResultWritten && !tempCANResult.canresult) {
+              const canResultObj = [{
+                planid: this.plan.planid,
+                lineplanid: this.plan.lineplanid,
+                customer: this.plan.customer,
+                model: this.plan.model,
+                variant: this.plan.variant,
+                machinename: this.plan.machinename,
+                linename: this.plan.linename,
+                assetid: this.plan.assetid,
+                batterypackbarcode: this.batterypackbarcode,
+                qualityresult: this.finalCANResult,
+                timestamp: now,
+              }];
+              isResultWritten = true;
+              this.saveCANResult(canResultObj);
+            }
+            const canParamList = tempCANResult.canparameters;
+            await this.saveCANParameters(canParamList);
+            if (totalCAN === index && !isResultWritten) {
+              const m = this.moduleList[1];
+              this.selectedItem = m;
+            }
+          }
+        });
+      }
+    },
+    setCANParam(value, canStatusMap) {
       const payloadList = [];
-      let candetails = {};
       const now = new Date().getTime();
-      currentCans.forEach((item) => {
+      value.forEach((item) => {
         payloadList.push({
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
@@ -460,28 +545,8 @@ export default {
           cannumber: item.cannumber,
           timestamp: now,
         });
-        candetails = {
-          cannumber: item.cannumber,
-          canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
-          canfileid: this.fileData.id,
-          timestamp: now,
-        };
       });
-      const canResultObj = [{
-        planid: this.plan.planid,
-        lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
-        machinename: this.plan.machinename,
-        linename: this.plan.linename,
-        assetid: this.plan.assetid,
-        batterypackbarcode: this.batterypackbarcode,
-        qualityresult: canStatusMap ? 'OK' : 'NOTOK',
-        ...candetails,
-      }];
-      this.saveCANParameters(payloadList);
-      this.saveCANResult(canResultObj);
+      return { canparameters: payloadList, canresult: canStatusMap };
     },
     async saveCANParameters(payload) {
       const response = await this.saveBulkRecords({ payload, elementName: 'pdicantestparameterresult' });
@@ -519,7 +584,8 @@ export default {
       const canmasterdata = {};
       Object.entries(canmasters).forEach(([key, value]) => {
         const canData = [];
-        value.forEach((item) => {
+        const sortedBySequenceAscending = value.slice().sort((a, b) => a.sequence - b.sequence);
+        sortedBySequenceAscending.forEach((item) => {
           if (item.isboolean) {
             item.expectedvaluerange = item[item.expectedvalue] || item.expectedvalue;
           } else {
@@ -531,58 +597,131 @@ export default {
       });
       return canmasterdata;
     },
+    async startNewCycle() {
+      this.resetPack();
+    },
     async printData() {
       this.printCheckListData = [];
       let count = 0;
+      this.modelName = this.plan.model;
+      this.dateTime = '';
       await this.fetchPdiPrintMaster(this.plan);
       const data = this.pdiPrintSequenceMaster;
+      this.printCheckListData = data;
+      const tempParamCount = Object.keys(this.pdiPrintElementMaster).length;
+      let tempCount = 0;
       Object.keys(this.pdiPrintElementMaster).forEach(async (_key) => {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
+          dayThreshold: 15,
         });
+        tempCount += 1;
         if (recode) {
           if (_key === 'repowertestdata') {
             await recode[0].DataList.forEach((element) => {
               const index = data
                 .findIndex((object) => object.parametername === element.Name);
               const obj = data[index];
-              obj.status = element.Value;
+              obj.status = element.Value || '';
               data[index] = obj;
               this.printCheckListData = [...data];
             });
             count += 1;
           } else {
-            await recode.forEach((element) => {
+            const newRecordObj = {};
+            const newArr = [];
+            for (let i = 0; i < recode.length; i += 1) {
+              if (!newRecordObj[recode[i].parametername]) {
+                newRecordObj[recode[i].parametername] = {};
+                this.modelName = recode[i].model;
+                this.dateTime = (''
+                  .concat(recode[i].day)
+                  .concat('/')
+                  .concat(recode[i].month)
+                  .concat('/')
+                  .concat(recode[i].year)) || '';
+                newArr.push(recode[i]);
+              }
+            }
+            await newArr.forEach((element) => {
               const index = data
                 .findIndex((object) => object.parametername === element.parametername);
-              const obj = data[index];
-              obj.status = element.status;
-              data[index] = obj;
-              this.printCheckListData = [...data];
+              if (index >= 0) {
+                const obj = data[index];
+                obj.status = element[obj.valuekey] || '';
+                obj.status += ' '.concat(element.unit || '');
+                data[index] = obj;
+                this.printCheckListData = [...data];
+              }
             });
             count += 1;
           }
         } else {
           count += 1;
         }
-        if (count === Object.keys(this.pdiPrintElementMaster).length
-        && this.printCheckListData.length !== 0) {
+        console.log(count);
+        if (tempParamCount === tempCount && this.printCheckListData.length !== 0) {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }
       });
     },
     // TODO call this function for clear data
-    resetCan() {
+    resetPack() {
       this.batterypackbarcode = '';
       this.canmasterStatusMap = {};
       this.PDICanMaster = this.pdiCanMaster;
+      this.canResultObj = {};
+      this.resetVisualCheck();
+      this.visualCheckListParam = [];
+      this.isEnableSave = false;
+      this.isNewPack = false;
       this.ngTrackers = [{
         issueDescription: '',
         action: '',
         status: false,
       }];
       this.canMasterData = this.setCanMasterData(this.pdiCanMaster);
+      [this.selectedItem] = this.moduleList;
+    },
+    async verifyBarcode() {
+      const {
+        previousmachinename, barcodekey, elementname,
+      } = this.machineDetails;
+      await this.checkPreviousMachineStatus({
+        elementName: elementname,
+        machinename: previousmachinename,
+        key: barcodekey,
+        barcode: this.batterypackbarcode,
+      });
+      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+        // TODO on barcode scan logic
+        this.isNewPack = true;
+      } else {
+        this.isPreviousMachineOk = '';
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: `Pack is not tested on ${previousmachinename}`,
+        });
+      }
+    },
+    async checkAlreadyProcessed() {
+      const res = await this.checkBarcodeAlreadyProcessed({
+        plan: this.plan,
+        batterypackbarcode: this.batterypackbarcode,
+      });
+      if (res) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Duplicate battery packbarcode',
+        });
+      } else {
+        // this.isNewPack = true;
+        // TODO enable for previous station verification
+        this.verifyBarcode();
+      }
     },
   },
 };

@@ -15,7 +15,7 @@
                       :isFileUploaded="canmasterStatusMap[key] !== undefined"
                       :testResult="canmasterStatusMap[key]"
                       :indexRef="key" :handleFileImport="handleFileImport"
-                      :barcode="barcode">
+                      :barcode="barcode" :isEnableSave="isEnableSave">
                       </CanTestResult>
                     </v-col>
                     </v-card>
@@ -25,6 +25,12 @@
                   </v-card-text>
                 </v-row>
           </v-col>
+            <v-col cols="3">
+              <v-btn class="text-none" color="secondary"
+                @click="saveCANData()" :disabled="!isEnableSave">
+                {{ $t(`save`) }}
+              </v-btn>
+            </v-col>
         </v-row>
   </v-flex>
 </template>
@@ -40,6 +46,8 @@ export default {
   props: {
     canMasterData: Object,
     handleFileImport: Function,
+    saveCANData: Function,
+    isEnableSave: Boolean,
     barcode: {
       type: String,
       default: '',
@@ -52,7 +60,7 @@ export default {
     };
   },
   async created() {
-    const sortedKeys = Object.keys(this.canMasterData).sort();
+    const sortedKeys = Object.keys(this.canMasterData);
     Object.values(sortedKeys).forEach((value) => {
       this.canMasterDataKeys.push(value);
     });

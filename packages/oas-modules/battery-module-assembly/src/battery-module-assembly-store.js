@@ -45,7 +45,7 @@ export default ({
       const created = await dispatch(
         'element/postRecord',
         {
-          elementName: 'batterypackassembly',
+          elementName: 'moduleassembly',
           payload,
         },
         { root: true },

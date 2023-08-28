@@ -13,12 +13,12 @@ export default ({
     setCellSortingList: set('cellSortingList'),
   },
   actions: {
-    fetchCellGear: async ({ commit, dispatch }, linename) => {
+    fetchCellGear: async ({ commit, dispatch }, { machinename }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cellgear',
-          query: `?query=linename=="${linename}"`,
+          query: `?query=machinename=="${machinename}"`,
         },
         { root: true },
       );
