@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+
+### Features
+
+* **sop-dashboard:** SWX4-I1458 | OPW | SOP Dashboard MP4 support ([009e573](https://bitbucket.org/entrib/shopworx/commits/009e57344f378d73fe436aa2531078b594ba6a21))
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+
+### Features
+
+* **line-dashboard:** SWX4-I1414 | TACO EV | Line Dashboard ([8e3c35d](https://bitbucket.org/entrib/shopworx/commits/8e3c35dbec0dae2f23a5c9bb014288d37a6f3e84))
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer

@@ -393,7 +393,6 @@ export default {
         } else {
           this.isValidStrip = false;
         }
-        console.log('this.isValidStrip', this.isValidStrip);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           if (isCarcassRecord) {

@@ -127,7 +127,8 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
-              if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
+              // TODO Add logic based in cycleresult, torqueresult, angleresult
+              if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
@@ -154,8 +155,14 @@ export default {
                   barcode: this.packBarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
-                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                  torquestatus: 'OK',
                 };
+                if (data.anglelowlimit) {
+                  obj.anglelowlimit = data.anglelowlimit;
+                }
+                if (data.anglehighlimit) {
+                  obj.anglehighlimit = data.anglehighlimit;
+                }
                 obj[torqueKey] = data.peaktorque;
                 this.torqueAllData.push(obj);
               } else {
@@ -205,7 +212,9 @@ export default {
     },
     async saveData() {
       if (this.torqueAllData.length >= this.totalScrews) {
-        await this.saveAllTorqueData(this.torqueAllData);
+        if (this.torqueAllData.length) {
+          await this.saveAllTorqueData(this.torqueAllData);
+        }
         let payload = {};
         payload = {
           planid: this.plan.planid,
@@ -221,18 +230,24 @@ export default {
         };
         payload = { ...payload, ...this.torqueData };
         const response = await this.saveBatteryPackAssemblyData(payload);
-        this.moduleBarcode = '';
-        this.torqueData = {};
-        this.torqueAllData = [];
-        this.noOfScrew = 0;
-        this.successTorque = 0;
-        this.errorTorque = 0;
-        this.torqueMasterDataArr = [];
         if (response) {
+          this.moduleBarcode = '';
+          this.torqueData = {};
+          this.torqueAllData = [];
+          this.noOfScrew = 0;
+          this.successTorque = 0;
+          this.errorTorque = 0;
+          this.torqueMasterDataArr = [];
           this.setAlert({
             show: true,
             type: 'success',
             message: 'CREATED_RECORD',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_RECORD',
           });
         }
       } else {

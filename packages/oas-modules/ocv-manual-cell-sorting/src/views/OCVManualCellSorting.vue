@@ -77,7 +77,6 @@ export default {
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
           this.cellSortingList[this.currentIndex].linename = this.linename;
           this.cellSortingList[this.currentIndex].machinename = this.machinename;
-          this.cellSortingList[this.currentIndex].machinename = this.machinename;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].isValidVoltage = true;
@@ -91,7 +90,7 @@ export default {
         this.currentIndex += 1;
       }
     });
-    await this.fetchCellGear(this.linename);
+    await this.fetchCellGear({ machinename: this.machinename });
     this.cellSortingList = this.setCellSortingList();
   },
   computed: {
@@ -126,6 +125,7 @@ export default {
       if (response) {
         this.isSaveEnabled = false;
         this.cellSortingList = this.setCellSortingList();
+        this.currentIndex = 0;
         this.setAlert({
           show: true,
           type: 'success',

@@ -276,7 +276,7 @@ export default {
         const filePayload = {
           formData,
           filename: param[0],
-          fileextension: param[param.length - 1],
+          fileextension: param[param.length - 1].toLowerCase(),
           // itemData: elementData,
           filetype,
           assetid: this.assetId,

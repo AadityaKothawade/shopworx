@@ -10,10 +10,12 @@ import ProcessDashboard from '@shopworx/process-dashboard';
 import RealtimeStatusDashboard from '@shopworx/realtime-status-dashboard';
 import AssemblyDashboard from '@shopworx/assembly-dashboard';
 import VistaProductionDashboard from '@shopworx/vista-production-dashboard';
+import DoverProductionDashboard from '@shopworx/dover-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 import SOPDashboard from '../../dashboards/sop-dashboard';
+import LineDashboard from '../../dashboards/line-dashboard';
 
 import store from './store';
 import router from './router';
@@ -104,6 +106,18 @@ Vue.use(VistaProductionDashboard, {
 });
 
 Vue.use(VistaUtilityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(LineDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DoverProductionDashboard, {
   router,
   store,
   i18n,

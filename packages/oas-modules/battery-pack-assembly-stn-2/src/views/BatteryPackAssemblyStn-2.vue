@@ -147,7 +147,8 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
-              if (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) {
+              // TODO Add logic based in cycleresult, torqueresult, angleresult
+              if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
@@ -174,8 +175,14 @@ export default {
                   barcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
-                  torquestatus: (data.peaktorque >= +mintorque && data.peaktorque < +maxtorque) ? 'OK' : 'NG',
+                  torquestatus: 'OK',
                 };
+                if (data.anglelowlimit) {
+                  obj.anglelowlimit = data.anglelowlimit;
+                }
+                if (data.anglehighlimit) {
+                  obj.anglehighlimit = data.anglehighlimit;
+                }
                 obj[torqueKey] = data.peaktorque;
                 this.torqueAllData.push(obj);
               } else {
@@ -195,7 +202,7 @@ export default {
   },
   methods: {
     ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData', 'fetchTrayDetails',
+      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'fetchTrayDetails',
       'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     ...mapMutations('helper', ['setAlert']),
     skipClick() {
@@ -224,7 +231,9 @@ export default {
       }
     },
     async saveAllTorqueData() {
-      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      if (this.torqueAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      }
     },
     validateAllTorque() {
       const result = this.torqueAllData.length >= this.totalScrews;
@@ -287,6 +296,11 @@ export default {
             message: 'CREATED_RECORD',
           });
         } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_RECORD',
+          });
           console.log('Error in logging record');
         }
       }

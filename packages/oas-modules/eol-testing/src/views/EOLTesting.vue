@@ -175,14 +175,20 @@ export default {
         const uploadData = {};
         for (let index = 0; index < fileData.length; index += 1) {
           const currentRow = fileData[index];
-          uploadData[currentRow.Name] = currentRow['Physical value'];
+          uploadData[currentRow.Name] = {};
+          uploadData[currentRow.Name].value = currentRow['Physical value'];
+          uploadData[currentRow.Name].description = currentRow.Description;
         }
         const updatedCanMasterList = [];
         let isPassed = true;
         for (let index = 0; index < canList.length; index += 1) {
           let isValid = true;
           const canItem = canList[index];
-          let csvValue = uploadData[canItem.parameternname];
+          let csvValue = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].value : undefined;
+          const actualvalue = csvValue;
+          const description = uploadData[canItem.parameternname]
+            ? uploadData[canItem.parameternname].description : 'Parameter missing in CSV';
           if (csvValue === undefined) {
             console.log(`${canItem.parameternname} -- ${csvValue}`);
           }
@@ -193,15 +199,19 @@ export default {
               isPassed = false;
               isValid = false;
             } else {
-              parshValue = csvValue && csvValue.length ? Number(csvValue.slice(0, -1)) : 0;
+              // remove special char and char from received csvValue
+              parshValue = +csvValue.replace(/[^0-9.]/g, '');
             }
           }
           if (canItem.isboolean) {
             if (!(csvValue === canItem.expectedvalue)) {
               isPassed = false;
               isValid = false;
+              csvValue = canItem[canItem.expectedvalue] || canItem.expectedvalue;
+            } else {
+              csvValue = canItem[csvValue];
             }
-            csvValue = canItem[csvValue];
+            csvValue = description;
           } else if (parshValue > canItem.maxvalue || parshValue < canItem.minvalue) {
             isPassed = false;
             isValid = false;
@@ -210,6 +220,8 @@ export default {
             ...canItem,
             isValid,
             parshValue,
+            parameterstringvalue: csvValue,
+            actualvalue,
             physicalValue: csvValue,
           };
           updatedCanMasterList.push(updatedCanItem);
@@ -260,7 +272,9 @@ export default {
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
           parametername: item.parameternname,
-          parametervalue: item.physicalValue,
+          parametervalue: item.actualvalue,
+          parameterstringvalue: item.parameterstringvalue,
+          modifiedparametervalue: item.parshValue,
           parameterexpectedvalue: item.expectedvalue,
           expectedvaluerange: item.isboolean ? item.maxvalue.toString() : `${item.minvalue} ~ ${item.maxvalue}`,
           minvalue: item.minvalue,
@@ -330,7 +344,8 @@ export default {
         for (let index = 0; index < canmasters.length; index += 1) {
           const canMaster = canmasters[index];
           if (canMaster.isboolean) {
-            canMaster.expectedvaluerange = canMaster[canMaster.expectedvalue];
+            const tempVal = canMaster.expectedvalue;
+            canMaster.expectedvaluerange = canMaster[tempVal] || tempVal;
           } else {
             canMaster.expectedvaluerange = `${canMaster.minvalue} ~ ${canMaster.maxvalue}`;
           }

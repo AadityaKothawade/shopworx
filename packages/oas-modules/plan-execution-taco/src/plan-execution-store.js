@@ -40,7 +40,9 @@ export default ({
       rootState,
       commit,
       dispatch,
-    }, { id, key, machinename }) => {
+    }, {
+      id, key, value, linename,
+    }) => {
       const { plans } = state;
       const { serverTime } = rootState.helper;
       const inProgressPlans = plans.find((plan) => plan.status === 'inProgress');
@@ -73,7 +75,7 @@ export default ({
           }, {
             root: true,
           });
-          await dispatch('fetchPlans', { key, value: machinename });
+          await dispatch('fetchPlans', { key, value, linename });
         } else {
           commit('helper/setAlert', {
             show: true,

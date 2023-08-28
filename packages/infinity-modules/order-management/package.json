@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/order-management",
-  "version": "4.6.4",
+  "version": "4.6.8",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.4",
+    "@shopworx/services": "^4.6.8",
     "vuex": "^3.5.1"
   },
   "devDependencies": {

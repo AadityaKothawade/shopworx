@@ -1,9 +1,9 @@
 {
 	"name": "@shopworx/packaging-management",
-	"version": "4.6.4",
+	"version": "4.6.8",
 	"private": true,
 	"dependencies": {
-		"@shopworx/services": "^4.6.4",
+		"@shopworx/services": "^4.6.8",
 		"socket.io-client": "^2.3.0",
 		"vuex": "^3.5.1"
 	},

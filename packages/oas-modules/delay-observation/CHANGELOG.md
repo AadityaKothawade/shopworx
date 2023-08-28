@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+**Note:** Version bump only for package @shopworx/delay-observation
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+**Note:** Version bump only for package @shopworx/delay-observation
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Features
+
+* **etching-machine:** SWX4-I1390 | TACO EV | Screen for Etching Machine ([e5600ca](https://bitbucket.org/entrib/shopworx/commits/e5600ca56cd08385c92c94fbee977f16374477d2))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 **Note:** Version bump only for package @shopworx/delay-observation

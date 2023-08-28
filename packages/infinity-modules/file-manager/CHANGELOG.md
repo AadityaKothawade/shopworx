@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+**Note:** Version bump only for package @shopworx/file-manager
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+**Note:** Version bump only for package @shopworx/file-manager
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Features
+
+* **file-manager:** SWX4-I1400 | Added option to upload file for machines submachine ([2a34404](https://bitbucket.org/entrib/shopworx/commits/2a34404c767aa15ca58be30789be881e2e042ac4))
+
+
+
+
+
 ## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
 
 

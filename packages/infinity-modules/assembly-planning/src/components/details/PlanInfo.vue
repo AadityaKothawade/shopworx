@@ -200,13 +200,13 @@ export default {
     },
     standardCt() {
       return this.standardMatrix.reduce((acc, cur) => {
-        acc += (+cur.stdcycletime * 1000);
+        acc += +cur.stdcycletime;
         return acc;
       }, 0);
     },
     planCt() {
       return this.selectedPlan[0].machinedetails.reduce((acc, cur) => {
-        acc += (+cur.stdcycletime * 1000);
+        acc += +cur.stdcycletime;
         return acc;
       }, 0);
     },

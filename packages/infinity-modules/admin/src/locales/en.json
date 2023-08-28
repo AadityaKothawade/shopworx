@@ -1,6 +1,7 @@
 {
   "adminTitle": "Admin Console",
   "admin": {
+    "selectTimezone": "Select Time Zone",
     "save": "Save",
     "refresh": "Refresh",
     "general": "General",

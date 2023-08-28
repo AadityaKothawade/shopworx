@@ -67,19 +67,19 @@
             </v-card-text>
         </v-card>
         <v-row class="mt-2">
-                        <v-col cols="3" md="1" sm="3">
-                          <v-btn class="text-none" color="secondary" :disabled="!barcode"
-                            @click="saveVisualCheck(true)">
-                            Save
-                          </v-btn>
-                        </v-col>
-                        <v-col cols="3" md="1" sm="3">
-                            <v-btn class="text-none" color="error" :disabled="!barcode"
-                              @click="saveVisualCheck(false)">
-                              Fail
-                          </v-btn>
-                        </v-col>
-                    </v-row>
+            <v-col cols="3" md="1" sm="3">
+              <v-btn class="text-none" color="secondary" :disabled="!barcode"
+                @click="saveVisualCheck(true)">
+                Save
+              </v-btn>
+            </v-col>
+            <v-col cols="3" md="1" sm="3">
+                <v-btn class="text-none" color="error" :disabled="!barcode"
+                  @click="saveVisualCheck(false)">
+                  Fail
+              </v-btn>
+            </v-col>
+        </v-row>
       </v-col>
 </template>
 
