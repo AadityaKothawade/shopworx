@@ -207,6 +207,7 @@ export default {
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
       'batteryPackMaster']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -360,6 +361,8 @@ export default {
             timestamp: dateTimestamp,
             modulename: this.moduleList[this.selectedItem.index].modulename,
             moduleorder: this.moduleList[this.selectedItem.index].moduleorder,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           };
           if (!isInValid) {
             isInValid = cell.isInValid;

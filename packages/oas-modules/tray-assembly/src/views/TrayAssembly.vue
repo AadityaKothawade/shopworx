@@ -166,6 +166,8 @@ export default {
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
+                  operatorname: this.selectedOperator.operatorname,
+                  operatorcode: this.selectedOperator.operatorcode,
                 };
                 if (data.anglelowlimit) {
                   obj.anglelowlimit = data.anglelowlimit;
@@ -188,6 +190,7 @@ export default {
   },
   computed: {
     ...mapState('trayAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('trayAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
@@ -206,6 +209,8 @@ export default {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         packbarcode: this.packbarcode,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const childPartList = [];
       this.childPartData.forEach((element) => {
@@ -263,6 +268,8 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           packbarcode: this.packBarcode,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         };
         const response = await this.saveBatteryPackAssemblyData(payload);
         if (response) {

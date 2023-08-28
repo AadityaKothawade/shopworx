@@ -156,6 +156,8 @@ export default {
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
+                  operatorname: this.selectedOperator.operatorname,
+                  operatorcode: this.selectedOperator.operatorcode,
                 };
                 if (data.anglelowlimit) {
                   obj.anglelowlimit = data.anglelowlimit;
@@ -179,6 +181,7 @@ export default {
   computed: {
     ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque',
       'previousMachineStatus', 'sopImages']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -227,6 +230,8 @@ export default {
           linename: this.plan.linename,
           qualityresult: 'OK',
           modulebarcode: this.moduleBarcode,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         };
         payload = { ...payload, ...this.torqueData };
         const response = await this.saveBatteryPackAssemblyData(payload);

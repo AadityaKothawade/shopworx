@@ -128,6 +128,7 @@ export default {
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
@@ -243,6 +244,8 @@ export default {
         packbarcode: 'fetch packbard by previous station API',
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
@@ -388,6 +391,8 @@ export default {
         barcode: this.barcode,
         savestatus: status,
         assetid: this.plan.assetid,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
     },
     resetCheckList() {

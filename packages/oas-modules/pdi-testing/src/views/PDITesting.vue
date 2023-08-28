@@ -205,6 +205,7 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
@@ -266,6 +267,8 @@ export default {
             remark: value.remark,
             inputtype: value.inputtype,
             group: value.group,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           });
         });
         const canResultObj = [{
@@ -280,6 +283,8 @@ export default {
           batterypackbarcode: this.batterypackbarcode,
           qualityresult: status ? 'OK' : 'NOTOK',
           timestamp: now,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         }];
         this.visualCheckListParam = payload;
         await this.saveCANResult(canResultObj);
@@ -348,6 +353,8 @@ export default {
           checkLogMethod: value.standards,
           inputtype: value.inputtype,
           group: value.group,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       const apiStatus = await this.savePDICheckMaster({ payload });
@@ -373,6 +380,8 @@ export default {
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             batterypackbarcode: this.batterypackbarcode,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           },
           ...value,
         });
@@ -503,6 +512,8 @@ export default {
                 batterypackbarcode: this.batterypackbarcode,
                 qualityresult: this.finalCANResult,
                 timestamp: now,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
               }];
               isResultWritten = true;
               this.saveCANResult(canResultObj);
@@ -544,6 +555,8 @@ export default {
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           timestamp: now,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       return { canparameters: payloadList, canresult: canStatusMap };

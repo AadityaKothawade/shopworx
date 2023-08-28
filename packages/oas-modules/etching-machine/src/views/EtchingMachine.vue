@@ -152,6 +152,7 @@ export default {
   },
   computed: {
     ...mapState('etchingMachine', ['loading']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
     computedStartDateFormatted() {
       return this.formatDate(this.startDate);
     },
@@ -179,6 +180,8 @@ export default {
         linename: this.linename,
         batterypackbarcode: item.batterypackbarcode,
         packno: item.packno,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const res = await this.sendToEtching({ payload });
       if (res) {

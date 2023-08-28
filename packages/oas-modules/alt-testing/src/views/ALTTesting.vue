@@ -324,6 +324,8 @@ export default {
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
+                  operatorname: this.selectedOperator.operatorname,
+                  operatorcode: this.selectedOperator.operatorcode,
                 };
                 if (data.anglelowlimit) {
                   obj.anglelowlimit = data.anglelowlimit;
@@ -347,6 +349,7 @@ export default {
   computed: {
     ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque',
       'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -418,6 +421,8 @@ export default {
               alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
               timestamp: new Date().getTime(),
               parameterdescription: item.parameterdescription,
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
             });
           }
         });
