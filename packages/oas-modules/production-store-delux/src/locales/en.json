@@ -1,0 +1,8 @@
+{
+  "deployment": "Deployment",
+  "productionorder": "Production Order",
+  "noofbins": "No Of Bins",
+  "assembly": "Assembly",
+  "release": "Release",
+  "submit": "Submit"
+}

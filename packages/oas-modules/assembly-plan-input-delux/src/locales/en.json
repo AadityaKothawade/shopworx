@@ -1,0 +1,10 @@
+{
+  "deployment": "Deployment",
+  "selectLine": "Select Line",
+  "scanqr": "Scan QR",
+  "submit": "Submit",
+  "actions": "Actions",
+  "producedQuantity": "Produced Quantity",
+  "sapQuantity": "SAP Quantity",
+  "outputQuantity": "Output Quantity"
+}

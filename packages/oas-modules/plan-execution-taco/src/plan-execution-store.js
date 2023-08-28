@@ -43,7 +43,6 @@ export default ({
     }, { id, key, machinename }) => {
       const { plans } = state;
       const { serverTime } = rootState.helper;
-      const { id } = payload;
       const inProgressPlans = plans.find((plan) => plan.status === 'inProgress');
       if (inProgressPlans) {
         commit('helper/setAlert', {

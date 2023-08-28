@@ -35,6 +35,14 @@ import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
+import ProductionStoreDelux from '@shopworx/production-store-delux';
+import ProductionGrindingDelux from '@shopworx/production-grinding-delux';
+import AssemblyPlanInputDelux from '@shopworx/assembly-plan-input-delux';
+import InnerLineInput from '@shopworx/inner-line-input';
+import InnerLineOutput from '@shopworx/inner-line-output';
+import OuterLineInput from '@shopworx/outer-line-input';
+import OuterLineOutput from '@shopworx/outer-line-output';
+import RejectionDelux from '@shopworx/rejection-delux';
 import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
@@ -73,6 +81,54 @@ Vue.use(TireBuilding, {
 });
 
 Vue.use(MissingSerialNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionStoreDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionGrindingDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanInputDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(InnerLineInput, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(InnerLineOutput, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(OuterLineInput, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(OuterLineOutput, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(RejectionDelux, {
   router,
   store,
   i18n,

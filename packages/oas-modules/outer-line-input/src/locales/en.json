@@ -1,0 +1,9 @@
+{
+  "deployment": "Deployment",
+  "selectLine": "Select Line",
+  "scanqr": "Scan QR",
+  "submit": "Submit",
+  "startPlan": "Start Plan",
+  "stopPlan": "Stop Plan",
+  "producedQuantity": "Production Quantity"
+}
