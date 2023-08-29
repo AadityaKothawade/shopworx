@@ -273,7 +273,7 @@ export default {
     async getModuleTorque() {
       await this.fetchPackBarcode(this.moduleBarcode);
       this.packDetails = this.packBarcode;
-      await this.fetchTorqueData(this.plan);
+      await this.fetchTorqueData({ plan: this.plan, modulename: this.packDetails.modulename });
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {

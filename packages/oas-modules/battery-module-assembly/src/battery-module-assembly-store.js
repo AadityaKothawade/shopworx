@@ -21,14 +21,14 @@ export default ({
     setPackBarcode: set('packBarcode'),
   },
   actions: {
-    fetchTorqueData: async ({ dispatch, commit }, payload) => {
+    fetchTorqueData: async ({ dispatch, commit }, { plan, modulename }) => {
       commit('setLoading', true);
       commit('setTorqueData', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26modulename=="${modulename}"`,
         },
         { root: true },
       );
