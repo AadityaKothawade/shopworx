@@ -97,6 +97,7 @@ export default {
       plan: {},
       dialog: false,
       totalScrews: 0,
+      packDetails: {},
     };
   },
   async created() {
@@ -114,14 +115,14 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_torque', (data) => {
-        if (data.linename === this.linename) {
+        if (data.linename === this.linename && this.torqueMasterDataArr[data.gunname]) {
           if (data.status === 'disconnected') {
-            console.log('DC Tool Disconnected!!!');
+            console.log(`${data.gunname} - DC Tool Disconnected!!!`);
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
-            if (this.packBarcode && noOfScrew
+            if (this.moduleBarcode && noOfScrew
             < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
@@ -152,7 +153,9 @@ export default {
                   torquehighlimit: data.torquehighlimit,
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
-                  barcode: this.packBarcode,
+                  modulename: this.packDetails.modulename,
+                  barcode: this.packDetails.packbarcodestring,
+                  modulebarcode: this.moduleBarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -180,7 +183,7 @@ export default {
   },
   computed: {
     ...mapState('batteryModuleAssembly', ['loading', 'planning', 'torque',
-      'previousMachineStatus', 'sopImages']),
+      'previousMachineStatus', 'sopImages', 'packBarcode']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
@@ -188,7 +191,7 @@ export default {
     ...mapMutations('batteryModuleAssembly', ['setLoading']),
     ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
-      'checkPreviousMachineStatus', 'fetchSOPLink', 'getImage']),
+      'checkPreviousMachineStatus', 'fetchSOPLink', 'getImage', 'fetchPackBarcode']),
     skipClick() {
     },
     async verifyBarcode() {
@@ -229,6 +232,8 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           qualityresult: 'OK',
+          modulename: this.packDetails.modulename,
+          packbarcode: this.packDetails.packbarcodestring,
           modulebarcode: this.moduleBarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
@@ -243,6 +248,7 @@ export default {
           this.successTorque = 0;
           this.errorTorque = 0;
           this.torqueMasterDataArr = [];
+          this.packDetails = {};
           this.setAlert({
             show: true,
             type: 'success',
@@ -265,6 +271,8 @@ export default {
       }
     },
     async getModuleTorque() {
+      await this.fetchPackBarcode(this.moduleBarcode);
+      this.packDetails = this.packBarcode;
       await this.fetchTorqueData(this.plan);
       const torqueList = {};
       this.totalScrews = 0;

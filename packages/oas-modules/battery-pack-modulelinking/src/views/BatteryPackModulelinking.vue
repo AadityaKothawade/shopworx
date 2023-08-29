@@ -133,9 +133,9 @@ export default {
         console.log('Connect');
       });
       this.socket.on('update_torque', (data) => {
-        if (data.linename === this.linename) {
+        if (data.linename === this.linename && this.torqueMasterDataArr[data.gunname]) {
           if (data.status === 'disconnected') {
-            console.log('DC Tool Disconnected!!!');
+            console.log(`${data.gunname} - DC Tool Disconnected!!!`);
             return;
           }
           if (this.torqueMasterDataArr[data.gunname]) {
@@ -171,8 +171,8 @@ export default {
                   torquehighlimit: data.torquehighlimit,
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
-                  modulename: this.packBarcode.modulename,
-                  barcode: this.packBarcode.packbarcodestring,
+                  modulename: this.packDetails.modulename,
+                  barcode: this.packDetails.packbarcodestring,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -243,7 +243,7 @@ export default {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         modulebarcode: this.modulebarcode,
-        packbarcode: this.packBarcode.packbarcodestring,
+        packbarcode: this.packDetails.packbarcodestring,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };
@@ -306,7 +306,7 @@ export default {
           linename: this.plan.linename,
           qualityresult: 'OK',
           modulebarcode: this.modulebarcode,
-          packbarcode: this.packBarcode.packbarcodestring,
+          packbarcode: this.packDetails.packbarcodestring,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
         };
@@ -338,7 +338,7 @@ export default {
     async getModuleTorque() {
       await this.fetchPackBarcode(this.modulebarcode);
       this.packDetails = this.packBarcode;
-      await this.fetchTorqueData({ plan: this.plan, modulename: this.packBarcode.modulename });
+      await this.fetchTorqueData({ plan: this.plan, modulename: this.packDetails.modulename });
       await this.fetchChildPartData(this.plan);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
