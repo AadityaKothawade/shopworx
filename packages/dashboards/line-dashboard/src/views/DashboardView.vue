@@ -13,7 +13,6 @@
       v-resize="onResize"
     >
       <div :style="`height: ${height}px; width: ${width}px; margin: 0 auto;`">
-      <!-- <div :style="`height: ${height}px; width: 100%; margin: 0 auto;`"> -->
         <v-row
           no-gutters
           style="margin: 0px -5px 10px;"
@@ -99,6 +98,9 @@
                 <div style="height: 44px; border-bottom: 1px solid #fff;">
                   <v-row style="padding: 0px 10px;">
                     <v-col cols="1">
+                      SHIFT
+                    </v-col>
+                    <v-col cols="1">
                       LINE
                     </v-col>
                     <v-col cols="2">
@@ -132,6 +134,10 @@
                   v-for="res in result" :key="res.id"
                 >
                   <v-row style="padding: 0px 10px;">
+                    <v-col cols="1">
+                      <!-- SHIFT -->
+                      {{ res.shift }}
+                    </v-col>
                     <v-col cols="1">
                       <!-- LINE -->
                       {{ res.line }}
@@ -333,46 +339,50 @@ export default {
       const start = this.dateFormat(this.datefrom);
       const end = this.dateFormat(this.dateto);
       const finalresult = [];
-      await Promise.all(this.selectedLine.map(async (line) => {
-        const machinewise = await Promise.all(this.selectedMachine.map(async (machine) => {
-          const payload = {
-            end,
-            start,
-            lineVal: line,
-            machineVal: machine,
-            siteid: this.siteId,
-            shiftVal: this.selectedShift.name,
-          };
-          const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26actualstart>=${starttime}%26%26actualstart<=${endtime}`;
-          let reportName = '';
-          if (machine === 'ALT Testing') {
-            reportName = 'linedashboardalt';
-          }
-          if (machine === 'PDI') {
-            reportName = 'linedashboardpdi';
-          }
-          if (machine === 'EOL') {
-            reportName = 'linedashboardeol';
-          }
-          if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4', 'Battery Pack Station 1', 'Battery Pack Station 2', 'Battery Pack Station 3'].includes(machine)) {
-            reportName = 'linedashboardbatterypackassembly';
-          }
-          const planningdata = await this.getPlans(query);
-          const reportData = await this.getReport({ payload, reportName });
-          let target = 0;
-          if (planningdata) {
-            planningdata.forEach((p) => { target += p.plannedquantity; });
-          }
-          const result = {
-            line,
-            target,
-            machine,
-            ...reportData,
-          };
-          finalresult.push(result);
-          return result;
+      await Promise.all(this.selectedShift.map(async (shift) => {
+        await Promise.all(this.selectedLine.map(async (line) => {
+          const machinewise = await Promise.all(this.selectedMachine.map(async (machine) => {
+            const payload = {
+              end,
+              start,
+              lineVal: line,
+              machineVal: machine,
+              siteid: this.siteId,
+              shiftVal: shift,
+            };
+            const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26actualstart>=${starttime}%26%26actualstart<=${endtime}`;
+            let reportName = '';
+            if (machine === 'ALT Testing') {
+              reportName = 'linedashboardalt';
+            }
+            if (machine === 'PDI') {
+              reportName = 'linedashboardpdi';
+            }
+            if (machine === 'EOL') {
+              reportName = 'linedashboardeol';
+            }
+            if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4', 'Battery Pack Station 1', 'Battery Pack Station 2', 'Battery Pack Station 3'].includes(machine)) {
+              reportName = 'linedashboardbatterypackassembly';
+            }
+            const planningdata = await this.getPlans(query);
+            const reportData = await this.getReport({ payload, reportName });
+            let target = 0;
+            if (planningdata) {
+              // planningdata.forEach((p) => { target += p.plannedquantity; });
+              target = 16; // hardcoded as per requirement
+            }
+            const result = {
+              line,
+              target,
+              machine,
+              shift,
+              ...reportData,
+            };
+            finalresult.push(result);
+            return result;
+          }));
+          return machinewise;
         }));
-        return machinewise;
       }));
       this.result = finalresult;
       this.fetching = false;

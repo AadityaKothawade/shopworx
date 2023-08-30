@@ -13,7 +13,7 @@ export default ({
     reportdata: null,
     selectedLine: [],
     selectedMachine: [],
-    selectedShift: null,
+    selectedShift: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -93,8 +93,14 @@ export default ({
   },
   getters: {
     lineList: ({ machines }) => {
-      const lines = machines.map((m) => m.linename);
+      const machinelist = machines.sort((a, b) => a.linecode - b.linecode);
+      const lines = machinelist.map((m) => m.linename);
       return [...new Set(lines)];
+    },
+    shiftList: ({ shifts }) => {
+      const sortedshift = shifts.sort((a, b) => a.sortindex - b.sortindex);
+      const shiftlist = sortedshift.map((shift) => shift.name);
+      return [...new Set(shiftlist)];
     },
     machinesByLine: ({ machines, selectedLine }) => {
       const machineList = machines.filter((m) => selectedLine.includes(m.linename));

@@ -2,16 +2,30 @@
   <v-select
     dense
     outlined
-    return-object
+    item-value="name"
     item-text="name"
     :label="label"
     v-model="shift"
-    :items="shifts"
-  ></v-select>
+    :items="shiftList"
+    multiple
+  >
+    <template v-slot:selection="{ item, index }">
+      <span v-if="index === 0">
+        <span>{{ item }}</span>
+      </span>
+      <span
+        v-if="index === 1"
+        class="text-caption"
+      >
+        (+{{ shift.length - 1 }})
+      </span>
+    </template>
+  </v-select>
 </template>
 
 <script>
 import {
+  mapGetters,
   mapState,
   mapMutations,
 } from 'vuex';
@@ -25,6 +39,7 @@ export default {
   },
   computed: {
     ...mapState('lineDashboard', ['shifts', 'selectedShift']),
+    ...mapGetters('lineDashboard', ['shiftList']),
     shift: {
       get() {
         return this.selectedShift;
