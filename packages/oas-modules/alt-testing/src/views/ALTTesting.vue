@@ -433,7 +433,7 @@ export default {
             type: 'success',
             message: 'Successfully data update',
           });
-          this.torqueMasterDataArr = [];
+          this.torqueMasterDataArr = {};
           this.batteryPackBarCode = '';
           this.isTestPassed = null;
           this.isFail = false;
@@ -452,6 +452,9 @@ export default {
     async getALTMaster() {
       await this.fetchALTMasters(this.plan);
       this.altmasters = [];
+      this.torqueAllData = [];
+      this.torqueMasterDataArr = {};
+      this.noOfScrew = 0;
       this.altmasters = await this.setALTMaster(this.altMasters);
       this.getModuleTorque();
     },
