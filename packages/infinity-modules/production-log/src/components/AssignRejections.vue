@@ -191,9 +191,8 @@
                     <v-col cols="12" sm="4">
                       <validation-provider
                         name="rejectedQuantity"
-                        :rules="`required|numeric|min_value:1|max_value:assetType === 'kgs'
-                          ? (${((data.netweight / 1000) / data.produced) * data.accepted})
-                          : data.accepted`"
+                        :rules="`required|numeric|min_value:1|max_value:${assetType === 'kgs' ?
+                        ((data.netweight / 1000) / data.produced) * data.accepted : data.accepted}`"
                         #default="{ errors }"
                       >
                         <v-text-field
