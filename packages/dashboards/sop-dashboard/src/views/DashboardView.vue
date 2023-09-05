@@ -29,6 +29,8 @@
             :height="height"
             :window="window"
             :station="station"
+            :key="uuid"
+            @click="uuid = 'sdfsdfslfjslkdjfsldfslkdjflsdkjdfs'"
           />
         </v-responsive>
         <v-footer padless fixed v-if="!isTV && !isFullscreen">
@@ -194,6 +196,9 @@ export default {
       if (obj.station) {
         this.setSelectedStation(obj.station);
       }
+      if (obj.slideinterval) {
+        this.setIntervalTime(obj.slideinterval);
+      }
       return obj;
     },
     currentStation() {
@@ -285,7 +290,9 @@ export default {
       this.station.machinename = this.selectedStation ? this.selectedStation : this.queries.station;
       this.station.partName = partname;
       this.station.planid = planid;
-      this.fetchReport();
+      if (this.station.planid && this.selectedStation) {
+        await this.fetchReport();
+      }
       this.setLoading(false);
     },
     async fetchReport() {

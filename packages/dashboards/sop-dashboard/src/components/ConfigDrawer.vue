@@ -21,9 +21,7 @@
           <theme />
         </v-card-text>
       </v-card>
-
       <stations />
-
       <v-card flat class="transparent">
         <v-card-text>
           <SlideInterval />

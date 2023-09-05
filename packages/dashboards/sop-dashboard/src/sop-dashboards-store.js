@@ -21,7 +21,7 @@ export default ({
     setSelectedTheme: set('selectedTheme'),
     setSelectedStation: set('selectedStation'),
     setSelectedLine: set('selectedLine'),
-    setInterval: set('intervalTime'),
+    setIntervalTime: set('intervalTime'),
     setStations: set('stations'),
   },
   actions: {
