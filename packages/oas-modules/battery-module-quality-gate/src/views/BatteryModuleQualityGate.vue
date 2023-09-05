@@ -84,9 +84,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchCheckmaster(this.plan);
-      this.generateChecklistGroup();
-      this.resetCheckList();
     } else {
       this.dialog = true;
     }
@@ -103,6 +100,10 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      this.moduleList = [];
+      this.clearSavedCheckList();
+      this.resetCheckList();
+      this.isPreviousMachineOk = '';
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
@@ -125,6 +126,8 @@ export default {
       }
     },
     async checkAlreadySubmitOrNot() {
+      await this.fetchCheckmaster(this.plan);
+      this.generateChecklistGroup();
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
         await this.fetchCheckListData({
