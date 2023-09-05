@@ -1,6 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
-// import { sortArray } from '@shopworx/services/util/sort.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -93,7 +93,7 @@ export default ({
   },
   getters: {
     lineList: ({ machines }) => {
-      const machinelist = machines.sort((a, b) => a.linecode - b.linecode);
+      const machinelist = sortArray(machines, 'linecode');
       const lines = machinelist.map((m) => m.linename);
       return [...new Set(lines)];
     },

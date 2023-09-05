@@ -50,7 +50,7 @@
                         dense
                         depressed
                         color="secondary"
-                        @click="onSubmit"
+                        @click="onSubmit(true)"
                         :disabled="!apply || fetching"
                         :loading="fetching"
                       >
@@ -276,11 +276,12 @@ export default {
     this.setLoading(false);
     this.intervalTime = setInterval(() => {
       this.getServerTime();
+      this.onSubmit(false);
     }, 60000);
   },
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
-    ...mapGetters('lineDashboard', ['firstshift', 'lastshift']),
+    ...mapGetters('lineDashboard', ['firstshift', 'lastshift', 'lineList']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
     ...mapState('lineDashboard', [
@@ -332,12 +333,13 @@ export default {
       'getReport',
     ]),
     ...mapActions('user', ['getMe']),
-    async onSubmit() {
-      this.fetching = true;
+    async onSubmit(loading = true) {
+      this.fetching = loading;
       const starttime = this.datatotimestamp(this.datefrom, 'starttime');
       const endtime = this.datatotimestamp(this.dateto, 'endtime');
       const start = this.dateFormat(this.datefrom);
       const end = this.dateFormat(this.dateto);
+      const datediff = (end - start) + 1;
       const finalresult = [];
       await Promise.all(this.selectedShift.map(async (shift) => {
         await Promise.all(this.selectedLine.map(async (line) => {
@@ -353,7 +355,7 @@ export default {
             const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26actualstart>=${starttime}%26%26actualstart<=${endtime}`;
             let reportName = '';
             if (machine === 'ALT Testing') {
-              reportName = 'linedashboardalt';
+              reportName = 'linedashboardlt';
             }
             if (machine === 'PDI') {
               reportName = 'linedashboardpdi';
@@ -361,15 +363,18 @@ export default {
             if (machine === 'EOL') {
               reportName = 'linedashboardeol';
             }
-            if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4', 'Battery Pack Station 1', 'Battery Pack Station 2', 'Battery Pack Station 3'].includes(machine)) {
+            if (['Battery Pack Station 1', 'Battery Pack Station 2', 'Battery Pack Station 3'].includes(machine)) {
               reportName = 'linedashboardbatterypackassembly';
+            }
+            if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4'].includes(machine)) {
+              reportName = 'linedashboardmoduleassembly';
             }
             const planningdata = await this.getPlans(query);
             const reportData = await this.getReport({ payload, reportName });
-            let target = 0;
+            const target = 16 * datediff; // hardcoded
             if (planningdata) {
               // planningdata.forEach((p) => { target += p.plannedquantity; });
-              target = 16; // hardcoded as per requirement
+              // target = 16;
             }
             const result = {
               line,
@@ -384,7 +389,9 @@ export default {
           return machinewise;
         }));
       }));
-      this.result = finalresult;
+      // eslint-disable-next-line
+      const sortbyline = finalresult.sort((a, b) => this.lineList.indexOf(a.line) - this.lineList.indexOf(b.line));
+      this.result = sortbyline;
       this.fetching = false;
     },
     onResize() {
