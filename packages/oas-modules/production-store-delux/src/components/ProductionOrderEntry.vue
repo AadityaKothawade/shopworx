@@ -10,7 +10,7 @@
                   <v-row>
                     <v-col cols="5">
                       <div class="title" align="center">
-                        {{ $t('productionorder') }}
+                        {{ $t('productionstore.productionorder') }}
                       </div>
                     </v-col>
                     <v-col cols="5">
@@ -25,7 +25,7 @@
                   <v-row style="margin-top: -3%;">
                     <v-col cols="5">
                       <div class="title" align="center">
-                        {{ $t('noofbins') }}
+                        {{ $t('productionstore.noofbins') }}
                       </div>
                     </v-col>
                     <v-col cols="5">
@@ -42,12 +42,12 @@
                   <v-row style="margin-top: -3%;">
                     <v-col cols="5">
                       <div class="title" align="center">
-                        {{ $t('assembly') }}
+                        {{ $t('productionstore.assembly') }}
                       </div>
                     </v-col>
                     <v-col cols="5" style="margin-top: -1.7%;">
                       <v-checkbox
-                        v-model = "assemblyFor"
+                        v-model="assemblyFor"
                       >
                       </v-checkbox>
                     </v-col>
@@ -74,7 +74,7 @@
                     :loading="loading"
                     :disabled="submitted || !isValidData"
                   >
-                    Submit
+                    {{ $t('productionstore.submit')}}
                   </v-btn>
                 </v-col>
                 <v-col cols="12">
@@ -157,6 +157,16 @@
                   </v-row>
                   <v-row>
                     <v-col col="1">
+                      <span>Balance Quantity</span>
+                    </v-col>
+                    <v-col col="6">
+                      <v-chip small label class="float-left transparent" style="font-size:18px">
+                        {{ selectedProductionOrder.balancequantity }}
+                      </v-chip>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col col="1">
                       <span>Total Quantity</span>
                     </v-col>
                     <v-col col="6">
@@ -202,24 +212,7 @@
       <v-card-text>
         <v-row>
           <v-col cols="2">
-            <v-menu v-model="menu" :close-on-content-click="false" offset-y>
-              <template v-slot:activator="{ on }">
-                <v-text-field v-model="dateRangeText" v-on="on" label="Select Dates"
-                  readonly></v-text-field>
-              </template>
-              <v-card>
-                <v-card-text>
-                  <v-row>
-                    <v-col cols="6">
-                      <v-date-picker v-model="startDate"></v-date-picker>
-                    </v-col>
-                    <v-col cols="6">
-                      <v-date-picker v-model="endDate" @input="menu = false"></v-date-picker>
-                    </v-col>
-                  </v-row>
-                </v-card-text>
-              </v-card>
-            </v-menu>
+            <date-range-picker @setPlanslist="getPlansList"/>
           </v-col>
         </v-row>
       </v-card-text>
@@ -241,7 +234,7 @@
               @click="selectRow(index)"
             >
               <v-icon left small>mdi-plus</v-icon>
-              {{ $t('release') }}
+              {{ $t('productionstore.release') }}
             </v-btn>
           </template>
           <template #item.planstatus="{ item }">
@@ -265,11 +258,144 @@
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
       <div class="qr">
-        <qr-code :text="item.binbarcode" :size=80 ></qr-code>
+        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
       </div>
       <div class="modulestring">
-        <div>{{ item.modulestring }}  <br/>
-        </div>
+        <table>
+          <th></th>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.batchnumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.batchnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.reservationno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.reservationnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.fgcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.dispatchedquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.materialno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.materialnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.materialdescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.materialdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.storagelocation') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.storagelocation }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.stagename') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.stagename }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.linename') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.linename }}
+              </div>
+            </td>
+          </tr>
+        </table>
       </div>
       </div>
     </div>
@@ -281,6 +407,7 @@ import Printd from 'printd';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+import DateRangePicker from '../components/DateRangePicker.vue';
 
 export default {
   name: 'ProductionOrderEntry',
@@ -297,18 +424,18 @@ export default {
         type: '',
       },
       sapproductionorderdata: [],
-      sapproductionorder: [],
+      // sapproductionorder: [],
       submitted: false,
       productionorder: '',
       noofbins: 0,
       assemblyFor: false,
-      startDate: null,
-      endDate: null,
-      menu: false,
-      menu2: false,
+      // startDate: null,
+      // endDate: null,
+      // menu: false,
+      // menu2: false,
       listOfBarcodes: [],
       latestBarcodeData: [],
-      dates: [],
+      // dates: [],
       headers: [
         {
           text: 'Production Order No',
@@ -353,6 +480,12 @@ export default {
           width: '15%',
         },
         {
+          text: 'Balanced Quantity',
+          value: 'balancequantity',
+          sortable: false,
+          width: '15%',
+        },
+        {
           text: 'Scheduled Date',
           value: 'scheduleddate',
           sortable: false,
@@ -379,19 +512,28 @@ export default {
       selectedProductionOrder: {},
       popupVisible: false,
       selectedQuantity: null,
+      nextMachines: null,
       tableStyle: `
       .br {
         float: left;
       }
+      .table {
+        border-collapse: collapse;
+        width: 100%;
+      }
       .qr {
-        float: left;
-        padding-left: 10px;
+        float: right;
+        padding-right: 15px;
         padding-top: 10px;
+      }
+      .custom-font-size {
+        font-size: 26px;
+        letter-spacing: 0.5px;
       }
       .modulestring {
         float: left;
-        padding-left: 20px;
-        padding-top: 20px;
+        padding-left: 40px;
+        padding-top: 10px;
         font-weight: bold;
         font-size: 26px;
       }`,
@@ -399,16 +541,18 @@ export default {
   },
   components: {
     ShowQuantityModal,
+    DateRangePicker,
   },
   async created() {
     const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
     if (machineDetails.machinename === 'Store') {
       await this.fetchMachine();
       await this.fetchPlans();
-      const sapproductionorderlist = await this.getSAPProductionOrder();
-      if (sapproductionorderlist) {
-        this.sapproductionorderdata = sapproductionorderlist;
-        this.sapproductionorder = sapproductionorderlist;
+      const { sequence } = this.machineDetails;
+      const machinData = await this.fetchNextMachine((sequence + 1));
+      this.nextMachines = machinData;
+      if (this.plans && this.plans.length) {
+        this.sapproductionorderdata = this.plans;
       }
       this.fetching = false;
     }
@@ -427,6 +571,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
+    ...mapState('productionstore', ['plans', 'machineDetails']),
     id() {
       return this.$route.params.id;
     },
@@ -434,17 +579,14 @@ export default {
       return (!this.serialNumber)
         || this.submitted;
     },
-    dateRangeText() {
-      if (this.startDate && this.endDate) {
-        return `${this.formattedDate(this.startDate)} - ${this.formattedDate(this.endDate)}`;
-      }
-      return 'Select Date Range';
-    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('productionstore', ['createProductionOrder', 'getSAPProductionOrder', 'getSAPProductionOrderFilterd', 'updateSapRecord', 'fetchPlans', 'fetchMachine']),
+    ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine']),
+    getPlansList() {
+      this.sapproductionorderdata = this.plans;
+    },
     async onQuantitySelected(binsValues) {
       this.loading = true;
       console.log('bins', binsValues);
@@ -464,6 +606,9 @@ export default {
         const payload = [];
         const listOfBarcodeData = [];
         let issueQuantity = 0;
+        let balancedQuantity = parseInt(this.selectedProductionOrder.balancequantity
+          !== undefined ? this.selectedProductionOrder.balancequantity
+          : this.selectedProductionOrder.requirementquantity, 10);
         // eslint-disable-next-line
         for (let i = 0; i <= binsValues.length; i++) {
           const element = binsValues[i];
@@ -472,15 +617,31 @@ export default {
             const threeDigitNumber = startNumber.toString().padStart(3, '0');
             const barcode = `${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
             const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
-            listOfBarcodes.push(barcode);
-            listOfBarcodeData.push({ binbarcode: barcode, modulestring: `Scan QR For Bin ${startNumber}` });
             issueQuantity += parseInt(element.materialIssuedQuantity, 10);
+            balancedQuantity -= parseInt(element.materialIssuedQuantity, 10);
             if (this.assemblyFor) {
               const semiFinishedBarcode = `AS${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
+              listOfBarcodes.push(semiFinishedBarcode);
+              listOfBarcodeData.push({
+                binbarcode: semiFinishedBarcode,
+                materialnumber: this.selectedProductionOrder.materialnumber,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                batchnumber: this.selectedProductionOrder.batchnumber,
+                requirementquantity: this.selectedProductionOrder.requirementquantity,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                stagename: this.machineDetails.machinename,
+                linename: this.machineDetails.linename,
+                reservationnumber: this.selectedProductionOrder.reservationnumber,
+                scheduleddate: this.selectedProductionOrder.scheduleddate,
+                materialdescription: this.selectedProductionOrder.materialdescription,
+                storagelocation: this.selectedProductionOrder.storagelocation,
+              });
               payload.push({
-                linename: machineDetails.linename,
+                linename: this.machineDetails.linename,
                 stagename: 'Assembly',
-                sequence: '1',
+                sequence: '5',
                 plant: this.selectedProductionOrder.plant === null || undefined ? 0
                   : this.selectedProductionOrder.plant,
                 materialnumber: this.selectedProductionOrder.materialnumber,
@@ -495,62 +656,103 @@ export default {
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 materialreceived: parseInt(element.materialIssuedQuantity, 10),
                 planstatus: 'complete',
+                batchtype: 'single',
+                startTime: new Date().getTime(),
+                endTime: new Date().getTime(),
+                isrejectionentered: false,
                 producedquantity: parseInt(element.materialIssuedQuantity, 10),
                 rejectedquantity: 0,
                 storagelocation: this.selectedProductionOrder.storagelocation,
-                assetid: 0,
+                assetid: 10,
                 binbarcode: barcode,
                 semifinishedbarcode: semiFinishedBarcode,
               });
             } else {
-              payload.push({
-                linename: machineDetails.linename,
-                stagename: machineDetails.machinename,
-                sequence: '1',
-                plant: this.selectedProductionOrder.plant,
+              listOfBarcodes.push(barcode);
+              listOfBarcodeData.push({
+                linename: this.machineDetails.linename,
+                binbarcode: barcode,
                 materialnumber: this.selectedProductionOrder.materialnumber,
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 batchnumber: this.selectedProductionOrder.batchnumber,
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
-                dispatchedquantity: parseInt(element.materialIssuedQuantity, 10),
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                balancequantity: parseInt(element.materialIssuedQuantity, 10),
-                requirementdate: this.selectedProductionOrder.requirementdate,
+                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                stagename: this.machineDetails.machinename,
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
-                planstatus: 'notStarted',
                 storagelocation: this.selectedProductionOrder.storagelocation,
-                assetid: 0,
-                binsequence: startNumber,
+              });
+              payload.push({
+                linename: machineDetails.linename,
+                stagename: this.nextMachines.machinename,
+                sequence: this.nextMachines.sequence,
+                materialnumber: this.selectedProductionOrder.materialnumber,
+                materialdescription: this.selectedProductionOrder.materialdescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: this.selectedProductionOrder.reservationnumber,
+                scheduleddate: this.selectedProductionOrder.scheduleddate,
+                requirementquantity: this.selectedProductionOrder.requirementquantity,
+                batchnumber: this.selectedProductionOrder.batchnumber,
+                storagelocation: this.selectedProductionOrder.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                materialrecieved: parseInt(element.materialIssuedQuantity, 10),
+                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                rejectedquantity: 0,
+                starttime: 0,
+                endtime: 0,
                 binbarcode: barcode,
+                semifinishedbarcode: barcode,
+                planstatus: 'notStarted',
+                balancequantity: parseInt(element.materialIssuedQuantity, 10),
+                assetid: 10,
               });
             }
           }
         }
         this.listOfBarcodes = listOfBarcodes;
+        let planStatus = '';
+        if (this.assemblyFor) {
+          planStatus = 'complete';
+        } else {
+          planStatus = 'notStarted';
+        }
+        if (balancedQuantity === 0) {
+          planStatus = 'complete';
+        } else {
+          planStatus = 'inProgress';
+        }
+        const binquantity = parseInt(this.selectedProductionOrder.totalbins, 10)
+          + binsValues.length;
+        const totalQuantity = parseInt(this.selectedProductionOrder.totaldispatchedquantity, 10)
+          + issueQuantity;
         const updatePayload = {
           id: this.selectedProductionOrder._id,
           payload: {
-            totaldispatchedquantity: issueQuantity,
-            totalbins: binsValues.length,
-            planstatus: 'notStarted',
+            totaldispatchedquantity: totalQuantity,
+            balancequantity: balancedQuantity,
+            totalbins: binquantity,
+            planstatus: planStatus,
           },
         };
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        console.log('payload', payload, updatePayload, time);
         if (payload && updatePayload && listOfBarcodeData) {
-          // this.printDataOnSaveModule(listOfBarcodeData);
-          const elementName = this.assemblyFor ? 'production' : 'productionstore';
+          const elementName = 'production';
           console.log('ele', elementName);
           const result = await this.createProductionOrder({ payload, elementName });
           if (result) {
+            this.printDataOnSaveModule(listOfBarcodeData);
             const updateResult = await this.updateSapRecord(updatePayload);
             if (updateResult) {
-              const sapproductionorderlist = await this.getSAPProductionOrder();
-              if (sapproductionorderlist) {
-                this.sapproductionorderdata = sapproductionorderlist;
-                this.sapproductionorder = sapproductionorderlist;
+              await this.fetchPlans();
+              if (this.plans && this.plans.length) {
+                this.sapproductionorderdata = this.plans;
               }
               this.alert = {
                 show: true,
@@ -595,6 +797,7 @@ export default {
       this.noofbins = 0;
       this.alert.show = false;
       this.assemblyFor = false;
+      this.submitted = false;
     },
     formattedDate(date) {
       if (!date) return null;
@@ -607,18 +810,20 @@ export default {
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
     selectRow(index) {
-      this.selectedProductionOrder = this.sapproductionorderdata[index];
-      this.productionorder = this.selectedProductionOrder.productionorderno;
-      console.log('selected', this.selectedProductionOrder);
-      this.$refs.productInput.focus();
+      if (this.sapproductionorderdata[index].balancequantity !== 0) {
+        this.selectedProductionOrder = this.sapproductionorderdata[index];
+        this.productionorder = this.selectedProductionOrder.productionorderno;
+        console.log('selected', this.selectedProductionOrder);
+        this.$refs.productInput.focus();
+      }
     },
     validatePOno() {
       if (this.productionorder !== '') {
-        const soporder = JSON.parse(JSON.stringify(this.sapproductionorder));
-        const filt = soporder.filter((obj) => obj.productionorderno.includes(this.productionorder));
-        this.sapproductionorderdata = filt;
+        // eslint-disable-next-line
+        this.sapproductionorderdata = this.plans.filter((obj) => obj.productionorderno.includes(this.productionorder));
       } else {
-        this.sapproductionorderdata = this.sapproductionorder;
+        this.sapproductionorderdata = this.plans;
+        this.selectedProductionOrder = {};
       }
     },
     validateForm() {
@@ -658,36 +863,6 @@ export default {
     },
     assemblyFor() {
       console.log('assembly', this.assemblyFor);
-    },
-    async startDate() {
-      console.log('this.start', this.startDate, this.endDate);
-      const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
-      if (this.startDate !== null && this.endDate !== null && machineDetails.machinename === 'Store') {
-        const startDateText = this.startDate.split('-').join('');
-        const endDateText = this.endDate.split('-').join('');
-        console.log('startDate', startDateText, endDateText);
-        const query = `?query=scheduleddate>=${startDateText}%26%26scheduleddate<=${endDateText}&sortquery=createdTimestamp==1`;
-        const filterdata = await this.getSAPProductionOrderFilterd({ query });
-        console.log('filterdata', filterdata);
-        this.sapproductionorderdata = filterdata;
-      } else {
-        this.sapproductionorderdata = this.sapproductionorder;
-      }
-    },
-    async endDate() {
-      console.log('this.start', this.startDate, this.endDate);
-      const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
-      if (this.startDate !== null && this.endDate !== null && machineDetails.machinename === 'Store') {
-        const startDateText = this.startDate.split('-').join('');
-        const endDateText = this.endDate.split('-').join('');
-        console.log('startDate', startDateText, endDateText);
-        const query = `?query=scheduleddate>=${startDateText}%26%26scheduleddate<=${endDateText}&sortquery=createdTimestamp==1`;
-        const filterdata = await this.getSAPProductionOrderFilterd({ query });
-        console.log('filterdata', filterdata);
-        this.sapproductionorderdata = filterdata;
-      } else {
-        this.sapproductionorderdata = this.sapproductionorder;
-      }
     },
   },
 };

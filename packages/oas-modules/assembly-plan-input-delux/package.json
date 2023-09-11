@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/assembly-plan-input-delux",
-  "version": "4.6.4",
+  "version": "4.6.8",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"

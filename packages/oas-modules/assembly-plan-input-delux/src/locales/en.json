@@ -6,5 +6,11 @@
   "actions": "Actions",
   "producedQuantity": "Produced Quantity",
   "sapQuantity": "SAP Quantity",
-  "outputQuantity": "Output Quantity"
+  "outputQuantity": "Output Quantity",
+  "fgcode": "FG Code",
+  "fgquantity": "FG Quantity",
+  "binPallets": "No of Pallets",
+  "quantBinPer": "Quantity per Pallet",
+  "batchCode": "Batch Code",
+  "balanceQuantity": "Balance Quantity"
 }

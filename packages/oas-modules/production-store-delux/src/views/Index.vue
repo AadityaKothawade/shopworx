@@ -42,13 +42,13 @@ export default {
       loading: false,
     };
   },
-  async created() {
-    this.loading = true;
-    await Promise.all([
-      this.getBusinessTime(),
-    ]);
-    this.loading = false;
-  },
+  // async created() {
+  //   this.loading = true;
+  //   // await Promise.all([
+  //   //   this.getBusinessTime(),
+  //   // ]);
+  //   this.loading = false;
+  // },
   components: {
   },
   computed: {
@@ -58,7 +58,7 @@ export default {
     ...mapState('productionstore', ['lastRefreshedAt']),
   },
   methods: {
-    ...mapActions('calendar', ['getBusinessTime']),
+    // ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('productionstore', ['fetchPlans']),
   },
 };

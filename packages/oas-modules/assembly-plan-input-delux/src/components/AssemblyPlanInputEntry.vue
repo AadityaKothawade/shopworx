@@ -4,203 +4,250 @@
       <v-card-text class="px-0" :style="`height: calc(100% - ${cardHeight});`">
         <v-row>
           <v-col cols="8">
-            <v-form ref="form">
-              <v-row>
-                <v-col cols="12">
-                  <v-row>
-                    <v-col cols="4">
-                      <div class="title" align="center">
-                        {{ $t('outputQuantity') }}
-                      </div>
-                    </v-col>
-                    <v-col cols="5">
-                      <v-text-field
-                        dense
-                        outlined
-                        type="text"
-                        v-model="outputQuantity"
-                        ref="scanQrCode"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12">
-                  <v-row>
-                    <v-col cols="4">
-                      <div class="title" align="center">
-                        {{ $t('scanqr') }}
-                      </div>
-                    </v-col>
-                    <v-col cols="5">
-                      <v-text-field
-                        dense
-                        outlined
-                        type="text"
-                        v-model="scanQrCode"
-                        ref="scanQrCode"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                </v-col>
-              </v-row>
-              <v-row >
-                <v-col cols="4">
-                  <v-btn
-                    block
-                    depressed
-                    @click="clear"
-                    :disabled="loading"
-                  >
-                    Clear
-                  </v-btn>
-                </v-col>
-                <v-col cols="4">
-                  <v-btn
-                    block
-                    depressed
-                    class="secondary"
-                    @click="add"
-                    :disabled="!isValidQrCode || disableAdd"
-                    :loading="loading"
-                  >
-                    Add
-                  </v-btn>
-                </v-col>
-                <v-col cols="4">
-                <v-btn
-                    block
-                    depressed
-                    class="primary"
-                    @click="submit"
-                    :disabled="!listOfChildParts.length"
-                    :loading="loading"
-                  >
-                    Save
-                  </v-btn>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12">
-                  <v-card-actions v-if="alert.show">
-                    <v-alert
-                      text
-                      border="left"
-                      outlined
-                      width="100%"
-                      :type="alert.type"
-                    >
-                      {{ alert.text }}
-                    </v-alert>
-                  </v-card-actions>
-                </v-col>
-              </v-row>
-            </v-form>
-          </v-col>
-          <v-col v-if="isValidQrCode"
-            cols="4">
-            <v-card
-              flat
-              dark
-              :class="theme.isDark ? 'secondary' : 'primary'"
-            >
-              <v-card-title> Assembly Plan Details </v-card-title>
-              <v-card-text>
-                <div>
-                  <v-row>
-                    <v-col col="1">
-                      <span>Production Order</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.productionorderno }}
-                      </v-chip>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col col="1">
-                      <span>Reservation No</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.reservationnumber }}
-                      </v-chip>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col col="1">
-                      <span>Batch No</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.batchnumber }}
-                      </v-chip>
-                    </v-col>
-                  </v-row>
+            <v-row>
+              <v-col v-if="materialTypeQuantity && materialTypeQuantity.length" cols="12">
+                <v-card
+                  flat
+                  dark
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                <v-card-text>
+                  <div>
+                    <v-row>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Material Type
+                        </v-chip>
+                      </v-col>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Batch
+                        </v-chip>
+                      </v-col>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Available Quantity
+                        </v-chip>
+                      </v-col>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Scanned Quantity
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                  <div v-for="(item, index) in materialTypeQuantity" :key="index">
+                    <v-row>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.materialdescription }}
+                        </v-chip>
+                      </v-col>
+                       <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.batchnumber }}
+                        </v-chip>
+                      </v-col>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.sumProduced }}
+                        </v-chip>
+                      </v-col>
+                      <v-col col="3">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.sumScanned }}
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-form ref="form">
                   <!-- <v-row>
-                    <v-col col="1">
-                      <span>Material No</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.materialnumber }}
-                      </v-chip>
+                    <v-col cols="12">
+                      <v-row>
+                        <v-col cols="4">
+                          <div class="title" align="center">
+                            {{ $t('outputQuantity') }}
+                          </div>
+                        </v-col>
+                        <v-col cols="5">
+                          <v-text-field
+                            dense
+                            outlined
+                            type="text"
+                            v-model="outputQuantity"
+                            ref="scanQrCode"
+                          ></v-text-field>
+                        </v-col>
+                      </v-row>
                     </v-col>
                   </v-row> -->
                   <v-row>
-                    <v-col col="1">
-                      <span>Type</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.materialdescription }}
-                      </v-chip>
+                    <v-col cols="12">
+                      <v-row>
+                        <v-col cols="4">
+                          <div class="title" align="center">
+                            {{ $t('scanqr') }}
+                          </div>
+                        </v-col>
+                        <v-col cols="5">
+                          <v-text-field
+                            dense
+                            outlined
+                            type="text"
+                            v-model="scanQrCode"
+                            ref="scanQrCode"
+                          ></v-text-field>
+                        </v-col>
+                      </v-row>
                     </v-col>
                   </v-row>
-                   <v-row>
-                    <v-col col="1">
-                      <span>SAP Quantity</span>
+                  <v-row >
+                    <v-col cols="4">
+                      <v-btn
+                        block
+                        depressed
+                        @click="clear"
+                        :disabled="loading"
+                      >
+                        Clear
+                      </v-btn>
                     </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.requirementquantity }}
-                      </v-chip>
+                    <v-col cols="4">
+                      <v-btn
+                        block
+                        depressed
+                        class="secondary"
+                        @click="add"
+                        :disabled="!isValidQrCode || !outputQuantity"
+                        :loading="loading"
+                      >
+                        Add
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="4">
+                    <v-btn
+                        block
+                        depressed
+                        class="primary"
+                        @click="submit"
+                        :loading="loading"
+                      >
+                        Save
+                      </v-btn>
                     </v-col>
                   </v-row>
                   <v-row>
-                    <v-col col="1">
-                      <span>Produced Quantity</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.producedquantity }}
-                      </v-chip>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col col="1">
-                      <span>Rejected Quantity</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.rejectedquantity }}
-                      </v-chip>
+                    <v-col cols="12">
+                      <v-card-actions v-if="alert.show">
+                        <v-alert
+                          text
+                          border="left"
+                          outlined
+                          width="100%"
+                          :type="alert.type"
+                        >
+                          {{ alert.text }}
+                        </v-alert>
+                      </v-card-actions>
                     </v-col>
                   </v-row>
-                  <v-row>
-                    <v-col col="1">
-                      <span> Scheduled Date</span>
-                    </v-col>
-                    <v-col col="6">
-                      <v-chip small label class="float-left transparent" style="font-size:18px">
-                        {{ barcodeData.scheduleddate }}
-                      </v-chip>
-                    </v-col>
-                  </v-row>
-                </div>
-              </v-card-text>
-            </v-card>
+                </v-form>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="4">
+            <v-row>
+              <v-col
+                cols="12">
+                <v-card
+                  flat
+                  dark
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                  <v-card-title> Assembly Plan Details </v-card-title>
+                  <v-card-text>
+                    <div>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Production Order</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.productionorderno }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Reservation No</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.reservationnumber }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                       <v-row>
+                        <v-col col="1">
+                          <span>SAP Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.requirementquantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>FG Code</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.fgcode }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>FG Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.fgquantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span> Scheduled Date</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.scheduleddate }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span> Output Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ outputQuantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
           </v-col>
         </v-row>
       </v-card-text>
@@ -229,12 +276,46 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+    <show-quantity-modal
+      :selectedProductionData="selectedProductionOrder"
+      :outputQuantity="outputQuantity"
+      @quantity-selected="submitData"
+      ref="showQuantityRef"
+      @close-popup="closePopup"
+    />
+    <div id="print" class="d-none d-print-block">
+      <div v-for="(item, index) in latestBarcodeData"
+      :key="index">
+      <div class="qr">
+        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
+      </div>
+      <div class="modulestring">
+        <table>
+          <th></th>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import Printd from 'printd';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
+import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 
 export default {
   name: 'AssemblyPlanInputEntry',
@@ -298,15 +379,82 @@ export default {
       line: 'Outer',
       listOfChildParts: [],
       submitted: false,
-      disableAdd: false,
+      showInfo: false,
       scanQrCode: '',
-      outputQuantity: '',
+      outputQuantity: 0,
       barcodeData: {},
+      componentQuantity: 1,
+      materialTypeQuantity: [],
+      listOfAllParts: [],
+      assemblyParts: [],
+      latestBarcodeData: [],
+      tableStyle: `
+      .br {
+        float: left;
+      }
+      .table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .qr {
+        float: right;
+        padding-right: 15px;
+        padding-top: 10px;
+      }
+      .custom-font-size {
+        font-size: 26px;
+        letter-spacing: 0.5px;
+      }
+      .modulestring {
+        float: left;
+        padding-left: 40px;
+        padding-top: 10px;
+        font-weight: bold;
+        font-size: 26px;
+      }`,
     };
   },
+  components: {
+    ShowQuantityModal,
+  },
   async created() {
-    if (!this.businessTime) {
-      await this.getBusinessTime();
+    if (this.selectedProductionOrder) {
+      const records = await this.fetchProductionByDetails({
+        productionorderno: this.selectedProductionOrder.productionorderno,
+        reservationnumber: this.selectedProductionOrder.reservationnumber,
+        fgcode: this.selectedProductionOrder.fgcode,
+        stagename: this.machineDetails.machinename,
+      });
+      console.log('records', records);
+      if (records && records.length) {
+        const uniqueArray = {};
+        this.listOfAllParts = records;
+        records.forEach((element) => {
+          const {
+            batchnumber,
+            balancequantity,
+          } = element;
+          console.log('element', element);
+          const key = `${batchnumber}`;
+          if (!uniqueArray[key]) {
+            uniqueArray[key] = {
+              ...element,
+              sumProduced: 0,
+              sumScanned: 0,
+              isComplete: false,
+            };
+          }
+          uniqueArray[key].sumProduced += balancequantity;
+        });
+        const uniqueArrayList = Object.values(uniqueArray);
+        console.log('uniqueArrayList', uniqueArrayList);
+        const minValue = uniqueArrayList.reduce((min, current) => (
+          current.sumProduced < min ? current.sumProduced : min
+        ), uniqueArrayList[0].sumProduced);
+        console.log('minValue', minValue);
+        this.materialTypeQuantity = uniqueArrayList;
+        this.outputQuantity = minValue;
+      }
     }
     this.fetching = false;
   },
@@ -322,6 +470,7 @@ export default {
     ...mapState('helper', ['serverTime']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('helper', ['serverTime', 'selectedOperator']),
+    ...mapState('assemblyplaninput', ['machineDetails']),
     id() {
       return this.$route.params.id;
     },
@@ -329,20 +478,39 @@ export default {
       return (!this.scanQrCode)
         || this.submitted;
     },
+    selectedProductionOrder() {
+      return this.$route.params.selectedItem;
+    },
+  },
+  mounted() {
+    this.print = new Printd();
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('assemblyplaninput', ['fetchProductionDetails', 'saveOuterLineOutput']),
+    ...mapActions('assemblyplaninput', ['fetchProductionDetails', 'saveOuterLineOutput', 'fetchProductionByDetails', 'fetchNextMachine']),
+    async printDataOnSaveModule(barcodeArr, index = 0) {
+      if (barcodeArr.length > index) {
+        this.latestBarcodeData = [barcodeArr[index]];
+        setTimeout(() => {
+          this.print.print(document.getElementById('print'), [this.tableStyle]);
+        }, 500);
+        index += 1;
+        setTimeout(() => {
+          this.printDataOnSaveModule(barcodeArr, index);
+        }, 2000);
+      }
+    },
     async assignScanCode() {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
       if (isValidQRCode) {
         this.fetching = true;
         const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
         const findProductionIndex = productionRecords.findIndex((obj) => obj.semifinishedbarcode
-          === this.scanQrCode);
+          === this.scanQrCode && obj.balancequantity >= 0);
         if (findProductionIndex >= 0) {
           this.isValidQrCode = true;
+          this.showInfo = true;
           this.barcodeData = productionRecords[findProductionIndex];
           console.log('this.barcode', this.barcodeData);
         } else {
@@ -371,61 +539,135 @@ export default {
     },
     clear() {
       this.scanQrCode = '';
-      this.barcodeData = {};
+    },
+    openChildPopup() {
+      this.$refs.showQuantityRef.openDialog();
+    },
+    closePopup() {
+      this.popupVisible = false;
     },
     async add() {
       this.loading = true;
       if (this.isValidQrCode && this.barcodeData) {
-        if (this.listOfChildParts && this.listOfChildParts.length) {
-          const materialType = this.barcodeData.materialdescription;
-          const batchNumber = this.barcodeData.batchnumber;
-          const productionOrderNo = this.barcodeData.productionorderno;
-          this.barcodeData.operatorname = this.selectedOperator.operatorname;
-          this.barcodeData.operatorcode = this.selectedOperator.operatorcode;
-          const findPart = this.listOfChildParts.filter((obj) => obj.materialdescription
-            === materialType).length;
-          const findBatchProductionOrder = this.listOfChildParts.findIndex((obj) => obj.batchnumber
-            === batchNumber && obj.productionorderno === productionOrderNo);
-          let singlePart = false;
-          let sameBatchProductionOrder = false;
+        const materialType = this.barcodeData.materialdescription;
+        this.barcodeData.operatorname = this.selectedOperator.operatorname;
+        this.barcodeData.operatorcode = this.selectedOperator.operatorcode;
+        const findPart = this.listOfAllParts.findIndex((obj) => obj.materialdescription
+          === materialType && obj.semifinishedbarcode === this.scanQrCode);
+        if (findPart >= 0) {
+          this.listOfAllParts[findPart].producedquantity -= this.barcodeData.producedquantity;
+        }
+        const findMatrialIndex = this.materialTypeQuantity
+          .findIndex((obj) => obj.materialdescription
+          === materialType && obj.batchnumber === this.barcodeData.batchnumber);
+        if (findMatrialIndex >= 0) {
+          console.log('mate', this.materialTypeQuantity[findMatrialIndex]);
+          const sumproducedquantity = this.materialTypeQuantity[findMatrialIndex].sumProduced;
+          console.log('sumproducedquantity', sumproducedquantity);
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
-          if (findPart === 1) {
-            singlePart = true;
-          } else if (findPart === 0 && this.barcodeData.materialdescription === materialType) {
-            singlePart = false;
-          }
-          if (findBatchProductionOrder < 0) {
-            sameBatchProductionOrder = true;
+          const findMaterialInList = this.assemblyParts.findIndex((obj) => obj.semifinishedbarcode
+          === this.barcodeData.semifinishedbarcode);
+          if (findMaterialInList < 0) {
+            if (this.barcodeData.producedquantity <= sumproducedquantity) {
+              this.materialTypeQuantity[findMatrialIndex].sumProduced
+                -= this.barcodeData.producedquantity;
+              this.materialTypeQuantity[findMatrialIndex].sumScanned
+                += this.barcodeData.producedquantity;
+              if (this.materialTypeQuantity[findMatrialIndex].sumProduced
+                === 0) {
+                this.materialTypeQuantity[findMatrialIndex].isComplete = true;
+              }
+              this.deleteRawFields(this.barcodeData);
+              this.assemblyParts.push(this.barcodeData);
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Total available quantity consumed.`,
+                type: 'error',
+              };
+            }
           } else {
-            sameBatchProductionOrder = false;
-          }
-          if (singlePart) {
             this.alert = {
               show: true,
-              text: `${time}: You can add only one ${materialType} part`,
+              text: `${time}: Scanned QR Code ${this.scanQrCode} is already added.`,
               type: 'error',
             };
           }
-          if (sameBatchProductionOrder) {
-            this.alert = {
-              show: true,
-              text: `${time}: Batch number and production order no should be same`,
-              type: 'error',
-            };
-          }
-          if (!singlePart && !sameBatchProductionOrder) {
-            this.deleteRawFields(this.barcodeData);
-            this.listOfChildParts.push(this.barcodeData);
-            console.log('this.listOfChildParts', this.listOfChildParts);
-            this.clear();
-          }
+        }
+        const findCompletedCount = this.materialTypeQuantity.findIndex((obj) => obj.isComplete
+          === false);
+        if (findCompletedCount >= 0) {
+          this.submitted = false;
         } else {
-          this.deleteRawFields(this.barcodeData);
-          this.listOfChildParts.push(this.barcodeData);
-          this.clear();
+          this.submitted = true;
         }
       }
       this.loading = false;
+    },
+    async submitData(outQuantity, generatedbarcode) {
+      console.log('parts', this.listOfAllParts, outQuantity, generatedbarcode);
+      const listOfBarcodeData = [];
+      for (let index = 0; index < generatedbarcode.length; index += 1) {
+        const element = generatedbarcode[index];
+        listOfBarcodeData.push({
+          binbarcode: element,
+          productionorderno: this.selectedProductionOrder.productionorderno,
+        });
+      }
+      this.printDataOnSaveModule(listOfBarcodeData);
+      const { sequence } = this.machineDetails;
+      const nextMachines = await this.fetchNextMachine(sequence + 1);
+      const payload = {
+        linename: this.selectedProductionOrder.linename,
+        stagename: nextMachines[0].machinename,
+        materialnumber: this.selectedProductionOrder.materialnumber,
+        materialdescription: this.selectedProductionOrder.materialdescription,
+        plant: this.selectedProductionOrder.plant === null || undefined ? 0
+          : this.selectedProductionOrder.plant,
+        reservationnumber: this.selectedProductionOrder.reservationnumber,
+        scheduleddate: this.selectedProductionOrder.scheduleddate,
+        requirementquantity: this.selectedProductionOrder.requirementquantity,
+        batchnumber: this.selectedProductionOrder.batchnumber,
+        storagelocation: this.selectedProductionOrder.storagelocation,
+        productionorderno: this.selectedProductionOrder.productionorderno,
+        fgcode: this.selectedProductionOrder.fgcode,
+        fgquantity: this.selectedProductionOrder.fgquantity,
+        materialrecieved: outQuantity,
+        producedquantity: outQuantity,
+        rejectedquantity: 0,
+        binbarcode: this.selectedProductionOrder.binbarcode,
+        startTime: 0,
+        endTime: 0,
+        semifinishedbarcode: this.generatedbatchcode,
+        planstatus: 'notStarted',
+        balancequantity: outQuantity,
+        assetid: 10,
+      };
+      console.log('materialtype', this.materialTypeQuantity);
+      const remainingQuantity = [];
+      this.materialTypeQuantity.forEach((obj) => {
+        remainingQuantity.push({
+          [obj.materialdescription]: outQuantity,
+        });
+      });
+      console.log('remainingQuantity', remainingQuantity);
+      const remainingToSubtract = Object.assign(...remainingQuantity, {});
+      console.log('remainingToSubtract', remainingToSubtract);
+      for (let index = 0; index < this.listOfAllParts.length; index += 1) {
+        const element = this.listOfAllParts[index];
+        const description = element.materialdescription;
+        if (remainingToSubtract[description] > 0) {
+          if (element.balancequantity >= remainingToSubtract[description]) {
+            element.balancequantity -= remainingToSubtract[description];
+            element.producedquantity += remainingToSubtract[description];
+            remainingToSubtract[description] = 0;
+          } else {
+            remainingToSubtract[description] -= element.balancequantity;
+            element.balancequantity = 0;
+          }
+        }
+      }
+      console.log('payload', payload, this.listOfAllParts);
     },
     deleteRawFields(data) {
       delete data._id;
@@ -456,19 +698,18 @@ export default {
       delete data.questions;
       return data;
     },
-    submit() {
-      this.submitted = true;
-      const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
-      if (this.listOfChildParts && this.listOfChildParts.length) {
-        for (let index = 0; index < this.listOfChildParts.length; index += 1) {
-          const element = this.listOfChildParts[index];
-          element.stagename = machineDetails.machinename;
-          element.machinename = machineDetails.machinename;
-        }
-        console.log('listOfChildParts', this.listOfChildParts);
-      }
+    async submit() {
+      this.openChildPopup();
     },
     deleteRow(index) {
+      const findMaterialquantity = this.materialTypeQuantity.findIndex((obj) => obj.materialtype
+        === this.listOfChildParts[index].materialdescription);
+      if (findMaterialquantity >= 0) {
+        this.materialTypeQuantity[findMaterialquantity].producedquantity
+          -= this.listOfChildParts[index].producedquantity;
+        this.materialTypeQuantity[findMaterialquantity].remainingquantity
+          += this.listOfChildParts[index].producedquantity;
+      }
       this.listOfChildParts.splice(index, 1);
     },
   },

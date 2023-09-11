@@ -1,22 +1,8 @@
 <template>
   <div>
     <div>
-      <v-btn
-          color="primary"
-          class="white--text"
-          @click="$router.push({
-            name: 'assemblyForm',
-          })"
-        >
-        <v-icon left small>mdi-arrow-right</v-icon>
-        Scan QR
-      </v-btn>
-    </div>
-    <div>
       <v-card style="height:100%">
         <v-card-text class="px-0">
-        </v-card-text>
-        <v-card-text>
           <v-data-table
               :items="plans"
               :headers="headers"
@@ -52,6 +38,73 @@
                     </v-row>
                 </v-container>
               </template>
+              <template #item.actions="{ item, index }">
+                <v-row>
+                  <v-col cols="3" align="left">
+                    <v-tooltip bottom>
+                      <template #activator="{ on: start }">
+                        <v-btn
+                          color="primary"
+                          small
+                          fab
+                          v-on="{ ...start }"
+                          v-if="item.planstatus === 'notStarted'"
+                          class="pl-3 white--text"
+                          @click="$router.push({
+                            name: 'assemblyForm',
+                            params: { id: item._id, selectedItem: item, index: index }
+                          })"
+                        >
+                        <v-icon left small>mdi-play</v-icon>
+                        </v-btn>
+                      </template>
+                      <span class="text-center">
+                        {{ $t('startPlan') }}
+                      </span>
+                    </v-tooltip>
+                    <v-tooltip bottom>
+                      <template #activator="{ on: stop }">
+                        <v-btn
+                          color="warning"
+                          small
+                          fab
+                          v-on="{ ...stop }"
+                          class="pl-3 white--text"
+                          v-if="item.planstatus === 'inProgress'"
+                          @click="stopPlan(item._id, item, index)">
+                          <v-icon left small>mdi-stop</v-icon>
+                        </v-btn>
+                      </template>
+                      <span class="text-center">
+                          {{ $t('stopPlan') }}
+                      </span>
+                    </v-tooltip>
+                  </v-col>
+                  <v-col cols="6" align="left">
+                    <v-tooltip bottom>
+                      <template #activator="{ on: cp }">
+                        <v-btn
+                          color="accent"
+                          small
+                          fab
+                          v-on="{ ...cp }"
+                          class="pl-3 white--text"
+                          style="margin-left: 50%;"
+                          v-if="item.planstatus === 'inProgress'"
+                          @click="$router.push({
+                            name: 'assemblyForm',
+                            params: { id: item._id, selectedItem: item, index: index }
+                          })">
+                          <v-icon left small>mdi-qrcode-scan</v-icon>
+                        </v-btn>
+                      </template>
+                      <span class="text-center">
+                        {{ $t('productionEntry') }}
+                      </span>
+                    </v-tooltip>
+                  </v-col>
+                </v-row>
+              </template>
           </v-data-table>
         </v-card-text>
       </v-card>
@@ -82,13 +135,13 @@ export default {
       sortable: true,
     },
     {
-      text: this.$t('batchNo'),
-      value: 'batchnumber',
+      text: this.$t('fgcode'),
+      value: 'fgcode',
       sortable: true,
     },
     {
-      text: this.$t('Type'),
-      value: 'materialdescription',
+      text: this.$t('fgquantity'),
+      value: 'fgquantity',
       sortable: true,
     },
     {
@@ -107,8 +160,18 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('balanceQuantity'),
+      value: 'balancequantity',
+      sortable: true,
+    },
+    {
       text: this.$t('scheduledDate'),
       value: 'scheduleddate',
+      sortable: true,
+    },
+    {
+      text: this.$t('action'),
+      value: 'actions',
       sortable: true,
     }];
     const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
@@ -151,8 +214,8 @@ export default {
 
 <style>
 .scrollable-table {
-  height: 90%; /* Adjust the height as needed */
-  overflow-y: auto;
+  height: 100%; /* Adjust the height as needed */
+  /* overflow-y: auto; */
 }
 .planCompleteClass {
   background-color: #21c77b;

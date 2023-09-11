@@ -1,0 +1,280 @@
+<template>
+  <v-dialog v-model="dialogVisible" max-width="500px">
+    <v-card>
+      <v-card-text class="text-center" >
+        <v-row class="mt-4">
+            <v-col cols="12">
+                <v-row>
+                    <v-col cols="5">
+                        <div class="title" align="center">
+                        {{ $t('batchCode') }}
+                        </div>
+                    </v-col>
+                    <v-col cols="7">
+                        <div style="font-size: 20px; color: black;" align="center">
+                        {{ batchcode }}
+                        </div>
+                    </v-col>
+                </v-row>
+            </v-col>
+        </v-row>
+        <v-row style="margin-top: -2%;">
+            <v-col cols="12">
+                <v-row>
+                    <v-col cols="5">
+                        <div class="title" align="center">
+                        {{ $t('outputQuantity') }}
+                        </div>
+                    </v-col>
+                    <v-col cols="7">
+                        <v-text-field
+                        dense
+                        outlined
+                        type="text"
+                        v-model="outQuantity"
+                        ref="scanQrCode"
+                        ></v-text-field>
+                    </v-col>
+                </v-row>
+            </v-col>
+        </v-row>
+        <v-row style="margin-top: -5%;">
+            <v-col cols="12">
+                <v-row>
+                    <v-col cols="5">
+                        <div class="title" align="center">
+                        {{ $t('binPallets') }}
+                        </div>
+                    </v-col>
+                    <v-col cols="7">
+                        <v-text-field
+                        dense
+                        outlined
+                        type="text"
+                        v-model="binQuantity"
+                        ></v-text-field>
+                    </v-col>
+                </v-row>
+            </v-col>
+        </v-row>
+        <v-row style="margin-top: -5%;">
+            <v-col cols="12">
+                <v-row>
+                    <v-col cols="5">
+                        <div class="title" align="center">
+                        {{ $t('quantBinPer') }}
+                        </div>
+                    </v-col>
+                    <v-col cols="7">
+                        <v-text-field
+                        dense
+                        outlined
+                        type="text"
+                        v-model="quantBinPer"
+                        ></v-text-field>
+                    </v-col>
+                </v-row>
+            </v-col>
+        </v-row>
+      </v-card-text>
+    <v-card-actions v-if="alert.show">
+      <v-alert
+        text
+        border="left"
+        outlined
+        width="100%"
+        :type="alert.type"
+        ref="alert"
+        style="margin-top: -5%;"
+      >
+        {{ alert.text }}
+      </v-alert>
+    </v-card-actions>
+      <v-card-actions>
+        <v-btn color="primary"
+          :disabled="submitted"
+          @click="submitQuantity"
+        >Submit
+        </v-btn>
+        <v-btn @click="closeDialog">Close</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script>
+import { mapActions, mapState } from 'vuex';
+
+export default {
+  data() {
+    return {
+      submitted: false,
+      dialogVisible: false,
+      availableQuantity: 0,
+      balanceQuantity: 0,
+      alert: {
+        show: false,
+        text: '',
+        type: '',
+      },
+      generatedbatchcode: [],
+      batchcode: '',
+      binQuantity: 0,
+      outQuantity: 0,
+      quantBinPer: 0,
+      batchCodesData: [],
+      nextMachines: [],
+    };
+  },
+  props: {
+    showModal: Boolean,
+    selectedProductionData: Object,
+    outputQuantity: Number,
+  },
+  computed: {
+    ...mapState('assemblyplaninput', ['machineDetails']),
+  },
+  beforeDestroy() {
+    this.submitted = false;
+  },
+  watch: {
+    outQuantity() {
+      this.validForm();
+    },
+    binQuantity() {
+      this.validForm();
+    },
+    quantBinPer() {
+      this.validForm();
+    },
+  },
+  methods: {
+    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode']),
+    submitQuantity() {
+      for (let index = 0; index < this.binQuantity; index += 1) {
+        this.generatedbatchcode.push(this.batchcode);
+      }
+      this.$emit('quantity-selected', this.outQuantity, this.generatedbatchcode, this.binQuantity);
+      this.dialogVisible = false;
+    },
+    async openDialog() {
+      console.log('selectedProductionData', this.selectedProductionData);
+      if (Object.keys(this.selectedProductionData).length > 0) {
+        if (this.batchcode === '') {
+          const currentyear = new Date().getFullYear();
+          const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
+          console.log('month', currentyear, currentmonth);
+          const yearDetails = await this.fetchYearDetails(currentyear);
+          const monthDetails = await this.fetchMonthDetails(currentmonth);
+          let currentCode = '';
+          let increment = false;
+          const { sequence } = this.machineDetails;
+          const nextMachine = await this.fetchNextMachine(sequence + 1);
+          console.log('nextMachine', nextMachine);
+          this.nextMachines = nextMachine;
+          const getPreviousPackageRecords = await this.fetchPackingDetails({
+            productionorderno: this.selectedProductionData.productionorderno,
+            stagename: nextMachine[0].stagename,
+          });
+          console.log('getPreviousPackageRecords', getPreviousPackageRecords);
+          if (getPreviousPackageRecords && getPreviousPackageRecords.length) {
+            currentCode = getPreviousPackageRecords[0].semifinishedbarcode.substr(2, 5);
+            increment = false;
+            // if (getPreviousPackageRecords.batchType === 'Single') {
+            //   currentCode = getPreviousPackageRecords[0].batchcode.substr(2, 5);
+            //   increment = false;
+            // } else {
+            //   currentCode = getPreviousPackageRecords[0].batchcode.substr(2, 5);
+            //   increment = true;
+            // }
+            const batchcode = this.generateBatchCodes(currentCode, increment);
+            const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+            this.batchcode = generatedCode;
+          } else {
+            const latestBatchCode = await this.fetchLatestBarcode();
+            console.log('latestBatchCode', latestBatchCode);
+            currentCode = 'AAA';
+            increment = false;
+            const batchcode = this.generateBatchCodes(currentCode, increment);
+            const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+            console.log('batch');
+            this.batchcode = generatedCode;
+          }
+          // if (this.selectedProductionData.batchtype === 'Single') {
+          //   const batchcode = this.generateBatchCodes(currentCode, increment);
+          //   const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+          //   allbatchCodes.push({
+          //     productionorderno: this.selectedProductionData.productionorderno,
+          //     batchcode: generatedCode,
+          //   });
+          // } else {
+          //   for (let index = 0; index < this.binQuantity; index += 1) {
+          //     const batchcode = this.generateBatchCodes(currentCode, increment);
+          //     const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+          //     allbatchCodes.push({
+          //       productionorderno: this.selectedProductionData.productionorderno,
+          //       batchcode: generatedCode,
+          //     });
+          //   }
+          // }
+          console.log('year', yearDetails, monthDetails, this.generatedbatchcode);
+        }
+        this.outQuantity = this.outputQuantity;
+        this.dialogVisible = true;
+        this.submitted = true;
+        this.alert.show = false;
+      }
+    },
+    generateBatchCodes(currentCode, increment) {
+      const code = this.incrementCode(currentCode, increment);
+      console.log('code', code);
+      return code;
+    },
+    incrementCode(code, increment) {
+      // Convert the code to a number
+      let num = parseInt(code, 36);
+      // Increment the number
+      if (increment) {
+        num += 1;
+      }
+      // If the number exceeds ZZZ, reset to AAA
+      if (num > parseInt('ZZZ', 36)) {
+        num = parseInt('AAA', 36);
+      }
+      // Convert the incremented number back to a code
+      return num.toString(36).toUpperCase();
+    },
+    closeDialog() {
+      this.$emit('close-popup', this.dialogVisible);
+      this.dialogVisible = false;
+    },
+    validForm() {
+      if (this.outQuantity > 0 && this.binQuantity > 0 && this.quantBinPer > 0) {
+        if (this.outQuantity <= this.outputQuantity) {
+          const calculatequantity = this.binQuantity * this.quantBinPer;
+          if (calculatequantity === this.outQuantity) {
+            this.submitted = false;
+            this.alert.show = false;
+          } else {
+            this.submitted = true;
+            this.alert = {
+              show: true,
+              text: `Quantity per pallet is not equal to output quantity ${this.outQuantity}.`,
+              type: 'info',
+            };
+          }
+        } else {
+          this.submitted = true;
+          this.alert = {
+            show: true,
+            text: `Output quantity should be less than or equal to ${this.outputQuantity}.`,
+            type: 'info',
+          };
+        }
+      } else {
+        this.submitted = true;
+      }
+    },
+  },
+};
+</script>

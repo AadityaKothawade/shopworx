@@ -1,0 +1,533 @@
+<template>
+  <div>
+    <div>
+      <v-btn
+          color="primary"
+          class="white--text"
+          @click="$router.push({
+            name: 'productionDelux',
+          })"
+        >
+        <v-icon left small>mdi-arrow-left</v-icon>
+       Back
+      </v-btn>
+    </div>
+    <div>
+      <v-card flat class="transparent" style="height:100%">
+        <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
+          <v-form ref="form">
+            <v-row>
+              <v-col cols="8">
+                <v-row>
+                  <v-col cols="4" class="mt-2">
+                    <div class="title" align="center">
+                      {{ $t('scanqr') }}
+                    </div>
+                  </v-col>
+                  <v-col cols="6" class="mt-2">
+                    <v-text-field
+                      dense
+                      outlined
+                      type="text"
+                      v-model="scanQrCode"
+                      ref="scanQrCode"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row >
+                  <v-col cols="4">
+                    <v-btn
+                      block
+                      depressed
+                      @click="clear"
+                      :disabled="loading"
+                    >
+                      Clear
+                    </v-btn>
+                  </v-col>
+                  <v-col cols="4">
+                    <v-btn
+                      block
+                      depressed
+                      class="primary"
+                      @click="onQuantitySelected"
+                      :disabled="submitted ||!isValidQrCode"
+                      :loading="loading"
+                    >
+                      Submit
+                    </v-btn>
+                  </v-col>
+                  <v-col cols="12">
+                    <v-card-actions v-if="alert.show">
+                      <v-alert
+                        text
+                        border="left"
+                        outlined
+                        width="100%"
+                        :type="alert.type"
+                      >
+                        {{ alert.text }}
+                      </v-alert>
+                    </v-card-actions>
+                  </v-col>
+                </v-row>
+              </v-col>
+              <v-col
+                v-if="selectedProductionOrder && Object.keys(selectedProductionOrder).length"
+                cols="4">
+                <v-card
+                  flat
+                  dark
+                  class="mt-2"
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                  <v-card-title> Grinding Details </v-card-title>
+                  <v-card-text>
+                    <div class="mb-1">
+                      <v-row>
+                        <v-col col="1">
+                          <span>Production Order</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.productionorderno }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Reservation No</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.reservationnumber }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Batch No</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.batchnumber }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Material No</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.materialnumber }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Material Description</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.materialdescription }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Dispatched Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.materialrecieved }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Total Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.requirementquantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Balance Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.balancequantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span> Scheduled Date</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.scheduleddate }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </v-form>
+        </v-card-text>
+      </v-card>
+      <show-quantity-modal
+        :selectedProductionData="selectedProductionOrder"
+        @rejection-quantity="onRejectionAdded"
+        ref="showQuantityRef"
+        @close-popup="closePopup"
+      />
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  mapState,
+  mapActions,
+  mapGetters,
+  mapMutations,
+} from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
+import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+
+export default {
+  name: 'ProductionGrindingEntry',
+  inject: ['theme'],
+  data() {
+    return {
+      isValid: false,
+      isValidQrCode: false,
+      fetching: false,
+      loading: false,
+      nextMachines: null,
+      cardHeight: '52px',
+      alert: {
+        show: false,
+        text: '',
+        type: '',
+      },
+      submitted: false,
+      scanQrCode: '',
+    };
+  },
+  components: {
+    ShowQuantityModal,
+  },
+  async created() {
+    if (this.selectedProductionOrder) {
+      const { sequence, machinename } = this.machineDetails;
+      const machinDetails = await this.fetchNextMachine((sequence + 1));
+      this.nextMachines = machinDetails;
+      const findRecordOfGrindings = await this.fetchProductionByDetails({
+        productionorderno: this.selectedProductionOrder.productionorderno,
+        batchnumber: this.selectedProductionOrder.batchnumber,
+        materialnumber: this.selectedProductionOrder.materialnumber,
+        stagename: machinename,
+      });
+      if (findRecordOfGrindings && findRecordOfGrindings.length) {
+        const filterdata = findRecordOfGrindings.filter((obj) => obj.isrejectionentered === false);
+        const records = Object.assign(...filterdata, {});
+        if (records.isrejectionentered === false) {
+          this.setPreviousGrindingRecord(records);
+          this.openChildPopup();
+        }
+      }
+    }
+  },
+  beforeDestroy() {
+    this.alert = {
+      show: false,
+      text: '',
+      type: '',
+    };
+  },
+  computed: {
+    ...mapGetters('user', ['siteName']),
+    ...mapState('helper', ['serverTime']),
+    ...mapState('calendar', ['businessTime']),
+    ...mapState('productiondelux', ['previousGrindingRecord', 'machineDetails']),
+
+    id() {
+      return this.$route.params.id;
+    },
+    disableClearBtn() {
+      return (!this.scanQrCode)
+        || this.submitted;
+    },
+    selectedProductionOrder() {
+      return this.$route.params.selectedItem;
+    },
+  },
+  methods: {
+    ...mapActions('helper', ['getServerTime']),
+    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapMutations('productiondelux', ['setPreviousGrindingRecord']),
+    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine']),
+    async onQuantitySelected() {
+      this.loading = true;
+      if (this.isValidQrCode && Object.keys(this.selectedProductionOrder).length) {
+        const updatePayload = {
+          id: this.selectedProductionOrder._id,
+          payload: {
+            startTime: new Date().getTime(),
+            planstatus: 'inProgress',
+            isrejectionentered: false,
+          },
+        };
+        if (updatePayload) {
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          const updateRecord = await this.updateRecord(updatePayload);
+          if (updateRecord) {
+            this.alert = {
+              show: true,
+              text: `${time}: Data saved successfully!`,
+              type: 'success',
+            };
+            this.submitted = true;
+          } else {
+            this.alert = {
+              show: true,
+              text: `${time}: Data submission failed`,
+              type: 'error',
+            };
+          }
+        }
+      }
+      this.loading = false;
+    },
+    async onRejectionAdded(
+      producedQuantity,
+      rejectionQuantity,
+      remainingQuantity,
+      selectedRejectionList,
+    ) {
+      if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
+        this.loading = true;
+        if (this.previousGrindingRecord.isrejectionentered === false) {
+          let rejectionAdded = false;
+          const findDataIndex = selectedRejectionList.findIndex((obj) => obj.rejectionQuantity === ''
+            || obj.rejectionQuantity === '0' || obj.rejectionQuantity === 0 || obj.selectedReason === null);
+          if (findDataIndex >= 0) {
+            selectedRejectionList.splice(findDataIndex, 1);
+          }
+          if (selectedRejectionList && selectedRejectionList.length) {
+            const { machinename } = this.machineDetails;
+            const updateRejection = [];
+            if (selectedRejectionList && selectedRejectionList.length) {
+              for (let index = 0; index < selectedRejectionList.length; index += 1) {
+                const element = selectedRejectionList[index];
+                const updateRejectionRecord = {
+                  linename: this.previousGrindingRecord.linename,
+                  stagename: machinename,
+                  materialnumber: this.previousGrindingRecord.materialnumber,
+                  materialdescription: this.previousGrindingRecord.materialdescription,
+                  plant: this.previousGrindingRecord.plant === null || undefined ? 0
+                    : this.previousGrindingRecord.plant,
+                  reservationnumber: this.previousGrindingRecord.reservationnumber,
+                  scheduleddate: this.previousGrindingRecord.scheduleddate,
+                  requirementquantity: this.previousGrindingRecord.requirementquantity,
+                  batchnumber: this.previousGrindingRecord.batchnumber,
+                  storagelocation: this.previousGrindingRecord.storagelocation,
+                  productionorderno: this.previousGrindingRecord.productionorderno,
+                  fgcode: this.previousGrindingRecord.fgcode,
+                  fgquantity: this.previousGrindingRecord.fgquantity,
+                  rejectedquantity: element.rejectionQuantity,
+                  reasonname: element.selectedReason.reasonname,
+                  reasoncode: element.selectedReason.reasoncode,
+                  assetid: 10,
+                };
+                updateRejection.push(updateRejectionRecord);
+              }
+              if (updateRejection && updateRejection.length) {
+                const createRejection = await this.createRejectionRecords({ payload: updateRejection, elementName: 'rejected' });
+                if (createRejection) {
+                  rejectionAdded = true;
+                }
+              }
+            }
+          }
+          const { generatebarcode, barcodeprefix } = this.machineDetails;
+          let updatePayload = {};
+          let semiFinishedBarcode = '';
+          updatePayload = {
+            id: this.previousGrindingRecord._id,
+            payload: {
+              producedquantity: producedQuantity,
+              rejectedquantity: rejectionQuantity,
+              balancequantity: remainingQuantity,
+              endTime: new Date().getTime(),
+              planstatus: remainingQuantity === 0 ? 'complete' : 'inProgress',
+              isrejectionentered: true,
+            },
+          };
+          if (generatebarcode) {
+            if (this.previousGrindingRecord.semifinishedbarcode.indexOf('2') === 0) {
+              semiFinishedBarcode = `${barcodeprefix}${this.previousGrindingRecord.semifinishedbarcode.split('_')[0]}_${producedQuantity}`;
+            } else {
+              semiFinishedBarcode = `${barcodeprefix}${(this.previousGrindingRecord.semifinishedbarcode.substring(2)).split('_')[0]}_${producedQuantity}`;
+            }
+          } else {
+            semiFinishedBarcode = this.previousGrindingRecord.semifinishedbarcode;
+          }
+          const filteredMachines = this.nextMachines.filter((obj) => obj.machinename.toLowerCase()
+            .includes(this.previousGrindingRecord.materialdescription.toLowerCase()));
+          const machineData = Object.assign(...filteredMachines, {});
+          const payload = {
+            linename: this.previousGrindingRecord.linename,
+            materialnumber: this.previousGrindingRecord.materialnumber,
+            materialdescription: this.previousGrindingRecord.materialdescription,
+            plant: this.previousGrindingRecord.plant === null || undefined ? 0
+              : this.previousGrindingRecord.plant,
+            reservationnumber: this.previousGrindingRecord.reservationnumber,
+            scheduleddate: this.previousGrindingRecord.scheduleddate,
+            requirementquantity: this.previousGrindingRecord.requirementquantity,
+            batchnumber: this.previousGrindingRecord.batchnumber,
+            storagelocation: this.previousGrindingRecord.storagelocation,
+            productionorderno: this.previousGrindingRecord.productionorderno,
+            fgcode: this.previousGrindingRecord.fgcode,
+            fgquantity: this.previousGrindingRecord.fgquantity,
+            materialrecieved: producedQuantity,
+            producedquantity: producedQuantity,
+            rejectedquantity: 0,
+            binbarcode: this.previousGrindingRecord.binbarcode,
+            startTime: 0,
+            endTime: 0,
+            semifinishedbarcode: semiFinishedBarcode,
+            planstatus: 'notStarted',
+            balancequantity: producedQuantity,
+            assetid: 10,
+          };
+          if (machineData && Object.keys(machineData).length > 0) {
+            if (machineData.machinename === 'Assembly') {
+              payload.producedquantity = 0;
+              payload.rejectedquantity = 0;
+            }
+            payload.stagename = machineData.machinename;
+            payload.sequence = machineData.sequence;
+          } else {
+            const machineInfo = Object.assign(...this.nextMachines, {});
+            if (machineInfo.machinename === 'Assembly') {
+              payload.producedquantity = 0;
+              payload.rejectedquantity = 0;
+            }
+            payload.stagename = machineInfo.machinename;
+            payload.sequence = machineInfo.sequence;
+          }
+          if ((payload && updatePayload) || rejectionAdded) {
+            const time = formatDate(new Date(this.serverTime), 'HH:mm');
+            const createRecord = await this.saveProduction(payload);
+            const updateRecord = await this.updateRecord(updatePayload);
+            if (createRecord && updateRecord) {
+              if (generatebarcode) {
+                this.alert = {
+                  show: true,
+                  text: `${time}: Data saved successfully! New generated QR code is ${semiFinishedBarcode}`,
+                  type: 'success',
+                };
+              } else {
+                this.alert = {
+                  show: true,
+                  text: `${time}: Data saved successfully!`,
+                  type: 'success',
+                };
+              }
+              this.submitted = true;
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Data submission failed`,
+                type: 'error',
+              };
+            }
+          }
+        }
+        this.loading = false;
+      }
+    },
+    async assignScanCode() {
+      const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
+      if (isValidQRCode) {
+        this.fetching = true;
+        const records = await this.fetchProductionOrder({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          materialnumber: this.selectedProductionOrder.materialnumber,
+          batchnumber: this.selectedProductionOrder.batchnumber,
+          dispatchedquantity: this.selectedProductionOrder.materialrecieved,
+        });
+        const findQrCodeIndex = records.findIndex((obj) => (obj.semifinishedbarcode
+          === this.scanQrCode || obj.binbarcode === this.scanQrCode)
+          && obj.materialrecieved === this.selectedProductionOrder.materialrecieved
+          && obj.balancequantity !== 0);
+        if (findQrCodeIndex >= 0) {
+          this.isValidQrCode = true;
+        } else {
+          this.isValidQrCode = false;
+        }
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (this.isValidQrCode) {
+          this.alert = {
+            show: true,
+            text: `${time}: Scanned QR Code ${this.scanQrCode} is valid.`,
+            type: 'success',
+          };
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Scanned QR Code ${this.scanQrCode} is not issued from store.`,
+            type: 'error',
+          };
+          this.$refs.scanQrCode.focus();
+        }
+        this.fetching = false;
+      } else {
+        this.isValidQrCode = false;
+        this.alert.show = false;
+      }
+    },
+    clear() {
+      this.scanQrCode = '';
+      this.submitted = false;
+    },
+    openChildPopup() {
+      this.$refs.showQuantityRef.openDialog();
+    },
+    closePopup() {
+      this.popupVisible = false;
+    },
+  },
+  watch: {
+    alert: {
+      immediate: true,
+      handler() {
+        if (this.alert.show) {
+          this.cardHeight = '142px';
+        } else {
+          this.cardHeight = '52x';
+        }
+      },
+    },
+    scanQrCode() {
+      this.assignScanCode();
+    },
+  },
+};
+</script>
+<style>
+  .qr {
+    float: left;
+    padding-left: 10px;
+    padding-top: 10px;
+  }
+</style>

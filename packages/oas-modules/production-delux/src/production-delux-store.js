@@ -1,0 +1,241 @@
+import { set } from '@shopworx/services/util/store.helper';
+
+export default ({
+  namespaced: true,
+  state: {
+    defectReasons: [],
+    plans: [],
+    machineDetails: [],
+    lastRefreshedAt: null,
+    previousGrindingRecord: {},
+  },
+  mutations: {
+    setDefectReasons: set('defectReasons'),
+    setLastRefreshedAt: set('lastRefreshedAt'),
+    setMachineDetails: set('machineDetails'),
+    setPlans: set('plans'),
+    setPreviousGrindingRecord: set('previousGrindingRecord'),
+  },
+  actions: {
+    fetchMachine: async ({ dispatch, commit, rootState }) => {
+      commit('setMachineDetails', null);
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=machinename=="${selectedSubAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        console.log('records', records);
+        commit('setMachineDetails', records[0]);
+        return true;
+      }
+      return false;
+    },
+    fetchProductionOrder: async ({ dispatch, commit }, {
+      productionorderno,
+      materialnumber,
+      batchnumber,
+      dispatchedquantity,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=productionorderno=="${productionorderno}"%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+        return records;
+      }
+      return [];
+    },
+    getRecordsById: async ({ dispatch }, { elementName, id }) => {
+      const records = await dispatch(
+        'element/getRecordById',
+        {
+          elementName,
+          id,
+        },
+        { root: true },
+      );
+      if (records) {
+        return records;
+      }
+      return false;
+    },
+    fetchNextMachine: async ({ rootState, dispatch }, sequence) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26sequence==${sequence}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    fetchPlans: async ({ dispatch, commit }, payload) => {
+      commit('setPlans', []);
+      const { key, value, stage } = payload;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=${key}=="${value}"%26%26stagename=="${stage}"%26%26%28planstatus=="notStarted"%7C%7Cplanstatus=="inProgress"%29`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        console.log('reco', records);
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+        commit('setPlans', records);
+        return records;
+      }
+      return false;
+    },
+    fetchProductionGrinding: async ({ dispatch }, {
+      productionorderno,
+      materialnumber,
+      batchnumber,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    saveProduction: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'production',
+          payload,
+        },
+        { root: true },
+      );
+      console.log('created', created);
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+    updateStoreRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'production',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updateRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'production',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    fetchProductionByDetails: async ({ dispatch }, {
+      productionorderno, batchnumber, materialnumber, stagename,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=productionorderno=="${productionorderno}"%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"`,
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchRejectionReasons: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'rejectionreasons',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    createRejectionRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: `${elementName}`,
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    completePlan: async ({ rootState, commit, dispatch }, planId) => {
+      await dispatch('helper/getServerTime', null, { root: true });
+      const { assetKey, selectedAsset, selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'production',
+          queryParam: `?query=_id=="${planId}"`,
+          payload: {
+            planstatus: 'complete',
+          },
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'PLAN_COMPLETE',
+        }, {
+          root: true,
+        });
+        await dispatch('fetchPlans', { key: assetKey, value: selectedAsset, stage: selectedSubAsset });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'ERROR_PLAN_COMPLETE',
+        }, {
+          root: true,
+        });
+      }
+    },
+  },
+});

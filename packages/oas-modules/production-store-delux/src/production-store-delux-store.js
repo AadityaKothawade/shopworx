@@ -5,14 +5,17 @@ export default ({
   state: {
     defectReasons: [],
     plans: [],
-    machines: [],
+    machineDetails: [],
     lastRefreshedAt: null,
+    dateRange: [new Date(new Date().getTime() - (7 * 24 * 3600000)).toISOString().substr(0, 10),
+      new Date().toISOString().substr(0, 10)],
   },
   mutations: {
     setDefectReasons: set('defectReasons'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setMachineDetails: set('machineDetails'),
     setPlans: set('plans'),
+    setDateRange: set('dateRange'),
   },
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
@@ -32,6 +35,21 @@ export default ({
       }
       return false;
     },
+    fetchNextMachine: async ({ rootState, dispatch }, sequence) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26sequence==${sequence}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return false;
+    },
     createProductionOrder: async ({ dispatch }, { payload, elementName }) => {
       const created = await dispatch(
         'element/postBulkRecords',
@@ -46,27 +64,22 @@ export default ({
       }
       return false;
     },
-    getSAPProductionOrder: async ({ dispatch }, payload) => {
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'sapproductionorder',
-          payload,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchPlans: async ({ dispatch, commit }, payload) => {
+    // TODO - Remove below function (Single fetch plan function can be used with query)
+    fetchPlans: async ({ state, dispatch, commit }, query) => {
       commit('setPlans', []);
+      // TODO - default date selection, date format, query
+      // const { dateRange } = state;
+      let [start, end] = state.dateRange;
+      start = +start.split('-').join('');
+      end = +end.split('-').join('');
+      if (!query) {
+        query = `?query=scheduleddate>=${start}%26%26scheduleddate<=${end}`;
+      }
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'sapproductionorder',
-          payload,
+          query,
         },
         { root: true },
       );
@@ -89,6 +102,7 @@ export default ({
       );
       return putParameter;
     },
+    // TODO - Remove below function (Single fetch plan function can be used with query)
     getSAPProductionOrderFilterd: async ({ dispatch }, { query }) => {
       console.log('start', query);
       const records = await dispatch(
