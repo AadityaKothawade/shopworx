@@ -168,6 +168,8 @@ export default {
                   torquestatus: 'OK',
                   operatorname: this.selectedOperator.operatorname,
                   operatorcode: this.selectedOperator.operatorcode,
+                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                  torqueingtime: data.timestamp || new Date().valueOf(),
                 };
                 if (data.anglelowlimit) {
                   obj.anglelowlimit = data.anglelowlimit;
