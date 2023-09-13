@@ -33,13 +33,13 @@ export default ({
       return false;
     },
     fetchProductionByDetails: async ({ dispatch }, {
-      productionorderno, reservationnumber, fgcode, stagename,
+      productionorderno, fgcode, stagename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26reservationnumber==${reservationnumber}%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno==${productionorderno}%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
         },
         { root: true },
       );
@@ -56,7 +56,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"`,
         },
         { root: true },
       );
@@ -65,6 +65,29 @@ export default ({
         return records;
       }
       return [];
+    },
+    updateRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'production',
+          payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updateRecordById: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'latestbarcode',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
     },
     fetchPlans: async ({ dispatch, commit }) => {
       commit('setPlans', []);
@@ -82,29 +105,17 @@ export default ({
         records.forEach((item) => {
           const {
             productionorderno,
-            reservationnumber,
             fgcode,
             producedquantity,
             rejectedquantity,
             balancequantity,
-            requirementquantity,
             materialdescription,
           } = item;
-          const key = `${productionorderno}-${reservationnumber}-${fgcode}`;
+          const key = `${productionorderno}-${fgcode}`;
           if (uniqueArray[key]) {
             // If the combination already exists, add the quantity to the existing sum
             uniqueArray[key].rejectedquantity += rejectedquantity;
             uniqueArray[key].balancequantity += balancequantity;
-            if (!uniqueArray[key].totalMaterialRequirementQuantities[materialdescription]) {
-              uniqueArray[key].totalMaterialRequirementQuantities[materialdescription] = 0;
-            }
-            if (!uniqueArray[key].totalMaterialRequirementQuantities[materialdescription]) {
-              uniqueArray[key].totalMaterialRequirementQuantities[materialdescription]
-                += requirementquantity;
-            }
-            uniqueArray[key].requirementquantity = Object.values(
-              uniqueArray[key].totalMaterialRequirementQuantities,
-            ).reduce((sum, value) => sum + value, 0);
           } else {
             // If it's a new combination, create a new entry
             uniqueArray[key] = {
@@ -162,11 +173,11 @@ export default ({
       }
       return [];
     },
-    saveOuterLineOutput: async ({ dispatch }, payload) => {
+    savePackagingRecord: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postRecord',
         {
-          elementName: 'outerlineoutput',
+          elementName: 'assemblyproduction',
           payload,
         },
         { root: true },

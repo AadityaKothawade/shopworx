@@ -193,7 +193,7 @@
                           </v-chip>
                         </v-col>
                       </v-row>
-                       <v-row>
+                      <!-- <v-row>
                         <v-col col="1">
                           <span>SAP Quantity</span>
                         </v-col>
@@ -202,7 +202,7 @@
                             {{ selectedProductionOrder.requirementquantity }}
                           </v-chip>
                         </v-col>
-                      </v-row>
+                      </v-row> -->
                       <v-row>
                         <v-col col="1">
                           <span>FG Code</span>
@@ -278,6 +278,7 @@
     </v-card>
     <show-quantity-modal
       :selectedProductionData="selectedProductionOrder"
+      :generatedBatchesOfMB="generatedRecords"
       :outputQuantity="outputQuantity"
       @quantity-selected="submitData"
       ref="showQuantityRef"
@@ -385,9 +386,13 @@ export default {
       barcodeData: {},
       componentQuantity: 1,
       materialTypeQuantity: [],
+      allPartsData: [],
       listOfAllParts: [],
       assemblyParts: [],
       latestBarcodeData: [],
+      scannedCount: 0,
+      generatedRecords: [],
+      finalBatches: [],
       tableStyle: `
       .br {
         float: left;
@@ -421,7 +426,6 @@ export default {
     if (this.selectedProductionOrder) {
       const records = await this.fetchProductionByDetails({
         productionorderno: this.selectedProductionOrder.productionorderno,
-        reservationnumber: this.selectedProductionOrder.reservationnumber,
         fgcode: this.selectedProductionOrder.fgcode,
         stagename: this.machineDetails.machinename,
       });
@@ -451,9 +455,10 @@ export default {
         const minValue = uniqueArrayList.reduce((min, current) => (
           current.sumProduced < min ? current.sumProduced : min
         ), uniqueArrayList[0].sumProduced);
-        console.log('minValue', minValue);
         this.materialTypeQuantity = uniqueArrayList;
         this.outputQuantity = minValue;
+        this.allPartsData = JSON.parse(JSON.stringify(uniqueArrayList));
+        this.createBatches();
       }
     }
     this.fetching = false;
@@ -488,7 +493,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('assemblyplaninput', ['fetchProductionDetails', 'saveOuterLineOutput', 'fetchProductionByDetails', 'fetchNextMachine']),
+    ...mapActions('assemblyplaninput', ['fetchProductionDetails', 'savePackagingRecord', 'fetchProductionByDetails', 'fetchNextMachine', 'updateRecord', 'updateRecordById']),
     async printDataOnSaveModule(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
         this.latestBarcodeData = [barcodeArr[index]];
@@ -501,17 +506,106 @@ export default {
         }, 2000);
       }
     },
+    createBatches() {
+      // Calculate the minimum value for each material description
+      const materialMinimums = {};
+      for (let i = 0; i < this.allPartsData.length; i += 1) {
+        const record = this.allPartsData[i];
+        const { materialdescription, sumProduced } = record;
+        if (!materialMinimums[materialdescription]) {
+          materialMinimums[materialdescription] = sumProduced;
+        } else {
+          materialMinimums[materialdescription] = Math.min(
+            materialMinimums[materialdescription],
+            sumProduced,
+          );
+        }
+      }
+      // Find the minimum value among material descriptions
+      const outputQuantity = Math.min(...Object.values(materialMinimums));
+      if (Number.isNaN(outputQuantity) || outputQuantity === Infinity || outputQuantity === 0) {
+        return;
+      }
+      const batches = {};
+      for (let i = 0; i < this.allPartsData.length; i += 1) {
+        const record = this.allPartsData[i];
+        const { materialdescription, batchnumber, sumProduced } = record;
+        if (sumProduced > 0) {
+          if (!batches[materialdescription]) {
+            batches[materialdescription] = {};
+          }
+          const quantityToProduce = Math.min(sumProduced, outputQuantity);
+          if (!batches[materialdescription][batchnumber]) {
+            batches[materialdescription][batchnumber] = 0;
+          }
+          if (quantityToProduce > 0) {
+            batches[materialdescription][batchnumber] += quantityToProduce;
+            this.allPartsData[i].sumProduced -= quantityToProduce;
+          }
+        }
+      }
+
+      this.finalBatches.push(batches);
+
+      // Filter out records with sumProduced > 0
+      this.allPartsData = this.allPartsData.filter((record) => record.sumProduced > 0);
+
+      // Recursive call to continue creating batches
+      if (this.allPartsData.length > 0) {
+        this.createBatches();
+      } else {
+        this.generateRecordsFromFinalBatches();
+      }
+      console.log('this.finalBatches', this.finalBatches);
+      // Recursive call to continue creating batches
+    },
+    generateRecordsFromFinalBatches() {
+      // Iterate through finalbatches and generate records
+      const batchKeys = Object.keys(this.finalBatches);
+      for (let i = 0; i < batchKeys.length; i += 1) {
+        const batchKey = batchKeys[i];
+        const batch = this.finalBatches[batchKey];
+        const generatedRecord = [];
+        // Iterate through keys (material descriptions) in batch
+        const materialDescriptions = Object.keys(batch);
+        for (let j = 0; j < materialDescriptions.length; j += 1) {
+          const materialdescription = materialDescriptions[j];
+          const batchInfo = batch[materialdescription];
+          const batchNumbers = Object.keys(batchInfo);
+
+          // Assuming there's only one batch number per material description
+          if (batchNumbers.length === 1) {
+            const batchnumber = batchNumbers[0];
+            const sumProduced = batchInfo[batchnumber];
+
+            // Create a new record
+            const newRecord = {
+              materialdescription,
+              batchnumber,
+              sumProduced,
+            };
+
+            // Add the new record to generatedRecord
+            generatedRecord.push(newRecord);
+          }
+        }
+        // Add the generated record to generatedRecords
+        this.generatedRecords.push(generatedRecord);
+      }
+    },
     async assignScanCode() {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
       if (isValidQRCode) {
         this.fetching = true;
         const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
-        const findProductionIndex = productionRecords.findIndex((obj) => obj.semifinishedbarcode
-          === this.scanQrCode && obj.balancequantity >= 0);
-        if (findProductionIndex >= 0) {
+        const indexInArray1 = productionRecords.findIndex((obj1) => this.listOfAllParts
+          .some((obj2) => obj1.productionOrder === obj2.productionOrder
+          && obj1.fgcode === obj2.fgcode && obj1.materialreceived === obj2.materialreceived
+          && obj1.semifinishedBarcode === obj2.semifinishedBarcode));
+        if (indexInArray1 !== -1) {
           this.isValidQrCode = true;
           this.showInfo = true;
-          this.barcodeData = productionRecords[findProductionIndex];
+          this.barcodeData = productionRecords[indexInArray1];
           console.log('this.barcode', this.barcodeData);
         } else {
           this.isValidQrCode = false;
@@ -555,24 +649,29 @@ export default {
         const findPart = this.listOfAllParts.findIndex((obj) => obj.materialdescription
           === materialType && obj.semifinishedbarcode === this.scanQrCode);
         if (findPart >= 0) {
-          this.listOfAllParts[findPart].producedquantity -= this.barcodeData.producedquantity;
+          this.scannedCount += 1;
+          this.listOfAllParts[findPart].scannedcount = this.scannedCount;
         }
         const findMatrialIndex = this.materialTypeQuantity
           .findIndex((obj) => obj.materialdescription
-          === materialType && obj.batchnumber === this.barcodeData.batchnumber);
+          === materialType && obj.batchnumber === this.barcodeData.batchnumber
+          && obj.materialdescription
+          === this.barcodeData.materialdescription);
         if (findMatrialIndex >= 0) {
           console.log('mate', this.materialTypeQuantity[findMatrialIndex]);
           const sumproducedquantity = this.materialTypeQuantity[findMatrialIndex].sumProduced;
           console.log('sumproducedquantity', sumproducedquantity);
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          console.log('assembly', this.assemblyParts);
           const findMaterialInList = this.assemblyParts.findIndex((obj) => obj.semifinishedbarcode
-          === this.barcodeData.semifinishedbarcode);
+          === this.barcodeData.semifinishedbarcode && obj.batchnumber
+          === this.barcodeData.batchnumber);
           if (findMaterialInList < 0) {
-            if (this.barcodeData.producedquantity <= sumproducedquantity) {
+            if (this.barcodeData.balancequantity <= sumproducedquantity) {
               this.materialTypeQuantity[findMatrialIndex].sumProduced
-                -= this.barcodeData.producedquantity;
+                -= this.barcodeData.balancequantity;
               this.materialTypeQuantity[findMatrialIndex].sumScanned
-                += this.barcodeData.producedquantity;
+                += this.barcodeData.balancequantity;
               if (this.materialTypeQuantity[findMatrialIndex].sumProduced
                 === 0) {
                 this.materialTypeQuantity[findMatrialIndex].isComplete = true;
@@ -610,11 +709,10 @@ export default {
       for (let index = 0; index < generatedbarcode.length; index += 1) {
         const element = generatedbarcode[index];
         listOfBarcodeData.push({
-          binbarcode: element,
+          binbarcode: element.barcode,
           productionorderno: this.selectedProductionOrder.productionorderno,
         });
       }
-      this.printDataOnSaveModule(listOfBarcodeData);
       const { sequence } = this.machineDetails;
       const nextMachines = await this.fetchNextMachine(sequence + 1);
       const payload = {
@@ -632,31 +730,41 @@ export default {
         productionorderno: this.selectedProductionOrder.productionorderno,
         fgcode: this.selectedProductionOrder.fgcode,
         fgquantity: this.selectedProductionOrder.fgquantity,
-        materialrecieved: outQuantity,
-        producedquantity: outQuantity,
+        materialrecieved: parseInt(outQuantity, 10),
+        producedquantity: parseInt(outQuantity, 10),
         rejectedquantity: 0,
         binbarcode: this.selectedProductionOrder.binbarcode,
         startTime: 0,
         endTime: 0,
-        semifinishedbarcode: this.generatedbatchcode,
+        semifinishedbarcode: generatedbarcode[0].barcode,
         planstatus: 'notStarted',
-        balancequantity: outQuantity,
+        balancequantity: parseInt(outQuantity, 10),
         assetid: 10,
+      };
+      const updatebarcodepayload = {
+        id: generatedbarcode[0].id,
+        payload: {
+          latestbatchcode: generatedbarcode[0].barcode,
+        },
       };
       console.log('materialtype', this.materialTypeQuantity);
       const remainingQuantity = [];
       this.materialTypeQuantity.forEach((obj) => {
         remainingQuantity.push({
-          [obj.materialdescription]: outQuantity,
+          [obj.materialdescription]: parseInt(outQuantity, 10),
         });
       });
       console.log('remainingQuantity', remainingQuantity);
       const remainingToSubtract = Object.assign(...remainingQuantity, {});
+      let currentScancount = 1;
+      // Sort the materials by scancount in ascending order
+      this.listOfAllParts.sort((a, b) => a.scannedcount - b.scannedcount);
       console.log('remainingToSubtract', remainingToSubtract);
+      const updateDataPayload = [];
       for (let index = 0; index < this.listOfAllParts.length; index += 1) {
         const element = this.listOfAllParts[index];
         const description = element.materialdescription;
-        if (remainingToSubtract[description] > 0) {
+        if (element.scannedcount === currentScancount && remainingToSubtract[description] > 0) {
           if (element.balancequantity >= remainingToSubtract[description]) {
             element.balancequantity -= remainingToSubtract[description];
             element.producedquantity += remainingToSubtract[description];
@@ -665,9 +773,39 @@ export default {
             remainingToSubtract[description] -= element.balancequantity;
             element.balancequantity = 0;
           }
+          currentScancount += 1;
         }
       }
-      console.log('payload', payload, this.listOfAllParts);
+      for (let index = 0; index < this.listOfAllParts.length; index += 1) {
+        const element = this.listOfAllParts[index];
+        const updatePayloadObject = {
+          id: element._id,
+          balancequantity: element.balancequantity,
+          producedquantity: element.producedquantity,
+        };
+        updateDataPayload.push(updatePayloadObject);
+      }
+      console.log('payload', payload, updateDataPayload);
+      if (payload && updateDataPayload) {
+        const createPackageRecord = await this.savePackagingRecord(payload);
+        const updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
+        const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (createPackageRecord && updateAsemblyRecords && updateLatestBarcode) {
+          this.printDataOnSaveModule(listOfBarcodeData);
+          this.alert = {
+            show: true,
+            text: `${time}: Data saved successfully!`,
+            type: 'success',
+          };
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Data submission failed!`,
+            type: 'error',
+          };
+        }
+      }
     },
     deleteRawFields(data) {
       delete data._id;

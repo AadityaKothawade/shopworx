@@ -136,6 +136,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('batchType'),
+      value: 'batchtype',
+      sortable: true,
+    },
+    {
       text: this.$t('materialNo'),
       value: 'materialnumber',
       sortable: true,

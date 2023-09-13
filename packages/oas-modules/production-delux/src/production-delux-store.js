@@ -45,7 +45,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}`,
+          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}`,
         },
         { root: true },
       );
@@ -167,7 +167,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno==${productionorderno}%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"`,
         },
         { root: true },
       );

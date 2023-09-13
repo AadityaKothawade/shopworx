@@ -135,6 +135,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('batchType'),
+      value: 'batchtype',
+      sortable: true,
+    },
+    {
       text: this.$t('fgcode'),
       value: 'fgcode',
       sortable: true,
@@ -142,11 +147,6 @@ export default {
     {
       text: this.$t('fgquantity'),
       value: 'fgquantity',
-      sortable: true,
-    },
-    {
-      text: this.$t('sapQuantity'),
-      value: 'requirementquantity',
       sortable: true,
     },
     {
@@ -213,10 +213,6 @@ export default {
 </script>
 
 <style>
-.scrollable-table {
-  height: 100%; /* Adjust the height as needed */
-  /* overflow-y: auto; */
-}
 .planCompleteClass {
   background-color: #21c77b;
 }

@@ -396,6 +396,7 @@ export default {
             batchnumber: this.previousGrindingRecord.batchnumber,
             storagelocation: this.previousGrindingRecord.storagelocation,
             productionorderno: this.previousGrindingRecord.productionorderno,
+            batchtype: this.previousGrindingRecord.batchtype,
             fgcode: this.previousGrindingRecord.fgcode,
             fgquantity: this.previousGrindingRecord.fgquantity,
             materialrecieved: producedQuantity,
