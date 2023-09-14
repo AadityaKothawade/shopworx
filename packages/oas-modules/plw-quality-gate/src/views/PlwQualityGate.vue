@@ -151,6 +151,9 @@ export default {
       if (this.checkmaster.length) {
         this.checkmaster.reduce((groupList, item) => {
           const { group } = item;
+          if (item.inputtype === 'Radio') {
+            item.status = true;
+          }
           if (!groupList[group]) {
             this.moduleList.push({ _id: group, modulename: group });
           }
