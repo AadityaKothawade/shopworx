@@ -39,7 +39,7 @@ export default {
   },
   mounted() {
     if (this.queries && this.queries.slideinterval) {
-      this.setSlideFromQuery(this.queries.slideinterval);
+      this.setSlideFromQuery(parseInt(this.queries.slideinterval, 10));
     } else {
       this.setSelectedTime(10);
     }
@@ -59,7 +59,8 @@ export default {
         slideinterval: val,
       };
       this.setIntervalTime(val);
-      this.$router.replace({ query });
+      this.$router.push({ query });
+      // this.$router.replace({ query });
     },
   },
 };

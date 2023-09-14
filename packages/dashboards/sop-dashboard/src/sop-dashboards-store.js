@@ -68,7 +68,7 @@ export default ({
         { elementName: 'filemaster', query },
         { root: true },
       );
-      if (records && records.length) {
+      if (records) {
         return records;
       }
       return false;

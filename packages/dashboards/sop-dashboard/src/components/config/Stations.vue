@@ -117,7 +117,7 @@ export default {
       };
       this.setSelectedLine(this.selectedLine);
       this.setSelectedStation(station);
-      this.$router.replace({ query });
+      this.$router.push({ query });
     },
     setLine(line) {
       const query = {
@@ -127,7 +127,7 @@ export default {
       };
       this.setSelectedLine(line);
       this.setSelectedStation(this.selectedStation);
-      this.$router.replace({ query });
+      this.$router.push({ query });
       this.filterStationList();
     },
     getLines() {

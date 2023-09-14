@@ -33,9 +33,6 @@ export default {
   },
   async created() {
     this.setShowHeaderButtons(true);
-    // this.setLoading(true);
-    // fetch data required to load the dashbaord here (mapActions)
-    // this.setLoading(false);
   },
   beforeDestroy() {
     clearInterval(this.interval);

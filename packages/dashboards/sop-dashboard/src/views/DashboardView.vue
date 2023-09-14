@@ -129,6 +129,7 @@ export default {
   inject: ['theme'],
   data() {
     return {
+      availablelink: [],
       now: null,
       week: [],
       month: [],
@@ -167,8 +168,7 @@ export default {
       this.now = formatDate(val, 'HH:mm');
     },
     currentStation() {
-      // this.setLoading(true);
-      this.fetchData();
+      this.fetchData(true);
     },
     intervalTime() {
       this.slideInterval();
@@ -179,7 +179,6 @@ export default {
     if (this.serverTime) {
       this.now = formatDate(this.serverTime, 'HH:mm');
     }
-    // this.fetchData();
   },
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'isTV', 'footer']),
@@ -197,7 +196,7 @@ export default {
         this.setSelectedStation(obj.station);
       }
       if (obj.slideinterval) {
-        this.setIntervalTime(obj.slideinterval);
+        this.setIntervalTime(parseInt(obj.slideinterval, 10));
       }
       return obj;
     },
@@ -229,22 +228,24 @@ export default {
     this.setLoading(true);
     await this.getMe();
     this.onResize();
+    if (this.isTV) {
+      await this.fetchData(true);
+    }
     setInterval(() => {
       this.fetchData(false);
     }, 30000);
   },
   methods: {
+    ...mapActions('user', ['getMe']),
     ...mapActions('sopDashboard', [
-      'setLoading',
-      'getBusinessTime',
-      'getPlan',
-      'getSOPs',
-      'getReportData',
-      'getImage',
+      'setLoading', 'getBusinessTime', 'getPlan',
+      'getSOPs', 'getReportData', 'getImage',
     ]),
     ...mapMutations('helper', ['setConfigDrawer']),
-    ...mapMutations('sopDashboard', ['setSelectedStation', 'setSelectedLine']),
-    ...mapActions('user', ['getMe']),
+    ...mapMutations('sopDashboard', [
+      'setSelectedStation', 'setSelectedLine',
+      'setIntervalTime',
+    ]),
     slideInterval() {
       clearInterval(this.timeInterval);
       this.timeInterval = setInterval(() => {
@@ -253,7 +254,7 @@ export default {
         }
       }, this.intervalTime * 1000);
     },
-    async fetchData(fetchSOP = true) {
+    async fetchData(fetchSOP) {
       this.setConfigDrawer(false);
       let partname = null;
       const sops = [];
@@ -266,13 +267,15 @@ export default {
         this.planedQty = records[0].plannedquantity;
         const station = this.selectedStation ? this.selectedStation : this.queries.station;
         const query = `?query=machinename=="${station}"%26%26partname=="${partname}"&sortquery=createdTimestamp==1`;
-        if (fetchSOP) {
-          this.producedQty = '-';
-          downloadLinks = await this.getSOPs(query);
-        }
+        // this.producedQty = '-';
+        downloadLinks = await this.getSOPs(query);
       }
-      this.rec = downloadLinks;
-      if (downloadLinks.length && fetchSOP) {
+      let difference = fetchSOP;
+      if (!fetchSOP) {
+        difference = this.comparearray(downloadLinks);
+        this.availablelink = downloadLinks;
+      }
+      if (difference) {
         await Promise.all(downloadLinks.map(async (d, index) => {
           const result = await this.getImage(d.downloadlink);
           const obj = {
@@ -284,8 +287,6 @@ export default {
         }));
         this.station.sops = [];
         this.station.sops = sops.sort((a, b) => a.index - b.index);
-      } else if (fetchSOP) {
-        this.station.sops = sops;
       }
       this.station.machinename = this.selectedStation ? this.selectedStation : this.queries.station;
       this.station.partName = partname;
@@ -305,6 +306,11 @@ export default {
       if (data) {
         this.producedQty = data.plandata.qty;
       }
+    },
+    comparearray(links) {
+      const comparelink = links.map((l) => l.downloadlink);
+      const comparelinkto = this.availablelink.map((a) => a.downloadlink);
+      return JSON.stringify(comparelink) !== JSON.stringify(comparelinkto);
     },
     onResize() {
       const winHeight = window.innerHeight;
