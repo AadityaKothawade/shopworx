@@ -110,8 +110,9 @@ export default ({
             rejectedquantity,
             balancequantity,
             materialdescription,
+            batchtype,
           } = item;
-          const key = `${productionorderno}-${fgcode}`;
+          const key = `${productionorderno}-${batchtype}-${fgcode}`;
           if (uniqueArray[key]) {
             // If the combination already exists, add the quantity to the existing sum
             uniqueArray[key].rejectedquantity += rejectedquantity;
@@ -184,6 +185,20 @@ export default ({
       );
       console.log('created', created);
       if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+    createBulkRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'assemblyproduction',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
         return true;
       }
       return false;

@@ -81,108 +81,94 @@
               </v-col>
           </v-row>
         </v-card-text>
-        <v-card-actions v-if="alert.show">
-          <v-alert
-            text
-            border="left"
-            outlined
-            width="100%"
-            :type="alert.type"
-            ref="alert"
-            style="margin-top: -5%;"
-          >
-            {{ alert.text }}
-          </v-alert>
-        </v-card-actions>
-        <v-card-actions>
-          <v-btn color="primary"
-            :disabled="submitted"
-            @click="submitQuantity"
-          >Submit
-          </v-btn>
-          <v-btn @click="closeDialog">Close</v-btn>
-        </v-card-actions>
       </div>
-      <div v-for="(item, index) in allGenratedMBData" :key="index">
-        <v-card-text class="text-center" >
-          <v-row class="mt-4">
-              <v-col cols="12">
-                  <v-row>
-                      <v-col cols="5">
-                          <div class="title" align="center">
-                          {{ $t('batchCode') }}
-                          </div>
-                      </v-col>
-                      <v-col cols="7">
-                          <div style="font-size: 20px; color: black;" align="center">
-                          {{ item.batchcode.barcode }}
-                          </div>
-                      </v-col>
-                  </v-row>
-              </v-col>
-          </v-row>
-          <v-row style="margin-top: -2%;">
-              <v-col cols="12">
-                  <v-row>
-                      <v-col cols="5">
-                          <div class="title" align="center">
-                          {{ $t('outputQuantity') }}
-                          </div>
-                      </v-col>
-                      <v-col cols="7">
-                          <v-text-field
-                          dense
-                          outlined
-                          type="number"
-                          min="0"
-                          v-model="item.sumProduced"
-                          ref="scanQrCode"
-                          ></v-text-field>
-                      </v-col>
-                  </v-row>
-              </v-col>
-          </v-row>
-          <v-row style="margin-top: -5%;">
-              <v-col cols="12">
-                  <v-row>
-                      <v-col cols="5">
-                          <div class="title" align="center">
-                          {{ $t('binPallets') }}
-                          </div>
-                      </v-col>
-                      <v-col cols="7">
-                          <v-text-field
-                          dense
-                          outlined
-                          type="number"
-                          min="0"
-                          v-model="item.binQuantity"
-                          ></v-text-field>
-                      </v-col>
-                  </v-row>
-              </v-col>
-          </v-row>
-          <v-row style="margin-top: -5%;">
-              <v-col cols="12">
-                  <v-row>
-                      <v-col cols="5">
-                          <div class="title" align="center">
-                          {{ $t('quantBinPer') }}
-                          </div>
-                      </v-col>
-                      <v-col cols="7">
-                          <v-text-field
-                          dense
-                          outlined
-                          type="number"
-                          min="0"
-                          v-model="item.quantBinPer"
-                          ></v-text-field>
-                      </v-col>
-                  </v-row>
-              </v-col>
-          </v-row>
-        </v-card-text>
+      <div v-if="selectedProductionData && selectedProductionData.batchtype === 'MB'">
+        <div v-for="(item, index) in allGenratedMBData" :key="index">
+          <v-card-text class="text-center" >
+            <v-row class="mt-4">
+                <v-col cols="12">
+                    <v-row>
+                        <v-col cols="5">
+                            <div class="title" align="center">
+                            {{ $t('batchCode') }}
+                            </div>
+                        </v-col>
+                        <v-col cols="7">
+                            <div style="font-size: 20px; color: black;" align="center">
+                            {{ item.batchcode.barcode }}
+                            </div>
+                        </v-col>
+                    </v-row>
+                </v-col>
+            </v-row>
+            <v-row style="margin-top: -2%;">
+                <v-col cols="12">
+                    <v-row>
+                        <v-col cols="5">
+                            <div class="title" align="center">
+                            {{ $t('outputQuantity') }}
+                            </div>
+                        </v-col>
+                        <v-col cols="7">
+                            <v-text-field
+                            dense
+                            outlined
+                            type="number"
+                            min="0"
+                            v-model="item.updatedQuantity"
+                            @change="validateBatch(item, index)"
+                            ref="scanQrCode"
+                            ></v-text-field>
+                        </v-col>
+                    </v-row>
+                </v-col>
+            </v-row>
+            <v-row style="margin-top: -5%;">
+                <v-col cols="12">
+                    <v-row>
+                        <v-col cols="5">
+                            <div class="title" align="center">
+                            {{ $t('binPallets') }}
+                            </div>
+                        </v-col>
+                        <v-col cols="7">
+                            <v-text-field
+                            dense
+                            outlined
+                            type="number"
+                            min="0"
+                            @change="validateBatch(item, index)"
+                            v-model="item.binQuantity"
+                            ></v-text-field>
+                        </v-col>
+                    </v-row>
+                </v-col>
+            </v-row>
+            <v-row style="margin-top: -5%;">
+                <v-col cols="12">
+                    <v-row>
+                        <v-col cols="5">
+                            <div class="title" align="center">
+                            {{ $t('quantBinPer') }}
+                            </div>
+                        </v-col>
+                        <v-col cols="7">
+                            <v-text-field
+                            dense
+                            outlined
+                            type="number"
+                            min="0"
+                            v-model="item.quantBinPer"
+                            @change="validateBatch(item, index)"
+                            ></v-text-field>
+                        </v-col>
+                    </v-row>
+                </v-col>
+            </v-row>
+          </v-card-text>
+        </div>
+      </div>
+      <div>
         <v-card-actions v-if="alert.show">
           <v-alert
             text
@@ -261,11 +247,21 @@ export default {
   methods: {
     ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode']),
     submitQuantity() {
-      for (let index = 0; index < this.binQuantity; index += 1) {
-        this.generatedbatchcode.push(this.batchcode);
+      console.log('allGene', this.allGenratedMBData);
+      if (this.selectedProductionData.batchtype === 'SB') {
+        for (let index = 0; index < this.binQuantity; index += 1) {
+          this.generatedbatchcode.push(this.batchcode);
+        }
+        this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode,
+          this.selectedProductionData.batchtype);
+        this.dialogVisible = false;
+      } else {
+        this.$emit('quantity-selected', null, null, this.allGenratedMBData, this.selectedProductionData.batchtype);
+        this.dialogVisible = false;
       }
-      this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode, parseInt(this.binQuantity, 10));
-      this.dialogVisible = false;
+    },
+    validateBatch(item, index) {
+      console.log('iitem', item, index);
     },
     async openDialog() {
       console.log('selectedProductionData', this.selectedProductionData);
@@ -307,33 +303,39 @@ export default {
           this.submitted = true;
           this.alert.show = false;
         }
-        if (this.generatedBatchesOfMB && this.generatedBatchesOfMB.length) {
-          const currentyear = new Date().getFullYear();
-          const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
-          console.log('month', currentyear, currentmonth);
-          const yearDetails = await this.fetchYearDetails(currentyear);
-          const monthDetails = await this.fetchMonthDetails(currentmonth);
-          const latestBatchCode = await this.fetchLatestBarcode();
-          let currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
-          const increment = true;
-          const allGeneratedMBRecords = [];
-          for (let index = 0; index < this.generatedBatchesOfMB.length; index += 1) {
-            const element = this.generatedBatchesOfMB[index];
-            for (let k = 0; k < element.length; k += 1) {
-              const element1 = element[k];
+        if (this.selectedProductionData.batchtype === 'MB') {
+          if (this.generatedBatchesOfMB && this.generatedBatchesOfMB.length) {
+            const currentyear = new Date().getFullYear();
+            const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
+            console.log('month', currentyear, currentmonth);
+            const yearDetails = await this.fetchYearDetails(currentyear);
+            const monthDetails = await this.fetchMonthDetails(currentmonth);
+            const latestBatchCode = await this.fetchLatestBarcode();
+            let currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
+            const increment = true;
+            const allGeneratedMBRecords = [];
+            for (let index = 0; index < this.generatedBatchesOfMB.length; index += 1) {
+              const element = this.generatedBatchesOfMB[index];
               const batchcode = this.generateBatchCodes(currentCode, increment);
               currentCode = batchcode;
-              const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-              console.log('batch', batchcode);
-              element1.batchcode = { barcode: generatedCode, id: latestBatchCode._id };
-              element1.binQuantity = 0;
-              element1.quantBinPer = 0;
-              allGeneratedMBRecords.push(element1);
+              for (let k = 0; k < element.length; k += 1) {
+                const element1 = element[k];
+                const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+                console.log('batch', batchcode);
+                element1.batchcode = { barcode: generatedCode, id: latestBatchCode._id };
+                element1.binQuantity = 0;
+                element1.quantBinPer = 0;
+                element1.updatedQuantity = element1.sumProduced;
+                allGeneratedMBRecords.push(element1);
+              }
             }
+            console.log('generatedbatch', this.generatedBatchesOfMB);
+            this.allGenratedMBData = allGeneratedMBRecords;
+            console.log('allGeneratedMBRecords', allGeneratedMBRecords);
+            this.dialogVisible = true;
+            this.submitted = false;
+            this.alert.show = false;
           }
-          console.log('generatedbatch', this.generatedBatchesOfMB);
-          this.allGenratedMBData = allGeneratedMBRecords;
-          console.log('allGeneratedMBRecords', allGeneratedMBRecords);
         }
       }
     },
@@ -361,32 +363,35 @@ export default {
       this.dialogVisible = false;
     },
     validForm() {
-      if (parseInt(this.outQuantity, 10) > 0 && parseInt(this.binQuantity, 10) > 0
-        && parseInt(this.quantBinPer, 10) > 0) {
-        if (parseInt(this.outQuantity, 10) <= parseInt(this.outputQuantity, 10)) {
-          const calculatequantity = parseInt(this.binQuantity, 10) * parseInt(this.quantBinPer, 10);
-          console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
-          if (calculatequantity === parseInt(this.outQuantity, 10)) {
-            this.submitted = false;
-            this.alert.show = false;
+      if (this.selectedProductionData.batchtype === 'SB') {
+        if (parseInt(this.outQuantity, 10) > 0 && parseInt(this.binQuantity, 10) > 0
+          && parseInt(this.quantBinPer, 10) > 0) {
+          if (parseInt(this.outQuantity, 10) <= parseInt(this.outputQuantity, 10)) {
+            const calculatequantity = parseInt(this.binQuantity, 10)
+              * parseInt(this.quantBinPer, 10);
+            console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
+            if (calculatequantity === parseInt(this.outQuantity, 10)) {
+              this.submitted = false;
+              this.alert.show = false;
+            } else {
+              this.submitted = true;
+              this.alert = {
+                show: true,
+                text: `Quantity per pallet is not equal to output quantity ${this.outQuantity}.`,
+                type: 'info',
+              };
+            }
           } else {
             this.submitted = true;
             this.alert = {
               show: true,
-              text: `Quantity per pallet is not equal to output quantity ${this.outQuantity}.`,
+              text: `Output quantity should be less than or equal to ${this.outputQuantity}.`,
               type: 'info',
             };
           }
         } else {
           this.submitted = true;
-          this.alert = {
-            show: true,
-            text: `Output quantity should be less than or equal to ${this.outputQuantity}.`,
-            type: 'info',
-          };
         }
-      } else {
-        this.submitted = true;
       }
     },
   },

@@ -13,7 +13,6 @@
               fixed-header
               height="calc(100vh - 112px)"
               :item-class="itemRowBackground"
-              class="scrollable-table"
           >
               <template #loading>
               Fetching plans...
