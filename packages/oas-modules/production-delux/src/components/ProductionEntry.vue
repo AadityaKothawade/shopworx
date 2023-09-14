@@ -342,6 +342,7 @@ export default {
                   storagelocation: this.previousGrindingRecord.storagelocation,
                   productionorderno: this.previousGrindingRecord.productionorderno,
                   fgcode: this.previousGrindingRecord.fgcode,
+                  batchtype: this.previousGrindingRecord.batchtype,
                   fgquantity: this.previousGrindingRecord.fgquantity,
                   rejectedquantity: element.rejectionQuantity,
                   reasonname: element.selectedReason.reasonname,

@@ -16,5 +16,6 @@
   "submit": "Submit",
   "startPlan": "Start Plan",
   "stopPlan": "Stop Plan",
-  "reasons": "Reason"
+  "reasons": "Reason",
+  "batchType": "Batch Type"
 }

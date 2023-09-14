@@ -108,7 +108,7 @@ export default {
         this.submitted = true;
         this.alert = {
           show: true,
-          text: `Sum of bin quantity should be equal to total quantity ${this.balanceQuantity}.`,
+          text: `Sum of bin quantity should be less than total quantity ${this.balanceQuantity}.`,
           type: 'info',
         };
       }

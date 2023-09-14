@@ -223,7 +223,6 @@
           disable-pagination
           hide-default-footer
           fixed-header
-          class="scrollable-table"
           :item-class="itemRowBackground"
         >
           <!-- eslint-disable-next-line -->
@@ -456,6 +455,12 @@ export default {
           width: '15%',
         },
         {
+          text: 'Batch Type',
+          value: 'ordertype',
+          sortable: false,
+          width: '15%',
+        },
+        {
           text: 'Material No',
           value: 'materialnumber',
           sortable: false,
@@ -620,7 +625,10 @@ export default {
             issueQuantity += parseInt(element.materialIssuedQuantity, 10);
             balancedQuantity -= parseInt(element.materialIssuedQuantity, 10);
             if (this.assemblyFor) {
-              const semiFinishedBarcode = `AS${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
+              const mateDesc = this.selectedProductionOrder.materialdescription;
+              const uniqueCode = (mateDesc.substring(0, 2)).toUpperCase();
+              console.log('uniqueCode', uniqueCode);
+              const semiFinishedBarcode = `${uniqueCode}${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
               listOfBarcodes.push(semiFinishedBarcode);
               listOfBarcodeData.push({
                 binbarcode: semiFinishedBarcode,
@@ -650,17 +658,16 @@ export default {
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                balancequantity: 0,
+                batchtype: this.selectedProductionOrder.ordertype,
+                balancequantity: parseInt(element.materialIssuedQuantity, 10),
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 materialreceived: parseInt(element.materialIssuedQuantity, 10),
-                planstatus: 'complete',
-                batchtype: 'single',
-                startTime: new Date().getTime(),
-                endTime: new Date().getTime(),
-                isrejectionentered: false,
-                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                planstatus: 'notStarted',
+                startTime: 0,
+                endTime: 0,
+                producedquantity: 0,
                 rejectedquantity: 0,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 assetid: 10,
@@ -701,6 +708,7 @@ export default {
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
+                batchtype: this.selectedProductionOrder.ordertype,
                 materialrecieved: parseInt(element.materialIssuedQuantity, 10),
                 producedquantity: parseInt(element.materialIssuedQuantity, 10),
                 rejectedquantity: 0,
@@ -746,9 +754,11 @@ export default {
           const elementName = 'production';
           console.log('ele', elementName);
           const result = await this.createProductionOrder({ payload, elementName });
+          console.log('result', result);
           if (result) {
             this.printDataOnSaveModule(listOfBarcodeData);
             const updateResult = await this.updateSapRecord(updatePayload);
+            console.log('updateResult', updateResult);
             if (updateResult) {
               await this.fetchPlans();
               if (this.plans && this.plans.length) {
