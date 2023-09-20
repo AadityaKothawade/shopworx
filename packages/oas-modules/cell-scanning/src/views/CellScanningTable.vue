@@ -184,6 +184,10 @@ export default {
   color: #FFFF00 !important;
 }
 
+.multiple-shop input {
+  color: #4800ff !important;
+}
+
 .ok-cell input {
   color: green !important;
 }

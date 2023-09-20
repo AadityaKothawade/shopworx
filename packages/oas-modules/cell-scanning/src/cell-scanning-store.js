@@ -18,6 +18,7 @@ export default ({
     yearMaster: {},
     monthMaster: {},
     dayMaster: {},
+    batchMaster: {},
     moduleDefination: {},
     printModuleBarcodeList: [],
     lastScannedCell: {},
@@ -35,6 +36,7 @@ export default ({
     setYearMaster: set('yearMaster'),
     setMonthMaster: set('monthMaster'),
     setDayMaster: set('dayMaster'),
+    setBatchMaster: set('batchMaster'),
     setModuleDefination: set('moduleDefination'),
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
@@ -352,6 +354,26 @@ export default ({
           list[item.day] = item.daycode;
         });
         commit('setDayMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchbatchMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batchcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.batchno] = item.batchcode;
+        });
+        commit('setBatchMaster', list);
         return records;
       }
       return [];

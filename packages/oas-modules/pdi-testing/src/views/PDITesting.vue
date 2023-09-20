@@ -551,6 +551,7 @@ export default {
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
+          qualityresult: canStatusMap ? 'OK' : 'NOTOK',
           canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
