@@ -157,6 +157,7 @@ export default {
       latestBarcodeData: {},
       black: '#000',
       batchPosition: {},
+      shopPosition: {},
       barcodeDefinationParam: [],
       tableStyle: `
       .br {
@@ -174,7 +175,7 @@ export default {
         font-weight: bold;
         font-size: 26px;
       }`,
-      dayThreshold: 10,
+      dayThreshold: 100,
       maxBatches: 3,
     };
   },
@@ -193,12 +194,12 @@ export default {
     await this.fetchMonthMaster();
     await this.fetchDayMaster();
     await this.getBusinessTime();
+    await this.fetchbatchMaster();
     await this.fetchLatestPackBarcode({
       linename: this.linename,
     });
-    await this.updateCellBarcodeList(this.latestPackBarcode.packbarcodestring);
     this.setLoading(false);
-    this.reset();
+    this.reset(true);
   },
   computed: {
     ...mapState('calendar', ['businessTime']),
@@ -206,7 +207,7 @@ export default {
       'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
-      'batteryPackMaster']),
+      'batteryPackMaster', 'batchMaster']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
@@ -218,7 +219,7 @@ export default {
       'fetchProductType', 'fetchModulecodeMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster',
       'fetchBarcodeDefination', 'fetchPrintModuleBarcode', 'fetchLatestScannedCell',
       'updateInProgressBarcode', 'fetchLatestPackBarcode', 'updateCellBarcodeStatus',
-      'fetchBatteryPackMaster']),
+      'fetchBatteryPackMaster', 'fetchbatchMaster']),
     async saveModule() {
       await this.generateBarcodeString();
       await this.saveCurrentRecords();
@@ -227,16 +228,23 @@ export default {
       const { date } = this.businessTime;
       await this.fetchLatestScannedCell({ linename: this.linename, date: +date, packbarcode });
       this.batchList = {};
+      this.shopList = {};
+      this.lastScanBatchNos = {};
+      this.lastScanShops = {};
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
       for (let b = 0; b < this.lastScannedCell.length; b += 1) {
-        const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
-        this.batchList[newBatch] = {};
+        const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
+        const newShop = this.lastScannedCell[b].cellbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
+        // this.batchList[newBatch] = {};
+        this.lastScanBatchNos[newBatch] = {};
+        // this.shopList[newShop] = {};
+        this.lastScanShops[newShop] = {};
         this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
         this.firstCellDetails = this.lastScannedCell[b];
       }
     },
-    async reset() {
+    async reset(onStartup) {
       this.cellScaningList = [];
       this.moduleWiseCellScaningList = [];
       this.cellCountPerModule = 0;
@@ -251,6 +259,11 @@ export default {
       });
       if (response) {
         this.plan = this.planning;
+        this.barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
+        this.setBatchShopPosition(this.barcodeDefinationParam);
+        if (onStartup) {
+          await this.updateCellBarcodeList(this.latestPackBarcode.packbarcodestring);
+        }
         await this.fetchModulecellmaster({
           linename: this.plan.linename,
           customer: this.plan.customer,
@@ -280,6 +293,9 @@ export default {
           // reset fields
           this.firstCellDetails = '';
           this.batchList = {};
+          this.shopList = {};
+          this.lastScanBatchNos = {};
+          this.lastScanShops = {};
           this.cellbarcodeList = [];
         } else {
           this.inprogressCompleteModule = 1;
@@ -313,21 +329,27 @@ export default {
         this.cellScaningList = this.setCellScaningList();
         this.totalCellAlleModule = cellCount;
         this.cellFilledInCurrentModule = 0;
-        const barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
-        this.barcodeDefinationParam = barcodeDefinationParam;
-        this.batchPosition = {};
-        for (let i = 0; i < barcodeDefinationParam.length; i += 1) {
-          if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'batchno') {
-            this.batchPosition = {
-              start: barcodeDefinationParam[i].position,
-              end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
-            };
-            break;
-          }
-        }
         await this.fetchModulecodeMaster(this.plan.moduledescription);
       } else {
         this.dialog = true;
+      }
+    },
+    setBatchShopPosition(barcodeDefinationParam) {
+      this.batchPosition = {};
+      this.shopPosition = {};
+      for (let i = 0; i < barcodeDefinationParam.length; i += 1) {
+        if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'batchno') {
+          this.batchPosition = {
+            start: barcodeDefinationParam[i].position,
+            end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
+          };
+        }
+        if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'shop') {
+          this.shopPosition = {
+            start: barcodeDefinationParam[i].position,
+            end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
+          };
+        }
       }
     },
     async saveCurrentRecords() {
@@ -457,7 +479,7 @@ export default {
       const newSerialNo = this.getNumber(moduleSerialNoLength, +serialnumber);
       let modulecode = '';
       for (let i = 0; i < this.modulecodeMaster.length; i += 1) {
-        if (module.modulename.includes(this.modulecodeMaster[i].modulename)) {
+        if (module.modulename === this.modulecodeMaster[i].modulename) {
           modulecode = this.modulecodeMaster[i].modulecode;
           break;
         }
@@ -467,7 +489,7 @@ export default {
         productcode: this.productTypeMaster.productcode,
         batterycode: batterytypedescription,
         modulecode,
-        noofbatches: this.moduleWiseCellScaningList[this.selectedItem.index].batchno,
+        noofbatches: this.batchMaster[this.moduleWiseCellScaningList[this.selectedItem.index].batchno],
         extensioncode: this.extensionMaster[0].extensioncode,
         plantcode,
         linecode: this.linecode,
@@ -506,7 +528,8 @@ export default {
       saveBarcodeArr.push({
         linename: this.linename,
         machinename: this.machinename,
-        noofbatches: module.batchno,
+        shop: this.moduleWiseCellScaningList[this.selectedItem.index].shop,
+        noofbatches: this.moduleWiseCellScaningList[this.selectedItem.index].batchno,
         modulename: module.modulename,
         linecode: obj.linecode,
         modulebarcode: finalModulebarcode,
@@ -651,10 +674,14 @@ export default {
           this.cellScaningList.slice(),
           record ? record.gear : null,
         );
+        const shopDetails = this.validateShop(index,
+          cellScaningListCopy,
+          value);
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
         const totalBatch = this.batchList || {};
+        const totalShop = this.shopList || {};
         if (record._id) {
           const currentCell = {
             _id: record._id,
@@ -670,21 +697,31 @@ export default {
             judgementresult: record.judgementresult,
             isValidBatch: batchDetails.isValid,
             batchno: batchDetails.newBatch,
+            isValidShop: shopDetails.isValid,
+            shop: shopDetails.newShop,
           };
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
           for (let i = 0; i < cellScaningListCopy.length; i += 1) {
-            if (cellScaningListCopy[i].batchno !== undefined && !totalBatch[cellScaningListCopy[i].batchno]) {
+            if (cellScaningListCopy[i].batchno !== undefined) {
               totalBatch[cellScaningListCopy[i].batchno] = {};
+            }
+            if (cellScaningListCopy[i].shop !== undefined) {
+              totalShop[cellScaningListCopy[i].shop] = {};
             }
             if (i !== index && cellScaningListCopy[index].cellBarcode === cellScaningListCopy[i].cellBarcode) {
               cellScaningListCopy[index].isDuplicateCell = true;
             }
           }
+          this.batchList = totalBatch;
+          this.shopList = totalShop;
+          const allBatchs = { ...this.lastScanBatchNos, ...totalBatch };
+          const allShops = { ...this.lastScanShops, ...totalShop };
           // check duplicate cell in all cell of current battery pack
           cellScaningListCopy[index].isDuplicateCell = cellScaningListCopy[index].isDuplicateCell ? true : this.cellbarcodeList.includes(cellScaningListCopy[index].cellBarcode);
-          currentCell.multipleBatches = Object.keys(totalBatch).length;
-          currentCell.colorCode = this.priority(currentCell, totalBatch);
+          currentCell.multipleBatches = Object.keys(allBatchs).length;
+          currentCell.colorCode = this.priority(currentCell, allBatchs, allShops);
+          cellScaningListCopy[index].cellscantime = new Date().valueOf();
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
           const currentCell = {
@@ -697,7 +734,7 @@ export default {
             isInValid: true,
             isValidGear: false,
             isValidBatch: false,
-            colorCode: this.priority(record, totalBatch),
+            colorCode: this.priority(record, totalBatch, totalShop),
           };
           cellScaningListCopy[index] = currentCell;
           this.validateCell(cellScaningListCopy[index]);
@@ -705,6 +742,7 @@ export default {
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
         this.moduleWiseCellScaningList[this.selectedItem.index].batchno = Object.keys(totalBatch).length;
+        this.moduleWiseCellScaningList[this.selectedItem.index].shop = Object.keys(totalShop).length;
         setTimeout(() => this.updateModuleFillStatus(), 100);
       } else {
         const cellScaningListCopy = this.getCellScanningCopyList(
@@ -722,8 +760,12 @@ export default {
         };
         // delete cellbarcode batch which is more than maxbatches
         if (lastbarcode && className === 'multiple-batches') {
-          const bt = lastbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
+          const bt = lastbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
           delete this.batchList[bt];
+        }
+        if (lastbarcode && className === 'multiple-shop') {
+          const bt = lastbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
+          delete this.shopList[bt];
         }
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
@@ -803,29 +845,51 @@ export default {
       if (!firstCell.gear) return false;
       return firstCell.gear === gear;
     },
-    validateBatchNo(index, cellScaningList, barcode) {
+    validateShop(index, cellScaningList, barcode) {
       if (!barcode) return {};
-      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16)) };
+      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newShop: barcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14)) };
       const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
       if (!firstCell) return false;
-      const validBatch = firstCell.cellbarcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
-      const newBatch = barcode.slice((this.batchPosition.start || 12), (this.batchPosition.end || 16));
+      const validShop = firstCell.cellbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
+      const newShop = barcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
+      return { isValid: validShop === newShop, newShop };
+    },
+    validateBatchNo(index, cellScaningList, barcode) {
+      if (!barcode) return {};
+      if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newBatch: barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17)) };
+      const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
+      if (!firstCell) return false;
+      const validBatch = firstCell.cellbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
+      const newBatch = barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    priority(cellInfo, totalBatch = []) {
+    priority(cellInfo, totalBatch = [], totalShop = []) {
       let cellClass = '';
       let multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
       const batchList = Object.keys(totalBatch);
+      const shopList = Object.keys(totalShop);
       for (let i = 0; i < this.maxBatches && i < batchList.length; i += 1) {
         if (batchList[i] === cellInfo.batchno) {
           multipleBatch = this.maxBatches - 1;
           break;
         }
       }
+      let isSingleShop = true;
+      if (shopList.length > 1) {
+        isSingleShop = false;
+      }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
+      } else if (!isSingleShop) {
+        cellClass = 'multiple-shop';
+        cellInfo.isInValid = true;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Scanned Cell in different shop',
+        });
       } else if (cellInfo.isDuplicateCell) {
         cellClass = 'duplicate-cell';
         cellInfo.isInValid = true;
@@ -837,6 +901,14 @@ export default {
       } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
         cellClass = 'judgementresult-not-ok';
         cellInfo.isInValid = true;
+      } else if (!isSingleShop) {
+        cellClass = 'multiple-shop';
+        cellInfo.isInValid = true;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Scanned Cell in different shop',
+        });
       } else if (multipleBatch > this.maxBatches) {
         cellClass = 'multiple-batches';
         cellInfo.isInValid = true;
