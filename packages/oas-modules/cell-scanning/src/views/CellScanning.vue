@@ -175,7 +175,7 @@ export default {
         font-weight: bold;
         font-size: 26px;
       }`,
-      dayThreshold: 100,
+      dayThreshold: 10,
       maxBatches: 3,
     };
   },
