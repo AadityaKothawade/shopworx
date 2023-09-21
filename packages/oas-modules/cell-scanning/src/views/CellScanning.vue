@@ -680,8 +680,8 @@ export default {
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
-        const totalBatch = this.batchList || {};
-        const totalShop = this.shopList || {};
+        let totalBatch = this.batchList || {};
+        let totalShop = this.shopList || {};
         if (record._id) {
           const currentCell = {
             _id: record._id,
@@ -702,6 +702,8 @@ export default {
           };
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
+          totalBatch = {};
+          totalShop = {};
           for (let i = 0; i < cellScaningListCopy.length; i += 1) {
             if (cellScaningListCopy[i].batchno !== undefined) {
               totalBatch[cellScaningListCopy[i].batchno] = {};
@@ -865,16 +867,18 @@ export default {
     },
     priority(cellInfo, totalBatch = [], totalShop = []) {
       let cellClass = '';
-      let multipleBatch = cellInfo.multipleBatches;
+      const multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
       const batchList = Object.keys(totalBatch);
       const shopList = Object.keys(totalShop);
-      for (let i = 0; i < this.maxBatches && i < batchList.length; i += 1) {
+      console.log(batchList);
+      /* for (let i = 0; i < this.maxBatches && i < batchList.length; i += 1) {
         if (batchList[i] === cellInfo.batchno) {
           multipleBatch = this.maxBatches - 1;
           break;
         }
       }
+      */
       let isSingleShop = true;
       if (shopList.length > 1) {
         isSingleShop = false;
