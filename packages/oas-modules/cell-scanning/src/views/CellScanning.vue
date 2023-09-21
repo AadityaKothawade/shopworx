@@ -344,7 +344,7 @@ export default {
             end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
           };
         }
-        if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'shop') {
+        if (barcodeDefinationParam[i].barcodetype === 'Cell' && barcodeDefinationParam[i].name === 'plant') {
           this.shopPosition = {
             start: barcodeDefinationParam[i].position,
             end: +barcodeDefinationParam[i].position + +barcodeDefinationParam[i].size,
@@ -892,7 +892,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'Scanned Cell in different shop',
+          message: 'Plant code is not matched',
         });
       } else if (cellInfo.isDuplicateCell) {
         cellClass = 'duplicate-cell';
@@ -905,14 +905,6 @@ export default {
       } else if (cellInfo._id && cellInfo.judgementresult !== 'OK') {
         cellClass = 'judgementresult-not-ok';
         cellInfo.isInValid = true;
-      } else if (!isSingleShop) {
-        cellClass = 'multiple-shop';
-        cellInfo.isInValid = true;
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: 'Scanned Cell in different shop',
-        });
       } else if (multipleBatch > this.maxBatches) {
         cellClass = 'multiple-batches';
         cellInfo.isInValid = true;
