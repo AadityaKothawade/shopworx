@@ -167,6 +167,7 @@ export default {
           this.availableQuantity = parseInt(this.previousGrindingRecord.requirementquantity, 10);
           this.issuedQuantity = parseInt(this.previousGrindingRecord.materialrecieved, 10);
           this.balancedQuantity = parseInt(this.previousGrindingRecord.balancequantity, 10);
+          this.productionMaterial = parseInt(this.previousGrindingRecord.balancequantity, 10);
           this.finished = true;
         } else {
           this.finished = false;

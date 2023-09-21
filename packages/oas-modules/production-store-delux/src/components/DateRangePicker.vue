@@ -85,8 +85,11 @@ export default {
           this.dates = [start, end];
         }
         this.setDateRange([start, end]);
-        await this.fetchPlans();
-        this.$emit('setPlanslist');
+        const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+        if (machineDetails.machinename === 'Store') {
+          await this.fetchPlans();
+          this.$emit('setPlanslist');
+        }
       }
       this.$refs.menu.save(this.dates);
     },

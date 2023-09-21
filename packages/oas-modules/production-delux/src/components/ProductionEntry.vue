@@ -415,6 +415,13 @@ export default {
             if (machineData.machinename === 'Assembly') {
               payload.producedquantity = 0;
               payload.rejectedquantity = 0;
+              payload.producedfgquantity = 0;
+              payload.rejectedfgquantity = 0;
+              payload.balancefgquantity = parseInt(this.previousGrindingRecord.fgquantity, 10);
+            }
+            if (machineData.machinename === 'Inner Output' || machineData.machinename === 'Outer Output') {
+              payload.planstatus = 'inProgress';
+              payload.isrejectionentered = false;
             }
             payload.stagename = machineData.machinename;
             payload.sequence = machineData.sequence;
@@ -423,6 +430,13 @@ export default {
             if (machineInfo.machinename === 'Assembly') {
               payload.producedquantity = 0;
               payload.rejectedquantity = 0;
+              payload.producedfgquantity = 0;
+              payload.rejectedfgquantity = 0;
+              payload.balancefgquantity = parseInt(this.previousGrindingRecord.fgquantity, 10);
+            }
+            if (machineInfo.machinename === 'Inner Output' || machineInfo.machinename === 'Outer Output') {
+              payload.planstatus = 'inProgress';
+              payload.isrejectionentered = false;
             }
             payload.stagename = machineInfo.machinename;
             payload.sequence = machineInfo.sequence;
@@ -462,16 +476,22 @@ export default {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
       if (isValidQRCode) {
         this.fetching = true;
+        const { machinename } = this.machineDetails;
         const records = await this.fetchProductionOrder({
           productionorderno: this.selectedProductionOrder.productionorderno,
           materialnumber: this.selectedProductionOrder.materialnumber,
           batchnumber: this.selectedProductionOrder.batchnumber,
           dispatchedquantity: this.selectedProductionOrder.materialrecieved,
+          stagename: machinename,
+          linename: this.selectedProductionOrder.linename,
         });
+        console.log('rec', records);
         const findQrCodeIndex = records.findIndex((obj) => (obj.semifinishedbarcode
           === this.scanQrCode || obj.binbarcode === this.scanQrCode)
           && obj.materialrecieved === this.selectedProductionOrder.materialrecieved
+          && obj.semifinishedbarcode === this.selectedProductionOrder.semifinishedbarcode
           && obj.balancequantity !== 0);
+        console.log('findQrCodeIndex', findQrCodeIndex);
         if (findQrCodeIndex >= 0) {
           this.isValidQrCode = true;
         } else {

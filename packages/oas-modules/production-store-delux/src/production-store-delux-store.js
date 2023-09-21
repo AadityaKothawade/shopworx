@@ -73,7 +73,7 @@ export default ({
       start = +start.split('-').join('');
       end = +end.split('-').join('');
       if (!query) {
-        query = `?query=scheduleddate>=${start}%26%26scheduleddate<=${end}`;
+        query = `?query=scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=productionorderno==1`;
       }
       const records = await dispatch(
         'element/getRecords',

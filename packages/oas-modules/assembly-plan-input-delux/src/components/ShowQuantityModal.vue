@@ -83,7 +83,7 @@
         </v-card-text>
       </div>
       <div v-if="selectedProductionData && selectedProductionData.batchtype === 'MB'">
-        <div v-for="(item, index) in allGenratedMBData" :key="index">
+        <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
             <v-row class="mt-4">
                 <v-col cols="12">
@@ -219,12 +219,15 @@ export default {
       nextMachines: [],
       multipleBatches: [],
       allGenratedMBData: [],
+      allDisplayRecords: [],
     };
   },
   props: {
     showModal: Boolean,
     selectedProductionData: Object,
     generatedBatchesOfMB: Array,
+    desplaybatchrecord: Array,
+    allgeneratedbatches: Array,
     outputQuantity: Number,
   },
   computed: {
@@ -253,10 +256,11 @@ export default {
           this.generatedbatchcode.push(this.batchcode);
         }
         this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode,
-          this.selectedProductionData.batchtype);
+          this.selectedProductionData.batchtype, null);
         this.dialogVisible = false;
       } else {
-        this.$emit('quantity-selected', null, null, this.allGenratedMBData, this.selectedProductionData.batchtype);
+        this.$emit('quantity-selected', null, null, this.allGenratedMBData, this.selectedProductionData.batchtype,
+          this.allDisplayRecords);
         this.dialogVisible = false;
       }
     },
@@ -304,34 +308,11 @@ export default {
           this.alert.show = false;
         }
         if (this.selectedProductionData.batchtype === 'MB') {
-          if (this.generatedBatchesOfMB && this.generatedBatchesOfMB.length) {
-            const currentyear = new Date().getFullYear();
-            const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
-            console.log('month', currentyear, currentmonth);
-            const yearDetails = await this.fetchYearDetails(currentyear);
-            const monthDetails = await this.fetchMonthDetails(currentmonth);
-            const latestBatchCode = await this.fetchLatestBarcode();
-            let currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
-            const increment = true;
-            const allGeneratedMBRecords = [];
-            for (let index = 0; index < this.generatedBatchesOfMB.length; index += 1) {
-              const element = this.generatedBatchesOfMB[index];
-              const batchcode = this.generateBatchCodes(currentCode, increment);
-              currentCode = batchcode;
-              for (let k = 0; k < element.length; k += 1) {
-                const element1 = element[k];
-                const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-                console.log('batch', batchcode);
-                element1.batchcode = { barcode: generatedCode, id: latestBatchCode._id };
-                element1.binQuantity = 0;
-                element1.quantBinPer = 0;
-                element1.updatedQuantity = element1.sumProduced;
-                allGeneratedMBRecords.push(element1);
-              }
-            }
-            console.log('generatedbatch', this.generatedBatchesOfMB);
-            this.allGenratedMBData = allGeneratedMBRecords;
-            console.log('allGeneratedMBRecords', allGeneratedMBRecords);
+          if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
+            console.log('allDataToPush', this.desplaybatchrecord);
+            this.allDisplayRecords = this.desplaybatchrecord;
+            console.log('allgeneratedbatches', this.allgeneratedbatches);
+            this.allGenratedMBData = this.allgeneratedbatches;
             this.dialogVisible = true;
             this.submitted = false;
             this.alert.show = false;

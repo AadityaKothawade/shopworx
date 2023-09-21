@@ -12,5 +12,9 @@
   "binPallets": "No of Pallets",
   "quantBinPer": "Quantity per Pallet",
   "batchCode": "Batch Code",
-  "balanceQuantity": "Balance Quantity"
+  "balanceQuantity": "Balance Quantity",
+  "materialDescription": "Component:",
+  "batchNumber": "Batch:",
+  "proquantity": "Quantity:",
+  "productionorderno": "Production Order No:"
 }

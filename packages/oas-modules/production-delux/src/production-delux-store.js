@@ -40,12 +40,14 @@ export default ({
       materialnumber,
       batchnumber,
       dispatchedquantity,
+      stagename,
+      linename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}`,
+          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}%26%26stagename=="${stagename}"%26%26linename=="${linename}"`,
         },
         { root: true },
       );

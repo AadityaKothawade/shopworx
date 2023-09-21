@@ -150,7 +150,7 @@ export default {
     },
     {
       text: this.$t('producedQuantity'),
-      value: 'producedquantity',
+      value: 'producedfgquantity',
       sortable: true,
     },
     {
@@ -160,7 +160,7 @@ export default {
     },
     {
       text: this.$t('balanceQuantity'),
-      value: 'balancequantity',
+      value: 'balancefgquantity',
       sortable: true,
     },
     {

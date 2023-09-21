@@ -50,13 +50,32 @@ export default ({
       return [];
     },
     fetchPackingDetails: async ({ dispatch }, {
-      productionorderno, stagename,
+      productionorderno, fgcode, stagename,
     }) => {
+      console.log('payload', productionorderno, fgcode, stagename);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchPackingDetailsByBatchcode: async ({ dispatch }, {
+      productionorderno, fgcode, stagename, batchcode,
+    }) => {
+      console.log('payload', productionorderno, fgcode, stagename);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'assemblyproduction',
+          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -106,17 +125,17 @@ export default ({
           const {
             productionorderno,
             fgcode,
-            producedquantity,
-            rejectedquantity,
-            balancequantity,
-            materialdescription,
+            producedfgquantity,
+            rejectedfgquantity,
+            balancefgquantity,
             batchtype,
           } = item;
           const key = `${productionorderno}-${batchtype}-${fgcode}`;
           if (uniqueArray[key]) {
             // If the combination already exists, add the quantity to the existing sum
-            uniqueArray[key].rejectedquantity += rejectedquantity;
-            uniqueArray[key].balancequantity += balancequantity;
+            uniqueArray[key].rejectedfgquantity = parseInt(rejectedfgquantity, 10);
+            uniqueArray[key].producedfgquantity = parseInt(producedfgquantity, 10);
+            uniqueArray[key].balancefgquantity = parseInt(balancefgquantity, 10);
           } else {
             // If it's a new combination, create a new entry
             uniqueArray[key] = {
@@ -125,16 +144,16 @@ export default ({
               totalMaterialProducedQuantities: {},
             };
           }
-          if (!uniqueArray[key].totalMaterialProducedQuantities[materialdescription]) {
-            uniqueArray[key]
-              .totalMaterialProducedQuantities[materialdescription] = 0;
-          }
-          console.log('log', uniqueArray[key].totalMaterialProducedQuantities);
-          uniqueArray[key].totalMaterialProducedQuantities[materialdescription]
-            += producedquantity;
-          uniqueArray[key].producedquantity = Object.values(
-            uniqueArray[key].totalMaterialProducedQuantities,
-          ).reduce((sum, value) => sum + value, 0);
+          // if (!uniqueArray[key].totalMaterialProducedQuantities[materialdescription]) {
+          //   uniqueArray[key]
+          //     .totalMaterialProducedQuantities[materialdescription] = 0;
+          // }
+          // console.log('log', uniqueArray[key].totalMaterialProducedQuantities);
+          // uniqueArray[key].totalMaterialProducedQuantities[materialdescription]
+          //   += producedfgquantity;
+          // uniqueArray[key].producedfgquantity = Object.values(
+          //   uniqueArray[key].totalMaterialProducedQuantities,
+          // ).reduce((sum, value) => sum + value, 0);
         });
         // Convert the object values to an array to get the desired result
         const uniqueArrayResult = Object.values(uniqueArray);

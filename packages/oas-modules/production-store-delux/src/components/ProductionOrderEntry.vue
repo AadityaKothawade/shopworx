@@ -473,6 +473,12 @@ export default {
           width: '15%',
         },
         {
+          text: 'FG Quantity',
+          value: 'fgquantity',
+          sortable: false,
+          width: '15%',
+        },
+        {
           text: 'Total Quantity',
           value: 'requirementquantity',
           sortable: false,
@@ -596,17 +602,7 @@ export default {
       this.loading = true;
       console.log('bins', binsValues);
       if (this.productionorder && this.noofbins) {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        let mm = today.getMonth() + 1; // Months start at 0!
-        let dd = today.getDate();
-        if (dd < 10) {
-          dd = String(dd).padStart(2, '0');
-        }
-        if (mm < 10) {
-          mm = String(mm).padStart(2, '0');
-        }
-        const formattedToday = yyyy.toString() + mm.toString() + dd.toString();
+        const formattedToday = new Date().getTime();
         const listOfBarcodes = [];
         const payload = [];
         const listOfBarcodeData = [];
@@ -658,6 +654,9 @@ export default {
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
+                producedfgquantity: 0,
+                rejectedfgquantity: 0,
+                balancefgquantity: parseInt(this.selectedProductionOrder.fgquantity, 10),
                 batchtype: this.selectedProductionOrder.ordertype,
                 balancequantity: parseInt(element.materialIssuedQuantity, 10),
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
@@ -671,8 +670,9 @@ export default {
                 rejectedquantity: 0,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 assetid: 10,
-                binbarcode: barcode,
+                binbarcode: semiFinishedBarcode,
                 semifinishedbarcode: semiFinishedBarcode,
+                bomquantity: this.selectedProductionOrder.bomquantity,
               });
             } else {
               listOfBarcodes.push(barcode);
@@ -708,6 +708,9 @@ export default {
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
+                producedfgquantity: 0,
+                rejectedfgquantity: 0,
+                balancefgquantity: parseInt(this.selectedProductionOrder.fgquantity, 10),
                 batchtype: this.selectedProductionOrder.ordertype,
                 materialrecieved: parseInt(element.materialIssuedQuantity, 10),
                 producedquantity: parseInt(element.materialIssuedQuantity, 10),
@@ -719,6 +722,7 @@ export default {
                 planstatus: 'notStarted',
                 balancequantity: parseInt(element.materialIssuedQuantity, 10),
                 assetid: 10,
+                bomquantity: this.selectedProductionOrder.bomquantity,
               });
             }
           }
