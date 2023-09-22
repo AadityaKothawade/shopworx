@@ -175,7 +175,7 @@ export default {
         font-weight: bold;
         font-size: 26px;
       }`,
-      dayThreshold: 10,
+      dayThreshold: 100,
       maxBatches: 3,
     };
   },
@@ -230,13 +230,16 @@ export default {
       this.batchList = {};
       this.shopList = {};
       this.lastScanBatchNos = {};
+      this.lastScanYearMonth = {};
       this.lastScanShops = {};
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
       for (let b = 0; b < this.lastScannedCell.length; b += 1) {
         const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
         const newShop = this.lastScannedCell[b].cellbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
+        const freezeYearMonth = this.lastScannedCell[b].cellbarcode.slice((this.shopPosition.end || 14), (this.batchPosition.start || 16));
         // this.batchList[newBatch] = {};
+        this.lastScanYearMonth[freezeYearMonth] = {};
         this.lastScanBatchNos[newBatch] = {};
         // this.shopList[newShop] = {};
         this.lastScanShops[newShop] = {};
@@ -295,6 +298,7 @@ export default {
           this.batchList = {};
           this.shopList = {};
           this.lastScanBatchNos = {};
+          this.lastScanYearMonth = {};
           this.lastScanShops = {};
           this.cellbarcodeList = [];
         } else {
@@ -647,6 +651,12 @@ export default {
         // errorMessage = 'INVALID_BATCH';
       } else if (!cell.isValidGear) {
         errorMessage = 'INVALID_GEAR';
+      } else if (!cell.isValidBatch) {
+        errorMessage = 'INVALID_BATCH';
+      } else if (!cell.isValidShop) {
+        errorMessage = 'INVALID_CELLPLANT';
+      } else if (!cell.isValidYearMonth) {
+        errorMessage = 'INVALID_CELLYEARMONTH';
       }
       if (errorMessage !== null) {
         this.setAlert({
@@ -677,11 +687,17 @@ export default {
         const shopDetails = this.validateShop(index,
           cellScaningListCopy,
           value);
+        // Added Cell Year Month validation
+        const freezYearMonth = this.validateYearMonth(index,
+          cellScaningListCopy,
+          value);
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
         let totalBatch = this.batchList || {};
         let totalShop = this.shopList || {};
+        // Added Cell Year Month validation
+        let totalCellYearMonth = this.cellYearMonthList || {};
         if (record._id) {
           const currentCell = {
             _id: record._id,
@@ -699,11 +715,16 @@ export default {
             batchno: batchDetails.newBatch,
             isValidShop: shopDetails.isValid,
             shop: shopDetails.newShop,
+            isValidYearMonth: freezYearMonth.isValid,
+            cellyearmonth: freezYearMonth.newYearMonth,
           };
+          // above Added Cell Year Month validation
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
           totalBatch = {};
           totalShop = {};
+          // Added Cell Year Month validation
+          totalCellYearMonth = {};
           for (let i = 0; i < cellScaningListCopy.length; i += 1) {
             if (cellScaningListCopy[i].batchno !== undefined) {
               totalBatch[cellScaningListCopy[i].batchno] = {};
@@ -711,18 +732,27 @@ export default {
             if (cellScaningListCopy[i].shop !== undefined) {
               totalShop[cellScaningListCopy[i].shop] = {};
             }
+            // Added Cell Year Month validation
+            if (cellScaningListCopy[i].cellyearmonth !== undefined) {
+              totalCellYearMonth[cellScaningListCopy[i].cellyearmonth] = {};
+            }
             if (i !== index && cellScaningListCopy[index].cellBarcode === cellScaningListCopy[i].cellBarcode) {
               cellScaningListCopy[index].isDuplicateCell = true;
             }
           }
           this.batchList = totalBatch;
           this.shopList = totalShop;
+          // Added Cell Year Month validation
+          this.cellYearMonthList = totalCellYearMonth;
           const allBatchs = { ...this.lastScanBatchNos, ...totalBatch };
           const allShops = { ...this.lastScanShops, ...totalShop };
+          // Added Cell Year Month validation
+          const allCellYearMonth = { ...this.lastScanYearMonth, ...totalCellYearMonth };
           // check duplicate cell in all cell of current battery pack
           cellScaningListCopy[index].isDuplicateCell = cellScaningListCopy[index].isDuplicateCell ? true : this.cellbarcodeList.includes(cellScaningListCopy[index].cellBarcode);
           currentCell.multipleBatches = Object.keys(allBatchs).length;
-          currentCell.colorCode = this.priority(currentCell, allBatchs, allShops);
+          // Added Cell Year Month validation
+          currentCell.colorCode = this.priority(currentCell, allBatchs, allShops, allCellYearMonth);
           cellScaningListCopy[index].cellscantime = new Date().valueOf();
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
         } else {
@@ -847,6 +877,18 @@ export default {
       if (!firstCell.gear) return false;
       return firstCell.gear === gear;
     },
+    // Added Cell Year Month validation
+    validateYearMonth(index, cellScaningList, barcode) {
+      if (!barcode) return {};
+      if (!this.firstCellDetails.gear && index === 0) {
+        return { isValid: true, newYearMonth: barcode.slice((this.shopPosition.end || 14), (this.batchPosition.start || 16)) };
+      }
+      const firstCell = this.firstCellDetails.gear ? this.firstCellDetails : { ...cellScaningList[0], cellbarcode: cellScaningList[0].cellBarcode };
+      if (!firstCell) return false;
+      const validYearMonth = firstCell.cellbarcode.slice((this.shopPosition.end || 14), (this.batchPosition.start || 16));
+      const newYearMonth = barcode.slice((this.shopPosition.end || 14), (this.batchPosition.start || 16));
+      return { isValid: validYearMonth === newYearMonth, newYearMonth };
+    },
     validateShop(index, cellScaningList, barcode) {
       if (!barcode) return {};
       if (!this.firstCellDetails.gear && index === 0) return { isValid: true, newShop: barcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14)) };
@@ -865,7 +907,7 @@ export default {
       const newBatch = barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    priority(cellInfo, totalBatch = [], totalShop = []) {
+    priority(cellInfo, totalBatch = {}, totalShop = {}, allCellYearMonth = {}) {
       let cellClass = '';
       const multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
@@ -883,6 +925,11 @@ export default {
       if (shopList.length > 1) {
         isSingleShop = false;
       }
+      // Added Cell Year Month validation
+      let isYearMonth = true;
+      if (Object.keys(allCellYearMonth).length > 1) {
+        isYearMonth = false;
+      }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
@@ -892,7 +939,16 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'Plant code is not matched',
+          message: 'Cell Plantcode is not matched',
+        });
+      } else if (!isYearMonth) {
+        // Added Cell Year Month validation
+        cellClass = 'multiple-yearmonth';
+        cellInfo.isInValid = true;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Cell YearMonth is not matched',
         });
       } else if (cellInfo.isDuplicateCell) {
         cellClass = 'duplicate-cell';
