@@ -201,23 +201,21 @@ import { mapActions, mapState } from 'vuex';
 export default {
   data() {
     return {
-      submitted: false,
-      dialogVisible: false,
-      availableQuantity: 0,
-      balanceQuantity: 0,
       alert: {
         show: false,
         text: '',
         type: '',
       },
+      submitted: false,
+      dialogVisible: false,
+      availableQuantity: 0,
+      balanceQuantity: 0,
       generatedbatchcode: [],
       batchcode: {},
       binQuantity: 0,
       outQuantity: 0,
       quantBinPer: 0,
-      batchCodesData: [],
       nextMachines: [],
-      multipleBatches: [],
       allGenratedMBData: [],
       allDisplayRecords: [],
     };
@@ -233,9 +231,9 @@ export default {
   computed: {
     ...mapState('assemblyplaninput', ['machineDetails']),
   },
-  beforeDestroy() {
-    this.submitted = false;
-  },
+  // beforeDestroy() {
+  //   this.submitted = false;
+  // },
   watch: {
     outQuantity() {
       this.validForm();
@@ -255,7 +253,7 @@ export default {
         for (let index = 0; index < this.binQuantity; index += 1) {
           this.generatedbatchcode.push(this.batchcode);
         }
-        this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode,
+        this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode, null,
           this.selectedProductionData.batchtype, null);
         this.dialogVisible = false;
       } else {
@@ -267,41 +265,56 @@ export default {
     validateBatch(item, index) {
       console.log('iitem', item, index);
     },
+    clearData() {
+      this.allDisplayRecords = [];
+      this.allGenratedMBData = [];
+      this.allgeneratedbatches = [];
+      this.generatedbatchcode = [];
+      this.submitted = false;
+      this.dialogVisible = false;
+      this.availableQuantity = 0;
+      this.balanceQuantity = 0;
+      this.batchcode = {};
+      this.binQuantity = 0;
+      this.outQuantity = 0;
+      this.quantBinPer = 0;
+    },
     async openDialog() {
-      console.log('selectedProductionData', this.selectedProductionData);
+      // console.log('selectedProductionData', this.selectedProductionData);
       if (Object.keys(this.selectedProductionData).length > 0) {
         if (this.selectedProductionData.batchtype === 'SB') {
           const currentyear = new Date().getFullYear();
           const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
-          console.log('month', currentyear, currentmonth);
+          // console.log('month', currentyear, currentmonth);
           const yearDetails = await this.fetchYearDetails(currentyear);
           const monthDetails = await this.fetchMonthDetails(currentmonth);
           let currentCode = '';
           let increment = false;
           const { sequence } = this.machineDetails;
           const nextMachine = await this.fetchNextMachine(sequence + 1);
-          console.log('nextMachine', nextMachine);
+          // console.log('nextMachine', nextMachine);
           this.nextMachines = nextMachine;
           const getPreviousPackageRecords = await this.fetchPackingDetails({
             productionorderno: this.selectedProductionData.productionorderno,
+            fgcode: this.selectedProductionData.fgcode,
             stagename: nextMachine[0].machinename,
           });
-          if (getPreviousPackageRecords && getPreviousPackageRecords.length) {
-            currentCode = getPreviousPackageRecords[0].semifinishedbarcode.substr(2, 5);
+          // console.log('getPreviousPackageRecords', getPreviousPackageRecords);
+          if (getPreviousPackageRecords && Object.keys(getPreviousPackageRecords).length) {
+            currentCode = getPreviousPackageRecords.semifinishedbarcode.substr(2, 5);
             increment = false;
             const batchcode = this.generateBatchCodes(currentCode, increment);
             const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-            this.batchcode = generatedCode;
+            this.batchcode = { barcode: generatedCode, id: null, update: false };
           } else {
             const latestBatchCode = await this.fetchLatestBarcode();
             currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
             increment = true;
             const batchcode = this.generateBatchCodes(currentCode, increment);
             const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-            console.log('batch');
-            this.batchcode = { barcode: generatedCode, id: latestBatchCode._id };
+            this.batchcode = { barcode: generatedCode, id: latestBatchCode._id, update: true };
           }
-          console.log('year', yearDetails, monthDetails, this.generatedbatchcode);
+          // console.log('year', yearDetails, monthDetails, this.generatedbatchcode);
           this.outQuantity = parseInt(this.outputQuantity, 10);
           this.dialogVisible = true;
           this.submitted = true;
@@ -309,9 +322,9 @@ export default {
         }
         if (this.selectedProductionData.batchtype === 'MB') {
           if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
-            console.log('allDataToPush', this.desplaybatchrecord);
+            // console.log('allDataToPush', this.desplaybatchrecord);
             this.allDisplayRecords = this.desplaybatchrecord;
-            console.log('allgeneratedbatches', this.allgeneratedbatches);
+            // console.log('allgeneratedbatches', this.allgeneratedbatches);
             this.allGenratedMBData = this.allgeneratedbatches;
             this.dialogVisible = true;
             this.submitted = false;
@@ -350,7 +363,7 @@ export default {
           if (parseInt(this.outQuantity, 10) <= parseInt(this.outputQuantity, 10)) {
             const calculatequantity = parseInt(this.binQuantity, 10)
               * parseInt(this.quantBinPer, 10);
-            console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
+            // console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
             if (calculatequantity === parseInt(this.outQuantity, 10)) {
               this.submitted = false;
               this.alert.show = false;

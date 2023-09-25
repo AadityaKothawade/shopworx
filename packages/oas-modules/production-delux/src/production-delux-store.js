@@ -163,13 +163,14 @@ export default ({
       return putParameter;
     },
     fetchProductionByDetails: async ({ dispatch }, {
-      productionorderno, batchnumber, materialnumber, stagename,
+      productionorderno, batchnumber, materialnumber, stagename, linename, materialrecieved,
+      semifinishedbarcode,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno==${productionorderno}%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"%26%26materialrecieved==${materialrecieved}%26%26linename=="${linename}"%26%26semifinishedbarcode=="${semifinishedbarcode}"`,
         },
         { root: true },
       );

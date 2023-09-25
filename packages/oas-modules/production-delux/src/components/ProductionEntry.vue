@@ -234,7 +234,10 @@ export default {
         productionorderno: this.selectedProductionOrder.productionorderno,
         batchnumber: this.selectedProductionOrder.batchnumber,
         materialnumber: this.selectedProductionOrder.materialnumber,
+        materialrecieved: this.selectedProductionOrder.materialrecieved,
+        linename: this.selectedProductionOrder.linename,
         stagename: machinename,
+        semifinishedbarcode: this.selectedProductionOrder.semifinishedbarcode,
       });
       if (findRecordOfGrindings && findRecordOfGrindings.length) {
         const filterdata = findRecordOfGrindings.filter((obj) => obj.isrejectionentered === false);
@@ -402,6 +405,7 @@ export default {
             fgquantity: this.previousGrindingRecord.fgquantity,
             materialrecieved: producedQuantity,
             producedquantity: producedQuantity,
+            bomquantity: this.previousGrindingRecord.bomquantity,
             rejectedquantity: 0,
             binbarcode: this.previousGrindingRecord.binbarcode,
             startTime: 0,
