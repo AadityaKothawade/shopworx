@@ -691,7 +691,12 @@ export default {
       const processMaterials = [];
       for (let i = 0; i < this.allPartsData.length; i += 1) {
         const record = this.allPartsData[i];
-        const { materialdescription, batchnumber, sumScanned } = record;
+        const {
+          materialdescription,
+          batchnumber,
+          sumScanned,
+          bomquantity,
+        } = record;
         if (sumScanned > 0) {
           if (!batches[materialdescription]) {
             batches[materialdescription] = {};
@@ -702,6 +707,7 @@ export default {
           }
           if (outputQuantity > 0 && processMaterials.indexOf(materialdescription) === -1) {
             batches[materialdescription][batchnumber] += outputQuantity;
+            batches[materialdescription][bomquantity] = bomquantity;
             this.allPartsData[i].sumScanned -= outputQuantity;
             processMaterials.push(materialdescription);
           }
@@ -727,21 +733,26 @@ export default {
       for (let i = 0; i < batchKeys.length; i += 1) {
         const batchKey = batchKeys[i];
         const batch = this.finalBatches[batchKey];
+        console.log('batch', batch);
         // Filter material descriptions based on bomComponentKeys
         const filteredMaterialDescriptions = Object.keys(batch)
           .filter((materialdescription) => bomComponentKeys
             .includes(materialdescription));
+        console.log('filteredMaterialDescriptions', filteredMaterialDescriptions);
         if (bomComponentKeys.every((key) => filteredMaterialDescriptions.includes(key))) {
           // Generate records for each material description
           const generatedRecords = filteredMaterialDescriptions.map((materialdescription) => {
             const batchInfo = batch[materialdescription];
+            console.log('batchInfo', batchInfo);
             const batchNumbers = Object.keys(batchInfo);
             // Assuming there's only one batch number per material description
-            const batchnumber = batchNumbers[0];
-            const sumScanned = batchInfo[batchnumber];
+            const batchnumber = batchNumbers[1];
+            const bomquantity = batchNumbers[0];
+            const sumScanned = (batchInfo[batchnumber] * parseInt(bomquantity, 10));
             return {
               materialdescription,
               batchnumber,
+              bomquantity,
               sumScanned,
             };
             // Filter out material descriptions with multiple batch numbers
@@ -750,6 +761,7 @@ export default {
           this.generatedRecords.push(generatedRecords);
         }
       }
+      console.log('generatedRecords', this.generatedRecords);
       if (this.generatedRecords && this.generatedRecords.length) {
         const currentyear = new Date().getFullYear();
         const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
@@ -931,12 +943,10 @@ export default {
     },
     clear() {
       this.scanQrCode = '';
-      this.materialTypeQuantity = [];
       this.assemblyParts = [];
       this.materialTypeQuantity = [];
       this.allPartsData = [];
       this.listOfAllParts = [];
-      this.assemblyParts = [];
       this.latestBarcodeData = [];
       this.scannedCount = 0;
       this.generatedRecords = [];
@@ -1137,8 +1147,8 @@ export default {
             productionorderno: element.productionorderno,
             fgcode: element.fgcode,
             fgquantity: element.fgquantity,
-            materialrecieved: parseInt(outQuantity, 10),
-            producedquantity: parseInt(outQuantity, 10),
+            materialrecieved: parseInt(outQuantity, 10) * element.bomquantity,
+            producedquantity: parseInt(outQuantity, 10) * element.bomquantity,
             rejectedquantity: 0,
             binbarcode: element.binbarcode,
             startTime: 0,
@@ -1146,7 +1156,7 @@ export default {
             batchtype: element.batchtype,
             semifinishedbarcode: generatedbarcode[0].barcode,
             planstatus: 'notStarted',
-            balancequantity: parseInt(outQuantity, 10),
+            balancequantity: parseInt(outQuantity, 10) * element.bomquantity,
             assetid: 10,
           };
           allPayloadObjects.push(payload);
@@ -1154,7 +1164,8 @@ export default {
         const remainingQuantity = [];
         this.materialTypeQuantity.forEach((obj) => {
           remainingQuantity.push({
-            [obj.materialdescription]: parseInt(outQuantity, 10),
+            [obj.materialdescription]: (parseInt(outQuantity, 10)
+            * parseInt([obj.bomquantity], 10)),
           });
         });
         const remainingToSubtract = Object.assign(...remainingQuantity, {});
@@ -1202,6 +1213,10 @@ export default {
           };
           updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
         }
+        // console.log('allPayloadObjects', allPayloadObjects);
+        // console.log('updateDataPayload', updateDataPayload);
+        // console.log('listOfBarcodeData', listOfBarcodeData);
+        // console.log('updateLatestBarcode', updateLatestBarcode);
         if ((allPayloadObjects && updateDataPayload) || (updateLatestBarcode)) {
           const createPackageRecord = await this.createBulkRecords(allPayloadObjects);
           const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
@@ -1253,7 +1268,8 @@ export default {
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
                 materialrecieved: parseInt(modalDetails[findModalQuantity].sumScanned, 10),
-                producedquantity: parseInt(modalDetails[findModalQuantity].updatedQuantity, 10),
+                producedquantity: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
+                  * parseInt(element.bomquantity, 10)),
                 rejectedquantity: 0,
                 binbarcode: this.selectedProductionOrder.binbarcode,
                 startTime: 0,
@@ -1261,20 +1277,24 @@ export default {
                 semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
                 planstatus: 'notStarted',
                 balancequantity: parseInt(modalDetails[findModalQuantity].sumScanned, 10)
-                  - parseInt(modalDetails[findModalQuantity].updatedQuantity, 10),
+                  - (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
+                  * parseInt(element.bomquantity, 10)),
                 assetid: 10,
               };
               packagingRecords.push(payload);
               element.updatedQuantity = parseInt(modalDetails[findModalQuantity]
-                .updatedQuantity, 10);
+                .updatedQuantity, 10) * parseInt(element.bomquantity, 10);
             }
           }
           const remainingQuantity = [];
           allGeneratedData.forEach((obj) => {
+            console.log('obj', obj);
             remainingQuantity.push({
-              [obj.materialdescription]: parseInt(sumBalanceQuantity, 10),
+              [obj.materialdescription]: (parseInt(sumBalanceQuantity, 10)
+                * parseInt([obj.bomquantity], 10)),
             });
           });
+          console.log('remainingQuantity', remainingQuantity);
           const remainingToSubtract = Object.assign(...remainingQuantity, {});
           for (let index1 = 0; index1 < this.allScannedParts.length; index1 += 1) {
             const element = this.allScannedParts[index1];
