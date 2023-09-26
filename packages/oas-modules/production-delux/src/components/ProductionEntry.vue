@@ -188,6 +188,151 @@
         ref="showQuantityRef"
         @close-popup="closePopup"
       />
+      <div id="print" class="d-none d-print-block">
+        <div v-for="(item, index) in latestBarcodeData"
+          :key="index">
+        <div class="qr">
+          <qr-code :text="item.binbarcode" :size=120 ></qr-code>
+        </div>
+        <div class="modulestring">
+          <table>
+            <th></th>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.productionorderno') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.productionorderno }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.batchnumber') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.batchnumber }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.reservationno') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.reservationnumber }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.fgcode') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.fgcode }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.fgquantity') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.fgquantity }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.producedQuantity') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.producedquantity }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.materialno') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.materialnumber }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.materialdescription') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.materialdescription }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.storagelocation') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.storagelocation }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.stagename') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.stagename }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('productionstore.linename') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.linename }}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
     </div>
   </div>
 </template>
@@ -199,6 +344,7 @@ import {
   mapGetters,
   mapMutations,
 } from 'vuex';
+import Printd from 'printd';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 
@@ -218,9 +364,37 @@ export default {
         text: '',
         type: '',
       },
+      latestBarcodeData: [],
       submitted: false,
       scanQrCode: '',
+      tableStyle: `
+      .br {
+        float: left;
+      }
+      .table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .qr {
+        float: right;
+        padding-right: 15px;
+        padding-top: 10px;
+      }
+      .custom-font-size {
+        font-size: 26px;
+        letter-spacing: 0.5px;
+      }
+      .modulestring {
+        float: left;
+        padding-left: 40px;
+        padding-top: 10px;
+        font-weight: bold;
+        font-size: 26px;
+      }`,
     };
+  },
+  mounted() {
+    this.print = new Printd();
   },
   components: {
     ShowQuantityModal,
@@ -376,12 +550,29 @@ export default {
               isrejectionentered: true,
             },
           };
+          const listOfBarcodeData = [];
           if (generatebarcode) {
             if (this.previousGrindingRecord.semifinishedbarcode.indexOf('2') === 0) {
               semiFinishedBarcode = `${barcodeprefix}${this.previousGrindingRecord.semifinishedbarcode.split('_')[0]}_${producedQuantity}`;
             } else {
               semiFinishedBarcode = `${barcodeprefix}${(this.previousGrindingRecord.semifinishedbarcode.substring(2)).split('_')[0]}_${producedQuantity}`;
             }
+            listOfBarcodeData.push({
+              linename: this.machineDetails.linename,
+              binbarcode: semiFinishedBarcode,
+              materialnumber: this.previousGrindingRecord.materialnumber,
+              productionorderno: this.previousGrindingRecord.productionorderno,
+              batchnumber: this.previousGrindingRecord.batchnumber,
+              requirementquantity: this.previousGrindingRecord.requirementquantity,
+              fgcode: this.previousGrindingRecord.fgcode,
+              fgquantity: this.previousGrindingRecord.fgquantity,
+              producedquantity: parseInt(producedQuantity, 10),
+              stagename: this.machineDetails.machinename,
+              reservationnumber: this.previousGrindingRecord.reservationnumber,
+              scheduleddate: this.previousGrindingRecord.scheduleddate,
+              materialdescription: this.previousGrindingRecord.materialdescription,
+              storagelocation: this.previousGrindingRecord.storagelocation,
+            });
           } else {
             semiFinishedBarcode = this.previousGrindingRecord.semifinishedbarcode;
           }
@@ -451,6 +642,7 @@ export default {
             const updateRecord = await this.updateRecord(updatePayload);
             if (createRecord && updateRecord) {
               if (generatebarcode) {
+                this.printDataOnSaveModule(listOfBarcodeData);
                 this.alert = {
                   show: true,
                   text: `${time}: Data saved successfully! New generated QR code is ${semiFinishedBarcode}`,
@@ -474,6 +666,18 @@ export default {
           }
         }
         this.loading = false;
+      }
+    },
+    async printDataOnSaveModule(barcodeArr, index = 0) {
+      if (barcodeArr.length > index) {
+        this.latestBarcodeData = [barcodeArr[index]];
+        setTimeout(() => {
+          this.print.print(document.getElementById('print'), [this.tableStyle]);
+        }, 500);
+        index += 1;
+        setTimeout(() => {
+          this.printDataOnSaveModule(barcodeArr, index);
+        }, 2000);
       }
     },
     async assignScanCode() {

@@ -17,6 +17,7 @@
     "storagelocation": "Storage Location",
     "scheduleddate": "Scheduled Date",
     "linename": "Line",
-    "stagename": "Stage"
+    "stagename": "Stage",
+    "producedQuantity": "Produced Quantity"
   }
 }
