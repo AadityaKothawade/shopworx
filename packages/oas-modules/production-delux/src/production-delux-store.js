@@ -47,7 +47,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}%26%26stagename=="${stagename}"%26%26linename=="${linename}"`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"%26%26materialrecieved==${dispatchedquantity}%26%26stagename=="${stagename}"%26%26linename=="${linename}"`,
         },
         { root: true },
       );
@@ -114,7 +114,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26materialnumber=="${materialnumber}"%26%26batchnumber=="${batchnumber}"`,
         },
         { root: true },
       );
@@ -170,7 +170,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"%26%26materialrecieved==${materialrecieved}%26%26linename=="${linename}"%26%26semifinishedbarcode=="${semifinishedbarcode}"`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26stagename=="${stagename}"%26%26materialrecieved==${materialrecieved}%26%26linename=="${linename}"%26%26semifinishedbarcode=="${semifinishedbarcode}"`,
         },
         { root: true },
       );

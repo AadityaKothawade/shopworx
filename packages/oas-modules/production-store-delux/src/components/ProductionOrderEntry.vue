@@ -17,6 +17,7 @@
                       <v-text-field
                         dense
                         outlined
+                        type="text"
                         v-model="productionorder"
                         ref="productInput"
                       ></v-text-field>
@@ -827,7 +828,7 @@ export default {
       if (this.sapproductionorderdata[index].balancequantity !== 0) {
         this.selectedProductionOrder = this.sapproductionorderdata[index];
         this.productionorder = this.selectedProductionOrder.productionorderno;
-        console.log('selected', this.selectedProductionOrder);
+        // console.log('selected', this.selectedProductionOrder);
         this.$refs.productInput.focus();
       }
     },

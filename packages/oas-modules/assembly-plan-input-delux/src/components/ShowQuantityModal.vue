@@ -264,6 +264,33 @@ export default {
     },
     validateBatch(item, index) {
       console.log('iitem', item, index);
+      if (parseInt(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0
+        && parseInt(item.quantBinPer, 10) > 0) {
+        if (parseInt(item.updatedQuantity, 10) <= parseInt(item.sumScanned, 10)) {
+          const calculatequantity = parseInt(item.binQuantity, 10)
+            * parseInt(item.quantBinPer, 10);
+          if (calculatequantity === parseInt(item.updatedQuantity, 10)) {
+            this.submitted = false;
+            this.alert.show = false;
+          } else {
+            this.submitted = true;
+            this.alert = {
+              show: true,
+              text: `Quantity per pallet is not equal to output quantity ${item.updatedQuantity}.`,
+              type: 'info',
+            };
+          }
+        } else {
+          this.submitted = true;
+          this.alert = {
+            show: true,
+            text: `Output quantity should be less than or equal to ${item.sumScanned}.`,
+            type: 'info',
+          };
+        }
+      } else {
+        this.submitted = true;
+      }
     },
     clearData() {
       this.allDisplayRecords = [];

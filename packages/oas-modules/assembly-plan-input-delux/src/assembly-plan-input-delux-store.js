@@ -39,7 +39,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno==${productionorderno}%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
         },
         { root: true },
       );
@@ -57,7 +57,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -75,7 +75,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno==${productionorderno}%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
