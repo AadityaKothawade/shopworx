@@ -175,7 +175,7 @@ export default {
         font-weight: bold;
         font-size: 26px;
       }`,
-      dayThreshold: 100,
+      dayThreshold: 10,
       maxBatches: 3,
     };
   },
@@ -948,7 +948,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'Cell YearMonth is not matched',
+          message: 'Cell Month is not matched',
         });
       } else if (cellInfo.isDuplicateCell) {
         cellClass = 'duplicate-cell';

@@ -220,14 +220,26 @@ export default {
       this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
-      const allLines = input.split('\n');
-      const lines = allLines.slice(2);
-      const header = lines[0].split(',');
-      const output = lines.slice(1).map((line) => {
-        const fields = line.split(',');
-        return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
-      });
-      this.validateAndUploadFileData(output, uploadedFile, selectedCanId);
+      if (selectedCanId === 'PS') {
+        const allLines = input.split('\n');
+        // considered data from 4th row for pyroswitch
+        const lines = allLines.slice(3);
+        const header = lines[0].split(',');
+        const output = lines.slice(1).map((line) => {
+          const fields = line.split(',');
+          return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+        });
+        this.validateAndUploadFileData(output, uploadedFile, selectedCanId, true);
+      } else {
+        const allLines = input.split('\n');
+        const lines = allLines.slice(2);
+        const header = lines[0].split(',');
+        const output = lines.slice(1).map((line) => {
+          const fields = line.split(',');
+          return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+        });
+        this.validateAndUploadFileData(output, uploadedFile, selectedCanId);
+      }
     },
     handleFileImport(uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
@@ -396,7 +408,7 @@ export default {
       }
       return apiStatus;
     },
-    async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
+    async validateAndUploadFileData(fileData, uploadedFile, selectedCanId, isPyro) {
       const file = uploadedFile.target.files[0];
       const canData = this.canMasterData[selectedCanId];
       const fileName = file.name.split('.')[0];
@@ -406,11 +418,20 @@ export default {
         }
         this.isEnableSave = true;
         const uploadData = {};
-        for (let index = 0; index < fileData.length; index += 1) {
-          const currentRow = fileData[index];
-          uploadData[currentRow.Name] = {};
-          uploadData[currentRow.Name].value = currentRow['Physical value'];
-          uploadData[currentRow.Name].description = currentRow.Description;
+        if (isPyro) {
+          const currentRow = fileData[0];
+          const key = 'CH1';
+          const valKey = 'Pyro Switch';
+          uploadData[valKey] = {};
+          uploadData[valKey].value = currentRow[key];
+          uploadData[valKey].description = currentRow[key] === 1 ? 'Fault' : 'No Fault';
+        } else {
+          for (let index = 0; index < fileData.length; index += 1) {
+            const currentRow = fileData[index];
+            uploadData[currentRow.Name] = {};
+            uploadData[currentRow.Name].value = currentRow['Physical value'];
+            uploadData[currentRow.Name].description = currentRow.Description;
+          }
         }
         const updatedCanMasterList = [];
         let isPassed = true;
