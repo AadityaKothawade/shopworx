@@ -83,7 +83,7 @@
                       clearable
                       filled
                       :label="$t('assemblyPlanningTaco.customer')"
-                      :items="customerList"
+                      :items="uniqueCustomerList"
                       item-text="customer"
                       item-value="customer"
                       :disabled="saving || !selectedVariant"
@@ -385,7 +385,7 @@ export default {
       plantCodeList: [],
       companyCodeList: [],
       stageCodeList: [],
-      customerList: [],
+      uniqueCustomerList: [],
       lineList: [],
       partList: [],
       partMatrixList: [],
@@ -414,7 +414,7 @@ export default {
       return this.parts;
     },
     customers() {
-      return this.customerList;
+      return this.uniqueCustomerList;
     },
     estimatedEndDisplay() {
       let res = '';
@@ -544,7 +544,7 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       if (this.selectedVariant) {
-        this.customerList = this.variantList
+        this.uniqueCustomerList = this.variantList
           .filter((variant) => variant.variant === this.selectedVariant);
       }
     },
@@ -653,6 +653,9 @@ export default {
       //   return acc;
       // }, {});
       const payload = [];
+      let customerDetailInfo = this.customerList
+        .filter((item) => item.customername === this.selectedCustomer);
+      customerDetailInfo = this.deleteRawKeys(customerDetailInfo[0]);
       // eslint-disable-next-line
       for (let i = 0; i < this.selectedMatrix.length; i += 1) {
         const obj = {
@@ -688,6 +691,7 @@ export default {
           familyName: 'family',
           // ...partMatrix,
           lineplanid,
+          ...customerDetailInfo,
         };
         payload.push(obj);
       }
@@ -726,6 +730,19 @@ export default {
         }
         this.savingAndExit = false;
       }
+    },
+    deleteRawKeys(data = {}) {
+      delete data._id;
+      delete data.assetid;
+      delete data.createdTimestamp;
+      delete data.customerId;
+      delete data.elementId;
+      delete data.elementName;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      delete data.siteId;
+      delete data.userId;
+      return data;
     },
   },
 };
