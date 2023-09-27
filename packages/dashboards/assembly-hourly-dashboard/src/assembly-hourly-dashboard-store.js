@@ -115,18 +115,18 @@ export default ({
     },
 
     getReportData: async ({
-      commit, dispatch, rootState,
-    }) => {
-      // const {
-      //   // currentDate,
-      //   // currentShift,
-      // } = state;
+      state, commit, dispatch, rootState,
+    }, lineName) => {
+      const {
+        currentDate,
+        currentShift,
+      } = state;
       const { activeSite } = rootState.user;
       const payload = {
         siteid: activeSite,
-        dateVal: 20230927, // currentDate, // 20221110 ,
-        shiftVal: 'ShiftA', // currentShift,
-        lineFilter: 'Cell-2', // lineName,
+        dateVal: currentDate, // 20221110 ,
+        shiftVal: currentShift,
+        lineFilter: lineName,
       };
       let data = await dispatch(
         'report/executeReport',
