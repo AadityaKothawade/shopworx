@@ -128,6 +128,13 @@ export default {
       selectAllParameters: false,
     };
   },
+  created() {
+    const newSelectedElement = localStorage.getItem('newSelectedElement');
+    if (newSelectedElement) {
+      this.selectedElement = JSON.parse(newSelectedElement);
+    }
+    return this.selectedElement;
+  },
   computed: {
     ...mapState('dataVisualizer', [
       'elements',
@@ -187,7 +194,8 @@ export default {
           .map((t) => ({
             name: t.tagName,
             description: t.tagDescription,
-          }));
+            hide: t.hide,
+          })).filter((tag) => tag.hide === false);
         const tags = mappedTags.map((tag) => tag.name);
         this.requiredParameters = [...REQUIRED_TAGS, ...tags];
         this.requiredColumns = [...REQUIRED_COLUMNS];
@@ -197,6 +205,12 @@ export default {
     fetchData() {
       const columns = this.parameters
         .filter((p) => this.selectedParameters.includes(p.name));
+      localStorage.setItem('selectedElement', this.selectedElement);
+      localStorage.setItem(this.selectedElement, JSON.stringify(
+        this.parameters
+          .filter((p) => this.selectedParameters.includes(p.name))
+          .map((column) => column.name),
+      ));
       const payload = {
         elementName: this.selectedElement,
         tags: [
@@ -233,6 +247,20 @@ export default {
         this.requiredColumns = [];
         this.parameters = [];
         this.parameters = this.getTags(val);
+        let selectedFromLocalStoreage = localStorage.getItem(this.selectedElement);
+        if (selectedFromLocalStoreage) {
+          try {
+            selectedFromLocalStoreage = JSON.parse(selectedFromLocalStoreage);
+            if (selectedFromLocalStoreage.length) {
+              const localStorageParameters = this.parameters
+                .filter((param) => selectedFromLocalStoreage.includes(param.name));
+              this.selectedParameters = localStorageParameters.map((param) => param.name);
+              console.log('PARAM', this.selectedParameters);
+            }
+          } catch (e) {
+            console.log('Error while parsing local storage data');
+          }
+        }
       }
     },
     selectAllParameters(val) {
