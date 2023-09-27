@@ -90,15 +90,35 @@
     </v-dialog>
     <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`m-${index}`">
       <div class="qr">
-        <qr-code :text="item.modulebarcode" :size=80 :color="black"></qr-code>
+        <qr-code :text="item.modulebarcode"
+          :size="qrcodeOptions.size"
+          :color="qrcodeOptions.color"
+          :bg-color="qrcodeOptions.bgColor"
+          :error-level="qrcodeOptions.errorLevel">
+        </qr-code>
       </div>
       <div class="br">
-        <Barcode :value="item.modulebarcode" :width=0.8 :height=50 :color="black"></Barcode>
+        <Barcode :value="item.modulebarcode"
+            :format="barcodeOptions.format"
+            :lineColor="barcodeOptions.lineColor"
+            :background="barcodeOptions.background"
+            :fontOptions="barcodeOptions.fontOptions"
+            :width="barcodeOptions.width"
+            :height="barcodeOptions.height"
+            :fontSize="barcodeOptions.fontSize"
+            :barWidth="barcodeOptions.barWidth">
+        </Barcode>
+        <!-- <Barcode :value="item.modulebarcode" :width=0.8 :height=50></Barcode> -->
       </div>
     </div>
     <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`p-${index}`">
       <div class="br">
-        <qr-code :text="item.packbarcode" :size=80 :color="black"></qr-code>
+        <qr-code :text="item.packbarcode"
+          :size="qrcodeOptions.size"
+          :color="qrcodeOptions.color"
+          :bg-color="qrcodeOptions.bgColor"
+          :error-level="qrcodeOptions.errorLevel">
+        </qr-code>
       </div>
       <div class="modulestring">
         <div>{{ item.modulestring }}  <br/>
@@ -138,6 +158,24 @@ export default {
   },
   data() {
     return {
+      qrcodeOptions: {
+        color: '#000',
+        bgColor: '#FFF',
+        size: 80,
+        errorLevel: 'L',
+      },
+      barcodeOptions: {
+        format: 'CODE128',
+        barWidth: 2,
+        barHeight: 100,
+        height: 50,
+        width: 1,
+        fontSize: 20,
+        displayValue: true,
+        background: '#fff',
+        lineColor: '#000',
+        fontOptions: 'bold',
+      },
       cellScaningList: [],
       moduleWiseCellScaningList: [],
       cellCountPerModule: 0,
