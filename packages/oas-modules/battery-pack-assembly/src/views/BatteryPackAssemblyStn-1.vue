@@ -73,11 +73,29 @@
         </v-row>
       </v-card-text>
       <div id="print" class="d-none d-print-block">
-        <table>
+        <table v-if="plan.customer==='MG'">
           <tr>
             <td>
-                <qr-code :text="batterypackDetails.batterypackbarcode"
-                :size=80></qr-code>
+              <Barcode :value="batterypackDetails.batterypackbarcode"
+              :format="barcodeOptions.format"
+              :lineColor="barcodeOptions.lineColor"
+              :background="barcodeOptions.background"
+              :fontOptions="barcodeOptions.fontOptions"
+              :height="barcodeOptions.height"
+              :fontSize="barcodeOptions.fontSize">
+            </Barcode>
+            </td>
+          </tr>
+        </table>
+        <table v-if="plan.customer!=='MG'">
+          <tr>
+            <td>
+              <qr-code :text="batterypackDetails.batterypackbarcode"
+                :size="qrcodeOptions.size"
+                :color="qrcodeOptions.color"
+                :bg-color="qrcodeOptions.bgColor"
+                :error-level="qrcodeOptions.errorLevel">
+              </qr-code>
             </td>
             <!-- Second Column with Four Rows -->
             <td style="margin-left:10px;font-size: 16px !important;">
@@ -123,6 +141,7 @@ import {
   mapMutations,
 } from 'vuex';
 import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
@@ -136,9 +155,28 @@ export default {
     Torqueing,
     Sop,
     Dialog,
+    Barcode,
   },
   data() {
     return {
+      qrcodeOptions: {
+        color: '#000',
+        bgColor: '#FFF',
+        size: 80,
+        errorLevel: 'L',
+      },
+      barcodeOptions: {
+        format: 'CODE128',
+        barWidth: 2,
+        barHeight: 100,
+        height: 80,
+        width: 1,
+        fontSize: 30,
+        displayValue: true,
+        background: '#fff',
+        lineColor: '#000',
+        fontOptions: 'bold',
+      },
       machinename: '',
       packbarcode: '',
       batterypackbarcode: '',
