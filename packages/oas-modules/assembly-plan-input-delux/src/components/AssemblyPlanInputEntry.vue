@@ -814,7 +814,9 @@ export default {
             element1.updatedQuantity = element1.sumScanned;
             allGeneratedMBRecords.push(element1);
           }
-          allDataToPush.push(element[0]);
+          const minObject = element.reduce((min, obj) => (obj.updatedQuantity
+            < min.updatedQuantity ? obj : min), element[0]);
+          allDataToPush.push(minObject);
         }
         this.allDisplayRecords = allDataToPush;
         if (this.allPreviousRecords && this.allPreviousRecords.length) {
@@ -830,8 +832,8 @@ export default {
     batchNumbersHaveChanged(previousBatchNumbers, currentBatchNumbers) {
       for (let i = 0; i < previousBatchNumbers.length; i += 1) {
         const element = previousBatchNumbers[i];
-        console.log('element', element);
-        console.log('current', currentBatchNumbers);
+        // console.log('element', element);
+        // console.log('current', currentBatchNumbers);
         const findDataIndex = currentBatchNumbers.findIndex((obj) => obj !== element);
         if (findDataIndex >= 0) {
           // If any batch number is different, return true (changed)
@@ -1391,6 +1393,7 @@ export default {
           if (allGeneratedData[0].batchcode.update) {
             updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
           }
+          // console.log('updateLatestBarcode', updateLatestBarcode);
           if (packagingRecords && packagingRecords.length && updatebarcodepayload
             && updateDataPayload && updatedDataSub && updateLatestBarcode) {
             const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
