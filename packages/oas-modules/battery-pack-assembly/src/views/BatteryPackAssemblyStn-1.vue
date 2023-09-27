@@ -88,7 +88,7 @@
                 </td>
                 </tr>
                 <tr>
-                <td style="font-weight:bold"> 
+                <td style="font-weight:bold">
                   Part Description: {{batterypackDetails.description}}
                 </td>
                 </tr>
