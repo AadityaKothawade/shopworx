@@ -73,12 +73,39 @@
         </v-row>
       </v-card-text>
       <div id="print" class="d-none d-print-block">
-        <div class="qr">
-          <qr-code :text="batterypackbarcode" :size=80 :color="black"></qr-code>
-        </div>
-        <div class="br">
-          <Barcode :value="batterypackbarcode" :width=1.25 :height=75 :color="black"></Barcode>
-        </div>
+        <table>
+          <tr>
+            <td>
+                <qr-code :text="batterypackDetails.batterypackbarcode"
+                :size=80></qr-code>
+            </td>
+            <!-- Second Column with Four Rows -->
+            <td style="margin-left:10px;font-size: 16px !important;">
+              <table>
+                <tr>
+                <td style="font-weight:bold">
+                  Vendor Name: {{batterypackDetails.vendorname}}
+                </td>
+                </tr>
+                <tr>
+                <td style="font-weight:bold"> 
+                  Part Description: {{batterypackDetails.description}}
+                </td>
+                </tr>
+                <tr>
+                <td style="font-weight:bold">
+                  Part for {{batterypackDetails.packfor}}
+                </td>
+                </tr>
+                <tr>
+                <td style="font-weight:bold">
+                  {{batterypackDetails.batterypackbarcode}}
+                </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
       </div>
     </v-card>
     <Dialog v-else
@@ -96,7 +123,6 @@ import {
   mapMutations,
 } from 'vuex';
 import Printd from 'printd';
-import Barcode from 'vue-barcode';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
@@ -110,13 +136,13 @@ export default {
     Torqueing,
     Sop,
     Dialog,
-    Barcode,
   },
   data() {
     return {
       machinename: '',
       packbarcode: '',
       batterypackbarcode: '',
+      batterypackDetails: {},
       childPartMasterData: [],
       childPartData: [],
       torqueMasterData: [],
@@ -243,6 +269,7 @@ export default {
     },
     async verifyBarcode() {
       this.batterypackbarcode = '';
+      this.batterypackDetails = {};
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
@@ -452,12 +479,16 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
+        customer: this.plan.customer,
         linename: this.linename,
         batterypackno: +this.packbarcode,
         batterypackbarcode: finalBatteryPackbarcode,
+        vendorname: this.plan.vendorname,
+        packfor: this.plan.customercode,
+        description: 'Battery',
         assetid: this.machineDetails.assetid,
       };
-      this.batterypackbarcode = finalBatteryPackbarcode;
+      this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
