@@ -145,7 +145,7 @@ export default {
         .map((e) => ({
           name: e.element.elementName,
           description: e.element.elementDescription,
-        }))
+        })).filter((elements) => elements.visualizer === true)
         .sort();
     },
     disableApply() {
@@ -255,7 +255,6 @@ export default {
               const localStorageParameters = this.parameters
                 .filter((param) => selectedFromLocalStoreage.includes(param.name));
               this.selectedParameters = localStorageParameters.map((param) => param.name);
-              console.log('PARAM', this.selectedParameters);
             }
           } catch (e) {
             console.log('Error while parsing local storage data');
