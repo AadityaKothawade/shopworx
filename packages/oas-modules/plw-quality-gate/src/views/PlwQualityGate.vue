@@ -201,7 +201,7 @@ export default {
         variant: this.plan.variant,
         model: this.plan.model,
         barcode: this.barcode,
-        packbarcode: 'fetch packbard by previous station API',
+        packbarcode: this.previousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
       };
