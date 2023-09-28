@@ -112,7 +112,7 @@
       </div>
     </div>
     <div id="printpackcode" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`p-${index}`">
-      <div class="br">
+      <div class="qr">
         <qr-code :text="item.packbarcode"
           :size="qrcodeOptions.size"
           :color="qrcodeOptions.color"
@@ -215,6 +215,7 @@ export default {
       }`,
       dayThreshold: 10,
       maxBatches: 3,
+      totalBatchUsedInPack: 0,
     };
   },
   mounted() {
@@ -265,8 +266,6 @@ export default {
     async updateCellBarcodeList(packbarcode = null) {
       const { date } = this.businessTime;
       await this.fetchLatestScannedCell({ linename: this.linename, date: +date, packbarcode });
-      this.batchList = {};
-      this.shopList = {};
       this.lastScanBatchNos = [];
       this.lastScanYearMonth = [];
       this.lastScanShops = [];
@@ -285,8 +284,8 @@ export default {
         this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
         this.firstCellDetails = this.lastScannedCell[b];
       }
-      this.lastScanBatchNos = Object.keys(tempYearMonthObj);
-      this.lastScanYearMonth = Object.keys(tempBatchObj);
+      this.lastScanBatchNos = Object.keys(tempBatchObj);
+      this.lastScanYearMonth = Object.keys(tempYearMonthObj);
       this.lastScanShops = Object.keys(tempShopObj);
     },
     async reset(onStartup) {
@@ -337,8 +336,6 @@ export default {
           this.isInCompletePack = false;
           // reset fields
           this.firstCellDetails = '';
-          this.batchList = {};
-          this.shopList = {};
           this.lastScanBatchNos = [];
           this.lastScanYearMonth = [];
           this.lastScanShops = [];
@@ -535,7 +532,7 @@ export default {
         productcode: this.productTypeMaster.productcode,
         batterycode: batterytypedescription,
         modulecode,
-        noofbatches: this.batchMaster[this.moduleWiseCellScaningList[this.selectedItem.index].batchno],
+        noofbatches: this.batchMaster[this.totalBatchUsedInPack],
         extensioncode: this.extensionMaster[0].extensioncode,
         plantcode,
         linecode: this.linecode,
@@ -574,8 +571,7 @@ export default {
       saveBarcodeArr.push({
         linename: this.linename,
         machinename: this.machinename,
-        shop: this.moduleWiseCellScaningList[this.selectedItem.index].shop,
-        noofbatches: this.moduleWiseCellScaningList[this.selectedItem.index].batchno,
+        noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
         modulebarcode: finalModulebarcode,
@@ -736,8 +732,6 @@ export default {
         const batchDetails = this.validateBatchNo(index,
           cellScaningListCopy,
           value);
-        let totalBatch = this.batchList || {};
-        let totalShop = this.shopList || {};
         // Added Cell Year Month validation
         let totalCellYearMonth = this.cellYearMonthList || {};
         if (record._id) {
@@ -763,8 +757,6 @@ export default {
           // above Added Cell Year Month validation
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
-          totalBatch = {};
-          totalShop = {};
           let batchTempArr = [];
           let shopTempArr = [];
           let yearMonthTempArr = [];
@@ -773,11 +765,9 @@ export default {
           for (let i = 0; i < cellScaningListCopy.length; i += 1) {
             if (cellScaningListCopy[i].batchno !== undefined) {
               batchTempArr = Array.from(new Set([...batchTempArr, ...[cellScaningListCopy[i].batchno]]));
-              totalBatch[cellScaningListCopy[i].batchno] = {};
             }
             if (cellScaningListCopy[i].shop !== undefined) {
               shopTempArr = Array.from(new Set([...shopTempArr, ...[cellScaningListCopy[i].shop]]));
-              totalShop[cellScaningListCopy[i].shop] = {};
             }
             // Added Cell Year Month validation
             if (cellScaningListCopy[i].cellyearmonth !== undefined) {
@@ -788,8 +778,6 @@ export default {
               cellScaningListCopy[index].isDuplicateCell = true;
             }
           }
-          this.batchList = totalBatch;
-          this.shopList = totalShop;
           // Added Cell Year Month validation
           this.cellYearMonthList = totalCellYearMonth;
           const allBatchs = Array.from(new Set([...this.lastScanBatchNos, ...batchTempArr]));
@@ -802,6 +790,7 @@ export default {
           currentCell.colorCode = this.priority(currentCell, allBatchs, allShops, allCellYearMonth);
           cellScaningListCopy[index].cellscantime = new Date().valueOf();
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
+          this.totalBatchUsedInPack = allBatchs.length
         } else {
           const currentCell = {
             _id: `no_id_${index}`,
@@ -813,15 +802,13 @@ export default {
             isInValid: true,
             isValidGear: false,
             isValidBatch: false,
-            colorCode: this.priority(record, totalBatch, totalShop),
+            colorCode: this.priority(record),
           };
           cellScaningListCopy[index] = currentCell;
           this.validateCell(cellScaningListCopy[index]);
         }
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
-        this.moduleWiseCellScaningList[this.selectedItem.index].batchno = Object.keys(totalBatch).length;
-        this.moduleWiseCellScaningList[this.selectedItem.index].shop = Object.keys(totalShop).length;
         setTimeout(() => this.updateModuleFillStatus(), 100);
       } else {
         const cellScaningListCopy = this.getCellScanningCopyList(
@@ -837,15 +824,6 @@ export default {
           isInValid: false,
           isValidGear: false,
         };
-        // delete cellbarcode batch which is more than maxbatches
-        if (lastbarcode && className === 'multiple-batches') {
-          const bt = lastbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
-          delete this.batchList[bt];
-        }
-        if (lastbarcode && className === 'multiple-shop') {
-          const bt = lastbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
-          delete this.shopList[bt];
-        }
         this.cellScaningList = cellScaningListCopy.slice();
         this.moduleWiseCellScaningList[this.selectedItem.index] = this.cellScaningList;
       }
