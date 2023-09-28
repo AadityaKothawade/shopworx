@@ -77,20 +77,22 @@ export default ({
     },
     fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      let query = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      let queryParam = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
       if (payload.packbarcode) {
-        query = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+        queryParam = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
       }
+      const request = {tags:["cellbarcode"]};
       const records = await dispatch(
-        'element/getRecords',
+        'element/getRecordsByTags',
         {
           elementName: 'moduleassemblycellscanning',
-          query,
+          queryParam,
+          request
         },
         { root: true },
       );
-      if (records && records.length) {
-        const latestBarcode = records;
+      if (records.results && records.results.length) {
+        const latestBarcode = records.results;
         commit('setLastScannedCell', latestBarcode);
         commit('setLoading', false);
         return records;
