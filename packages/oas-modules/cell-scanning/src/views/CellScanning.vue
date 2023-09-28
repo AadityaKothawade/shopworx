@@ -713,7 +713,7 @@ export default {
       }
       return isDublicate;
     },
-    async handleCellScanning(value, index, lastbarcode = undefined, className = undefined) {
+    async handleCellScanning(value, index) {
       if (value !== '') {
         const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
         const record = records && records.length ? records[0] : {};
@@ -790,7 +790,7 @@ export default {
           currentCell.colorCode = this.priority(currentCell, allBatchs, allShops, allCellYearMonth);
           cellScaningListCopy[index].cellscantime = new Date().valueOf();
           cellScaningListCopy[index] = { ...cellScaningListCopy[index], ...{ ocvcell: this.deleteRawFields(record) } };
-          this.totalBatchUsedInPack = allBatchs.length
+          this.totalBatchUsedInPack = allBatchs.length;
         } else {
           const currentCell = {
             _id: `no_id_${index}`,

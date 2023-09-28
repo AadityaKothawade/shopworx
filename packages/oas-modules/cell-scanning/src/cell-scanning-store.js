@@ -81,13 +81,13 @@ export default ({
       if (payload.packbarcode) {
         queryParam = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
       }
-      const request = {tags:["cellbarcode"]};
+      const request = { tags: ['cellbarcode'] };
       const records = await dispatch(
         'element/getRecordsByTags',
         {
           elementName: 'moduleassemblycellscanning',
           queryParam,
-          request
+          request,
         },
         { root: true },
       );
