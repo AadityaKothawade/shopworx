@@ -830,21 +830,12 @@ export default {
       }
     },
     batchNumbersHaveChanged(previousBatchNumbers, currentBatchNumbers) {
-      for (let i = 0; i < previousBatchNumbers.length; i += 1) {
-        const element = previousBatchNumbers[i];
-        console.log('element', element);
-        console.log('current', currentBatchNumbers);
-        if (element !== currentBatchNumbers[i]) {
-          return true;
-        }
-        // const findDataIndex = currentBatchNumbers.findIndex((obj) => obj !== element);
-        // if (findDataIndex >= 0) {
-        //   // If any batch number is different, return true (changed)
-        //   return true;
-        // }
+      let newBatchRequired = false;
+      const batchMatched = currentBatchNumbers.filter((cb) => previousBatchNumbers.includes(cb));
+      if (batchMatched.length !== previousBatchNumbers.length) {
+        newBatchRequired = true;
       }
-      // If all batch numbers match, return false (not changed)
-      return false;
+      return newBatchRequired;
     },
     generateBatchCodes(currentCode, increment) {
       const code = this.incrementCode(currentCode, increment);
