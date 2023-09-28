@@ -112,7 +112,7 @@
                 </tr>
                 <tr>
                 <td style="font-weight:bold">
-                  Part for {{batterypackDetails.packfor}}
+                  Pack for {{batterypackDetails.packfor}}
                 </td>
                 </tr>
                 <tr>

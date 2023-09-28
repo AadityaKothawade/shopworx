@@ -267,23 +267,27 @@ export default {
       await this.fetchLatestScannedCell({ linename: this.linename, date: +date, packbarcode });
       this.batchList = {};
       this.shopList = {};
-      this.lastScanBatchNos = {};
-      this.lastScanYearMonth = {};
-      this.lastScanShops = {};
+      this.lastScanBatchNos = [];
+      this.lastScanYearMonth = [];
+      this.lastScanShops = [];
       this.cellbarcodeList = [];
       this.firstCellDetails = {};
+      const tempBatchObj = {};
+      const tempShopObj = {};
+      const tempYearMonthObj = {};
       for (let b = 0; b < this.lastScannedCell.length; b += 1) {
         const newBatch = this.lastScannedCell[b].cellbarcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
         const newShop = this.lastScannedCell[b].cellbarcode.slice((this.shopPosition.start || 12), (this.shopPosition.end || 14));
         const freezeYearMonth = this.lastScannedCell[b].cellbarcode.slice((this.shopPosition.end || 14), (this.batchPosition.start || 16));
-        // this.batchList[newBatch] = {};
-        this.lastScanYearMonth[freezeYearMonth] = {};
-        this.lastScanBatchNos[newBatch] = {};
-        // this.shopList[newShop] = {};
-        this.lastScanShops[newShop] = {};
+        tempYearMonthObj[freezeYearMonth] = {};
+        tempBatchObj[newBatch] = {};
+        tempShopObj[newShop] = {};
         this.cellbarcodeList.push(this.lastScannedCell[b].cellbarcode);
         this.firstCellDetails = this.lastScannedCell[b];
       }
+      this.lastScanBatchNos = Object.keys(tempYearMonthObj);
+      this.lastScanYearMonth = Object.keys(tempBatchObj);
+      this.lastScanShops = Object.keys(tempShopObj);
     },
     async reset(onStartup) {
       this.cellScaningList = [];
@@ -335,9 +339,9 @@ export default {
           this.firstCellDetails = '';
           this.batchList = {};
           this.shopList = {};
-          this.lastScanBatchNos = {};
-          this.lastScanYearMonth = {};
-          this.lastScanShops = {};
+          this.lastScanBatchNos = [];
+          this.lastScanYearMonth = [];
+          this.lastScanShops = [];
           this.cellbarcodeList = [];
         } else {
           this.inprogressCompleteModule = 1;
@@ -761,17 +765,23 @@ export default {
           this.validateCell(currentCell);
           totalBatch = {};
           totalShop = {};
+          let batchTempArr = [];
+          let shopTempArr = [];
+          let yearMonthTempArr = [];
           // Added Cell Year Month validation
           totalCellYearMonth = {};
           for (let i = 0; i < cellScaningListCopy.length; i += 1) {
             if (cellScaningListCopy[i].batchno !== undefined) {
+              batchTempArr = Array.from(new Set([...batchTempArr, ...[cellScaningListCopy[i].batchno]]));
               totalBatch[cellScaningListCopy[i].batchno] = {};
             }
             if (cellScaningListCopy[i].shop !== undefined) {
+              shopTempArr = Array.from(new Set([...shopTempArr, ...[cellScaningListCopy[i].shop]]));
               totalShop[cellScaningListCopy[i].shop] = {};
             }
             // Added Cell Year Month validation
             if (cellScaningListCopy[i].cellyearmonth !== undefined) {
+              yearMonthTempArr = Array.from(new Set([...yearMonthTempArr, ...[cellScaningListCopy[i].cellyearmonth]]));
               totalCellYearMonth[cellScaningListCopy[i].cellyearmonth] = {};
             }
             if (i !== index && cellScaningListCopy[index].cellBarcode === cellScaningListCopy[i].cellBarcode) {
@@ -782,13 +792,12 @@ export default {
           this.shopList = totalShop;
           // Added Cell Year Month validation
           this.cellYearMonthList = totalCellYearMonth;
-          const allBatchs = { ...this.lastScanBatchNos, ...totalBatch };
-          const allShops = { ...this.lastScanShops, ...totalShop };
-          // Added Cell Year Month validation
-          const allCellYearMonth = { ...this.lastScanYearMonth, ...totalCellYearMonth };
+          const allBatchs = Array.from(new Set([...this.lastScanBatchNos, ...batchTempArr]));
+          const allShops = Array.from(new Set([...this.lastScanShops, ...shopTempArr]));
+          const allCellYearMonth = Array.from(new Set([...this.lastScanYearMonth, ...yearMonthTempArr]));
           // check duplicate cell in all cell of current battery pack
           cellScaningListCopy[index].isDuplicateCell = cellScaningListCopy[index].isDuplicateCell ? true : this.cellbarcodeList.includes(cellScaningListCopy[index].cellBarcode);
-          currentCell.multipleBatches = Object.keys(allBatchs).length;
+          currentCell.multipleBatches = allBatchs.length;
           // Added Cell Year Month validation
           currentCell.colorCode = this.priority(currentCell, allBatchs, allShops, allCellYearMonth);
           cellScaningListCopy[index].cellscantime = new Date().valueOf();
@@ -945,28 +954,30 @@ export default {
       const newBatch = barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    priority(cellInfo, totalBatch = {}, totalShop = {}, allCellYearMonth = {}) {
+    priority(cellInfo, totalBatch = [], totalShop = [], allCellYearMonth = []) {
       let cellClass = '';
-      const multipleBatch = cellInfo.multipleBatches;
+      let multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
-      const batchList = Object.keys(totalBatch);
-      const shopList = Object.keys(totalShop);
-      console.log(batchList);
-      /* for (let i = 0; i < this.maxBatches && i < batchList.length; i += 1) {
-        if (batchList[i] === cellInfo.batchno) {
+      for (let i = 0; i < this.maxBatches && i < totalBatch.length; i += 1) {
+        if (totalBatch[i] === cellInfo.batchno) {
           multipleBatch = this.maxBatches - 1;
           break;
         }
       }
-      */
-      let isSingleShop = true;
-      if (shopList.length > 1) {
-        isSingleShop = false;
+      let isSingleShop = false;
+      for (let i = 0; i < 1 && i < totalShop.length; i += 1) {
+        if (totalShop[i] === cellInfo.shop) {
+          isSingleShop = true;
+          break;
+        }
       }
       // Added Cell Year Month validation
-      let isYearMonth = true;
-      if (Object.keys(allCellYearMonth).length > 1) {
-        isYearMonth = false;
+      let isYearMonth = false;
+      for (let i = 0; i < 1 && i < allCellYearMonth.length; i += 1) {
+        if (allCellYearMonth[i] === cellInfo.cellyearmonth) {
+          isYearMonth = true;
+          break;
+        }
       }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
