@@ -72,7 +72,7 @@ export default {
         theme: theme.value,
       };
       this.$vuetify.theme.dark = theme.value === 'dark';
-      this.$router.replace({ query });
+      this.$router.push({ query });
       // this.setSelectedTheme(theme);
     },
   },

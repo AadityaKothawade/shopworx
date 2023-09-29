@@ -10,6 +10,7 @@ export default ({
     planning: {},
     previousMachineStatus: {},
     sopImages: [],
+    packBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -17,16 +18,17 @@ export default ({
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
     setSOPImages: set('sopImages'),
+    setPackBarcode: set('packBarcode'),
   },
   actions: {
-    fetchTorqueData: async ({ dispatch, commit }, payload) => {
+    fetchTorqueData: async ({ dispatch, commit }, { plan, modulename }) => {
       commit('setLoading', true);
       commit('setTorqueData', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26modulename=="${modulename}"`,
         },
         { root: true },
       );
@@ -107,6 +109,26 @@ export default ({
         return true;
       }
       commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
+    },
+    fetchPackBarcode: async ({ dispatch, commit }, modulebarcode) => {
+      commit('setLoading', true);
+      commit('setPackBarcode', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPackBarcode', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPackBarcode', {});
       commit('setLoading', false);
       return false;
     },
