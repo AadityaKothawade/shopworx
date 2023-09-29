@@ -34,7 +34,7 @@
                       <DateInput v-model="datefrom" label="From"/>
                     </v-col>
                     <v-col cols="2">
-                      <DateInput v-model="dateto" label="To"/>
+                      <DateInput v-model="dateto" label="To" :min="datefrom"/>
                     </v-col>
                     <v-col cols="2">
                       <ShiftSelection label="SHIFT"/>
@@ -129,52 +129,154 @@
                     </v-col>
                   </v-row>
                 </div>
-                <div
-                  style="background: #283B52; border-bottom: 1px solid #fff;"
-                  v-for="res in result" :key="res.id"
-                >
-                  <v-row style="padding: 0px 10px;">
-                    <v-col cols="1">
-                      <!-- SHIFT -->
-                      {{ res.shift }}
-                    </v-col>
-                    <v-col cols="1">
-                      <!-- LINE -->
-                      {{ res.line }}
-                    </v-col>
-                    <v-col cols="2">
-                      <!-- AREA -->
-                      {{ res.machine }}
+                <span v-for="(machine, i) in result" :key="`machine-${i}`">
+                  <span v-for="(line, j) in machine" :key="`line-${j}`">
+                    <span
+                      v-for="(group, key, k) in line"
+                      :key="`${i}${j}${k}`"
+                    >
+                      <div
+                        v-for="res in group"
+                        :key="res.id"
+                        style="background: #283B52; border-bottom: 1px solid #fff;"
+                      >
+                         <v-row style="padding: 0px 10px;">
+                          <v-col cols="1">
+                            <!-- SHIFT -->
+                            {{ res.shift }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- LINE -->
+                            {{ res.line }}
+                          </v-col>
+                          <v-col cols="2">
+                            <!-- AREA -->
+                            {{ res.machine }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- TARGET  -->
+                            {{ res.target }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- BATTERY PACK PASS  -->
+                            {{ res.ok }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- BATTERY PACK FAIL -->
+                            {{ res.notok }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- TOTAL -->
+                            {{ res.ok + res.notok }}
+                          </v-col>
+                          <v-col cols="2">
+                            <!-- POTAINTIAL (%) -->
+                            {{ res.target ?
+                              Math.round(((res.ok + res.notok) / res.target) * 100) / 100 : 0 }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- FTT (%) -->
+                            {{ Math.round((res.ok / (res.ok + res.notok)) * 100) / 100 || 0 }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- DELTA -->
+                            {{ (res.ok + res.notok) - res.target}}
+                          </v-col>
+                        </v-row>
+                      </div>
+                      <div>
+                        <v-row style="padding: 0px 10px;">
+                          <v-col cols="4">
+                            Total
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- TARGET  -->
+                            {{ sumofkey(group, 'target') }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- BATTERY PACK PASS  -->
+                            {{ sumofkey(group, 'ok') }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- BATTERY PACK FAIL -->
+                            {{ sumofkey(group, 'notok') }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- TOTAL -->
+                            {{ sumofkey(group, 'ok') + sumofkey(group, 'notok') }}
+                          </v-col>
+                          <v-col cols="2">
+                            <!-- POTAINTIAL (%) -->
+                            {{ sumofkey(group, 'target') ?
+                              Math.round(
+                                (
+                                  (sumofkey(group, 'ok') + sumofkey(group, 'notok')
+                                ) / sumofkey(group, 'target')) * 100) / 100 : 0 }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- FTT (%) -->
+                            {{
+                              Math.round(
+                                (sumofkey(group, 'ok') / (
+                                  sumofkey(group, 'ok') + sumofkey(group, 'notok')
+                                )
+                              ) * 100) / 100 || 0 }}
+                          </v-col>
+                          <v-col cols="1">
+                            <!-- DELTA -->
+                            {{
+                              (sumofkey(group, 'ok')
+                                + sumofkey(group, 'notok')) - sumofkey(group, 'target')
+                            }}
+                          </v-col>
+                        </v-row>
+                      </div>
+                    </span>
+                  </span>
+                </span>
+                <div v-if="totallines" style="border-top: 1px solid #fff;">
+                  <v-row style="padding: 0px 10px; font-weight: bold">
+                    <v-col cols="4">
+                      Line Total
                     </v-col>
                     <v-col cols="1">
                       <!-- TARGET  -->
-                      {{ res.target }}
+                      {{ totallines.target }}
                     </v-col>
                     <v-col cols="1">
                       <!-- BATTERY PACK PASS  -->
-                      {{ res.ok }}
+                      {{ totallines.ok }}
                     </v-col>
                     <v-col cols="1">
                       <!-- BATTERY PACK FAIL -->
-                      {{ res.notok }}
+                      {{ totallines.notok }}
                     </v-col>
                     <v-col cols="1">
                       <!-- TOTAL -->
-                      {{ res.ok + res.notok }}
+                      {{ totallines.ok + totallines.notok }}
                     </v-col>
                     <v-col cols="2">
                       <!-- POTAINTIAL (%) -->
                       {{
-                        res.target ? Math.round(((res.ok + res.notok) / res.target) * 100) / 100 : 0
+                        totallines.target ?
+                        Math.round(
+                          ((totallines.ok + totallines.notok) / totallines.target)
+                          * 100) / 100 : 0
                       }}
                     </v-col>
                     <v-col cols="1">
                       <!-- FTT (%) -->
-                      {{ Math.round((res.notok / (res.ok + res.notok)) * 100) / 100 || 0 }}
+                      {{
+                        Math.round(
+                          (totallines.ok / (totallines.ok + totallines.notok)
+                        ) * 100) / 100 || 0
+                      }}
                     </v-col>
                     <v-col cols="1">
                       <!-- DELTA -->
-                      {{ (res.ok + res.notok) - res.target}}
+                      {{
+                        (totallines.ok + totallines.notok) - totallines.target
+                      }}
                     </v-col>
                   </v-row>
                 </div>
@@ -242,17 +344,14 @@ export default {
       dateto: new Date().toISOString().substr(0, 10),
       datefrom: new Date().toISOString().substr(0, 10),
       now: null,
-      lastDate: [],
-      sseClient: null,
-      showBackButton: false,
       width: 100,
       height: 100,
       ratio: 16 / 9,
-      month: [],
-      week: [],
       scale: 1,
       result: [],
+      totallines: null,
       fetching: false,
+      intervalTime: null,
     };
   },
   components: {
@@ -274,10 +373,12 @@ export default {
     await this.getMachines();
     this.onResize();
     this.setLoading(false);
-    this.intervalTime = setInterval(() => {
+    setInterval(() => {
       this.getServerTime();
-      this.onSubmit(false);
     }, 60000);
+  },
+  beforeDestroy() {
+    clearInterval(this.intervalTime);
   },
   computed: {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
@@ -355,7 +456,7 @@ export default {
             const query = `?query=linename=="${line}"%26%26machinename=="${machine}"%26%26actualstart>=${starttime}%26%26actualstart<=${endtime}`;
             let reportName = '';
             if (machine === 'ALT Testing') {
-              reportName = 'linedashboardlt';
+              reportName = 'linedashboardalt';
             }
             if (machine === 'PDI') {
               reportName = 'linedashboardpdi';
@@ -369,6 +470,9 @@ export default {
             if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4'].includes(machine)) {
               reportName = 'linedashboardmoduleassembly';
             }
+            if (machine.includes('Quality Gate')) {
+              reportName = 'linedashboardqualitygate';
+            }
             const planningdata = await this.getPlans(query);
             const reportData = await this.getReport({ payload, reportName });
             const target = 16 * datediff; // hardcoded
@@ -381,6 +485,8 @@ export default {
               target,
               machine,
               shift,
+              ok: 0, // it will replace if found in report
+              notok: 0, // it will replace if found in report
               ...reportData,
             };
             finalresult.push(result);
@@ -390,9 +496,44 @@ export default {
         }));
       }));
       // eslint-disable-next-line
-      const sortbyline = finalresult.sort((a, b) => this.lineList.indexOf(a.line) - this.lineList.indexOf(b.line));
-      this.result = sortbyline;
+      const sortbymachine = finalresult.sort((a, b) => a.machine > b.machine ? 1 : -1);
+      const groupbymachine = this.groupByKey(sortbymachine, 'machine');
+      const machines = Object.keys(groupbymachine);
+      const result = [];
+      machines.forEach((machine, i) => {
+        // eslint-disable-next-line
+        const listbymachine = groupbymachine[machine].sort((a, b) => a.line > b.line ? 1 : -1);
+        const groupbyline = this.groupByKey(listbymachine, 'line');
+        result.push([groupbyline]);
+        console.log('index', i);
+      });
+      this.result = result;
+      if (this.lineList.length === this.selectedLine.length) {
+        this.totallines = this.getLineTotal(sortbymachine);
+      }
+      const today = this.dateFormat(this.currentTime);
+      if (end === today && !this.intervalTime) {
+        this.fetchInterval();
+      } else if (end !== today) {
+        clearInterval(this.intervalTime);
+        this.intervalTime = null;
+      }
       this.fetching = false;
+    },
+    fetchInterval() {
+      this.intervalTime = setInterval(() => {
+        this.onSubmit(false);
+      }, 10000);
+    },
+    getLineTotal(array) {
+      const target = this.sumofkey(array, 'target');
+      const ok = this.sumofkey(array, 'ok');
+      const notok = this.sumofkey(array, 'notok');
+      return { target, ok, notok };
+    },
+    sumofkey(array, key) {
+      const add = array.reduce((prev, object) => prev + object[key], 0);
+      return add;
     },
     onResize() {
       const winHeight = window.innerHeight;
@@ -435,6 +576,11 @@ export default {
       const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
 
       return parseInt(`${year}${month}${day}`, 10);
+    },
+    groupByKey(list, key) {
+      return list.reduce((hash, obj) => ({
+        ...hash, [obj[key]]: (hash[obj[key]] || []).concat(obj),
+      }), {});
     },
   },
 };
