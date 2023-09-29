@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+
+### Bug Fixes
+
+* **Cell Scanning:** fix for check single plant, single yearmonth and configurable no of batches ([1653516](https://bitbucket.org/entrib/shopworx/commits/1653516bef6db7ebf91180defc3c017a520a23e2))
+* **line-dashboard:** SWX4-I1457 | TACO EV Line Dashboard Improvements ([61f4f76](https://bitbucket.org/entrib/shopworx/commits/61f4f76f00c0de4a17fb5e5d0ed7e1ad6cbc31b0))
+* **sop-dashboard:** SWX4-I1477 | URL parameter reading issue in android app ([4b4b52d](https://bitbucket.org/entrib/shopworx/commits/4b4b52d0b7273106f2215d5885b94fc8aff40e73))
+* **sop-dashboard:** SWX4-I1484 | PPAP |  SOP Dashboard Continue Showing Loading Indicator on TV ([af52b12](https://bitbucket.org/entrib/shopworx/commits/af52b12283e6137782b36f215daa901d6f294bd2))
+* **sop-dashboard:** SWX4-I1485 | SOP Dashboard Issues on ShopWorx TV Application ([40e2701](https://bitbucket.org/entrib/shopworx/commits/40e27012675a88a7045f14300b484cb2c874f879))
+
+
+### Features
+
+* **cellscanning:** added support for batch and unique shop ([4ef8c00](https://bitbucket.org/entrib/shopworx/commits/4ef8c00d3732d010ecfc8c3c780eaa7fa4786a51))
+* **line-dashboard:** SWX4-I1457 | TACO EV Line Dashboard Improvements ([82c090e](https://bitbucket.org/entrib/shopworx/commits/82c090ec349a3f2504978cc640d0d8494e40fe86))
+* **line-dashboard:** SWX4-I1496 | TACO EV | Line Dashboard ([ec3347f](https://bitbucket.org/entrib/shopworx/commits/ec3347f1236892a1ad3dcffeedfddc31ea726925))
+
+
+
+
+
 ## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
 
 
