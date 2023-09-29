@@ -305,6 +305,7 @@
     "camsoDashboard": "Curing Dashboard",
     "carcassDashboard": "Carcass Dashboard",
     "carcassWeightVariationDashboard": "Carcass  Weight Variation Dashboard",
+    "assemblyHourlyDashboard": "Production Hourly Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
