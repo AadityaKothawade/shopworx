@@ -84,9 +84,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchCheckmaster(this.plan);
-      this.generateChecklistGroup();
-      this.resetCheckList();
     } else {
       this.dialog = true;
     }
@@ -94,6 +91,7 @@ export default {
   computed: {
     ...mapState('batteryModuleQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
@@ -102,6 +100,10 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      this.moduleList = [];
+      this.clearSavedCheckList();
+      this.resetCheckList();
+      this.isPreviousMachineOk = '';
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
@@ -124,6 +126,8 @@ export default {
       }
     },
     async checkAlreadySubmitOrNot() {
+      await this.fetchCheckmaster(this.plan);
+      this.generateChecklistGroup();
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
         await this.fetchCheckListData({
@@ -148,6 +152,9 @@ export default {
       if (this.checkmaster.length) {
         this.checkmaster.reduce((groupList, item) => {
           const { group } = item;
+          if (item.inputtype === 'Radio') {
+            item.status = true;
+          }
           if (!groupList[group]) {
             this.moduleList.push({ _id: group, modulename: group });
           }
@@ -195,9 +202,11 @@ export default {
         variant: this.plan.variant,
         model: this.plan.model,
         barcode: this.barcode,
-        packbarcode: 'fetch packbard by previous station API',
+        packbarcode: this.PreviousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
@@ -289,6 +298,8 @@ export default {
         barcode: this.barcode,
         savestatus: status,
         assetid: this.plan.assetid,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
     },
     resetCheckList() {

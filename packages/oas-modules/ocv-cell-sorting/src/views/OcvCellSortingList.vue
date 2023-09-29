@@ -221,6 +221,7 @@ export default {
   },
   computed: {
     ...mapState('ocvCellSorting', ['loading', 'cellSortingList', 'cellGear']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
     computedStartDateFormatted() {
       return this.formatDate(this.startDate);
     },
@@ -344,6 +345,8 @@ export default {
         payload[payloadIndex].resistance = +payload[payloadIndex].resistance;
         const item = payload[0];
         item.assetid = this.assetid;
+        item.operatorname = this.selectedOperator.operatorname;
+        item.operatorcode = this.selectedOperator.operatorcode;
         item.linename = this.linename;
         item.machinename = this.machinename;
         for (let cellGearIndex = 0; cellGearIndex < this.cellGear.length; cellGearIndex += 1) {
