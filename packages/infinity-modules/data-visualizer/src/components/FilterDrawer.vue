@@ -257,7 +257,7 @@ export default {
               this.selectedParameters = localStorageParameters.map((param) => param.name);
             }
           } catch (e) {
-            console.log('Error while parsing local storage data');
+            console.log('Error while parsing local storage data.');
           }
         }
       }
