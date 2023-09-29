@@ -7,13 +7,6 @@
         <router-view />
       </v-fade-transition>
       </template>
-    <!-- <template v-else>
-      <template v-else>
-        <production-toolbar />
-        <production-drawer />
-        <production-list />
-      </template>
-    </template> -->
   </div>
 </template>
 

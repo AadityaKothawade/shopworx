@@ -13,12 +13,6 @@
       <template #loading>
         Loading
       </template>
-    <!-- eslint-disable-next-line -->
-      <!-- <template #item.machinename="{ item }">
-        <div><strong>{{ item.machinename }}</strong></div>
-        <div>{{ item.machinecode }}</div>
-      </template> -->
-      <!-- eslint-disable-next-line -->
       <template #item.display="{ item, index }">
         <v-switch
           hide-details
@@ -27,30 +21,6 @@
           label="Show/Hide"
         ></v-switch>
       </template>
-    <!-- eslint-disable-next-line -->
-      <!-- <template #item.manualplanstart="{ item }">
-        <v-checkbox
-          :input-value="!item.manualplanstart"
-          hide-details
-          class="ma-0 pa-0"
-          @change="updateAssetConfig({
-            id: item._id,
-            payload: { manualplanstart: !item.manualplanstart }
-          })"
-        ></v-checkbox>
-      </template> -->
-    <!-- eslint-disable-next-line -->
-      <!-- <template #item.manualplanstop="{ item }">
-        <v-checkbox
-          :input-value="!item.manualplanstop"
-          hide-details
-          class="ma-0 pa-0"
-          @change="updateAssetConfig({
-            id: item._id,
-            payload: { manualplanstop: !item.manualplanstop }
-          })"
-        ></v-checkbox>
-      </template> -->
     </v-data-table>
   </div>
 </template>
