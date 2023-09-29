@@ -37,7 +37,7 @@
           </div>
           <v-data-table
             :items="machineData.production"
-            :headers="headers"
+            :headers="productionHeaders"
             disable-pagination
             hide-default-footer
           >
@@ -140,7 +140,16 @@ export default {
       'loading',
       'error',
     ]),
+    ...mapState('webApp', ['appSchema']),
     ...mapGetters('productionLog', ['production']),
+    productionHeaders() {
+      let headers = [];
+      if (this.appSchema && this.appSchema.productionHeaders
+        && this.appSchema.productionHeaders.length) {
+        headers = this.appSchema.productionHeaders.filter((item) => item.display);
+      }
+      return headers;
+    },
   },
   methods: {
     ...mapActions('productionLog', ['fetchProductionList']),

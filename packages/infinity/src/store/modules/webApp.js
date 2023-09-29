@@ -80,6 +80,35 @@ export default ({
       }
       return true;
     },
+    updateAppSchema: async ({ commit, state }, { appSchema, saveForAll, appId = null }) => {
+      let activeAppId = appId;
+      if (!appId) {
+        ({ activeAppId } = state);
+      }
+      const payload = {
+        webAppId: activeAppId,
+        schema: JSON.stringify(appSchema),
+        saveForAll,
+      };
+      const { data } = await SiteService.updateWebappSchema(payload);
+      if (data && data.updated) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'APP_SCHEMA_UPDATED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'APP_SCHEMA_UPDATED_ERROR',
+        }, {
+          root: true,
+        });
+      }
+    },
   },
   getters: {
     filters: ({ config }) => config.filters,
