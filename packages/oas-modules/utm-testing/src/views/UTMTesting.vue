@@ -87,6 +87,7 @@ export default {
   },
   computed: {
     ...mapState('utmTesting', ['loading', 'utmmaster', 'fileData']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('utmTesting', ['fetchUTMMaster', 'postFileData', 'uploadFileId']),
@@ -142,6 +143,8 @@ export default {
             file2_id: this.filesData[2].id,
             file3_id: this.filesData[3].id,
             assetid: this.assetid,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           };
           await this.uploadFileId(payload);
         };

@@ -139,6 +139,8 @@ export default {
               checkpointnumber: this.moduleCheckPointdata.length + 1,
               modulename: this.selectedModuleItem.modulename,
               moduleorder: this.selectedModuleItem.moduleorder,
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
             };
             if (this.changeValueIndex !== null) {
               this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
@@ -173,6 +175,7 @@ export default {
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
       'planning', 'moduleStatusList', 'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
