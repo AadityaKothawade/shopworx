@@ -18,6 +18,7 @@ export default ({
     yearMaster: {},
     monthMaster: {},
     dayMaster: {},
+    batchMaster: {},
     moduleDefination: {},
     printModuleBarcodeList: [],
     lastScannedCell: {},
@@ -35,6 +36,7 @@ export default ({
     setYearMaster: set('yearMaster'),
     setMonthMaster: set('monthMaster'),
     setDayMaster: set('dayMaster'),
+    setBatchMaster: set('batchMaster'),
     setModuleDefination: set('moduleDefination'),
     setPrintModuleBarcodeList: set('printModuleBarcodeList'),
     setLastScannedCell: set('lastScannedCell'),
@@ -75,20 +77,22 @@ export default ({
     },
     fetchLatestScannedCell: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      let query = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+      let queryParam = `?query=linename=="${payload.linename}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
       if (payload.packbarcode) {
-        query = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
+        queryParam = `?query=linename=="${payload.linename}"%26%26packbarcode=="${payload.packbarcode}"%26%26status=="inProgress"%26%26date==${payload.date}&sortquery=createdTimestamp==-1`;
       }
+      const request = { tags: ['cellbarcode'] };
       const records = await dispatch(
-        'element/getRecords',
+        'element/getRecordsByTags',
         {
           elementName: 'moduleassemblycellscanning',
-          query,
+          queryParam,
+          request,
         },
         { root: true },
       );
-      if (records && records.length) {
-        const latestBarcode = records;
+      if (records.results && records.results.length) {
+        const latestBarcode = records.results;
         commit('setLastScannedCell', latestBarcode);
         commit('setLoading', false);
         return records;
@@ -352,6 +356,26 @@ export default ({
           list[item.day] = item.daycode;
         });
         commit('setDayMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchbatchMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batchcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.batchno] = item.batchcode;
+        });
+        commit('setBatchMaster', list);
         return records;
       }
       return [];

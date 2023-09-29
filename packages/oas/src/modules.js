@@ -32,6 +32,7 @@ import BatteryModuleQualityGate from '@shopworx/battery-module-quality-gate';
 import PDITesting from '@shopworx/pdi-testing';
 import PlwQualityGate from '@shopworx/plw-quality-gate';
 import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
+import BatteryPackModulelinking from '@shopworx/battery-pack-modulelinking';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
@@ -193,6 +194,12 @@ Vue.use(BatteryModuleAssembly, {
 });
 
 Vue.use(BatteryPackAssemblyStn2, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryPackModulelinking, {
   router,
   store,
   i18n,

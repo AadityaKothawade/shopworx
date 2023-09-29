@@ -18,10 +18,11 @@
                 <div class="mt-4"><span><strong>
                   {{ $t('sendtoplateeatching') }}
                 </strong></span></div>
-                <v-btn class="text-none mt-2" color="secondary"
+                <!-- <v-btn class="text-none mt-2" color="secondary"
                 :disabled="!barcode" @click="printData">
                   {{ $t('print') }}
                 </v-btn>
+                -->
               </v-col>
             </v-row>
           </v-col>
@@ -116,8 +117,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchCheckmaster(this.plan);
-      this.generateChecklistGroup();
       this.resetCheckList();
     } else {
       this.dialog = true;
@@ -128,6 +127,7 @@ export default {
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
@@ -138,6 +138,10 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      this.moduleList = [];
+      this.clearSavedCheckList();
+      this.resetCheckList();
+      this.isPreviousMachineOk = '';
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
@@ -169,6 +173,8 @@ export default {
       this.resetCheckList();
     },
     async checkAlreadySubmitOrNot() {
+      await this.fetchCheckmaster(this.plan);
+      this.generateChecklistGroup();
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
         await this.fetchCheckListData({
@@ -193,6 +199,9 @@ export default {
       if (this.checkmaster.length) {
         this.checkmaster.reduce((groupList, item) => {
           const { group } = item;
+          if (item.inputtype === 'Radio') {
+            item.status = true;
+          }
           if (!groupList[group]) {
             this.moduleList.push({ _id: group, modulename: group });
           }
@@ -240,9 +249,11 @@ export default {
         variant: this.plan.variant,
         model: this.plan.model,
         barcode: this.barcode,
-        packbarcode: 'fetch packbard by previous station API',
+        packbarcode: this.PreviousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
@@ -388,6 +399,8 @@ export default {
         barcode: this.barcode,
         savestatus: status,
         assetid: this.plan.assetid,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
     },
     resetCheckList() {

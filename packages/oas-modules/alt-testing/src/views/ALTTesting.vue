@@ -324,6 +324,10 @@ export default {
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
+                  operatorname: this.selectedOperator.operatorname,
+                  operatorcode: this.selectedOperator.operatorcode,
+                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                  torqueingtime: data.timestamp || new Date().valueOf(),
                 };
                 if (data.anglelowlimit) {
                   obj.anglelowlimit = data.anglelowlimit;
@@ -347,6 +351,7 @@ export default {
   computed: {
     ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque',
       'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -418,6 +423,8 @@ export default {
               alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
               timestamp: new Date().getTime(),
               parameterdescription: item.parameterdescription,
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
             });
           }
         });
@@ -428,7 +435,7 @@ export default {
             type: 'success',
             message: 'Successfully data update',
           });
-          this.torqueMasterDataArr = [];
+          this.torqueMasterDataArr = {};
           this.batteryPackBarCode = '';
           this.isTestPassed = null;
           this.isFail = false;
@@ -447,6 +454,9 @@ export default {
     async getALTMaster() {
       await this.fetchALTMasters(this.plan);
       this.altmasters = [];
+      this.torqueAllData = [];
+      this.torqueMasterDataArr = {};
+      this.noOfScrew = 0;
       this.altmasters = await this.setALTMaster(this.altMasters);
       this.getModuleTorque();
     },

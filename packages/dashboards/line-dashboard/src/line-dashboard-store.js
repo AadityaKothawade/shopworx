@@ -1,6 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
-// import { sortArray } from '@shopworx/services/util/sort.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -13,7 +13,7 @@ export default ({
     reportdata: null,
     selectedLine: [],
     selectedMachine: [],
-    selectedShift: null,
+    selectedShift: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -93,8 +93,14 @@ export default ({
   },
   getters: {
     lineList: ({ machines }) => {
-      const lines = machines.map((m) => m.linename);
+      const machinelist = sortArray(machines, 'linecode');
+      const lines = machinelist.map((m) => m.linename);
       return [...new Set(lines)];
+    },
+    shiftList: ({ shifts }) => {
+      const sortedshift = shifts.sort((a, b) => a.sortindex - b.sortindex);
+      const shiftlist = sortedshift.map((shift) => shift.name);
+      return [...new Set(shiftlist)];
     },
     machinesByLine: ({ machines, selectedLine }) => {
       const machineList = machines.filter((m) => selectedLine.includes(m.linename));

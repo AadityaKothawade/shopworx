@@ -47,13 +47,15 @@ export default {
       currentIndex: 0,
       isSaveEnabled: true,
       cellSortingList: [],
-      cellCountPerModule: 16,
+      cellCountPerModule: 18,
       selectedItem: {},
       isConnectedToDevice: false,
     };
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
+    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    this.cellCountPerModule = this.machineDetails.manualocvmaxcellscan || this.cellCountPerModule;
     this.linename = localStorage.getItem('linename');
     this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
@@ -77,6 +79,8 @@ export default {
           this.cellSortingList[this.currentIndex].assetid = obj.assetid;
           this.cellSortingList[this.currentIndex].linename = this.linename;
           this.cellSortingList[this.currentIndex].machinename = this.machinename;
+          this.cellSortingList[this.currentIndex].operatorname = this.selectedOperator.operatorname;
+          this.cellSortingList[this.currentIndex].operatorcode = this.selectedOperator.operatorcode;
           if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
             this.cellSortingList[this.currentIndex].gear = obj.gear;
             this.cellSortingList[this.currentIndex].isValidVoltage = true;
@@ -95,6 +99,7 @@ export default {
   },
   computed: {
     ...mapState('ocvManualCellSorting', ['loading', 'cellGear']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
