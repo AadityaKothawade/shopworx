@@ -119,7 +119,7 @@
                       TOTAL
                     </v-col>
                     <v-col cols="2">
-                      POTAINTIAL (%)
+                      THROUGH PUT TO POTAINTIAL (%)
                     </v-col>
                     <v-col cols="1">
                       FTT (%)
@@ -170,13 +170,13 @@
                             {{ res.ok + res.notok }}
                           </v-col>
                           <v-col cols="2">
-                            <!-- POTAINTIAL (%) -->
+                            <!--THROUGH PUT TO POTAINTIAL (%) -->
                             {{ res.target ?
-                              Math.round(((res.ok + res.notok) / res.target) * 100) / 100 : 0 }}
+                              Math.round(((res.ok + res.notok) / res.target) * 100) : 0 }}
                           </v-col>
                           <v-col cols="1">
                             <!-- FTT (%) -->
-                            {{ Math.round((res.ok / (res.ok + res.notok)) * 100) / 100 || 0 }}
+                            {{ Math.round((res.ok / (res.ok + res.notok)) * 100) || 0 }}
                           </v-col>
                           <v-col cols="1">
                             <!-- DELTA -->
@@ -470,8 +470,20 @@ export default {
             if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4'].includes(machine)) {
               reportName = 'linedashboardmoduleassembly';
             }
-            if (machine.includes('Quality Gate')) {
-              reportName = 'linedashboardqualitygate';
+            if (machine.includes('Module Quality Gate')) {
+              reportName = 'linedashboardmodulequalitygate';
+            }
+            if (machine.includes('Battery Quality Gate')) {
+              reportName = 'linedashboardbatteryqualitygate';
+            }
+            if (machine.includes('PLW Quality Gate')) {
+              reportName = 'linedashboardplwqualitygate';
+            }
+            if (machine.includes('CLW Quality Gate')) {
+              reportName = 'linedashboardclwqualitygate';
+            }
+            if (machine.includes('EOL Quality Gate')) {
+              reportName = 'linedashboardeolqualitygate';
             }
             const planningdata = await this.getPlans(query);
             const reportData = await this.getReport({ payload, reportName });
@@ -523,7 +535,7 @@ export default {
     fetchInterval() {
       this.intervalTime = setInterval(() => {
         this.onSubmit(false);
-      }, 10000);
+      }, 60 * 1000);
     },
     getLineTotal(array) {
       const target = this.sumofkey(array, 'target');
