@@ -146,22 +146,27 @@ export default {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
       this.newBarcode = this.barcode;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
+        });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+          this.checkAlreadySubmitOrNot();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
-        });
       }
     },
     /** Temp fun without validation */

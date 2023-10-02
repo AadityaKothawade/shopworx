@@ -180,7 +180,9 @@ export default {
       machinename: '',
       packbarcode: '',
       batterypackbarcode: '',
-      batterypackDetails: {},
+      batterypackDetails: {
+        batterypackbarcode: '',
+      },
       childPartMasterData: [],
       childPartData: [],
       torqueMasterData: [],
@@ -307,26 +309,32 @@ export default {
     },
     async verifyBarcode() {
       this.batterypackbarcode = '';
-      this.batterypackDetails = {};
+      this.batterypackDetails = {
+        batterypackbarcode: '',
+      };
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        // OK or BYPASS
-        this.getModuleTorque();
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is not processed or not ok in previous machine ${previousmachinename}`,
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          // OK or BYPASS
+          this.getModuleTorque();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is not processed or not ok in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        this.getModuleTorque();
       }
     },
     async saveChildPart() {
