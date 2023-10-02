@@ -470,19 +470,19 @@ export default {
             if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4'].includes(machine)) {
               reportName = 'linedashboardmoduleassembly';
             }
-            if (machine.includes('Module Quality Gate')) {
-              reportName = 'linedashboardmodulequalitygate';
+            if (machine === 'Module Assembly Quality Gate') {
+              reportName = 'linedashboardmoduleassemblyqualitygate';
             }
-            if (machine.includes('Battery Quality Gate')) {
-              reportName = 'linedashboardbatteryqualitygate';
+            if (machine === 'Battery Pack Quality Gate') {
+              reportName = 'linedashboardbatterypackqualitygate';
             }
-            if (machine.includes('PLW Quality Gate')) {
+            if (machine === 'PLW Quality Gate') {
               reportName = 'linedashboardplwqualitygate';
             }
-            if (machine.includes('CLW Quality Gate')) {
+            if (machine === 'CLW Quality Gate') {
               reportName = 'linedashboardclwqualitygate';
             }
-            if (machine.includes('EOL Quality Gate')) {
+            if (machine === 'EOL Quality Gate') {
               reportName = 'linedashboardeolqualitygate';
             }
             const planningdata = await this.getPlans(query);
