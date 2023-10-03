@@ -695,7 +695,7 @@ export default {
         });
         console.log('rec', records);
         const findQrCodeIndex = records.findIndex((obj) => (obj.semifinishedbarcode
-          === this.scanQrCode || obj.binbarcode === this.scanQrCode)
+          === this.scanQrCode)
           && obj.materialrecieved === this.selectedProductionOrder.materialrecieved
           && obj.semifinishedbarcode === this.selectedProductionOrder.semifinishedbarcode
           && obj.balancequantity !== 0);

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialogVisible" max-width="500px">
     <v-card>
-      <div v-if="selectedProductionData && selectedProductionData.batchtype === 'SB'">
+      <!-- <div v-if="selectedProductionData && selectedProductionData.batchtype === 'SB'">
         <v-card-text class="text-center" >
           <v-row class="mt-4">
               <v-col cols="12">
@@ -81,8 +81,8 @@
               </v-col>
           </v-row>
         </v-card-text>
-      </div>
-      <div v-if="selectedProductionData && selectedProductionData.batchtype === 'MB'">
+      </div> -->
+      <div>
         <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
             <v-row class="mt-4">
@@ -234,33 +234,33 @@ export default {
   // beforeDestroy() {
   //   this.submitted = false;
   // },
-  watch: {
-    outQuantity() {
-      this.validForm();
-    },
-    binQuantity() {
-      this.validForm();
-    },
-    quantBinPer() {
-      this.validForm();
-    },
-  },
+  // watch: {
+  //   outQuantity() {
+  //     this.validForm();
+  //   },
+  //   binQuantity() {
+  //     this.validForm();
+  //   },
+  //   quantBinPer() {
+  //     this.validForm();
+  //   },
+  // },
   methods: {
     ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode']),
     submitQuantity() {
       console.log('allGene', this.allGenratedMBData);
-      if (this.selectedProductionData.batchtype === 'SB') {
-        for (let index = 0; index < this.binQuantity; index += 1) {
-          this.generatedbatchcode.push(this.batchcode);
-        }
-        this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode, null,
-          this.selectedProductionData.batchtype, null);
-        this.dialogVisible = false;
-      } else {
-        this.$emit('quantity-selected', null, null, this.allGenratedMBData, this.selectedProductionData.batchtype,
-          this.allDisplayRecords);
-        this.dialogVisible = false;
-      }
+      // if (this.selectedProductionData.batchtype === 'SB') {
+      //   for (let index = 0; index < this.binQuantity; index += 1) {
+      //     this.generatedbatchcode.push(this.batchcode);
+      //   }
+      //   this.$emit('quantity-selected', parseInt(this.outQuantity, 10), this.generatedbatchcode, null,
+      //     this.selectedProductionData.batchtype, null);
+      //   this.dialogVisible = false;
+      // } else {
+      this.$emit('quantity-selected', null, null, this.allGenratedMBData, this.selectedProductionData.batchtype,
+        this.allDisplayRecords);
+      this.dialogVisible = false;
+      // }
     },
     validateBatch(item, index) {
       console.log('iitem', item, index);
@@ -309,112 +309,112 @@ export default {
     async openDialog() {
       // console.log('selectedProductionData', this.selectedProductionData);
       if (Object.keys(this.selectedProductionData).length > 0) {
-        if (this.selectedProductionData.batchtype === 'SB') {
-          const currentyear = new Date().getFullYear();
-          const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
-          // console.log('month', currentyear, currentmonth);
-          const yearDetails = await this.fetchYearDetails(currentyear);
-          const monthDetails = await this.fetchMonthDetails(currentmonth);
-          let currentCode = '';
-          let increment = false;
-          const { sequence } = this.machineDetails;
-          const nextMachine = await this.fetchNextMachine(sequence + 1);
-          // console.log('nextMachine', nextMachine);
-          this.nextMachines = nextMachine;
-          const getPreviousPackageRecords = await this.fetchPackingDetails({
-            productionorderno: this.selectedProductionData.productionorderno,
-            fgcode: this.selectedProductionData.fgcode,
-            stagename: nextMachine[0].machinename,
-          });
-          // console.log('getPreviousPackageRecords', getPreviousPackageRecords);
-          if (getPreviousPackageRecords && Object.keys(getPreviousPackageRecords).length) {
-            currentCode = getPreviousPackageRecords.semifinishedbarcode.substr(2, 5);
-            increment = false;
-            const batchcode = this.generateBatchCodes(currentCode, increment);
-            const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-            this.batchcode = { barcode: generatedCode, id: null, update: false };
-          } else {
-            const latestBatchCode = await this.fetchLatestBarcode();
-            currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
-            increment = true;
-            const batchcode = this.generateBatchCodes(currentCode, increment);
-            const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
-            this.batchcode = { barcode: generatedCode, id: latestBatchCode._id, update: true };
-          }
-          // console.log('year', yearDetails, monthDetails, this.generatedbatchcode);
-          this.outQuantity = parseInt(this.outputQuantity, 10);
+        // if (this.selectedProductionData.batchtype === 'SB') {
+        //   const currentyear = new Date().getFullYear();
+        //   const currentmonth = new Date().toLocaleString('en-US', { month: 'short' });
+        //   // console.log('month', currentyear, currentmonth);
+        //   const yearDetails = await this.fetchYearDetails(currentyear);
+        //   const monthDetails = await this.fetchMonthDetails(currentmonth);
+        //   let currentCode = '';
+        //   let increment = false;
+        //   const { sequence } = this.machineDetails;
+        //   const nextMachine = await this.fetchNextMachine(sequence + 1);
+        //   // console.log('nextMachine', nextMachine);
+        //   this.nextMachines = nextMachine;
+        //   const getPreviousPackageRecords = await this.fetchPackingDetails({
+        //     productionorderno: this.selectedProductionData.productionorderno,
+        //     fgcode: this.selectedProductionData.fgcode,
+        //     stagename: nextMachine[0].machinename,
+        //   });
+        //   // console.log('getPreviousPackageRecords', getPreviousPackageRecords);
+        //   if (getPreviousPackageRecords && Object.keys(getPreviousPackageRecords).length) {
+        //     currentCode = getPreviousPackageRecords.semifinishedbarcode.substr(2, 5);
+        //     increment = false;
+        //     const batchcode = this.generateBatchCodes(currentCode, increment);
+        //     const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+        //     this.batchcode = { barcode: generatedCode, id: null, update: false };
+        //   } else {
+        //     const latestBatchCode = await this.fetchLatestBarcode();
+        //     currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
+        //     increment = true;
+        //     const batchcode = this.generateBatchCodes(currentCode, increment);
+        //     const generatedCode = `${yearDetails.code}${monthDetails.code}${batchcode}`;
+        //     this.batchcode = { barcode: generatedCode, id: latestBatchCode._id, update: true };
+        //   }
+        //   // console.log('year', yearDetails, monthDetails, this.generatedbatchcode);
+        //   this.outQuantity = parseInt(this.outputQuantity, 10);
+        //   this.dialogVisible = true;
+        //   this.submitted = true;
+        //   this.alert.show = false;
+        // }
+        // if (this.selectedProductionData.batchtype === 'MB') {
+        if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
+          // console.log('allDataToPush', this.desplaybatchrecord);
+          this.allDisplayRecords = this.desplaybatchrecord;
+          // console.log('allgeneratedbatches', this.allgeneratedbatches);
+          this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
-          this.submitted = true;
+          this.submitted = false;
           this.alert.show = false;
         }
-        if (this.selectedProductionData.batchtype === 'MB') {
-          if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
-            // console.log('allDataToPush', this.desplaybatchrecord);
-            this.allDisplayRecords = this.desplaybatchrecord;
-            // console.log('allgeneratedbatches', this.allgeneratedbatches);
-            this.allGenratedMBData = this.allgeneratedbatches;
-            this.dialogVisible = true;
-            this.submitted = false;
-            this.alert.show = false;
-          }
-        }
+        // }
       }
     },
-    generateBatchCodes(currentCode, increment) {
-      const code = this.incrementCode(currentCode, increment);
-      console.log('code', code);
-      return code;
-    },
-    incrementCode(code, increment) {
-      // Convert the code to a number
-      let num = parseInt(code, 36);
-      // Increment the number
-      if (increment) {
-        num += 1;
-      }
-      // If the number exceeds ZZZ, reset to AAA
-      if (num > parseInt('ZZZ', 36)) {
-        num = parseInt('AAA', 36);
-      }
-      // Convert the incremented number back to a code
-      return num.toString(36).toUpperCase();
-    },
+    // generateBatchCodes(currentCode, increment) {
+    //   const code = this.incrementCode(currentCode, increment);
+    //   console.log('code', code);
+    //   return code;
+    // },
+    // incrementCode(code, increment) {
+    //   // Convert the code to a number
+    //   let num = parseInt(code, 36);
+    //   // Increment the number
+    //   if (increment) {
+    //     num += 1;
+    //   }
+    //   // If the number exceeds ZZZ, reset to AAA
+    //   if (num > parseInt('ZZZ', 36)) {
+    //     num = parseInt('AAA', 36);
+    //   }
+    //   // Convert the incremented number back to a code
+    //   return num.toString(36).toUpperCase();
+    // },
     closeDialog() {
       this.$emit('close-popup', this.dialogVisible);
       this.dialogVisible = false;
     },
-    validForm() {
-      if (this.selectedProductionData.batchtype === 'SB') {
-        if (parseInt(this.outQuantity, 10) > 0 && parseInt(this.binQuantity, 10) > 0
-          && parseInt(this.quantBinPer, 10) > 0) {
-          if (parseInt(this.outQuantity, 10) <= parseInt(this.outputQuantity, 10)) {
-            const calculatequantity = parseInt(this.binQuantity, 10)
-              * parseInt(this.quantBinPer, 10);
-            // console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
-            if (calculatequantity === parseInt(this.outQuantity, 10)) {
-              this.submitted = false;
-              this.alert.show = false;
-            } else {
-              this.submitted = true;
-              this.alert = {
-                show: true,
-                text: `Quantity per pallet is not equal to output quantity ${this.outQuantity}.`,
-                type: 'info',
-              };
-            }
-          } else {
-            this.submitted = true;
-            this.alert = {
-              show: true,
-              text: `Output quantity should be less than or equal to ${this.outputQuantity}.`,
-              type: 'info',
-            };
-          }
-        } else {
-          this.submitted = true;
-        }
-      }
-    },
+    // validForm() {
+    //   if (this.selectedProductionData.batchtype === 'SB') {
+    //     if (parseInt(this.outQuantity, 10) > 0 && parseInt(this.binQuantity, 10) > 0
+    //       && parseInt(this.quantBinPer, 10) > 0) {
+    //       if (parseInt(this.outQuantity, 10) <= parseInt(this.outputQuantity, 10)) {
+    //         const calculatequantity = parseInt(this.binQuantity, 10)
+    //           * parseInt(this.quantBinPer, 10);
+    //         // console.log('calculatequantity', calculatequantity, parseInt(this.outQuantity, 10));
+    //         if (calculatequantity === parseInt(this.outQuantity, 10)) {
+    //           this.submitted = false;
+    //           this.alert.show = false;
+    //         } else {
+    //           this.submitted = true;
+    //           this.alert = {
+    //             show: true,
+    //             text: `Quantity per pallet is not equal to output quantity ${this.outQuantity}.`,
+    //             type: 'info',
+    //           };
+    //         }
+    //       } else {
+    //         this.submitted = true;
+    //         this.alert = {
+    //           show: true,
+    //           text: `Output quantity should be less than or equal to ${this.outputQuantity}.`,
+    //           type: 'info',
+    //         };
+    //       }
+    //     } else {
+    //       this.submitted = true;
+    //     }
+    //   }
+    // },
   },
 };
 </script>

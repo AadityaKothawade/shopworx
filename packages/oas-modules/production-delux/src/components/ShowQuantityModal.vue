@@ -101,6 +101,7 @@ export default {
       rejectionMaterial: 0,
       balancedQuantity: 0,
       remainingQuantity: 0,
+      producedQuantity: 0,
       finished: false,
       listofReasons: [],
       selectedReason: {},
@@ -179,7 +180,7 @@ export default {
       this.dialogVisible = true;
     },
     submitRejectionQuantity() {
-      this.$emit('rejection-quantity', parseInt(this.productionMaterial, 10), parseInt(this.rejectionMaterial, 10),
+      this.$emit('rejection-quantity', parseInt(this.producedQuantity, 10), parseInt(this.rejectionMaterial, 10),
         parseInt(this.remainingQuantity, 10),
         this.reasonsList);
       this.dialogVisible = false;
@@ -196,10 +197,12 @@ export default {
         const additionQuantity = parseInt(this.productionMaterial, 10)
           + parseInt(this.rejectionMaterial, 10);
         if (this.productionMaterial !== null && this.rejectionMaterial !== null
-          && parseInt(this.rejectionMaterial, 10)
-          <= parseInt(this.productionMaterial, 10) && parseInt(this.productionMaterial, 10)
-            <= this.balancedQuantity) {
-          this.remainingQuantity = parseInt(this.balancedQuantity, 10)
+          && parseInt(this.rejectionMaterial, 10) <= parseInt(this.productionMaterial, 10)
+          && parseInt(this.productionMaterial, 10) <= this.balancedQuantity
+          && parseInt(additionQuantity, 10) <= this.balancedQuantity) {
+          this.producedQuantity = (parseInt(this.productionMaterial, 10)
+          - parseInt(this.rejectionMaterial, 10));
+          this.remainingQuantity = parseInt(this.balancedQuantity)
           - additionQuantity;
           if (this.rejectionMaterial === 0) {
             this.finished = false;
