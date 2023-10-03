@@ -254,7 +254,7 @@ export default {
         variant: this.plan.variant,
         model: this.plan.model,
         barcode: this.barcode,
-        packbarcode: this.PreviousMachineStatus.packbarcode,
+        packbarcode: this.previousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
         operatorname: this.selectedOperator.operatorname,
