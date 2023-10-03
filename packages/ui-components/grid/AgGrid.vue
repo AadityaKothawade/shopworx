@@ -8,6 +8,7 @@
     multiSortKey="ctrl"
     :animateRows="true"
     :gridOptions="gridOptions"
+    style="width: 100%; height: calc(100% - 38px);"
     :enableRangeSelection="true"
     :class="`${agGridTheme}`"
     :localeText="agGridLocaleText"
