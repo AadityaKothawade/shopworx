@@ -244,7 +244,7 @@
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
                   <v-card-title> Assembly Plan Details </v-card-title>
-                  <v-card-text>
+                  <v-card-text v-if="selectedProductionOrder">
                     <div>
                       <v-row>
                         <v-col col="1">
@@ -390,7 +390,7 @@
                 </td>
                 <td style="margin-left: 20px;">
                   <div class="custom-font-size">
-                    {{ element.updatedQuantity }}
+                    {{ element.sumScanned }}
                   </div>
                 </td>
               </tr>
@@ -504,6 +504,7 @@ export default {
       previouPackagingRecords: [],
       allUniquePreviousRecords: [],
       allScannedParts: [],
+      selectedProductionOrder: null,
       tableStyle: `
       .br {
         float: left;
@@ -534,7 +535,12 @@ export default {
     ShowQuantityModal,
   },
   async created() {
-    this.createdMethod();
+    this.selectedProductionOrder = this.$route.params.selectedItem;
+    if (!this.selectedProductionOrder) {
+      await this.fetchMachine();
+      this.selectedProductionOrder = await this.fetchProductionById(this.id);
+    }
+    await this.init();
   },
   beforeDestroy() {
     this.alert = {
@@ -574,9 +580,6 @@ export default {
       return (!this.scanQrCode)
         || this.submitted;
     },
-    selectedProductionOrder() {
-      return this.$route.params.selectedItem;
-    },
   },
   mounted() {
     this.print = new Printd();
@@ -584,7 +587,22 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('assemblyplaninput', ['fetchProductionDetails', 'savePackagingRecord', 'fetchProductionByDetails', 'fetchNextMachine', 'updateRecord', 'updateRecordById', 'createBulkRecords', 'fetchYearDetails', 'fetchMonthDetails', 'fetchLatestBarcode', 'fetchPackingDetails', 'fetchPackingDetailsByBatchcode']),
+    ...mapActions('assemblyplaninput', [
+      'fetchProductionDetails',
+      'savePackagingRecord',
+      'fetchProductionByDetails',
+      'fetchNextMachine',
+      'updateRecord',
+      'updateRecordById',
+      'createBulkRecords',
+      'fetchYearDetails',
+      'fetchMonthDetails',
+      'fetchLatestBarcode',
+      'fetchPackingDetails',
+      'fetchPackingDetailsByBatchcode',
+      'fetchProductionById',
+      'fetchMachine',
+    ]),
     async printDataOnSaveModule(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
         this.latestBarcodeData = [barcodeArr[index]];
@@ -597,7 +615,7 @@ export default {
         }, 2000);
       }
     },
-    async createdMethod() {
+    async init() {
       if (this.selectedProductionOrder) {
         this.validated = false;
         this.submitted = false;
@@ -710,7 +728,6 @@ export default {
       // Calculate the minimum value for each material description
       const materialMinimums = {};
       console.log('this.allPartsData', JSON.stringify(this.allPartsData));
-      debugger;
       let processData = this.allPartsData;
       if (this.selectedProductionOrder.batchtype === 'SB') {
         processData = this.sumByKey(processData);
@@ -866,6 +883,8 @@ export default {
             element1.binQuantity = 0;
             element1.quantBinPer = 0;
             element1.updatedQuantity = element1.sumScanned;
+            element1.sumScanned = (parseInt(element1.sumScanned, 10)
+              * parseInt(element1.bomquantity, 10));
             allGeneratedMBRecords.push(element1);
           }
           const minObject = element.reduce((min, obj) => (obj.updatedQuantity
@@ -1031,7 +1050,7 @@ export default {
       this.allUniquePreviousRecords = [];
       this.allScannedParts = [];
       this.clearAllData();
-      this.createdMethod();
+      this.init();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();
@@ -1194,8 +1213,8 @@ export default {
       }
       return string;
     },
-    async submitData(allGeneratedData, modalDetails) {
-      if (allGeneratedData && allGeneratedData.length && modalDetails) {
+    async submitData(allGeneratedData, batchType, modalDetails) {
+      if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
         const listOfBarcodeData = [];
         const packagingRecords = [];
         const updateDataPayload = [];
@@ -1231,6 +1250,7 @@ export default {
               rejectedquantity: 0,
               binbarcode: this.selectedProductionOrder.binbarcode,
               startTime: 0,
+              batchtype: batchType,
               endTime: 0,
               semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
               planstatus: 'notStarted',

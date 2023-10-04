@@ -196,20 +196,18 @@ export default {
       if (this.previousGrindingRecord.isrejectionentered === false) {
         const additionQuantity = parseInt(this.productionMaterial, 10)
           + parseInt(this.rejectionMaterial, 10);
+        console.log('additionQuantity', additionQuantity);
         if (this.productionMaterial !== null && this.rejectionMaterial !== null
           && parseInt(this.rejectionMaterial, 10) <= parseInt(this.productionMaterial, 10)
           && parseInt(this.productionMaterial, 10) <= this.balancedQuantity
           && parseInt(additionQuantity, 10) <= this.balancedQuantity) {
-          this.producedQuantity = (parseInt(this.productionMaterial, 10)
-          - parseInt(this.rejectionMaterial, 10));
-          this.remainingQuantity = parseInt(this.balancedQuantity)
+          this.producedQuantity = parseInt(this.productionMaterial, 10);
+          this.remainingQuantity = parseInt(this.balancedQuantity, 10)
           - additionQuantity;
           if (this.rejectionMaterial === 0) {
             this.finished = false;
           } else if (this.rejectionMaterial !== 0 && findEmptyField < 0) {
             this.finished = false;
-          } else {
-            this.finished = true;
           }
         } else {
           this.finished = true;
