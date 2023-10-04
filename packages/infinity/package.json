@@ -21,6 +21,7 @@
 		"@shopworx/checklist-report": "^4.6.8",
 		"@shopworx/cron": "^4.6.8",
 		"@shopworx/data-visualizer": "^4.6.8",
+		"@shopworx/data-analyzer": "^4.6.8",
 		"@shopworx/downtime-log": "^4.6.8",
 		"@shopworx/file-manager": "^4.6.8",
 		"@shopworx/machine": "^4.6.8",
