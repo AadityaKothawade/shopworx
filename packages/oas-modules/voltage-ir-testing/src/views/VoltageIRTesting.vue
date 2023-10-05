@@ -282,46 +282,31 @@ export default {
             'Alert',
             'Are you sure you want to save checkpoint data',
           )) {
-            this.moduleData.push({
-              moduleName: this.selectedModuleItem.modulename,
-              checkPointData: this.moduleCheckPointdata,
-            });
             this.disabledSaveButton = true;
             this.modulebarcode = '';
           }
         } else {
-          this.moduleData.push({
-            moduleName: this.selectedModuleItem.modulename,
-            checkPointData: this.moduleCheckPointdata,
-          });
           this.disabledSaveButton = true;
           this.modulebarcode = '';
         }
-        if (this.moduleData.length === this.moduleList.length) {
-          let payload = [];
-          for (let i = 0; i < this.moduleData.length; i += 1) {
-            payload = [
-              ...payload,
-              ...this.moduleData[i].checkPointData,
-            ];
-          }
-          const response = await this.saveAllCheckPointData(payload);
-          if (response) {
-            this.moduleCheckPointdata = [];
-            this.selectedModuleItem = {};
-            this.packbarcode = '';
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'Successfully data update',
-            });
-          } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: response.error,
-            });
-          }
+        let payload = [];
+        payload = this.moduleCheckPointdata;
+        const response = await this.saveAllCheckPointData(payload);
+        if (response) {
+          this.moduleCheckPointdata = [];
+          this.selectedModuleItem = {};
+          this.packbarcode = '';
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data update',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: response.error,
+          });
         }
       }
     },
