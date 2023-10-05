@@ -129,6 +129,7 @@
               </td>
               <td style="
               text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              v-if="plan.customer!='MG'"
               >
                 COOLANT
               </td>
@@ -146,6 +147,7 @@
               </td>
               <td style="
               text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              v-if="plan.customer!='MG'"
               >
                 <b>{{ coolantTestValue }}</b>
               </td>
