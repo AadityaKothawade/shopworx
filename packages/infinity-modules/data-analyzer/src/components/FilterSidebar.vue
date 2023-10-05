@@ -93,10 +93,16 @@ export default {
       return this.loading;
     },
     dateFromRules() {
-      return [() => this.isValidDate() || `Should be equal or before ${this.dateTo}`];
+      return [
+        (v) => !!v || 'Date is required',
+        () => this.isValidDate() || `Should be equal or before ${this.dateTo}`,
+      ];
     },
     dateToRules() {
-      return [() => this.isValidDate() || `Should be equal or after ${this.dateFrom}`];
+      return [
+        (v) => !!v || 'Date is required',
+        () => this.isValidDate() || `Should be equal or after ${this.dateFrom}`,
+      ];
     },
   },
   async mounted() {
