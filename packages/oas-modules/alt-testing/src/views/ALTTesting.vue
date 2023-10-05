@@ -81,78 +81,78 @@
           <table style="width:310px; height: 155px;">
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 <b v-if="isTestPassed == false">AIR FAIL</b>
                 <b v-if="isTestPassed == true">AIR OK</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ currentDate }}</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ currentTime }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 PACK NO
               </td>
               <td colspan = "2" style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ batteryPackBarCode }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 PACK NAME
               </td>
               <td colspan = "2"  style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ plan.moduledescription }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 BODY
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               v-if="plan.customer!='MG'"
               >
                 COOLANT
               </td>
               <td style="
-              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: center;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                 STATION
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                <b>{{ bodyTestValue }}</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size: 14px !important; font-weight: bold; color: #000;"
               v-if="plan.customer!='MG'"
               >
                 <b>{{ coolantTestValue }}</b>
               </td>
               <td style="
-              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: center;font-size: 14px !important; font-weight: bold; color: #000;"
               >
                <b>{{ machinename }}</b>
               </td>
