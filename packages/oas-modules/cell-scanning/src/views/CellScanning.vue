@@ -441,6 +441,7 @@ export default {
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
+          this.isSaveEnable = false;
           this.setAlert({
             show: true,
             type: 'success',
@@ -574,6 +575,9 @@ export default {
         linename: this.linename,
         machinename: this.machinename,
         gear: this.gearForPack,
+        model: this.plan.model,
+        varient: this.plan.varient,
+        customer: this.plan.customer,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
