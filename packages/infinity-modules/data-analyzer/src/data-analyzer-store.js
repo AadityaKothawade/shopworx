@@ -1,144 +1,95 @@
 import { set } from '@shopworx/services/util/store.helper';
-import ElementService from '@shopworx/services/api/element.service';
-
-const getFormattedDate = (timestamp) => {
-  const pad = (n, s = 2) => (`${new Array(s).fill(0)}${n}`).slice(-s);
-  const d = new Date(timestamp);
-  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-};
+import { sortArray } from '@shopworx/services/util/sort.service';
+// import ElementService from '@shopworx/services/api/element.service';
 
 export default ({
   namespaced: true,
   state: {
-    elements: [],
-    records: null,
     columns: [],
-    totalCount: 0,
-    fetching: false,
-    downloadLogs: [],
-    logCount: 0,
-    fetchingLogs: false,
+    machines: [],
+    records: null,
+    reports: [],
+    shifts: [],
   },
   mutations: {
-    setElements: set('elements'),
     setRecords: set('records'),
+    setMachines: set('machines'),
+    setShifts: set('shifts'),
+    setReports: set('reports'),
     setColumns: set('columns'),
-    setTotalCount: set('totalCount'),
-    setFetching: set('fetching'),
-    setDownloadLogs: set('downloadLogs'),
-    setLogCount: set('logCount'),
-    setFetchingLogs: set('fetchingLogs'),
   },
   actions: {
-    getElements: async ({ commit, rootState, dispatch }) => {
-      const { activeSite } = rootState.user;
-      const elements = await dispatch(
-        'element/getElementsBySite',
-        activeSite,
-        { root: true },
-      );
-      if (elements && elements.length) {
-        const defaultElements = elements
-          .filter((elem) => elem.element.elementType === 'DEFAULT');
-        commit('setElements', defaultElements);
-      }
-    },
-
-    getDownloadLog: async ({ rootState, commit }, { pageSize, pageNumber }) => {
-      commit('setFetchingLogs', true);
-      const { activeSite } = rootState.user;
-      const { data } = await ElementService.getCollectionRecords(
-        'datadownload',
-        `?query=siteId==${activeSite}&pagenumber=${pageNumber}&pagesize=${pageSize}`,
-      );
-      if (data && data.results) {
-        commit('setDownloadLogs', data.results);
-        commit('setLogCount', data.totalCount);
-      } else {
-        commit('setDownloadLogs', []);
-        commit('setLogCount', 0);
-      }
-      commit('setFetchingLogs', false);
-    },
-
-    createDownloadRequest: async ({ commit }, {
-      dateFrom,
-      dateTo,
-      emailIds,
-      elementName,
-      fields,
-    }) => {
-      const queryParam = `?datefrom=${dateFrom}&dateto=${dateTo}`;
-      const payload = {
-        emailIds,
-        elementName,
-        fields,
-      };
-      try {
-        const { data } = await ElementService.downloadData(queryParam, payload);
-        if (data) {
-          // await dispatch('getDownloadLog');
-          commit('setFetchingLogs', false);
-          return data;
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
-    },
-
-    getRecords: async ({ dispatch, commit, state }, {
-      elementName,
-      tags,
-      columns,
-      dateFrom,
-      dateTo,
-      pageNumber,
-      pageSize,
-    }) => {
-      commit('setFetching', true);
-      commit('setRecords', null);
-      commit('setTotalCount', 0);
-      commit('setColumns', columns);
-      const { elements } = state;
-      const queryParam = `?datefrom=${dateFrom}&dateto=${dateTo}&pagenumber=${pageNumber}&pagesize=${pageSize}`;
-      const data = await dispatch(
-        'element/getRecordsByTags',
+    getMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
         {
-          elementName,
-          queryParam,
-          request: { tags },
+          elementName: 'machine',
+          query: '?sortquery=linename==1',
         },
         { root: true },
       );
-      if (data && data.results) {
-        const selectedElem = elements.find((e) => e.element.elementName === elementName);
-        const elemTags = selectedElem.tags.reduce((acc, cur) => {
-          acc[cur.tagName] = cur.emgTagType;
-          return acc;
-        }, {});
-        const records = data.results.map((r) => {
-          const val = Object.keys(r).reduce((acc, cur) => {
-            if (elemTags[cur] === 'Timestamp') {
-              acc[cur] = getFormattedDate(r[cur]);
-            } else {
-              acc[cur] = r[cur];
-            }
-            return acc;
-          }, {});
-          return val;
-        });
-        commit('setRecords', data.results);
-        commit('setTotalCount', data.totalCount);
-        commit('setFetching', false);
-        return {
-          results: records,
-          totalCount: data.totalCount,
-        };
+      if (records && records.length) {
+        commit('setMachines', records);
+        return records;
       }
-      commit('setRecords', []);
-      commit('setFetching', false);
       return false;
+    },
+    getShifts: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'businesshours',
+          query: '?sortquery=sortindex==1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setShifts', records);
+        return true;
+      }
+      return false;
+    },
+    getReport: async ({ dispatch, rootState }, { payload, reportName }) => {
+      const { activeSite } = rootState.user;
+      const reportData = await dispatch(
+        'report/executeReport',
+        {
+          reportName,
+          payload: {
+            siteid: activeSite,
+            ...payload,
+          },
+        },
+        { root: true },
+      );
+      return JSON.parse(reportData);
+    },
+    getRecords: async ({ dispatch }, details) => {
+      const { elementName, query } = details;
+      const result = await dispatch(
+        'element/getRecords',
+        {
+          elementName,
+          query,
+        },
+        { root: true },
+      );
+      if (result && result.length) {
+        return result;
+      }
+      return false;
+    },
+  },
+  getters: {
+    lines: ({ machines }) => {
+      const machinelist = sortArray(machines, 'linecode');
+      const lines = machinelist.map((m) => m.linename);
+      return [...new Set(lines)];
+    },
+    shiftList: ({ shifts }) => {
+      const sortedshift = shifts.sort((a, b) => a.sortindex - b.sortindex);
+      const shiftlist = sortedshift.map((shift) => shift.name);
+      return [...new Set(shiftlist)];
     },
   },
 });

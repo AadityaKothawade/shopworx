@@ -5,57 +5,26 @@
     </portal>
     <div class="d-flex justify-space-between">
       <span class="title">Filters</span>
-      <span class="title">Refresh</span>
+      <v-btn
+        small
+        color="primary"
+        class="text-none ml-4"
+        @click="$refs.filters.submitfilter()"
+        :disabled="columnDefs.length < 1"
+      >
+        Refresh
+      </v-btn>
     </div>
     <v-row style="height:100%">
       <v-col cols="12" sm="4" lg="3" xl="2">
-        <v-select
-          dense
-          outlined
-          class="mt-1"
-          label="Report"
-          v-model="selectedReport"
-          :items="appreport"
-          item-value="value"
-          item-text="description"
-          :loading="loading"
-        ></v-select>
-        <v-text-field
-          label="Date from"
-          dense
-          v-model="dateFrom"
-          type="date"
-          :disabled="fetching"
-          outlined
-          :rules="dateFromRules"
-        ></v-text-field>
-        <v-text-field
-          label="Date to"
-          dense
-          v-model="dateTo"
-          type="date"
-          :disabled="fetching"
-          outlined
-          :rules="dateToRules"
-        ></v-text-field>
-        <v-select
-          dense
-          outlined
-          class="mt-1"
-          label="Machine"
-          v-model="selectedMachine"
-          :items="machines"
-          item-value="value"
-          item-text="description"
-          :loading="loading"
-        ></v-select>
+        <FilterSidebar ref="filters" @fetchdata="fetchReport" :fetchingdata="loading"/>
       </v-col>
       <v-col cols="12" sm="8" lg="9" xl="10">
         <ag-grid
           ref="grid"
           :rowData="rowData"
           :columnDefs="columnDefs"
-          :rowGroupPanelShow="false"
+          :rowGroupPanelShow="'false'"
         />
       </v-col>
     </v-row>
@@ -65,32 +34,51 @@
 <script>
 import { mapActions } from 'vuex';
 import AgGrid from '@shopworx/ui-components/grid/AgGrid.vue';
+import FilterSidebar from '../components/FilterSidebar.vue';
 
 export default {
   name: 'DataAnalyzer',
   components: {
     AgGrid,
+    FilterSidebar,
   },
   data() {
     return {
       loading: false,
-      dateRange: [],
       rowData: [],
       columnDefs: [],
-      selectedMachine: '',
-      machines: [],
-      dateFrom: '',
-      selectedReport: '',
-      appreport: [{
-        value: 'reportname',
-        description: 'Report',
-      }],
     };
   },
   methods: {
     ...mapActions('dataAnalyzer', [
-      'getElements',
+      'getElements', 'getReport',
     ]),
+    async fetchReport(filter) {
+      this.loading = true;
+      const { reportName } = filter;
+      const payload = {
+        end: this.dateFormat(filter.dateTo),
+        start: this.dateFormat(filter.dateFrom),
+        lineVal: filter.line,
+        shiftVal: filter.shift,
+      };
+      const report = await this.getReport({ payload, reportName });
+      this.columnDefs = report.cols.map((col) => ({
+        headerName: col.description,
+        field: col.name,
+        colId: col.name,
+      }));
+      this.rowData = report.reportData;
+      this.loading = false;
+    },
+    dateFormat(val) {
+      const date = new Date(val);
+      const day = new Intl.DateTimeFormat('en', { day: '2-digit' }).format(date);
+      const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(date);
+      const month = new Intl.DateTimeFormat('en', { month: '2-digit' }).format(date);
+
+      return parseInt(`${year}${month}${day}`, 10);
+    },
     fetchRecords(e) {
       this.$refs.grid[0].setRowData(e);
     },
