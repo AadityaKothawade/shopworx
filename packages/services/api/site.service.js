@@ -49,6 +49,10 @@ class SiteService {
     return this.request.get(`/server/webappaccess/${roleId}/${appId}`);
   }
 
+  updateWebappSchema(payload) {
+    return this.request.put(`/server/webappaccess/updateschema`, payload);
+  }
+
   getBusinessTime(timestamp) {
     return this.request.get(`/server/businesstime/?timestamp=${timestamp}`);
   }

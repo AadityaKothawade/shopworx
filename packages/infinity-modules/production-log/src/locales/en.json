@@ -48,6 +48,14 @@
         "next": "Let's go"
       }
     },
+    "settings": {
+      "general": "General",
+      "columnConfig": "Column configuration",
+      "partMaster": "Part master",
+      "assetConfig": "Asset configuration",
+      "importExport": "Import & Export",
+      "importPlans": "Import plans"
+    },
     "loadingTitle": "In God we trust. All others must bring data.",
     "loadingSubtitle": "Loading app configurations",
     "fetching": "Fetching production records...",
@@ -67,8 +75,11 @@
     "rejected": "Rejected",
     "rework": "Rework",
     "scrap": "Scrap (In Kg)",
+    "column": "Column Name",
+    "display": "Show/Hide",
     "reason": "Reason",
     "lastRefreshed": "Last refreshed at:",
+    "settingsTitle": "Settings",
     "shift": "Shift",
     "allMachines": "All Machines",
     "allShifts": "All Shifts",
