@@ -834,6 +834,31 @@ export default ({
       return planning;
     },
 
+    machinewisePlans: (
+      { planningList },
+      __,
+      rootState,
+      rootGetters,
+    ) => {
+      let planning = null;
+      if (planningList && planningList.length) {
+        planning = rootGetters['webApp/filteredRecords'](planningList);
+        planning = rootGetters['webApp/sortedRecords'](planning);
+        planning = planning.reverse();
+        planning = sortArray(planning, 'machinename');
+        // planning = rootGetters['webApp/groupedRecords'](planning);
+        planning = planning.reduce((r, a) => {
+          r[a.machinename] = r[a.machinename] || [];
+          r[a.machinename].push(a);
+          return r;
+        }, Object.create(null));
+      }
+      if (!planning || !Object.keys(planning).length) {
+        planning = null;
+      }
+      return planning;
+    },
+
     notStartedPlans: ({ reorderPlanList }) => {
       let planning = null;
       if (reorderPlanList && reorderPlanList.length) {

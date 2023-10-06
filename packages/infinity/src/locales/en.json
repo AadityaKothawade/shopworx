@@ -64,6 +64,7 @@
     }
   },
   "success": {
+    "APP_SCHEMA_UPDATED": "App schema updated successfully!",
     "OTP_SENT": "One time password sent on registered email/phone.",
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
@@ -102,6 +103,7 @@
     "FILE_UPLOAD_SUCCESS": "File uploaded successfully."
   },
   "error": {
+    "APP_SCHEMA_UPDATED_ERROR": "Error while updating app schema, please retry.",
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
@@ -305,6 +307,7 @@
     "camsoDashboard": "Curing Dashboard",
     "carcassDashboard": "Carcass Dashboard",
     "carcassWeightVariationDashboard": "Carcass  Weight Variation Dashboard",
+    "assemblyHourlyDashboard": "Production Hourly Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",

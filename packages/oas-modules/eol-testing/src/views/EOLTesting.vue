@@ -116,6 +116,7 @@ export default {
   },
   computed: {
     ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning', 'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -285,6 +286,8 @@ export default {
           cannumber: item.cannumber,
           channelnumber: selectedTabId,
           timestamp: new Date().getTime(),
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       const canResultObj = [{
@@ -302,6 +305,8 @@ export default {
         canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
         qualityresult: tabCanmasterStatusMap[inputRef] ? 'OK' : 'NOTOK',
         timestamp: new Date().getTime(),
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       }];
       this.saveCANParameters(payloadList);
       this.saveCANResult(canResultObj);

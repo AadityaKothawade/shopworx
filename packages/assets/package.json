@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/assets",
-  "version": "4.6.8",
+  "version": "4.6.10",
   "private": true,
   "devDependencies": {
     "eslint": "^7.1.0",

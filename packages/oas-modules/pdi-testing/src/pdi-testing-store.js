@@ -282,8 +282,12 @@ export default ({
         { root: true },
       );
       if (records.length) {
+        let isOk = true;
+        if (records[0].qualityresult === 'OK') {
+          isOk = false;
+        }
         commit('setLoading', false);
-        return true;
+        return isOk;
       }
       commit('setLoading', false);
       return false;

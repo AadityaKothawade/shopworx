@@ -11,6 +11,7 @@ export default ({
     selectedStation: null,
     stations: [],
     selectedLine: null,
+    lines: [],
     intervalTime: 10,
   },
   mutations: {
@@ -20,7 +21,7 @@ export default ({
     setSelectedTheme: set('selectedTheme'),
     setSelectedStation: set('selectedStation'),
     setSelectedLine: set('selectedLine'),
-    setInterval: set('intervalTime'),
+    setIntervalTime: set('intervalTime'),
     setStations: set('stations'),
   },
   actions: {
@@ -48,11 +49,14 @@ export default ({
       return false;
     },
     getPlan: async ({ dispatch, state }) => {
-      const records = await dispatch(
-        'element/getRecords',
-        { elementName: 'planning', query: `?query=status=="inProgress"&&linename=="${state.selectedLine}"` },
-        { root: true },
-      );
+      let records = [];
+      if (state.selectedLine) {
+        records = await dispatch(
+          'element/getRecords',
+          { elementName: 'planning', query: `?query=status=="inProgress"%26%26linename=="${state.selectedLine}"` },
+          { root: true },
+        );
+      }
       if (records && records.length) {
         return records;
       }
@@ -64,7 +68,7 @@ export default ({
         { elementName: 'filemaster', query },
         { root: true },
       );
-      if (records && records.length) {
+      if (records) {
         return records;
       }
       return false;
