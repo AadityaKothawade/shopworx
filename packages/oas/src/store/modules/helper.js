@@ -59,6 +59,7 @@ export default ({
     isContextSet: false,
     contextDialog: false,
     assetKey: null,
+    customerLogo: null,
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -81,6 +82,7 @@ export default ({
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
     setAssetKey: set('assetKey'),
+    setCustomerLogo: set('customerLogo'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {
