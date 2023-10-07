@@ -1,5 +1,26 @@
 <template>
   <div>
+    <div>
+      <v-btn
+          color="primary"
+          class="white--text"
+          style="margin-top: -1%"
+          @click="$router.push({
+            name: 'assemblyPlanInput',
+          })"
+        >
+        <v-icon left small>mdi-arrow-left</v-icon>
+       Back
+      </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-top: -1%; margin-left: 1%"
+          @click="openBarcodePopup"
+        >
+       Show Details
+      </v-btn>
+    </div>
     <v-card flat class="transparent" style="height:100%">
       <v-card-text class="px-0" :style="`height: calc(100% - ${cardHeight});`">
         <v-row>
@@ -26,12 +47,12 @@
                       </v-col>
                       <v-col col="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
-                          Available Quantity
+                          Available Qty
                         </v-chip>
                       </v-col>
                       <v-col col="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
-                          Scanned Quantity
+                          Scanned Qty
                         </v-chip>
                       </v-col>
                     </v-row>
@@ -43,7 +64,7 @@
                           {{ item.materialdescription }}
                         </v-chip>
                       </v-col>
-                       <v-col col="3">
+                      <v-col col="3">
                         <v-chip small label class="float-left transparent" style="font-size:16px">
                           {{ item.batchnumber }}
                         </v-chip>
@@ -335,6 +356,10 @@
       ref="showQuantityRef"
       @close-popup="closePopup"
     />
+    <show-barcodes-modal
+      ref="showBarcodesRef"
+      :materialTypeQuantity="listOfAllParts"
+    />
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
@@ -350,7 +375,7 @@
                 {{ $t('productionorderno') }}
               </div>
             </td>
-            <td style="width: 300px; margin-left: 20px;">
+            <td style="width: 300px; margin-left: 10px;">
               <div class="custom-font-size">
                 {{ item.productionorderno }}
               </div>
@@ -364,7 +389,7 @@
                     {{ $t('materialDescription') }}
                   </div>
                 </td>
-                <td style="margin-left: 20px;">
+                <td style="margin-left: 10px;">
                   <div class="custom-font-size">
                     {{ element.materialdescription }}
                   </div>
@@ -376,7 +401,7 @@
                     {{ $t('batchNumber') }}
                   </div>
                 </td>
-                <td style="margin-left: 20px;">
+                <td style="margin-left: 10px;">
                   <div class="custom-font-size">
                     {{ element.batchnumber }}
                   </div>
@@ -388,9 +413,9 @@
                     {{ $t('proquantity') }}
                   </div>
                 </td>
-                <td style="margin-left: 20px;">
+                <td style="margin-left: 10px;">
                   <div class="custom-font-size">
-                    {{ element.sumScanned }}
+                    {{ element.updatedQuantity }}
                   </div>
                 </td>
               </tr>
@@ -404,7 +429,7 @@
                 {{ $t('productionstore.productionorderno') }}
               </div>
             </td>
-            <td style="width: 300px; margin-left: 20px;">
+            <td style="width: 300px; margin-left: 10px;">
               <div class="custom-font-size">
                 {{ item.productionorderno }}
               </div>
@@ -422,6 +447,7 @@ import Printd from 'printd';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 
 export default {
   name: 'AssemblyPlanInputEntry',
@@ -524,7 +550,7 @@ export default {
       }
       .modulestring {
         float: left;
-        padding-left: 40px;
+        padding-left: 20px;
         padding-top: 10px;
         font-weight: bold;
         font-size: 26px;
@@ -533,6 +559,7 @@ export default {
   },
   components: {
     ShowQuantityModal,
+    ShowBarcodesModal,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -702,14 +729,26 @@ export default {
                 sumScanned: 0,
                 sumConsumed: 0,
                 isComplete: false,
+                // isPreviusBatch: false,
+                // binwiseQty: '',
               };
             }
             uniqueArray[key].sumProduced += balancequantity;
+            // uniqueArray[key].binwiseQty += `${balancequantity} | `;
+            // if (this.allPreviousRecords && this.allPreviousRecords.length) {
+            //   const findBatchNumber = this.allPreviousRecords
+            //     .findIndex((obj) => obj.batchnumber === uniqueArray[key].batchnumber
+            //       && obj.balancequantity > 0);
+            //   if (findBatchNumber >= 0) {
+            //     uniqueArray[key].isPreviusBatch = true;
+            //   }
+            // }
           });
           const uniqueArrayList = Object.values(uniqueArray);
           const minValue = uniqueArrayList.reduce((min, current) => (
             current.sumProduced < min ? current.sumProduced : min
           ), uniqueArrayList[0].sumProduced);
+          console.log('uniqueArrayList', uniqueArrayList);
           this.materialTypeQuantity = uniqueArrayList;
           this.outputQuantity = minValue;
         }
@@ -736,7 +775,8 @@ export default {
         const record = processData[i];
         const { materialdescription, bomquantity } = record;
         let { sumScanned } = record;
-        sumScanned = (parseInt(sumScanned, 10) / parseInt(bomquantity, 10));
+        sumScanned = (parseInt(sumScanned, 10) / (bomquantity !== undefined || null
+          ? parseInt(bomquantity, 10) : 1));
         console.log('sumScanned', sumScanned, bomquantity);
         if (!materialMinimums[materialdescription]) {
           materialMinimums[materialdescription] = sumScanned;
@@ -761,6 +801,12 @@ export default {
           batchnumber,
           sumScanned,
           bomquantity,
+          materialnumber,
+          requirementquantity,
+          storagelocation,
+          binbarcode,
+          reservationnumber,
+          scheduleddate,
         } = record;
         if (sumScanned > 0) {
           if (!batches[materialdescription]) {
@@ -773,6 +819,12 @@ export default {
           if (outputQuantity > 0 && processMaterials.indexOf(materialdescription) === -1) {
             batches[materialdescription][batchnumber] += outputQuantity;
             batches[materialdescription][bomquantity] = bomquantity;
+            batches[materialdescription][materialnumber] = materialnumber;
+            batches[materialdescription][requirementquantity] = requirementquantity;
+            batches[materialdescription][storagelocation] = storagelocation;
+            batches[materialdescription][binbarcode] = binbarcode;
+            batches[materialdescription][reservationnumber] = reservationnumber;
+            batches[materialdescription][scheduleddate] = scheduleddate;
             processData[i].sumScanned -= outputQuantity;
             processMaterials.push(materialdescription);
           }
@@ -811,7 +863,14 @@ export default {
             const batchInfo = batch[materialdescription];
             console.log('batchInfo', batchInfo);
             const batchNumbers = Object.keys(batchInfo);
+            console.log('batchNumbers', batchNumbers);
             // Assuming there's only one batch number per material description
+            const scheduleddate = batchNumbers[4];
+            const reservationnumber = batchNumbers[3];
+            const binbarcode = batchNumbers[7];
+            const storagelocation = batchNumbers[6];
+            const materialnumber = batchNumbers[5];
+            const requirementquantity = batchNumbers[2];
             const batchnumber = batchNumbers[1];
             const bomquantity = batchNumbers[0];
             const sumScanned = batchInfo[batchnumber];
@@ -819,6 +878,12 @@ export default {
               materialdescription,
               batchnumber,
               bomquantity,
+              requirementquantity,
+              materialnumber,
+              storagelocation,
+              reservationnumber,
+              scheduleddate,
+              binbarcode,
               sumScanned,
             };
             // Filter out material descriptions with multiple batch numbers
@@ -884,7 +949,8 @@ export default {
             element1.quantBinPer = 0;
             element1.updatedQuantity = element1.sumScanned;
             element1.sumScanned = (parseInt(element1.sumScanned, 10)
-              * parseInt(element1.bomquantity, 10));
+              * (element1.bomquantity !== undefined || null
+                ? parseInt(element1.bomquantity, 10) : 1));
             allGeneratedMBRecords.push(element1);
           }
           const minObject = element.reduce((min, obj) => (obj.updatedQuantity
@@ -1020,7 +1086,8 @@ export default {
           } else {
             this.alert = {
               show: true,
-              text: `${time}: Scanned QR Code ${this.scanQrCode} is invalid.`,
+              text: `${time}: ${this.previouPackagingRecords && this.previouPackagingRecords.length
+                ? 'Please Scan Previous Batchnumber Bins.' : `Scanned QR Code ${this.scanQrCode} is invalid.`}`,
               type: 'error',
             };
             this.$refs.scanQrCode.focus();
@@ -1038,7 +1105,6 @@ export default {
       this.materialTypeQuantity = [];
       this.allPartsData = [];
       this.listOfAllParts = [];
-      this.latestBarcodeData = [];
       this.scannedCount = 0;
       this.generatedRecords = [];
       this.finalBatches = [];
@@ -1054,6 +1120,9 @@ export default {
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();
+    },
+    openBarcodePopup() {
+      this.$refs.showBarcodesRef.openDialog();
     },
     closePopup() {
       this.popupVisible = false;
@@ -1109,14 +1178,14 @@ export default {
                   } else {
                     this.alert = {
                       show: true,
-                      text: `${time}: Total available quantity consumed.`,
+                      text: `${time}: Qty consumed fully.`,
                       type: 'error',
                     };
                   }
                 } else {
                   this.alert = {
                     show: true,
-                    text: `${time}: ${this.barcodeData.materialdescription} is already added.`,
+                    text: `${time}: ${this.scanQrCode} is already scanned.`,
                     type: 'error',
                   };
                 }
@@ -1153,14 +1222,14 @@ export default {
                 } else {
                   this.alert = {
                     show: true,
-                    text: `${time}: Total available quantity consumed.`,
+                    text: `${time}:  Qty consumed fully.`,
                     type: 'error',
                   };
                 }
               } else {
                 this.alert = {
                   show: true,
-                  text: `${time}: ${this.barcodeData.materialdescription} is already added.`,
+                  text: `${time}: ${this.scanQrCode} is already added.`,
                   type: 'error',
                 };
               }
@@ -1188,7 +1257,7 @@ export default {
             } else {
               this.alert = {
                 show: true,
-                text: `${time}: Total available quantity consumed.`,
+                text: `${time}: Qty consumed fully.`,
                 type: 'error',
               };
             }
@@ -1216,6 +1285,7 @@ export default {
     async submitData(allGeneratedData, batchType, modalDetails) {
       if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
         const listOfBarcodeData = [];
+        this.latestBarcodeData = [];
         const packagingRecords = [];
         const updateDataPayload = [];
         const { sequence } = this.machineDetails;
@@ -1231,31 +1301,36 @@ export default {
             const payload = {
               linename: this.selectedProductionOrder.linename,
               stagename: nextMachines[0].machinename,
-              materialnumber: this.selectedProductionOrder.materialnumber,
+              materialnumber: element.materialnumber,
               materialdescription: element.materialdescription,
               plant: this.selectedProductionOrder.plant === null || undefined ? 0
                 : this.selectedProductionOrder.plant,
-              reservationnumber: this.selectedProductionOrder.reservationnumber,
-              scheduleddate: this.selectedProductionOrder.scheduleddate,
-              requirementquantity: this.selectedProductionOrder.requirementquantity,
+              reservationnumber: element.reservationnumber,
+              scheduleddate: element.scheduleddate,
+              requirementquantity: element.requirementquantity,
               batchnumber: element.batchnumber,
-              storagelocation: this.selectedProductionOrder.storagelocation,
+              storagelocation: element.storagelocation,
               productionorderno: this.selectedProductionOrder.productionorderno,
               fgcode: this.selectedProductionOrder.fgcode,
               fgquantity: this.selectedProductionOrder.fgquantity,
+              binbarcode: element.binbarcode,
               materialrecieved: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * parseInt(element.bomquantity, 10)),
+                * (element.bomquantity !== undefined || null
+                  ? parseInt(element.bomquantity, 10) : 1)),
               producedquantity: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * parseInt(element.bomquantity, 10)),
+                * (element.bomquantity !== undefined || null
+                  ? parseInt(element.bomquantity, 10) : 1)),
               rejectedquantity: 0,
-              binbarcode: this.selectedProductionOrder.binbarcode,
               startTime: 0,
               batchtype: batchType,
+              bomquantity: (element.bomquantity !== undefined || null
+                ? parseInt(element.bomquantity, 10) : 1),
               endTime: 0,
               semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
               planstatus: 'notStarted',
               balancequantity: parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * parseInt(element.bomquantity, 10),
+                * (element.bomquantity !== undefined || null
+                  ? parseInt(element.bomquantity, 10) : 1),
               assetid: 10,
             };
             packagingRecords.push(payload);
@@ -1345,6 +1420,7 @@ export default {
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
           if (updateScannedAsemblyRecords && createPackageRecord && updateAsemblyRecords) {
             this.printDataOnSaveModule(listOfBarcodeData);
+            this.clear();
             this.alert = {
               show: true,
               text: `${time}: Data saved successfully!`,

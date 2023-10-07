@@ -395,6 +395,18 @@
               </div>
             </td>
           </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.binnumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.binnumber }}
+              </div>
+            </td>
+          </tr>
         </table>
       </div>
       </div>
@@ -642,6 +654,7 @@ export default {
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
+                binnumber: startNumber,
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -692,6 +705,7 @@ export default {
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
+                binnumber: startNumber,
               });
               payload.push({
                 linename: machineDetails.linename,

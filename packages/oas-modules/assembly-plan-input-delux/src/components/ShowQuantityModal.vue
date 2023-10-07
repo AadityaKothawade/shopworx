@@ -316,7 +316,7 @@ export default {
           // console.log('allgeneratedbatches', this.allgeneratedbatches);
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
-          this.submitted = false;
+          this.submitted = true;
           this.alert.show = false;
         }
       }

@@ -82,7 +82,7 @@
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
                   <v-card-title> Grinding Details </v-card-title>
-                  <v-card-text>
+                  <v-card-text v-if="selectedProductionOrder">
                     <div class="mb-1">
                       <v-row>
                         <v-col col="1">
@@ -367,6 +367,7 @@ export default {
       latestBarcodeData: [],
       submitted: false,
       scanQrCode: '',
+      selectedProductionOrder: null,
       tableStyle: `
       .br {
         float: left;
@@ -400,6 +401,11 @@ export default {
     ShowQuantityModal,
   },
   async created() {
+    this.selectedProductionOrder = this.$route.params.selectedItem;
+    if (!this.selectedProductionOrder) {
+      await this.fetchMachine();
+      this.selectedProductionOrder = await this.fetchProductionById(this.id);
+    }
     if (this.selectedProductionOrder) {
       const { sequence, machinename } = this.machineDetails;
       const machinDetails = await this.fetchNextMachine((sequence + 1));
@@ -443,15 +449,12 @@ export default {
       return (!this.scanQrCode)
         || this.submitted;
     },
-    selectedProductionOrder() {
-      return this.$route.params.selectedItem;
-    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapMutations('productiondelux', ['setPreviousGrindingRecord']),
-    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine']),
+    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine', 'fetchProductionById', 'fetchMachine']),
     async onQuantitySelected() {
       this.loading = true;
       if (this.isValidQrCode && Object.keys(this.selectedProductionOrder).length) {
@@ -521,7 +524,7 @@ export default {
                   fgcode: this.previousGrindingRecord.fgcode,
                   batchtype: this.previousGrindingRecord.batchtype,
                   fgquantity: this.previousGrindingRecord.fgquantity,
-                  rejectedquantity: element.rejectionQuantity,
+                  rejectedquantity: parseInt(element.rejectionQuantity, 10),
                   reasonname: element.selectedReason.reasonname,
                   reasoncode: element.selectedReason.reasoncode,
                   assetid: 10,
@@ -693,13 +696,11 @@ export default {
           stagename: machinename,
           linename: this.selectedProductionOrder.linename,
         });
-        console.log('rec', records);
         const findQrCodeIndex = records.findIndex((obj) => (obj.semifinishedbarcode
           === this.scanQrCode)
           && obj.materialrecieved === this.selectedProductionOrder.materialrecieved
           && obj.semifinishedbarcode === this.selectedProductionOrder.semifinishedbarcode
           && obj.balancequantity !== 0);
-        console.log('findQrCodeIndex', findQrCodeIndex);
         if (findQrCodeIndex >= 0) {
           this.isValidQrCode = true;
         } else {

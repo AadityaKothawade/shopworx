@@ -12,7 +12,7 @@ const routes = [
         component: () => import(/* webpackChunkName: "productionGrinding" */ './components/Plans.vue'),
       },
       {
-        path: 'production-form',
+        path: 'production-form/:id',
         name: 'productionForm',
         component: () => import(/* webpackChunkName: "productionGrinding" */ './components/ProductionEntry.vue'),
       },

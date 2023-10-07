@@ -113,12 +113,6 @@ export default {
       reasonsList: [{ rejectionQuantity: 0, selectedReason: null }],
     };
   },
-  props: {
-    selectedProductionData: {
-      type: Object,
-      required: true,
-    },
-  },
   async created() {
     const reasonsData = await this.fetchRejectionReasons();
     if (reasonsData) {

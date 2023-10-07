@@ -18,6 +18,7 @@
     "scheduleddate": "Scheduled Date",
     "linename": "Line",
     "stagename": "Stage",
-    "producedQuantity": "Produced Quantity"
+    "producedQuantity": "Produced Quantity",
+    "binnumber": "Bin No"
   }
 }

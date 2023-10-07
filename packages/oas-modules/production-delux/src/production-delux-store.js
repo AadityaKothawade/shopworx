@@ -57,6 +57,21 @@ export default ({
       }
       return [];
     },
+    fetchProductionById: async ({ dispatch }, id) => {
+      const records = await dispatch(
+        'element/getRecordById',
+        {
+          elementName: 'production',
+          id,
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records) {
+        return records;
+      }
+      return {};
+    },
     getRecordsById: async ({ dispatch }, { elementName, id }) => {
       const records = await dispatch(
         'element/getRecordById',

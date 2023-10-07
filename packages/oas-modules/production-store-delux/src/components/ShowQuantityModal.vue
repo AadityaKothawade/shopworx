@@ -66,9 +66,6 @@ export default {
     selectedProductionData: Object,
     binQuantity: Number,
   },
-  beforeDestroy() {
-    this.submitted = false;
-  },
   methods: {
     submitQuantity() {
       this.$emit('quantity-selected', this.listofbins);
