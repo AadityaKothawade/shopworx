@@ -82,7 +82,7 @@ export default {
           this.balanceQuantity = parseInt(this.selectedProductionData.balancequantity, 10);
         }
         if (this.binQuantity !== 1) {
-          this.submitted = true;
+          this.validForm();
         }
         this.dialogVisible = true;
         this.alert.show = false;
