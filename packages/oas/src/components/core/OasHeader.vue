@@ -84,11 +84,10 @@ export default {
       try {
         const url = '/server/downloadfile/image/customerlogo/png';
         const success = await this.downloadMedia(url);
-        debugger;
         if (success) {
           this.customerLogo = window.URL.createObjectURL(success);
           this.setCustomerLogo(this.customerLogo);
-          console.log(window.URL.createObjectURL(success));
+          // console.log(window.URL.createObjectURL(success));
         }
       } catch (e) {
         console.log('No customer logo found');
