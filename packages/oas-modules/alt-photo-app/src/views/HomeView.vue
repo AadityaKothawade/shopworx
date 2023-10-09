@@ -139,7 +139,7 @@ export default {
         if (_id !== 0) {
           const recode = this.updateBatteryPackBarcode({
             id: _id,
-            batterypackbarcode: this.batteryPackBarcode,
+            batterypackbarcode,
           });
           if (recode) {
             count += 1;
