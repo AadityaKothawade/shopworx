@@ -43,11 +43,11 @@
       <v-row>
         <v-spacer></v-spacer>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        @click="addImages('upload')" :disabled="batteryPackBarcode === ''">{{ $t('add') }}</v-btn>
+        @click="addImages('upload')">{{ $t('add') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
         @click="clearAllData">{{ $t('clearAll') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        @click="saveImages" :disabled="addImageList.length===0">
+        @click="saveImages" :disabled="!addImageList.length">
         {{ $t('save') }}</v-btn>
       </v-row>
     </div>
@@ -108,8 +108,16 @@ export default {
       this.dialog = false;
     },
     addImages(inputRef) {
-      const element = this.$refs[inputRef];
-      element.click();
+      if (document.getElementById('scannedbarcodedata').textContent) {
+        const element = this.$refs[inputRef];
+        element.click();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please scan batterypackbarcode',
+        });
+      }
     },
     saveImages() {
       let count = 0;
