@@ -570,14 +570,20 @@ export default {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
       };
+      const {
+        drawingno, drawingversionno, companycode, model, varient, customer,
+      } = this.plan;
       /* eslint max-len: off */
       saveBarcodeArr.push({
         linename: this.linename,
         machinename: this.machinename,
         gear: this.gearForPack,
-        model: this.plan.model,
-        varient: this.plan.varient,
-        customer: this.plan.customer,
+        model,
+        varient,
+        customer,
+        drawingno,
+        drawingversionno,
+        companycode,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
