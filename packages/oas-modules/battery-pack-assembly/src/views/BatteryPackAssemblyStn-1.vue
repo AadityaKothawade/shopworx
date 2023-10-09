@@ -489,26 +489,10 @@ export default {
       const {
         year, month,
       } = this.businessTime;
-      /**
-      await this.fetchLatestBatteryPackBarcode({
-        linename: this.linename,
-      });
-      const latestBarcodeInfo = this.latestBatteryPackBarcode.batterypackno
-        ? this.latestBatteryPackBarcode : { batterypackno: 0 };
-      if (latestBarcodeInfo && latestBarcodeInfo.year
-        && latestBarcodeInfo.year !== +year) {
-        // generate new pack barcode from start of the year
-        latestBarcodeInfo.batterypackno = 0;
-      }
-      let { batterypackno } = latestBarcodeInfo;
-      batterypackno = +batterypackno + 1;
-      let packNo = this.getNumber(6, +batterypackno);
-      packNo = this.createPackNo(packNo);
-      */
       const {
         drawingno, drawingversionno, companycode,
       } = this.plan;
-      let monthyear = month < 10 ? `0${month}` : month;
+      let monthyear = month < 10 ? `0${month}` : month.toString();
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
       const obj = {
         drawingno,
