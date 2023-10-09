@@ -3,14 +3,14 @@
     <h3><strong style="color: gray;">{{ $t('altPhotoApplication') }}</strong></h3>
     <div class="center">
       <v-row>
-        <v-col cols="7">
-          <p>{{ $t('batteryPackBarcode') }}</p>
-          <v-text-field outlined dense v-model="batteryPackBarcode"
-          :readonly = true @click="showDialog"></v-text-field>
-        </v-col>
         <v-col cols="5">
+          <p>{{ $t('batteryPackBarcode') }}</p>
+          <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
+        @click="scanQRCode()">{{ $t('scanqrcode') }}</v-btn>
+        </v-col>
+        <v-col cols="7">
           <p class="wordbreak">{{ $t('batteryPack') }}</p>
-          <strong class="wordbreak">{{ batteryPackBarcode }}</strong>
+          <strong class="wordbreak" id="scannedbarcodedata">{{batteryPackBarcode}}</strong>
           <p>{{ $t('type') }}</p>
           <strong>{{ plan.moduledescription }}</strong>
         </v-col>
@@ -43,27 +43,17 @@
       <v-row>
         <v-spacer></v-spacer>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        @click="addImages('uplode')">{{ $t('add') }}</v-btn>
+        @click="addImages('upload')" :disabled="batteryPackBarcode === ''">{{ $t('add') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
         @click="clearAllData">{{ $t('clearAll') }}</v-btn>
         <v-btn class="text-none mr-4 mt-8 mb-4" color="secondary"
-        @click="saveImages" :disabled="(batteryPackBarcode === '')">
+        @click="saveImages" :disabled="addImageList.length===0">
         {{ $t('save') }}</v-btn>
       </v-row>
     </div>
     <input type="file" class="d-none" multiple="multiple"
     accept="image/png, image/gif, image/jpeg"
-    @change="onFileSelected" ref="uplode">
-    <v-dialog
-      v-model="dialog"
-      persistent
-      max-width="50%">
-        <div class="pa-1" style="background-color: white;">
-          <p v-if = error>{{ error }}</p>
-          <qrcode-stream style="aspect-ratio: 1;"
-          @init="onInit" @decode="onDecode"></qrcode-stream>
-      </div>
-    </v-dialog>
+    @change="onFileSelected" ref="upload">
   </div>
 </template>
 
@@ -100,30 +90,14 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
+    ...mapActions('helper', ['onQRCodeScan']),
     ...mapActions('altPhotoApp', ['postImageData', 'updateBatteryPackBarcode',
       'fetchInProgressPlanList']),
-    async onInit(promise) {
-      try {
-        const { capabilities } = await promise;
-        console.log(capabilities);
-      } catch (error) {
-        if (error.name === 'NotAllowedError') {
-          this.emit = 'user denied camera access permisson';
-        } else if (error.name === 'NotFoundError') {
-          this.emit = 'no suitable camera device installed';
-        } else if (error.name === 'NotSupportedError') {
-          this.emit = 'page is not served over HTTPS (or localhost)';
-        } else if (error.name === 'NotReadableError') {
-          this.emit = 'maybe camera is already in use';
-        } else if (error.name === 'OverconstrainedError') {
-          this.emit = 'did you requested the front camera although there is none?';
-        } else if (error.name === 'StreamApiNotSupportedError') {
-          this.emit = 'browser seems to be lacking features';
-        }
-        console.log(this.emit);
-      } finally {
-        // hide loading indicator
-      }
+    async scanQRCode() {
+      this.onQRCodeScan('this.HomeView.methods.processQRCode');
+    },
+    processQRCode(barcode) {
+      document.getElementById('scannedbarcodedata').textContent = `${barcode}`;
     },
     showDialog() {
       this.batteryPackBarcode = '';
@@ -139,6 +113,7 @@ export default {
     },
     saveImages() {
       let count = 0;
+      const batterypackbarcode = document.getElementById('scannedbarcodedata').textContent;
       this.addImageList.forEach(async (element) => {
         const param = element.value.name.split('.');
         const formData = new FormData();
@@ -150,7 +125,7 @@ export default {
           filetype: element.value.type,
           filecontent: 'image',
           assetid: this.plan.assetid,
-          batterypackbarcode: this.batteryPackBarcode,
+          batterypackbarcode,
         };
         const _id = await this.postImageData(imagePayload);
         if (_id !== 0) {
@@ -165,6 +140,7 @@ export default {
         if (count === this.addImageList.length) {
           this.batteryPackBarcode = '';
           this.addImageList = [];
+          document.getElementById('scannedbarcodedata').textContent = '';
           this.setAlert({
             show: true,
             type: 'success',
@@ -192,6 +168,7 @@ export default {
     clearAllData() {
       this.addImageList = [];
       this.batteryPackBarcode = '';
+      document.getElementById('scannedbarcodedata').textContent = '';
     },
   },
 };
