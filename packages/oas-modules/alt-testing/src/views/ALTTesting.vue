@@ -12,7 +12,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense @change="getALTMaster" v-model="batteryPackBarCode">
+                outlined dense @change="verifyBarcode" v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -365,21 +365,27 @@ export default {
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        // TODO on barcode scan logic
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+      this.imageList = [];
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          // TODO on barcode scan logic
+          this.getALTMaster();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        this.getALTMaster();
       }
     },
     async saveAllTorqueData() {
@@ -443,7 +449,6 @@ export default {
           this.isFail = false;
           this.socketDataCounter = 0;
           this.altmasters = [];
-          this.altImages = [];
           this.imageList = [];
         } else {
           this.setAlert({
