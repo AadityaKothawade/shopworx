@@ -443,6 +443,7 @@ export default {
           this.isFail = false;
           this.socketDataCounter = 0;
           this.altmasters = [];
+          this.altImages = [];
           this.imageList = [];
         } else {
           this.setAlert({
