@@ -251,6 +251,7 @@
       :selectedProductionData="selectedProductionOrder"
       @quantity-selected="onQuantitySelected"
       :binQuantity="parseInt(noofbins, 10)"
+      :assemblyChecked="assemblyFor"
       ref="showQuantityRef"
       @close-popup="closePopup"
     />
@@ -272,6 +273,18 @@
             <td style="width: 300px; margin-left: 20px;">
               <div class="custom-font-size">
                 {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.binbarcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
               </div>
             </td>
           </tr>
@@ -407,6 +420,18 @@
               </div>
             </td>
           </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.operatorName') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.operatorname }}
+              </div>
+            </td>
+          </tr>
         </table>
       </div>
       </div>
@@ -452,7 +477,7 @@ export default {
         {
           text: 'Production Order No',
           value: 'productionorderno',
-          sortable: false,
+          sortable: true,
           width: '15%',
         },
         {
@@ -471,7 +496,7 @@ export default {
           text: 'Batch Type',
           value: 'ordertype',
           sortable: false,
-          width: '15%',
+          width: '10%',
         },
         {
           text: 'Material No',
@@ -486,10 +511,16 @@ export default {
           width: '15%',
         },
         {
+          text: 'BOM Quantity',
+          value: 'bomquantity',
+          sortable: false,
+          width: '10%',
+        },
+        {
           text: 'FG Quantity',
           value: 'fgquantity',
           sortable: false,
-          width: '15%',
+          width: '10%',
         },
         {
           text: 'Total Quantity',
@@ -519,13 +550,13 @@ export default {
           text: 'Total Bins',
           value: 'totalbins',
           sortable: false,
-          width: '15%',
+          width: '10%',
         },
         {
           text: 'Status',
           value: 'planstatus',
           sortable: false,
-          width: '15%',
+          width: '10%',
         },
         {
           text: '',
@@ -593,7 +624,7 @@ export default {
   },
   computed: {
     ...mapGetters('user', ['siteName']),
-    ...mapState('helper', ['serverTime']),
+    ...mapState('helper', ['serverTime', 'selectedOperator']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('productionstore', ['plans', 'machineDetails']),
     id() {
@@ -655,6 +686,7 @@ export default {
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
+                operatorname: this.selectedOperator.operatorname,
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -706,6 +738,7 @@ export default {
                 materialdescription: this.selectedProductionOrder.materialdescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
+                operatorname: this.selectedOperator.operatorname,
               });
               payload.push({
                 linename: machineDetails.linename,
@@ -839,11 +872,21 @@ export default {
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
     selectRow(index) {
-      if (this.sapproductionorderdata[index].balancequantity !== 0) {
-        this.selectedProductionOrder = this.sapproductionorderdata[index];
-        this.productionorder = this.selectedProductionOrder.productionorderno;
-        // console.log('selected', this.selectedProductionOrder);
-        this.$refs.productInput.focus();
+      const timing = formatDate(new Date(this.serverTime), 'HH:mm');
+      if (this.sapproductionorderdata[index].bomquantity !== undefined || null) {
+        if (this.sapproductionorderdata[index].balancequantity !== 0) {
+          this.selectedProductionOrder = this.sapproductionorderdata[index];
+          this.productionorder = this.selectedProductionOrder.productionorderno;
+          // console.log('selected', this.selectedProductionOrder);
+          this.$refs.productInput.focus();
+          this.alert.show = false;
+        }
+      } else {
+        this.alert = {
+          show: true,
+          text: `${timing}: BOM Quantity is not available.`,
+          type: 'error',
+        };
       }
     },
     validatePOno() {
@@ -898,7 +941,7 @@ export default {
 </script>
 <style scoped>
 .scrollable-table {
-  height: 300px; /* Adjust the height as needed */
+  height: 60vh; /* Adjust the height as needed */
   overflow-y: auto;
 }
 .qr {

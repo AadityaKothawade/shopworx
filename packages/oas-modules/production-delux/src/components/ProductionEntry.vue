@@ -11,6 +11,14 @@
         <v-icon left small>mdi-arrow-left</v-icon>
        Back
       </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%"
+          @click="openBarcodePopup"
+        >
+       Show Details
+      </v-btn>
     </div>
     <div>
       <v-card flat class="transparent" style="height:100%">
@@ -188,6 +196,10 @@
         ref="showQuantityRef"
         @close-popup="closePopup"
       />
+      <show-barcodes-modal
+        ref="showBarcodesRef"
+        :materialTypeQuantity="this.selectedProductionOrder"
+      />
       <div id="print" class="d-none d-print-block">
         <div v-for="(item, index) in latestBarcodeData"
           :key="index">
@@ -257,7 +269,7 @@
                 </div>
               </td>
             </tr>
-            <tr>
+            <tr v-if="item.producedquantity">
               <td style="width: 300px;">
                 <div class="custom-font-size">
                   {{ $t('productionstore.producedQuantity') }}
@@ -266,6 +278,18 @@
               <td style="width: 300px; margin-left: 20px;">
                 <div class="custom-font-size">
                   {{ item.producedquantity }}
+                </div>
+              </td>
+            </tr>
+            <tr v-if="item.rejectedquantity">
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('rejectedQuantity') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.rejectedquantity }}
                 </div>
               </td>
             </tr>
@@ -329,6 +353,30 @@
                 </div>
               </td>
             </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('binbar') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.binbarcode }}
+                </div>
+              </td>
+            </tr>
+             <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('operatorName') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.operatorname }}
+                </div>
+              </td>
+            </tr>
           </table>
         </div>
       </div>
@@ -347,6 +395,7 @@ import {
 import Printd from 'printd';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 
 export default {
   name: 'ProductionGrindingEntry',
@@ -399,6 +448,7 @@ export default {
   },
   components: {
     ShowQuantityModal,
+    ShowBarcodesModal,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -438,7 +488,7 @@ export default {
   },
   computed: {
     ...mapGetters('user', ['siteName']),
-    ...mapState('helper', ['serverTime']),
+    ...mapState('helper', ['serverTime', 'selectedOperator']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('productiondelux', ['previousGrindingRecord', 'machineDetails']),
 
@@ -527,6 +577,8 @@ export default {
                   rejectedquantity: parseInt(element.rejectionQuantity, 10),
                   reasonname: element.selectedReason.reasonname,
                   reasoncode: element.selectedReason.reasoncode,
+                  operatorname: this.selectedOperator.operatorname,
+                  operatorcode: this.selectedOperator.operatorcode,
                   assetid: 10,
                 };
                 updateRejection.push(updateRejectionRecord);
@@ -575,7 +627,27 @@ export default {
               scheduleddate: this.previousGrindingRecord.scheduleddate,
               materialdescription: this.previousGrindingRecord.materialdescription,
               storagelocation: this.previousGrindingRecord.storagelocation,
+              operatorname: this.selectedOperator.operatorname,
             });
+            if (rejectionAdded) {
+              listOfBarcodeData.push({
+                linename: this.machineDetails.linename,
+                binbarcode: semiFinishedBarcode,
+                materialnumber: this.previousGrindingRecord.materialnumber,
+                productionorderno: this.previousGrindingRecord.productionorderno,
+                batchnumber: this.previousGrindingRecord.batchnumber,
+                requirementquantity: this.previousGrindingRecord.requirementquantity,
+                fgcode: this.previousGrindingRecord.fgcode,
+                fgquantity: this.previousGrindingRecord.fgquantity,
+                rejectedquantity: parseInt(rejectionQuantity, 10),
+                stagename: this.machineDetails.machinename,
+                reservationnumber: this.previousGrindingRecord.reservationnumber,
+                scheduleddate: this.previousGrindingRecord.scheduleddate,
+                materialdescription: this.previousGrindingRecord.materialdescription,
+                storagelocation: this.previousGrindingRecord.storagelocation,
+                operatorname: this.selectedOperator.operatorname,
+              });
+            }
           } else {
             semiFinishedBarcode = this.previousGrindingRecord.semifinishedbarcode;
           }
@@ -730,6 +802,9 @@ export default {
     clear() {
       this.scanQrCode = '';
       this.submitted = false;
+    },
+    openBarcodePopup() {
+      this.$refs.showBarcodesRef.openDialog();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();

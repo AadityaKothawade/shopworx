@@ -67,6 +67,20 @@ export default ({
       }
       return [];
     },
+    fetchSAPData: async ({ dispatch }, productionorderno) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sapproductionorder',
+          query: `?query=productionorderno=="${productionorderno}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
     fetchProductionById: async ({ dispatch }, id) => {
       const records = await dispatch(
         'element/getRecordById',
@@ -129,7 +143,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: '?query=stagename=="Assembly"&sortquery=createdTimestamp==1',
+          query: '?query=stagename=="Assembly"&sortquery=createdTimestamp==-1',
         },
         { root: true },
       );

@@ -17,5 +17,7 @@
   "startPlan": "Start Plan",
   "stopPlan": "Stop Plan",
   "reasons": "Reason",
-  "batchType": "Batch Type"
+  "batchType": "Batch Type",
+  "binbar": "Barcode",
+  "operatorName": "Operator Name"
 }

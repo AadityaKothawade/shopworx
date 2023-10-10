@@ -65,11 +65,17 @@ export default {
     showModal: Boolean,
     selectedProductionData: Object,
     binQuantity: Number,
+    assemblyChecked: Boolean,
   },
   methods: {
-    submitQuantity() {
-      this.$emit('quantity-selected', this.listofbins);
-      this.dialogVisible = false;
+    async submitQuantity() {
+      if (await this.$root.$confirm.open(
+        `${this.selectedProductionData.materialdescription} Material`,
+        `Are you sure you want to release this material to ${this.assemblyChecked ? 'Assembly' : 'Production'} ?`,
+      )) {
+        this.$emit('quantity-selected', this.listofbins);
+        this.dialogVisible = false;
+      }
     },
     openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {

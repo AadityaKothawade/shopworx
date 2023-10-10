@@ -367,21 +367,81 @@
         <qr-code :text="item.binbarcode" :size=120 ></qr-code>
       </div>
       <div class="modulestring">
-        <table v-if="item.allgeneratedbatches && item.allgeneratedbatches.length">
+        <table>
           <th></th>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('batchcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
+              </div>
+            </td>
+          </tr>
           <tr>
             <td>
               <div class="custom-font-size">
                 {{ $t('productionorderno') }}
               </div>
             </td>
-            <td style="width: 300px; margin-left: 10px;">
+            <td style="width: 300px; margin-left: 30px;">
               <div class="custom-font-size">
                 {{ item.productionorderno }}
               </div>
             </td>
           </tr>
-          <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('partNumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <!-- <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr> -->
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('quantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.fgdescription">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgDescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
             <td>
               <tr style="width: 300px;">
                 <td>
@@ -420,21 +480,7 @@
                 </td>
               </tr>
             </td>
-          </tr>
-        </table>
-        <table v-else>
-          <tr>
-            <td style="width: 300px;">
-              <div class="custom-font-size">
-                {{ $t('productionstore.productionorderno') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.productionorderno }}
-              </div>
-            </td>
-          </tr>
+          </tr> -->
         </table>
       </div>
       </div>
@@ -530,7 +576,9 @@ export default {
       previouPackagingRecords: [],
       allUniquePreviousRecords: [],
       allScannedParts: [],
+      bomComponentData: [],
       selectedProductionOrder: null,
+      fgdescription: null,
       tableStyle: `
       .br {
         float: left;
@@ -629,6 +677,7 @@ export default {
       'fetchPackingDetailsByBatchcode',
       'fetchProductionById',
       'fetchMachine',
+      'fetchSAPData',
     ]),
     async printDataOnSaveModule(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
@@ -651,6 +700,26 @@ export default {
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: this.machineDetails.machinename,
         });
+        const sapproductiondata = await this.fetchSAPData(
+          this.selectedProductionOrder.productionorderno,
+        );
+        console.log('sapproductiondata', sapproductiondata);
+        if (sapproductiondata && sapproductiondata.length) {
+          const bomKeys = [];
+          if (sapproductiondata[0].fgdescription !== undefined || null) {
+            this.fgdescription = sapproductiondata[0].fgdescription;
+            console.log('this.fgdescription', this.fgdescription);
+          }
+          sapproductiondata.forEach((obj) => {
+            if (bomKeys.indexOf(obj.materialdescription) === -1) {
+              bomKeys.push(obj.materialdescription);
+            }
+          });
+          console.log('bomKeys', bomKeys);
+          if (bomKeys && bomKeys.length) {
+            this.bomComponentData = bomKeys;
+          }
+        }
         const { sequence } = this.machineDetails;
         const nextMachine = await this.fetchNextMachine(sequence + 1);
         const previousSingleRecords = await this.fetchPackingDetails({
@@ -775,7 +844,7 @@ export default {
         const record = processData[i];
         const { materialdescription, bomquantity } = record;
         let { sumScanned } = record;
-        sumScanned = (parseInt(sumScanned, 10) / (bomquantity !== undefined || null
+        sumScanned = Math.floor(parseInt(sumScanned, 10) / (bomquantity !== undefined || null
           ? parseInt(bomquantity, 10) : 1));
         console.log('sumScanned', sumScanned, bomquantity);
         if (!materialMinimums[materialdescription]) {
@@ -800,7 +869,6 @@ export default {
           materialdescription,
           batchnumber,
           sumScanned,
-          bomquantity,
           materialnumber,
           requirementquantity,
           storagelocation,
@@ -808,6 +876,8 @@ export default {
           reservationnumber,
           scheduleddate,
         } = record;
+        let { bomquantity } = record;
+        bomquantity = (bomquantity !== undefined || null ? bomquantity : 1);
         if (sumScanned > 0) {
           if (!batches[materialdescription]) {
             batches[materialdescription] = {};
@@ -819,12 +889,12 @@ export default {
           if (outputQuantity > 0 && processMaterials.indexOf(materialdescription) === -1) {
             batches[materialdescription][batchnumber] += outputQuantity;
             batches[materialdescription][bomquantity] = bomquantity;
-            batches[materialdescription][materialnumber] = materialnumber;
-            batches[materialdescription][requirementquantity] = requirementquantity;
-            batches[materialdescription][storagelocation] = storagelocation;
-            batches[materialdescription][binbarcode] = binbarcode;
-            batches[materialdescription][reservationnumber] = reservationnumber;
-            batches[materialdescription][scheduleddate] = scheduleddate;
+            batches[materialdescription].materialnumber = materialnumber;
+            batches[materialdescription].requirementquantity = requirementquantity;
+            batches[materialdescription].storagelocation = storagelocation;
+            batches[materialdescription].binbarcode = binbarcode;
+            batches[materialdescription].reservationnumber = reservationnumber;
+            batches[materialdescription].scheduleddate = scheduleddate;
             processData[i].sumScanned -= outputQuantity;
             processMaterials.push(materialdescription);
           }
@@ -844,7 +914,7 @@ export default {
       // Recursive call to continue creating batches
     },
     async generateRecordsFromFinalBatches() {
-      const bomComponentKeys = ['Inner', 'Outer', 'Cage', 'Roller'];
+      const bomComponentKeys = this.bomComponentData;
       // Iterate through finalbatches and generate records
       console.log('finalbatches', this.finalBatches);
       const batchKeys = Object.keys(this.finalBatches);
@@ -864,15 +934,24 @@ export default {
             console.log('batchInfo', batchInfo);
             const batchNumbers = Object.keys(batchInfo);
             console.log('batchNumbers', batchNumbers);
+            const {
+              scheduleddate,
+              reservationnumber,
+              binbarcode,
+              storagelocation,
+              materialnumber,
+              requirementquantity,
+            } = batchInfo;
             // Assuming there's only one batch number per material description
-            const scheduleddate = batchNumbers[4];
-            const reservationnumber = batchNumbers[3];
-            const binbarcode = batchNumbers[7];
-            const storagelocation = batchNumbers[6];
-            const materialnumber = batchNumbers[5];
-            const requirementquantity = batchNumbers[2];
+            // const scheduledDate = batchInfo.scheduleddate;
+            // const reservationNumber = batchInfo.reservationnumber;
+            // const binBarcode = batchInfo.binbarcode;
+            // const storageLocation = batchInfo.storagelocation;
+            // const materialNumber = batchInfo.materialnumber;
+            // const requirementQuantity = batchInfo.requirementquantity;
             const batchnumber = batchNumbers[1];
             const bomquantity = batchNumbers[0];
+            // const [bomquantity, batchnumber] = batchNumbers;
             const sumScanned = batchInfo[batchnumber];
             return {
               materialdescription,
@@ -947,7 +1026,7 @@ export default {
             };
             element1.binQuantity = 0;
             element1.quantBinPer = 0;
-            element1.updatedQuantity = element1.sumScanned;
+            element1.updatedQuantity = (parseInt((element1.sumScanned.toFixed(0)), 10));
             element1.sumScanned = (parseInt(element1.sumScanned, 10)
               * (element1.bomquantity !== undefined || null
                 ? parseInt(element1.bomquantity, 10) : 1));
@@ -1099,7 +1178,8 @@ export default {
         this.alert.show = false;
       }
     },
-    clear() {
+    async clear() {
+      this.alert.show = false;
       this.scanQrCode = '';
       this.assemblyParts = [];
       this.materialTypeQuantity = [];
@@ -1115,8 +1195,9 @@ export default {
       this.previouPackagingRecords = [];
       this.allUniquePreviousRecords = [];
       this.allScannedParts = [];
+      this.bomComponentData = [];
       this.clearAllData();
-      this.init();
+      await this.init();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();
@@ -1133,7 +1214,7 @@ export default {
     async add() {
       this.loading = true;
       if (this.isValidQrCode && this.barcodeData) {
-        const bomComponentKeys = ['Inner', 'Outer', 'Cage', 'Roller'];
+        const bomComponentKeys = this.bomComponentData;
         const materialType = this.barcodeData.materialdescription;
         const bomQuantity = this.barcodeData.bomquantity;
         console.log('bom', bomQuantity);
@@ -1314,6 +1395,7 @@ export default {
               fgcode: this.selectedProductionOrder.fgcode,
               fgquantity: this.selectedProductionOrder.fgquantity,
               binbarcode: element.binbarcode,
+              // TODO - repeated bomquantity check use single variable
               materialrecieved: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
                 * (element.bomquantity !== undefined || null
                   ? parseInt(element.bomquantity, 10) : 1)),
@@ -1332,6 +1414,8 @@ export default {
                 * (element.bomquantity !== undefined || null
                   ? parseInt(element.bomquantity, 10) : 1),
               assetid: 10,
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
             };
             packagingRecords.push(payload);
           }
@@ -1380,7 +1464,10 @@ export default {
             listOfBarcodeData.push({
               binbarcode: element.batchcode.barcode,
               productionorderno: this.selectedProductionOrder.productionorderno,
-              allgeneratedbatches: allGeneratedData,
+              fgcode: this.selectedProductionOrder.fgcode,
+              fgquantity: this.selectedProductionOrder.fgquantity,
+              producedquantity: parseInt(element.quantBinPer, 10),
+              fgdescription: this.fgdescription,
             });
           }
         }

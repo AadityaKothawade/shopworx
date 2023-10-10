@@ -16,5 +16,10 @@
   "materialDescription": "Component:",
   "batchNumber": "Batch:",
   "proquantity": "Quantity:",
-  "productionorderno": "Production Order No:"
+  "productionorderno": "Production Order No",
+  "batchcode": "Batch",
+  "operatorName": "Operator Name",
+  "quantity": "Quantity",
+  "partNumber": "Part Number",
+  "fgDescription": "Catelog Number"
 }

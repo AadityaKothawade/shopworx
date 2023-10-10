@@ -316,7 +316,19 @@ export default {
           // console.log('allgeneratedbatches', this.allgeneratedbatches);
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
-          this.submitted = true;
+          const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
+            const product = parseInt(currentValue.binQuantity, 10)
+              * parseInt(currentValue.quantBinPer, 10);
+            if (product === parseInt(currentValue.updatedQuantity, 10)) {
+              return accumulator + product;
+            }
+            return 0;
+          }, 0);
+          if (result > 0) {
+            this.submitted = false;
+          } else {
+            this.submitted = true;
+          }
           this.alert.show = false;
         }
       }

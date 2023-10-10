@@ -19,6 +19,8 @@
     "linename": "Line",
     "stagename": "Stage",
     "producedQuantity": "Produced Quantity",
-    "binnumber": "Bin No"
+    "binnumber": "Bin No",
+    "binbarcode": "Bin Barcode",
+    "operatorName": "Operator Name"
   }
 }
