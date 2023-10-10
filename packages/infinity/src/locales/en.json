@@ -408,7 +408,10 @@
     "bomDisplay": "BOM Display",
     "delayObservation": "Delay Observation",
     "sop": "SOP View",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "productionStore": "Production Store",
+    "productionDelux": "Production",
+    "assemblyPlanInput": "Assembly Plan"
   },
   "account": {
     "account": "Account",
