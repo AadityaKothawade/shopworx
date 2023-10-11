@@ -87,6 +87,7 @@ export default {
       dialog: false,
       isConnectedToDevice: false,
       dayThreshold: 10,
+      checkPointRange: {},
     };
   },
   async created() {
@@ -110,7 +111,7 @@ export default {
             return;
           }
           this.isConnectedToDevice = true;
-          if (!this.isComplete || this.changeValueIndex !== null) {
+          if (this.modulebarcode && (!this.isComplete || this.changeValueIndex !== null)) {
             const today = new Date();
             let month = today.getMonth() + 1;
             month = month < 10 ? `0${month}` : month;
@@ -118,9 +119,40 @@ export default {
             date = date < 10 ? `0${date}` : date;
             const dateStr = `${today.getFullYear()}-${month}-${date} `;
             const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-            const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
-            && data.voltage < this.selectedModuleItem.virmaxvoltage)
-              ? ConstantString.OK : ConstantString.NOTOK;
+            let voltDiff = 0;
+            let resisDiff = 0;
+            let minresistance = 0;
+            let maxresistance = 0;
+            let minvoltage = 0;
+            let maxvoltage = 0;
+            let voltageStatus = ConstantString.NOTOK;
+            if (this.moduleCheckPointdata.length === 0) {
+              // All station checkpoint
+              const moduleData = this.selectedModuleItem;
+              minvoltage = moduleData.virminvoltage;
+              /**
+              voltDiff = moduleData.virmaxvoltage - moduleData.virminvoltage;
+              resisDiff = moduleData.maxresistance - moduleData.minresistance;
+              minresistance = moduleData.minresistance - voltDiff;
+              maxresistance = moduleData.maxresistance + voltDiff;
+              minvoltage = moduleData.virminvoltage - voltDiff;
+              maxvoltage = moduleData.virmaxvoltage + voltDiff;
+               */
+              voltageStatus = (data.voltage >= moduleData.virminvoltage)
+                ? ConstantString.OK : ConstantString.NOTOK;
+            } else {
+              // individual checkpoint
+              voltDiff = this.checkPointRange.maxvoltage - this.checkPointRange.minvoltage;
+              resisDiff = this.checkPointRange.maxresistance - this.checkPointRange.minresistance;
+              minresistance = this.checkPointRange.minresistance - voltDiff;
+              maxresistance = this.checkPointRange.maxresistance + voltDiff;
+              minvoltage = this.checkPointRange.minvoltage - voltDiff;
+              maxvoltage = this.checkPointRange.maxvoltage + voltDiff;
+              voltageStatus = (data.voltage >= minvoltage
+                && data.voltage < maxvoltage && data.resistance >= minresistance
+                && data.resistance < maxresistance)
+                ? ConstantString.OK : ConstantString.NOTOK;
+            }
             const tempCheckPointData = {
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
@@ -135,6 +167,10 @@ export default {
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
+              minvoltage: minvoltage + voltDiff,
+              maxvoltage: maxvoltage - voltDiff,
+              minresistance: minresistance + resisDiff,
+              maxresistance: maxresistance - resisDiff,
               datetime: dateStr + timeStr,
               checkpointnumber: this.moduleCheckPointdata.length + 1,
               modulename: this.selectedModuleItem.modulename,
@@ -173,18 +209,18 @@ export default {
     }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode',
       'planning', 'moduleStatusList', 'previousMachineStatus']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
+    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
       'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
-      'checkPreviousMachineStatus']),
+      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster']),
     getData() {
       this.moduleList = [];
-      this.moduleCheckPointList.forEach((element, i) => {
+      this.packCheckPoint.forEach((element, i) => {
         this.moduleList.push({
           ...{ index: i },
           ...element,
@@ -211,10 +247,16 @@ export default {
         fromdate: this.getFromDate(),
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        await this.fetchModuleCheckPointList({
+        const gearDetails = await this.fetchModuleGear(this.modulebarcode);
+        this.checkPointRange = {};
+        this.checkPointRange = await this.fetchGearRangeMaster({
+          customer: gearDetails.customer, gear: gearDetails.gear,
+        });
+        await this.fetchPackCheckPoint({
           linename: this.previousMachineStatus.linename,
           customer: this.previousMachineStatus.customer,
-          variant: this.previousMachineStatus.variant,
+          model: this.previousMachineStatus.model,
+          modulename: gearDetails.modulename,
         });
         this.getData();
       } else {
@@ -240,46 +282,31 @@ export default {
             'Alert',
             'Are you sure you want to save checkpoint data',
           )) {
-            this.moduleData.push({
-              moduleName: this.selectedModuleItem.modulename,
-              checkPointData: this.moduleCheckPointdata,
-            });
             this.disabledSaveButton = true;
             this.modulebarcode = '';
           }
         } else {
-          this.moduleData.push({
-            moduleName: this.selectedModuleItem.modulename,
-            checkPointData: this.moduleCheckPointdata,
-          });
           this.disabledSaveButton = true;
           this.modulebarcode = '';
         }
-        if (this.moduleData.length === this.moduleList.length) {
-          let payload = [];
-          for (let i = 0; i < this.moduleData.length; i += 1) {
-            payload = [
-              ...payload,
-              ...this.moduleData[i].checkPointData,
-            ];
-          }
-          const response = await this.saveAllCheckPointData(payload);
-          if (response) {
-            this.moduleCheckPointdata = [];
-            this.selectedModuleItem = {};
-            this.packbarcode = '';
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'Successfully data update',
-            });
-          } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: response.error,
-            });
-          }
+        let payload = [];
+        payload = this.moduleCheckPointdata;
+        const response = await this.saveAllCheckPointData(payload);
+        if (response) {
+          this.moduleCheckPointdata = [];
+          this.selectedModuleItem = {};
+          this.packbarcode = '';
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data update',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: response.error,
+          });
         }
       }
     },
@@ -293,7 +320,7 @@ export default {
         });
         return;
       }
-      await this.fetchModuleCheckPointList({
+      await this.fetchPackCheckPoint({
         linename: this.moduleBarCode.linename,
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
@@ -306,7 +333,7 @@ export default {
           packbarcodeVal: this.moduleBarCode.packbarcode,
         });
         const invalidModuleList = [];
-        this.moduleCheckPointList.forEach((module) => {
+        this.packCheckPoint.forEach((module) => {
           this.moduleStatusList.forEach((_module) => {
             if (module.modulename === _module.modulename
             && _module.status === 'inProgress') {

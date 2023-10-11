@@ -4,6 +4,7 @@ import { set, toggle } from '@shopworx/services/util/store.helper';
 import i18n from '../../i18n';
 import AG_GRID_LOCALE_EN from '../../plugins/ag-grid-locale/locale.en';
 import AG_GRID_LOCALE_CN from '../../plugins/ag-grid-locale/locale.cn';
+import { onQRCodeScan } from '../../oasLoader';
 
 export default ({
   state: {
@@ -83,6 +84,9 @@ export default ({
     setAssetKey: set('assetKey'),
   },
   actions: {
+    onQRCodeScan: async (_, barcodeScanFun) => {
+      onQRCodeScan(barcodeScanFun);
+    },
     getServerTime: async ({ commit, rootState }) => {
       const { sessionId } = rootState.auth;
       try {

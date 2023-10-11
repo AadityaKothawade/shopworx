@@ -203,7 +203,6 @@ export default {
   computed: {
     ...mapState('batteryPackAssemblyStn2', ['loading', 'planning', 'childpart', 'torque', 'trayDetails',
       'previousMachineStatus', 'sopImages']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
   },
   methods: {
     ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
@@ -223,8 +222,6 @@ export default {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         packbarcode: this.packbarcode,
-        operatorname: this.selectedOperator.operatorname,
-        operatorcode: this.selectedOperator.operatorcode,
       };
       const childPartList = [];
       this.childPartData.forEach((element) => {
@@ -286,8 +283,6 @@ export default {
           linename: this.plan.linename,
           qualityresult: 'OK',
           packbarcode: this.packbarcode,
-          operatorname: this.selectedOperator.operatorname,
-          operatorcode: this.selectedOperator.operatorcode,
         };
         const response = await this.saveBatteryPackAssemblyData(payload);
         if (response) {
@@ -315,29 +310,31 @@ export default {
       }
     },
     async verifyBarcode() {
-      this.getModuleTorque();
       // TODO Enable this logic
-      /*
       const {
         previousmachinename, barcodekey, elementname,
       } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.packbarcode,
-      });
-      if (this.previousMachineStatus) {
-        // pack is ok in last station
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.packbarcode,
         });
+        if (this.previousMachineStatus) {
+          // pack is ok in last station
+          this.getModuleTorque();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        this.getModuleTorque();
       }
-      */
     },
     async getTrayDetails() {
       await this.fetchTrayDetails({

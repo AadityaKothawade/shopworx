@@ -281,6 +281,7 @@
   },
   "modules": {
     "rawdata": "Data Visualizer",
+    "dataAnalyzer": "Data Analyzer",
     "toolChange": "Tool Change",
     "cycletimeAnalysis": "Cycletime Analysis",
     "equipmentStopBreakdown": "Equipment Stop Analysis",

@@ -216,6 +216,7 @@ export default {
       dayThreshold: 10,
       maxBatches: 3,
       totalBatchUsedInPack: 0,
+      gearForPack: '',
     };
   },
   mounted() {
@@ -295,6 +296,7 @@ export default {
       this.moduleList = [];
       this.selectedItem = {};
       this.moduleBarcodeList = {};
+      this.gearForPack = '';
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
       this.linecode = localStorage.getItem('selectedLineCode');
@@ -439,6 +441,7 @@ export default {
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
+          this.isSaveEnable = false;
           this.setAlert({
             show: true,
             type: 'success',
@@ -567,10 +570,20 @@ export default {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
       };
+      const {
+        drawingno, drawingversionno, companycode, model, varient, customer,
+      } = this.plan;
       /* eslint max-len: off */
       saveBarcodeArr.push({
         linename: this.linename,
         machinename: this.machinename,
+        gear: this.gearForPack,
+        model,
+        varient,
+        customer,
+        drawingno,
+        drawingversionno,
+        companycode,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
@@ -754,6 +767,9 @@ export default {
             isValidYearMonth: freezYearMonth.isValid,
             cellyearmonth: freezYearMonth.newYearMonth,
           };
+          if (currentCell.isValidGear) {
+            this.gearForPack = record.gear;
+          }
           // above Added Cell Year Month validation
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
