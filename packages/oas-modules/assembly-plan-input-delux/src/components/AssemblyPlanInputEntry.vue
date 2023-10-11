@@ -978,7 +978,7 @@ export default {
         const yearDetails = await this.fetchYearDetails(currentyear);
         const monthDetails = await this.fetchMonthDetails(currentmonth);
         const latestBatchCode = await this.fetchLatestBarcode();
-        let currentCode = latestBatchCode.latestbatchcode.substring(2, 5);
+        let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
         const increment = true;
         const allGeneratedMBRecords = [];
         const allDataToPush = [];
@@ -1017,8 +1017,9 @@ export default {
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
+            const location = 'L';
             const generatedCode = generateNewBatchCode
-              ? `${yearDetails.code}${monthDetails.code}${batchcode}` : `${batchcode}`;
+              ? `${yearDetails.code}${monthDetails.code}${location}${batchcode}` : `${batchcode}`;
             element1.batchcode = {
               barcode: generatedCode,
               id: latestBatchCode._id,
@@ -1066,9 +1067,9 @@ export default {
       if (increment) {
         num += 1;
       }
-      // If the number exceeds ZZZ, reset to AAA
-      if (num > parseInt('ZZZ', 36)) {
-        num = parseInt('AAA', 36);
+      // If the number exceeds ZZ, reset to AA
+      if (num > parseInt('ZZ', 36)) {
+        num = parseInt('AA', 36);
       }
       // Convert the incremented number back to a code
       return num.toString(36).toUpperCase();
