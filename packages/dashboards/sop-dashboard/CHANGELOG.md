@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+
+### Bug Fixes
+
+* **sop-dashboard:** SWX4-I1477 | URL parameter reading issue in android app ([4b4b52d](https://bitbucket.org/entrib/shopworx/commits/4b4b52d0b7273106f2215d5885b94fc8aff40e73))
+* **sop-dashboard:** SWX4-I1484 | PPAP |  SOP Dashboard Continue Showing Loading Indicator on TV ([af52b12](https://bitbucket.org/entrib/shopworx/commits/af52b12283e6137782b36f215daa901d6f294bd2))
+* **sop-dashboard:** SWX4-I1485 | SOP Dashboard Issues on ShopWorx TV Application ([40e2701](https://bitbucket.org/entrib/shopworx/commits/40e27012675a88a7045f14300b484cb2c874f879))
+
+
+
+
+
 ## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
 
 
