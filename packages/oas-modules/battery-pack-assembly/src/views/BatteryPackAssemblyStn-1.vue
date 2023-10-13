@@ -213,7 +213,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -295,9 +295,10 @@ export default {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
@@ -314,7 +315,7 @@ export default {
       };
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       if (previousmachinename && barcodekey && elementname) {
         await this.checkPreviousMachineStatus({
           elementName: elementname,
@@ -516,7 +517,7 @@ export default {
         vendorname: this.plan.vendorname,
         packfor: this.plan.customercode,
         description: 'Battery',
-        assetid: this.machineDetails.assetid,
+        assetid: this.plan.assetid,
       };
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);

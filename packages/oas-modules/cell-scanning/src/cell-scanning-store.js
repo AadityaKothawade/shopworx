@@ -48,21 +48,13 @@ export default ({
     },
   },
   actions: {
-    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index, dayThreshold }) => {
+    fetchCellDetails: async ({ dispatch, commit }, { cellBarcode, index, startdate }) => {
       commit('setLoading', true);
-      const today = new Date();
-      let dateFrom = today.setDate(today.getDate() - dayThreshold);
-      dateFrom = new Date(dateFrom);
-      let month = dateFrom.getMonth() + 1;
-      month = month < 10 ? `0${month}` : month;
-      let date = dateFrom.getDate();
-      date = date < 10 ? `0${date}` : date;
-      const fullDate = +`${today.getFullYear()}${month}${date}`;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'ocv',
-          query: `?query=cellbarcode=="${cellBarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=cellbarcode=="${cellBarcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );

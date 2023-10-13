@@ -121,7 +121,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -202,9 +202,10 @@ export default {
   },
   computed: {
     ...mapState('batteryPackModulelinking', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'packBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackModulelinking', ['setLoading']),
     ...mapActions('batteryPackModulelinking', ['fetchInProgressPlanList', 'fetchChildPartData',
@@ -215,7 +216,7 @@ export default {
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       if (previousmachinename && barcodekey && elementname) {
         await this.checkPreviousMachineStatus({
           elementName: elementname,

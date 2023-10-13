@@ -54,8 +54,9 @@ export default {
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
-    this.cellCountPerModule = this.machineDetails.manualocvmaxcellscan || this.cellCountPerModule;
+    this.linename = localStorage.getItem('linename');
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    this.cellCountPerModule = this.helperMachine.manualocvmaxcellscan || this.cellCountPerModule;
     this.linename = localStorage.getItem('linename');
     this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
@@ -99,9 +100,10 @@ export default {
   },
   computed: {
     ...mapState('ocvManualCellSorting', ['loading', 'cellGear']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvManualCellSorting', ['fetchCellGear', 'saveAllCellSortingData']),
     setCellSortingList() {

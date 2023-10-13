@@ -111,7 +111,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -127,9 +127,10 @@ export default {
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
@@ -144,7 +145,7 @@ export default {
       this.isPreviousMachineOk = '';
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       this.newBarcode = this.barcode;
       if (previousmachinename && barcodekey && elementname) {
         await this.checkPreviousMachineStatus({
@@ -379,7 +380,7 @@ export default {
         linename: this.linename,
         batterypackno: +this.newBarcode,
         batterypackbarcode: finalBatteryPackbarcode,
-        assetid: this.machineDetails.assetid,
+        assetid: this.plan.assetid,
       };
       this.batterypackbarcode = finalBatteryPackbarcode;
       await this.createBatteryPackBarcode(barcodePayload);
