@@ -80,7 +80,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -96,10 +96,10 @@ export default {
   computed: {
     ...mapState('qualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getMachineDetails']),
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapActions('qualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
@@ -108,7 +108,7 @@ export default {
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       await this.checkPreviousMachineStatus({
         elementName: elementname,
         machinename: previousmachinename,

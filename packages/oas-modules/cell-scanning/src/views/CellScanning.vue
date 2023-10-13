@@ -143,6 +143,7 @@ import {
 } from 'vuex';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
@@ -225,8 +226,8 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
-    this.linecode = this.machineDetails.linecode;
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    this.linecode = this.helperMachine.linecode;
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -248,10 +249,10 @@ export default {
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
       'batteryPackMaster', 'batchMaster']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getMachineDetails']),
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -300,7 +301,7 @@ export default {
       this.gearForPack = '';
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
-      this.linecode = this.machineDetails.linecode;
+      this.linecode = this.helperMachine.linecode;
       const response = await this.fetchInProgressPlanList({
         machinename: this.machinename, linename: this.linename,
       });
@@ -722,7 +723,11 @@ export default {
     },
     async handleCellScanning(value, index) {
       if (value !== '') {
-        const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
+        const now = new Date().valueOf();
+        const startdate = getStartDate(now, this.dayThreshold);
+        const records = await this.fetchCellDetails({
+          cellBarcode: value, index, startdate,
+        });
         const record = records && records.length ? records[0] : {};
         const cellScaningListCopy = this.getCellScanningCopyList(
           index,

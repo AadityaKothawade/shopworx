@@ -61,7 +61,7 @@ export default ({
     isContextSet: false,
     contextDialog: false,
     assetKey: null,
-    machineDetails: {},
+    helperMachine: {},
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -84,7 +84,7 @@ export default ({
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
     setAssetKey: set('assetKey'),
-    setMachineDetails: set('machineDetails'),
+    setHelperMachine: set('helperMachine'),
   },
   actions: {
     onQRCodeScan: async (_, barcodeScanFun) => {
@@ -106,13 +106,13 @@ export default ({
       commit('setIsConnected', false);
       return false;
     },
-    getMachineDetails: async ({ commit }, payload) => {
+    getHelperMachine: async ({ commit }, payload) => {
       try {
         let query = `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"`;
         query += '&pagenumber=1&pagesize=1';
         const { data } = await ElementService.getRecords(payload.elementName, query);
         if (data && data.results) {
-          commit('setMachineDetails', data.results[0]);
+          commit('setHelperMachine', data.results[0] || {});
           return true;
         }
       } catch (e) {
