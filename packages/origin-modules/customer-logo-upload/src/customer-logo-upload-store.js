@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import elementsAndTags from './data/elements.js';
 
 export default {
   namespaced: true,
@@ -9,7 +10,23 @@ export default {
     setCustomerLogos: set('customeLogos'),
   },
   actions: {
-    postFileData: async ({ commit, dispatch }, { fileName, filePayload }) => {
+    getElement: async ({ dispatch }) => {
+      const element = await dispatch(
+        'element/getElement',
+        'customerlogo',
+        { root: true },
+      );
+      return element;
+    },
+    createElementAndTags: async ({ dispatch }) => {
+      const success = await dispatch(
+        'element/createElementAndTags',
+        elementsAndTags[0],
+        { root: true },
+      );
+      console.log(success);
+    },
+    postFileData: async ({ commit, dispatch }, { siteId, fileName, filePayload }) => {
       const records = await dispatch(
         'element/uploadFiles',
         {
@@ -19,9 +36,7 @@ export default {
         { root: true },
       );
       if (records && records.id) {
-        console.log('File Name', fileName);
-        console.log('record', records);
-        // dispatch('updateSiteTable', fileName);
+        await dispatch('updateSiteDetails', { siteId, fileName });
       } else {
         commit('helper/setAlert', {
           show: true,
@@ -30,6 +45,22 @@ export default {
         }, {
           root: true,
         });
+      }
+    },
+    updateSiteDetails: async ({ dispatch }, { siteId, fileName }) => {
+      const payload = {
+        iconUrl: fileName,
+      };
+      const records = await dispatch(
+        'site/updateSiteDetails',
+        {
+          siteId,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        console.log('SITE UPDATE', records);
       }
     },
   },

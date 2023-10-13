@@ -1,11 +1,39 @@
 <template>
-    <div>
-      <input type="file" @change="handleFileChange" />
-      <button @click="uploadLogo">Upload Logo</button>
-    </div>
-  </template>
+  <v-container fluid>
+    <portal to="app-header">
+      Customer Logo
+    </portal>
+    <v-card>
+      <v-card-text>
+        <v-row class="pt-12">
+          <v-col><file-upload className="pt-6 pb-6 pl-8 pr-8"/></v-col>
+          <!-- <v-col>
+            <v-btn
+              small
+              color="success"
+              class="text-none pt-6 pb-6 pl-8 pr-8"
+              :to="{
+                name: 'preview',
+                query: {
+                  tab: selectedTab,
+                  module: currentModule,
+                },
+              }"
+            >
+              <v-icon small left>
+                mdi-eye-outline
+              </v-icon>
+              Preview
+            </v-btn>
+          </v-col> -->
+        </v-row>
+      </v-card-text>
+    </v-card>
+  </v-container>
+</template>
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapActions } from 'vuex';
+import FileUpload from '../components/FileUpload.vue';
 
 export default {
   data() {
@@ -13,11 +41,21 @@ export default {
       selectedFile: null,
     };
   },
-  computed: {
-    ...mapState('user', ['me']),
+  components: {
+    FileUpload,
   },
+  async created() {
+    const success = await this.getElement();
+    // debugger;
+    if (!success) {
+      await this.createElementAndTags();
+    }
+  },
+  // computed: {
+  //   ...mapState('user', ['me']),
+  // },
   methods: {
-    ...mapActions('customerLogoUpload', ['postFileData']),
+    ...mapActions('customerLogoUpload', ['getElement', 'createElementAndTags']),
     handleFileChange(event) {
       this.selectedFile = event.target.files;
       this.uploadLogo();
