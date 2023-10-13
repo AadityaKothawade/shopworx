@@ -570,20 +570,13 @@ export default {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
       };
-      const {
-        drawingno, drawingversionno, companycode, model, varient, customer,
-      } = this.plan;
+      const planData = this.deleteRawFields(this.plan, true);
       /* eslint max-len: off */
       saveBarcodeArr.push({
+        ...planData,
         linename: this.linename,
         machinename: this.machinename,
         gear: this.gearForPack,
-        model,
-        varient,
-        customer,
-        drawingno,
-        drawingversionno,
-        companycode,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
@@ -852,6 +845,7 @@ export default {
       if (isPlan) {
         delete data.scheduledstart;
         delete data.scheduledend;
+        delete data.actualstart;
         delete data.starred;
         delete data.trial;
         delete data.sortindex;
@@ -860,7 +854,7 @@ export default {
         delete data.activecavity;
         delete data.plannedquantity;
         delete data.stdcycletime;
-        delete data.remark;
+        delete data.familyName;
         delete data.linestdcycletime;
       }
       delete data._id;
