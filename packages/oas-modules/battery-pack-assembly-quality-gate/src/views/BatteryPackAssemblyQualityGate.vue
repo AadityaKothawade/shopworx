@@ -111,7 +111,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -127,9 +127,10 @@ export default {
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',

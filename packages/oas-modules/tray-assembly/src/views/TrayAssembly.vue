@@ -74,6 +74,7 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
@@ -112,6 +113,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -192,9 +194,11 @@ export default {
   },
   computed: {
     ...mapState('trayAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('trayAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
       'saveBulkRecords', 'fetchSOPLink', 'getImage']),

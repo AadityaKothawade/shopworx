@@ -80,7 +80,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -96,8 +96,10 @@ export default {
   computed: {
     ...mapState('qualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
     ...mapActions('qualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',

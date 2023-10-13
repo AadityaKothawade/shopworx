@@ -213,7 +213,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -295,9 +295,10 @@ export default {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',

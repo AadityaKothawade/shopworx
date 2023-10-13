@@ -77,7 +77,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -91,8 +91,10 @@ export default {
   computed: {
     ...mapState('plwQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
     ...mapActions('plwQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
@@ -209,6 +211,8 @@ export default {
         packbarcode: this.previousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
         savestatus: 'Submit',
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const apiStatus = await this.submitCheckmaster({ payload });
       if (apiStatus) {
@@ -300,6 +304,8 @@ export default {
         barcode: this.barcode,
         savestatus: status,
         assetid: this.plan.assetid,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
     },
     resetCheckList() {

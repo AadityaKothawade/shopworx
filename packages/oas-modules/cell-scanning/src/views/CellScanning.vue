@@ -225,8 +225,8 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.linecode = localStorage.getItem('selectedLineCode');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getMachineDetails({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    this.linecode = this.machineDetails.linecode;
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -248,9 +248,10 @@ export default {
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
       'batteryPackMaster', 'batchMaster']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'machineDetails']),
   },
   methods: {
+    ...mapActions('helper', ['getMachineDetails']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -299,7 +300,7 @@ export default {
       this.gearForPack = '';
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
-      this.linecode = localStorage.getItem('selectedLineCode');
+      this.linecode = this.machineDetails.linecode;
       const response = await this.fetchInProgressPlanList({
         machinename: this.machinename, linename: this.linename,
       });
