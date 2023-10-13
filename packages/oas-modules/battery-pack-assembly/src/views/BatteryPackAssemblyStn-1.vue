@@ -219,7 +219,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -304,7 +303,7 @@ export default {
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
-      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination']),
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'getCellScanningBarcodeData']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
@@ -325,7 +324,14 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          this.getModuleTorque();
+          const result = await this.getCellScanningBarcodeData({ key: 'packbarcode', packbarcode: +this.packbarcode });
+          if (!result) {
+            console.error('Packbarcode not processed in Cell Scanning');
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            this.getModuleTorque();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -335,16 +341,27 @@ export default {
           });
         }
       } else {
-        this.getModuleTorque();
+        const result = await this.getCellScanningBarcodeData({ key: 'packbarcode', packbarcode: +this.packbarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getModuleTorque();
+        }
       }
     },
     async saveChildPart() {
       const payload = {
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
+        customer: this.cellScanningPlanDetails.customer,
+        model: this.cellScanningPlanDetails.model,
+        variant: this.cellScanningPlanDetails.variant,
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
@@ -403,9 +420,9 @@ export default {
         const payload = {
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
+          customer: this.cellScanningPlanDetails.customer,
+          model: this.cellScanningPlanDetails.model,
+          variant: this.cellScanningPlanDetails.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -439,8 +456,9 @@ export default {
       }
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.plan);
-      await this.fetchChildPartData(this.plan);
+      await this.fetchSOPImages(this.cellScanningPlanDetails);
+      await this.fetchTorqueData(this.cellScanningPlanDetails);
+      await this.fetchChildPartData(this.cellScanningPlanDetails);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
       await this.childPartMasterData.forEach((element) => {
@@ -466,9 +484,9 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
-    async fetchSOPImages() {
+    async fetchSOPImages(modeldetails) {
       this.isLoad = true;
-      await this.fetchSOPLink(this.plan);
+      await this.fetchSOPLink(modeldetails);
       const sops = [];
       if (this.sopImages.length) {
         await Promise.all(this.sopImages.map(async (d) => {
@@ -492,7 +510,7 @@ export default {
       } = this.businessTime;
       const {
         drawingno, drawingversionno, companycode,
-      } = this.plan;
+      } = this.cellScanningPlanDetails;
       let monthyear = month < 10 ? `0${month}` : month.toString();
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
       const obj = {
@@ -510,14 +528,14 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
-        customer: this.plan.customer,
+        customer: this.cellScanningPlanDetails.customer,
         linename: this.linename,
         batterypackno: +this.packbarcode,
         batterypackbarcode: finalBatteryPackbarcode,
-        vendorname: this.plan.vendorname,
-        packfor: this.plan.customercode,
+        vendorname: this.cellScanningPlanDetails.vendorname,
+        packfor: this.cellScanningPlanDetails.customercode,
         description: 'Battery',
-        assetid: this.plan.assetid,
+        assetid: this.cellScanningPlanDetails.assetid,
       };
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);

@@ -261,5 +261,23 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    getCellScanningBarcodeData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query:
+          `?query=${payload.key}=="${payload.packbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records[0];
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
 });
