@@ -79,6 +79,10 @@ export default {
           icon: 'mdi-rocket-launch-outline',
           title: 'customerLogManagement',
           comingSoon: false,
+        }, {
+          icon: 'mdi-rocket-launch-outline',
+          title: 'customerLogoUpload',
+          comingSoon: false,
         }],
       }, {
         title: 'industries',
