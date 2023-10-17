@@ -855,7 +855,6 @@ export default {
         delete data.scheduledend;
         delete data.actualstart;
         delete data.starred;
-        delete data.trial;
         delete data.sortindex;
         delete data.status;
         delete data.delaytime;
