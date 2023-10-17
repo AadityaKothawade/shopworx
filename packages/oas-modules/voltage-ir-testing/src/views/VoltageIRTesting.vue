@@ -242,32 +242,41 @@ export default {
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.modulebarcode,
-        fromdate: this.getFromDate(),
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        const gearDetails = await this.fetchModuleGear(this.modulebarcode);
-        this.checkPointRange = {};
-        this.checkPointRange = await this.fetchGearRangeMaster({
-          customer: gearDetails.customer, gear: gearDetails.gear,
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.modulebarcode,
+          fromdate: this.getFromDate(),
         });
-        await this.fetchPackCheckPoint({
-          linename: this.previousMachineStatus.linename,
-          customer: this.previousMachineStatus.customer,
-          model: this.previousMachineStatus.model,
-          modulename: gearDetails.modulename,
-        });
-        this.getData();
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          const gearDetails = await this.fetchModuleGear(this.modulebarcode);
+          this.checkPointRange = {};
+          this.checkPointRange = await this.fetchGearRangeMaster({
+            customer: gearDetails.customer, gear: gearDetails.gear,
+          });
+          await this.fetchPackCheckPoint({
+            linename: this.previousMachineStatus.linename,
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            modulename: gearDetails.modulename,
+          });
+          this.getData();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
+          });
+        }
       } else {
-        this.isPreviousMachineOk = '';
+        console.log('Previous Station not defined in master');
         this.setAlert({
           show: true,
           type: 'error',
-          message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
+          message: 'Please define previous machine details in machine master',
         });
       }
     },
