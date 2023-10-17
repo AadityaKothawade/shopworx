@@ -103,7 +103,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('ocvManualCellSorting', ['fetchCellGear', 'saveAllCellSortingData']),
     setCellSortingList() {
