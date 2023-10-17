@@ -26,7 +26,7 @@ export default {
       );
       console.log(success);
     },
-    postFileData: async ({ commit, dispatch }, { siteId, fileName, filePayload }) => {
+    postFileData: async ({ commit, dispatch }, { siteId, filePayload }) => {
       const records = await dispatch(
         'element/uploadFiles',
         {
@@ -36,7 +36,8 @@ export default {
         { root: true },
       );
       if (records && records.id) {
-        await dispatch('updateSiteDetails', { siteId, fileName });
+        const downloadlink = await dispatch('fetchFilePathById', records.id);
+        await dispatch('updateSiteDetails', { siteId, downloadlink });
       } else {
         commit('helper/setAlert', {
           show: true,
@@ -47,9 +48,23 @@ export default {
         });
       }
     },
-    updateSiteDetails: async ({ dispatch }, { siteId, fileName }) => {
+    fetchFilePathById: async ({ dispatch }, id) => {
+      const records = await dispatch(
+        'element/getRecordById',
+        {
+          elementName: 'customerlogo',
+          id,
+        },
+        { root: true },
+      );
+      if (records && records) {
+        return records.downloadlink;
+      }
+      return false;
+    },
+    updateSiteDetails: async ({ dispatch }, { siteId, downloadlink }) => {
       const payload = {
-        iconUrl: fileName,
+        iconUrl: downloadlink,
       };
       const records = await dispatch(
         'site/updateSiteDetails',
@@ -60,8 +75,20 @@ export default {
         { root: true },
       );
       if (records) {
-        console.log('SITE UPDATE', records);
+        // console.log('SITE UPDATE', records);
+        await dispatch('user/getMe', null, { root: true });
       }
+    },
+    getFile: async ({ dispatch }, downloadLink) => {
+      const records = await dispatch(
+        'file/downloadMedia',
+        downloadLink,
+        { root: true },
+      );
+      if (records) {
+        return window.URL.createObjectURL(records);
+      }
+      return false;
     },
   },
   getters: {

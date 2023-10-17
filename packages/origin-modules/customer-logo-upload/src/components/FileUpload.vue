@@ -1,11 +1,11 @@
 <template>
   <v-dialog v-model="uploadDialog" width="600">
     <template v-slot:activator="{ on, attrs }">
-      <v-btn small v-on="on" v-bind="attrs" color="primary" class="primary text-none">
+      <v-btn small v-on="on" v-bind="attrs" color="primary" class="primary text-none" large>
         <v-icon small left>
           $upload
         </v-icon>
-        Upload
+        Upload / Update Logo
       </v-btn>
     </template>
     <v-card>
@@ -16,11 +16,11 @@
           </div>
           <div class="text-center">
             <span class="title">
-              {{ $t('fileManager.headerMsg') }}
+              {{ $t('customerLogoUpload.headerMsg') }}
             </span>
             <br>
             <span class="subtitle-1">
-              {{ $t('fileManager.bodyMsg') }}
+              {{ $t('customerLogoUpload.bodyMsg') }}
             </span>
           </div>
           <div class="text-center">
