@@ -305,7 +305,7 @@ export default {
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
-      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'getCellScanningBarcodeData']),
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'getCellScanningBarcodeData', 'updateBarcodeData']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
@@ -533,6 +533,7 @@ export default {
         customer: this.cellScanningPlanDetails.customer,
         linename: this.linename,
         batterypackno: +this.packbarcode,
+        packbarcode: this.packbarcode,
         batterypackbarcode: finalBatteryPackbarcode,
         vendorname: this.cellScanningPlanDetails.vendorname,
         packfor: this.cellScanningPlanDetails.customercode,
@@ -541,6 +542,9 @@ export default {
       };
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);
+      await this.updateBarcodeData({
+        payload: { batterypackbarcode: finalBatteryPackbarcode }, packbarcodestring: this.packbarcode,
+      });
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     async printData() {

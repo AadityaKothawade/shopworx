@@ -279,5 +279,23 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    updateBarcodeData: async ({ dispatch, commit }, { payload, packbarcodestring }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'barcodedata',
+          queryParam: `?query=packbarcodestring=="${packbarcodestring}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
 });
