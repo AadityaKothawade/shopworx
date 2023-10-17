@@ -228,7 +228,7 @@ export default {
     this.linename = localStorage.getItem('linename');
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     this.linecode = this.helperMachine.linecode;
-    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold1' });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
     this.setLoading(true);
     await this.fetchExtensionMaster();
