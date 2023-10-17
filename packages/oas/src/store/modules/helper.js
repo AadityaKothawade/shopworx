@@ -120,6 +120,17 @@ export default ({
       }
       return false;
     },
+    getBarcodeVerificationDayThreshold: async (_, payload) => {
+      try {
+        const { data } = await ElementService.getRecords(payload.elementName, '');
+        if (data && data.results) {
+          return data.results[0];
+        }
+      } catch (e) {
+        return { day: 10 };
+      }
+      return { day: 10 };
+    },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });
