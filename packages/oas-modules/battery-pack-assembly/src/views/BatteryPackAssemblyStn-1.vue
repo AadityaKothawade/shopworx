@@ -299,13 +299,13 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
-      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'getCellScanningBarcodeData', 'updateBarcodeData']),
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'updateBarcodeData']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
@@ -326,7 +326,8 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const result = await this.getCellScanningBarcodeData({ key: 'packbarcode', packbarcode: +this.packbarcode });
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+          debugger;
           if (!result) {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {
@@ -343,7 +344,8 @@ export default {
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData({ key: 'packbarcode', packbarcode: +this.packbarcode });
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+        debugger;
         if (!result) {
           this.setAlert({
             show: true,
@@ -543,7 +545,8 @@ export default {
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);
       await this.updateBarcodeData({
-        payload: { batterypackbarcode: finalBatteryPackbarcode }, packbarcodestring: this.packbarcode,
+        payload: { batterypackbarcode: finalBatteryPackbarcode },
+        packbarcodestring: this.packbarcode,
       });
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },

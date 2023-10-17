@@ -131,6 +131,18 @@ export default ({
       }
       return { day: 10 };
     },
+    getCellScanningBarcodeData: async (_, payload) => {
+      try {
+        const query = `?query=${payload.key}=="${payload.barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
+        const { data } = await ElementService.getRecords(payload.elementName, query);
+        if (data && data.results) {
+          return data.results[0];
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });
