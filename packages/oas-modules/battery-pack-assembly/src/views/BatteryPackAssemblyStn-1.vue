@@ -327,7 +327,6 @@ export default {
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
           const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
-          debugger;
           if (!result) {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {

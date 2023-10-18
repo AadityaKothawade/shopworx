@@ -207,7 +207,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackModulelinking', ['setLoading']),
     ...mapActions('batteryPackModulelinking', ['fetchInProgressPlanList', 'fetchChildPartData',
