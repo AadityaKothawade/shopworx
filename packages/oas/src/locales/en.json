@@ -64,6 +64,8 @@
     }
   },
   "success": {
+    "STATUS_UPDATE": "Status udpated successfully!",
+    "CREATE_CONCERN": "Concern created successfully!",
     "OTP_SENT": "One time password sent on registered email/phone.",
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
@@ -104,6 +106,8 @@
     "recordDeleted": "Record deleted."
   },
   "error": {
+    "ERROR_UPDATE": "Error while updating status, please retry.",
+    "ERROR_CONCERN": "Error while creating concern, please retry.",
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
@@ -300,6 +304,7 @@
     "eolTesting": "EOL Testing",
     "pdiTesting": "PDI Testing",
     "altTesting": "ALT Testing",
+    "concernList": "Concern List",
     "utmTesting": "UTM Testing",
     "altPhotoApp": "ALT Photo App",
     "batteryPackModulelinking": "Battery Pack ModuleLinking",
