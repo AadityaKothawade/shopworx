@@ -67,7 +67,7 @@
             v-bind="attrs"
             v-on="on"
           >
-            <span>{{ $t(`planning.${typeToLabel[viewType]}`) }}</span>
+            <span>{{ $t(`assemblyPlanningDover.${typeToLabel[viewType]}`) }}</span>
             <v-icon right v-text="'mdi-menu-down'"></v-icon>
           </v-btn>
         </template>
@@ -142,6 +142,7 @@ export default {
         return this.view;
       },
       set(view) {
+        debugger;
         this.setView(view);
       },
     },
