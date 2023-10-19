@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { set } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
+// import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -75,7 +75,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26(checklisttype=="PRODUCTION"%7C%7Cchecklisttype=="Production"%7C%7Cchecklisttype=="production")`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26(checklisttype=="PRODUCTION"%7C%7Cchecklisttype=="Production"%7C%7Cchecklisttype=="production")&sortquery=sequence==1`,
         },
         { root: true },
       );
@@ -478,7 +478,7 @@ export default ({
     }) => {
       let checklist = productionChecklist;
       if (checklist && checklist.length) {
-        checklist = sortArray(checklist, 'parameter');
+        // checklist = sortArray(checklist, 'parameter');
         checklist = checklist.reduce((acc, curr) => {
           let { group } = curr;
           if (!group) {
