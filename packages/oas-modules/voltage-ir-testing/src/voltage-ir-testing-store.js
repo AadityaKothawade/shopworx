@@ -159,7 +159,7 @@ export default ({
     fetchModuleGear: async ({ dispatch, commit }, modulebarcode) => {
       commit('setLoading', true);
       const queryParam = `?query=modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
-      const request = { tags: ['customer', 'gear', 'modulename'] };
+      const request = { tags: ['customer', 'model', 'variant', 'gear', 'modulename'] };
       const records = await dispatch(
         'element/getRecordsByTags',
         {

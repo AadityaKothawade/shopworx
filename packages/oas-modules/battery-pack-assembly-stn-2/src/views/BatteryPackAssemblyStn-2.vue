@@ -155,11 +155,9 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
+                  ...this.cellScanningPlanDetails,
                   linename: this.linename,
                   machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
                   lineplanid: this.plan.lineplanid,
                   planid: this.plan.planid,
                   parametername: torqueKey,
@@ -218,11 +216,9 @@ export default {
     },
     async saveChildPart() {
       const payload = {
+        ...this.cellScanningPlanDetails,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
@@ -280,11 +276,9 @@ export default {
         await this.saveChildPart();
         let payload = {};
         payload = {
+          ...this.cellScanningPlanDetails,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -334,7 +328,19 @@ export default {
         });
         if (this.previousMachineStatus) {
           // pack is ok in last station
-          this.getModuleTorque();
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Pack is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            this.getModuleTorque();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -344,7 +350,19 @@ export default {
           });
         }
       } else {
-        this.getModuleTorque();
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getModuleTorque();
+        }
       }
     },
     async getTrayDetails() {
@@ -360,8 +378,9 @@ export default {
       }
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.plan);
-      await this.fetchChildPartData(this.plan);
+      await this.fetchSOPImages(this.cellScanningPlanDetails);
+      await this.fetchTorqueData(this.cellScanningPlanDetails);
+      await this.fetchChildPartData(this.cellScanningPlanDetails);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
       await this.childPartMasterData.forEach((element) => {
@@ -387,9 +406,9 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
-    async fetchSOPImages() {
+    async fetchSOPImages(plan = this.plan) {
       this.isLoad = true;
-      await this.fetchSOPLink(this.plan);
+      await this.fetchSOPLink(plan);
       const sops = [];
       if (this.sopImages.length) {
         await Promise.all(this.sopImages.map(async (d) => {

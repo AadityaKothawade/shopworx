@@ -100,7 +100,7 @@ export default ({
       );
       let result = { qualityresult: false };
       if (records && records.length) {
-        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+        if (records[0].qualityresult === 'OK' || records[0].status === 'complete' || records[0].status === 'inProgress' || records[0].qualityresult === 'BYPASS') {
           result = { ...records[0], ...result };
           result.qualityresult = true;
         }

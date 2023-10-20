@@ -245,11 +245,9 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
+                  ...this.cellScanningPlanDetails,
                   linename: this.linename,
                   machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
                   lineplanid: this.plan.lineplanid,
                   planid: this.plan.planid,
                   parametername: torqueKey,
@@ -334,6 +332,7 @@ export default {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {
             this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
             this.getModuleTorque();
           }
@@ -355,6 +354,7 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
           this.getModuleTorque();
         }
@@ -362,11 +362,9 @@ export default {
     },
     async saveChildPart() {
       const payload = {
+        ...this.cellScanningPlanDetails,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.cellScanningPlanDetails.customer,
-        model: this.cellScanningPlanDetails.model,
-        variant: this.cellScanningPlanDetails.variant,
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
@@ -423,11 +421,9 @@ export default {
         await this.saveAllTorqueData();
         await this.saveChildPart();
         const payload = {
+          ...this.cellScanningPlanDetails,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.cellScanningPlanDetails.customer,
-          model: this.cellScanningPlanDetails.model,
-          variant: this.cellScanningPlanDetails.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -533,7 +529,7 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
-        customer: this.cellScanningPlanDetails.customer,
+        ...this.cellScanningPlanDetails,
         linename: this.linename,
         batterypackno: +this.packbarcode,
         packbarcode: this.packbarcode,

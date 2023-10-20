@@ -194,13 +194,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchPdiCanMasters(this.plan);
-      await this.fetchPdiCheckMasters(this.plan);
-      this.resetCheckList();
-      this.resetVisualCheck();
-      this.PDICanMaster = this.pdiCanMaster;
-      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
-      [this.selectedItem] = this.moduleList;
     } else {
       this.dialog = true;
     }
@@ -217,6 +210,15 @@ export default {
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
       'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     ...mapMutations('helper', ['setAlert']),
+    async fetchMaster(model) {
+      await this.fetchPdiCanMasters({ machinename: this.machinename, model });
+      await this.fetchPdiCheckMasters({ machinename: this.machinename, model });
+      this.resetCheckList();
+      this.resetVisualCheck();
+      this.PDICanMaster = this.pdiCanMaster;
+      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
+      [this.selectedItem] = this.moduleList;
+    },
     handleStationClick(item) {
       this.selectedItem = item;
     },
@@ -265,11 +267,11 @@ export default {
             statusVal = value.remark ? 'OK' : 'NG';
           }
           payload.push({
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
@@ -288,11 +290,11 @@ export default {
           });
         });
         const canResultObj = [{
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
@@ -354,11 +356,11 @@ export default {
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -387,11 +389,11 @@ export default {
       ngtrackers.forEach((value) => {
         payload.push({
           ...{
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
@@ -526,11 +528,11 @@ export default {
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
             if (!isResultWritten && !tempCANResult.canresult) {
               const canResultObj = [{
+                customer: this.previousMachineStatus.customer,
+                model: this.previousMachineStatus.model,
+                variant: this.previousMachineStatus.variant,
                 planid: this.plan.planid,
                 lineplanid: this.plan.lineplanid,
-                customer: this.plan.customer,
-                model: this.plan.model,
-                variant: this.plan.variant,
                 machinename: this.plan.machinename,
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
@@ -558,11 +560,11 @@ export default {
       const now = new Date().getTime();
       value.forEach((item) => {
         payloadList.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -642,9 +644,9 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
-      this.modelName = this.plan.model;
+      this.modelName = this.previousMachineStatus.model;
       this.dateTime = '';
-      await this.fetchPdiPrintMaster(this.plan);
+      await this.fetchPdiPrintMaster(this.previousMachineStatus);
       const data = this.pdiPrintSequenceMaster;
       this.printCheckListData = data;
       const tempParamCount = Object.keys(this.pdiPrintElementMaster).length;
@@ -737,6 +739,7 @@ export default {
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
+        await this.fetchMaster(this.previousMachineStatus.model);
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
@@ -752,7 +755,7 @@ export default {
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
       });
-      if (res) {
+      if (res && res.qualityresult === 'OK') {
         this.setAlert({
           show: true,
           type: 'error',

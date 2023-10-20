@@ -305,11 +305,9 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
+                  ...this.cellScanningPlanDetails,
                   linename: this.linename,
                   machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
                   lineplanid: this.plan.lineplanid,
                   planid: this.plan.planid,
                   parametername: torqueKey,
@@ -376,22 +374,46 @@ export default {
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.batteryPackBarCode,
+          barcode: this.moduleBarcode,
           startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-          // TODO on barcode scan logic
-          this.getALTMaster();
+          // OK or BYPASS
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Module is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            this.getALTMaster();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
             show: true,
             type: 'error',
-            message: `Pack is invalid in previous machine ${previousmachinename}`,
+            message: `Module is invalid in previous machine ${previousmachinename}`,
           });
         }
       } else {
-        this.getALTMaster();
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Module is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getALTMaster();
+        }
       }
     },
     async saveAllTorqueData() {
@@ -417,11 +439,9 @@ export default {
         this.altmasters.forEach((item) => {
           if (item.isValid !== undefined) {
             payloadList.push({
+              ...this.cellScanningPlanDetails,
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
-              customer: this.plan.customer,
-              model: this.plan.model,
-              variant: this.plan.variant,
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,

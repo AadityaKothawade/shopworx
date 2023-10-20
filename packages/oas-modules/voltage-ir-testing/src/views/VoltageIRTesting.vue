@@ -159,9 +159,9 @@ export default {
             const tempCheckPointData = {
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
-              customer: this.plan.customer,
-              model: this.plan.model,
-              variant: this.plan.variant,
+              customer: this.cellScanningBarcodeData.customer,
+              model: this.cellScanningBarcodeData.model,
+              variant: this.cellScanningBarcodeData.variant,
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
@@ -254,6 +254,7 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           const gearDetails = await this.fetchModuleGear(this.modulebarcode);
+          this.cellScanningBarcodeData = gearDetails;
           this.checkPointRange = {};
           this.checkPointRange = await this.fetchGearRangeMaster({
             customer: gearDetails.customer, gear: gearDetails.gear,

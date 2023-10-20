@@ -136,7 +136,32 @@ export default ({
         const query = `?query=${payload.key}=="${payload.barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
         const { data } = await ElementService.getRecords(payload.elementName, query);
         if (data && data.results) {
-          return data.results[0];
+          const {
+            customername,
+            customercode,
+            companycode,
+            model,
+            moduledescription,
+            trial,
+            stagedescription,
+            vendorname,
+            variant,
+            drawingno,
+            drawingversionno,
+          } = data.results[0];
+          return {
+            customername,
+            customercode,
+            companycode,
+            model,
+            moduledescription,
+            trial,
+            stagedescription,
+            vendorname,
+            variant,
+            drawingno,
+            drawingversionno,
+          };
         }
       } catch (e) {
         return false;

@@ -136,11 +136,9 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
+                  ...this.cellScanningPlanDetails,
                   linename: this.linename,
                   machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
                   lineplanid: this.plan.lineplanid,
                   planid: this.plan.planid,
                   parametername: torqueKey,
@@ -215,17 +213,41 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          this.getModuleTorque();
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Module is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            this.getModuleTorque();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
             show: true,
             type: 'error',
-            message: `Pack is invalid in previous machine ${previousmachinename}`,
+            message: `Module is invalid in previous machine ${previousmachinename}`,
           });
         }
       } else {
-        this.getModuleTorque();
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Module is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getModuleTorque();
+        }
       }
     },
     async saveData() {
@@ -235,11 +257,9 @@ export default {
         }
         let payload = {};
         payload = {
+          ...this.cellScanningPlanDetails,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -285,7 +305,10 @@ export default {
     async getModuleTorque() {
       await this.fetchPackBarcode(this.moduleBarcode);
       this.packDetails = this.packBarcode;
-      await this.fetchTorqueData({ plan: this.plan, modulename: this.packDetails.modulename });
+      await this.fetchTorqueData({
+        plan: this.cellScanningPlanDetails,
+        modulename: this.packDetails.modulename,
+      });
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {

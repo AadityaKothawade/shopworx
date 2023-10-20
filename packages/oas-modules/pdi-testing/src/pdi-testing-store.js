@@ -277,17 +277,13 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pditesting',
-          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${plan.machinename}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       if (records.length) {
-        let isOk = true;
-        if (records[0].qualityresult === 'OK') {
-          isOk = false;
-        }
         commit('setLoading', false);
-        return isOk;
+        return records[0];
       }
       commit('setLoading', false);
       return false;

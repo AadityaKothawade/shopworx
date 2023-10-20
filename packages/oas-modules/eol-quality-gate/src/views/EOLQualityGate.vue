@@ -124,11 +124,23 @@ export default {
           barcode: this.barcode,
           startdate,
         });
-        if (this.previousMachineStatus) {
-          await this.fetchQualityGateResult({
-            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
-          });
-          this.checkAlreadySubmitOrNot();
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Pack is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            await this.fetchQualityGateResult({
+              machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+            });
+            this.checkAlreadySubmitOrNot();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -138,14 +150,26 @@ export default {
           });
         }
       } else {
-        await this.fetchQualityGateResult({
-          machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
-        });
-        this.checkAlreadySubmitOrNot();
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
+          this.checkAlreadySubmitOrNot();
+        }
       }
     },
     async checkAlreadySubmitOrNot() {
-      await this.fetchCheckmaster(this.plan);
+      await this.fetchCheckmaster(this.cellScanningPlanDetails);
       this.generateChecklistGroup();
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
@@ -212,14 +236,12 @@ export default {
       await this.updateCheckListStatusToSubmit({ machinename: this.machinename, savestatus: 'Submit', barcode: this.barcode });
       const qulityStatus = this.findQualityStatus();
       const payload = {
+        ...this.cellScanningPlanDetails,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         machinename: this.machinename,
-        customer: this.plan.customer,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        variant: this.plan.variant,
-        model: this.plan.model,
         barcode: this.barcode,
         packbarcode: this.previousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
@@ -300,13 +322,11 @@ export default {
     },
     checkListPayload(value, inputValue, status) {
       return {
+        ...this.cellScanningPlanDetails,
         linename: this.plan.linename,
         machinename: this.machinename,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
         checklisttype: value.checklisttype,
         parameter: value.parameter,
         standards: value.standards,
