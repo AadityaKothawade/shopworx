@@ -12,7 +12,7 @@
                 <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="moduleBarcode"
-                @change="getModuleTorque()">
+                @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -71,6 +71,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import Torqueing from './Torqueing.vue';
 import Sop from '../../../../ui-components/widgets/sop/Sop.vue';
@@ -200,6 +201,7 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -209,6 +211,7 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.moduleBarcode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS

@@ -140,6 +140,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
 import socketioclient from 'socket.io-client';
@@ -314,6 +315,7 @@ export default {
       this.batterypackDetails = {
         batterypackbarcode: '',
       };
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -322,7 +324,8 @@ export default {
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.barcode,
+          barcode: this.packbarcode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
@@ -344,7 +347,6 @@ export default {
         }
       } else {
         const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
-        debugger;
         if (!result) {
           this.setAlert({
             show: true,

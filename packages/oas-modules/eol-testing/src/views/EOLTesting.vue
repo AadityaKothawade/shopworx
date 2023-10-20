@@ -64,6 +64,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import EOLTestResult from './EOLTestResult.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
@@ -130,6 +131,7 @@ export default {
       this.setSavedChecklist([]);
     },
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -138,6 +140,7 @@ export default {
         machinename: previousmachinename,
         key: barcodekey,
         barcode: this.barcode,
+        startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic

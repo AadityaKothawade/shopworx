@@ -9,7 +9,7 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12" md="12" sm="12">
-                <span><strong>{{ $t('moduleBarCode') }}</strong></span>
+                <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
                 @change="verifyBarcode()">
@@ -59,6 +59,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
@@ -239,6 +240,7 @@ export default {
       }
     },
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -248,7 +250,7 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.modulebarcode,
-          fromdate: this.getFromDate(),
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           const gearDetails = await this.fetchModuleGear(this.modulebarcode);

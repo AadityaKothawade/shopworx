@@ -109,6 +109,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CanTest from './CanTesting.vue';
@@ -652,7 +653,7 @@ export default {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
-          dayThreshold: 15,
+          startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
         });
         tempCount += 1;
         if (recode) {
@@ -723,6 +724,7 @@ export default {
       [this.selectedItem] = this.moduleList;
     },
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -731,6 +733,7 @@ export default {
         machinename: previousmachinename,
         key: barcodekey,
         barcode: this.batterypackbarcode,
+        startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic

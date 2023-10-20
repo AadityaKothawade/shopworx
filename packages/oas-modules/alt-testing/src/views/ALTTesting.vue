@@ -177,6 +177,7 @@ import {
   mapMutations,
 } from 'vuex';
 import Printd from 'printd';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import ALTTestResult from './ALTTestResult.vue';
 import ALTTestPhotos from './ALTTestPhotos.vue';
@@ -365,6 +366,7 @@ export default {
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
       'saveBulkRecords', 'checkPreviousMachineStatus']),
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -374,7 +376,8 @@ export default {
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.barcode,
+          barcode: this.batteryPackBarCode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // TODO on barcode scan logic

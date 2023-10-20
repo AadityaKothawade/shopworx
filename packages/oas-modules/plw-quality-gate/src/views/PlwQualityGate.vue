@@ -9,7 +9,7 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <span><strong>{{ $t('barcode') }}</strong></span>
+                <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="barcode" @change="verifyBarcode()">
                 </v-text-field>
@@ -51,6 +51,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -103,6 +104,7 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       this.moduleList = [];
       this.clearSavedCheckList();
       this.resetCheckList();
@@ -116,9 +118,12 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.barcode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
           this.checkAlreadySubmitOrNot();
         } else {
           this.isPreviousMachineOk = '';
@@ -129,7 +134,9 @@ export default {
           });
         }
       } else {
-        await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+        await this.fetchQualityGateResult({
+          machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+        });
         this.checkAlreadySubmitOrNot();
       }
     },

@@ -9,7 +9,7 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <span><strong>{{ $t('barcode') }}</strong></span>
+                <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="barcode" @change="verifyBarcode()">
                 </v-text-field>
@@ -68,6 +68,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
@@ -145,6 +146,7 @@ export default {
       this.clearSavedCheckList();
       this.resetCheckList();
       this.isPreviousMachineOk = '';
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -155,9 +157,12 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.barcode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
           this.checkAlreadySubmitOrNot();
         } else {
           this.isPreviousMachineOk = '';
@@ -168,7 +173,9 @@ export default {
           });
         }
       } else {
-        await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+        await this.fetchQualityGateResult({
+          machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+        });
         this.checkAlreadySubmitOrNot();
       }
     },

@@ -55,6 +55,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -111,6 +112,7 @@ export default {
       this.clearSavedCheckList();
       this.resetCheckList();
       this.isPreviousMachineOk = '';
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -120,9 +122,12 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.barcode,
+          startdate,
         });
         if (this.previousMachineStatus) {
-          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
           this.checkAlreadySubmitOrNot();
         } else {
           this.isPreviousMachineOk = '';
@@ -133,7 +138,9 @@ export default {
           });
         }
       } else {
-        await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+        await this.fetchQualityGateResult({
+          machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+        });
         this.checkAlreadySubmitOrNot();
       }
     },
