@@ -271,12 +271,17 @@ export default {
       return result;
     },
     async saveData() {
+      this.endTime = new Date().valueOf();
+      const duration = this.endTime - this.startTime;
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
         let payload = {};
         payload = {
           ...this.cellScanningPlanDetails,
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
           machinename: this.plan.machinename,
@@ -313,6 +318,7 @@ export default {
       }
     },
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       // TODO Enable this logic
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {

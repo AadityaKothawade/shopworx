@@ -289,7 +289,12 @@ export default {
             operatorcode: this.selectedOperator.operatorcode,
           });
         });
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         const canResultObj = [{
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
           customer: this.previousMachineStatus.customer,
           model: this.previousMachineStatus.model,
           variant: this.previousMachineStatus.variant,
@@ -726,6 +731,7 @@ export default {
       [this.selectedItem] = this.moduleList;
     },
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,

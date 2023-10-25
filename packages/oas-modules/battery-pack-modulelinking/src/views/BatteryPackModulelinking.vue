@@ -215,6 +215,7 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -324,11 +325,16 @@ export default {
       return result;
     },
     async saveData() {
+      this.endTime = new Date().valueOf();
+      const duration = this.endTime - this.startTime;
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData();
         await this.saveChildPart();
         const payload = {
           ...this.cellScanningPlanDetails,
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
           machinename: this.plan.machinename,

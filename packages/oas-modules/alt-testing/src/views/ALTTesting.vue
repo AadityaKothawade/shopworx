@@ -364,6 +364,7 @@ export default {
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
       'saveBulkRecords', 'checkPreviousMachineStatus']),
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -432,6 +433,8 @@ export default {
     },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         // Print ALT result
         this.printData();
         await this.saveAllTorqueData();
@@ -440,6 +443,9 @@ export default {
           if (item.isValid !== undefined) {
             payloadList.push({
               ...this.cellScanningPlanDetails,
+              starttime: this.startTime,
+              endtime: this.endTime,
+              duration,
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
               machinename: this.plan.machinename,

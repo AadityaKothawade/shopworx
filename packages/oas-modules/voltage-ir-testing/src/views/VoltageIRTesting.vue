@@ -240,6 +240,7 @@ export default {
       }
     },
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -306,6 +307,11 @@ export default {
         }
         let payload = [];
         payload = this.moduleCheckPointdata;
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
+        payload.starttime = this.startTime;
+        payload.endtime = this.endTime;
+        payload.duration = duration;
         const response = await this.saveAllCheckPointData(payload);
         if (response) {
           this.moduleCheckPointdata = [];

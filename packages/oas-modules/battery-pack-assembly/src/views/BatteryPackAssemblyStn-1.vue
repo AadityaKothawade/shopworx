@@ -309,6 +309,7 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       this.batterypackbarcode = '';
       this.batterypackDetails = {
         batterypackbarcode: '',
@@ -418,10 +419,15 @@ export default {
     },
     async saveData() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         await this.saveAllTorqueData();
         await this.saveChildPart();
         const payload = {
           ...this.cellScanningPlanDetails,
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
           machinename: this.plan.machinename,

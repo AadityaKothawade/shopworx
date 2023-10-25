@@ -142,6 +142,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      this.startTime = new Date().valueOf();
       this.moduleList = [];
       this.clearSavedCheckList();
       this.resetCheckList();
@@ -275,11 +276,16 @@ export default {
       return qulityStatus;
     },
     async submitQualityGate() {
+      this.endTime = new Date().valueOf();
+      const duration = this.endTime - this.startTime;
       await this.saveQualityGateResult('Submit');
       await this.updateCheckListStatusToSubmit({ machinename: this.machinename, savestatus: 'Submit', barcode: this.barcode });
       const qulityStatus = this.findQualityStatus();
       const payload = {
         ...this.cellScanningPlanDetails,
+        starttime: this.startTime,
+        endtime: this.endTime,
+        duration,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         machinename: this.machinename,

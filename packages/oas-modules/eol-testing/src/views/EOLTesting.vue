@@ -99,7 +99,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchCamsMasters(this.plan);
+      await this.fetchCamsMasters(this.machinename);
       this.canmasterMapList = await this.setCanMasterData(this.canmasters);
       const tabListMap = {};
       this.tabs.forEach((tab) => {
