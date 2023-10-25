@@ -22,6 +22,7 @@ export default ({
     reworkReasons: [],
     scrapReasons: [],
     lastRefreshedAt: null,
+    assetId: 0,
   },
   mutations: {
     setMasterData: set('masterData'),
@@ -43,6 +44,7 @@ export default ({
     setUnavailableDataElements: set('unavailableDataElements'),
     setUnavailableElements: set('unavailableElements'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setAssetId: set('assetId'),
   },
   actions: {
     getDataOnboardingState: async ({ commit, dispatch }) => {
@@ -299,6 +301,20 @@ export default ({
         return true;
       }
       return false;
+    },
+
+    fetchSingleMachine: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setAssetId', records[0].assetid);
+      }
     },
 
     fetchShifts: async ({ commit, dispatch }) => {
