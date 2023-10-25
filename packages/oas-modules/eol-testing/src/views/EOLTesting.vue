@@ -139,7 +139,7 @@ export default {
         elementName: elementname,
         machinename: previousmachinename,
         key: barcodekey,
-        barcode: barcode,
+        barcode,
         startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
