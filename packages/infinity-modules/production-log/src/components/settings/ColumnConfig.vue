@@ -66,8 +66,9 @@ export default {
     ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
     async ignoreColumn(item, index) {
       const updatedSchema = [...this.appSchema];
+      const schemaLength = updatedSchema.length;
       // eslint-disable-next-line
-      for (let i = 0; i < updatedSchema.length; i++) {
+      for (let i = 0; i < schemaLength; i++) {
         if (updatedSchema[i].assetId === this.assetId) {
           updatedSchema[i].productionHeaders[index] = item;
         }
