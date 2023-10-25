@@ -130,7 +130,7 @@ export default {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
     },
-    async verifyBarcode() {
+    async verifyBarcode(barcode, tabId) {
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -139,11 +139,12 @@ export default {
         elementName: elementname,
         machinename: previousmachinename,
         key: barcodekey,
-        barcode: this.barcode,
+        barcode: barcode,
         startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
+        this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
       } else {
         this.isPreviousMachineOk = '';
         this.setAlert({
@@ -371,8 +372,8 @@ export default {
       }
       return canmasterMap;
     },
-    getBatteryPack(barcode, tabId) {
-      this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
+    async getBatteryPack(barcode, tabId) {
+      await this.verifyBarcode(barcode, tabId);
     },
     async startNewEOLCycle(tabdetails) {
       for (let i = 0; i < this.tabs.length; i += 1) {
