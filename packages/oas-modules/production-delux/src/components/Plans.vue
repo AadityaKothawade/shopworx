@@ -38,7 +38,29 @@
             <!-- eslint-disable-next-line -->
             <template #item.actions="{ item, index }">
               <v-row>
-                <v-col cols="3" align="left">
+                <v-col cols="3"
+                  align="left" v-if="selectedSubAsset === 'Grinding'">
+                  <v-tooltip bottom>
+                    <template #activator="{ on: roll }">
+                      <v-btn
+                        color="primary"
+                        small
+                        fab
+                        v-on="{ ...roll }"
+                        v-if="(item.planstatus === 'notStarted') || (item.isrejectionentered
+                          && item.isrejectionentered === true)"
+                        class="pl-3 white--text"
+                        @click="rollbackPlan(item._id, item)"
+                      >
+                      <v-icon left small>mdi-arrow-left-bold</v-icon>
+                      </v-btn>
+                    </template>
+                    <span class="text-center">
+                      {{ $t('rollBack') }}
+                    </span>
+                  </v-tooltip>
+                </v-col>
+                <v-col cols="3" align="left" style="margin-left: 2%;">
                   <v-tooltip bottom>
                     <template #activator="{ on: start }">
                       <v-btn
@@ -60,7 +82,7 @@
                       {{ $t('startPlan') }}
                     </span>
                   </v-tooltip>
-                  <v-tooltip bottom>
+                  <v-tooltip v-if="me.role.roleName === 'admin'" bottom>
                     <template #activator="{ on: stop }">
                       <v-btn
                         color="warning"
@@ -78,7 +100,7 @@
                     </span>
                   </v-tooltip>
                 </v-col>
-                <v-col cols="6" align="left">
+                <v-col cols="3" align="left">
                   <v-tooltip bottom>
                     <template #activator="{ on: cp }">
                       <v-btn
@@ -109,7 +131,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapMutations } from 'vuex';
 // import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -146,7 +168,7 @@ export default {
       sortable: true,
     },
     {
-      text: this.$t('materialDescription'),
+      text: this.$t('materialDescri'),
       value: 'materialdescription',
       sortable: true,
     },
@@ -173,6 +195,7 @@ export default {
       text: this.$t('action'),
       value: 'actions',
       sortable: true,
+      width: '11%',
     }];
     await this.fetchMachine();
     await this.fetchPlans({
@@ -180,10 +203,12 @@ export default {
       value: this.selectedAsset,
       stage: this.selectedSubAsset,
     });
+    await this.getMe();
   },
   computed: {
     ...mapState('productiondelux', ['loading', 'plans', 'machineDetails']),
     ...mapState('helper', ['selectedAsset', 'assetKey', 'selectedSubAsset']),
+    ...mapState('user', ['me']),
     // productionTrigger() {
     //   return this.machineDetails.productiontrigger.toUpperCase().trim() || 'childpart';
     // },
@@ -194,7 +219,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions('productiondelux', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
+    ...mapActions('productiondelux', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine', 'rollBackPlan', 'updateSAPRecord', 'deleteRecord']),
+    ...mapActions('user', ['getMe']),
+    ...mapMutations('helper', ['setAlert']),
     itemRowBackground(item) {
       if (item.isComplete) {
         return 'planCompleteClass';
@@ -208,6 +235,53 @@ export default {
       )) {
         console.log('id', id, selectedItem, index);
         await this.completePlan(id);
+      }
+    },
+    async rollbackPlan(itemid, selectedItem) {
+      if (await this.$root.$confirm.open(
+        'Rollback Plan',
+        'Are you sure you want to rollback this plan ?',
+      )) {
+        const records = await this.rollBackPlan(selectedItem);
+        const saproductiondata = JSON.parse(JSON.stringify(records[0]));
+        saproductiondata.balancequantity += selectedItem.balancequantity;
+        saproductiondata.totaldispatchedquantity -= selectedItem.balancequantity;
+        saproductiondata.totalbins -= 1;
+        if (saproductiondata.requirementquantity === saproductiondata.balancequantity) {
+          saproductiondata.planstatus = 'notStarted';
+        } else {
+          saproductiondata.planstatus = 'inProgress';
+        }
+        // console.log('saproductiondata', saproductiondata);
+        const updatePayload = {
+          id: saproductiondata._id,
+          payload: {
+            totaldispatchedquantity: saproductiondata.totaldispatchedquantity,
+            balancequantity: saproductiondata.balancequantity,
+            totalbins: saproductiondata.totalbins,
+            planstatus: saproductiondata.planstatus,
+          },
+        };
+        // console.log('updatePayload', updatePayload);
+        const updateRecord = await this.updateSAPRecord(updatePayload);
+        if (updateRecord) {
+          const result = this.deleteRecord({
+            id: itemid,
+            name: 'production',
+          });
+          if (result) {
+            this.setAlert({
+              show: true,
+              type: 'success',
+              message: 'DATA_ROLLBACK',
+            });
+            await this.fetchPlans({
+              key: this.assetKey,
+              value: this.selectedAsset,
+              stage: this.selectedSubAsset,
+            });
+          }
+        }
       }
     },
   },

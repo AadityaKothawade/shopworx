@@ -20,6 +20,14 @@
         >
        Show Details
       </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%; margin-top: -1%;"
+          @click="openTechnicalDetailPopup"
+        >
+       Other Details
+      </v-btn>
     </div>
     <v-card flat class="transparent" style="height:100%">
       <v-card-text class="px-0" :style="`height: calc(100% - ${cardHeight});`">
@@ -360,6 +368,10 @@
       ref="showBarcodesRef"
       :materialTypeQuantity="listOfAllParts"
     />
+    <show-technical-details-modal
+      ref="showTechnicalDetailRef"
+      :selectedProductionData="selectedProductionOrder"
+    />
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
@@ -494,6 +506,7 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
+import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
 
 export default {
   name: 'AssemblyPlanInputEntry',
@@ -579,6 +592,7 @@ export default {
       bomComponentData: [],
       selectedProductionOrder: null,
       fgdescription: null,
+      maxPalletNo: 0,
       tableStyle: `
       .br {
         float: left;
@@ -608,6 +622,7 @@ export default {
   components: {
     ShowQuantityModal,
     ShowBarcodesModal,
+    ShowTechnicalDetailsModal,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -727,6 +742,10 @@ export default {
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: nextMachine[0].machinename,
         });
+        console.log('previousSingleRecords', previousSingleRecords);
+        if (previousSingleRecords && Object.keys(previousSingleRecords).length) {
+          this.maxPalletNo = previousSingleRecords.palletno;
+        }
         const previousRecords = await this.fetchPackingDetailsByBatchcode({
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
@@ -1008,12 +1027,14 @@ export default {
                 generateNewBatchCode = true;
                 batchcode = this.generateBatchCodes(currentCode, increment);
                 currentCode = batchcode;
+                this.maxPalletNo = 0;
               }
             }
           } else {
             generateNewBatchCode = true;
             batchcode = this.generateBatchCodes(currentCode, increment);
             currentCode = batchcode;
+            this.maxPalletNo = 0;
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
@@ -1027,6 +1048,7 @@ export default {
             };
             element1.binQuantity = 0;
             element1.quantBinPer = 0;
+            element1.listOfPallets = [];
             element1.updatedQuantity = (parseInt((element1.sumScanned.toFixed(0)), 10));
             element1.sumScanned = (parseInt(element1.sumScanned, 10)
               * (element1.bomquantity !== undefined || null
@@ -1206,6 +1228,9 @@ export default {
     openBarcodePopup() {
       this.$refs.showBarcodesRef.openDialog();
     },
+    openTechnicalDetailPopup() {
+      this.$refs.showTechnicalDetailRef.openDialog();
+    },
     closePopup() {
       this.popupVisible = false;
     },
@@ -1345,9 +1370,9 @@ export default {
             }
           }
         }
-        const capitalizedArray = this.groupedMaterialDescriptions
-          .map(this.capitalizeFirstLetterIfNeeded);
-        const allMatched = bomComponentKeys.every((desc) => capitalizedArray
+        // const capitalizedArray = this.groupedMaterialDescriptions
+        //   .map(this.capitalizeFirstLetterIfNeeded);
+        const allMatched = bomComponentKeys.every((desc) => this.groupedMaterialDescriptions
           .includes(desc));
         if (allMatched) {
           this.submitted = true;
@@ -1358,12 +1383,12 @@ export default {
       }
       this.loading = false;
     },
-    capitalizeFirstLetterIfNeeded(string) {
-      if (string.charAt(0) === string.charAt(0).toLowerCase()) {
-        return string.charAt(0).toUpperCase() + string.slice(1);
-      }
-      return string;
-    },
+    // capitalizeFirstLetterIfNeeded(string) {
+    //   if (string.charAt(0) === string.charAt(0).toLowerCase()) {
+    //     return string.charAt(0).toUpperCase() + string.slice(1);
+    //   }
+    //   return string;
+    // },
     async submitData(allGeneratedData, batchType, modalDetails) {
       if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
         const listOfBarcodeData = [];
@@ -1379,49 +1404,55 @@ export default {
           const element = allGeneratedData[index];
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
             === element.batchcode.barcode);
+          const bomQuantity = (element.bomquantity !== undefined || null
+            ? parseInt(element.bomquantity, 10) : 1);
           if (findModalQuantity >= 0) {
-            const payload = {
-              linename: this.selectedProductionOrder.linename,
-              stagename: nextMachines[0].machinename,
-              materialnumber: element.materialnumber,
-              materialdescription: element.materialdescription,
-              plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                : this.selectedProductionOrder.plant,
-              reservationnumber: element.reservationnumber,
-              scheduleddate: element.scheduleddate,
-              requirementquantity: element.requirementquantity,
-              batchnumber: element.batchnumber,
-              storagelocation: element.storagelocation,
-              productionorderno: this.selectedProductionOrder.productionorderno,
-              fgcode: this.selectedProductionOrder.fgcode,
-              fgquantity: this.selectedProductionOrder.fgquantity,
-              binbarcode: element.binbarcode,
-              // TODO - repeated bomquantity check use single variable
-              materialrecieved: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * (element.bomquantity !== undefined || null
-                  ? parseInt(element.bomquantity, 10) : 1)),
-              producedquantity: (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * (element.bomquantity !== undefined || null
-                  ? parseInt(element.bomquantity, 10) : 1)),
-              rejectedquantity: 0,
-              startTime: 0,
-              batchtype: batchType,
-              bomquantity: (element.bomquantity !== undefined || null
-                ? parseInt(element.bomquantity, 10) : 1),
-              endTime: 0,
-              semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
-              planstatus: 'notStarted',
-              balancequantity: parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-                * (element.bomquantity !== undefined || null
-                  ? parseInt(element.bomquantity, 10) : 1),
-              assetid: 10,
-              operatorname: this.selectedOperator.operatorname,
-              operatorcode: this.selectedOperator.operatorcode,
-            };
-            packagingRecords.push(payload);
+            const modelDetailsLength = modalDetails[findModalQuantity].listOfPallets.length;
+            for (let index2 = 0; index2 < modelDetailsLength; index2 += 1) {
+              const element1 = modalDetails[findModalQuantity].listOfPallets[index2];
+              const startNumber = index2 === 0 ? index2 + 1 : index2 + 1;
+              const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                producedquantity: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: batchType,
+                bomquantity: bomQuantity,
+                endTime: 0,
+                semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
+                planstatus: 'notStarted',
+                balancequantity: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: palletNo,
+              };
+              packagingRecords.push(payload);
+            }
           }
           element.updatedQuantity = (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
-            * parseInt(element.bomquantity, 10));
+            * bomQuantity);
         }
         const remainingQuantity = [];
         allGeneratedData.forEach((obj) => {
@@ -1460,14 +1491,14 @@ export default {
         }
         for (let i = 0; i < modalDetails.length; i += 1) {
           const element = modalDetails[i];
-          const noofPallets = parseInt(element.binQuantity, 10);
-          for (let index2 = 0; index2 < noofPallets; index2 += 1) {
+          for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
+            const element1 = element.listOfPallets[index2];
             listOfBarcodeData.push({
               binbarcode: element.batchcode.barcode,
               productionorderno: this.selectedProductionOrder.productionorderno,
               fgcode: this.selectedProductionOrder.fgcode,
               fgquantity: this.selectedProductionOrder.fgquantity,
-              producedquantity: parseInt(element.quantBinPer, 10),
+              producedquantity: parseInt(element1.materialIssuedQuantity, 10),
               fgdescription: this.fgdescription,
             });
           }

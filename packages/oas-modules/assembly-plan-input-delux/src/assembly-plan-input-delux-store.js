@@ -295,5 +295,20 @@ export default ({
       }
       return [];
     },
+    fetchTechnicalDetails: async ({ rootState, dispatch }, { fgcode, elementName, stagename }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: `${elementName}`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
   },
 });

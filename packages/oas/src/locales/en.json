@@ -101,7 +101,8 @@
     "PLAN_COMPLETE": "Plan completed successfully.",
     "recordCreated": "Records created successfully.",
     "recordUpdated": "Records updated successfully.",
-    "recordDeleted": "Record deleted."
+    "recordDeleted": "Record deleted.",
+    "DATA_ROLLBACK": "Data rollback successfully."
   },
   "error": {
     "ERROR_CREATING_RECORD": "Error in adding record.",
@@ -323,6 +324,7 @@
     "outerLineOutput": "Outer Line Output",
     "assemblyPlanInput": "Assembly Plan",
     "rejectionReasons": "Rejection",
+    "reprintingDelux": "Re-Printing",
     "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",
     "scrap": "Scrap",

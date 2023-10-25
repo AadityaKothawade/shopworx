@@ -35,6 +35,7 @@
     "@shopworx/production-store-delux": "^4.6.8",
     "@shopworx/production-delux": "^4.6.8",
     "@shopworx/rejection-delux": "^4.6.8",
+    "@shopworx/reprinting-delux": "^4.6.8",
     "@shopworx/assembly-plan-input-delux": "^4.6.8",
     "@shopworx/ocv-cell-sorting": "^4.6.8",
     "@shopworx/ocv-manual-cell-sorting": "^4.6.8",

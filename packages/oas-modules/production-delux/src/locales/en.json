@@ -11,7 +11,7 @@
   "issuedQuantity": "Issued Quantity",
   "productionQuantity": "Production Quantity",
   "balanceQuantity": "Balance Quantity",
-  "materialDescription": "Material Description",
+  "materialDescri": "Material Description",
   "batchNo": "Batch No",
   "submit": "Submit",
   "startPlan": "Start Plan",
@@ -19,5 +19,6 @@
   "reasons": "Reason",
   "batchType": "Batch Type",
   "binbar": "Barcode",
-  "operatorName": "Operator Name"
+  "operatorName": "Operator Name",
+  "rollBack": "Roll Back"
 }

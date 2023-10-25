@@ -40,7 +40,7 @@
                       ></v-text-field>
                     </v-col>
                   </v-row>
-                  <v-row style="margin-top: -3%;">
+                  <!-- <v-row style="margin-top: -3%;">
                     <v-col cols="5">
                       <div class="title" align="center">
                         {{ $t('productionstore.assembly') }}
@@ -52,11 +52,11 @@
                       >
                       </v-checkbox>
                     </v-col>
-                  </v-row>
+                  </v-row> -->
                 </v-col>
               </v-row>
               <v-row style="margin-top: -2%;">
-                <v-col cols="5">
+                <v-col cols="5" style="margin-left: 1%;">
                   <v-btn
                     block
                     depressed
@@ -251,7 +251,7 @@
       :selectedProductionData="selectedProductionOrder"
       @quantity-selected="onQuantitySelected"
       :binQuantity="parseInt(noofbins, 10)"
-      :assemblyChecked="assemblyFor"
+      :assemblyChecked="selectedProductionOrder.assemblyfor"
       ref="showQuantityRef"
       @close-popup="closePopup"
     />
@@ -465,7 +465,6 @@ export default {
       submitted: false,
       productionorder: '',
       noofbins: 0,
-      assemblyFor: false,
       // startDate: null,
       // endDate: null,
       // menu: false,
@@ -664,7 +663,7 @@ export default {
             const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
             issueQuantity += parseInt(element.materialIssuedQuantity, 10);
             balancedQuantity -= parseInt(element.materialIssuedQuantity, 10);
-            if (this.assemblyFor) {
+            if (this.selectedProductionOrder.assemblyfor) {
               const mateDesc = this.selectedProductionOrder.materialdescription;
               const uniqueCode = (mateDesc.substring(0, 2)).toUpperCase();
               console.log('uniqueCode', uniqueCode);
@@ -719,6 +718,8 @@ export default {
                 binbarcode: semiFinishedBarcode,
                 semifinishedbarcode: semiFinishedBarcode,
                 bomquantity: this.selectedProductionOrder.bomquantity,
+                binnumber: startNumber,
+                operatorname: this.selectedOperator.operatorname,
               });
             } else {
               listOfBarcodes.push(barcode);
@@ -771,6 +772,8 @@ export default {
                 balancequantity: parseInt(element.materialIssuedQuantity, 10),
                 assetid: 10,
                 bomquantity: this.selectedProductionOrder.bomquantity,
+                operatorname: this.selectedOperator.operatorname,
+                binnumber: startNumber,
               });
             }
           }

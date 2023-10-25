@@ -19,6 +19,14 @@
         >
        Show Details
       </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%"
+          @click="openTechnicalDetailPopup"
+        >
+       Other Details
+      </v-btn>
     </div>
     <div>
       <v-card flat class="transparent" style="height:100%">
@@ -198,7 +206,11 @@
       />
       <show-barcodes-modal
         ref="showBarcodesRef"
-        :materialTypeQuantity="this.selectedProductionOrder"
+        :materialTypeQuantity="selectedProductionOrder"
+      />
+      <show-technical-details-modal
+        ref="showTechnicalDetailRef"
+        :selectedProductionData="selectedProductionOrder"
       />
       <div id="print" class="d-none d-print-block">
         <div v-for="(item, index) in latestBarcodeData"
@@ -396,6 +408,7 @@ import Printd from 'printd';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
+import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
 
 export default {
   name: 'ProductionGrindingEntry',
@@ -449,6 +462,7 @@ export default {
   components: {
     ShowQuantityModal,
     ShowBarcodesModal,
+    ShowTechnicalDetailsModal,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -680,6 +694,7 @@ export default {
             planstatus: 'notStarted',
             balancequantity: producedQuantity,
             assetid: 10,
+            operatorname: this.previousGrindingRecord.operatorname,
           };
           if (machineData && Object.keys(machineData).length > 0) {
             if (machineData.machinename === 'Assembly') {
@@ -805,6 +820,9 @@ export default {
     },
     openBarcodePopup() {
       this.$refs.showBarcodesRef.openDialog();
+    },
+    openTechnicalDetailPopup() {
+      this.$refs.showTechnicalDetailRef.openDialog();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();

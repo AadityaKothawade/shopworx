@@ -137,34 +137,35 @@
                             outlined
                             type="number"
                             min="0"
-                            @change="validateBatch(item, index)"
+                            @change="listofbins(item, index)"
                             v-model="item.binQuantity"
                             ></v-text-field>
                         </v-col>
                     </v-row>
                 </v-col>
             </v-row>
-            <v-row style="margin-top: -5%;">
-                <v-col cols="12">
-                    <v-row>
-                        <v-col cols="5">
-                            <div class="title" align="center">
-                            {{ $t('quantBinPer') }}
-                            </div>
-                        </v-col>
-                        <v-col cols="7">
-                            <v-text-field
-                            dense
-                            outlined
-                            type="number"
-                            min="0"
-                            v-model="item.quantBinPer"
-                            @change="validateBatch(item, index)"
-                            ></v-text-field>
-                        </v-col>
-                    </v-row>
-                </v-col>
-            </v-row>
+            <div style="margin-top: -5%;" v-for="(item1,index1) in listOfPallets" :key="index1">
+              <v-col cols="12">
+                <v-row>
+                    <v-col cols="5">
+                        <div class="title" align="center">
+                        Pallet No {{index1 === 0 ? index1+1 : index1+1}}
+                        </div>
+                    </v-col>
+                    <v-col cols="7">
+                        <v-text-field
+                          dense
+                          outlined
+                          v-model="item1.materialIssuedQuantity"
+                          type="number"
+                          min="1"
+                          @change="validateBatch(item, index)"
+                        >
+                        </v-text-field>
+                    </v-col>
+                </v-row>
+              </v-col>
+            </div>
           </v-card-text>
         </div>
       </div>
@@ -218,6 +219,7 @@ export default {
       nextMachines: [],
       allGenratedMBData: [],
       allDisplayRecords: [],
+      listOfPallets: [],
     };
   },
   props: {
@@ -263,14 +265,42 @@ export default {
       this.dialogVisible = false;
       // }
     },
+    listofbins(item, index) {
+      console.log('item', item);
+      const start = 1; // Starting number
+      const end = parseInt(item.binQuantity, 10); // Ending number
+      const range = [];
+      for (let i = start; i <= end; i += 1) {
+        if (end === 1) {
+          const obj = {
+            id: i,
+            materialIssuedQuantity: parseInt(item.updatedQuantity
+              !== undefined ? item.updatedQuantity
+              : item.updatedQuantity, 10),
+          };
+          range.push(obj);
+        } else {
+          const obj = {
+            id: i,
+            materialIssuedQuantity: 0,
+          };
+          range.push(obj);
+        }
+      }
+      this.listOfPallets = range;
+      this.validateBatch(item, index);
+    },
     validateBatch(item, index) {
       console.log('iitem', item, index);
-      if (parseInt(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0
-        && parseInt(item.quantBinPer, 10) > 0) {
+      if (parseInt(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0) {
         if (parseInt(item.updatedQuantity, 10) <= parseInt(item.sumScanned, 10)) {
-          const calculatequantity = parseInt(item.binQuantity, 10)
-            * parseInt(item.quantBinPer, 10);
-          if (calculatequantity === parseInt(item.updatedQuantity, 10)) {
+          const totalmaterialissued = this.listOfPallets.reduce((total, item1) => total
+            + parseInt(item1.materialIssuedQuantity, 10), 0);
+          console.log('listOfPallets', this.listOfPallets);
+          const nonzerovalues = this.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
+          console.log('nonzerovalues', nonzerovalues);
+          if (totalmaterialissued === parseInt(item.updatedQuantity, 10) && nonzerovalues < 0) {
+            this.allDisplayRecords[index].listOfPallets = this.listOfPallets;
             this.submitted = false;
             this.alert.show = false;
           } else {
@@ -296,13 +326,13 @@ export default {
     clearData() {
       this.allDisplayRecords = [];
       this.allGenratedMBData = [];
-      this.allgeneratedbatches = [];
       this.generatedbatchcode = [];
       this.submitted = false;
       this.dialogVisible = false;
       this.availableQuantity = 0;
       this.balanceQuantity = 0;
       this.batchcode = {};
+      this.listOfPallets = [];
       this.binQuantity = 0;
       this.outQuantity = 0;
       this.quantBinPer = 0;
@@ -317,10 +347,13 @@ export default {
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
-            const product = parseInt(currentValue.binQuantity, 10)
-              * parseInt(currentValue.quantBinPer, 10);
-            if (product === parseInt(currentValue.updatedQuantity, 10)) {
-              return accumulator + product;
+            if (parseInt(currentValue.binQuantity, 10) > 0) {
+              const product = currentValue.listOfPallets.reduce((total, item1) => total
+              + parseInt(item1.materialIssuedQuantity, 10), 0);
+              const nonzerovalues = currentValue.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
+              if (product === parseInt(currentValue.updatedQuantity, 10) && nonzerovalues < 0) {
+                return accumulator + product;
+              }
             }
             return 0;
           }, 0);

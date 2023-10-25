@@ -255,5 +255,70 @@ export default ({
         });
       }
     },
+    fetchTechnicalDetails: async ({ rootState, dispatch }, {
+      fgcode,
+      elementName,
+      materialdescription,
+      stagename,
+    }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: `${elementName}`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"%26%26materialdescription=="${materialdescription}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    rollBackPlan: async ({ dispatch }, selectedItem) => {
+      console.log('selectedItem', selectedItem);
+      const {
+        productionorderno,
+        batchnumber,
+        materialnumber,
+        // linename,
+        materialdescription,
+      } = selectedItem;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sapproductionorder',
+          query: `?query=productionorderno=="${productionorderno}"%26%26batchnumber=="${batchnumber}"%26%26materialnumber=="${materialnumber}"%26%26materialdescription=="${materialdescription}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    deleteRecord: async ({ dispatch }, { id, name }) => {
+      const deleteBomdetail = await dispatch(
+        'element/deleteRecordById',
+        {
+          elementName: name,
+          id,
+        },
+        { root: true },
+      );
+      return deleteBomdetail;
+    },
+    updateSAPRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'sapproductionorder',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
   },
 });
