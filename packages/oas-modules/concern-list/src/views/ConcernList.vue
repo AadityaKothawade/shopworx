@@ -98,6 +98,7 @@
             return-object
             :loading="defectLoading"
             :rules="rules.concern"
+            outlined
           >
             <template v-slot:item="{ item }">
               <v-list-item-content>
@@ -107,6 +108,7 @@
           </v-autocomplete>
           <v-text-field v-if="concernObj.defect.defectname === 'Others'"
             label="Other value"
+            outlined
             v-model="concernObj.other"></v-text-field>
           <v-switch
             hide-details
