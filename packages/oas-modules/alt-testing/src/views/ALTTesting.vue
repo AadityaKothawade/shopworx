@@ -15,7 +15,7 @@
                 outlined dense @change="verifyBarcode" v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('altLabel') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -118,7 +118,7 @@
               <td colspan = "2"  style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
-                <b>{{ plan.moduledescription }}</b>
+                <b>{{ model }}</b>
               </td>
             </tr>
             <tr>
@@ -129,7 +129,7 @@
               </td>
               <td style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
-              v-if="plan.customer!='MG'"
+              v-if="customer!='MG'"
               >
                 COOLANT
               </td>
@@ -147,7 +147,7 @@
               </td>
               <td style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
-              v-if="plan.customer!='MG'"
+              v-if="customer!='MG'"
               >
                 <b>{{ coolantTestValue }}</b>
               </td>
@@ -195,6 +195,8 @@ export default {
   data() {
     return {
       linename: null,
+      model: '',
+      customer: '',
       batteryPackBarCode: '',
       isTestPassed: null,
       altmasters: [],
@@ -235,8 +237,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchTorqueData(this.plan);
-      this.torqueMasterData = this.torque;
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -254,7 +254,7 @@ export default {
             return;
           }
           if (this.batteryPackBarCode !== ''
-            && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
+            && this.model.toLowerCase().includes(data.modelname.toLowerCase())) {
             this.socketDataCounter += 1;
             const objIndex = this.altmasters.findIndex(
               ((obj) => (obj.parametername === data.testtype)),
@@ -365,6 +365,8 @@ export default {
       'saveBulkRecords', 'checkPreviousMachineStatus']),
     async verifyBarcode() {
       this.startTime = new Date().valueOf();
+      this.model = '';
+      this.customer = '';
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -386,13 +388,13 @@ export default {
             this.setAlert({
               show: true,
               type: 'error',
-              message: 'Module is not processed on cell scanning',
+              message: 'Pack is not processed on cell scanning',
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
-            this.cellScanningPlanDetails.machinename = this.machinename;
-            this.getALTMaster();
+            this.model = this.cellScanningPlanDetails.model;
+            this.customer = this.cellScanningPlanDetails.customername;
+            this.getALTMaster(this.model);
           }
         } else {
           this.isPreviousMachineOk = '';
@@ -413,9 +415,10 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customername;
           this.cellScanningPlanDetails.machinename = this.machinename;
-          this.getALTMaster();
+          this.getALTMaster(this.model);
         }
       }
     },
@@ -493,14 +496,14 @@ export default {
         }
       }
     },
-    async getALTMaster() {
-      await this.fetchALTMasters(this.plan);
+    async getALTMaster(model) {
+      await this.fetchALTMasters({ model });
       this.altmasters = [];
       this.torqueAllData = [];
       this.torqueMasterDataArr = {};
       this.noOfScrew = 0;
       this.altmasters = await this.setALTMaster(this.altMasters);
-      this.getModuleTorque();
+      this.getModuleTorque(model);
     },
     printData() {
       this.altmasters.forEach((obj) => {
@@ -545,8 +548,8 @@ export default {
       });
       return altMasterData;
     },
-    async getModuleTorque() {
-      await this.fetchTorqueData(this.plan);
+    async getModuleTorque(model) {
+      await this.fetchTorqueData({ machinename: this.machinename, model });
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {

@@ -151,6 +151,7 @@ export default ({
           } = data.results[0];
           return {
             customername,
+            customer,
             customercode,
             companycode,
             model,

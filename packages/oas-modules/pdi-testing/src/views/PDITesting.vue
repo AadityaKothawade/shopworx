@@ -15,7 +15,7 @@
               outlined dense>
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>{{ plan.moduledescription }}</strong></pre>
+            <pre><strong>{{ model }}</strong></pre>
             <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
                   {{ $t('startNewCycle') }}
                 </v-btn>
@@ -130,6 +130,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       linename: null,
       batterypackbarcode: '',
       canMasterData: {},
@@ -731,6 +732,7 @@ export default {
       [this.selectedItem] = this.moduleList;
     },
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -746,7 +748,7 @@ export default {
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
         await this.fetchMaster(this.previousMachineStatus.model);
-        this.plan.moduledescription = this.previousMachineStatus.model;
+        this.model = this.previousMachineStatus.model;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
