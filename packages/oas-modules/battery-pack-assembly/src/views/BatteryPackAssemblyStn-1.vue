@@ -560,7 +560,7 @@ export default {
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     async printData() {
-      const customerName = this.customer; 
+      const customerName = this.customer;
       await this.fetchBarcodeDefination(customerName);
       await this.fetchBatteryPackMaster({ linename: this.linename });
       this.generateBatteryPackBarcode();
