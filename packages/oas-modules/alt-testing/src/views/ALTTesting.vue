@@ -380,7 +380,8 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+          const packbarcode = this.batteryPackBarCode.slice(-6);
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
           if (!result) {
             this.setAlert({
               show: true,
@@ -398,16 +399,17 @@ export default {
           this.setAlert({
             show: true,
             type: 'error',
-            message: `Module is invalid in previous machine ${previousmachinename}`,
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: +this.moduleBarcode });
+        const packbarcode = this.batteryPackBarCode.slice(-6);
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
         if (!result) {
           this.setAlert({
             show: true,
             type: 'error',
-            message: 'Module is not processed on cell scanning',
+            message: 'Pack is not processed on cell scanning',
           });
         } else {
           this.cellScanningPlanDetails = result;
