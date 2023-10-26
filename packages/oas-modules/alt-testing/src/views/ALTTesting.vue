@@ -375,7 +375,7 @@ export default {
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.moduleBarcode,
+          barcode: this.batteryPackBarCode,
           startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
