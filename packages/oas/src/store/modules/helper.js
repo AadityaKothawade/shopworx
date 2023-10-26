@@ -138,6 +138,7 @@ export default ({
         if (data && data.results) {
           const {
             customername,
+            customer,
             customercode,
             companycode,
             model,
