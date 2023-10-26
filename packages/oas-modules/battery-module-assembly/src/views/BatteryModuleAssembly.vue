@@ -15,7 +15,7 @@
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -86,6 +86,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       moduleBarcode: '',
       torqueMasterData: [],
       torqueMasterDataArr: {},
@@ -112,7 +113,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -199,6 +199,7 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -223,8 +224,9 @@ export default {
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
+            this.fetchSOPImages(result);
             this.getModuleTorque();
           }
         } else {
@@ -245,8 +247,9 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
+          this.fetchSOPImages(result);
           this.getModuleTorque();
         }
       }
@@ -332,9 +335,9 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
-    async fetchSOPImages() {
+    async fetchSOPImages(plan) {
       this.isLoad = true;
-      await this.fetchSOPLink(this.plan);
+      await this.fetchSOPLink(plan);
       const sops = [];
       if (this.sopImages.length) {
         await Promise.all(this.sopImages.map(async (d) => {

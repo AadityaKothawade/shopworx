@@ -15,7 +15,7 @@
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
@@ -75,6 +75,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       moduleData: [],
       moduleCheckPointdata: [],
       moduleList: [],
@@ -240,6 +241,7 @@ export default {
       }
     },
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -260,6 +262,7 @@ export default {
           this.checkPointRange = await this.fetchGearRangeMaster({
             customer: gearDetails.customer, gear: gearDetails.gear,
           });
+          this.model = this.previousMachineStatus.model;
           await this.fetchPackCheckPoint({
             linename: this.previousMachineStatus.linename,
             customer: this.previousMachineStatus.customer,

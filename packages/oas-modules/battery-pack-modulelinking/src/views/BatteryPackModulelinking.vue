@@ -15,7 +15,7 @@
                 @change="getModuleTorque()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <pre><strong>{{ packDetails.packbarcodestring }}</strong></pre>
               </v-col>
@@ -102,6 +102,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       modulebarcode: '',
       childPartMasterData: [],
       childPartData: [],
@@ -130,7 +131,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -215,6 +215,7 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -239,7 +240,7 @@ export default {
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
             this.getModuleTorque();
           }
@@ -261,7 +262,7 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
           this.getModuleTorque();
         }

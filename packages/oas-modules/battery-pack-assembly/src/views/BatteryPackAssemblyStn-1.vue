@@ -15,7 +15,7 @@
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -160,6 +160,8 @@ export default {
   },
   data() {
     return {
+      model: '',
+      customer: '',
       qrcodeOptions: {
         color: '#000',
         bgColor: '#FFF',
@@ -309,6 +311,8 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      this.model = '';
+      this.customer = '';
       this.startTime = new Date().valueOf();
       this.batterypackbarcode = '';
       this.batterypackDetails = {
@@ -333,7 +337,8 @@ export default {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
+            this.customer = this.cellScanningPlanDetails.customername;
             this.cellScanningPlanDetails.machinename = this.machinename;
             this.getModuleTorque();
           }
@@ -355,7 +360,8 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customername;
           this.cellScanningPlanDetails.machinename = this.machinename;
           this.getModuleTorque();
         }
@@ -554,7 +560,8 @@ export default {
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     async printData() {
-      await this.fetchBarcodeDefination(this.plan.customer);
+      const customerName = this.customer; 
+      await this.fetchBarcodeDefination(customerName);
       await this.fetchBatteryPackMaster({ linename: this.linename });
       this.generateBatteryPackBarcode();
     },

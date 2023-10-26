@@ -18,7 +18,7 @@
                 outlined dense v-model="traybarcode" @change="getTrayDetails()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -103,6 +103,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       packbarcode: '',
       traybarcode: '',
       childPartMasterData: [],
@@ -131,7 +132,6 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -318,6 +318,7 @@ export default {
       }
     },
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       // TODO Enable this logic
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
@@ -343,7 +344,7 @@ export default {
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
             this.getModuleTorque();
           }
@@ -365,7 +366,7 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
           this.getModuleTorque();
         }

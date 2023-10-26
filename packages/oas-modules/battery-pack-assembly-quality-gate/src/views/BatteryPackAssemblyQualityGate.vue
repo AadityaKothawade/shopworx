@@ -14,7 +14,7 @@
                 outlined dense v-model="barcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>
                   {{ $t('sendtoplateeatching') }}
                 </strong></span></div>
@@ -85,6 +85,8 @@ export default {
   },
   data() {
     return {
+      model: '',
+      customer: '',
       moduleList: [],
       selectedItem: {},
       packAssemblyRowItems: [],
@@ -142,6 +144,8 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      this.model = '';
+      this.customer = '';
       this.startTime = new Date().valueOf();
       this.moduleList = [];
       this.clearSavedCheckList();
@@ -170,7 +174,8 @@ export default {
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
+            this.customer = this.cellScanningPlanDetails.customer;
             this.cellScanningPlanDetails.machinename = this.machinename;
             await this.fetchQualityGateResult({
               machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
@@ -195,7 +200,8 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customer;
           this.cellScanningPlanDetails.machinename = this.machinename;
           await this.fetchQualityGateResult({
             machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
@@ -477,7 +483,7 @@ export default {
       });
     },
     async printData() {
-      await this.fetchBarcodeDefination(this.plan.customer);
+      await this.fetchBarcodeDefination(this.customer);
       await this.fetchBatteryPackMaster({ linename: this.linename });
       this.generateBatteryPackBarcode();
     },

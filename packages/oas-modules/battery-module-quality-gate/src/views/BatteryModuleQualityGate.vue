@@ -14,7 +14,7 @@
                 outlined dense v-model="barcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
               </v-col>
             </v-row>
           </v-col>
@@ -66,6 +66,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       moduleList: [],
       selectedItem: {},
       packAssemblyRowItems: [],
@@ -104,6 +105,7 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      this.model = '';
       this.startTime = new Date().valueOf();
       this.moduleList = [];
       this.clearSavedCheckList();
@@ -131,7 +133,7 @@ export default {
             });
           } else {
             this.cellScanningPlanDetails = result;
-            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
             await this.fetchQualityGateResult({
               machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
@@ -156,7 +158,7 @@ export default {
           });
         } else {
           this.cellScanningPlanDetails = result;
-          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
           await this.fetchQualityGateResult({
             machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
