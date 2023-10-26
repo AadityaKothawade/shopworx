@@ -746,6 +746,7 @@ export default {
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
         await this.fetchMaster(this.previousMachineStatus.model);
+        this.plan.moduledescription = this.previousMachineStatus.model;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
