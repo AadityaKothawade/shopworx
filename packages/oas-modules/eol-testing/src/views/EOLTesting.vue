@@ -24,7 +24,7 @@
                 outlined dense>
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ tabItem.model }}</strong></pre>
                 <v-btn class="text-none mt-2" color="secondary" @click="startNewEOLCycle(tabItem)">
                   {{ $t('startNewEOLCycle') }}
                 </v-btn>
@@ -105,7 +105,8 @@ export default {
       this.tabs.forEach((tab) => {
         tabListMap[tab.id] = {
           ...{
-            ...{ batterypackbarcode: '' },
+            ...{ batterypackbarcode: '', model: '' },
+
             ...{
               canParameterList: {},
             },
@@ -151,7 +152,13 @@ export default {
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // TODO on barcode scan logic
           const { customer, model, variant } = this.previousMachineStatus;
+          for (let i = 0; i < this.tabs.length; i += 1) {
+            if (this.tabs[i].id === tabId) {
+              this.tabs[i].model = model;
+            }
+          }
           this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
+          this.tabCanmasterMap[tabId].model = model;
           this.setCANParamToChannel(
             this.previousMachineStatus.model,
             tabId,
@@ -395,6 +402,7 @@ export default {
       for (let i = 0; i < this.tabs.length; i += 1) {
         if (this.tabs[i].id === tabdetails.id) {
           this.tabs[i].batterypackbarcode = '';
+          this.tabs[i].model = '';
         }
       }
       const temp = {};
