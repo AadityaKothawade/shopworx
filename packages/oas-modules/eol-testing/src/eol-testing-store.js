@@ -25,7 +25,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=canposition==1`,
+          query: `?query=machinename=="${payload.machinename}"%26%26isactive==true&sortquery=canposition==1`,
         },
         { root: true },
       );

@@ -29,7 +29,8 @@
                   {{ $t('startNewEOLCycle') }}
                 </v-btn>
               </v-col>
-              <v-col cols="12" md="10" sm="8" class="pa-0">
+              <v-col cols="12" md="10" sm="8" class="pa-0"
+                v-if="Object.keys(tabCanmasterMap).length">
                   <v-card-text>
                     <EOLTestResult
                       v-for="(value, key) in tabCanmasterMap[tabItem.id].canParameterList"
@@ -99,15 +100,14 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchCamsMasters(this.machinename);
-      this.canmasterMapList = await this.setCanMasterData(this.canmasters);
+      await this.fetchCamsMasters({ machinename: this.machinename, model: this.plan.model });
       const tabListMap = {};
       this.tabs.forEach((tab) => {
         tabListMap[tab.id] = {
           ...{
             ...{ batterypackbarcode: '' },
             ...{
-              canParameterList: this.canmasterMapList ? { ...this.canmasterMapList } : {},
+              canParameterList: {},
             },
           },
         };
@@ -130,28 +130,41 @@ export default {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
     },
+    async setCANParamToChannel(model, channel, payload) {
+      const master = await this.setCanMasterData(this.canmasters, model);
+      this.tabCanmasterMap[channel].canParameterList = master;
+      this.tabCanmasterMap[channel].plandetails = payload;
+    },
     async verifyBarcode(barcode, tabId) {
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode,
-        startdate,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        // TODO on barcode scan logic
-        this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode,
+          startdate,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          // TODO on barcode scan logic
+          const { customer, model, variant } = this.previousMachineStatus;
+          this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
+          this.setCANParamToChannel(
+            this.previousMachineStatus.model,
+            tabId,
+            { customer, model, variant },
+          );
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
       }
     },
     convertCSVtoJSON(inputRef, input, uploadedFile, selectedTabId) {
@@ -265,6 +278,7 @@ export default {
     },
     saveData(inputRef, selectedTabId) {
       const currentTabCans = this.tabCanmasterMap[selectedTabId].canParameterList;
+      const { customer, model, variant } = this.tabCanmasterMap[selectedTabId].plandetails;
       const canList = currentTabCans[inputRef];
       const tabCanmasterStatusMap = this.canmasterStatusMap[selectedTabId];
       const payloadList = [];
@@ -272,9 +286,9 @@ export default {
         payloadList.push({
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
+          customer,
+          model,
+          variant,
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
@@ -300,9 +314,9 @@ export default {
       const canResultObj = [{
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
+        customer,
+        model,
+        variant,
         machinename: this.plan.machinename,
         linename: this.plan.linename,
         assetid: this.plan.assetid,
@@ -350,24 +364,26 @@ export default {
         });
       }
     },
-    setCanMasterData(canmasters) {
+    setCanMasterData(canmasters, model = null) {
       const canmasterMap = {};
       if (canmasters && canmasters.length > 0) {
         for (let index = 0; index < canmasters.length; index += 1) {
-          const canMaster = canmasters[index];
-          if (canMaster.isboolean) {
-            const tempVal = canMaster.expectedvalue;
-            canMaster.expectedvaluerange = canMaster[tempVal] || tempVal;
-          } else {
-            canMaster.expectedvaluerange = `${canMaster.minvalue} ~ ${canMaster.maxvalue}`;
+          if (model === null || canmasters[index].model === model) {
+            const canMaster = canmasters[index];
+            if (canMaster.isboolean) {
+              const tempVal = canMaster.expectedvalue;
+              canMaster.expectedvaluerange = canMaster[tempVal] || tempVal;
+            } else {
+              canMaster.expectedvaluerange = `${canMaster.minvalue} ~ ${canMaster.maxvalue}`;
+            }
+            const can = canMaster.cannumber;// + canMaster.model;
+            let canList = canmasterMap[can];
+            if (!canList) {
+              canList = [];
+            }
+            canList.push(canMaster);
+            canmasterMap[can] = canList;
           }
-          const can = canMaster.cannumber;
-          let canList = canmasterMap[can];
-          if (!canList) {
-            canList = [];
-          }
-          canList.push(canMaster);
-          canmasterMap[can] = canList;
         }
       }
       return canmasterMap;
@@ -391,7 +407,7 @@ export default {
       }
       this.tabCanmasterMap[tabdetails.id] = {
         batterypackbarcode: '',
-        canParameterList: temp,
+        canParameterList: {},
       };
       this.canmasterStatusMap[tabdetails.id] = undefined;
     },
