@@ -300,6 +300,7 @@ export default {
           linename: this.plan.linename,
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
+          packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId].batterypackbarcode),
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -328,6 +329,7 @@ export default {
         linename: this.plan.linename,
         assetid: this.plan.assetid,
         batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
+        packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId].batterypackbarcode),
         canfileid: this.fileData.id,
         channelnumber: selectedTabId,
         canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
@@ -397,6 +399,9 @@ export default {
     },
     async getBatteryPack(barcode, tabId) {
       await this.verifyBarcode(barcode, tabId);
+    },
+    getPackBarcode(batteryPackBarCode = '') {
+      return batteryPackBarCode.slice(-6);
     },
     async startNewEOLCycle(tabdetails) {
       for (let i = 0; i < this.tabs.length; i += 1) {

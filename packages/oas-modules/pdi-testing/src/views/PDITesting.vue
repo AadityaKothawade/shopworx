@@ -543,6 +543,7 @@ export default {
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
                 batterypackbarcode: this.batterypackbarcode,
+                packbarcode: this.getPackBarcode(this.batterypackbarcode),
                 qualityresult: this.finalCANResult,
                 timestamp: now,
                 operatorname: this.selectedOperator.operatorname,
@@ -561,6 +562,9 @@ export default {
         });
       }
     },
+    getPackBarcode(batteryPackBarCode = '') {
+      return batteryPackBarCode.slice(-6);
+    },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
       const now = new Date().getTime();
@@ -575,6 +579,7 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -662,6 +667,7 @@ export default {
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
           startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
         });
         tempCount += 1;
         if (recode) {

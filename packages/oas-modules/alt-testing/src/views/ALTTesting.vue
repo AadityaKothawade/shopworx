@@ -304,6 +304,7 @@ export default {
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
+                const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
                 const obj = {
                   ...this.cellScanningPlanDetails,
                   linename: this.linename,
@@ -324,6 +325,7 @@ export default {
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
                   barcode: this.batteryPackBarCode,
+                  packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -382,7 +384,7 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const packbarcode = this.batteryPackBarCode.slice(-6);
+          const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
           const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
           if (!result) {
             this.setAlert({
@@ -405,7 +407,7 @@ export default {
           });
         }
       } else {
-        const packbarcode = this.batteryPackBarCode.slice(-6);
+        const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
         const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
         if (!result) {
           this.setAlert({
@@ -436,6 +438,9 @@ export default {
       }
       return result;
     },
+    getPackBarcode(batteryPackBarCode = '') {
+      return batteryPackBarCode.slice(-6);
+    },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {
         this.endTime = new Date().valueOf();
@@ -457,6 +462,7 @@ export default {
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               batterypackbarcode: this.batteryPackBarCode,
+              packbarcode: this.getPackBarcode(this.batteryPackBarCode),
               parametername: item.parametername,
               parametervalue: item.physicalValue,
               expectedvaluerange: item.expectedvaluerange,

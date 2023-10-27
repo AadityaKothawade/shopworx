@@ -274,7 +274,6 @@ export default {
           linename: this.plan.linename,
           qualityresult: 'OK',
           modulename: this.packDetails.modulename,
-          packbarcode: this.packDetails.packbarcodestring,
           modulebarcode: this.moduleBarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
