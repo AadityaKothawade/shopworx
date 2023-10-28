@@ -10,20 +10,45 @@
         License Info
       </v-card-title>
       <v-card-text>
-        <v-row no-gutters class="pa-0 textLabel">
-          <v-col cols="6">
-            Total Assets
+        <v-row no-gutters class="mt-4 textLabel">
+          <v-col cols="4">
+            Status
           </v-col>
-          <v-col cols="6">
-            Current Assets
+          <v-col cols="4">
+            Total Licensed Assets
+          </v-col>
+          <v-col cols="4">
+            Assets Configured
           </v-col>
         </v-row>
-        <v-row no-gutters class="ma-4 textValue">
-          <v-col cols="6">
+        <v-row no-gutters class="textValue mt-4">
+          <v-col cols="4" style="color: #21C77C">
+            {{ licenseData.status }}
+          </v-col>
+          <v-col cols="4" style="color: #0172CA">
             {{ licenseData.totalAssetCount }}
           </v-col>
-          <v-col cols="6">
+          <v-col cols="4" style="color: #354493">
             {{ licenseData.currentAssetCount }}
+          </v-col>
+        </v-row>
+        <v-row no-gutters class="mt-4 textLabel"></v-row>
+        <v-row no-gutters class="mt-4 textLabel">
+          <v-col cols="4">
+            License From
+          </v-col>
+          <v-spacer></v-spacer>
+          <v-col cols="4">
+            License Till
+          </v-col>
+        </v-row>
+        <v-row no-gutters class="textValue mt-4">
+          <v-col cols="4" style="color: #21C77C">
+            {{ new Date(licenseData.beginDate).toDateString() }}
+          </v-col>
+          <v-spacer></v-spacer>
+          <v-col cols="4" style="color: #FF5252">
+            {{ new Date(licenseData.expiryDate).toDateString() }}
           </v-col>
         </v-row>
       </v-card-text>
@@ -67,6 +92,6 @@ export default {
 }
 .textValue{
   color: #000;
-  font-size: 18px;
+  font-size: 30px;
 }
 </style>

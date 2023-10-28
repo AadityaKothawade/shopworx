@@ -50,7 +50,7 @@ export default {
         children: [{
           icon: 'mdi-license',
           title: 'customerAssets',
-          comingSoon: true,
+          comingSoon: false,
         }, {
           icon: 'mdi-message-text-outline',
           title: 'customerSms',
