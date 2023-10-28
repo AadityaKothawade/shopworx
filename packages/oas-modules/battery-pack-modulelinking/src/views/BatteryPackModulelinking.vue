@@ -12,7 +12,7 @@
                 <span><strong>{{ $t('modulebarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
-                @change="getModuleTorque()">
+                @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -231,7 +231,7 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: this.modulebarcode });
           if (!result) {
             this.setAlert({
               show: true,
@@ -253,7 +253,7 @@ export default {
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: this.modulebarcode });
         if (!result) {
           this.setAlert({
             show: true,

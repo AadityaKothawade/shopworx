@@ -54,7 +54,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${payload.machinename}"&sortquery=createdTimestamp==1`,
+          query: `?query=machinename=="${payload.machinename}"&sortquery=position==1`,
         },
         { root: true },
       );
@@ -131,22 +131,6 @@ export default ({
         'element/postBulkRecords',
         {
           elementName: 'pditesting',
-          payload,
-        },
-        { root: true },
-      );
-      if (records) {
-        commit('setLoading', false);
-        return true;
-      }
-      commit('setLoading', false);
-      return false;
-    },
-    savePDICanMaster: async ({ dispatch, commit }, { payload }) => {
-      const records = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'cantestresult',
           payload,
         },
         { root: true },

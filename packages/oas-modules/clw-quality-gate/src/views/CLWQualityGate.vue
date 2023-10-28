@@ -19,11 +19,11 @@
             </v-row>
           </v-col>
           <v-col v-if="barcode" cols="12" md="10" sm="8">
-            <v-row class="ml-4 mr-4 mt-4" :disabled="!isPreviousMachineOk">
+            <v-row class="ml-4 mr-4 mt-4" v-if="isPreviousMachineOk">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
             </v-row>
-            <v-row class="ml-2">
+            <v-row class="ml-2" v-if="isPreviousMachineOk">
               <v-col>
                 <v-row>
                   <Checklist
@@ -110,7 +110,7 @@ export default {
       this.startTime = new Date().valueOf();
       this.moduleList = [];
       this.clearSavedCheckList();
-      this.resetCheckList();
+      this.resetCheckList(true);
       this.isPreviousMachineOk = '';
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -346,36 +346,51 @@ export default {
         operatorcode: this.selectedOperator.operatorcode,
       };
     },
-    resetCheckList() {
+    resetCheckList(isNew = false) {
       this.packAssemblyRowItems = [];
       this.newMaster = [];
-      this.checkmaster.forEach((value) => {
-        let master = { ...this.deleteRawFields(value) };
-        delete master._id;
-        for (let i = 0; i < this.savedCheckListData.length; i += 1) {
-          const tempObj = this.savedCheckListData[i];
-          if (tempObj.parameter === master.parameter) {
-            const savedData = this.deleteRawFields(tempObj);
-            master.status = false;
-            if (master.inputtype === 'Radio') {
-              if (savedData.value === 'OK') {
-                master.status = true;
-              }
-            } else {
-              master.status = savedData.value || '';
-            }
-            master = { ...master, ...savedData };
-            master.isData = true;
-            break;
+      if (isNew) {
+        this.checkmaster.forEach((value) => {
+          const master = { ...this.deleteRawFields(value) };
+          master.status = false;
+          if (master.inputtype === 'Radio') {
+            master.status = true;
+          } else {
+            master.status = '';
           }
-        }
-        if (master.group === this.selectedItem.modulename) {
-          this.packAssemblyRowItems.push({ ...master });
-        }
-        if (master.isData) {
-          this.newMaster.push(master);
-        }
-      });
+          if (master.group === this.selectedItem.modulename) {
+            this.packAssemblyRowItems.push({ ...master });
+          }
+        });
+      } else {
+        this.checkmaster.forEach((value) => {
+          let master = { ...this.deleteRawFields(value) };
+          delete master._id;
+          for (let i = 0; i < this.savedCheckListData.length; i += 1) {
+            const tempObj = this.savedCheckListData[i];
+            if (tempObj.parameter === master.parameter) {
+              const savedData = this.deleteRawFields(tempObj);
+              master.status = false;
+              if (master.inputtype === 'Radio') {
+                if (savedData.value === 'OK') {
+                  master.status = true;
+                }
+              } else {
+                master.status = savedData.value || '';
+              }
+              master = { ...master, ...savedData };
+              master.isData = true;
+              break;
+            }
+          }
+          if (master.group === this.selectedItem.modulename) {
+            this.packAssemblyRowItems.push({ ...master });
+          }
+          if (master.isData) {
+            this.newMaster.push(master);
+          }
+        });
+      }
     },
     printData() {},
     deleteRawFields(data) {

@@ -334,6 +334,12 @@ export default {
         if (!this.assetid) {
           this.assetid = value.assetid;
         }
+        value.remark = false;
+        if (value.inputtype === 'Radio') {
+          value.remark = true;
+        } else {
+          value.remark = '';
+        }
         this.PDIVisualCheckMaster.push({
           ...{
             remark: '',

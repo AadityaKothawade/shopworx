@@ -33,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"&sortquery=position==1`,
         },
         { root: true },
       );
