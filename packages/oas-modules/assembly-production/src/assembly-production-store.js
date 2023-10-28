@@ -344,12 +344,12 @@ export default ({
       }
       return [];
     },
-    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode, planId }) => {
+    fetchCycletimeEntry: async ({ dispatch }, { machineName, productCode }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'cycletime',
-          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${machineName}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );
@@ -358,13 +358,13 @@ export default ({
       }
       return [];
     },
-    fetchChildPart: async ({ dispatch, rootState }, { productCode, planId }) => {
+    fetchChildPart: async ({ dispatch, rootState }, { productCode }) => {
       const { selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'childparts',
-          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"%26%26planid=="${planId}"&pagesize=1&pagenumber=1`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26productcode=="${encodeURI(productCode)}"&pagesize=1&pagenumber=1`,
         },
         { root: true },
       );

@@ -220,7 +220,6 @@ export default {
       const isProduced = await this.fetchCycletimeEntry({
         machineName: this.selectedSubAsset,
         productCode: this.productCode,
-        planId: this.selectedPlan.planid,
       });
       if (isProduced && isProduced.length) {
         this.setAlert({
