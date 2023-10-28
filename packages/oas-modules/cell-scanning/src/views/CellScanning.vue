@@ -426,6 +426,7 @@ export default {
             variant: this.plan.variant,
             assetid: this.plan.assetid,
             packbarcode,
+            cellscantime: cell.cellscantime,
             modulebarcode: this.moduleBarcodeList.modulebarcode,
             status: cell.judgementresult,
             datetime: dateStr + timeStr,
