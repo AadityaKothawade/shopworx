@@ -222,7 +222,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
       'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
-      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster']),
+      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords']),
     getData() {
       this.moduleList = [];
       this.packCheckPoint.forEach((element, i) => {
@@ -290,6 +290,7 @@ export default {
     async saveData() {
       if (this.isComplete) {
         let isAllStatusOK = true;
+        let isQualityResult = 'OK';
         for (let i = 0; i < this.moduleCheckPointdata.length; i += 1) {
           if (this.moduleCheckPointdata[i].status !== 'OK') {
             isAllStatusOK = false;
@@ -297,6 +298,7 @@ export default {
           }
         }
         if (!isAllStatusOK) {
+          isQualityResult = 'NOTOK';
           if (await this.$root.$confirm.open(
             'Alert',
             'Are you sure you want to save checkpoint data',
@@ -315,6 +317,7 @@ export default {
         payload.starttime = this.startTime;
         payload.endtime = this.endTime;
         payload.duration = duration;
+        await this.saveModuleResult(isQualityResult);
         const response = await this.saveAllCheckPointData(payload);
         if (response) {
           this.moduleCheckPointdata = [];
@@ -323,7 +326,7 @@ export default {
           this.setAlert({
             show: true,
             type: 'success',
-            message: 'Successfully data update',
+            message: 'Successfully data saved',
           });
         } else {
           this.setAlert({
@@ -332,6 +335,32 @@ export default {
             message: response.error,
           });
         }
+      }
+    },
+    async saveModuleResult(qualityresult) {
+      const payload = {
+        model: this.cellScanningBarcodeData.model,
+        variant: this.cellScanningBarcodeData.variant,
+        customer: this.cellScanningBarcodeData.customer,
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        assetid: this.plan.assetid,
+        linename: this.plan.linename,
+        qualityresult,
+      };
+      const response = await this.saveBulkRecords({ payload, elementName: 'voltageresistance' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data saved',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: response.error,
+        });
       }
     },
     async getModule() {

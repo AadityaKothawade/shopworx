@@ -175,5 +175,16 @@ export default ({
       commit('setLoading', false);
       return [];
     },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
   },
 });
