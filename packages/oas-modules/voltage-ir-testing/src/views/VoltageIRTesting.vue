@@ -20,7 +20,7 @@
             </v-row>
             <v-row>
               <v-img max-height="120" max-width="200" class="mb-5"
-                src="./../../public/sop_diagram.png"></v-img>
+                :src="sopList.url"></v-img>
             </v-row>
           </v-col>
           <v-col cols="12" md="10" sm="8"
@@ -90,6 +90,8 @@ export default {
       isConnectedToDevice: false,
       dayThreshold: 10,
       checkPointRange: {},
+      sopList: {},
+      isLoad: false,
     };
   },
   async created() {
@@ -222,7 +224,7 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
       'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
-      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords']),
+      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     getData() {
       this.moduleList = [];
       this.packCheckPoint.forEach((element, i) => {
@@ -256,6 +258,10 @@ export default {
           startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          this.fetchSOPImages({
+            machinename: this.machinename,
+            model: this.previousMachineStatus.model,
+          });
           const gearDetails = await this.fetchModuleGear(this.modulebarcode);
           this.cellScanningBarcodeData = gearDetails;
           this.checkPointRange = {};
@@ -361,6 +367,24 @@ export default {
           type: 'error',
           message: response.error,
         });
+      }
+    },
+    async fetchSOPImages(payload) {
+      this.sopList = {};
+      await this.fetchSOPLink(payload);
+      const sops = [];
+      if (this.sopImages.length) {
+        await Promise.all(this.sopImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      if (sops.length) {
+        [this.sopList] = sops;
       }
     },
     async getModule() {
