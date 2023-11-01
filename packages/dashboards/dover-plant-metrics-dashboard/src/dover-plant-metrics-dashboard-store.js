@@ -1,23 +1,21 @@
 import { set } from '@shopworx/services/util/store.helper';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
-import ReportData from './dummy-data/dummydata.json';
+// import ReportData from './dummy-data/dummydata.json';
 
 export default ({
   namespaced: true,
   state: {
     loading: false,
-    lines: [],
     months: ['-', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     currentTime: null,
     currentShift: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
-    selectedLine: null,
     year: null,
     shifts: [],
-    safeToStart: {},
+    safeToStart: [],
     inProcess: {},
     supplier: {},
     stagewiseDay: {},
@@ -29,8 +27,6 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
-    setLines: set('lines'),
-    setSelectedLine: set('selectedLine'),
     setCurrentTime: set('currentTime'),
     setCurrentShift: set('currentShift'),
     setCurrentHour: set('currentHour'),
@@ -64,19 +60,19 @@ export default ({
       }
       return false;
     },
-    getMachines: async ({ commit, dispatch }) => {
-      const records = await dispatch(
-        'element/getRecords',
-        { elementName: 'machine' },
-        { root: true },
-      );
-      if (records && records.length) {
-        let lines = records.map((s) => s.linename);
-        lines = [...new Set(lines)];
-        commit('setLines', lines);
-      }
-      return false;
-    },
+    // getMachines: async ({ commit, dispatch }) => {
+    //   const records = await dispatch(
+    //     'element/getRecords',
+    //     { elementName: 'machine' },
+    //     { root: true },
+    //   );
+    //   if (records && records.length) {
+    //     let lines = records.map((s) => s.linename);
+    //     lines = [...new Set(lines)];
+    //     commit('setLines', lines);
+    //   }
+    //   return false;
+    // },
     getServerTime: async ({ commit }) => {
       const { data } = await HourService.getCurrentTime();
       if (data && data.results) {
@@ -105,38 +101,37 @@ export default ({
       }
       return false;
     },
-    getReportData: async ({
-      commit, dispatch,
-    }) => {
     // getReportData: async ({
-    //   state, rootState, dispatch, commit,
-    // }, lineName) => {
-      // const { currentDate, year } = state;
-      // let monthStart = `${currentDate}`;
-      // monthStart = monthStart.split('');
-      // monthStart[monthStart.length - 2] = '0';
-      // monthStart[monthStart.length - 1] = '1';
-      // const yearStart = +`${year}0101`;
-      // monthStart = +(monthStart.join(''));
-      // const { activeSite } = rootState.user;
-      // const payload = {
-      //   siteid: activeSite,
-      //   dateVal: currentDate, // 20230717,
-      //   yearStart, // yearStart: 20230101,
-      //   monthStart, // monthStart: 20230701,
-      //   lineFilter: lineName,
-      // };
-      // let data = await dispatch(
-      //   'report/executeReport',
-      //   {
-      //     reportName: 'doverproductiondashboard',
-      //     payload,
-      //   },
-      //   { root: true },
-    // );
-      const data = ReportData;
+    //   commit, dispatch,
+    // }) => {
+    getReportData: async ({
+      state, rootState, dispatch, commit,
+    }) => {
+      const { currentDate, year } = state;
+      let monthStart = `${currentDate}`;
+      monthStart = monthStart.split('');
+      monthStart[monthStart.length - 2] = '0';
+      monthStart[monthStart.length - 1] = '1';
+      const yearStart = +`${year}0101`;
+      monthStart = +(monthStart.join(''));
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        dateVal: currentDate, // 20230717,
+        yearStart, // yearStart: 20230101,
+        monthStart, // monthStart: 20230701
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doverplantmetricsdashboard',
+          payload,
+        },
+        { root: true },
+      );
+      // const data = ReportData;
       if (data) {
-        // data = JSON.parse(data);
+        data = JSON.parse(data);
         commit('setSafeToStart', data.safeToStart);
         dispatch('inProcess', data.inProcess);
         dispatch('supplier', data.supplier);
@@ -228,7 +223,6 @@ export default ({
       const produced = [];
       const chartData = {};
       data.forEach((d) => {
-        debugger;
         const month = months[d.name];
         category.push(month);
         produced.push(d.produced);

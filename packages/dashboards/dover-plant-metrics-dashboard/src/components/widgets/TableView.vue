@@ -19,7 +19,7 @@
       </v-row>
       <v-row class="white--text" v-for="row in data" :key="row.machinename">
         <v-col cols="8" class="px-2 py-0">
-          {{ row.machinename }}
+          {{ row.name }}
         </v-col>
         <v-col class="px-2 py-0" :class="getColor(row)">
           <span v-if="row.value">

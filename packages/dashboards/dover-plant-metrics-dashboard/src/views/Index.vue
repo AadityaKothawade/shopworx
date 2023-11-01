@@ -34,19 +34,19 @@ export default {
     await this.getShifts();
     await this.getBusinessTime();
     this.serverTime = this.currentTime;
-    await this.getReportData(this.lineName);
+    await this.getReportData();
     this.timeInterval = setInterval(async () => {
       await this.getBusinessTime();
-      await this.getReportData(this.lineName);
+      await this.getReportData();
     }, 60000);
     this.setLoading(false);
   },
   beforeDestroy() {},
   computed: {
     ...mapState('doverPlantMetricsDashboard', ['loading']),
-    lineName() {
-      return this.$route.query.line;
-    },
+    // lineName() {
+    //   return this.$route.query.line;
+    // },
   },
   methods: {
     ...mapActions('doverPlantMetricsDashboard', [

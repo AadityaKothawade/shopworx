@@ -19,7 +19,6 @@
       <v-card flat class="transparent">
         <v-card-text>
           <theme />
-          <lines />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -29,13 +28,11 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './config/Theme.vue';
-import Lines from './config/Lines.vue';
 
 export default {
   name: 'ConfigDrawer',
   components: {
     Theme,
-    Lines,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
