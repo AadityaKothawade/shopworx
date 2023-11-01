@@ -350,7 +350,6 @@ export default {
       this.packAssemblyRowItems = [];
       this.newMaster = [];
       if (isNew) {
-        debugger;
         this.checkmaster.forEach((value) => {
           const master = { ...this.deleteRawFields(value) };
           master.status = false;
