@@ -549,7 +549,7 @@ export default {
         vendorname: this.cellScanningPlanDetails.vendorname,
         packfor: this.cellScanningPlanDetails.customercode,
         description: 'Battery',
-        assetid: this.cellScanningPlanDetails.assetid,
+        assetid: this.plan.assetid,
       };
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);
