@@ -16,9 +16,10 @@
                             <v-col cols="1" class="mb-0 mt-0 pt-0">{{ $t('srno') }}</v-col>
                             <v-col cols="2" class="mb-0 mt-0 pt-0">{{ $t('checkPoint') }}</v-col>
                             <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('specification') }}</v-col>
-                            <v-col cols="3"
+                            <v-col cols="2"
                             class="mb-0 mt-0 pt-0">{{ $t('checkPointMethod') }}</v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
+                            <v-col cols="1" class="mb-0 mt-0 pt-0">{{ $t('okng') }}</v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pt-0">{{ $t('ngreason') }}</v-col>
                         </v-row>
                         <v-divider></v-divider>
                         <v-row class="mb-0 mt-2 pb-0 pt-0"
@@ -42,10 +43,10 @@
                                 </v-col>
                               </v-row>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col cols="2" class="mb-0 mt-0 pb-0 pt-0">
                               <strong>{{ item.standards }}</strong>
                             </v-col>
-                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                            <v-col cols="1" class="mb-0 mt-0 pb-0 pt-0">
                               <v-switch class=""
                               v-if="item.inputtype === 'Radio'"
                               v-model="item.status" inset></v-switch>
@@ -53,6 +54,30 @@
                               v-if="item.inputtype === 'Text'" v-model="item.status"
                               outlined dense>
                               </v-text-field>
+                            </v-col>
+                            <v-col cols="3" class="mb-0 mt-0 pb-0 pt-0">
+                              <v-autocomplete
+                                clearable
+                                :label="$t('Ng Reason')"
+                                :items="defectItems"
+                                v-model="item.defect"
+                                item-text="defectname"
+                                item-value="defectcode"
+                                return-object
+                                :loading="defectLoading"
+                                :rules="rules.concern"
+                                outlined
+                              >
+                                <template v-slot:item="{ item }">
+                                  <v-list-item-content>
+                                    <v-list-item-title v-text="item.defectcode"></v-list-item-title>
+                                  </v-list-item-content>
+                                </template>
+                              </v-autocomplete>
+                              <!-- <v-text-field v-if="item.defect?.defectname === 'Others'"
+                                label="Enter Remarks here"
+                                outlined
+                                v-model="item.other"></v-text-field> -->
                             </v-col>
                             <v-col cols="13" class="mt-1 mb-1">
                               <v-divider></v-divider>
@@ -107,6 +132,13 @@ export default {
     packAssemblyRowItems: {
       type: Array,
     },
+    defectItems: {
+      type: Array,
+      default: () => [],
+    },
+    defectLoading: {
+      type: Boolean,
+    },
     barcode: {
       type: String,
       default: '',
@@ -119,6 +151,10 @@ export default {
   data() {
     return {
       dialog: false,
+      defect: '',
+      rules: {
+        concern: [(v) => !!v || 'Concern is required'],
+      },
     };
   },
   methods: {

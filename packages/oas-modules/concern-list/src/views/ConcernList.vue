@@ -222,7 +222,6 @@ export default {
       this.concernDialog = true;
     },
     async verifyBarcode() {
-      console.log('inside verify barcode');
       if (this.modulebarcode) {
         this.isAddDisable = true;
         await this.fetchBarcodeData(this.modulebarcode);
