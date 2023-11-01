@@ -1,6 +1,6 @@
 {
   "batteryModuleQualityGate": "Battery Module Quality Gate",
-  "batteryPackBarcode": "Battery Pack Barcode",
+  "moduleBarcode": "Module Barcode",
   "batteryPack": "Battery Pack",
   "type": "type",
   "save": "Save",

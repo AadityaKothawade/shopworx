@@ -126,7 +126,7 @@ export default ({
       return created;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -134,7 +134,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -255,6 +255,42 @@ export default ({
       );
       if (records) {
         commit('setNewBatteryPackBarcode', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getCellScanningBarcodeData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query:
+          `?query=${payload.key}=="${payload.packbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records[0];
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    updateBarcodeData: async ({ dispatch, commit }, { payload, packbarcodestring }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'barcodedata',
+          queryParam: `?query=packbarcodestring=="${packbarcodestring}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
         commit('setLoading', false);
         return true;
       }

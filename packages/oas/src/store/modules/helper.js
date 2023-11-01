@@ -120,6 +120,59 @@ export default ({
       }
       return false;
     },
+    getBarcodeVerificationDayThreshold: async (_, payload) => {
+      try {
+        const { data } = await ElementService.getRecords(payload.elementName, '');
+        if (data && data.results) {
+          return data.results[0];
+        }
+      } catch (e) {
+        return { day: 10 };
+      }
+      return { day: 10 };
+    },
+    getCellScanningBarcodeData: async (_, payload) => {
+      try {
+        const query = `?query=${payload.key}=="${payload.barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
+        const { data } = await ElementService.getRecords(payload.elementName, query);
+        if (data && data.results) {
+          const {
+            customername,
+            customer,
+            customercode,
+            companycode,
+            packbarcodestring,
+            model,
+            moduledescription,
+            trial,
+            stagedescription,
+            vendorname,
+            variant,
+            drawingno,
+            drawingversionno,
+          } = data.results[0];
+          return {
+            customername,
+            customer,
+            customercode,
+            companycode,
+            packbarcodestring,
+            packbarcode: packbarcodestring,
+            model,
+            moduledescription,
+            trial,
+            stagedescription,
+            vendorname,
+            variant,
+            drawingno,
+            drawingversionno,
+          };
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });

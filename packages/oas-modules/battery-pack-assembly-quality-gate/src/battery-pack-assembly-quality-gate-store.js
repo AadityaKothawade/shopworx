@@ -40,7 +40,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"&sortquery=position==1`,
         },
         { root: true },
       );
@@ -53,7 +53,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -61,7 +61,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -79,7 +79,9 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    async fetchQualityGateResult({ dispatch, commit }, { machinename, key, barcode }) {
+    async fetchQualityGateResult({ dispatch, commit }, {
+      machinename, key, barcode, startdate,
+    }) {
       commit('setLoading', true);
       commit('setSubmitedResult', []);
       const elementName = 'batterypackqualitygate';
@@ -87,7 +89,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );

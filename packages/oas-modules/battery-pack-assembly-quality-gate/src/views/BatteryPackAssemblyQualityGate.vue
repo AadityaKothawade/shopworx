@@ -9,12 +9,12 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <span><strong>{{ $t('barcode') }}</strong></span>
+                <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="barcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>
                   {{ $t('sendtoplateeatching') }}
                 </strong></span></div>
@@ -27,11 +27,11 @@
             </v-row>
           </v-col>
           <v-col v-if="barcode" cols="12" md="10" sm="8">
-            <v-row class="ml-4 mr-4 mt-4" :disabled="!isPreviousMachineOk">
+            <v-row class="ml-4 mr-4 mt-4" v-if="isPreviousMachineOk">
               <menu-button :items="moduleList" :selectedItem="selectedItem"
               @handleStationClick="handleStationClick"></menu-button>
             </v-row>
-            <v-row class="ml-2">
+            <v-row class="ml-2" v-if="isPreviousMachineOk">
               <v-col>
                 <v-row>
                   <Checklist
@@ -68,6 +68,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
@@ -84,6 +85,8 @@ export default {
   },
   data() {
     return {
+      model: '',
+      customer: '',
       moduleList: [],
       selectedItem: {},
       packAssemblyRowItems: [],
@@ -112,6 +115,8 @@ export default {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -130,7 +135,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
@@ -139,10 +144,14 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      this.model = '';
+      this.customer = '';
+      this.startTime = new Date().valueOf();
       this.moduleList = [];
       this.clearSavedCheckList();
-      this.resetCheckList();
+      this.resetCheckList(true);
       this.isPreviousMachineOk = '';
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -153,10 +162,26 @@ export default {
           machinename: previousmachinename,
           key: barcodekey,
           barcode: this.barcode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
-          this.checkAlreadySubmitOrNot();
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Pack is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.model = this.cellScanningPlanDetails.model;
+            this.customer = this.cellScanningPlanDetails.customer;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            await this.fetchQualityGateResult({
+              machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+            });
+            this.checkAlreadySubmitOrNot();
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -166,8 +191,23 @@ export default {
           });
         }
       } else {
-        await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
-        this.checkAlreadySubmitOrNot();
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customer;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
+          this.checkAlreadySubmitOrNot();
+        }
       }
     },
     /** Temp fun without validation */
@@ -179,7 +219,7 @@ export default {
       this.resetCheckList();
     },
     async checkAlreadySubmitOrNot() {
-      await this.fetchCheckmaster(this.plan);
+      await this.fetchCheckmaster(this.cellScanningPlanDetails);
       this.generateChecklistGroup();
       if (this.submitedResult && this.submitedResult.length && this.submitedResult[0].savestatus === 'Submit') {
         // do not allow to resubmit again
@@ -242,18 +282,21 @@ export default {
       return qulityStatus;
     },
     async submitQualityGate() {
+      this.endTime = new Date().valueOf();
+      const duration = this.endTime - this.startTime;
       await this.saveQualityGateResult('Submit');
       await this.updateCheckListStatusToSubmit({ machinename: this.machinename, savestatus: 'Submit', barcode: this.barcode });
       const qulityStatus = this.findQualityStatus();
       const payload = {
+        ...this.cellScanningPlanDetails,
+        starttime: this.startTime,
+        endtime: this.endTime,
+        duration,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         machinename: this.machinename,
-        customer: this.plan.customer,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        variant: this.plan.variant,
-        model: this.plan.model,
         barcode: this.barcode,
         packbarcode: this.previousMachineStatus.packbarcode,
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',
@@ -377,6 +420,7 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
+        ...this.cellScanningPlanDetails,
         linename: this.linename,
         batterypackno: +this.newBarcode,
         batterypackbarcode: finalBatteryPackbarcode,
@@ -388,13 +432,11 @@ export default {
     },
     checkListPayload(value, inputValue, status) {
       return {
+        ...this.cellScanningPlanDetails,
         linename: this.plan.linename,
         machinename: this.machinename,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
         checklisttype: value.checklisttype,
         parameter: value.parameter,
         standards: value.standards,
@@ -409,39 +451,54 @@ export default {
         operatorcode: this.selectedOperator.operatorcode,
       };
     },
-    resetCheckList() {
+    resetCheckList(isNew = false) {
       this.packAssemblyRowItems = [];
       this.newMaster = [];
-      this.checkmaster.forEach((value) => {
-        let master = { ...this.deleteRawFields(value) };
-        delete master._id;
-        for (let i = 0; i < this.savedCheckListData.length; i += 1) {
-          const tempObj = this.savedCheckListData[i];
-          if (tempObj.parameter === master.parameter) {
-            const savedData = this.deleteRawFields(tempObj);
-            master.status = false;
-            if (master.inputtype === 'Radio') {
-              if (savedData.value === 'OK') {
-                master.status = true;
-              }
-            } else {
-              master.status = savedData.value || '';
-            }
-            master = { ...master, ...savedData };
-            master.isData = true;
-            break;
+      if (isNew) {
+        this.checkmaster.forEach((value) => {
+          const master = { ...this.deleteRawFields(value) };
+          master.status = false;
+          if (master.inputtype === 'Radio') {
+            master.status = true;
+          } else {
+            master.status = '';
           }
-        }
-        if (master.group === this.selectedItem.modulename) {
-          this.packAssemblyRowItems.push({ ...master });
-        }
-        if (master.isData) {
-          this.newMaster.push(master);
-        }
-      });
+          if (master.group === this.selectedItem.modulename) {
+            this.packAssemblyRowItems.push({ ...master });
+          }
+        });
+      } else {
+        this.checkmaster.forEach((value) => {
+          let master = { ...this.deleteRawFields(value) };
+          delete master._id;
+          for (let i = 0; i < this.savedCheckListData.length; i += 1) {
+            const tempObj = this.savedCheckListData[i];
+            if (tempObj.parameter === master.parameter) {
+              const savedData = this.deleteRawFields(tempObj);
+              master.status = false;
+              if (master.inputtype === 'Radio') {
+                if (savedData.value === 'OK') {
+                  master.status = true;
+                }
+              } else {
+                master.status = savedData.value || '';
+              }
+              master = { ...master, ...savedData };
+              master.isData = true;
+              break;
+            }
+          }
+          if (master.group === this.selectedItem.modulename) {
+            this.packAssemblyRowItems.push({ ...master });
+          }
+          if (master.isData) {
+            this.newMaster.push(master);
+          }
+        });
+      }
     },
     async printData() {
-      await this.fetchBarcodeDefination(this.plan.customer);
+      await this.fetchBarcodeDefination(this.customer);
       await this.fetchBatteryPackMaster({ linename: this.linename });
       this.generateBatteryPackBarcode();
     },

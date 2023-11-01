@@ -15,7 +15,7 @@
               outlined dense>
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>{{ plan.moduledescription }}</strong></pre>
+            <pre><strong>{{ model }}</strong></pre>
             <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
                   {{ $t('startNewCycle') }}
                 </v-btn>
@@ -109,6 +109,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CanTest from './CanTesting.vue';
@@ -129,6 +130,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       linename: null,
       batterypackbarcode: '',
       canMasterData: {},
@@ -186,18 +188,13 @@ export default {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchPdiCanMasters(this.plan);
-      await this.fetchPdiCheckMasters(this.plan);
-      this.resetCheckList();
-      this.resetVisualCheck();
-      this.PDICanMaster = this.pdiCanMaster;
-      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
-      [this.selectedItem] = this.moduleList;
     } else {
       this.dialog = true;
     }
@@ -208,12 +205,21 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
       'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     ...mapMutations('helper', ['setAlert']),
+    async fetchMaster(model) {
+      await this.fetchPdiCanMasters({ machinename: this.machinename, model });
+      await this.fetchPdiCheckMasters({ machinename: this.machinename, model });
+      this.resetCheckList();
+      this.resetVisualCheck();
+      this.PDICanMaster = this.pdiCanMaster;
+      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
+      [this.selectedItem] = this.moduleList;
+    },
     handleStationClick(item) {
       this.selectedItem = item;
     },
@@ -262,11 +268,11 @@ export default {
             statusVal = value.remark ? 'OK' : 'NG';
           }
           payload.push({
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
@@ -284,12 +290,17 @@ export default {
             operatorcode: this.selectedOperator.operatorcode,
           });
         });
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         const canResultObj = [{
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
@@ -323,6 +334,12 @@ export default {
         if (!this.assetid) {
           this.assetid = value.assetid;
         }
+        value.remark = false;
+        if (value.inputtype === 'Radio') {
+          value.remark = true;
+        } else {
+          value.remark = '';
+        }
         this.PDIVisualCheckMaster.push({
           ...{
             remark: '',
@@ -351,11 +368,11 @@ export default {
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -384,11 +401,11 @@ export default {
       ngtrackers.forEach((value) => {
         payload.push({
           ...{
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
@@ -523,15 +540,16 @@ export default {
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
             if (!isResultWritten && !tempCANResult.canresult) {
               const canResultObj = [{
+                customer: this.previousMachineStatus.customer,
+                model: this.previousMachineStatus.model,
+                variant: this.previousMachineStatus.variant,
                 planid: this.plan.planid,
                 lineplanid: this.plan.lineplanid,
-                customer: this.plan.customer,
-                model: this.plan.model,
-                variant: this.plan.variant,
                 machinename: this.plan.machinename,
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
                 batterypackbarcode: this.batterypackbarcode,
+                packbarcode: this.getPackBarcode(this.batterypackbarcode),
                 qualityresult: this.finalCANResult,
                 timestamp: now,
                 operatorname: this.selectedOperator.operatorname,
@@ -550,20 +568,24 @@ export default {
         });
       }
     },
+    getPackBarcode(batteryPackBarCode = '') {
+      return batteryPackBarCode.slice(-6);
+    },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
       const now = new Date().getTime();
       value.forEach((item) => {
         payloadList.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -639,9 +661,9 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
-      this.modelName = this.plan.model;
+      this.modelName = this.previousMachineStatus.model;
       this.dateTime = '';
-      await this.fetchPdiPrintMaster(this.plan);
+      await this.fetchPdiPrintMaster(this.previousMachineStatus);
       const data = this.pdiPrintSequenceMaster;
       this.printCheckListData = data;
       const tempParamCount = Object.keys(this.pdiPrintElementMaster).length;
@@ -650,7 +672,8 @@ export default {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
-          dayThreshold: 15,
+          startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
         });
         tempCount += 1;
         if (recode) {
@@ -721,6 +744,9 @@ export default {
       [this.selectedItem] = this.moduleList;
     },
     async verifyBarcode() {
+      this.model = '';
+      this.startTime = new Date().valueOf();
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
@@ -729,9 +755,12 @@ export default {
         machinename: previousmachinename,
         key: barcodekey,
         barcode: this.batterypackbarcode,
+        startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
+        await this.fetchMaster(this.previousMachineStatus.model);
+        this.model = this.previousMachineStatus.model;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
@@ -747,7 +776,7 @@ export default {
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
       });
-      if (res) {
+      if (res && res.qualityresult === 'OK') {
         this.setAlert({
           show: true,
           type: 'error',
