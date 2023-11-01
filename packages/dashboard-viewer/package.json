@@ -17,6 +17,7 @@
     "@shopworx/carcass-dashboard": "^4.6.10",
     "@shopworx/carcass-weight-variation-dashboard": "^4.6.10",
     "@shopworx/dover-production-dashboard": "^4.6.10",
+    "@shopworx/dover-plant-metrics-dashboard": "^4.6.10",
     "@shopworx/energy-dashboard": "^4.6.10",
     "@shopworx/line-dashboard": "^4.6.10",
     "@shopworx/live-shopfloor": "^4.6.10",

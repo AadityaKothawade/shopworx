@@ -11,6 +11,7 @@ import RealtimeStatusDashboard from '@shopworx/realtime-status-dashboard';
 import AssemblyDashboard from '@shopworx/assembly-dashboard';
 import VistaProductionDashboard from '@shopworx/vista-production-dashboard';
 import DoverProductionDashboard from '@shopworx/dover-production-dashboard';
+import DoverPlantMetricsDashboard from '@shopworx/dover-plant-metrics-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
@@ -124,6 +125,12 @@ Vue.use(DoverProductionDashboard, {
 });
 
 Vue.use(AssemblyHourlyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DoverPlantMetricsDashboard, {
   router,
   store,
   i18n,
