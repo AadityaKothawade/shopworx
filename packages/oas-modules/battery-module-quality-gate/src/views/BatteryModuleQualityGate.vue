@@ -349,6 +349,7 @@ export default {
         operatorcode: this.selectedOperator.operatorcode,
         defectname: value?.defect?.defectname || '',
         defectcode: value?.defect?.defectcode || '',
+        type: value?.defect?.type || '',
       };
     },
     resetCheckList(isNew = false) {

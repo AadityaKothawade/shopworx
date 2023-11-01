@@ -30,6 +30,8 @@
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
                   :barcode="isPreviousMachineOk"
                   @saveData="saveQualityGateResult" @submitData="submitQualityGate"
+                  :defectItems="defectList"
+                  :defectLoading="defectLoading"
                   :packAssemblyRowItems="packAssemblyRowItems"></Checklist>
                 </v-row>
               </v-col>
@@ -95,17 +97,18 @@ export default {
   },
   computed: {
     ...mapState('clwQualityGate', ['loading', 'planning', 'checkmaster',
-      'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
+      'previousMachineStatus', 'submitedResult', 'savedCheckListData', 'defectList', 'defectLoading']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
-    ...mapActions('clwQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
+    ...mapActions('clwQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster', 'fetchDefects',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      await this.fetchDefects(this.machinename);
       this.model = '';
       this.startTime = new Date().valueOf();
       this.moduleList = [];
@@ -344,6 +347,9 @@ export default {
         assetid: this.plan.assetid,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
+        defectname: value?.defect?.defectname || '',
+        defectcode: value?.defect?.defectcode || '',
+        type: value?.defect?.type || '',
       };
     },
     resetCheckList(isNew = false) {

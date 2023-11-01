@@ -13,8 +13,12 @@ export default ({
     batteryPackMaster: [],
     latestBatteryPackBarcode: {},
     barcodeDefination: [],
+    defectList: [],
+    defectLoading: false,
   },
   mutations: {
+    setDefectLoading: set('defectLoading'),
+    setDefectList: set('defectList'),
     setLoading: set('loading'),
     setCheckmaster: set('checkmaster'),
     setPlanning: set('planning'),
@@ -28,6 +32,25 @@ export default ({
     setBarcodeDefination: set('barcodeDefination'),
   },
   actions: {
+    fetchDefects: async ({ dispatch, commit }, machinename) => {
+      commit('setDefectLoading', true);
+      commit('setDefectList', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'defects',
+          query: `?query=machinename=="${machinename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setDefectList', records);
+        commit('setDefectLoading', false);
+        return true;
+      }
+      commit('setDefectLoading', false);
+      return false;
+    },
     clearSavedCheckList: async ({ commit }) => {
       commit('setSavedCheckListData', []);
       commit('setSubmitedResult', []);

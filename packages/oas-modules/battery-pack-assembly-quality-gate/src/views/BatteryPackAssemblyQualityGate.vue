@@ -38,6 +38,8 @@
                   :key="selectedItem._id" :indexRef='selectedItem.modulename'
                   :barcode="isPreviousMachineOk"
                   @saveData="saveQualityGateResult" @submitData="submitQualityGate"
+                  :defectItems="defectList"
+                  :defectLoading="defectLoading"
                   :packAssemblyRowItems="packAssemblyRowItems"></Checklist>
                 </v-row>
               </v-col>
@@ -131,19 +133,21 @@ export default {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssemblyQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData',
+      'defectList', 'defectLoading',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('batteryPackAssemblyQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
-      'saveCheckList', 'updateCheckList', 'submitCheckmaster',
+      'saveCheckList', 'updateCheckList', 'submitCheckmaster', 'fetchDefects',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
       'clearSavedCheckList', 'updateCheckListStatusToSubmit', 'fetchBatteryPackMaster',
       'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      await this.fetchDefects(this.machinename);
       this.model = '';
       this.customer = '';
       this.startTime = new Date().valueOf();
@@ -449,6 +453,9 @@ export default {
         assetid: this.plan.assetid,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
+        defectname: value?.defect?.defectname || '',
+        defectcode: value?.defect?.defectcode || '',
+        type: value?.defect?.type || '',
       };
     },
     resetCheckList(isNew = false) {
