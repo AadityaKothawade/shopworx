@@ -1,0 +1,224 @@
+{
+  "manpowerMTD": [
+    {
+      "day": 1,
+      "value": 250
+    },
+    {
+      "day": 2,
+      "value": 250
+    },
+    {
+      "day": 3,
+      "value": 250
+    },
+    {
+      "day": 4,
+      "value": 250
+    },
+    {
+      "day": 5,
+      "value": 250
+    }
+  ],
+  "productPerPersonDispenser": [
+    {
+      "day": 1,
+      "value": 3
+    },
+    {
+      "day": 2,
+      "value": 7
+    },
+    {
+      "day": 3,
+      "value": 5
+    },
+    {
+      "day": 4,
+      "value": 8
+    },
+    {
+      "day": 5,
+      "value": 10
+    }
+  ],
+  "productPerPersonMeter": [
+    {
+      "day": 1,
+      "value": 3
+    },
+    {
+      "day": 2,
+      "value": 7
+    },
+    {
+      "day": 3,
+      "value": 5
+    },
+    {
+      "day": 4,
+      "value": 8
+    },
+    {
+      "day": 5,
+      "value": 10
+    }
+  ],
+  "shortageMTD": [
+    {
+      "day": 1,
+      "value": 2
+    },
+    {
+      "day": 2,
+      "value": 4
+    },
+    {
+      "day": 3,
+      "value": 6
+    },
+    {
+      "day": 4,
+      "value": 5
+    },
+    {
+      "day": 5,
+      "value": 3
+    }
+  ],
+  "shortageYTD": [
+    {
+      "month": 1,
+      "value": 10
+    },
+    {
+      "month": 2,
+      "value": 8
+    },
+    {
+      "month": 3,
+      "value": 12
+    },
+    {
+      "month": 4,
+      "value": 15
+    },
+    {
+      "month": 5,
+      "value": 13
+    },
+    {
+      "month": 6,
+      "value": 9
+    },
+    {
+      "month": 7,
+      "value": 11
+    },
+    {
+      "month": 8,
+      "value": 12
+    }
+  ],
+  "availabilityMTD": [
+    {
+      "day": 1,
+      "value": 90
+    },
+    {
+      "day": 2,
+      "value": 88.7
+    },
+    {
+      "day": 3,
+      "value": 91.23
+    },
+    {
+      "day": 4,
+      "value": 92.4
+    },
+    {
+      "day": 5,
+      "value": 89.78
+    }
+  ],
+  "qualityMTD": [
+    {
+      "day": 1,
+      "value": 98
+    },
+    {
+      "day": 2,
+      "value": 98.7
+    },
+    {
+      "day": 3,
+      "value": 96.23
+    },
+    {
+      "day": 4,
+      "value": 85.4
+    },
+    {
+      "day": 5,
+      "value": 88.78
+    }
+  ],
+  "oeeMTD": [
+    {
+      "day": 1,
+      "value": 89
+    },
+    {
+      "day": 2,
+      "value": 87.72
+    },
+    {
+      "day": 3,
+      "value": 86.36
+    },
+    {
+      "day": 4,
+      "value": 86.82
+    },
+    {
+      "day": 5,
+      "value": 85.78
+    }
+  ],
+  "oeeYTD": [
+    {
+      "name": 1,
+      "value": 92.68
+    },
+    {
+      "name": 2,
+      "value": 85.46
+    },
+    {
+      "name": 3,
+      "value": 87.38
+    },
+    {
+      "name": 4,
+      "value": 82.56
+    },
+    {
+      "name": 5,
+      "value": 88.23
+    },
+    {
+      "name": 6,
+      "value": 84.95
+    },
+    {
+      "name": 7,
+      "value": 85.20
+    },
+    {
+      "name": 8,
+      "value": 88.13
+    }
+  ]
+}
