@@ -149,7 +149,7 @@ export default {
           this.setAlert({
             show: true,
             type: 'error',
-            message: `Pack is invalid in previous machine ${previousmachinename}`,
+            message: `Module is invalid in previous machine ${previousmachinename}`,
           });
         }
       } else {
@@ -356,7 +356,6 @@ export default {
       this.packAssemblyRowItems = [];
       this.newMaster = [];
       if (isNew) {
-        debugger;
         this.checkmaster.forEach((value) => {
           const master = { ...this.deleteRawFields(value) };
           master.status = false;

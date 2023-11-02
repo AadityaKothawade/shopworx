@@ -364,7 +364,7 @@ export default {
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
-      'saveBulkRecords', 'checkPreviousMachineStatus']),
+      'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),
     async verifyBarcode() {
       this.startTime = new Date().valueOf();
       this.model = '';
@@ -384,6 +384,8 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
+          const customer = this.previousMachineStatus.customer || this.plan.customer;
+          this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
           const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
           const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
           if (!result) {
@@ -407,6 +409,8 @@ export default {
           });
         }
       } else {
+        const customer = this.plan.customer || '';
+        this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
         const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
         const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
         if (!result) {
@@ -439,7 +443,8 @@ export default {
       return result;
     },
     getPackBarcode(batteryPackBarCode = '') {
-      return batteryPackBarCode.slice(-6);
+      const size = -this.packbarcodeSize || -6;
+      return batteryPackBarCode.slice(size);
     },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {

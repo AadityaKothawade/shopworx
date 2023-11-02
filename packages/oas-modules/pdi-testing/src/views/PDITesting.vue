@@ -209,7 +209,8 @@ export default {
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
+      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed',
+      'fetchBarcodeDefination']),
     ...mapMutations('helper', ['setAlert']),
     async fetchMaster(model) {
       await this.fetchPdiCanMasters({ machinename: this.machinename, model });
@@ -569,7 +570,8 @@ export default {
       }
     },
     getPackBarcode(batteryPackBarCode = '') {
-      return batteryPackBarCode.slice(-6);
+      const size = -this.packbarcodeSize || -6;
+      return batteryPackBarCode.slice(size);
     },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
@@ -759,6 +761,8 @@ export default {
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
+        const customer = this.previousMachineStatus.customer || this.plan.customer;
+        this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
         await this.fetchMaster(this.previousMachineStatus.model);
         this.model = this.previousMachineStatus.model;
         this.isNewPack = true;
