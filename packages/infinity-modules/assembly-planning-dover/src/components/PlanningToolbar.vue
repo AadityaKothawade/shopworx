@@ -142,7 +142,6 @@ export default {
         return this.view;
       },
       set(view) {
-        debugger;
         this.setView(view);
       },
     },
