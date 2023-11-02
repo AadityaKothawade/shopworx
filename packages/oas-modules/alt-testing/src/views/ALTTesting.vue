@@ -444,7 +444,7 @@ export default {
     },
     getPackBarcode(batteryPackBarCode = '') {
       const size = -this.packbarcodeSize || -6;
-      return batteryPackBarCode.slice(-size);
+      return batteryPackBarCode.slice(size);
     },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {
