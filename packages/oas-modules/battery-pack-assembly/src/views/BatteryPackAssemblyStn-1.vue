@@ -62,7 +62,7 @@
                 :imageList="sopList"></Sop>
                 <v-row class="ma-4">
                 <v-btn class="text-none ml-4" color="secondary"
-                :disabled="!packbarcode"
+                :disabled="!isPreviousStaionOK"
                 @click="saveData">
                   {{ $t('save') }}
                 </v-btn>
@@ -162,6 +162,7 @@ export default {
     return {
       model: '',
       customer: '',
+      isPreviousStaionOK: false,
       qrcodeOptions: {
         color: '#000',
         bgColor: '#FFF',
@@ -315,6 +316,7 @@ export default {
       this.customer = '';
       this.startTime = new Date().valueOf();
       this.batterypackbarcode = '';
+      this.isPreviousStaionOK = false;
       this.batterypackDetails = {
         batterypackbarcode: '',
       };
@@ -336,6 +338,7 @@ export default {
           if (!result) {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {
+            this.isPreviousStaionOK = true;
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
             this.customer = this.cellScanningPlanDetails.customername;
@@ -343,7 +346,7 @@ export default {
             this.getModuleTorque();
           }
         } else {
-          this.isPreviousMachineOk = '';
+          this.isPreviousStaionOK = false;
           this.setAlert({
             show: true,
             type: 'error',
@@ -359,6 +362,7 @@ export default {
             message: 'Pack is not processed on cell scanning',
           });
         } else {
+          this.isPreviousStaionOK = true;
           this.cellScanningPlanDetails = result;
           this.model = this.cellScanningPlanDetails.model;
           this.customer = this.cellScanningPlanDetails.customername;
@@ -367,7 +371,7 @@ export default {
         }
       }
     },
-    async saveChildPart() {
+    async saveChildPart(batterypackbarcode = '') {
       const payload = {
         ...this.cellScanningPlanDetails,
         planid: this.plan.planid,
@@ -375,6 +379,7 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
+        batterypackbarcode,
         packbarcode: this.packbarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
@@ -390,9 +395,10 @@ export default {
         await this.saveBulkRecords({ payload: childPartList, elementName: 'childparts' });
       }
     },
-    async saveAllTorqueData() {
+    async saveAllTorqueData(batterypackbarcode = '') {
       if (this.torqueAllData.length) {
-        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+        const finalPayload = this.torqueAllData.map((v) => ({ ...v, batterypackbarcode }));
+        await this.saveBulkRecords({ payload: finalPayload, elementName: 'torquedata' });
       }
     },
     validateAllTorque() {
@@ -425,10 +431,12 @@ export default {
     },
     async saveData() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
+        await this.printData();
+        const { batterypackbarcode } = this.batterypackDetails;
         this.endTime = new Date().valueOf();
         const duration = this.endTime - this.startTime;
-        await this.saveAllTorqueData();
-        await this.saveChildPart();
+        await this.saveAllTorqueData(batterypackbarcode);
+        await this.saveChildPart(batterypackbarcode);
         const payload = {
           ...this.cellScanningPlanDetails,
           starttime: this.startTime,
@@ -440,6 +448,7 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           qualityresult: 'OK',
+          batterypackbarcode,
           packbarcode: this.packbarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
@@ -453,6 +462,7 @@ export default {
         this.errorTorque = 0;
         this.torqueMasterDataArr = [];
         this.childPartData = [];
+        this.isPreviousStaionOK = false;
         if (response) {
           this.setAlert({
             show: true,
@@ -563,7 +573,7 @@ export default {
       const customerName = this.customer;
       await this.fetchBarcodeDefination(customerName);
       await this.fetchBatteryPackMaster({ linename: this.linename });
-      this.generateBatteryPackBarcode();
+      await this.generateBatteryPackBarcode();
     },
   },
 };

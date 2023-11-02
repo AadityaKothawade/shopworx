@@ -153,7 +153,14 @@ export default {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
-    this.fetchData();
+    this.fetchBarcodeInterval = setInterval(() => {
+      this.fetchData();
+    }, 30 * 1000);
+  },
+  beforeDestroy() {
+    if (this.fetchBarcodeInterval) {
+      clearInterval(this.fetchBarcodeInterval);
+    }
   },
   computed: {
     ...mapState('etchingMachine', ['loading']),
