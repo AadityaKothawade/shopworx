@@ -310,5 +310,27 @@ export default ({
       }
       return false;
     },
+    getSOPs: async ({ dispatch }, query) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'filemaster', query },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    getFile: async ({ dispatch }, downloadLink) => {
+      const records = await dispatch(
+        'file/downloadMedia',
+        downloadLink,
+        { root: true },
+      );
+      if (records) {
+        return window.URL.createObjectURL(records);
+      }
+      return false;
+    },
   },
 });

@@ -28,6 +28,14 @@
         >
        Other Details
       </v-btn>
+       <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%; margin-top: -1%;"
+          @click="openPreviewPopup"
+        >
+       SOP Details
+      </v-btn>
     </div>
     <v-card flat class="transparent" style="height:100%">
       <v-card-text class="px-0" :style="`height: calc(100% - ${cardHeight});`">
@@ -43,22 +51,22 @@
                 <v-card-text>
                   <div>
                     <v-row>
-                      <v-col col="3">
+                      <v-col cols="5">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Material Type
                         </v-chip>
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Batch
                         </v-chip>
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="2">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Available Qty
                         </v-chip>
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="2">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Scanned Qty
                         </v-chip>
@@ -67,22 +75,31 @@
                   </div>
                   <div v-for="(item, index) in materialTypeQuantity" :key="index">
                     <v-row>
-                      <v-col col="3">
-                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                      <v-col cols="5">
+                        <div class="float-left transparent bold" style="color: white;">
                           {{ item.materialdescription }}
-                        </v-chip>
+                        </div>
                       </v-col>
-                      <v-col col="3">
-                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                      <v-col cols="3">
+                         <!-- <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.batchnumber }}
+                            </v-chip>
+                          </template> -->
+                        <div class="float-left transparent bold"
+                          style="color: white; margin-left: 5%;">
                           {{ item.batchnumber }}
-                        </v-chip>
+                        </div>
+                        <!-- </v-tooltip> -->
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="2">
                         <v-chip small label class="float-left transparent" style="font-size:16px">
                           {{ item.sumProduced }}
                         </v-chip>
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="2">
                         <v-chip small label class="float-left transparent" style="font-size:16px">
                           {{ item.sumScanned }}
                         </v-chip>
@@ -214,22 +231,22 @@
                 <v-card-text>
                   <div>
                     <v-row>
-                      <v-col col="2">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Code
                         </v-chip>
                       </v-col>
-                      <v-col col="2">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Type
                         </v-chip>
                       </v-col>
-                      <v-col col="2">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Batch
                         </v-chip>
                       </v-col>
-                      <v-col col="2">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:18px">
                           Quantity
                         </v-chip>
@@ -238,22 +255,35 @@
                   </div>
                   <div v-for="(item, index) in allPreviousRecords" :key="index">
                     <v-row>
-                      <v-col col="3">
-                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent"
+                          style="font-size:16px">
                           {{ item.batchcode.barcode }}
                         </v-chip>
                       </v-col>
-                      <v-col col="3">
-                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                      <v-col cols="3">
+                        <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.materialdescription }}
+                            </v-chip>
+                          </template>
                           {{ item.materialdescription }}
-                        </v-chip>
+                        </v-tooltip>
                       </v-col>
-                       <v-col col="3">
-                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                       <v-col cols="3">
+                        <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label  v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.batchnumber }}
+                            </v-chip>
+                          </template>
                           {{ item.batchnumber }}
-                        </v-chip>
+                        </v-tooltip>
                       </v-col>
-                      <v-col col="3">
+                      <v-col cols="3">
                         <v-chip small label class="float-left transparent" style="font-size:16px">
                           {{ item.sumScanned }}
                         </v-chip>
@@ -372,6 +402,11 @@
       ref="showTechnicalDetailRef"
       :selectedProductionData="selectedProductionOrder"
     />
+    <preview
+        ref="showPreview"
+        :machinename="machineDetails.machinename"
+        :partname="selectedProductionOrder.fgcode"
+      />
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
@@ -507,6 +542,7 @@ import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
+import Preview from '../components/Preview.vue';
 
 export default {
   name: 'AssemblyPlanInputEntry',
@@ -623,6 +659,7 @@ export default {
     ShowQuantityModal,
     ShowBarcodesModal,
     ShowTechnicalDetailsModal,
+    Preview,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -1230,6 +1267,9 @@ export default {
     },
     openTechnicalDetailPopup() {
       this.$refs.showTechnicalDetailRef.openDialog();
+    },
+    openPreviewPopup() {
+      this.$refs.showPreview.openDialog();
     },
     closePopup() {
       this.popupVisible = false;

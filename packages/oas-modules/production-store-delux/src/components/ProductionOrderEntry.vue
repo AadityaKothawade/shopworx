@@ -221,9 +221,12 @@
         <v-data-table
           :items="sapproductionorderdata"
           :headers="headers"
+          item-key="_id"
+          :loading="loading"
           disable-pagination
           hide-default-footer
           fixed-header
+          height="calc(100vh - 112px)"
           :item-class="itemRowBackground"
         >
           <!-- eslint-disable-next-line -->

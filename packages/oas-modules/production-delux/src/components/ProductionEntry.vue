@@ -27,6 +27,14 @@
         >
        Other Details
       </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%"
+          @click="openPreviewPopup"
+        >
+       SOP Details
+      </v-btn>
     </div>
     <div>
       <v-card flat class="transparent" style="height:100%">
@@ -211,6 +219,11 @@
       <show-technical-details-modal
         ref="showTechnicalDetailRef"
         :selectedProductionData="selectedProductionOrder"
+      />
+      <preview
+        ref="showPreview"
+        :machinename="machineDetails.machinename"
+        :partname="selectedProductionOrder.fgcode"
       />
       <div id="print" class="d-none d-print-block">
         <div v-for="(item, index) in latestBarcodeData"
@@ -409,6 +422,7 @@ import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
+import Preview from '../components/Preview.vue';
 
 export default {
   name: 'ProductionGrindingEntry',
@@ -463,6 +477,7 @@ export default {
     ShowQuantityModal,
     ShowBarcodesModal,
     ShowTechnicalDetailsModal,
+    Preview,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -823,6 +838,9 @@ export default {
     },
     openTechnicalDetailPopup() {
       this.$refs.showTechnicalDetailRef.openDialog();
+    },
+    openPreviewPopup() {
+      this.$refs.showPreview.openDialog();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();
