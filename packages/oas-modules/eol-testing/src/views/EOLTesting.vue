@@ -126,7 +126,7 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData',
-      'fetchInProgressPlanList', 'saveBulkRecords', 'checkPreviousMachineStatus']),
+      'fetchInProgressPlanList', 'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),
     reset() {
       this.setProductDetails(null);
       this.setSavedChecklist([]);
@@ -157,6 +157,7 @@ export default {
               this.tabs[i].model = model;
             }
           }
+          this.tabCanmasterMap[tabId].packbarcodeSize = await this.fetchBarcodeDefination(customer);
           this.tabCanmasterMap[tabId].batterypackbarcode = barcode;
           this.tabCanmasterMap[tabId].model = model;
           this.setCANParamToChannel(
@@ -300,7 +301,7 @@ export default {
           linename: this.plan.linename,
           assetid: this.plan.assetid,
           batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
-          packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId].batterypackbarcode),
+          packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId]),
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -329,7 +330,7 @@ export default {
         linename: this.plan.linename,
         assetid: this.plan.assetid,
         batterypackbarcode: this.tabCanmasterMap[selectedTabId].batterypackbarcode,
-        packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId].batterypackbarcode),
+        packbarcode: this.getPackBarcode(this.tabCanmasterMap[selectedTabId]),
         canfileid: this.fileData.id,
         channelnumber: selectedTabId,
         canresult: tabCanmasterStatusMap[inputRef] ? 'CAN Test Pass' : 'CAN Test Failed',
@@ -400,8 +401,10 @@ export default {
     async getBatteryPack(barcode, tabId) {
       await this.verifyBarcode(barcode, tabId);
     },
-    getPackBarcode(batteryPackBarCode = '') {
-      return batteryPackBarCode.slice(-6);
+    getPackBarcode(tabCanmasterMap) {
+      const { packbarcodeSize, batteryPackBarCode } = tabCanmasterMap;
+      const size = -packbarcodeSize || -6;
+      return batteryPackBarCode.slice(size);
     },
     async startNewEOLCycle(tabdetails) {
       for (let i = 0; i < this.tabs.length; i += 1) {

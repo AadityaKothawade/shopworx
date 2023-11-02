@@ -135,6 +135,18 @@ export default ({
       );
       let result = { qualityresult: false };
       if (records && records.length) {
+        /** TODO for All module check
+        let isAllModuleOK = false;
+        for (let i = 0; i < records.length; i += 1) {
+          if (!isAllModuleOK
+          && (records[i].qualityresult === 'OK'
+          || records[i].qualityresult === 'BYPASS')) {
+            isAllModuleOK = false;
+          } else {
+            isAllModuleOK = true;
+          }
+        }
+        */
         if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS' || records[0].qualityresult === 'complete') {
           result = { ...records[0], ...result };
           result.qualityresult = true;

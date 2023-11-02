@@ -175,7 +175,6 @@ export default ({
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
     },
-
     fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
       commit('setLoading', true);
       const records = await dispatch(
