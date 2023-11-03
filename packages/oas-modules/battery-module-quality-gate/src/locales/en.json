@@ -6,5 +6,6 @@
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
   "submit": "Submit",
-  "checkPointMethod": "Check Point Method"
+  "checkPointMethod": "Check Point Method",
+  "ngreason": "NG Reason"
 }

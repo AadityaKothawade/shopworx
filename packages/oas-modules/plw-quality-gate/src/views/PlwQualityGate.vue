@@ -291,11 +291,11 @@ export default {
             inputValue = value.status;
           }
           if (value._id) {
-            const obj = this.checkListPayload(value, inputValue, status);
+            const obj = await this.checkListPayload(value, inputValue, status);
             obj.id = value._id;
             updateCheckListPayload.push(obj);
           } else {
-            createCheckListPayload.push(this.checkListPayload(value, inputValue, status));
+            createCheckListPayload.push(await this.checkListPayload(value, inputValue, status));
           }
         }
       });
@@ -328,21 +328,24 @@ export default {
       }
     },
     async checkListPayload(value, inputValue, status) {
-      const payload = {
-        machinename: this.machinename,
-        key: 'modulebarcode',
-        model: this.barcode.model,
-        variant: this.barcode.variant,
-        barcode: this.barcode,
-        parametername: '',
-        defectname: value?.defect?.defectname || '',
-        defectcode: value?.defect?.defectcode || '',
-        type: value?.defect?.type || '',
-        saveStatus: status,
-        assetid: this.plan.assetid,
-        linename: this.plan.linename,
-      };
-      await this.createDefect(payload);
+      const defect = value?.defect?.defectname || '';
+      if (defect) {
+        const payload = {
+          machinename: this.machinename,
+          key: 'modulebarcode',
+          model: this.barcode.model,
+          variant: this.barcode.variant,
+          barcode: this.barcode,
+          parameter: value.parameter,
+          defectname: value?.defect?.defectname || '',
+          defectcode: value?.defect?.defectcode || '',
+          type: value?.defect?.type || '',
+          saveStatus: status,
+          assetid: this.plan.assetid,
+          linename: this.plan.linename,
+        };
+        await this.createDefect(payload);
+      }
       return {
         ...this.cellScanningPlanDetails,
         linename: this.plan.linename,

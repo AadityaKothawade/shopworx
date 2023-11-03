@@ -156,6 +156,7 @@ export default {
     this.fetchBarcodeInterval = setInterval(() => {
       this.fetchData();
     }, 30 * 1000);
+    this.fetchData();
   },
   beforeDestroy() {
     if (this.fetchBarcodeInterval) {

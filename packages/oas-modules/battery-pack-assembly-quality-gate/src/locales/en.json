@@ -11,5 +11,6 @@
   "alert": "Alert",
   "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
   "checkPointMethod": "Check Point Method",
-  "sendtoplateeatching": "Send to Plate Eatching"
+  "sendtoplateeatching": "Send to Plate Eatching",
+  "ngreason": "NG Reason"
 }
