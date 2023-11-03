@@ -101,7 +101,7 @@ export default {
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
-    ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
+    ...mapActions('batteryModuleQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster', 'createDefect',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster', 'fetchDefects',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
@@ -328,7 +328,22 @@ export default {
         });
       }
     },
-    checkListPayload(value, inputValue, status) {
+    async checkListPayload(value, inputValue, status) {
+      const payload = {
+        machinename: this.machinename,
+        key: 'modulebarcode',
+        model: this.barcode.model,
+        variant: this.barcode.variant,
+        barcode: this.barcode,
+        parametername: '',
+        defectname: value?.defect?.defectname || '',
+        defectcode: value?.defect?.defectcode || '',
+        type: value?.defect?.type || '',
+        saveStatus: status,
+        assetid: this.plan.assetid,
+        linename: this.plan.linename,
+      };
+      await this.createDefect(payload);
       return {
         ...this.cellScanningPlanDetails,
         linename: this.plan.linename,

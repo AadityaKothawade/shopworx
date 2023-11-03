@@ -32,6 +32,17 @@ export default ({
     setBarcodeDefination: set('barcodeDefination'),
   },
   actions: {
+    createDefect: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'defectdata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
     fetchDefects: async ({ dispatch, commit }, machinename) => {
       commit('setDefectLoading', true);
       commit('setDefectList', []);
