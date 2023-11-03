@@ -27,7 +27,7 @@ export default ({
   actions: {
     createDefect: async ({ dispatch }, payload) => {
       const created = await dispatch(
-        'element/postRecord',
+        'element/postBulkRecords',
         {
           elementName: 'defectdata',
           payload,
