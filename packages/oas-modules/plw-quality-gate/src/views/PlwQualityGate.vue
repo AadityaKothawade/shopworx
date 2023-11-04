@@ -354,7 +354,7 @@ export default {
           }
           payload.push(obj);
         }
-        const defectRes = await this.createDefect(payload);
+        await this.createDefect(payload);
       }
       return {
         ...this.cellScanningPlanDetails,
