@@ -384,6 +384,8 @@
     "fileManager": "File Manager",
     "sopDashboard": "SOP Dashboard",
     "lineDashboard": "Production Status",
+    "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
     "productionPlanningVista": "Production Planning",
     "receivingProductionVista": "Receiving Production Planning",
