@@ -156,6 +156,7 @@ export default ({
         {
           name: 'Occurrences',
           color: '#7bb4ec',
+          showInLegend: false,
           data: produced,
         },
       ];
@@ -174,6 +175,7 @@ export default ({
         {
           name: 'Supplier',
           color: '#7bb4ec',
+          showInLegend: false,
           data: produced,
         },
       ];
