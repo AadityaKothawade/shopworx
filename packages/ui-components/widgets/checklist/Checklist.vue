@@ -59,13 +59,15 @@
                               <v-autocomplete
                                 clearable
                                 :label="$t('Ng Reason')"
-                                :items="defectItems"
+                                :items="filteredDefectList(item.parameter)"
                                 v-model="item.defect"
                                 item-text="defectname"
                                 item-value="defectcode"
                                 return-object
                                 :loading="defectLoading"
                                 :rules="rules.concern"
+                                :multiple="true"
+                                :watch="getDefectWatcher(item)"
                                 outlined
                               >
                                 <template v-slot:item="{ item }">
@@ -74,10 +76,11 @@
                                   </v-list-item-content>
                                 </template>
                               </v-autocomplete>
-                              <!-- <v-text-field v-if="item.defect?.defectname === 'Others'"
+                              <v-text-field v-if="item.defect &&
+                                item.defect.some(def => def.defectname === 'Others')"
                                 label="Enter Remarks here"
                                 outlined
-                                v-model="item.other"></v-text-field> -->
+                                v-model="item.other"></v-text-field>
                             </v-col>
                             <v-col cols="13" class="mt-1 mb-1">
                               <v-divider></v-divider>
@@ -157,7 +160,64 @@ export default {
       },
     };
   },
+  computed: {
+    filteredDefectList() {
+      return (parameter) => this.defectItems.filter((item) => item.parametername === parameter);
+    },
+  },
+  watch: {
+    'item.defect': {
+      handler(newVal, oldVal) {
+        console.log('inside handle ', newVal);
+        // Check if anything new is added by comparing the old and new values
+        // eslint-disable-next-line
+        const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
+        // if (newlyAddedItems.length > 0) {
+        //   // Save the newly added items, you can call a method to handle the saving
+        //   this.saveNewlyAddedItems(newlyAddedItems);
+        // }
+        console.log('newlyAddedItems ', newlyAddedItems);
+      },
+      deep: true,
+    },
+    getDefectWatcher11(item) {
+      console.log('item ', item);
+      return {
+        handler(newVal, oldVal) {
+          console.log('item ', item);
+          console.log('newVal ', newVal);
+          console.log('oldVal ', oldVal);
+          // eslint-disable-next-line
+          const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
+          // Check for changes in item.defect for the specific item
+          // and save newly added items if any.
+          // You can use the approach from the previous answer.
+          console.log('newlyAddedItems ', newlyAddedItems);
+        },
+        deep: true,
+      };
+    },
+  },
   methods: {
+    getDefectWatcher(item) {
+      console.log('item ', item);
+      return {
+        handler(newVal, oldVal) {
+          console.log('item ', item);
+          console.log('newVal ', newVal);
+          console.log('oldVal ', oldVal);
+          // Check for changes in item.defect for the specific item
+          // eslint-disable-next-line
+          const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
+
+          if (newlyAddedItems.length > 0) {
+            // Save the newly added items for this specific item
+            this.saveNewlyAddedItems(newlyAddedItems, item);
+          }
+        },
+        deep: true,
+      };
+    },
     onPositiveResponse() {
       this.dialog = false;
       this.$emit('submitData');

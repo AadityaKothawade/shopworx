@@ -333,8 +333,8 @@ export default {
       const defect = value?.defect && value.defect.length ? value.defect : '';
       const payload = [];
       if (defect) {
-       // eslint-disable-next-line
-       for (let i = 0; i < defect.length; i++) {
+        // eslint-disable-next-line
+        for (let i = 0; i < defect.length; i++) {
           const obj = {
             machinename: this.machinename,
             key: 'modulebarcode',
