@@ -45,7 +45,7 @@ export default {
   computed: {
     ...mapState('doverProductivityMetricsDashboard', ['loading']),
     lineName() {
-      return this.$route.query.line;
+      return this.$route.query.line || 'DU Line 1';
     },
   },
   methods: {

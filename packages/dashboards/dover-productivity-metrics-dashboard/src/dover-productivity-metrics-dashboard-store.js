@@ -1,7 +1,7 @@
 import { set } from '@shopworx/services/util/store.helper';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
-import ReportData from './dummy-data/dummydata.json';
+// import ReportData from './dummy-data/dummydata.json';
 
 export default ({
   namespaced: true,
@@ -46,6 +46,7 @@ export default ({
     setQualityMTD: set('qualityMTD'),
     setOEEMTD: set('oeeMTD'),
     setOEEYTD: set('oeeYTD'),
+    setYear: set('year'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -104,45 +105,100 @@ export default ({
       }
       return false;
     },
-    getReportData: async ({ dispatch }) => {
-    // getReportData: async ({
-    //   state, rootState, dispatch, commit,
-    // }, lineName) => {
-    //   const { currentDate, year } = state;
-    //   let monthStart = `${currentDate}`;
-    //   monthStart = monthStart.split('');
-    //   monthStart[monthStart.length - 2] = '0';
-    //   monthStart[monthStart.length - 1] = '1';
-    //   const yearStart = +`${year}0101`;
-    //   monthStart = +(monthStart.join(''));
-    //   const { activeSite } = rootState.user;
-    //   const payload = {
-    //     siteid: activeSite,
-    //     dateVal: currentDate, // 20230717,
-    //     yearStart, // yearStart: 20230101,
-    //     monthStart, // monthStart: 20230701,
-    //     lineFilter: lineName,
-    //   };
-    //   let data = await dispatch(
-    //     'report/executeReport',
-    //     {
-    //       reportName: 'doverProductivityMetricsDashboard',
-    //       payload,
-    //     },
-    //     { root: true },
-      //   );
-      const data = ReportData;
+    getReportData: async ({
+      state, rootState, dispatch,
+    }, lineName) => {
+      const { currentDate, year } = state;
+      let monthStart = `${currentDate}`;
+      monthStart = monthStart.split('');
+      monthStart[monthStart.length - 2] = '0';
+      monthStart[monthStart.length - 1] = '1';
+      const yearStart = +`${year}0101`;
+      monthStart = +(monthStart.join(''));
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        yearStart, // yearStart: 20230101,
+        monthStart, // monthStart: 20230701,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doverproductivitymetricsdashboard',
+          payload,
+        },
+        { root: true },
+      );
       if (data) {
-        // data = JSON.parse(data);
+        data = JSON.parse(data);
         dispatch('manpowerMTD', data.manpowerMTD);
         dispatch('productPerPersonDispenser', data.productPerPersonDispenser);
         dispatch('productPerPersonMeter', data.productPerPersonMeter);
         dispatch('shortageMTD', data.shortageMTD);
         dispatch('shortageYTD', data.shortageYTD);
-        dispatch('availabilityMTD', data.availabilityMTD);
-        dispatch('qualityMTD', data.qualityMTD);
-        dispatch('oeeMTD', data.oeeMTD);
-        dispatch('oeeYTD', data.oeeYTD);
+        dispatch('oeeMonthly', lineName);
+        dispatch('oeeYearly', lineName);
+        // dispatch('availabilityMTD', data.availabilityMTD);
+        // dispatch('qualityMTD', data.qualityMTD);
+        // dispatch('oeeMTD', data.oeeMTD);
+        // dispatch('oeeYTD', data.oeeYTD);
+      }
+    },
+    oeeMonthly: async ({
+      state, rootState, dispatch,
+    }, lineName) => {
+      const { currentDate } = state;
+      let monthStart = `${currentDate}`;
+      monthStart = monthStart.split('');
+      monthStart[monthStart.length - 2] = '0';
+      monthStart[monthStart.length - 1] = '1';
+      monthStart = +(monthStart.join(''));
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        end: currentDate, // 20230717,
+        start: monthStart, // monthStart: 20230701,
+        lineFilter: lineName,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doveroeemonthly',
+          payload,
+        },
+        { root: true },
+      );
+      if (data) {
+        data = JSON.parse(data);
+        dispatch('availabilityMTD', data);
+        dispatch('qualityMTD', data);
+        dispatch('oeeMTD', data);
+        // dispatch('oeeYTD', data.oeeYTD);
+      }
+    },
+    oeeYearly: async ({
+      state, rootState, dispatch,
+    }, lineName) => {
+      const { currentDate, year } = state;
+      const yearStart = +`${year}0101`;
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        end: currentDate, // 20230717,
+        start: yearStart, // yearStart: 20230101,
+        lineFilter: lineName,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doveroeeyearly',
+          payload,
+        },
+        { root: true },
+      );
+      if (data) {
+        data = JSON.parse(data);
+        dispatch('oeeYTD', data);
       }
     },
     manpowerMTD: async ({ commit }, data) => {
@@ -229,13 +285,14 @@ export default ({
       data.forEach((d) => {
         const month = months[d.name];
         category.push(month);
-        produced.push(d.value);
+        produced.push(d.count);
       });
       chartData.categories = category;
       chartData.series = [
         {
           name: 'Produced',
           color: '#7bb4ec',
+          showInLegend: false,
           data: produced,
         },
       ];
@@ -247,7 +304,7 @@ export default ({
       const chartData = {};
       data.forEach((d) => {
         category.push(d.day);
-        count.push(d.value);
+        count.push(d.availability);
       });
       chartData.categories = category;
       chartData.series = [
@@ -266,7 +323,7 @@ export default ({
       const chartData = {};
       data.forEach((d) => {
         category.push(d.day);
-        count.push(d.value);
+        count.push(d.quality);
       });
       chartData.categories = category;
       chartData.series = [
@@ -285,7 +342,7 @@ export default ({
       const chartData = {};
       data.forEach((d) => {
         category.push(d.day);
-        count.push(d.value);
+        count.push(d.oee);
       });
       chartData.categories = category;
       chartData.series = [
@@ -304,15 +361,16 @@ export default ({
       const produced = [];
       const chartData = {};
       data.forEach((d) => {
-        const month = months[d.name];
+        const month = months[d.month];
         category.push(month);
-        produced.push(d.value);
+        produced.push(d.oee);
       });
       chartData.categories = category;
       chartData.series = [
         {
           name: 'Produced',
           color: '#7bb4ec',
+          showInLegend: false,
           data: produced,
         },
       ];
