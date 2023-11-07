@@ -412,7 +412,8 @@
     "bomDisplay": "BOM Display",
     "delayObservation": "Delay Observation",
     "sop": "SOP View",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "traceabilityTaco": "Traceability"
   },
   "account": {
     "account": "Account",
