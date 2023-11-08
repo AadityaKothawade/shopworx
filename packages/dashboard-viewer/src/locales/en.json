@@ -83,7 +83,9 @@
     "vistaUtilityDashboard": "Utility Dashboard",
     "vistaProductionDashboard": "Production Dashboard",
     "doverProductionDashboard": "Production Dashboard",
-    "assemblyHourlyDashboard": "Production Hourly Dashboard"
+    "assemblyHourlyDashboard": "Production Hourly Dashboard",
+    "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard"
   },
   "snackbar": {
     "close": "Close",
