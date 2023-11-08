@@ -1,0 +1,15 @@
+{
+  "doverPlantMetricsDashboard": {
+    "title": "Plant Metrics Dashboard",
+    "stagewiseDay": "Stagewise Summary (Daily)",
+    "wip": "Work In Process (Daily)",
+    "stages": "Stages",
+    "safeToStart": "Safe To Start",
+    "inProcess": "Inprocess Quality Observations - MTD",
+    "supplier": "Supplier Quality Observations - MTD",
+    "finalProdMTD": "Dispenser Output - MTD",
+    "finalProdYTD": "Dispenser Output - YTD",
+    "meterMTD": "Meter Output - MTD",
+    "meterYTD": "Meter Output - YTD"
+  }
+}

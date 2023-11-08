@@ -40,6 +40,7 @@ export default {
   async created() {
     this.loading = true;
     const config = localStorage.getItem(this.storageLocation.production);
+    await this.fetchSingleMachine();
     if (config) {
       this.setConfig(JSON.parse(config));
     } else {
@@ -78,6 +79,7 @@ export default {
       'fetchProductionList',
       'createElements',
       'getMasterElements',
+      'fetchSingleMachine',
     ]),
     refreshProductions() {
       this.fetchProductionList();

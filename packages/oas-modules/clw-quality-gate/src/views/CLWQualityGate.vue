@@ -78,7 +78,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -92,9 +92,10 @@ export default {
   computed: {
     ...mapState('clwQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapActions('clwQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
@@ -107,23 +108,28 @@ export default {
       this.isPreviousMachineOk = '';
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+      } = this.helperMachine;
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
+        });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
+          this.checkAlreadySubmitOrNot();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
         await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
         this.checkAlreadySubmitOrNot();
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
-        });
       }
     },
     async checkAlreadySubmitOrNot() {

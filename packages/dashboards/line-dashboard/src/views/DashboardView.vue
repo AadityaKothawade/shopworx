@@ -95,7 +95,7 @@
               <v-card-text
                 style="height: 100%; padding: 0; line-heght: normal; color: #ffffff;"
               >
-                <div style="height: 44px; border-bottom: 1px solid #fff;">
+                <div style="border-bottom: 1px solid #fff;">
                   <v-row style="padding: 0px 10px;">
                     <v-col cols="1">
                       SHIFT
@@ -119,7 +119,7 @@
                       TOTAL
                     </v-col>
                     <v-col cols="2">
-                      POTAINTIAL (%)
+                      THROUGH PUT TO POTAINTIAL (%)
                     </v-col>
                     <v-col cols="1">
                       FTT (%)
@@ -170,13 +170,16 @@
                             {{ res.ok + res.notok }}
                           </v-col>
                           <v-col cols="2">
-                            <!-- POTAINTIAL (%) -->
-                            {{ res.target ?
-                              Math.round(((res.ok + res.notok) / res.target) * 100) / 100 : 0 }}
+                            <!--THROUGH PUT TO POTAINTIAL (%) -->
+                            {{
+                              res.target ?
+                              (((res.ok + res.notok) / res.target) * 100).toFixed(2) :
+                                0
+                            }}
                           </v-col>
                           <v-col cols="1">
                             <!-- FTT (%) -->
-                            {{ Math.round((res.ok / (res.ok + res.notok)) * 100) / 100 || 0 }}
+                            {{ getFTT(res) }}
                           </v-col>
                           <v-col cols="1">
                             <!-- DELTA -->
@@ -208,19 +211,18 @@
                           <v-col cols="2">
                             <!-- POTAINTIAL (%) -->
                             {{ sumofkey(group, 'target') ?
-                              Math.round(
-                                (
-                                  (sumofkey(group, 'ok') + sumofkey(group, 'notok')
-                                ) / sumofkey(group, 'target')) * 100) / 100 : 0 }}
+                              (((sumofkey(group, 'ok') + sumofkey(group, 'notok')
+                                ) / sumofkey(group, 'target')) * 100).toFixed(2) : 0 }}
                           </v-col>
                           <v-col cols="1">
                             <!-- FTT (%) -->
                             {{
-                              Math.round(
+                              sumofkey(group, 'ok') ?
+                              (
                                 (sumofkey(group, 'ok') / (
                                   sumofkey(group, 'ok') + sumofkey(group, 'notok')
                                 )
-                              ) * 100) / 100 || 0 }}
+                              ) * 100).toFixed(2) : 0 }}
                           </v-col>
                           <v-col cols="1">
                             <!-- DELTA -->
@@ -259,18 +261,13 @@
                       <!-- POTAINTIAL (%) -->
                       {{
                         totallines.target ?
-                        Math.round(
-                          ((totallines.ok + totallines.notok) / totallines.target)
-                          * 100) / 100 : 0
+                        (((totallines.ok + totallines.notok) / totallines.target)
+                          * 100).toFixed(2) : 0
                       }}
                     </v-col>
                     <v-col cols="1">
                       <!-- FTT (%) -->
-                      {{
-                        Math.round(
-                          (totallines.ok / (totallines.ok + totallines.notok)
-                        ) * 100) / 100 || 0
-                      }}
+                      {{ getFTT(totallines) }}
                     </v-col>
                     <v-col cols="1">
                       <!-- DELTA -->
@@ -470,8 +467,20 @@ export default {
             if (['Module Assembly 1', 'Module Assembly 2', 'Module Assembly 3', 'Module Assembly 4'].includes(machine)) {
               reportName = 'linedashboardmoduleassembly';
             }
-            if (machine.includes('Quality Gate')) {
-              reportName = 'linedashboardqualitygate';
+            if (machine === 'Module Assembly Quality Gate') {
+              reportName = 'linedashboardmoduleassemblyqualitygate';
+            }
+            if (machine === 'Battery Pack Quality Gate') {
+              reportName = 'linedashboardbatterypackqualitygate';
+            }
+            if (machine === 'PLW Quality Gate') {
+              reportName = 'linedashboardplwqualitygate';
+            }
+            if (machine === 'CLW Quality Gate') {
+              reportName = 'linedashboardclwqualitygate';
+            }
+            if (machine === 'EOL Quality Gate') {
+              reportName = 'linedashboardeolqualitygate';
             }
             const planningdata = await this.getPlans(query);
             const reportData = await this.getReport({ payload, reportName });
@@ -504,7 +513,13 @@ export default {
         // eslint-disable-next-line
         const listbymachine = groupbymachine[machine].sort((a, b) => a.line > b.line ? 1 : -1);
         const groupbyline = this.groupByKey(listbymachine, 'line');
-        result.push([groupbyline]);
+        const lines = Object.keys(groupbyline);
+        const obj = {};
+        lines.forEach((line) => {
+          // eslint-disable-next-line
+          obj[line] = groupbyline[line].sort((a, b) => a.shift > b.shift ? 1 : -1);
+        });
+        result.push([obj]);
         console.log('index', i);
       });
       this.result = result;
@@ -523,7 +538,7 @@ export default {
     fetchInterval() {
       this.intervalTime = setInterval(() => {
         this.onSubmit(false);
-      }, 10000);
+      }, 60 * 1000);
     },
     getLineTotal(array) {
       const target = this.sumofkey(array, 'target');
@@ -554,6 +569,13 @@ export default {
       this.$nextTick(() => {
         this.scale = this.width / 1100;
       });
+    },
+    getFTT(totallines) {
+      const num = (totallines.ok / (totallines.ok + totallines.notok)) * 100;
+      if (num) {
+        return num.toFixed(2);
+      }
+      return 0;
     },
     datatotimestamp(val, key) {
       let hr = 0;

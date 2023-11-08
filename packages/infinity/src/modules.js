@@ -16,6 +16,7 @@ import ProductionLayoutMes from '@shopworx/production-layout-mes';
 import ProductManagement from '@shopworx/product-management';
 import ReworkOperation from '@shopworx/rework-operation';
 import DataVisualizer from '@shopworx/data-visualizer';
+import DataAnalyzer from '@shopworx/data-analyzer';
 import TraceabilityApp from '@shopworx/traceability-app';
 import NgCodeConfiguration from '@shopworx/ng-code-configuration';
 import ProductionImage from '@shopworx/production-image';
@@ -55,6 +56,11 @@ Vue.use(ParameterConfigurationMes, {
   i18n,
 });
 Vue.use(DataVisualizer, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(DataAnalyzer, {
   router,
   store,
   i18n,

@@ -29,6 +29,12 @@ export const onLogin = (sessionId) => {
   App.onLogin(sessionId);
 };
 
+export const onQRCodeScan = (callbackFunction) => {
+  App.onQRCodeScan(callbackFunction);
+}
+export const getQRCodeScanned = () => {
+  return "" + App.getQRCodeScanned();
+}
 // Remove session id on logout
 export const onLogout = () => {
   App.onLogout();
