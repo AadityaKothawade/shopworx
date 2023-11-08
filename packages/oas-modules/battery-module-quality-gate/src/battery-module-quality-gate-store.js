@@ -55,6 +55,22 @@ export default ({
       commit('setDefectLoading', false);
       return false;
     },
+    fetchDefectdata: async ({ dispatch }, barcode) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'defectdata',
+          query: `?query=barcode=="${barcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      // eslint-disable-next-line
+      } else {
+        return [];
+      }
+    },
     clearSavedCheckList: async ({ commit }) => {
       commit('setSavedCheckListData', []);
       commit('setSubmitedResult', []);

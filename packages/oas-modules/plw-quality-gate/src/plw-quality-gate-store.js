@@ -25,6 +25,22 @@ export default ({
     setSavedCheckListData: set('savedCheckListData'),
   },
   actions: {
+    fetchDefectdata: async ({ dispatch }, barcode) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'defectdata',
+          query: `?query=barcode=="${barcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      // eslint-disable-next-line
+      } else {
+        return [];
+      }
+    },
     createDefect: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',

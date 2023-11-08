@@ -67,7 +67,6 @@
                                 :loading="defectLoading"
                                 :rules="rules.concern"
                                 :multiple="true"
-                                :watch="getDefectWatcher(item)"
                                 outlined
                               >
                                 <template v-slot:item="{ item }">
@@ -199,25 +198,6 @@ export default {
     },
   },
   methods: {
-    getDefectWatcher(item) {
-      console.log('item ', item);
-      return {
-        handler(newVal, oldVal) {
-          console.log('item ', item);
-          console.log('newVal ', newVal);
-          console.log('oldVal ', oldVal);
-          // Check for changes in item.defect for the specific item
-          // eslint-disable-next-line
-          const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
-
-          if (newlyAddedItems.length > 0) {
-            // Save the newly added items for this specific item
-            this.saveNewlyAddedItems(newlyAddedItems, item);
-          }
-        },
-        deep: true,
-      };
-    },
     onPositiveResponse() {
       this.dialog = false;
       this.$emit('submitData');
