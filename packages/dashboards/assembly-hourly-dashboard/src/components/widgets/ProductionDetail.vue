@@ -110,10 +110,18 @@ export default {
 <style lang="scss" scoped>
 .theme--dark.v-data-table {
   background-color: #283B52;
+  font-size: 1rem;
 };
 ::v-deep .v-data-table-header {
   background-color: #354493;
 }
+.v-data-table::v-deep th {
+  font-size: 20px !important;
+}
+.v-data-table::v-deep td {
+  font-size: 18px !important;
+}
+
 .w-full {
   width: 100%;
 }
