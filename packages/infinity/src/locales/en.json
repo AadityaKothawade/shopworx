@@ -412,7 +412,10 @@
     "bomDisplay": "BOM Display",
     "delayObservation": "Delay Observation",
     "sop": "SOP View",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "batteryPackModulelinking": "Battery Pack Modulelinking",
+    "traceabilityTaco": "Traceability",
+    "etchingMachine": "Etching Machine"
   },
   "account": {
     "account": "Account",
