@@ -5,8 +5,14 @@
     elevate-on-scroll
     :color="$vuetify.theme.dark ? '#121212' : 'white'"
   >
-    <img
+    <img v-if="customerLogo == null"
       :src="require(`@shopworx/assets/logo/${logoName}.png`)"
+      contain
+      class="mr-4"
+      height="38"
+    />
+    <img v-else
+      :src="customerLogo"
       contain
       class="mr-4"
       height="38"
@@ -39,7 +45,12 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex';
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations,
+} from 'vuex';
 import OasHelp from '@/components/util/OasHelp.vue';
 import OasSetContext from '@/components/util/OasSetContext.vue';
 
@@ -49,13 +60,36 @@ export default {
     OasHelp,
     OasSetContext,
   },
+  data() {
+    return {
+      customerLogo: null,
+    };
+  },
+  async created() {
+    this.getCustomerLogo();
+  },
   computed: {
     ...mapState('helper', ['extendedHeader', 'isContextSet', 'assetKey']),
+    ...mapState('user', ['customerLogoURL']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText']),
+    ...mapMutations('helper', ['setCustomerLogo']),
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
         : `${this.primaryLogo.name}-light`;
+    },
+  },
+  methods: {
+    ...mapActions('file', ['downloadMedia']),
+    async getCustomerLogo() {
+      if (this.customerLogoURL && this.customerLogoURL !== '') {
+        const success = await this.downloadMedia(this.customerLogoURL);
+        if (success) {
+          this.customerLogo = window.URL.createObjectURL(success);
+          this.setCustomerLogo(this.customerLogo);
+          console.log(window.URL.createObjectURL(success));
+        }
+      }
     },
   },
 };

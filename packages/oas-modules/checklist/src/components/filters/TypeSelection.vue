@@ -79,11 +79,12 @@ export default {
         }
       }
     },
-    type(val) {
-      if (val) {
-        this.setTypeFilter(val);
-      }
-    },
+    // type(val) {
+    //   if (val) {
+    //     debugger;
+    //     this.setTypeFilter(val);
+    //   }
+    // },
   },
 };
 </script>
