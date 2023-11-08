@@ -61,6 +61,7 @@ export default ({
     isContextSet: false,
     contextDialog: false,
     assetKey: null,
+    customerLogo: null,
     helperMachine: {},
   },
   mutations: {
@@ -84,6 +85,7 @@ export default ({
     setIsContextSet: set('isContextSet'),
     setContextDialog: set('contextDialog'),
     setAssetKey: set('assetKey'),
+    setCustomerLogo: set('customerLogo'),
     setHelperMachine: set('helperMachine'),
   },
   actions: {

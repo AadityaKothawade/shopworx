@@ -127,22 +127,32 @@ export default {
       this.columnDefs = [{
         headerName: this.$t('bomDisplay.sequence'),
         field: 'sequence',
+        sortable: true,
       },
       {
         headerName: this.$t('bomDisplay.part'),
         field: 'partname',
-      },
-      {
-        headerName: this.$t('bomDisplay.machine'),
-        field: 'machinename',
+        sortable: true,
       },
       {
         headerName: this.$t('bomDisplay.childPartName'),
         field: 'childpartname',
+        sortable: true,
       },
       {
         headerName: this.$t('bomDisplay.childPartNumber'),
         field: 'childpartnumber',
+        sortable: true,
+      },
+      {
+        headerName: this.$t('bomDisplay.quantity'),
+        field: 'quantity',
+        sortable: true,
+      },
+      {
+        headerName: this.$t('bomDisplay.unit'),
+        field: 'unit',
+        sortable: true,
       },
       ];
     },
