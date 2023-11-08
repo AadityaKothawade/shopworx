@@ -14,6 +14,9 @@ export default ({
     batteryPackMaster: [],
     latestBatteryPackBarcode: {},
     barcodeDefination: [],
+    yearMaster: {},
+    monthMaster: {},
+    dayMaster: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -26,6 +29,9 @@ export default ({
     setLatestBatteryPackBarcode: set('latestBatteryPackBarcode'),
     setNewBatteryPackBarcode: set('newBatteryPackBarcode'),
     setBarcodeDefination: set('barcodeDefination'),
+    setYearMaster: set('yearMaster'),
+    setMonthMaster: set('monthMaster'),
+    setDayMaster: set('dayMaster'),
   },
   actions: {
     fetchChildPartData: async ({ dispatch, commit }, payload) => {
@@ -295,6 +301,66 @@ export default ({
       }
       commit('setLoading', false);
       return false;
+    },
+
+    fetchYearmaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'yearcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.year] = item.yearcode;
+        });
+        commit('setYearMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchMonthMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'monthcode',
+          query: '',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.month] = item.monthcode;
+        });
+        commit('setMonthMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchDayMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'daycode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.day] = item.daycode;
+        });
+        commit('setDayMaster', list);
+        return records;
+      }
+      return [];
     },
   },
 });

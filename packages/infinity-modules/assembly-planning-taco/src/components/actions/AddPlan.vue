@@ -14,22 +14,8 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningTaco.companyCode')"
-                      :items="companyCodeList"
-                      item-text="companycode"
-                      item-value="companycode"
-                      :loading="companyCodeLoading"
-                      v-model="selectedCompanyCode"
-                      return-object
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
                       :label="$t('assemblyPlanningTaco.plantCode')"
                       :items="plantCodeList"
-                      :disabled="saving || !selectedCompanyCode"
                       :loading="fetchingPlantCode"
                       item-text="plantcode"
                       item-value="plantcode"
@@ -49,8 +35,6 @@
                       v-model="selectedBatteryType"
                     ></v-autocomplete>
                   </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -64,6 +48,8 @@
                       @change="fetchPartByModel"
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -91,8 +77,6 @@
                       @change="filterLine"
                     ></v-autocomplete>
                   </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -106,6 +90,8 @@
                       return-object
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -673,8 +659,8 @@ export default {
           trial: this.plan.trial,
           sortindex: this.plan.sortindex,
           status: this.plan.status,
-          companycode: this.selectedCompanyCode.companycode,
-          companymodulecode: this.selectedCompanyCode.companymodulecode,
+          companycode: this.selectedMatrix[i].companycode,
+          companymodulecode: this.selectedMatrix[i].companymodulecode,
           plantcode: this.selectedPlantCode,
           batterytypedescription: this.selectedBatteryType,
           model: this.selectedModel,

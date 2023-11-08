@@ -217,6 +217,9 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    await this.fetchYearmaster();
+    await this.fetchMonthMaster();
+    await this.fetchDayMaster();
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
@@ -297,7 +300,8 @@ export default {
   computed: {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
-      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
+      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode',
+      'yearMaster', 'monthMaster', 'dayMaster']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
@@ -307,7 +311,8 @@ export default {
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
-      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'updateBarcodeData']),
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'updateBarcodeData',
+      'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
@@ -529,10 +534,10 @@ export default {
     async generateBatteryPackBarcode() {
       await this.getBusinessTime();
       const {
-        year, month,
+        year, month, day,
       } = this.businessTime;
       const {
-        drawingno, drawingversionno, companycode,
+        drawingno, drawingversionno, companycode, customer, variant,
       } = this.cellScanningPlanDetails;
       let monthyear = month < 10 ? `0${month}` : month.toString();
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
@@ -541,8 +546,18 @@ export default {
         drawingversionno,
         companycode,
         monthyear,
+        variant,
+        customer,
         batterypackno: this.packbarcode,
       };
+      if (customer === 'MG') {
+        obj.traceabilityno = 'AB';
+        obj.yearcode = this.yearMaster[year];
+        obj.monthcode = this.monthMaster[month];
+        // TODO Remove dayVal after MG customer discussion as per Supetu Sir
+        const dayVal = day.toString().padStart(2, '0');
+        obj.daycode = dayVal || this.dayMaster[day];
+      }
       const bKey = 'Battery Pack';
       let finalBatteryPackbarcode = '';
       for (let i = 0; i < this.barcodeDefination[bKey].length; i += 1) {
