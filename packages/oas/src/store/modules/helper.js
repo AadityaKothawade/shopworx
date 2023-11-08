@@ -1,9 +1,11 @@
 import AuthService from '@shopworx/services/api/auth.service';
+import ElementService from '@shopworx/services/api/element.service';
 import LocaleService from '@shopworx/services/util/locale.service';
 import { set, toggle } from '@shopworx/services/util/store.helper';
 import i18n from '../../i18n';
 import AG_GRID_LOCALE_EN from '../../plugins/ag-grid-locale/locale.en';
 import AG_GRID_LOCALE_CN from '../../plugins/ag-grid-locale/locale.cn';
+import { onQRCodeScan } from '../../oasLoader';
 
 export default ({
   state: {
@@ -60,6 +62,7 @@ export default ({
     contextDialog: false,
     assetKey: null,
     customerLogo: null,
+    helperMachine: {},
   },
   mutations: {
     setAppConfig: set('appConfig'),
@@ -83,8 +86,12 @@ export default ({
     setContextDialog: set('contextDialog'),
     setAssetKey: set('assetKey'),
     setCustomerLogo: set('customerLogo'),
+    setHelperMachine: set('helperMachine'),
   },
   actions: {
+    onQRCodeScan: async (_, barcodeScanFun) => {
+      onQRCodeScan(barcodeScanFun);
+    },
     getServerTime: async ({ commit, rootState }) => {
       const { sessionId } = rootState.auth;
       try {
@@ -99,6 +106,20 @@ export default ({
         return false;
       }
       commit('setIsConnected', false);
+      return false;
+    },
+    getHelperMachine: async ({ commit }, payload) => {
+      try {
+        let query = `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"`;
+        query += '&pagenumber=1&pagesize=1';
+        const { data } = await ElementService.getRecords(payload.elementName, query);
+        if (data && data.results) {
+          commit('setHelperMachine', data.results[0] || {});
+          return true;
+        }
+      } catch (e) {
+        return false;
+      }
       return false;
     },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {

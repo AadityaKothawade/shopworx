@@ -143,6 +143,7 @@ import {
 } from 'vuex';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
@@ -216,6 +217,7 @@ export default {
       dayThreshold: 10,
       maxBatches: 3,
       totalBatchUsedInPack: 0,
+      gearForPack: '',
     };
   },
   mounted() {
@@ -224,8 +226,8 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.linecode = localStorage.getItem('selectedLineCode');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    this.linecode = this.helperMachine.linecode;
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -247,9 +249,10 @@ export default {
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
       'batteryPackMaster', 'batchMaster']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -295,9 +298,10 @@ export default {
       this.moduleList = [];
       this.selectedItem = {};
       this.moduleBarcodeList = {};
+      this.gearForPack = '';
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
-      this.linecode = localStorage.getItem('selectedLineCode');
+      this.linecode = this.helperMachine.linecode;
       const response = await this.fetchInProgressPlanList({
         machinename: this.machinename, linename: this.linename,
       });
@@ -439,6 +443,7 @@ export default {
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
+          this.isSaveEnable = false;
           this.setAlert({
             show: true,
             type: 'success',
@@ -567,10 +572,13 @@ export default {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
       };
+      const planData = this.deleteRawFields(this.plan, true);
       /* eslint max-len: off */
       saveBarcodeArr.push({
+        ...planData,
         linename: this.linename,
         machinename: this.machinename,
+        gear: this.gearForPack,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
@@ -715,7 +723,11 @@ export default {
     },
     async handleCellScanning(value, index) {
       if (value !== '') {
-        const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
+        const now = new Date().valueOf();
+        const startdate = getStartDate(now, this.dayThreshold);
+        const records = await this.fetchCellDetails({
+          cellBarcode: value, index, startdate,
+        });
         const record = records && records.length ? records[0] : {};
         const cellScaningListCopy = this.getCellScanningCopyList(
           index,
@@ -754,6 +766,9 @@ export default {
             isValidYearMonth: freezYearMonth.isValid,
             cellyearmonth: freezYearMonth.newYearMonth,
           };
+          if (currentCell.isValidGear) {
+            this.gearForPack = record.gear;
+          }
           // above Added Cell Year Month validation
           cellScaningListCopy[index] = currentCell;
           this.validateCell(currentCell);
@@ -836,6 +851,7 @@ export default {
       if (isPlan) {
         delete data.scheduledstart;
         delete data.scheduledend;
+        delete data.actualstart;
         delete data.starred;
         delete data.trial;
         delete data.sortindex;
@@ -844,7 +860,7 @@ export default {
         delete data.activecavity;
         delete data.plannedquantity;
         delete data.stdcycletime;
-        delete data.remark;
+        delete data.familyName;
         delete data.linestdcycletime;
       }
       delete data._id;

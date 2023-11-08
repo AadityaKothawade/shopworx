@@ -185,7 +185,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -205,9 +205,10 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
@@ -722,7 +723,7 @@ export default {
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       await this.checkPreviousMachineStatus({
         elementName: elementname,
         machinename: previousmachinename,

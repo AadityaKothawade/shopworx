@@ -12,7 +12,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense @change="getALTMaster" v-model="batteryPackBarCode">
+                outlined dense @change="verifyBarcode" v-model="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ plan.moduledescription }}</strong></pre>
@@ -78,79 +78,81 @@
           </v-col>
         </v-row>
         <div id="print" class="d-none d-print-block">
-          <table style="width:310px; height: 155px;">
+          <table style="width:310px; padding-left:5px; height: 155px;">
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 <b v-if="isTestPassed == false">AIR FAIL</b>
                 <b v-if="isTestPassed == true">AIR OK</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ currentDate }}</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ currentTime }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 PACK NO
               </td>
               <td colspan = "2" style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ batteryPackBarCode }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 PACK NAME
               </td>
               <td colspan = "2"  style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 <b>{{ plan.moduledescription }}</b>
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 BODY
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
+              v-if="plan.customer!='MG'"
               >
                 COOLANT
               </td>
               <td style="
-              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: center;font-size:12px !important; font-weight: bold; color: #000;"
               >
                 STATION
               </td>
             </tr>
             <tr>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
                <b>{{ bodyTestValue }}</b>
               </td>
               <td style="
-              text-align: start;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
+              v-if="plan.customer!='MG'"
               >
                 <b>{{ coolantTestValue }}</b>
               </td>
               <td style="
-              text-align: center;font-size: 12px !important; font-weight: bold; color: #000;"
+              text-align: center;font-size:12px !important; font-weight: bold; color: #000;"
               >
                <b>{{ machinename }}</b>
               </td>
@@ -224,7 +226,7 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -351,9 +353,10 @@ export default {
   computed: {
     ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque',
       'previousMachineStatus']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
@@ -362,22 +365,28 @@ export default {
     async verifyBarcode() {
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        // TODO on barcode scan logic
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+      } = this.helperMachine;
+      this.imageList = [];
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          // TODO on barcode scan logic
+          this.getALTMaster();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        this.getALTMaster();
       }
     },
     async saveAllTorqueData() {

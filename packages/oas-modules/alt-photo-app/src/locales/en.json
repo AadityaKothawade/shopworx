@@ -5,7 +5,8 @@
   "batteryPack": "Battery Pack",
   "type": "Type",
   "photos": "Photos",
-  "add": "Add",
+  "add": "Add Images",
   "save": "Save",
-  "clearAll": "Clear All"
+  "clearAll": "Clear All",
+  "scanqrcode": "Scan QR Code"
 }
