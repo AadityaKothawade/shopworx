@@ -333,6 +333,7 @@ export default {
     },
     async saveQualityGateResult(status) {
       status = !status ? 'Draft' : status;
+      this.defectData = await this.fetchDefectdata(this.barcode);
       // const qulityStatus = this.findQualityStatus();
       const createCheckListPayload = [];
       const updateCheckListPayload = [];
@@ -441,37 +442,41 @@ export default {
     async checkListPayload(value, inputValue, status) {
       const defect = value?.defect && value.defect.length ? value.defect : '';
       const payload = [];
+      const defectPayload = [];
       if (defect) {
         let isDefectAvailable = false;
         // eslint-disable-next-line
         for (let i = 0; i < defect.length; i++) {
           // eslint-disable-next-line
           for (let j = 0; j < this.defectData.length; j++) {
+            isDefectAvailable = false;
             // eslint-disable-next-line
             if (this.defectData[j].parameter === defect[i].parameter && this.defectData[j].defectname === defect[i].defectname) {
               isDefectAvailable = true;
+              break;
             }
+          }
+          const obj = {
+            machinename: this.machinename,
+            key: 'modulebarcode',
+            model: this.barcode.model,
+            variant: this.barcode.variant,
+            barcode: this.barcode,
+            parameter: value.parameter,
+            defectname: defect[i].defectname && defect[i].defectname === 'Others' ? value.other : defect[i].defectname,
+            defectcode: defect[i].defectcode || '',
+            type: defect[i].type || '',
+            saveStatus: status,
+            assetid: this.plan.assetid,
+            linename: this.plan.linename,
+          };
+          if (defect[i]?.defectname === 'Others') {
+            obj.other = defect[i]?.defectname;
           }
           if (!isDefectAvailable) {
-            const obj = {
-              machinename: this.machinename,
-              key: 'modulebarcode',
-              model: this.barcode.model,
-              variant: this.barcode.variant,
-              barcode: this.barcode,
-              parameter: value.parameter,
-              defectname: defect[i].defectname && defect[i].defectname === 'Others' ? value.other : defect[i].defectname,
-              defectcode: defect[i].defectcode || '',
-              type: defect[i].type || '',
-              saveStatus: status,
-              assetid: this.plan.assetid,
-              linename: this.plan.linename,
-            };
-            if (defect[i]?.defectname === 'Others') {
-              obj.other = defect[i]?.defectname;
-            }
             payload.push(obj);
           }
+          defectPayload.push(obj);
         }
         if (payload.length) {
           await this.createDefect(payload);
@@ -495,7 +500,7 @@ export default {
         assetid: this.plan.assetid,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
-        defect: [...payload],
+        defect: [...defectPayload],
       };
     },
     resetCheckList(isNew = false) {
