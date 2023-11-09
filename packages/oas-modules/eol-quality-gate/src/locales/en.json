@@ -10,5 +10,6 @@
   "barcode": "Barcode",
   "yes": "Yes",
   "no": "No",
-  "checkListAlertMessage": "Inspection complete and Ready for next Stage?"
+  "checkListAlertMessage": "Inspection complete and Ready for next Stage?",
+  "ngreason": "NG Reason"
 }

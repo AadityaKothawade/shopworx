@@ -23,6 +23,7 @@ import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import ALTTesting from '@shopworx/alt-testing';
+import ConcernList from '@shopworx/concern-list';
 import UTMTesting from '@shopworx/utm-testing';
 import ALTPhotoApp from '@shopworx/alt-photo-app';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
@@ -164,6 +165,12 @@ Vue.use(EOLTesting, {
 });
 
 Vue.use(ALTTesting, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ConcernList, {
   router,
   store,
   i18n,

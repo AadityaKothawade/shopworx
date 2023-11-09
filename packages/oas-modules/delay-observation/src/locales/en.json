@@ -14,7 +14,7 @@
     "customer": "Customer",
     "startTime": "Start Time",
     "dispatchLocation": "Dispatch Location",
-    "delayObservation": "Delay Observation",
+    "delayObservation": "SQDIP Observation",
     "lastRefreshed": "Last Refreshed At",
     "clickToRefresh": "Click to refresh",
     "fetchingPlans": "Fetching plans...",

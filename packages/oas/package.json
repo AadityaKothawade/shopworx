@@ -24,6 +24,7 @@
     "@shopworx/cell-scanning": "^4.6.10",
     "@shopworx/checklist": "^4.6.10",
     "@shopworx/clw-quality-gate": "^4.6.10",
+    "@shopworx/concern-list": "^4.6.10",
     "@shopworx/curing": "^4.6.10",
     "@shopworx/delay-observation": "^4.6.10",
     "@shopworx/downtime-log": "^4.6.10",
