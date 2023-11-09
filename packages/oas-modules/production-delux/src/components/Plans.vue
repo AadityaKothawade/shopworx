@@ -148,7 +148,13 @@ export default {
       text: this.$t('productionOrderNo'),
       value: 'productionorderno',
       sortable: true,
-    }, {
+    },
+    {
+      text: this.$t('fgcode'),
+      value: 'fgcode',
+      sortable: false,
+    },
+    {
       text: this.$t('reservationNo'),
       value: 'reservationnumber',
       sortable: true,

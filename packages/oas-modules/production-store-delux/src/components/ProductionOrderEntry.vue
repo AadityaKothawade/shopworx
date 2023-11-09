@@ -483,6 +483,12 @@ export default {
           width: '15%',
         },
         {
+          text: 'FG Code',
+          value: 'fgcode',
+          sortable: false,
+          width: '10%',
+        },
+        {
           text: 'Reservation No',
           value: 'reservationnumber',
           sortable: false,

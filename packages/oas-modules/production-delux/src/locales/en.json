@@ -20,5 +20,6 @@
   "batchType": "Batch Type",
   "binbar": "Barcode",
   "operatorName": "Operator Name",
-  "rollBack": "Roll Back"
+  "rollBack": "Roll Back",
+  "fgcode": "FG Code"
 }
