@@ -199,7 +199,6 @@ export default {
         packbarcodeVal: `{${this.barcode}}`,
       };
       const report = await this.getReport({ payload, reportName });
-      console.log('report', report);
       const cellscanning = [];
       const torquedata = [];
       const checklistdata = [];
