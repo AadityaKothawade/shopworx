@@ -164,39 +164,6 @@ export default {
       return (parameter) => this.defectItems.filter((item) => item.parametername === parameter);
     },
   },
-  watch: {
-    'item.defect': {
-      handler(newVal, oldVal) {
-        console.log('inside handle ', newVal);
-        // Check if anything new is added by comparing the old and new values
-        // eslint-disable-next-line
-        const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
-        // if (newlyAddedItems.length > 0) {
-        //   // Save the newly added items, you can call a method to handle the saving
-        //   this.saveNewlyAddedItems(newlyAddedItems);
-        // }
-        console.log('newlyAddedItems ', newlyAddedItems);
-      },
-      deep: true,
-    },
-    getDefectWatcher11(item) {
-      console.log('item ', item);
-      return {
-        handler(newVal, oldVal) {
-          console.log('item ', item);
-          console.log('newVal ', newVal);
-          console.log('oldVal ', oldVal);
-          // eslint-disable-next-line
-          const newlyAddedItems = newVal.filter((newItem) => !oldVal.some((oldItem) => oldItem.defectcode === newItem.defectcode));
-          // Check for changes in item.defect for the specific item
-          // and save newly added items if any.
-          // You can use the approach from the previous answer.
-          console.log('newlyAddedItems ', newlyAddedItems);
-        },
-        deep: true,
-      };
-    },
-  },
   methods: {
     onPositiveResponse() {
       this.dialog = false;
