@@ -39,7 +39,8 @@
             <template #item.actions="{ item, index }">
               <v-row>
                 <v-col cols="3"
-                  align="left" v-if="selectedSubAsset === 'Grinding'">
+                  align="left" v-if="selectedSubAsset === 'Grinding'
+                    && me.role.roleName === 'admin'">
                   <v-tooltip bottom>
                     <template #activator="{ on: roll }">
                       <v-btn

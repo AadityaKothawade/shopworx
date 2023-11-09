@@ -251,6 +251,19 @@ export default ({
       }
       return false;
     },
+    postSAPRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postSAPRecord',
+        {
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
     fetchYearDetails: async ({ dispatch, rootState }, currentyear) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(

@@ -14,7 +14,7 @@
           <template #item.action="{ item }">
             <v-dialog
               v-model="item.dialog"
-              max-width="700px"
+              max-width="800px"
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
@@ -155,7 +155,7 @@ export default {
     this.fetchFileList();
   },
   methods: {
-    ...mapActions('productiondelux', ['getSOPs', 'getFile']),
+    ...mapActions('assemblyplaninput', ['getSOPs', 'getFile']),
     ...mapMutations('helper', ['setAlert']),
     async fetchFileList() {
       this.loading = true;

@@ -25,6 +25,13 @@ module.exports = {
           '^/sse': '',
         },
       },
+      '/sappush': {
+        target: 'http://192.168.1.183/sappush',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/sappush': '',
+        },
+      },
     },
   },
   pluginOptions: {
