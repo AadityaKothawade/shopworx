@@ -60,7 +60,6 @@ export default ({
       commit('setPlans', []);
       // TODO - default date selection, date format, query
       // const { dateRange } = state;
-      console.log('rootState', rootState);
       let [start, end] = state.dateRange;
       start = +start.split('-').join('');
       end = +end.split('-').join('');
@@ -160,7 +159,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('record', records);
       if (records && records.length) {
         return records;
       }

@@ -250,7 +250,6 @@ export default {
   methods: {
     ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode']),
     submitQuantity() {
-      console.log('allGene', this.allGenratedMBData);
       // if (this.selectedProductionData.batchtype === 'SB') {
       //   for (let index = 0; index < this.binQuantity; index += 1) {
       //     this.generatedbatchcode.push(this.batchcode);
@@ -266,7 +265,6 @@ export default {
       // }
     },
     listofbins(item, index) {
-      console.log('item', item);
       const start = 1; // Starting number
       const end = parseInt(item.binQuantity, 10); // Ending number
       const range = [];
@@ -291,14 +289,11 @@ export default {
       this.validateBatch(item, index);
     },
     validateBatch(item, index) {
-      console.log('iitem', item, index);
       if (parseInt(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0) {
         if (parseInt(item.updatedQuantity, 10) <= parseInt(item.sumScanned, 10)) {
           const totalmaterialissued = this.listOfPallets.reduce((total, item1) => total
             + parseInt(item1.materialIssuedQuantity, 10), 0);
-          console.log('listOfPallets', this.listOfPallets);
           const nonzerovalues = this.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-          console.log('nonzerovalues', nonzerovalues);
           if (totalmaterialissued === parseInt(item.updatedQuantity, 10) && nonzerovalues < 0) {
             this.allDisplayRecords[index].listOfPallets = this.listOfPallets;
             this.submitted = false;
@@ -338,12 +333,9 @@ export default {
       this.quantBinPer = 0;
     },
     async openDialog() {
-      // console.log('selectedProductionData', this.selectedProductionData);
       if (Object.keys(this.selectedProductionData).length > 0) {
         if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
-          // console.log('allDataToPush', this.desplaybatchrecord);
           this.allDisplayRecords = this.desplaybatchrecord;
-          // console.log('allgeneratedbatches', this.allgeneratedbatches);
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {

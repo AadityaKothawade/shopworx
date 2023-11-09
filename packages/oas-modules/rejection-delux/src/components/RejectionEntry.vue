@@ -185,7 +185,6 @@ export default {
           assetid: 0,
           quantity: this.quantity,
         };
-        console.log('payload', payload);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         const createRecord = await this.saveRejectedData(payload);
         if (createRecord) {

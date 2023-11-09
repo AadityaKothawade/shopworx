@@ -29,7 +29,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        console.log('records', records);
         commit('setMachineDetails', records[0]);
         return true;
       }
@@ -66,7 +65,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records) {
         return records;
       }
@@ -113,7 +111,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        console.log('reco', records);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setPlans', records);
         return records;
@@ -147,7 +144,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('created', created);
       if (created && created.id) {
         return true;
       }
@@ -189,7 +185,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records && records.length) {
         return records;
       }
@@ -276,7 +271,6 @@ export default ({
       return false;
     },
     rollBackPlan: async ({ dispatch }, selectedItem) => {
-      console.log('selectedItem', selectedItem);
       const {
         productionorderno,
         batchnumber,

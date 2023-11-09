@@ -104,7 +104,6 @@ export default ({
     },
     // TODO - Remove below function (Single fetch plan function can be used with query)
     getSAPProductionOrderFilterd: async ({ dispatch }, { query }) => {
-      console.log('start', query);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -113,7 +112,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('record', records);
       if (records && records.length) {
         return records;
       }

@@ -190,7 +190,6 @@ export default {
       if (this.previousGrindingRecord.isrejectionentered === false) {
         const additionQuantity = parseInt(this.productionMaterial, 10)
           + parseInt(this.rejectionMaterial, 10);
-        console.log('additionQuantity', additionQuantity);
         if (this.productionMaterial !== null && this.rejectionMaterial !== null
           && parseInt(this.rejectionMaterial, 10) <= parseInt(this.productionMaterial, 10)
           && parseInt(this.productionMaterial, 10) <= this.balancedQuantity

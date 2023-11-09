@@ -118,7 +118,6 @@ export default {
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
     const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
-    console.log(startdate);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });

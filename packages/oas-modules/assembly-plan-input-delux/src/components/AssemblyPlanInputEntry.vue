@@ -757,19 +757,16 @@ export default {
         const sapproductiondata = await this.fetchSAPData(
           this.selectedProductionOrder.productionorderno,
         );
-        console.log('sapproductiondata', sapproductiondata);
         if (sapproductiondata && sapproductiondata.length) {
           const bomKeys = [];
           if (sapproductiondata[0].fgdescription !== undefined || null) {
             this.fgdescription = sapproductiondata[0].fgdescription;
-            console.log('this.fgdescription', this.fgdescription);
           }
           sapproductiondata.forEach((obj) => {
             if (bomKeys.indexOf(obj.materialdescription) === -1) {
               bomKeys.push(obj.materialdescription);
             }
           });
-          console.log('bomKeys', bomKeys);
           if (bomKeys && bomKeys.length) {
             this.bomComponentData = bomKeys;
           }
@@ -781,15 +778,12 @@ export default {
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: nextMachine[0].machinename,
         });
-        console.log('previousSingleRecords', previousSingleRecords);
         if (previousSingleRecords && Object.keys(previousSingleRecords).length) {
           this.maxPalletNo = previousSingleRecords.palletno;
           const currentmonth = new Date(this.serverTime).getMonth() + 1;
-          // console.log('currentmonth', currentmonth, previousSingleRecords.month);
           if (currentmonth !== previousSingleRecords.month) {
             this.newMonthStarted = true;
           }
-          // console.log('this.newMonthStarted', this.newMonthStarted);
         }
         const previousRecords = await this.fetchPackingDetailsByBatchcode({
           productionorderno: this.selectedProductionOrder.productionorderno,
@@ -867,21 +861,11 @@ export default {
               };
             }
             uniqueArray[key].sumProduced += balancequantity;
-            // uniqueArray[key].binwiseQty += `${balancequantity} | `;
-            // if (this.allPreviousRecords && this.allPreviousRecords.length) {
-            //   const findBatchNumber = this.allPreviousRecords
-            //     .findIndex((obj) => obj.batchnumber === uniqueArray[key].batchnumber
-            //       && obj.balancequantity > 0);
-            //   if (findBatchNumber >= 0) {
-            //     uniqueArray[key].isPreviusBatch = true;
-            //   }
-            // }
           });
           const uniqueArrayList = Object.values(uniqueArray);
           const minValue = uniqueArrayList.reduce((min, current) => (
             current.sumProduced < min ? current.sumProduced : min
           ), uniqueArrayList[0].sumProduced);
-          // console.log('uniqueArrayList', uniqueArrayList);
           this.materialTypeQuantity = uniqueArrayList;
           this.outputQuantity = minValue;
         }
@@ -899,7 +883,6 @@ export default {
     createBatches() {
       // Calculate the minimum value for each material description
       const materialMinimums = {};
-      // console.log('this.allPartsData', JSON.stringify(this.allPartsData));
       let processData = this.allPartsData;
       if (this.selectedProductionOrder.batchtype === 'SB') {
         processData = this.sumByKey(processData);
@@ -910,7 +893,6 @@ export default {
         let { sumScanned } = record;
         sumScanned = Math.floor(parseInt(sumScanned, 10) / (bomquantity !== undefined || null
           ? parseInt(bomquantity, 10) : 1));
-        // console.log('sumScanned', sumScanned, bomquantity);
         if (!materialMinimums[materialdescription]) {
           materialMinimums[materialdescription] = sumScanned;
         } else {
@@ -980,24 +962,19 @@ export default {
     async generateRecordsFromFinalBatches() {
       const bomComponentKeys = this.bomComponentData;
       // Iterate through finalbatches and generate records
-      // console.log('finalbatches', this.finalBatches);
       const batchKeys = Object.keys(this.finalBatches);
       for (let i = 0; i < batchKeys.length; i += 1) {
         const batchKey = batchKeys[i];
         const batch = this.finalBatches[batchKey];
-        // console.log('batch', batch);
         // Filter material descriptions based on bomComponentKeys
         const filteredMaterialDescriptions = Object.keys(batch)
           .filter((materialdescription) => bomComponentKeys
             .includes(materialdescription));
-        // console.log('filteredMaterialDescriptions', filteredMaterialDescriptions);
         if (bomComponentKeys.every((key) => filteredMaterialDescriptions.includes(key))) {
           // Generate records for each material description
           const generatedRecords = filteredMaterialDescriptions.map((materialdescription) => {
             const batchInfo = batch[materialdescription];
-            // console.log('batchInfo', batchInfo);
             const batchNumbers = Object.keys(batchInfo);
-            // console.log('batchNumbers', batchNumbers);
             const {
               scheduleddate,
               reservationnumber,
@@ -1035,7 +1012,6 @@ export default {
           this.generatedRecords.push(generatedRecords);
         }
       }
-      // console.log('generatedRecords', this.generatedRecords);
       if (this.generatedRecords && this.generatedRecords.length) {
         await this.getServerTime();
         const currentyear = new Date(this.serverTime).getFullYear();
@@ -1044,10 +1020,8 @@ export default {
         const monthDetails = await this.fetchMonthDetails(currentmonth);
         const latestBatchCode = await this.fetchLatestBarcode();
         let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
-        // console.log('latestBatchCode', latestBatchCode);
         const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
         const currentMonth = new Date(this.serverTime).getMonth() + 1;
-        // console.log('modifiedDate', modifiedMonth, currentMonth);
         if (modifiedMonth !== currentMonth) {
           this.newMonthStarted = true;
         }
@@ -1068,11 +1042,9 @@ export default {
               const currentBatchNumbers = element.map((batch) => batch.batchnumber);
               const indexInArray1 = this.batchNumbersHaveChanged(previousBatchNumbers,
                 currentBatchNumbers);
-              // console.log('indexin', indexInArray1);
               if (indexInArray1) {
                 generateNewBatchCode = true;
               }
-              // console.log('generateNewBatchCode', generateNewBatchCode);
               if (!generateNewBatchCode) {
                 batchcode = this.allUniquePreviousRecords[0].batchcode.barcode;
                 currentCode = batchcode;
@@ -1191,12 +1163,10 @@ export default {
             && obj1.semifinishedbarcode === obj2.semifinishedbarcode && obj1.batchnumber
             === obj2.batchnumber));
           if (indexInArray1 !== 1) {
-            // console.log('this.materialTypeQuantity', this.materialTypeQuantity);
             const findZeroIndex = this.materialTypeQuantity.findIndex((obj) => obj.sumProduced
               === 0 && obj.materialdescription
               === productionRecords[indexInArray1].materialdescription);
             if (findZeroIndex >= 0) {
-              // console.log('findZeroIndex', findZeroIndex);
               if (this.materialTypeQuantity[findZeroIndex].materialdescription
                 === productionRecords[indexInArray1].materialdescription) {
                 this.isValidQrCode = true;
@@ -1299,7 +1269,6 @@ export default {
         const bomComponentKeys = this.bomComponentData;
         const materialType = this.barcodeData.materialdescription;
         // const bomQuantity = this.barcodeData.bomquantity;
-        // console.log('bom', bomQuantity);
         this.barcodeData.operatorname = this.selectedOperator.operatorname;
         this.barcodeData.operatorcode = this.selectedOperator.operatorcode;
         const findMatrialIndex = this.materialTypeQuantity
@@ -1310,7 +1279,6 @@ export default {
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
           const findMaterialInList = this.assemblyParts.findIndex((obj) => obj.materialdescription
             === this.barcodeData.materialdescription);
-          // console.log('findMaterialInList', findMaterialInList);
           if (findMaterialInList >= 0) {
             if (this.selectedProductionOrder.batchtype === 'MB') {
               const findBatchInList = this.assemblyParts.findIndex((obj) => obj.batchnumber
@@ -1527,13 +1495,11 @@ export default {
         }
         const remainingQuantity = [];
         allGeneratedData.forEach((obj) => {
-          // console.log('obj', obj);
           remainingQuantity.push({
             [obj.materialdescription]: (parseInt(sumBalanceQuantity, 10)
               * parseInt([obj.bomquantity], 10)),
           });
         });
-        // console.log('remainingQuantity', remainingQuantity);
         const remainingToSubtract = Object.assign(...remainingQuantity, {});
         for (let index1 = 0; index1 < this.allScannedParts.length; index1 += 1) {
           const element = this.allScannedParts[index1];
@@ -1560,7 +1526,6 @@ export default {
           };
           updatedDataSub.push(updatePayloadObject);
         }
-        console.log('modalDetails', modalDetails);
         for (let i = 0; i < modalDetails.length; i += 1) {
           const element = modalDetails[i];
           for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
@@ -1607,17 +1572,10 @@ export default {
             latestbatchcode: modalDetails[lastIndex].batchcode.barcode,
           },
         };
-        console.log('packaginrecords', packagingRecords);
-        console.log('listofparts', updateDataPayload);
-        console.log('updatebarcodepayload', updatebarcodepayload);
-        console.log('listOfBarcodeData', listOfBarcodeData);
-        console.log('updatedDataSub', updatedDataSub);
         let updateLatestBarcode = true;
         if (allGeneratedData[0].batchcode.update) {
           updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
         }
-        console.log('updateLatestBarcode', updateLatestBarcode);
-        console.log('sapProductionRecords', sapProductionRecords);
         if (packagingRecords && packagingRecords.length && updatebarcodepayload
           && updateDataPayload && updatedDataSub && updateLatestBarcode && sapProductionRecords) {
           const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
@@ -1689,8 +1647,6 @@ export default {
         }
       });
       const uniqueArrayDataList = Object.values(uniqueArrayData);
-      console.log('assemblyParts', uniqueArrayDataList);
-      console.log('asse', this.assemblyParts);
       this.allPartsData = uniqueArrayDataList;
       this.createBatches();
       this.submitted = false;

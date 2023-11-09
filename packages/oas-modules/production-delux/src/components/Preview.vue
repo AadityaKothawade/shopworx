@@ -168,7 +168,6 @@ export default {
         // eslint-disable-next-line
         query += `%26%26partname=="${this.partname}"`;
       }
-      console.log('query', query);
       const data = await this.getSOPs(query);
       const result = [];
       if (data) {

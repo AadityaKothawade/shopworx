@@ -31,7 +31,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('created', created);
       if (created && created.id) {
         return true;
       }

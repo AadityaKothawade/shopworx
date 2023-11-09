@@ -204,7 +204,7 @@ export default {
         'Complete Plan',
         `Are you sure you want to complete plan: ${planId}?`,
       )) {
-        console.log(planId);
+        return true;
       }
     },
   },

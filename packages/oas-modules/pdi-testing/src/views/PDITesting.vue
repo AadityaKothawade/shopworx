@@ -721,7 +721,6 @@ export default {
         } else {
           count += 1;
         }
-        console.log(count);
         if (tempParamCount === tempCount && this.printCheckListData.length !== 0) {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }

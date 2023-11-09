@@ -101,9 +101,7 @@ export default {
     validForm() {
       const totalmaterialissued = this.listofbins.reduce((total, item1) => total
         + parseInt(item1.materialIssuedQuantity, 10), 0);
-      console.log('listofbins', this.listofbins);
       const nonzerovalues = this.listofbins.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-      console.log('nonzerovalues', nonzerovalues);
       if (totalmaterialissued <= this.balanceQuantity && nonzerovalues < 0) {
         this.submitted = false;
         this.alert.show = false;

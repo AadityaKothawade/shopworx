@@ -240,7 +240,6 @@ export default {
         'Complete Plan',
         'Are you sure you want to complete plan ?',
       )) {
-        console.log('id', id, selectedItem, index);
         await this.completePlan(id);
       }
     },
@@ -259,7 +258,6 @@ export default {
         } else {
           saproductiondata.planstatus = 'inProgress';
         }
-        // console.log('saproductiondata', saproductiondata);
         const updatePayload = {
           id: saproductiondata._id,
           payload: {
@@ -269,7 +267,6 @@ export default {
             planstatus: saproductiondata.planstatus,
           },
         };
-        // console.log('updatePayload', updatePayload);
         const updateRecord = await this.updateSAPRecord(updatePayload);
         if (updateRecord) {
           const result = this.deleteRecord({

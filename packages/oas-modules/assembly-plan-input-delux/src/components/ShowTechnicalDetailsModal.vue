@@ -66,7 +66,6 @@ export default {
   methods: {
     ...mapActions('assemblyplaninput', ['fetchTechnicalDetails']),
     async openDialog() {
-      console.log('this.selectedProductionData', this.selectedProductionData);
       if (this.selectedProductionData) {
         const itemLength = this.items.length;
         for (let index = 0; index < itemLength; index += 1) {

@@ -229,7 +229,6 @@ export default {
       }
     },
     async saveConcern() {
-      console.log('inside save concern');
       const {
         machinename, linename, assetid,
       } = this.helperMachine;

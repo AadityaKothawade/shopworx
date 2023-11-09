@@ -43,7 +43,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records && records.length) {
         return records;
       }
@@ -52,7 +51,6 @@ export default ({
     fetchPackingDetails: async ({ dispatch }, {
       productionorderno, fgcode, stagename,
     }) => {
-      console.log('payload', productionorderno, fgcode, stagename);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -61,7 +59,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records && records.length) {
         return records[0];
       }
@@ -90,7 +87,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records) {
         return records;
       }
@@ -99,7 +95,6 @@ export default ({
     fetchPackingDetailsByBatchcode: async ({ dispatch }, {
       productionorderno, fgcode, stagename, batchcode,
     }) => {
-      console.log('payload', productionorderno, fgcode, stagename);
       const records = await dispatch(
         'element/getRecords',
         {
@@ -108,7 +103,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('records', records);
       if (records && records.length) {
         return records;
       }
@@ -148,7 +142,6 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        console.log('RECO', records);
         const uniqueArray = {};
         records.forEach((item) => {
           const {
@@ -173,20 +166,9 @@ export default ({
               totalMaterialProducedQuantities: {},
             };
           }
-          // if (!uniqueArray[key].totalMaterialProducedQuantities[materialdescription]) {
-          //   uniqueArray[key]
-          //     .totalMaterialProducedQuantities[materialdescription] = 0;
-          // }
-          // console.log('log', uniqueArray[key].totalMaterialProducedQuantities);
-          // uniqueArray[key].totalMaterialProducedQuantities[materialdescription]
-          //   += producedfgquantity;
-          // uniqueArray[key].producedfgquantity = Object.values(
-          //   uniqueArray[key].totalMaterialProducedQuantities,
-          // ).reduce((sum, value) => sum + value, 0);
         });
         // Convert the object values to an array to get the desired result
         const uniqueArrayResult = Object.values(uniqueArray);
-        console.log('uniqueArrayResult', uniqueArrayResult);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setPlans', uniqueArrayResult);
         return uniqueArrayResult;
@@ -231,7 +213,6 @@ export default ({
         },
         { root: true },
       );
-      console.log('created', created);
       if (created && created.id) {
         return true;
       }

@@ -652,7 +652,6 @@ export default {
     },
     async onQuantitySelected(binsValues) {
       this.loading = true;
-      console.log('bins', binsValues);
       if (this.productionorder && this.noofbins) {
         const formattedToday = new Date().getTime();
         const listOfBarcodes = [];
@@ -675,7 +674,6 @@ export default {
             if (this.selectedProductionOrder.assemblyfor) {
               const mateDesc = this.selectedProductionOrder.materialdescription;
               const uniqueCode = (mateDesc.substring(0, 2)).toUpperCase();
-              console.log('uniqueCode', uniqueCode);
               const semiFinishedBarcode = `${uniqueCode}${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
               listOfBarcodes.push(semiFinishedBarcode);
               listOfBarcodeData.push({
@@ -813,16 +811,12 @@ export default {
           },
         };
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
-        console.log('payload', payload, updatePayload, time);
         if (payload && updatePayload && listOfBarcodeData) {
           const elementName = 'production';
-          console.log('ele', elementName);
           const result = await this.createProductionOrder({ payload, elementName });
-          console.log('result', result);
           if (result) {
             this.printDataOnSaveModule(listOfBarcodeData);
             const updateResult = await this.updateSapRecord(updatePayload);
-            console.log('updateResult', updateResult);
             if (updateResult) {
               await this.fetchPlans();
               if (this.plans && this.plans.length) {
@@ -889,7 +883,6 @@ export default {
         if (this.sapproductionorderdata[index].balancequantity !== 0) {
           this.selectedProductionOrder = this.sapproductionorderdata[index];
           this.productionorder = this.selectedProductionOrder.productionorderno;
-          // console.log('selected', this.selectedProductionOrder);
           this.$refs.productInput.focus();
           this.alert.show = false;
         }
