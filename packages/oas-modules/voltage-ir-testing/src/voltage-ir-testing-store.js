@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 import _ from 'underscore';
 
 export default ({
@@ -112,7 +113,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode, fromdate,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -120,7 +121,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${fromdate}&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -159,7 +160,7 @@ export default ({
     fetchModuleGear: async ({ dispatch, commit }, modulebarcode) => {
       commit('setLoading', true);
       const queryParam = `?query=modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
-      const request = { tags: ['customer', 'gear', 'modulename'] };
+      const request = { tags: ['customer', 'model', 'variant', 'gear', 'modulename'] };
       const records = await dispatch(
         'element/getRecordsByTags',
         {
@@ -174,6 +175,40 @@ export default ({
       }
       commit('setLoading', false);
       return [];
+    },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+    fetchSOPLink: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setSOPImages', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'filemaster',
+          query: `?query=machinename=="${payload.machinename}"&&partname=="${payload.model}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSOPImages', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getImage: async (a, downloadLink) => {
+      const { data } = await FileService.getInlineImage(downloadLink);
+      return window.URL.createObjectURL(data);
     },
   },
 });

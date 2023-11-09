@@ -383,7 +383,7 @@ export default ({
         },
         { root: true },
       );
-      if (records && records.length) {
+      if (records) {
         commit('setLoading', false);
         return true;
       }
@@ -401,7 +401,7 @@ export default ({
         },
         { root: true },
       );
-      if (records && records.length) {
+      if (records) {
         commit('setLoading', false);
         return true;
       }

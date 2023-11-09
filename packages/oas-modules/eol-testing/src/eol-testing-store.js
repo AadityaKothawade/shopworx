@@ -25,7 +25,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=createdTimestamp==1`,
+          query: `?query=machinename=="${payload.machinename}"%26%26isactive==true&sortquery=canposition==1`,
         },
         { root: true },
       );
@@ -82,7 +82,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -90,7 +90,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -118,6 +118,23 @@ export default ({
         { root: true },
       );
       return created;
+    },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedefination',
+          query: `?query=customer=="${customer}"%26%26barcodetype=="Pack"%26%26name=="packno"&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records[0].size;
+      }
+      commit('setLoading', false);
+      return 0;
     },
   },
 });

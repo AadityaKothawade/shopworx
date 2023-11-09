@@ -121,7 +121,7 @@ export default ({
       return created;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -129,12 +129,24 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       let result = { qualityresult: false };
       if (records && records.length) {
+        /** TODO for All module check
+        let isAllModuleOK = false;
+        for (let i = 0; i < records.length; i += 1) {
+          if (!isAllModuleOK
+          && (records[i].qualityresult === 'OK'
+          || records[i].qualityresult === 'BYPASS')) {
+            isAllModuleOK = false;
+          } else {
+            isAllModuleOK = true;
+          }
+        }
+        */
         if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS' || records[0].qualityresult === 'complete') {
           result = { ...records[0], ...result };
           result.qualityresult = true;
