@@ -330,6 +330,18 @@ export default ({
       return true;
     },
 
+    postSAPRecord: async (_, { payload }) => {
+      try {
+        const { data } = await ElementService.postSAP(payload);
+        if (data && data.errors) {
+          return false;
+        }
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
+
     postRecord: async (_, { elementName, payload }) => {
       try {
         const { data } = await ElementService.postRecord(elementName, payload);

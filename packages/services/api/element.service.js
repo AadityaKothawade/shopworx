@@ -115,6 +115,10 @@ class ElementService {
     return this.request.post(`/socket.io/linemes/${functionName}`, payload);
   }
 
+  postSAP(payload) {
+    return this.request.post(`/sappush`, payload);
+  }
+
   upsertElementRecordsByQuery(elementName, data, query) {
     let url = `/server/elements/${elementName}/records/createorupdate`;
     if(query){

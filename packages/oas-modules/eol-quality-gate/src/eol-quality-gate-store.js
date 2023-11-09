@@ -173,7 +173,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('update');
         commit('setLoading', false);
         return true;
       }
@@ -189,8 +188,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('save');
-        console.log(records);
         commit('setCheckListData', records);
         commit('setLoading', false);
         return true;

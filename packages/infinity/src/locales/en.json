@@ -419,8 +419,10 @@
     "checklist": "Checklist",
     "traceabilityTaco": "Traceability",
     "batteryPackModulelinking": "Battery Pack Modulelinking",
-    "traceabilityTaco": "Traceability",
-    "etchingMachine": "Etching Machine"
+    "etchingMachine": "Etching Machine",
+    "productionStore": "Production Store",
+    "productionDelux": "Production",
+    "assemblyPlanInput": "Assembly Plan"
   },
   "account": {
     "account": "Account",

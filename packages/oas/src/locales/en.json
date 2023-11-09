@@ -103,7 +103,8 @@
     "PLAN_COMPLETE": "Plan completed successfully.",
     "recordCreated": "Records created successfully.",
     "recordUpdated": "Records updated successfully.",
-    "recordDeleted": "Record deleted."
+    "recordDeleted": "Record deleted.",
+    "DATA_ROLLBACK": "Data rollback successfully."
   },
   "error": {
     "ERROR_UPDATE": "Error while updating status, please retry.",
@@ -321,6 +322,15 @@
     "bomDisplay": "BOM",
     "delayObservation": "SQDIP Observation",
     "missingSerialNumber": "Missing Serial Number",
+    "productionStore": "Production Store",
+    "productionDelux": "Production",
+    "innerLineInput": "Inner Line Input",
+    "innerLineOutput": "Inner Line Output",
+    "outerLineInput": "Outer Line Input",
+    "outerLineOutput": "Outer Line Output",
+    "assemblyPlanInput": "Assembly Plan",
+    "rejectionReasons": "Rejection",
+    "reprintingDelux": "Re-Printing",
     "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",
     "scrap": "Scrap",

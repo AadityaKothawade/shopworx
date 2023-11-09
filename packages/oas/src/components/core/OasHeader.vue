@@ -56,14 +56,14 @@ import OasSetContext from '@/components/util/OasSetContext.vue';
 
 export default {
   name: 'OasHeader',
-  components: {
-    OasHelp,
-    OasSetContext,
-  },
   data() {
     return {
       customerLogo: null,
     };
+  },
+  components: {
+    OasHelp,
+    OasSetContext,
   },
   async created() {
     this.getCustomerLogo();

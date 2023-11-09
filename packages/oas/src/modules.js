@@ -37,6 +37,11 @@ import BatteryPackModulelinking from '@shopworx/battery-pack-modulelinking';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
+import ProductionStoreDelux from '@shopworx/production-store-delux';
+import ProductionDelux from '@shopworx/production-delux';
+import AssemblyPlanInputDelux from '@shopworx/assembly-plan-input-delux';
+import RejectionDelux from '@shopworx/rejection-delux';
+import ReprintingDelux from '@shopworx/reprinting-delux';
 import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
@@ -75,6 +80,36 @@ Vue.use(TireBuilding, {
 });
 
 Vue.use(MissingSerialNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionStoreDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanInputDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(RejectionDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReprintingDelux, {
   router,
   store,
   i18n,

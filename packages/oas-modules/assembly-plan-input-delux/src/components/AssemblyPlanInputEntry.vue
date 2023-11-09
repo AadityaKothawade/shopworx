@@ -1,0 +1,1681 @@
+<template>
+  <div>
+    <div>
+      <v-btn
+          color="primary"
+          class="white--text"
+          style="margin-top: -1%"
+          @click="$router.push({
+            name: 'assemblyPlanInput',
+          })"
+        >
+        <v-icon left small>mdi-arrow-left</v-icon>
+       Back
+      </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-top: -1%; margin-left: 1%"
+          @click="openBarcodePopup"
+        >
+       Show Details
+      </v-btn>
+      <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%; margin-top: -1%;"
+          @click="openTechnicalDetailPopup"
+        >
+       Other Details
+      </v-btn>
+       <v-btn
+          color="secondary"
+          class="white--text"
+          style="margin-left: 1%; margin-top: -1%;"
+          @click="openPreviewPopup"
+        >
+       SOP Details
+      </v-btn>
+    </div>
+    <v-card flat class="transparent" style="height:100%">
+      <v-card-text class="px-0" :style="`height: calc(100% - ${cardHeight});`">
+        <v-row>
+          <v-col cols="8">
+            <v-row>
+              <v-col v-if="materialTypeQuantity && materialTypeQuantity.length" cols="12">
+                <v-card
+                  flat
+                  dark
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                <v-card-text>
+                  <div>
+                    <v-row>
+                      <v-col cols="5">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Material Type
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Batch
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="2">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Available Qty
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="2">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Scanned Qty
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                  <div v-for="(item, index) in materialTypeQuantity" :key="index">
+                    <v-row>
+                      <v-col cols="5">
+                        <div class="float-left transparent bold" style="color: white;">
+                          {{ item.materialdescription }}
+                        </div>
+                      </v-col>
+                      <v-col cols="3">
+                         <!-- <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.batchnumber }}
+                            </v-chip>
+                          </template> -->
+                        <div class="float-left transparent bold"
+                          style="color: white; margin-left: 5%;">
+                          {{ item.batchnumber }}
+                        </div>
+                        <!-- </v-tooltip> -->
+                      </v-col>
+                      <v-col cols="2">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.sumProduced }}
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="2">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.sumScanned }}
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
+                <v-form ref="form">
+                  <!-- <v-row>
+                    <v-col cols="12">
+                      <v-row>
+                        <v-col cols="4">
+                          <div class="title" align="center">
+                            {{ $t('outputQuantity') }}
+                          </div>
+                        </v-col>
+                        <v-col cols="5">
+                          <v-text-field
+                            dense
+                            outlined
+                            type="text"
+                            v-model="outputQuantity"
+                            ref="scanQrCode"
+                          ></v-text-field>
+                        </v-col>
+                      </v-row>
+                    </v-col>
+                  </v-row> -->
+                  <v-row>
+                    <v-col cols="12">
+                      <v-row>
+                        <v-col cols="4">
+                          <div class="title" align="center">
+                            {{ $t('scanqr') }}
+                          </div>
+                        </v-col>
+                        <v-col cols="5">
+                          <v-text-field
+                            dense
+                            outlined
+                            type="text"
+                            v-model="scanQrCode"
+                            ref="scanQrCode"
+                          ></v-text-field>
+                        </v-col>
+                      </v-row>
+                    </v-col>
+                  </v-row>
+                  <v-row >
+                    <v-col cols="3">
+                      <v-btn
+                        block
+                        depressed
+                        @click="clear"
+                        :disabled="loading"
+                      >
+                        Clear
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="3">
+                      <v-btn
+                        block
+                        depressed
+                        class="secondary"
+                        @click="add"
+                        :disabled="!isValidQrCode"
+                        :loading="loading"
+                      >
+                        Add
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="3">
+                      <v-btn
+                        block
+                        depressed
+                        class="primary"
+                        @click="submit"
+                        :disabled="!submitted"
+                        :loading="loading"
+                      >
+                        Validate
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="3">
+                      <v-btn
+                        block
+                        depressed
+                        class="primary"
+                        :disabled = "!validated"
+                        @click="submitAllData"
+                        :loading="loading"
+                      >
+                        Finish
+                      </v-btn>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="12">
+                      <v-card-actions v-if="alert.show">
+                        <v-alert
+                          text
+                          border="left"
+                          outlined
+                          width="100%"
+                          :type="alert.type"
+                        >
+                          {{ alert.text }}
+                        </v-alert>
+                      </v-card-actions>
+                    </v-col>
+                  </v-row>
+                </v-form>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="4">
+             <v-row>
+              <v-col v-if="allPreviousRecords && allPreviousRecords.length" cols="12">
+                <v-card
+                  flat
+                  dark
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                <v-card-text>
+                  <div>
+                    <v-row>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Code
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Type
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Batch
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:18px">
+                          Quantity
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                  <div v-for="(item, index) in allPreviousRecords" :key="index">
+                    <v-row>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent"
+                          style="font-size:16px">
+                          {{ item.batchcode.barcode }}
+                        </v-chip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.materialdescription }}
+                            </v-chip>
+                          </template>
+                          {{ item.materialdescription }}
+                        </v-tooltip>
+                      </v-col>
+                       <v-col cols="3">
+                        <v-tooltip bottom>
+                          <template v-slot:activator="{ on }">
+                            <v-chip small label  v-on="on" class="float-left transparent"
+                              style="font-size:16px">
+                              {{ item.batchnumber }}
+                            </v-chip>
+                          </template>
+                          {{ item.batchnumber }}
+                        </v-tooltip>
+                      </v-col>
+                      <v-col cols="3">
+                        <v-chip small label class="float-left transparent" style="font-size:16px">
+                          {{ item.sumScanned }}
+                        </v-chip>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col
+                cols="12">
+                <v-card
+                  flat
+                  dark
+                  :class="theme.isDark ? 'secondary' : 'primary'"
+                >
+                  <v-card-title> Assembly Plan Details </v-card-title>
+                  <v-card-text v-if="selectedProductionOrder">
+                    <div>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Production Order</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.productionorderno }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Reservation No</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.reservationnumber }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <!-- <v-row>
+                        <v-col col="1">
+                          <span>SAP Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.requirementquantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row> -->
+                      <v-row>
+                        <v-col col="1">
+                          <span>FG Code</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.fgcode }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>FG Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.fgquantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span> Scheduled Date</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.scheduleddate }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span> Output Quantity</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ outputQuantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
+    <show-quantity-modal
+      :selectedProductionData="selectedProductionOrder"
+      :generatedBatchesOfMB="generatedRecords"
+      :desplaybatchrecord="allDisplayRecords"
+      :allgeneratedbatches="allGenratedMBData"
+      :outputQuantity="outputQuantity"
+      @quantity-selected="submitData"
+      ref="showQuantityRef"
+      @close-popup="closePopup"
+    />
+    <show-barcodes-modal
+      ref="showBarcodesRef"
+      :materialTypeQuantity="listOfAllParts"
+    />
+    <show-technical-details-modal
+      ref="showTechnicalDetailRef"
+      :selectedProductionData="selectedProductionOrder"
+    />
+    <preview
+        ref="showPreview"
+        :machinename="machineDetails.machinename"
+        :partname="selectedProductionOrder.fgcode"
+      />
+    <div id="print" class="d-none d-print-block">
+      <div v-for="(item, index) in latestBarcodeData"
+      :key="index">
+      <div class="qr">
+        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
+      </div>
+      <div class="modulestring">
+        <table>
+          <th></th>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('batchcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('partNumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <!-- <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr> -->
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('quantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.fgdescription">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgDescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
+            <td>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('materialDescription') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.materialdescription }}
+                  </div>
+                </td>
+              </tr>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('batchNumber') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.batchnumber }}
+                  </div>
+                </td>
+              </tr>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('proquantity') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.updatedQuantity }}
+                  </div>
+                </td>
+              </tr>
+            </td>
+          </tr> -->
+        </table>
+      </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import Printd from 'printd';
+import { mapState, mapActions, mapGetters } from 'vuex';
+import { formatDate } from '@shopworx/services/util/date.service';
+import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
+import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
+import Preview from '../components/Preview.vue';
+
+export default {
+  name: 'AssemblyPlanInputEntry',
+  inject: ['theme'],
+  data() {
+    return {
+      isValid: false,
+      isValidQrCode: false,
+      fetching: false,
+      loading: false,
+      cardHeight: '52px',
+      alert: {
+        show: false,
+        text: '',
+        type: '',
+      },
+      headers: [{
+        text: this.$t('productionOrderNo'),
+        value: 'productionorderno',
+        sortable: true,
+      }, {
+        text: this.$t('reservationNo'),
+        value: 'reservationnumber',
+        sortable: true,
+      },
+      {
+        text: this.$t('batchNo'),
+        value: 'batchnumber',
+        sortable: true,
+      },
+      {
+        text: this.$t('Type'),
+        value: 'materialdescription',
+        sortable: true,
+      },
+      {
+        text: this.$t('sapQuantity'),
+        value: 'requirementquantity',
+        sortable: true,
+      },
+      {
+        text: this.$t('producedQuantity'),
+        value: 'producedquantity',
+        sortable: true,
+      },
+      {
+        text: this.$t('rejectedQuantity'),
+        value: 'rejectedquantity',
+        sortable: true,
+      },
+      {
+        text: this.$t('scheduledDate'),
+        value: 'scheduleddate',
+        sortable: true,
+      },
+      {
+        text: this.$t('actions'),
+        value: 'actions',
+        sortable: false,
+      }],
+      generateNewBatch: false,
+      submitted: false,
+      scanQrCode: '',
+      validated: false,
+      outputQuantity: 0,
+      barcodeData: {},
+      componentQuantity: 1,
+      materialTypeQuantity: [],
+      allPartsData: [],
+      listOfAllParts: [],
+      assemblyParts: [],
+      latestBarcodeData: [],
+      scannedCount: 0,
+      generatedRecords: [],
+      finalBatches: [],
+      groupedMaterialDescriptions: [],
+      allDisplayRecords: [],
+      allGenratedMBData: [],
+      allPreviousRecords: [],
+      previouPackagingRecords: [],
+      allUniquePreviousRecords: [],
+      allScannedParts: [],
+      bomComponentData: [],
+      selectedProductionOrder: null,
+      fgdescription: null,
+      maxPalletNo: 0,
+      newMonthStarted: false,
+      tableStyle: `
+      .br {
+        float: left;
+      }
+      .table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .qr {
+        float: right;
+        padding-right: 15px;
+        padding-top: 10px;
+      }
+      .custom-font-size {
+        font-size: 26px;
+        letter-spacing: 0.5px;
+      }
+      .modulestring {
+        float: left;
+        padding-left: 20px;
+        padding-top: 10px;
+        font-weight: bold;
+        font-size: 26px;
+      }`,
+    };
+  },
+  components: {
+    ShowQuantityModal,
+    ShowBarcodesModal,
+    ShowTechnicalDetailsModal,
+    Preview,
+  },
+  async created() {
+    this.selectedProductionOrder = this.$route.params.selectedItem;
+    if (!this.selectedProductionOrder) {
+      await this.fetchMachine();
+      this.selectedProductionOrder = await this.fetchProductionById(this.id);
+    }
+    await this.init();
+  },
+  beforeDestroy() {
+    this.alert = {
+      show: false,
+      text: '',
+      type: '',
+    };
+    this.assemblyParts = [];
+    this.groupedMaterialDescriptions = [];
+    this.assemblyParts = [];
+    this.materialTypeQuantity = [];
+    this.allPartsData = [];
+    this.listOfAllParts = [];
+    this.latestBarcodeData = [];
+    this.scannedCount = 0;
+    this.generatedRecords = [];
+    this.finalBatches = [];
+    this.groupedMaterialDescriptions = [];
+    this.allDisplayRecords = [];
+    this.allGenratedMBData = [];
+    this.allPreviousRecords = [];
+    this.previouPackagingRecords = [];
+    this.allUniquePreviousRecords = [];
+    this.allScannedParts = [];
+    this.clearAllData();
+  },
+  computed: {
+    ...mapGetters('user', ['siteName']),
+    ...mapState('calendar', ['businessTime']),
+    ...mapState('helper', ['serverTime', 'selectedOperator']),
+    ...mapState('assemblyplaninput', ['machineDetails']),
+    id() {
+      return this.$route.params.id;
+    },
+    disableClearBtn() {
+      return (!this.scanQrCode)
+        || this.submitted;
+    },
+  },
+  mounted() {
+    this.print = new Printd();
+  },
+  methods: {
+    ...mapActions('helper', ['getServerTime']),
+    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('assemblyplaninput', [
+      'fetchProductionDetails',
+      'savePackagingRecord',
+      'fetchProductionByDetails',
+      'fetchNextMachine',
+      'updateRecord',
+      'updateRecordById',
+      'createBulkRecords',
+      'fetchYearDetails',
+      'fetchMonthDetails',
+      'fetchLatestBarcode',
+      'fetchPackingDetails',
+      'fetchPackingDetailsByBatchcode',
+      'fetchProductionById',
+      'fetchMachine',
+      'fetchSAPData',
+      'postSAPRecords',
+    ]),
+    async printDataOnSaveModule(barcodeArr, index = 0) {
+      if (barcodeArr.length > index) {
+        this.latestBarcodeData = [barcodeArr[index]];
+        setTimeout(() => {
+          this.print.print(document.getElementById('print'), [this.tableStyle]);
+        }, 500);
+        index += 1;
+        setTimeout(() => {
+          this.printDataOnSaveModule(barcodeArr, index);
+        }, 2000);
+      }
+    },
+    async init() {
+      await this.getServerTime();
+      if (this.selectedProductionOrder) {
+        this.validated = false;
+        this.submitted = false;
+        const records = await this.fetchProductionByDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: this.machineDetails.machinename,
+        });
+        const sapproductiondata = await this.fetchSAPData(
+          this.selectedProductionOrder.productionorderno,
+        );
+        if (sapproductiondata && sapproductiondata.length) {
+          const bomKeys = [];
+          if (sapproductiondata[0].fgdescription !== undefined || null) {
+            this.fgdescription = sapproductiondata[0].fgdescription;
+          }
+          sapproductiondata.forEach((obj) => {
+            if (bomKeys.indexOf(obj.materialdescription) === -1) {
+              bomKeys.push(obj.materialdescription);
+            }
+          });
+          if (bomKeys && bomKeys.length) {
+            this.bomComponentData = bomKeys;
+          }
+        }
+        const { sequence } = this.machineDetails;
+        const nextMachine = await this.fetchNextMachine(sequence + 1);
+        const previousSingleRecords = await this.fetchPackingDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: nextMachine[0].machinename,
+        });
+        if (previousSingleRecords && Object.keys(previousSingleRecords).length) {
+          this.maxPalletNo = previousSingleRecords.palletno;
+          const currentmonth = new Date(this.serverTime).getMonth() + 1;
+          if (currentmonth !== previousSingleRecords.month) {
+            this.newMonthStarted = true;
+          }
+        }
+        const previousRecords = await this.fetchPackingDetailsByBatchcode({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: nextMachine[0].machinename,
+          batchcode: previousSingleRecords.semifinishedbarcode,
+        });
+        if (previousRecords && previousRecords.length) {
+          this.previouPackagingRecords = previousRecords;
+          const allGeneratedMBRecords = [];
+          // const groupedRecords = previousRecords.reduce((result, currentValue) => {
+          //   const key = `${currentValue.semifinishedbarcode}-${currentValue.batchnumber}`;
+          //   if (!result[key]) {
+          //     result[key] = {};
+          //     result[key].sumScanned = 0;
+          //   }
+          //   result[key] = {
+          //     ...currentValue,
+          //   };
+          //   result.sumScanned += currentValue.producedquantity;
+          //   return result;
+          // }, {});
+          // const uniqueArrayDataList = Object.values(groupedRecords);
+          // this.allPreviousRecords = uniqueArrayDataList;
+          // this.allUniquePreviousRecords = uniqueArrayDataList;
+          for (let k = 0; k < previousRecords.length; k += 1) {
+            const element1 = previousRecords[k];
+            const objectData = {
+              batchcode: { barcode: element1.semifinishedbarcode },
+              materialdescription: element1.materialdescription,
+              batchnumber: element1.batchnumber,
+              sumScanned: element1.producedquantity,
+            };
+            allGeneratedMBRecords.push(objectData);
+          }
+          const uniqueArrayData = {};
+          allGeneratedMBRecords.forEach((element) => {
+            const {
+              batchnumber,
+              batchcode,
+              sumScanned,
+            } = element;
+            const key = `${batchcode.barcode}-${batchnumber}`;
+            if (!uniqueArrayData[key]) {
+              uniqueArrayData[key] = {
+                ...element,
+                sumScanned: 0,
+                isComplete: false,
+              };
+            }
+            uniqueArrayData[key].sumScanned += sumScanned;
+          });
+          const uniqueArrayDataList = Object.values(uniqueArrayData);
+          this.allPreviousRecords = uniqueArrayDataList;
+          this.allUniquePreviousRecords = uniqueArrayDataList;
+        }
+        if (records && records.length) {
+          const uniqueArray = {};
+          this.listOfAllParts = records;
+          records.forEach((element) => {
+            const {
+              batchnumber,
+              balancequantity,
+            } = element;
+            const key = `${batchnumber}`;
+            if (!uniqueArray[key]) {
+              uniqueArray[key] = {
+                ...element,
+                sumProduced: 0,
+                sumScanned: 0,
+                sumConsumed: 0,
+                isComplete: false,
+                // isPreviusBatch: false,
+                // binwiseQty: '',
+              };
+            }
+            uniqueArray[key].sumProduced += balancequantity;
+          });
+          const uniqueArrayList = Object.values(uniqueArray);
+          const minValue = uniqueArrayList.reduce((min, current) => (
+            current.sumProduced < min ? current.sumProduced : min
+          ), uniqueArrayList[0].sumProduced);
+          this.materialTypeQuantity = uniqueArrayList;
+          this.outputQuantity = minValue;
+        }
+      }
+      this.fetching = false;
+    },
+    sumByKey(arr) {
+      const res = Array.from(arr.reduce((acc, { sumScanned, ...r }) => {
+        const key = r.materialdescription;
+        const current = acc.get(key) || { ...r, sumScanned: 0 };
+        return acc.set(key, { ...current, sumScanned: current.sumScanned + sumScanned });
+      }, new Map()).values());
+      return res;
+    },
+    createBatches() {
+      // Calculate the minimum value for each material description
+      const materialMinimums = {};
+      let processData = this.allPartsData;
+      if (this.selectedProductionOrder.batchtype === 'SB') {
+        processData = this.sumByKey(processData);
+      }
+      for (let i = 0; i < processData.length; i += 1) {
+        const record = processData[i];
+        const { materialdescription, bomquantity } = record;
+        let { sumScanned } = record;
+        sumScanned = Math.floor(parseInt(sumScanned, 10) / (bomquantity !== undefined || null
+          ? parseInt(bomquantity, 10) : 1));
+        if (!materialMinimums[materialdescription]) {
+          materialMinimums[materialdescription] = sumScanned;
+        } else {
+          materialMinimums[materialdescription] = Math.min(
+            materialMinimums[materialdescription],
+            sumScanned,
+          );
+        }
+      }
+      // Find the minimum value among material descriptions
+      const outputQuantity = Math.min(...Object.values(materialMinimums));
+      if (Number.isNaN(outputQuantity) || outputQuantity === Infinity || outputQuantity === 0) {
+        return;
+      }
+      const batches = {};
+      const processMaterials = [];
+      for (let i = 0; i < processData.length; i += 1) {
+        const record = processData[i];
+        const {
+          materialdescription,
+          batchnumber,
+          sumScanned,
+          materialnumber,
+          requirementquantity,
+          storagelocation,
+          binbarcode,
+          reservationnumber,
+          scheduleddate,
+        } = record;
+        let { bomquantity } = record;
+        bomquantity = (bomquantity !== undefined || null ? bomquantity : 1);
+        if (sumScanned > 0) {
+          if (!batches[materialdescription]) {
+            batches[materialdescription] = {};
+          }
+          // const quantityToProduce = Math.min(sumScanned, outputQuantity);
+          if (!batches[materialdescription][batchnumber]) {
+            batches[materialdescription][batchnumber] = 0;
+          }
+          if (outputQuantity > 0 && processMaterials.indexOf(materialdescription) === -1) {
+            batches[materialdescription][batchnumber] += outputQuantity;
+            batches[materialdescription][bomquantity] = bomquantity;
+            batches[materialdescription].materialnumber = materialnumber;
+            batches[materialdescription].requirementquantity = requirementquantity;
+            batches[materialdescription].storagelocation = storagelocation;
+            batches[materialdescription].binbarcode = binbarcode;
+            batches[materialdescription].reservationnumber = reservationnumber;
+            batches[materialdescription].scheduleddate = scheduleddate;
+            processData[i].sumScanned -= outputQuantity;
+            processMaterials.push(materialdescription);
+          }
+        }
+      }
+      this.finalBatches.push(batches);
+
+      // Filter out records with sumScanned > 0
+      this.allPartsData = processData.filter((record) => record.sumScanned > 0);
+
+      // Recursive call to continue creating batches
+      // if (processData.length > 0) {
+      //   this.createBatches();
+      // } else {
+      this.generateRecordsFromFinalBatches();
+      // }
+      // Recursive call to continue creating batches
+    },
+    async generateRecordsFromFinalBatches() {
+      const bomComponentKeys = this.bomComponentData;
+      // Iterate through finalbatches and generate records
+      const batchKeys = Object.keys(this.finalBatches);
+      for (let i = 0; i < batchKeys.length; i += 1) {
+        const batchKey = batchKeys[i];
+        const batch = this.finalBatches[batchKey];
+        // Filter material descriptions based on bomComponentKeys
+        const filteredMaterialDescriptions = Object.keys(batch)
+          .filter((materialdescription) => bomComponentKeys
+            .includes(materialdescription));
+        if (bomComponentKeys.every((key) => filteredMaterialDescriptions.includes(key))) {
+          // Generate records for each material description
+          const generatedRecords = filteredMaterialDescriptions.map((materialdescription) => {
+            const batchInfo = batch[materialdescription];
+            const batchNumbers = Object.keys(batchInfo);
+            const {
+              scheduleddate,
+              reservationnumber,
+              binbarcode,
+              storagelocation,
+              materialnumber,
+              requirementquantity,
+            } = batchInfo;
+            // Assuming there's only one batch number per material description
+            // const scheduledDate = batchInfo.scheduleddate;
+            // const reservationNumber = batchInfo.reservationnumber;
+            // const binBarcode = batchInfo.binbarcode;
+            // const storageLocation = batchInfo.storagelocation;
+            // const materialNumber = batchInfo.materialnumber;
+            // const requirementQuantity = batchInfo.requirementquantity;
+            const batchnumber = batchNumbers[1];
+            const bomquantity = batchNumbers[0];
+            // const [bomquantity, batchnumber] = batchNumbers;
+            const sumScanned = batchInfo[batchnumber];
+            return {
+              materialdescription,
+              batchnumber,
+              bomquantity,
+              requirementquantity,
+              materialnumber,
+              storagelocation,
+              reservationnumber,
+              scheduleddate,
+              binbarcode,
+              sumScanned,
+            };
+            // Filter out material descriptions with multiple batch numbers
+          }).filter((record) => record !== null); // Remove null records
+          // Add generated records to generatedRecords
+          this.generatedRecords.push(generatedRecords);
+        }
+      }
+      if (this.generatedRecords && this.generatedRecords.length) {
+        await this.getServerTime();
+        const currentyear = new Date(this.serverTime).getFullYear();
+        const currentmonth = new Date(this.serverTime).toLocaleString('en-US', { month: 'short' });
+        const yearDetails = await this.fetchYearDetails(currentyear);
+        const monthDetails = await this.fetchMonthDetails(currentmonth);
+        const latestBatchCode = await this.fetchLatestBarcode();
+        let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
+        const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
+        const currentMonth = new Date(this.serverTime).getMonth() + 1;
+        if (modifiedMonth !== currentMonth) {
+          this.newMonthStarted = true;
+        }
+        const increment = true;
+        const allGeneratedMBRecords = [];
+        const allDataToPush = [];
+        let generateNewBatchCode = false;
+        let batchcode = '';
+        for (let index = 0; index < this.generatedRecords.length; index += 1) {
+          const element = this.generatedRecords[index];
+          if (this.allUniquePreviousRecords && this.allUniquePreviousRecords.length) {
+            if (this.selectedProductionOrder.batchtype === 'SB') {
+              batchcode = this.allUniquePreviousRecords[0].batchcode.barcode;
+              currentCode = batchcode;
+            } else {
+              const previousBatchNumbers = this.allUniquePreviousRecords
+                .map((batch) => batch.batchnumber);
+              const currentBatchNumbers = element.map((batch) => batch.batchnumber);
+              const indexInArray1 = this.batchNumbersHaveChanged(previousBatchNumbers,
+                currentBatchNumbers);
+              if (indexInArray1) {
+                generateNewBatchCode = true;
+              }
+              if (!generateNewBatchCode) {
+                batchcode = this.allUniquePreviousRecords[0].batchcode.barcode;
+                currentCode = batchcode;
+              } else {
+                generateNewBatchCode = true;
+                batchcode = this.generateBatchCodes(currentCode, increment);
+                currentCode = batchcode;
+                this.maxPalletNo = 0;
+              }
+            }
+          } else {
+            generateNewBatchCode = true;
+            batchcode = this.generateBatchCodes(currentCode, increment);
+            currentCode = batchcode;
+            this.maxPalletNo = 0;
+          }
+          for (let k = 0; k < element.length; k += 1) {
+            const element1 = element[k];
+            const location = 'L';
+            const generatedCode = generateNewBatchCode
+              ? `${yearDetails.code}${monthDetails.code}${location}${batchcode}` : `${batchcode}`;
+            element1.batchcode = {
+              barcode: generatedCode,
+              id: latestBatchCode._id,
+              update: generateNewBatchCode,
+            };
+            element1.binQuantity = 0;
+            element1.quantBinPer = 0;
+            element1.listOfPallets = [];
+            element1.updatedQuantity = (parseInt((element1.sumScanned.toFixed(0)), 10));
+            element1.sumScanned = (parseInt(element1.sumScanned, 10)
+              * (element1.bomquantity !== undefined || null
+                ? parseInt(element1.bomquantity, 10) : 1));
+            allGeneratedMBRecords.push(element1);
+          }
+          const minObject = element.reduce((min, obj) => (obj.updatedQuantity
+            < min.updatedQuantity ? obj : min), element[0]);
+          allDataToPush.push(minObject);
+        }
+        this.allDisplayRecords = allDataToPush;
+        if (this.allPreviousRecords && this.allPreviousRecords.length) {
+          this.allPreviousRecords = [...allGeneratedMBRecords];
+          this.allGenratedMBData = allGeneratedMBRecords;
+        } else {
+          this.allGenratedMBData = allGeneratedMBRecords;
+          this.allPreviousRecords = allGeneratedMBRecords;
+        }
+        this.validated = true;
+      }
+    },
+    batchNumbersHaveChanged(previousBatchNumbers, currentBatchNumbers) {
+      let newBatchRequired = false;
+      const batchMatched = currentBatchNumbers.filter((cb) => previousBatchNumbers.includes(cb));
+      if (batchMatched.length !== previousBatchNumbers.length) {
+        newBatchRequired = true;
+      }
+      return newBatchRequired;
+    },
+    generateBatchCodes(currentCode, increment) {
+      const code = this.incrementCode(currentCode, increment);
+      return code;
+    },
+    incrementCode(code, increment) {
+      // Convert the code to a number
+      let num = parseInt(code, 36);
+      // Increment the number
+      if (increment) {
+        num += 1;
+      }
+      // If the number exceeds ZZ, reset to AA
+      if ((num > parseInt('ZZ', 36)) || (this.newMonthStarted)) {
+        num = parseInt('AA', 36);
+      }
+      // Convert the incremented number back to a code
+      return num.toString(36).toUpperCase();
+    },
+    async assignScanCode() {
+      const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
+      if (isValidQRCode) {
+        if (this.selectedProductionOrder.batchtype === 'SB') {
+          this.fetching = true;
+          const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
+          const indexInArray1 = productionRecords.findIndex((obj1) => this.listOfAllParts
+            .some((obj2) => obj1.productionorderno === obj2.productionorderno
+            && obj1.fgcode === obj2.fgcode && obj1.materialrecieved === obj2.materialrecieved
+            && obj1.semifinishedbarcode === obj2.semifinishedbarcode && obj1.batchnumber
+            === obj2.batchnumber));
+          if (indexInArray1 !== -1) {
+            this.isValidQrCode = true;
+            this.barcodeData = productionRecords[indexInArray1];
+          } else {
+            this.isValidQrCode = false;
+          }
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          if (this.isValidQrCode) {
+            this.alert = {
+              show: true,
+              text: `${time}: Scanned QR Code ${this.scanQrCode} is valid.`,
+              type: 'success',
+            };
+          } else {
+            this.alert = {
+              show: true,
+              text: `${time}: Scanned QR Code ${this.scanQrCode} is invalid.`,
+              type: 'error',
+            };
+            this.$refs.scanQrCode.focus();
+          }
+          this.fetching = false;
+        } else {
+          this.fetching = true;
+          const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
+          const indexInArray1 = productionRecords.findIndex((obj1) => this.listOfAllParts
+            .some((obj2) => obj1.productionorderno === obj2.productionorderno
+            && obj1.fgcode === obj2.fgcode && obj1.materialrecieved === obj2.materialrecieved
+            && obj1.semifinishedbarcode === obj2.semifinishedbarcode && obj1.batchnumber
+            === obj2.batchnumber));
+          if (indexInArray1 !== 1) {
+            const findZeroIndex = this.materialTypeQuantity.findIndex((obj) => obj.sumProduced
+              === 0 && obj.materialdescription
+              === productionRecords[indexInArray1].materialdescription);
+            if (findZeroIndex >= 0) {
+              if (this.materialTypeQuantity[findZeroIndex].materialdescription
+                === productionRecords[indexInArray1].materialdescription) {
+                this.isValidQrCode = true;
+                this.barcodeData = productionRecords[indexInArray1];
+              } else if (this.previouPackagingRecords && this.previouPackagingRecords.length) {
+                const findPreviousRecord = this.previouPackagingRecords.findIndex((obj) => obj
+                  .productionorderno
+                  === productionRecords[indexInArray1].productionorderno && obj.materialdescription
+                  === productionRecords[indexInArray1].materialdescription && obj.batchnumber
+                  === productionRecords[indexInArray1].batchnumber);
+                if (findPreviousRecord >= 0) {
+                  this.isValidQrCode = true;
+                  this.barcodeData = productionRecords[indexInArray1];
+                } else {
+                  this.isValidQrCode = false;
+                }
+              }
+            } else if (this.previouPackagingRecords && this.previouPackagingRecords.length) {
+              const findPreviousRecord = this.previouPackagingRecords.findIndex((obj) => obj
+                .productionorderno
+                === productionRecords[indexInArray1].productionorderno && obj.materialdescription
+                === productionRecords[indexInArray1].materialdescription && obj.batchnumber
+                === productionRecords[indexInArray1].batchnumber);
+              if (findPreviousRecord >= 0) {
+                this.isValidQrCode = true;
+                this.barcodeData = productionRecords[indexInArray1];
+              } else {
+                this.isValidQrCode = false;
+              }
+            } else {
+              this.isValidQrCode = true;
+              this.barcodeData = productionRecords[indexInArray1];
+            }
+          }
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          if (this.isValidQrCode) {
+            this.alert = {
+              show: true,
+              text: `${time}: Scanned QR Code ${this.scanQrCode} is valid.`,
+              type: 'success',
+            };
+          } else {
+            this.alert = {
+              show: true,
+              text: `${time}: ${this.previouPackagingRecords && this.previouPackagingRecords.length
+                ? 'Please Scan Previous Batchnumber Bins.' : `Scanned QR Code ${this.scanQrCode} is invalid.`}`,
+              type: 'error',
+            };
+            this.$refs.scanQrCode.focus();
+          }
+          this.fetching = false;
+        }
+      } else {
+        this.isValidQrCode = false;
+        this.alert.show = false;
+      }
+    },
+    async clear() {
+      this.alert.show = false;
+      this.scanQrCode = '';
+      this.assemblyParts = [];
+      this.materialTypeQuantity = [];
+      this.allPartsData = [];
+      this.listOfAllParts = [];
+      this.scannedCount = 0;
+      this.generatedRecords = [];
+      this.finalBatches = [];
+      this.groupedMaterialDescriptions = [];
+      this.allDisplayRecords = [];
+      this.allGenratedMBData = [];
+      this.allPreviousRecords = [];
+      this.previouPackagingRecords = [];
+      this.allUniquePreviousRecords = [];
+      this.allScannedParts = [];
+      this.bomComponentData = [];
+      this.clearAllData();
+      await this.init();
+    },
+    openChildPopup() {
+      this.$refs.showQuantityRef.openDialog();
+    },
+    openBarcodePopup() {
+      this.$refs.showBarcodesRef.openDialog();
+    },
+    openTechnicalDetailPopup() {
+      this.$refs.showTechnicalDetailRef.openDialog();
+    },
+    openPreviewPopup() {
+      this.$refs.showPreview.openDialog();
+    },
+    closePopup() {
+      this.popupVisible = false;
+    },
+    clearAllData() {
+      this.$refs.showQuantityRef.clearData();
+    },
+    async add() {
+      this.loading = true;
+      if (this.isValidQrCode && this.barcodeData) {
+        const bomComponentKeys = this.bomComponentData;
+        const materialType = this.barcodeData.materialdescription;
+        // const bomQuantity = this.barcodeData.bomquantity;
+        this.barcodeData.operatorname = this.selectedOperator.operatorname;
+        this.barcodeData.operatorcode = this.selectedOperator.operatorcode;
+        const findMatrialIndex = this.materialTypeQuantity
+          .findIndex((obj) => obj.materialdescription
+          === materialType && obj.batchnumber === this.barcodeData.batchnumber);
+        if (findMatrialIndex >= 0) {
+          const sumproducedquantity = this.materialTypeQuantity[findMatrialIndex].sumProduced;
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          const findMaterialInList = this.assemblyParts.findIndex((obj) => obj.materialdescription
+            === this.barcodeData.materialdescription);
+          if (findMaterialInList >= 0) {
+            if (this.selectedProductionOrder.batchtype === 'MB') {
+              const findBatchInList = this.assemblyParts.findIndex((obj) => obj.batchnumber
+                === this.barcodeData.batchnumber);
+              if (findBatchInList >= 0) {
+                const findMaterialBatch = this.allScannedParts.findIndex((obj) => obj.batchnumber
+                  === this.barcodeData.batchnumber && obj.semifinishedbarcode
+                  === this.barcodeData.semifinishedbarcode);
+                if (findMaterialBatch < 0) {
+                  if (this.barcodeData.balancequantity <= sumproducedquantity
+                    && sumproducedquantity > 0 && this.barcodeData.balancequantity > 0) {
+                    this.materialTypeQuantity[findMatrialIndex].sumProduced
+                      -= this.barcodeData.balancequantity;
+                    this.materialTypeQuantity[findMatrialIndex].sumScanned
+                      += this.barcodeData.balancequantity;
+                    this.materialTypeQuantity[findMatrialIndex].sumConsumed
+                      += this.barcodeData.balancequantity;
+                    if (this.materialTypeQuantity[findMatrialIndex].sumProduced
+                      === 0) {
+                      this.materialTypeQuantity[findMatrialIndex].isComplete = true;
+                    }
+                    this.deleteRawFields(this.barcodeData);
+                    this.assemblyParts.push(this.materialTypeQuantity[findMatrialIndex]);
+                    this.allScannedParts.push(this.barcodeData);
+                    this.groupedMaterialDescriptions.push(this.barcodeData.materialdescription);
+                    this.scanQrCode = '';
+                    this.$refs.scanQrCode.focus();
+                  } else {
+                    this.alert = {
+                      show: true,
+                      text: `${time}: Qty consumed fully.`,
+                      type: 'error',
+                    };
+                  }
+                } else {
+                  this.alert = {
+                    show: true,
+                    text: `${time}: ${this.scanQrCode} is already scanned.`,
+                    type: 'error',
+                  };
+                }
+              } else {
+                this.alert = {
+                  show: true,
+                  text: `${time}: ${this.barcodeData.materialdescription} is already added.`,
+                  type: 'error',
+                };
+              }
+            } else {
+              const findMaterialBatch = this.allScannedParts.findIndex((obj) => obj.batchnumber
+                === this.barcodeData.batchnumber && obj.semifinishedbarcode
+                === this.barcodeData.semifinishedbarcode);
+              if (findMaterialBatch < 0) {
+                if (this.barcodeData.balancequantity <= sumproducedquantity
+                  && sumproducedquantity > 0 && this.barcodeData.balancequantity > 0) {
+                  this.materialTypeQuantity[findMatrialIndex].sumProduced
+                    -= this.barcodeData.balancequantity;
+                  this.materialTypeQuantity[findMatrialIndex].sumScanned
+                    += this.barcodeData.balancequantity;
+                  this.materialTypeQuantity[findMatrialIndex].sumConsumed
+                    += this.barcodeData.balancequantity;
+                  if (this.materialTypeQuantity[findMatrialIndex].sumProduced
+                    === 0) {
+                    this.materialTypeQuantity[findMatrialIndex].isComplete = true;
+                  }
+                  this.deleteRawFields(this.barcodeData);
+                  this.assemblyParts.push(this.materialTypeQuantity[findMatrialIndex]);
+                  this.allScannedParts.push(this.barcodeData);
+                  this.groupedMaterialDescriptions.push(this.barcodeData.materialdescription);
+                  this.scanQrCode = '';
+                  this.$refs.scanQrCode.focus();
+                } else {
+                  this.alert = {
+                    show: true,
+                    text: `${time}:  Qty consumed fully.`,
+                    type: 'error',
+                  };
+                }
+              } else {
+                this.alert = {
+                  show: true,
+                  text: `${time}: ${this.scanQrCode} is already added.`,
+                  type: 'error',
+                };
+              }
+            }
+          }
+          if (findMaterialInList === -1) {
+            if (this.barcodeData.balancequantity <= sumproducedquantity
+              && sumproducedquantity > 0 && this.barcodeData.balancequantity > 0) {
+              this.materialTypeQuantity[findMatrialIndex].sumProduced
+                -= this.barcodeData.balancequantity;
+              this.materialTypeQuantity[findMatrialIndex].sumScanned
+                += this.barcodeData.balancequantity;
+              this.materialTypeQuantity[findMatrialIndex].sumConsumed
+                += this.barcodeData.balancequantity;
+              if (this.materialTypeQuantity[findMatrialIndex].sumProduced
+                === 0) {
+                this.materialTypeQuantity[findMatrialIndex].isComplete = true;
+              }
+              this.deleteRawFields(this.barcodeData);
+              this.allScannedParts.push(this.barcodeData);
+              this.assemblyParts.push(this.materialTypeQuantity[findMatrialIndex]);
+              this.groupedMaterialDescriptions.push(this.barcodeData.materialdescription);
+              this.scanQrCode = '';
+              this.$refs.scanQrCode.focus();
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Qty consumed fully.`,
+                type: 'error',
+              };
+            }
+          }
+        }
+        // const capitalizedArray = this.groupedMaterialDescriptions
+        //   .map(this.capitalizeFirstLetterIfNeeded);
+        const allMatched = bomComponentKeys.every((desc) => this.groupedMaterialDescriptions
+          .includes(desc));
+        if (allMatched) {
+          this.submitted = true;
+        } else {
+          this.submitted = false;
+        }
+        // }
+      }
+      this.loading = false;
+    },
+    // capitalizeFirstLetterIfNeeded(string) {
+    //   if (string.charAt(0) === string.charAt(0).toLowerCase()) {
+    //     return string.charAt(0).toUpperCase() + string.slice(1);
+    //   }
+    //   return string;
+    // },
+    async submitData(allGeneratedData, batchType, modalDetails) {
+      if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
+        const listOfBarcodeData = [];
+        this.latestBarcodeData = [];
+        const packagingRecords = [];
+        const updateDataPayload = [];
+        const sapProductionRecords = [];
+        const { sequence } = this.machineDetails;
+        const nextMachines = await this.fetchNextMachine(sequence + 1);
+        // let currentScancount = 1;
+        const sumBalanceQuantity = modalDetails.reduce((accumulator, currentValue) => accumulator
+          + currentValue.updatedQuantity, 0);
+        for (let index = 0; index < allGeneratedData.length; index += 1) {
+          const element = allGeneratedData[index];
+          const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
+            === element.batchcode.barcode);
+          const bomQuantity = (element.bomquantity !== undefined || null
+            ? parseInt(element.bomquantity, 10) : 1);
+          if (findModalQuantity >= 0) {
+            const modelDetailsLength = modalDetails[findModalQuantity].listOfPallets.length;
+            for (let index2 = 0; index2 < modelDetailsLength; index2 += 1) {
+              const element1 = modalDetails[findModalQuantity].listOfPallets[index2];
+              const startNumber = index2 === 0 ? index2 + 1 : index2 + 1;
+              const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                producedquantity: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: batchType,
+                bomquantity: bomQuantity,
+                endTime: 0,
+                semifinishedbarcode: modalDetails[findModalQuantity].batchcode.barcode,
+                planstatus: 'notStarted',
+                balancequantity: (parseInt(element1.materialIssuedQuantity, 10)
+                  * bomQuantity),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: palletNo,
+              };
+              packagingRecords.push(payload);
+            }
+          }
+          element.updatedQuantity = (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
+            * bomQuantity);
+          const sapAllPayload = {
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            operation: '0110',
+            yeild: (parseInt(element.updatedQuantity, 10)),
+            materialnumber: element.materialnumber,
+            storagelocation: element.storagelocation,
+            batchnumber: element.batchnumber,
+            movementtype: '261',
+            entryquantity: (parseInt(element.updatedQuantity, 10)),
+            uom: 'EA',
+            plant: this.selectedProductionOrder.plant === null || undefined ? 0
+              : this.selectedProductionOrder.plant,
+          };
+          sapProductionRecords.push(sapAllPayload);
+        }
+        const remainingQuantity = [];
+        allGeneratedData.forEach((obj) => {
+          remainingQuantity.push({
+            [obj.materialdescription]: (parseInt(sumBalanceQuantity, 10)
+              * parseInt([obj.bomquantity], 10)),
+          });
+        });
+        const remainingToSubtract = Object.assign(...remainingQuantity, {});
+        for (let index1 = 0; index1 < this.allScannedParts.length; index1 += 1) {
+          const element = this.allScannedParts[index1];
+          const description = element.materialdescription;
+          if (remainingToSubtract[description] > 0 && element.balancequantity >= 0) {
+            if (element.balancequantity >= remainingToSubtract[description]) {
+              element.balancequantity -= remainingToSubtract[description];
+              element.producedquantity += remainingToSubtract[description];
+              remainingToSubtract[description] = 0;
+            } else {
+              element.producedquantity += element.balancequantity;
+              remainingToSubtract[description] -= element.balancequantity;
+              element.balancequantity = 0;
+            }
+          }
+        }
+        const updatedDataSub = [];
+        for (let l = 0; l < this.allScannedParts.length; l += 1) {
+          const element = this.allScannedParts[l];
+          const updatePayloadObject = {
+            id: element._id,
+            balancequantity: element.balancequantity,
+            producedquantity: element.producedquantity,
+          };
+          updatedDataSub.push(updatePayloadObject);
+        }
+        for (let i = 0; i < modalDetails.length; i += 1) {
+          const element = modalDetails[i];
+          for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
+            const element1 = element.listOfPallets[index2];
+            listOfBarcodeData.push({
+              binbarcode: element.batchcode.barcode,
+              productionorderno: this.selectedProductionOrder.productionorderno,
+              fgcode: this.selectedProductionOrder.fgcode,
+              fgquantity: this.selectedProductionOrder.fgquantity,
+              producedquantity: parseInt(element1.materialIssuedQuantity, 10),
+              fgdescription: this.fgdescription,
+            });
+          }
+          const sapFirstPayload = {
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            operation: '0110',
+            yeild: parseInt(element.updatedQuantity, 10),
+            materialnumber: this.selectedProductionOrder.fgcode,
+            storagelocation: element.storagelocation,
+            batchnumber: element.batchcode.barcode,
+            movementtype: '101',
+            entryquantity: parseInt(element.updatedQuantity, 10),
+            uom: 'EA',
+            plant: this.selectedProductionOrder.plant === null || undefined ? 0
+              : this.selectedProductionOrder.plant,
+          };
+          sapProductionRecords.push(sapFirstPayload);
+        }
+        for (let index = 0; index < this.listOfAllParts.length; index += 1) {
+          const element = this.listOfAllParts[index];
+          element.balancefgquantity -= parseInt(sumBalanceQuantity, 10);
+          element.producedfgquantity += parseInt(sumBalanceQuantity, 10);
+          const updatePayloadObject = {
+            id: element._id,
+            balancefgquantity: element.balancefgquantity,
+            producedfgquantity: element.producedfgquantity,
+          };
+          updateDataPayload.push(updatePayloadObject);
+        }
+        const lastIndex = modalDetails.length - 1;
+        const updatebarcodepayload = {
+          id: modalDetails[lastIndex].batchcode.id,
+          payload: {
+            latestbatchcode: modalDetails[lastIndex].batchcode.barcode,
+          },
+        };
+        let updateLatestBarcode = true;
+        if (allGeneratedData[0].batchcode.update) {
+          updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
+        }
+        if (packagingRecords && packagingRecords.length && updatebarcodepayload
+          && updateDataPayload && updatedDataSub && updateLatestBarcode && sapProductionRecords) {
+          const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
+          const createSAPRecords = await this.postSAPRecords(sapProductionRecords);
+          const createPackageRecord = await this.createBulkRecords(packagingRecords);
+          const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+          const time = formatDate(new Date(this.serverTime), 'HH:mm');
+          if (updateScannedAsemblyRecords
+            && createPackageRecord
+            && updateAsemblyRecords
+            && createSAPRecords) {
+            this.printDataOnSaveModule(listOfBarcodeData);
+            this.clear();
+            this.alert = {
+              show: true,
+              text: `${time}: Data saved successfully!`,
+              type: 'success',
+            };
+          } else {
+            this.alert = {
+              show: true,
+              text: `${time}: Data submission failed!`,
+              type: 'error',
+            };
+          }
+        }
+      }
+      // }
+    },
+    deleteRawFields(data) {
+      delete data.date;
+      delete data.elementName;
+      delete data.siteId;
+      delete data.year;
+      delete data.month;
+      delete data.week;
+      delete data.day;
+      delete data.hour;
+      delete data.shiftName;
+      delete data.isBreak;
+      delete data.breakName;
+      delete data.isHoliday;
+      delete data.holidayName;
+      delete data.shiftHour;
+      delete data.displayHour;
+      delete data.hourlyBreakTime;
+      delete data.hourlyAvailableTime;
+      delete data.shiftBreakTime;
+      delete data.shiftAvailableTime;
+      delete data.elementId;
+      delete data.customerId;
+      delete data.userId;
+      delete data.createdTimestamp;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      return data;
+    },
+    async submit() {
+      const uniqueArrayData = {};
+      this.assemblyParts.forEach((element) => {
+        const {
+          batchnumber,
+        } = element;
+        const key = `${batchnumber}`;
+        if (!uniqueArrayData[key]) {
+          uniqueArrayData[key] = {
+            ...element,
+          };
+        }
+      });
+      const uniqueArrayDataList = Object.values(uniqueArrayData);
+      this.allPartsData = uniqueArrayDataList;
+      this.createBatches();
+      this.submitted = false;
+      // }
+    },
+    submitAllData() {
+      this.openChildPopup();
+    },
+  },
+  watch: {
+    alert: {
+      immediate: true,
+      handler() {
+        if (this.alert.show) {
+          this.cardHeight = '142px';
+        } else {
+          this.cardHeight = '52x';
+        }
+      },
+    },
+    scanQrCode() {
+      this.assignScanCode();
+    },
+  },
+};
+</script>
+<style>
+.scrollable-table {
+  height: 260px; /* Adjust the height as needed */
+  overflow-y: auto;
+}
+</style>
