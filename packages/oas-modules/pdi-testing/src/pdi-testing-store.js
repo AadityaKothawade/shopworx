@@ -33,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'canmaster',
-          query: `?query=linename=="${payload.linename}"%26%26machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=canposition==1`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"%26%26isactive==true&sortquery=canposition==1`,
         },
         { root: true },
       );
@@ -54,7 +54,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${payload.machinename}"&sortquery=createdTimestamp==1`,
+          query: `?query=machinename=="${payload.machinename}"&sortquery=position==1`,
         },
         { root: true },
       );
@@ -131,22 +131,6 @@ export default ({
         'element/postBulkRecords',
         {
           elementName: 'pditesting',
-          payload,
-        },
-        { root: true },
-      );
-      if (records) {
-        commit('setLoading', false);
-        return true;
-      }
-      commit('setLoading', false);
-      return false;
-    },
-    savePDICanMaster: async ({ dispatch, commit }, { payload }) => {
-      const records = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'cantestresult',
           payload,
         },
         { root: true },
@@ -246,7 +230,7 @@ export default ({
       return created;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -254,7 +238,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -277,16 +261,33 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pditesting',
-          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${plan.machinename}"%26%26batterypackbarcode=="${batterypackbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       if (records.length) {
         commit('setLoading', false);
-        return true;
+        return records[0];
       }
       commit('setLoading', false);
       return false;
+    },
+    fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedefination',
+          query: `?query=customer=="${customer}"%26%26barcodetype=="Pack"%26%26name=="packno"&sortquery=position==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records[0].size;
+      }
+      commit('setLoading', false);
+      return 0;
     },
   },
 });

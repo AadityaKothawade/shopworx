@@ -15,7 +15,7 @@
               outlined dense>
             </v-text-field>
             <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>{{ plan.moduledescription }}</strong></pre>
+            <pre><strong>{{ model }}</strong></pre>
             <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
                   {{ $t('startNewCycle') }}
                 </v-btn>
@@ -109,6 +109,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CanTest from './CanTesting.vue';
@@ -129,6 +130,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       linename: null,
       batterypackbarcode: '',
       canMasterData: {},
@@ -185,19 +187,14 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchPdiCanMasters(this.plan);
-      await this.fetchPdiCheckMasters(this.plan);
-      this.resetCheckList();
-      this.resetVisualCheck();
-      this.PDICanMaster = this.pdiCanMaster;
-      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
-      [this.selectedItem] = this.moduleList;
     } else {
       this.dialog = true;
     }
@@ -205,13 +202,25 @@ export default {
   computed: {
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
-      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
+      'fetchPdiPrintingData', 'saveBulkRecords', 'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed',
+      'fetchBarcodeDefination']),
     ...mapMutations('helper', ['setAlert']),
+    async fetchMaster(model) {
+      await this.fetchPdiCanMasters({ machinename: this.machinename, model });
+      await this.fetchPdiCheckMasters({ machinename: this.machinename, model });
+      this.resetCheckList();
+      this.resetVisualCheck();
+      this.PDICanMaster = this.pdiCanMaster;
+      this.canMasterData = await this.setCanMasterData(this.pdiCanMaster);
+      [this.selectedItem] = this.moduleList;
+    },
     handleStationClick(item) {
       this.selectedItem = item;
     },
@@ -219,14 +228,26 @@ export default {
       this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
-      const allLines = input.split('\n');
-      const lines = allLines.slice(2);
-      const header = lines[0].split(',');
-      const output = lines.slice(1).map((line) => {
-        const fields = line.split(',');
-        return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
-      });
-      this.validateAndUploadFileData(output, uploadedFile, selectedCanId);
+      if (selectedCanId === 'PS') {
+        const allLines = input.split('\n');
+        // considered data from 4th row for pyroswitch
+        const lines = allLines.slice(3);
+        const header = lines[0].split(',');
+        const output = lines.slice(1).map((line) => {
+          const fields = line.split(',');
+          return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+        });
+        this.validateAndUploadFileData(output, uploadedFile, selectedCanId, true);
+      } else {
+        const allLines = input.split('\n');
+        const lines = allLines.slice(2);
+        const header = lines[0].split(',');
+        const output = lines.slice(1).map((line) => {
+          const fields = line.split(',');
+          return Object.fromEntries(header.map((h, i) => [h, fields[i]]));
+        });
+        this.validateAndUploadFileData(output, uploadedFile, selectedCanId);
+      }
     },
     handleFileImport(uploadedFile, selectedCanId) {
       const file = uploadedFile.target.files[0];
@@ -248,11 +269,11 @@ export default {
             statusVal = value.remark ? 'OK' : 'NG';
           }
           payload.push({
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
@@ -266,20 +287,29 @@ export default {
             remark: value.remark,
             inputtype: value.inputtype,
             group: value.group,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           });
         });
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         const canResultObj = [{
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           linename: this.plan.linename,
           assetid: this.plan.assetid,
           batterypackbarcode: this.batterypackbarcode,
           qualityresult: status ? 'OK' : 'NOTOK',
           timestamp: now,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         }];
         this.visualCheckListParam = payload;
         await this.saveCANResult(canResultObj);
@@ -304,6 +334,12 @@ export default {
       this.pdiVisualCheckMaster.forEach((value, index) => {
         if (!this.assetid) {
           this.assetid = value.assetid;
+        }
+        value.remark = false;
+        if (value.inputtype === 'Radio') {
+          value.remark = true;
+        } else {
+          value.remark = '';
         }
         this.PDIVisualCheckMaster.push({
           ...{
@@ -333,11 +369,11 @@ export default {
       const payload = [];
       this.PDICheckListMaster.forEach((value) => {
         payload.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
@@ -348,6 +384,8 @@ export default {
           checkLogMethod: value.standards,
           inputtype: value.inputtype,
           group: value.group,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       const apiStatus = await this.savePDICheckMaster({ payload });
@@ -364,15 +402,17 @@ export default {
       ngtrackers.forEach((value) => {
         payload.push({
           ...{
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
             planid: this.plan.planid,
             lineplanid: this.plan.lineplanid,
-            customer: this.plan.customer,
-            model: this.plan.model,
-            variant: this.plan.variant,
             machinename: this.plan.machinename,
             assetid: this.plan.assetid,
             linename: this.plan.linename,
             batterypackbarcode: this.batterypackbarcode,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
           },
           ...value,
         });
@@ -387,7 +427,7 @@ export default {
       }
       return apiStatus;
     },
-    async validateAndUploadFileData(fileData, uploadedFile, selectedCanId) {
+    async validateAndUploadFileData(fileData, uploadedFile, selectedCanId, isPyro) {
       const file = uploadedFile.target.files[0];
       const canData = this.canMasterData[selectedCanId];
       const fileName = file.name.split('.')[0];
@@ -397,11 +437,20 @@ export default {
         }
         this.isEnableSave = true;
         const uploadData = {};
-        for (let index = 0; index < fileData.length; index += 1) {
-          const currentRow = fileData[index];
-          uploadData[currentRow.Name] = {};
-          uploadData[currentRow.Name].value = currentRow['Physical value'];
-          uploadData[currentRow.Name].description = currentRow.Description;
+        if (isPyro) {
+          const currentRow = fileData[0];
+          const key = 'CH1';
+          const valKey = 'Pyro Switch';
+          uploadData[valKey] = {};
+          uploadData[valKey].value = currentRow[key];
+          uploadData[valKey].description = currentRow[key] === 1 ? 'Fault' : 'No Fault';
+        } else {
+          for (let index = 0; index < fileData.length; index += 1) {
+            const currentRow = fileData[index];
+            uploadData[currentRow.Name] = {};
+            uploadData[currentRow.Name].value = currentRow['Physical value'];
+            uploadData[currentRow.Name].description = currentRow.Description;
+          }
         }
         const updatedCanMasterList = [];
         let isPassed = true;
@@ -492,17 +541,20 @@ export default {
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
             if (!isResultWritten && !tempCANResult.canresult) {
               const canResultObj = [{
+                customer: this.previousMachineStatus.customer,
+                model: this.previousMachineStatus.model,
+                variant: this.previousMachineStatus.variant,
                 planid: this.plan.planid,
                 lineplanid: this.plan.lineplanid,
-                customer: this.plan.customer,
-                model: this.plan.model,
-                variant: this.plan.variant,
                 machinename: this.plan.machinename,
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
                 batterypackbarcode: this.batterypackbarcode,
+                packbarcode: this.getPackBarcode(this.batterypackbarcode),
                 qualityresult: this.finalCANResult,
                 timestamp: now,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
               }];
               isResultWritten = true;
               this.saveCANResult(canResultObj);
@@ -517,20 +569,25 @@ export default {
         });
       }
     },
+    getPackBarcode(batteryPackBarCode = '') {
+      const size = -this.packbarcodeSize || -6;
+      return batteryPackBarCode.slice(size);
+    },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
       const now = new Date().getTime();
       value.forEach((item) => {
         payloadList.push({
+          customer: this.previousMachineStatus.customer,
+          model: this.previousMachineStatus.model,
+          variant: this.previousMachineStatus.variant,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -540,10 +597,13 @@ export default {
           minvalue: item.minvalue,
           maxvalue: item.maxvalue,
           status: item.isValid ? 'OK' : 'NG',
+          qualityresult: canStatusMap ? 'OK' : 'NOTOK',
           canresult: canStatusMap ? 'CAN Test Pass' : 'CAN Test Failed',
           canfileid: this.fileData.id,
           cannumber: item.cannumber,
           timestamp: now,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
         });
       });
       return { canparameters: payloadList, canresult: canStatusMap };
@@ -603,9 +663,9 @@ export default {
     async printData() {
       this.printCheckListData = [];
       let count = 0;
-      this.modelName = this.plan.model;
+      this.modelName = this.previousMachineStatus.model;
       this.dateTime = '';
-      await this.fetchPdiPrintMaster(this.plan);
+      await this.fetchPdiPrintMaster(this.previousMachineStatus);
       const data = this.pdiPrintSequenceMaster;
       this.printCheckListData = data;
       const tempParamCount = Object.keys(this.pdiPrintElementMaster).length;
@@ -614,7 +674,8 @@ export default {
         const recode = await this.fetchPdiPrintingData({
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
-          dayThreshold: 15,
+          startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
+          packbarcode: this.getPackBarcode(this.batterypackbarcode),
         });
         tempCount += 1;
         if (recode) {
@@ -685,17 +746,25 @@ export default {
       [this.selectedItem] = this.moduleList;
     },
     async verifyBarcode() {
+      this.model = '';
+      this.startTime = new Date().valueOf();
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       await this.checkPreviousMachineStatus({
         elementName: elementname,
         machinename: previousmachinename,
         key: barcodekey,
         barcode: this.batterypackbarcode,
+        startdate,
       });
       if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
         // TODO on barcode scan logic
+        const customer = this.previousMachineStatus.customer || this.plan.customer;
+        this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
+        await this.fetchMaster(this.previousMachineStatus.model);
+        this.model = this.previousMachineStatus.model;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
@@ -711,7 +780,7 @@ export default {
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
       });
-      if (res) {
+      if (res && res.qualityresult === 'OK') {
         this.setAlert({
           show: true,
           type: 'error',

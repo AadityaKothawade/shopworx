@@ -37,7 +37,7 @@
           </div>
           <v-data-table
             :items="machineData.production"
-            :headers="headers"
+            :headers="productionHeaders"
             disable-pagination
             hide-default-footer
           >
@@ -139,11 +139,48 @@ export default {
     ...mapState('productionLog', [
       'loading',
       'error',
+      'assetId',
     ]),
+    ...mapState('webApp', ['appSchema', 'activeAppId']),
     ...mapGetters('productionLog', ['production']),
+    productionHeaders() {
+      let headers = [];
+      const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
+      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionHeaders
+        && schemaDetails[0].productionHeaders.length) {
+        headers = schemaDetails[0].productionHeaders.filter((item) => item.display);
+      } else {
+        headers = [
+          { text: 'Plan', value: 'planid', display: true },
+          {
+            text: 'Part',
+            value: 'partname',
+            width: '25%',
+            display: true,
+          },
+          { text: 'Production start', value: 'firstcycle', display: true },
+          { text: 'Production end', value: 'lastcycle', display: true },
+          { text: 'Produced', value: 'produced', display: true },
+          { text: 'Accepted', value: 'accepted', display: true },
+          { text: 'Rejected', value: 'rejected', display: true },
+          { text: 'Rework', value: 'rework', display: true },
+          { text: 'Scrap (In Kg)', value: 'scrap', display: true },
+        ];
+        const updatedAppSchema = [...this.appSchema];
+        const payload = {
+          assetId: this.assetId,
+          productionHeaders: headers,
+        };
+        updatedAppSchema.push(payload);
+        this.updateAppSchema({ appSchema: updatedAppSchema, saveForAll: true });
+      }
+      return headers;
+    },
   },
   methods: {
     ...mapActions('productionLog', ['fetchProductionList']),
+    ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
+
   },
   created() {
     this.fetchProductionList();

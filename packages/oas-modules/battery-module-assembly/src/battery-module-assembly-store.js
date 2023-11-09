@@ -10,6 +10,7 @@ export default ({
     planning: {},
     previousMachineStatus: {},
     sopImages: [],
+    packBarcode: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -17,16 +18,17 @@ export default ({
     setPlanning: set('planning'),
     setPreviousMachineStatus: set('previousMachineStatus'),
     setSOPImages: set('sopImages'),
+    setPackBarcode: set('packBarcode'),
   },
   actions: {
-    fetchTorqueData: async ({ dispatch, commit }, payload) => {
+    fetchTorqueData: async ({ dispatch, commit }, { plan, modulename }) => {
       commit('setLoading', true);
       commit('setTorqueData', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'torquemaster',
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${plan.machinename}"%26%26model=="${plan.model}"%26%26modulename=="${modulename}"`,
         },
         { root: true },
       );
@@ -84,7 +86,7 @@ export default ({
       return created;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -92,13 +94,13 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
       let result = { qualityresult: false };
       if (records && records.length) {
-        if (records[0].qualityresult === 'OK' || records[0].qualityresult === 'BYPASS') {
+        if (records[0].qualityresult === 'OK' || records[0].status === 'complete' || records[0].status === 'inProgress' || records[0].qualityresult === 'BYPASS') {
           result = { ...records[0], ...result };
           result.qualityresult = true;
         }
@@ -107,6 +109,26 @@ export default ({
         return true;
       }
       commit('setPreviousMachineStatus', result);
+      commit('setLoading', false);
+      return false;
+    },
+    fetchPackBarcode: async ({ dispatch, commit }, modulebarcode) => {
+      commit('setLoading', true);
+      commit('setPackBarcode', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query: `?query=modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setPackBarcode', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setPackBarcode', {});
       commit('setLoading', false);
       return false;
     },

@@ -67,7 +67,11 @@ export default {
   computed: {
     ...mapState('sopDashboard', ['selectedStation', 'stations', 'selectedLine']),
     queries() {
-      return this.$route.query;
+      const locationurl = window.location.href;
+      // eslint-disable-next-line
+      const [hash, query] = locationurl.split('#')[1].split('?');
+      const obj = Object.fromEntries(new URLSearchParams(query));
+      return obj;
     },
     line: {
       get() {
@@ -108,19 +112,22 @@ export default {
     setStation(station) {
       const query = {
         ...this.queries,
+        line: this.selectedLine,
         station,
       };
+      this.setSelectedLine(this.selectedLine);
       this.setSelectedStation(station);
-      this.$router.replace({ query });
+      this.$router.push({ query });
     },
     setLine(line) {
       const query = {
         ...this.queries,
         line,
+        station: this.selectedStation,
       };
-      this.selectedLine = line;
       this.setSelectedLine(line);
-      this.$router.replace({ query });
+      this.setSelectedStation(this.selectedStation);
+      this.$router.push({ query });
       this.filterStationList();
     },
     getLines() {

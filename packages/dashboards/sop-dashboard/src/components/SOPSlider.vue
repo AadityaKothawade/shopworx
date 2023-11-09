@@ -9,7 +9,7 @@
         style="height: 100%"
         v-for="sop in station.sops"
       >
-        <div :style="`height: ${((90/100) * height) - 20}px;`">
+        <div :style="`height: ${((90/100) * height) - 15}px;`">
           <div
             id="pdf"
             style="height: 100%;"
@@ -46,7 +46,7 @@
     </v-window>
   </div>
   <div
-    :style="`height: ${((90/100) * height) - 20}px;`"
+    :style="`height: ${((90/100) * height) - 15}px;`"
     class="d-flex justify-center align-center headline"
     v-else
   >

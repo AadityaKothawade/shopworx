@@ -9,18 +9,18 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12" md="12" sm="12">
-                <span><strong>{{ $t('moduleBarCode') }}</strong></span>
+                <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
                 outlined dense v-model="modulebarcode"
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
               <v-img max-height="120" max-width="200" class="mb-5"
-                src="./../../public/sop_diagram.png"></v-img>
+                :src="sopList.url"></v-img>
             </v-row>
           </v-col>
           <v-col cols="12" md="10" sm="8"
@@ -59,6 +59,7 @@ import {
   mapMutations,
 } from 'vuex';
 
+import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './VoltageIRTestingTable.vue';
@@ -74,6 +75,7 @@ export default {
   },
   data() {
     return {
+      model: '',
       moduleData: [],
       moduleCheckPointdata: [],
       moduleList: [],
@@ -87,12 +89,17 @@ export default {
       dialog: false,
       isConnectedToDevice: false,
       dayThreshold: 10,
+      checkPointRange: {},
+      sopList: {},
+      isLoad: false,
     };
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -110,7 +117,7 @@ export default {
             return;
           }
           this.isConnectedToDevice = true;
-          if (!this.isComplete || this.changeValueIndex !== null) {
+          if (this.modulebarcode && (!this.isComplete || this.changeValueIndex !== null)) {
             const today = new Date();
             let month = today.getMonth() + 1;
             month = month < 10 ? `0${month}` : month;
@@ -118,15 +125,46 @@ export default {
             date = date < 10 ? `0${date}` : date;
             const dateStr = `${today.getFullYear()}-${month}-${date} `;
             const timeStr = `${today.getHours()}:${today.getMinutes()}:${today.getSeconds()}`;
-            const voltageStatus = (data.voltage >= this.selectedModuleItem.virminvoltage
-            && data.voltage < this.selectedModuleItem.virmaxvoltage)
-              ? ConstantString.OK : ConstantString.NOTOK;
+            let voltDiff = 0;
+            let resisDiff = 0;
+            let minresistance = 0;
+            let maxresistance = 0;
+            let minvoltage = 0;
+            let maxvoltage = 0;
+            let voltageStatus = ConstantString.NOTOK;
+            if (this.moduleCheckPointdata.length === 0) {
+              // All station checkpoint
+              const moduleData = this.selectedModuleItem;
+              minvoltage = moduleData.virminvoltage;
+              /**
+              voltDiff = moduleData.virmaxvoltage - moduleData.virminvoltage;
+              resisDiff = moduleData.maxresistance - moduleData.minresistance;
+              minresistance = moduleData.minresistance - voltDiff;
+              maxresistance = moduleData.maxresistance + voltDiff;
+              minvoltage = moduleData.virminvoltage - voltDiff;
+              maxvoltage = moduleData.virmaxvoltage + voltDiff;
+               */
+              voltageStatus = (data.voltage >= moduleData.virminvoltage)
+                ? ConstantString.OK : ConstantString.NOTOK;
+            } else {
+              // individual checkpoint
+              voltDiff = this.checkPointRange.maxvoltage - this.checkPointRange.minvoltage;
+              resisDiff = this.checkPointRange.maxresistance - this.checkPointRange.minresistance;
+              minresistance = this.checkPointRange.minresistance - voltDiff;
+              maxresistance = this.checkPointRange.maxresistance + voltDiff;
+              minvoltage = this.checkPointRange.minvoltage - voltDiff;
+              maxvoltage = this.checkPointRange.maxvoltage + voltDiff;
+              voltageStatus = (data.voltage >= minvoltage
+                && data.voltage < maxvoltage && data.resistance >= minresistance
+                && data.resistance < maxresistance)
+                ? ConstantString.OK : ConstantString.NOTOK;
+            }
             const tempCheckPointData = {
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
-              customer: this.plan.customer,
-              model: this.plan.model,
-              variant: this.plan.variant,
+              customer: this.cellScanningBarcodeData.customer,
+              model: this.cellScanningBarcodeData.model,
+              variant: this.cellScanningBarcodeData.variant,
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
@@ -135,10 +173,16 @@ export default {
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
+              minvoltage: minvoltage + voltDiff,
+              maxvoltage: maxvoltage - voltDiff,
+              minresistance: minresistance + resisDiff,
+              maxresistance: maxresistance - resisDiff,
               datetime: dateStr + timeStr,
               checkpointnumber: this.moduleCheckPointdata.length + 1,
               modulename: this.selectedModuleItem.modulename,
               moduleorder: this.selectedModuleItem.moduleorder,
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
             };
             if (this.changeValueIndex !== null) {
               this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
@@ -171,17 +215,19 @@ export default {
     }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'moduleCheckPointList', 'moduleBarCode',
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode',
       'planning', 'moduleStatusList', 'previousMachineStatus']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('voltageIRTesting', ['fetchModuleCheckPointList', 'saveAllCheckPointData',
+    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
       'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
-      'checkPreviousMachineStatus']),
+      'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     getData() {
       this.moduleList = [];
-      this.moduleCheckPointList.forEach((element, i) => {
+      this.packCheckPoint.forEach((element, i) => {
         this.moduleList.push({
           ...{ index: i },
           ...element,
@@ -197,35 +243,60 @@ export default {
       }
     },
     async verifyBarcode() {
+      this.model = '';
+      this.startTime = new Date().valueOf();
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.modulebarcode,
-        fromdate: this.getFromDate(),
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        await this.fetchModuleCheckPointList({
-          linename: this.previousMachineStatus.linename,
-          customer: this.previousMachineStatus.customer,
-          variant: this.previousMachineStatus.variant,
+      } = this.helperMachine;
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.modulebarcode,
+          startdate,
         });
-        this.getData();
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          this.fetchSOPImages({
+            machinename: this.machinename,
+            model: this.previousMachineStatus.model,
+          });
+          const gearDetails = await this.fetchModuleGear(this.modulebarcode);
+          this.cellScanningBarcodeData = gearDetails;
+          this.checkPointRange = {};
+          this.checkPointRange = await this.fetchGearRangeMaster({
+            customer: gearDetails.customer, gear: gearDetails.gear,
+          });
+          this.model = this.previousMachineStatus.model;
+          await this.fetchPackCheckPoint({
+            linename: this.previousMachineStatus.linename,
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            modulename: gearDetails.modulename,
+          });
+          this.getData();
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
+          });
+        }
       } else {
-        this.isPreviousMachineOk = '';
+        console.log('Previous Station not defined in master');
         this.setAlert({
           show: true,
           type: 'error',
-          message: `Module barcode is invalid or process before ${this.dayThreshold} days in previous machine ${previousmachinename}`,
+          message: 'Please define previous machine details in machine master',
         });
       }
     },
     async saveData() {
       if (this.isComplete) {
         let isAllStatusOK = true;
+        let isQualityResult = 'OK';
         for (let i = 0; i < this.moduleCheckPointdata.length; i += 1) {
           if (this.moduleCheckPointdata[i].status !== 'OK') {
             isAllStatusOK = false;
@@ -233,51 +304,87 @@ export default {
           }
         }
         if (!isAllStatusOK) {
+          isQualityResult = 'NOTOK';
           if (await this.$root.$confirm.open(
             'Alert',
             'Are you sure you want to save checkpoint data',
           )) {
-            this.moduleData.push({
-              moduleName: this.selectedModuleItem.modulename,
-              checkPointData: this.moduleCheckPointdata,
-            });
             this.disabledSaveButton = true;
             this.modulebarcode = '';
           }
         } else {
-          this.moduleData.push({
-            moduleName: this.selectedModuleItem.modulename,
-            checkPointData: this.moduleCheckPointdata,
-          });
           this.disabledSaveButton = true;
           this.modulebarcode = '';
         }
-        if (this.moduleData.length === this.moduleList.length) {
-          let payload = [];
-          for (let i = 0; i < this.moduleData.length; i += 1) {
-            payload = [
-              ...payload,
-              ...this.moduleData[i].checkPointData,
-            ];
-          }
-          const response = await this.saveAllCheckPointData(payload);
-          if (response) {
-            this.moduleCheckPointdata = [];
-            this.selectedModuleItem = {};
-            this.packbarcode = '';
-            this.setAlert({
-              show: true,
-              type: 'success',
-              message: 'Successfully data update',
-            });
-          } else {
-            this.setAlert({
-              show: true,
-              type: 'error',
-              message: response.error,
-            });
-          }
+        let payload = [];
+        payload = this.moduleCheckPointdata;
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
+        payload.starttime = this.startTime;
+        payload.endtime = this.endTime;
+        payload.duration = duration;
+        await this.saveModuleResult(isQualityResult);
+        const response = await this.saveAllCheckPointData(payload);
+        if (response) {
+          this.moduleCheckPointdata = [];
+          this.selectedModuleItem = {};
+          this.packbarcode = '';
+          this.setAlert({
+            show: true,
+            type: 'success',
+            message: 'Successfully data saved',
+          });
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: response.error,
+          });
         }
+      }
+    },
+    async saveModuleResult(qualityresult) {
+      const payload = {
+        model: this.cellScanningBarcodeData.model,
+        variant: this.cellScanningBarcodeData.variant,
+        customer: this.cellScanningBarcodeData.customer,
+        planid: this.plan.planid,
+        lineplanid: this.plan.lineplanid,
+        assetid: this.plan.assetid,
+        linename: this.plan.linename,
+        qualityresult,
+      };
+      const response = await this.saveBulkRecords({ payload, elementName: 'voltageresistance' });
+      if (response) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'Successfully data saved',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: response.error,
+        });
+      }
+    },
+    async fetchSOPImages(payload) {
+      this.sopList = {};
+      await this.fetchSOPLink(payload);
+      const sops = [];
+      if (this.sopImages.length) {
+        await Promise.all(this.sopImages.map(async (d) => {
+          const result = await this.getImage(d.downloadlink);
+          const obj = {
+            url: result,
+            extension: d.extension,
+          };
+          sops.push(obj);
+        }));
+      }
+      if (sops.length) {
+        [this.sopList] = sops;
       }
     },
     async getModule() {
@@ -290,7 +397,7 @@ export default {
         });
         return;
       }
-      await this.fetchModuleCheckPointList({
+      await this.fetchPackCheckPoint({
         linename: this.moduleBarCode.linename,
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
@@ -303,7 +410,7 @@ export default {
           packbarcodeVal: this.moduleBarCode.packbarcode,
         });
         const invalidModuleList = [];
-        this.moduleCheckPointList.forEach((module) => {
+        this.packCheckPoint.forEach((module) => {
           this.moduleStatusList.forEach((_module) => {
             if (module.modulename === _module.modulename
             && _module.status === 'inProgress') {

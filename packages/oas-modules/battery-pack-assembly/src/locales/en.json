@@ -1,7 +1,8 @@
 {
-  "batteryPackAssemblyStn1": "Battery Pack Assembly Stn-1",
+  "batteryPackAssemblyStn1": "Battery Pack Assembly 3",
   "packBarcode": "Pack Barcode",
   "batteryPack": "Battery Pack",
+  "modulebarcode": "Module Barcode",
   "type": "type",
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",

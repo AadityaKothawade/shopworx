@@ -64,6 +64,8 @@
     }
   },
   "success": {
+    "STATUS_UPDATE": "Status udpated successfully!",
+    "CREATE_CONCERN": "Concern created successfully!",
     "OTP_SENT": "One time password sent on registered email/phone.",
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
@@ -105,6 +107,8 @@
     "DATA_ROLLBACK": "Data rollback successfully."
   },
   "error": {
+    "ERROR_UPDATE": "Error while updating status, please retry.",
+    "ERROR_CONCERN": "Error while creating concern, please retry.",
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
@@ -301,8 +305,10 @@
     "eolTesting": "EOL Testing",
     "pdiTesting": "PDI Testing",
     "altTesting": "ALT Testing",
+    "concernList": "Concern List",
     "utmTesting": "UTM Testing",
     "altPhotoApp": "ALT Photo App",
+    "batteryPackModulelinking": "Battery Pack ModuleLinking",
     "batteryPackAssembly": "Battery Pack Assembly",
     "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
     "batteryModuleAssembly": "Battery Module Assembly",
@@ -314,7 +320,7 @@
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
     "bomDisplay": "BOM",
-    "delayObservation": "Delay Observation",
+    "delayObservation": "SQDIP Observation",
     "missingSerialNumber": "Missing Serial Number",
     "productionStore": "Production Store",
     "productionDelux": "Production",
@@ -333,7 +339,7 @@
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
-    "assemblyProduction": "Assembly Production",
+    "assemblyProduction": "Production Plan",
     "checklist": "Checklist",
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",

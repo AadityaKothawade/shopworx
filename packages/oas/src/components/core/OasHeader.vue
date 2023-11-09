@@ -70,6 +70,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['extendedHeader', 'isContextSet', 'assetKey']),
+    ...mapState('user', ['customerLogoURL']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText']),
     ...mapMutations('helper', ['setCustomerLogo']),
     logoName() {
@@ -81,16 +82,13 @@ export default {
   methods: {
     ...mapActions('file', ['downloadMedia']),
     async getCustomerLogo() {
-      try {
-        const url = '/server/downloadfile/image/customerlogo/png';
-        const success = await this.downloadMedia(url);
+      if (this.customerLogoURL && this.customerLogoURL !== '') {
+        const success = await this.downloadMedia(this.customerLogoURL);
         if (success) {
           this.customerLogo = window.URL.createObjectURL(success);
           this.setCustomerLogo(this.customerLogo);
-          // console.log(window.URL.createObjectURL(success));
+          console.log(window.URL.createObjectURL(success));
         }
-      } catch (e) {
-        console.log('No customer logo found');
       }
     },
   },

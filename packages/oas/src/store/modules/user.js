@@ -12,6 +12,7 @@ export default ({
     myDevices: [],
     licenses: [],
     isDeviceElemAvailable: false,
+    customerLogoURL: null,
   },
   mutations: {
     setMe: set('me'),
@@ -22,6 +23,7 @@ export default ({
     setMyDevices: set('myDevices'),
     setLicenses: set('licenses'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
+    setCustomerLogoURL: set('customerLogoURL'),
   },
   actions: {
     getMe: async ({ commit }) => {
@@ -31,6 +33,10 @@ export default ({
           commit('setMe', data.results);
           const customerId = data.results.customer.id;
           const siteId = data.results.activeSiteId;
+          const customerLogoURL = data.results.site.find((s) => s.id === siteId).siteIconUrl;
+          if (customerLogoURL && customerLogoURL !== '') {
+            commit('setCustomerLogoURL', customerLogoURL);
+          }
           const userState = data.results.user.userState.toUpperCase().trim();
           commit('setActiveSite', siteId);
           commit('setUserState', userState);

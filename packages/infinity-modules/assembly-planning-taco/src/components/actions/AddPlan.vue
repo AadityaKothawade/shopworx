@@ -14,22 +14,8 @@
                     <v-autocomplete
                       clearable
                       filled
-                      :label="$t('assemblyPlanningTaco.companyCode')"
-                      :items="companyCodeList"
-                      item-text="companycode"
-                      item-value="companycode"
-                      :loading="companyCodeLoading"
-                      v-model="selectedCompanyCode"
-                      return-object
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
                       :label="$t('assemblyPlanningTaco.plantCode')"
                       :items="plantCodeList"
-                      :disabled="saving || !selectedCompanyCode"
                       :loading="fetchingPlantCode"
                       item-text="plantcode"
                       item-value="plantcode"
@@ -49,8 +35,6 @@
                       v-model="selectedBatteryType"
                     ></v-autocomplete>
                   </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -64,6 +48,8 @@
                       @change="fetchPartByModel"
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -83,7 +69,7 @@
                       clearable
                       filled
                       :label="$t('assemblyPlanningTaco.customer')"
-                      :items="customerList"
+                      :items="uniqueCustomerList"
                       item-text="customer"
                       item-value="customer"
                       :disabled="saving || !selectedVariant"
@@ -91,8 +77,6 @@
                       @change="filterLine"
                     ></v-autocomplete>
                   </v-col>
-                </v-row>
-                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -106,6 +90,8 @@
                       return-object
                     ></v-autocomplete>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col cols="12" sm="4">
                     <v-autocomplete
                       clearable
@@ -385,7 +371,7 @@ export default {
       plantCodeList: [],
       companyCodeList: [],
       stageCodeList: [],
-      customerList: [],
+      uniqueCustomerList: [],
       lineList: [],
       partList: [],
       partMatrixList: [],
@@ -414,7 +400,7 @@ export default {
       return this.parts;
     },
     customers() {
-      return this.customerList;
+      return this.uniqueCustomerList;
     },
     estimatedEndDisplay() {
       let res = '';
@@ -544,7 +530,7 @@ export default {
       this.selectedLine = null;
       this.selectedPart = null;
       if (this.selectedVariant) {
-        this.customerList = this.variantList
+        this.uniqueCustomerList = this.variantList
           .filter((variant) => variant.variant === this.selectedVariant);
       }
     },
@@ -653,6 +639,9 @@ export default {
       //   return acc;
       // }, {});
       const payload = [];
+      let customerDetailInfo = this.customerList
+        .filter((item) => item.customername === this.selectedCustomer);
+      customerDetailInfo = this.deleteRawKeys(customerDetailInfo[0]);
       // eslint-disable-next-line
       for (let i = 0; i < this.selectedMatrix.length; i += 1) {
         const obj = {
@@ -670,8 +659,8 @@ export default {
           trial: this.plan.trial,
           sortindex: this.plan.sortindex,
           status: this.plan.status,
-          companycode: this.selectedCompanyCode.companycode,
-          companymodulecode: this.selectedCompanyCode.companymodulecode,
+          companycode: this.selectedMatrix[i].companycode,
+          companymodulecode: this.selectedMatrix[i].companymodulecode,
           plantcode: this.selectedPlantCode,
           batterytypedescription: this.selectedBatteryType,
           model: this.selectedModel,
@@ -688,6 +677,7 @@ export default {
           familyName: 'family',
           // ...partMatrix,
           lineplanid,
+          ...customerDetailInfo,
         };
         payload.push(obj);
       }
@@ -726,6 +716,19 @@ export default {
         }
         this.savingAndExit = false;
       }
+    },
+    deleteRawKeys(data = {}) {
+      delete data._id;
+      delete data.assetid;
+      delete data.createdTimestamp;
+      delete data.customerId;
+      delete data.elementId;
+      delete data.elementName;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      delete data.siteId;
+      delete data.userId;
+      return data;
     },
   },
 };

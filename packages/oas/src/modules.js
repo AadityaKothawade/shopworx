@@ -23,6 +23,7 @@ import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import ALTTesting from '@shopworx/alt-testing';
+import ConcernList from '@shopworx/concern-list';
 import UTMTesting from '@shopworx/utm-testing';
 import ALTPhotoApp from '@shopworx/alt-photo-app';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
@@ -32,6 +33,7 @@ import BatteryModuleQualityGate from '@shopworx/battery-module-quality-gate';
 import PDITesting from '@shopworx/pdi-testing';
 import PlwQualityGate from '@shopworx/plw-quality-gate';
 import BatteryPackAssemblyStn2 from '@shopworx/battery-pack-assembly-stn-2';
+import BatteryPackModulelinking from '@shopworx/battery-pack-modulelinking';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
@@ -203,6 +205,12 @@ Vue.use(ALTTesting, {
   i18n,
 });
 
+Vue.use(ConcernList, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(UTMTesting, {
   router,
   store,
@@ -228,6 +236,12 @@ Vue.use(BatteryModuleAssembly, {
 });
 
 Vue.use(BatteryPackAssemblyStn2, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryPackModulelinking, {
   router,
   store,
   i18n,

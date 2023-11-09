@@ -71,7 +71,7 @@
               <template #item.actions="{ item }">
                 <v-btn
                   small
-                  color="secondary"
+                  :color="item.etchingsend ? 'secondary' : 'primary'"
                   @click="sendtoetching(item)"
                   :disabled="loading"
                 >
@@ -111,7 +111,12 @@ export default {
       startDateMenu: false,
       endDateMenu: false,
       headers: [{
-        text: 'Business Date',
+        text: 'Line Name',
+        value: 'linename',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Date',
         value: 'date',
         sortable: true,
         filterable: false,
@@ -121,12 +126,12 @@ export default {
         sortable: true,
       }, {
         text: 'Type',
-        value: 'batterytypedescription',
+        value: 'moduledescription',
         sortable: true,
         filterable: false,
       }, {
         text: 'Pack No',
-        value: 'packno',
+        value: 'packbarcode',
         sortable: true,
         filterable: false,
       }, {
@@ -148,10 +153,19 @@ export default {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
+    this.fetchBarcodeInterval = setInterval(() => {
+      this.fetchData();
+    }, 30 * 1000);
     this.fetchData();
+  },
+  beforeDestroy() {
+    if (this.fetchBarcodeInterval) {
+      clearInterval(this.fetchBarcodeInterval);
+    }
   },
   computed: {
     ...mapState('etchingMachine', ['loading']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
     computedStartDateFormatted() {
       return this.formatDate(this.startDate);
     },
@@ -165,9 +179,13 @@ export default {
     async fetchData() {
       const startDate = this.startDate.replaceAll('-', '');
       const endDate = this.endDate.replaceAll('-', '');
-      const query = `?query=linename=="${this.linename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`;
+      const query = `?query=date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`;
       const batterypackdata = await this.fetchBatteryPackBarcodeData({ query });
       if (batterypackdata) {
+        for (let i = 0; i < batterypackdata.length; i += 1) {
+          const dt = batterypackdata[i].date.toString();
+          batterypackdata[i].date = `${dt.slice(6, 8)}-${dt.slice(4, 6)}-${dt.slice(0, 4)}`;
+        }
         this.batterypackdata = batterypackdata;
       } else {
         this.batterypackdata = [];
@@ -175,10 +193,16 @@ export default {
     },
     async sendtoetching(item) {
       const payload = {
-        assetid: this.assetid,
+        assetid: item.assetid,
         linename: this.linename,
         batterypackbarcode: item.batterypackbarcode,
-        packno: item.packno,
+        packbarcode: item.packbarcode,
+        model: item.moduledescription,
+        customer: item.customer,
+        vendorname: item.vendorname,
+        customercode: item.customercode,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
       };
       const res = await this.sendToEtching({ payload });
       if (res) {

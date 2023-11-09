@@ -1,5 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
+// import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -65,7 +65,7 @@ export default ({
         /* eslint no-restricted-syntax:
         ["error", "FunctionExpression", "WithStatement", "BinaryExpression[operator='in']"] */
         for (const key of Object.keys(checklist)) {
-          checklist[key].data = sortArray(checklist[key].data, 'parameter');
+          // checklist[key].data = sortArray(checklist[key].data, 'parameter');
           checklist[key].data = checklist[key].data.reduce((acc, curr) => {
             let { group } = curr;
             if (!group) {

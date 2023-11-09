@@ -1,6 +1,6 @@
 {
   "name": "@shopworx/rejection-delux",
-  "version": "4.6.8",
+  "version": "4.6.10",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"

@@ -16,6 +16,7 @@ import ProductionLayoutMes from '@shopworx/production-layout-mes';
 import ProductManagement from '@shopworx/product-management';
 import ReworkOperation from '@shopworx/rework-operation';
 import DataVisualizer from '@shopworx/data-visualizer';
+import DataAnalyzer from '@shopworx/data-analyzer';
 import TraceabilityApp from '@shopworx/traceability-app';
 import NgCodeConfiguration from '@shopworx/ng-code-configuration';
 import ProductionImage from '@shopworx/production-image';
@@ -43,6 +44,7 @@ import ReceivingProductionVista from '@shopworx/receiving-production-vista';
 import ManpowerLog from '@shopworx/manpower-log';
 import ChecklistReport from '@shopworx/checklist-report';
 import TraceabilityReport from '@shopworx/traceability-report';
+import TraceabilityTaco from '@shopworx/traceability-taco';
 import Alerts from '@shopworx/alerts';
 import Machine from '@shopworx/machine';
 import store from './store';
@@ -55,6 +57,11 @@ Vue.use(ParameterConfigurationMes, {
   i18n,
 });
 Vue.use(DataVisualizer, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(DataAnalyzer, {
   router,
   store,
   i18n,
@@ -307,6 +314,12 @@ Vue.use(TraceabilityReport, {
 });
 
 Vue.use(Alerts, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TraceabilityTaco, {
   router,
   store,
   i18n,

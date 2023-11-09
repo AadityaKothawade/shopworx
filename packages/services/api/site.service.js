@@ -41,12 +41,20 @@ class SiteService {
     return this.request.post('/server/customerlicense', payload);
   }
 
+  updateSiteDetails(siteId, payload) {
+    return this.request.put(`/server/sites/${siteId}`, payload);
+  }
+
   getLicense(customerId, siteId) {
     return this.request.get(`/server/customerlicense/${customerId}/${siteId}`);
   }
 
   getApp(roleId, appId) {
     return this.request.get(`/server/webappaccess/${roleId}/${appId}`);
+  }
+
+  updateWebappSchema(payload) {
+    return this.request.put(`/server/webappaccess/updateschema`, payload);
   }
 
   getBusinessTime(timestamp) {

@@ -4,6 +4,7 @@ import CustomerAssets from '@shopworx/customer-assets';
 import CustomerData from '@shopworx/customer-data';
 import CustomerDeployment from '@shopworx/customer-deployment';
 import CustomerSms from '@shopworx/customer-sms';
+import CustomerLogoUpload from '@shopworx/customer-logo-upload';
 import CustomerSolutions from '@shopworx/customer-solutions';
 import CustomerUsers from '@shopworx/customer-users';
 import CustomerWebhooks from '@shopworx/customer-webhooks';
@@ -61,6 +62,12 @@ Vue.use(CustomerWebhooks, {
 });
 
 Vue.use(LogManagement, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CustomerLogoUpload, {
   router,
   store,
   i18n,

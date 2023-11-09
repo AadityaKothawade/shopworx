@@ -184,6 +184,14 @@ export default {
   color: #FFFF00 !important;
 }
 
+.multiple-shop input {
+  color: #4800ff !important;
+}
+
+.multiple-yearmonth input {
+  color: #504767 !important;
+}
+
 .ok-cell input {
   color: green !important;
 }

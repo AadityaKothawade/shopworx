@@ -8,12 +8,12 @@
   >
     <template v-slot:activator="{ on, attrs }">
       <v-text-field
-        v-on="on"
         dense
-        outlined
-        :label="label"
         readonly
+        outlined
+        v-on="on"
         v-model="date"
+        :label="label"
         v-bind="attrs"
         append-icon="mdi-calendar"
       ></v-text-field>
@@ -22,6 +22,8 @@
       v-model="date"
       no-title
       @input="menu = false"
+      :min="min"
+      :max="today"
     ></v-date-picker>
   </v-menu>
 </template>
@@ -34,6 +36,9 @@ export default {
       type: String,
     },
     label: {
+      type: String,
+    },
+    min: {
       type: String,
     },
   },

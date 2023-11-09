@@ -25,7 +25,7 @@
             prepend-icon="$password"
           ></v-text-field>
         </validation-provider>
-        <p class="text-right ma-0 pa-0 px-1">
+        <!-- <p class="text-right ma-0 pa-0 px-1">
           <v-btn
             text
             small
@@ -37,7 +37,7 @@
           >
             {{ $t('login.forgotPassword') }}
           </v-btn>
-        </p>
+        </p> -->
       </v-card-text>
       <v-card-actions>
         <v-btn
@@ -105,9 +105,9 @@ export default {
   methods: {
     ...mapActions('auth', ['authenticate']),
     ...mapActions('user', ['getMySolutions']),
-    resetPassword() {
-      this.$router.push({ name: 'forgot-password' });
-    },
+    // resetPassword() {
+    //   this.$router.push({ name: 'forgot-password' });
+    // },
     setIdentifier({ isMobile, prefix }) {
       this.isMobile = isMobile;
       this.prefix = prefix;
