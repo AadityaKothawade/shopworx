@@ -23,6 +23,8 @@ const computeMachineStats = (machine) => {
   const runtimeperhour = runtime === 0 ? 1 : runtime / 3600000;
   const weightperhour = ((netWeight / runtimeperhour) / 1000) > 0
     ? ((netWeight / runtimeperhour) / 1000) : 0 || 0;
+  const weightinkgs = ((netWeight) / 1000) > 0
+    ? ((netWeight) / 1000) : 0 || 0;
   return {
     ...machine,
     availability,
@@ -30,6 +32,7 @@ const computeMachineStats = (machine) => {
     quality,
     oee,
     weightperhour,
+    weightinkgs,
   };
 };
 
@@ -259,6 +262,13 @@ export default ({
             customFields.push({
               label: 'Weight KG/Hr',
               value: 'weightperhour',
+            });
+          }
+          const findWeightInKgs = allMachines.findIndex((obj) => Object.keys(obj).includes('weightinkgs'));
+          if (findWeightInKgs >= 0) {
+            customFields.push({
+              label: 'Weight (in Kgs)',
+              value: 'weightinkgs',
             });
           }
           const findPlannedQuantity = allMachines.findIndex((obj) => Object.keys(obj).includes('plannedquantity'));
