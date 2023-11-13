@@ -83,6 +83,50 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
+                <v-row v-if="isInjectionMolding">
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="color"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.color')"
+                        :items="partList"
+                        :error-messages="errors"
+                        :disabled="saving"
+                        item-text="color"
+                        item-value="color"
+                        v-model="selectedColor"
+                        :title="selectedColor ? selectedColor.color : ''"
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-content>
+                            <v-list-item-title v-text="item.color"></v-list-item-title>
+                          </v-list-item-content>
+                        </template>
+                      </v-autocomplete>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="remark"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.remark')"
+                        type="text"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="plan.remark"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                </v-row>
                 <div class="title mb-2">
                   {{ $t('planning.operationalParams') }}
                   <v-btn
@@ -396,6 +440,7 @@ export default {
       familyParts: [],
       selectedFamilyParts: [],
       plan: null,
+      selectedColor: null,
       selectedMachine: null,
       selectedEquipment: null,
     };
@@ -532,12 +577,16 @@ export default {
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        remark: '',
       };
     },
     async setPlan() {
       const [plan, ...family] = this.selectedPlan;
       this.selectedPart = this.partList
         .find((p) => p.partname === plan.partname);
+      this.selectedColor = this.partList
+        .find((p) => p.color === plan.color);
+      this.selectedColor = this.selectedColor.color;
       this.fetchingMatrix = true;
       this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
       this.fetchingMatrix = false;
@@ -571,6 +620,7 @@ export default {
         scheduledend: '',
         sortindex: 0,
         status: 'notStarted',
+        remark: plan.remark,
       };
       if (this.isPress) {
         this.plan.strokes = plan.strokes || 1;
@@ -605,6 +655,7 @@ export default {
       this.familyParts = [];
       this.selectedFamilyParts = [];
       this.selectedMachine = null;
+      this.selectedColor = null;
       this.selectedEquipment = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
@@ -703,7 +754,7 @@ export default {
     async setSortIndex() {
       const lastPlan = await this.fetchLastPlan();
       if (lastPlan) {
-        this.plan.sortindex = lastPlan.sortindex + 100;
+        this.plan.sortindex = lastPlan.sortindex ? lastPlan.sortindex + 100 : 100;
       } else {
         this.plan.sortindex = 100;
       }
@@ -727,6 +778,7 @@ export default {
       let payload = [{
         ...partMatrix,
         ...this.plan,
+        color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
         eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
