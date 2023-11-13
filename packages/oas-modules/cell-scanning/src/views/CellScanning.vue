@@ -228,6 +228,8 @@ export default {
     this.linename = localStorage.getItem('linename');
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     this.linecode = this.helperMachine.linecode;
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -252,7 +254,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -424,6 +426,7 @@ export default {
             variant: this.plan.variant,
             assetid: this.plan.assetid,
             packbarcode,
+            cellscantime: cell.cellscantime,
             modulebarcode: this.moduleBarcodeList.modulebarcode,
             status: cell.judgementresult,
             datetime: dateStr + timeStr,
@@ -853,7 +856,6 @@ export default {
         delete data.scheduledend;
         delete data.actualstart;
         delete data.starred;
-        delete data.trial;
         delete data.sortindex;
         delete data.status;
         delete data.delaytime;

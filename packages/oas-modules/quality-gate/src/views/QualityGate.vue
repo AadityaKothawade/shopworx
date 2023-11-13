@@ -54,6 +54,8 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import Checklist from '../../../../ui-components/widgets/checklist/Checklist.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
@@ -81,6 +83,8 @@ export default {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -99,32 +103,67 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('qualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
       } = this.helperMachine;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus) {
-        await this.fetchQualityGateResult({ machinename: this.machinename, key: 'barcode', barcode: this.barcode });
-        this.checkAlreadySubmitOrNot();
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is invalid in previous machine ${previousmachinename}`,
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.barcode,
+          startdate,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Module is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.plan.moduledescription = this.cellScanningPlanDetails.model;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            await this.fetchQualityGateResult({
+              machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+            });
+            this.checkAlreadySubmitOrNot();
+          }
+        } else {
+          this.isPreviousMachineOk = '';
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Module is invalid in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: this.barcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Module is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.plan.moduledescription = this.cellScanningPlanDetails.model;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          await this.fetchQualityGateResult({
+            machinename: this.machinename, key: 'barcode', barcode: this.barcode, startdate,
+          });
+          this.checkAlreadySubmitOrNot();
+        }
       }
     },
     async checkAlreadySubmitOrNot() {
@@ -190,14 +229,12 @@ export default {
       await this.updateCheckListStatusToSubmit({ machinename: this.machinename, savestatus: 'Submit', barcode: this.barcode });
       const qulityStatus = this.findQualityStatus();
       const payload = {
+        ...this.cellScanningPlanDetails,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         machinename: this.machinename,
-        customer: this.plan.customer,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        variant: this.plan.variant,
-        model: this.plan.model,
         barcode: this.barcode,
         packbarcode: 'fetch packbard by previous station API',
         qualityresult: qulityStatus ? 'OK' : 'NOTOK',

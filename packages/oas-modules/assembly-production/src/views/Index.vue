@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        Assembly Production
+        Production Plan
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn

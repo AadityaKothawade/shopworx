@@ -1,0 +1,6 @@
+{
+  "deployment": "Deployment",
+  "stage": "Stage",
+  "reason": "Reason",
+  "quantity": "Quantity"
+}

@@ -50,7 +50,7 @@ export default {
         children: [{
           icon: 'mdi-license',
           title: 'customerAssets',
-          comingSoon: true,
+          comingSoon: false,
         }, {
           icon: 'mdi-message-text-outline',
           title: 'customerSms',
@@ -78,6 +78,10 @@ export default {
         }, {
           icon: 'mdi-rocket-launch-outline',
           title: 'customerLogManagement',
+          comingSoon: false,
+        }, {
+          icon: 'mdi-rocket-launch-outline',
+          title: 'customerLogoUpload',
           comingSoon: false,
         }],
       }, {

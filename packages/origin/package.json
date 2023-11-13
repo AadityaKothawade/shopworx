@@ -16,6 +16,7 @@
     "@shopworx/customer-data": "^4.6.10",
     "@shopworx/customer-deployment": "^4.6.10",
     "@shopworx/customer-sms": "^4.6.10",
+    "@shopworx/customer-logo-upload": "^4.6.10",
     "@shopworx/customer-solutions": "^4.6.10",
     "@shopworx/customer-users": "^4.6.10",
     "@shopworx/customer-webhooks": "^4.6.10",

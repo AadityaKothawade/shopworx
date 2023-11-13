@@ -1,0 +1,330 @@
+import { set } from '@shopworx/services/util/store.helper';
+
+export default ({
+  namespaced: true,
+  state: {
+    defectReasons: [],
+    plans: [],
+    machineDetails: [],
+    lastRefreshedAt: null,
+  },
+  mutations: {
+    setDefectReasons: set('defectReasons'),
+    setLastRefreshedAt: set('lastRefreshedAt'),
+    setMachineDetails: set('machineDetails'),
+    setPlans: set('plans'),
+  },
+  actions: {
+    fetchMachine: async ({ dispatch, commit, rootState }) => {
+      commit('setMachineDetails', null);
+      const { selectedSubAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=machinename=="${selectedSubAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachineDetails', records[0]);
+        return true;
+      }
+      return false;
+    },
+    fetchProductionByDetails: async ({ dispatch }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchPackingDetails: async ({ dispatch }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'assemblyproduction',
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchSAPData: async ({ dispatch }, productionorderno) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sapproductionorder',
+          query: `?query=productionorderno=="${productionorderno}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchProductionById: async ({ dispatch }, id) => {
+      const records = await dispatch(
+        'element/getRecordById',
+        {
+          elementName: 'production',
+          id,
+        },
+        { root: true },
+      );
+      if (records) {
+        return records;
+      }
+      return {};
+    },
+    fetchPackingDetailsByBatchcode: async ({ dispatch }, {
+      productionorderno, fgcode, stagename, batchcode,
+    }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'assemblyproduction',
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    updateRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'production',
+          payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updateRecordById: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'latestbarcode',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    fetchPlans: async ({ dispatch, commit }) => {
+      commit('setPlans', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: '?query=stagename=="Assembly"&sortquery=createdTimestamp==-1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const uniqueArray = {};
+        records.forEach((item) => {
+          const {
+            productionorderno,
+            fgcode,
+            producedfgquantity,
+            rejectedfgquantity,
+            balancefgquantity,
+            batchtype,
+          } = item;
+          const key = `${productionorderno}-${batchtype}-${fgcode}`;
+          if (uniqueArray[key]) {
+            // If the combination already exists, add the quantity to the existing sum
+            uniqueArray[key].rejectedfgquantity = parseInt(rejectedfgquantity, 10);
+            uniqueArray[key].producedfgquantity = parseInt(producedfgquantity, 10);
+            uniqueArray[key].balancefgquantity = parseInt(balancefgquantity, 10);
+          } else {
+            // If it's a new combination, create a new entry
+            uniqueArray[key] = {
+              ...item,
+              totalMaterialRequirementQuantities: {},
+              totalMaterialProducedQuantities: {},
+            };
+          }
+        });
+        // Convert the object values to an array to get the desired result
+        const uniqueArrayResult = Object.values(uniqueArray);
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+        commit('setPlans', uniqueArrayResult);
+        return uniqueArrayResult;
+      }
+      return false;
+    },
+    fetchNextMachine: async ({ rootState, dispatch }, sequence) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26sequence==${sequence}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    fetchProductionDetails: async ({ dispatch }, qrcode) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=semifinishedbarcode=="${qrcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    savePackagingRecord: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'assemblyproduction',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+    createBulkRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'assemblyproduction',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    postSAPRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postSAPRecord',
+        {
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    fetchYearDetails: async ({ dispatch, rootState }, currentyear) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'year',
+          query: `?query=assemblyyear==${currentyear}%26%26linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchMonthDetails: async ({ dispatch }, currentmonth) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'month',
+          query: `?query=assemblymonth=="${currentmonth}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchLatestBarcode: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'latestbarcode',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchTechnicalDetails: async ({ rootState, dispatch }, { fgcode, elementName, stagename }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: `${elementName}`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    getSOPs: async ({ dispatch }, query) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'filemaster', query },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return false;
+    },
+    getFile: async ({ dispatch }, downloadLink) => {
+      const records = await dispatch(
+        'file/downloadMedia',
+        downloadLink,
+        { root: true },
+      );
+      if (records) {
+        return window.URL.createObjectURL(records);
+      }
+      return false;
+    },
+  },
+});

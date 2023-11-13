@@ -23,10 +23,13 @@
           label
           class="font-weight-medium"
         >
-          <v-icon left small style="margin-bottom:2px;">
-            {{ icon }}
-          </v-icon>
-          {{ text }}
+          <img v-if="customerLogo !== null"
+            :src="require(`@shopworx/assets/logo/${logoName}.png`)"
+            contain
+            class="mr-4"
+            height="38"
+          />
+          <span v-else> {{ text }}</span>
         </v-chip>
         <v-chip
           label
@@ -73,9 +76,12 @@ export default {
   },
   computed: {
     ...mapState('calendar', ['businessTime']),
-    ...mapState('helper', ['isConnected', 'isSessionValid']),
-    ...mapGetters('helper', ['locale', 'footer']),
+    ...mapState('helper', ['isConnected', 'isSessionValid', 'customerLogo']),
+    ...mapGetters('helper', ['locale', 'footer', 'primaryLogo']),
     ...mapGetters('user', ['fullName', 'sites', 'currentSite', 'customer', 'role']),
+    logoName() {
+      return `${this.primaryLogo.name}-dark`;
+    },
   },
   watch: {
     isSessionValid(val) {

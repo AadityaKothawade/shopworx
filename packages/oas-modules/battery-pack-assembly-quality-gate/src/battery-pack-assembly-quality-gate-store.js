@@ -13,8 +13,12 @@ export default ({
     batteryPackMaster: [],
     latestBatteryPackBarcode: {},
     barcodeDefination: [],
+    defectList: [],
+    defectLoading: false,
   },
   mutations: {
+    setDefectLoading: set('defectLoading'),
+    setDefectList: set('defectList'),
     setLoading: set('loading'),
     setCheckmaster: set('checkmaster'),
     setPlanning: set('planning'),
@@ -28,6 +32,52 @@ export default ({
     setBarcodeDefination: set('barcodeDefination'),
   },
   actions: {
+    fetchDefectdata: async ({ dispatch }, barcode) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'defectdata',
+          query: `?query=barcode=="${barcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      // eslint-disable-next-line
+      } else {
+        return [];
+      }
+    },
+    createDefect: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'defectdata',
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+    fetchDefects: async ({ dispatch, commit }, machinename) => {
+      commit('setDefectLoading', true);
+      commit('setDefectList', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'defects',
+          query: `?query=machinename=="${machinename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setDefectList', records);
+        commit('setDefectLoading', false);
+        return true;
+      }
+      commit('setDefectLoading', false);
+      return false;
+    },
     clearSavedCheckList: async ({ commit }) => {
       commit('setSavedCheckListData', []);
       commit('setSubmitedResult', []);
@@ -40,7 +90,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"`,
+          query: `?query=machinename=="${payload.machinename}"%26%26model=="${payload.model}"&sortquery=position==1`,
         },
         { root: true },
       );
@@ -53,7 +103,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -61,7 +111,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -79,7 +129,9 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    async fetchQualityGateResult({ dispatch, commit }, { machinename, key, barcode }) {
+    async fetchQualityGateResult({ dispatch, commit }, {
+      machinename, key, barcode, startdate,
+    }) {
       commit('setLoading', true);
       commit('setSubmitedResult', []);
       const elementName = 'batterypackqualitygate';
@@ -87,7 +139,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -129,7 +181,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('update');
         commit('setLoading', false);
         return true;
       }
@@ -145,8 +196,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('save');
-        console.log(records);
         commit('setCheckListData', records);
         commit('setLoading', false);
         return true;

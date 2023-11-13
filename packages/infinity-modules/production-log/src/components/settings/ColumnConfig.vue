@@ -47,12 +47,16 @@ export default {
     };
   },
   computed: {
-    ...mapState('webApp', ['appSchema']),
+    ...mapState('webApp', ['appSchema', 'activeAppId']),
+    ...mapState('productionLog', [
+      'assetId',
+    ]),
     productionColumns() {
       let columns = [];
-      if (this.appSchema && this.appSchema.productionHeaders
-        && this.appSchema.productionHeaders.length) {
-        columns = [...this.appSchema.productionHeaders];
+      const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
+      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionHeaders
+        && schemaDetails[0].productionHeaders.length) {
+        columns = [...schemaDetails[0].productionHeaders];
       }
       return columns;
     },
@@ -61,13 +65,16 @@ export default {
     ...mapMutations('productionLog', ['setLoading']),
     ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
     async ignoreColumn(item, index) {
-      const updatedSchema = [...this.appSchema.productionHeaders];
-      updatedSchema[index] = item;
-      const payload = {
-        productionHeaders: updatedSchema,
-      };
+      const updatedSchema = [...this.appSchema];
+      const schemaLength = updatedSchema.length;
+      // eslint-disable-next-line
+      for (let i = 0; i < schemaLength; i++) {
+        if (updatedSchema[i].assetId === this.assetId) {
+          updatedSchema[i].productionHeaders[index] = item;
+        }
+      }
       this.setLoading(true);
-      await this.updateAppSchema({ appSchema: payload, saveForAll: false });
+      await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
       await this.getAppSchema();
       this.setLoading(false);
     },
