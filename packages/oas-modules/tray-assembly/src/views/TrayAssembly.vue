@@ -74,7 +74,9 @@
 import {
   mapState,
   mapActions,
+  mapMutations,
 } from 'vuex';
+// import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
@@ -112,6 +114,10 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
+    // const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -192,9 +198,11 @@ export default {
   },
   computed: {
     ...mapState('trayAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapMutations('helper', ['setAlert']),
     ...mapActions('trayAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
       'saveBulkRecords', 'fetchSOPLink', 'getImage']),

@@ -12,4 +12,5 @@ export default {
     HomeView,
   },
 };
+window.HomeView = HomeView;
 </script>

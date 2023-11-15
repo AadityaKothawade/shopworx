@@ -15,7 +15,7 @@
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('batteryPackNumber') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -62,7 +62,7 @@
                 :imageList="sopList"></Sop>
                 <v-row class="ma-4">
                 <v-btn class="text-none ml-4" color="secondary"
-                :disabled="!packbarcode"
+                :disabled="!isPreviousStaionOK"
                 @click="saveData">
                   {{ $t('save') }}
                 </v-btn>
@@ -140,6 +140,7 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
 import socketioclient from 'socket.io-client';
@@ -159,6 +160,9 @@ export default {
   },
   data() {
     return {
+      model: '',
+      customer: '',
+      isPreviousStaionOK: false,
       qrcodeOptions: {
         color: '#000',
         bgColor: '#FFF',
@@ -180,7 +184,9 @@ export default {
       machinename: '',
       packbarcode: '',
       batterypackbarcode: '',
-      batterypackDetails: {},
+      batterypackDetails: {
+        batterypackbarcode: '',
+      },
       childPartMasterData: [],
       childPartData: [],
       torqueMasterData: [],
@@ -211,13 +217,17 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.fetchYearmaster();
+    await this.fetchMonthMaster();
+    await this.fetchDayMaster();
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      this.fetchSOPImages();
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -241,11 +251,9 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
+                  ...this.cellScanningPlanDetails,
                   linename: this.linename,
                   machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
                   lineplanid: this.plan.lineplanid,
                   planid: this.plan.planid,
                   parametername: torqueKey,
@@ -292,53 +300,91 @@ export default {
   computed: {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
-      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode',
+      'yearMaster', 'monthMaster', 'dayMaster']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
-      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination']),
+      'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'updateBarcodeData',
+      'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
     async verifyBarcode() {
+      this.model = '';
+      this.customer = '';
+      this.startTime = new Date().valueOf();
       this.batterypackbarcode = '';
-      this.batterypackDetails = {};
+      this.isPreviousStaionOK = false;
+      this.batterypackDetails = {
+        batterypackbarcode: '',
+      };
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
-      await this.checkPreviousMachineStatus({
-        elementName: elementname,
-        machinename: previousmachinename,
-        key: barcodekey,
-        barcode: this.barcode,
-      });
-      if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-        // OK or BYPASS
-        this.getModuleTorque();
-      } else {
-        this.isPreviousMachineOk = '';
-        this.setAlert({
-          show: true,
-          type: 'error',
-          message: `Pack is not processed or not ok in previous machine ${previousmachinename}`,
+      } = this.helperMachine;
+      if (previousmachinename && barcodekey && elementname) {
+        await this.checkPreviousMachineStatus({
+          elementName: elementname,
+          machinename: previousmachinename,
+          key: barcodekey,
+          barcode: this.packbarcode,
+          startdate,
         });
+        if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          // OK or BYPASS
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+          if (!result) {
+            console.error('Packbarcode not processed in Cell Scanning');
+          } else {
+            this.isPreviousStaionOK = true;
+            this.cellScanningPlanDetails = result;
+            this.model = this.cellScanningPlanDetails.model;
+            this.customer = this.cellScanningPlanDetails.customername;
+            this.cellScanningPlanDetails.machinename = this.machinename;
+            this.getModuleTorque();
+          }
+        } else {
+          this.isPreviousStaionOK = false;
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: `Pack is not processed or not ok in previous machine ${previousmachinename}`,
+          });
+        }
+      } else {
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.isPreviousStaionOK = true;
+          this.cellScanningPlanDetails = result;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customername;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getModuleTorque();
+        }
       }
     },
-    async saveChildPart() {
+    async saveChildPart(batterypackbarcode = '') {
       const payload = {
+        ...this.cellScanningPlanDetails,
         planid: this.plan.planid,
         lineplanid: this.plan.lineplanid,
-        customer: this.plan.customer,
-        model: this.plan.model,
-        variant: this.plan.variant,
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
+        batterypackbarcode,
         packbarcode: this.packbarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
@@ -354,9 +400,10 @@ export default {
         await this.saveBulkRecords({ payload: childPartList, elementName: 'childparts' });
       }
     },
-    async saveAllTorqueData() {
+    async saveAllTorqueData(batterypackbarcode = '') {
       if (this.torqueAllData.length) {
-        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+        const finalPayload = this.torqueAllData.map((v) => ({ ...v, batterypackbarcode }));
+        await this.saveBulkRecords({ payload: finalPayload, elementName: 'torquedata' });
       }
     },
     validateAllTorque() {
@@ -389,18 +436,24 @@ export default {
     },
     async saveData() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
-        await this.saveAllTorqueData();
-        await this.saveChildPart();
+        await this.printData();
+        const { batterypackbarcode } = this.batterypackDetails;
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
+        await this.saveAllTorqueData(batterypackbarcode);
+        await this.saveChildPart(batterypackbarcode);
         const payload = {
+          ...this.cellScanningPlanDetails,
+          starttime: this.startTime,
+          endtime: this.endTime,
+          duration,
           planid: this.plan.planid,
           lineplanid: this.plan.lineplanid,
-          customer: this.plan.customer,
-          model: this.plan.model,
-          variant: this.plan.variant,
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           qualityresult: 'OK',
+          batterypackbarcode,
           packbarcode: this.packbarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
@@ -414,6 +467,7 @@ export default {
         this.errorTorque = 0;
         this.torqueMasterDataArr = [];
         this.childPartData = [];
+        this.isPreviousStaionOK = false;
         if (response) {
           this.setAlert({
             show: true,
@@ -430,8 +484,9 @@ export default {
       }
     },
     async getModuleTorque() {
-      await this.fetchTorqueData(this.plan);
-      await this.fetchChildPartData(this.plan);
+      await this.fetchSOPImages(this.cellScanningPlanDetails);
+      await this.fetchTorqueData(this.cellScanningPlanDetails);
+      await this.fetchChildPartData(this.cellScanningPlanDetails);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
       await this.childPartMasterData.forEach((element) => {
@@ -457,9 +512,9 @@ export default {
       }
       this.torqueMasterDataArr = torqueList;
     },
-    async fetchSOPImages() {
+    async fetchSOPImages(modeldetails) {
       this.isLoad = true;
-      await this.fetchSOPLink(this.plan);
+      await this.fetchSOPLink(modeldetails);
       const sops = [];
       if (this.sopImages.length) {
         await Promise.all(this.sopImages.map(async (d) => {
@@ -479,36 +534,30 @@ export default {
     async generateBatteryPackBarcode() {
       await this.getBusinessTime();
       const {
-        year, month,
+        year, month, day,
       } = this.businessTime;
-      /**
-      await this.fetchLatestBatteryPackBarcode({
-        linename: this.linename,
-      });
-      const latestBarcodeInfo = this.latestBatteryPackBarcode.batterypackno
-        ? this.latestBatteryPackBarcode : { batterypackno: 0 };
-      if (latestBarcodeInfo && latestBarcodeInfo.year
-        && latestBarcodeInfo.year !== +year) {
-        // generate new pack barcode from start of the year
-        latestBarcodeInfo.batterypackno = 0;
-      }
-      let { batterypackno } = latestBarcodeInfo;
-      batterypackno = +batterypackno + 1;
-      let packNo = this.getNumber(6, +batterypackno);
-      packNo = this.createPackNo(packNo);
-      */
       const {
-        drawingno, drawingversionno, companycode,
-      } = this.plan;
-      let monthyear = month < 10 ? `0${month}` : month;
+        drawingno, drawingversionno, companycode, customer, variant,
+      } = this.cellScanningPlanDetails;
+      let monthyear = month < 10 ? `0${month}` : month.toString();
       monthyear = monthyear.concat('', year.toString().slice(2, 4));
       const obj = {
         drawingno,
         drawingversionno,
         companycode,
         monthyear,
+        variant,
+        customer,
         batterypackno: this.packbarcode,
       };
+      if (customer === 'MG') {
+        obj.traceabilityno = 'AB';
+        obj.yearcode = this.yearMaster[year];
+        obj.monthcode = this.monthMaster[month];
+        // TODO Remove dayVal after MG customer discussion as per Supetu Sir
+        const dayVal = day.toString().padStart(2, '0');
+        obj.daycode = dayVal || this.dayMaster[day];
+      }
       const bKey = 'Battery Pack';
       let finalBatteryPackbarcode = '';
       for (let i = 0; i < this.barcodeDefination[bKey].length; i += 1) {
@@ -517,23 +566,29 @@ export default {
         finalBatteryPackbarcode = finalBatteryPackbarcode.concat('', value);
       }
       const barcodePayload = {
-        customer: this.plan.customer,
+        ...this.cellScanningPlanDetails,
         linename: this.linename,
         batterypackno: +this.packbarcode,
+        packbarcode: this.packbarcode,
         batterypackbarcode: finalBatteryPackbarcode,
-        vendorname: this.plan.vendorname,
-        packfor: this.plan.customercode,
+        vendorname: this.cellScanningPlanDetails.vendorname,
+        packfor: this.cellScanningPlanDetails.customercode,
         description: 'Battery',
-        assetid: this.machineDetails.assetid,
+        assetid: this.plan.assetid,
       };
       this.batterypackDetails = barcodePayload;
       await this.createBatteryPackBarcode(barcodePayload);
+      await this.updateBarcodeData({
+        payload: { batterypackbarcode: finalBatteryPackbarcode },
+        packbarcodestring: this.packbarcode,
+      });
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
     async printData() {
-      await this.fetchBarcodeDefination(this.plan.customer);
+      const customerName = this.customer;
+      await this.fetchBarcodeDefination(customerName);
       await this.fetchBatteryPackMaster({ linename: this.linename });
-      this.generateBatteryPackBarcode();
+      await this.generateBatteryPackBarcode();
     },
   },
 };

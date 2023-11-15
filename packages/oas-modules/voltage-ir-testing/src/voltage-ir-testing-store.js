@@ -1,4 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
+import FileService from '@shopworx/services/api/file.service';
 import _ from 'underscore';
 
 export default ({
@@ -7,13 +8,13 @@ export default ({
     loading: false,
     moduleBarCode: {},
     moduleStatusList: [],
-    moduleCheckPointList: [],
+    packCheckPoint: [],
     planning: {},
     previousMachineStatus: {},
   },
   mutations: {
     setLoading: set('loading'),
-    setModuleCheckPointList: set('moduleCheckPointList'),
+    setpackCheckPoint: set('packCheckPoint'),
     setModuleBarCode: set('moduleBarCode'),
     setPlanning: set('planning'),
     setModuleStatusList: set('moduleStatusList'),
@@ -39,14 +40,14 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    fetchModuleCheckPointList: async ({ dispatch, commit }, payload) => {
+    fetchPackCheckPoint: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
-      commit('setModuleCheckPointList', []);
+      commit('setpackCheckPoint', []);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'modulecellmaster',
-          query: `?query=linename=="${payload.linename}"%26%26customer=="${payload.customer}"%26%26variant=="${payload.variant}"`,
+          query: `?query=linename=="${payload.linename}"%26%26customer=="${payload.customer}"%26%26model=="${payload.model}"%26%26modulename=="${payload.modulename}"`,
         },
         { root: true },
       );
@@ -54,7 +55,7 @@ export default ({
         const sortByModuleOrder = _.chain(records)
           .sortBy('moduleorder')
           .value();
-        commit('setModuleCheckPointList', sortByModuleOrder);
+        commit('setpackCheckPoint', sortByModuleOrder);
         commit('setLoading', false);
         return true;
       }
@@ -112,7 +113,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode, fromdate,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -120,7 +121,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${fromdate}&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -137,6 +138,77 @@ export default ({
       commit('setPreviousMachineStatus', result);
       commit('setLoading', false);
       return false;
+    },
+    fetchGearRangeMaster: async ({ dispatch, commit }, { customer, gear }) => {
+      commit('setLoading', true);
+      const queryParam = `?query=customer=="${customer}"%26%26gear=="${gear}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
+      const request = { tags: ['minvoltage', 'maxvoltage', 'minresistance', 'maxresistance'] };
+      const records = await dispatch(
+        'element/getRecordsByTags',
+        {
+          elementName: 'cellgear',
+          queryParam,
+          request,
+        },
+        { root: true },
+      );
+      if (records.results && records.results.length) {
+        return records.results[0];
+      }
+      return [];
+    },
+    fetchModuleGear: async ({ dispatch, commit }, modulebarcode) => {
+      commit('setLoading', true);
+      const queryParam = `?query=modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
+      const request = { tags: ['customer', 'model', 'variant', 'gear', 'modulename'] };
+      const records = await dispatch(
+        'element/getRecordsByTags',
+        {
+          elementName: 'barcodedata',
+          queryParam,
+          request,
+        },
+        { root: true },
+      );
+      if (records.results && records.results.length) {
+        return records.results[0];
+      }
+      commit('setLoading', false);
+      return [];
+    },
+    saveBulkRecords: async ({ dispatch }, { payload, elementName }) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName,
+          payload,
+        },
+        { root: true },
+      );
+      return created;
+    },
+    fetchSOPLink: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setSOPImages', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'filemaster',
+          query: `?query=machinename=="${payload.machinename}"&&partname=="${payload.model}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSOPImages', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getImage: async (a, downloadLink) => {
+      const { data } = await FileService.getInlineImage(downloadLink);
+      return window.URL.createObjectURL(data);
     },
   },
 });

@@ -138,10 +138,59 @@ export default ({
         dispatch('stagewiseMTD', data.stagewiseMTD);
         dispatch('stagewiseDay', data.stagewiseDay);
         dispatch('wip', data.wip);
-        dispatch('oeeDay', data.oeeDay);
-        dispatch('oeeYTD', data.oeeYTD);
         commit('setRework', data.rework);
         commit('setShortage', data.shortage);
+        dispatch('getYTDOEE', lineName);
+        dispatch('getTodayOEE', lineName);
+      }
+    },
+    getYTDOEE: async ({
+      state, rootState, dispatch,
+    }, lineName) => {
+      const { currentDate, year } = state;
+      const yearStart = +`${year}0101`;
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        end: currentDate, // 20230717,
+        start: yearStart, // yearStart: 20230101,
+        lineFilter: lineName,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doverdashboardoee',
+          payload,
+        },
+        { root: true },
+      );
+      if (data) {
+        data = JSON.parse(data);
+        dispatch('oeeYTD', data);
+      }
+    },
+    getTodayOEE: async ({
+      state, rootState, dispatch,
+    }, lineName) => {
+      const { currentDate } = state;
+      const { activeSite } = rootState.user;
+      const payload = {
+        siteid: activeSite,
+        end: currentDate, // 20230717,
+        start: currentDate, // yearStart: 20230101,
+        lineFilter: lineName,
+      };
+      let data = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'doverdashboardoee',
+          payload,
+        },
+        { root: true },
+      );
+      if (data) {
+        data = JSON.parse(data);
+        dispatch('oeeDay', data);
       }
     },
     finalProdYTD: async ({ commit, state }, data) => {
@@ -254,13 +303,13 @@ export default ({
       commit('setWIP', chartData);
     },
     oeeDay: async ({ commit }, data) => {
-      const category = [];
+      const category = ['OEE', 'Availability', 'Performance', 'Quality'];
       const value = [];
       const chartData = {};
-      data.forEach((d) => {
-        category.push(d.name);
-        value.push(d.value);
-      });
+      value.push(data.oee);
+      value.push(data.availability);
+      value.push(data.performance);
+      value.push(data.quality);
       chartData.categories = category;
       chartData.series = [
         {
@@ -273,13 +322,13 @@ export default ({
       commit('setOEEDay', chartData);
     },
     oeeYTD: async ({ commit }, data) => {
-      const category = [];
+      const category = ['OEE', 'Availability', 'Performance', 'Quality'];
       const value = [];
       const chartData = {};
-      data.forEach((d) => {
-        category.push(d.name);
-        value.push(d.value);
-      });
+      value.push(data.oee);
+      value.push(data.availability);
+      value.push(data.performance);
+      value.push(data.quality);
       chartData.categories = category;
       chartData.series = [
         {

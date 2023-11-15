@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Bug Fixes
+
+* **VoltageIR:** fix for update UI after data save ([ca6ae15](https://bitbucket.org/entrib/shopworx/commits/ca6ae15f1f8ee731eb6578a5d8f34189e941d552))
+
+
+
+
+
 ## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
 
 **Note:** Version bump only for package @shopworx/voltage-ir-testing

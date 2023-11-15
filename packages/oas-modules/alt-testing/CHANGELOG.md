@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Bug Fixes
+
+* **ALT Station:** increase font size of print result ([012e211](https://bitbucket.org/entrib/shopworx/commits/012e21125fd00bf019e63ff4ce14e0c52bc7946a))
+
+
+
+
+
 ## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
 
 **Note:** Version bump only for package @shopworx/alt-testing

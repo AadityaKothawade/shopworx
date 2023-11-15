@@ -1,7 +1,7 @@
 <template>
   <div :class="theme.isDark ? '' : 'grey lighten-5'">
     <portal to="dashboard-title">
-      {{$t('title')}}
+      {{$t('doverProductionDashboard.title')}}
     </portal>
     <v-container
       fluid
@@ -23,21 +23,21 @@
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('productionYTD')"
+                :title="$t('doverProductionDashboard.productionYTD')"
                 :data="finalProdYTD"
                 chartType="multiColumn"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('productionDay')"
+                :title="$t('doverProductionDashboard.productionDay')"
                 :data="finalProdDay"
                 chartType="multiColumn"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('stagewiseMTD')"
+                :title="$t('doverProductionDashboard.stagewiseMTD')"
                 :data="stagewiseMTD"
                 chartType="singleColumn"/>
               </v-col>
@@ -50,21 +50,21 @@
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('stagewiseDay')"
+                :title="$t('doverProductionDashboard.stagewiseDay')"
                 :data="stagewiseDay"
                 chartType="singleColumn"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('wip')"
+                :title="$t('doverProductionDashboard.wip')"
                 :data="wip"
                 chartType="singleColumn"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('oeeDay')"
+                :title="$t('doverProductionDashboard.oeeDay')"
                 :data="oeeDay"
                 chartType="singleColumn"/>
               </v-col>
@@ -77,21 +77,21 @@
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('oeeYTD')"
+                :title="$t('doverProductionDashboard.oeeYTD')"
                 :data="oeeYTD"
                 chartType="singleColumn"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('rework')"
+                :title="$t('doverProductionDashboard.rework')"
                 :data="rework"
                 chartType="pareto"/>
               </v-col>
               <v-col cols="4" style="padding: 0 5px;">
                 <chart-container
                 :scale="scale"
-                :title="$t('shortage')"
+                :title="$t('doverProductionDashboard.shortage')"
                 :data="shortage"
                 chartType="pareto"/>
               </v-col>

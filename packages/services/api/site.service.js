@@ -41,6 +41,10 @@ class SiteService {
     return this.request.post('/server/customerlicense', payload);
   }
 
+  updateSiteDetails(siteId, payload) {
+    return this.request.put(`/server/sites/${siteId}`, payload);
+  }
+
   getLicense(customerId, siteId) {
     return this.request.get(`/server/customerlicense/${customerId}/${siteId}`);
   }

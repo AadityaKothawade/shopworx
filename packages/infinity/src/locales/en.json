@@ -64,6 +64,7 @@
     }
   },
   "success": {
+    "CREATE_CONCERN": "Concern created successfully!",
     "APP_SCHEMA_UPDATED": "App schema updated successfully!",
     "OTP_SENT": "One time password sent on registered email/phone.",
     "PASSWORD_RESET": "New password sent on registered email/phone.",
@@ -103,6 +104,7 @@
     "FILE_UPLOAD_SUCCESS": "File uploaded successfully."
   },
   "error": {
+    "ERROR_CONCERN": "Error while creating concern, please retry.",
     "APP_SCHEMA_UPDATED_ERROR": "Error while updating app schema, please retry.",
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
@@ -281,6 +283,7 @@
   },
   "modules": {
     "rawdata": "Data Visualizer",
+    "dataAnalyzer": "Data Analyzer",
     "toolChange": "Tool Change",
     "cycletimeAnalysis": "Cycletime Analysis",
     "equipmentStopBreakdown": "Equipment Stop Analysis",
@@ -379,11 +382,13 @@
     "productionPlanningCamso": "Production Planning",
     "manpowerLog": "Manpower Log",
     "assemblyPlanning": "Assembly Planning",
-    "assemblyPlanningDover": "Assembly Planning Dover",
+    "assemblyPlanningDover": "Planning Module",
     "assemblyPlanningTaco": "Assembly Planning Taco",
     "fileManager": "File Manager",
     "sopDashboard": "SOP Dashboard",
     "lineDashboard": "Production Status",
+    "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
     "productionPlanningVista": "Production Planning",
     "receivingProductionVista": "Receiving Production Planning",
@@ -411,7 +416,13 @@
     "bomDisplay": "BOM Display",
     "delayObservation": "Delay Observation",
     "sop": "SOP View",
-    "checklist": "Checklist"
+    "checklist": "Checklist",
+    "traceabilityTaco": "Traceability",
+    "batteryPackModulelinking": "Battery Pack Modulelinking",
+    "etchingMachine": "Etching Machine",
+    "productionStore": "Production Store",
+    "productionDelux": "Production",
+    "assemblyPlanInput": "Assembly Plan"
   },
   "account": {
     "account": "Account",
