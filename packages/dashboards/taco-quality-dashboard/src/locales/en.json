@@ -1,0 +1,15 @@
+{
+  "tacoQualityDashboard": {
+    "title": "Taco Quality Dashboard",
+    "lines": "Lines",
+    "theme": "Theme",
+    "details": "Details",
+    "station": "Station",
+    "shift": "Shift",
+    "ftc": "FTC",
+    "total": "Total",
+    "ok": "OK",
+    "ng": "NG",
+    "ftcPer": "% FTC"
+  }
+}
