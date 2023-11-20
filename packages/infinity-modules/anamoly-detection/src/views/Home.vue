@@ -69,6 +69,8 @@ export default {
       selectedMachine: '', // Store the selected machine name for filtering
       selectedPart: '',
       connection: null,
+      updateInterval: 1000, // Throttle updates to once every second
+      lastUpdateTimestamp: 0,
     };
   },
   methods: {
@@ -83,6 +85,15 @@ export default {
       this.updateChart(); // Implement this function to update the chart data
     },
     updateChart() {
+    // Throttle updates
+      const currentTime = Date.now();
+      if (currentTime - this.lastUpdateTimestamp < this.updateInterval) {
+        return;
+      }
+
+      // Update the last update timestamp
+      this.lastUpdateTimestamp = currentTime;
+
       // Implement the logic to update the chart data based on the selected machine name
       // You can use 'this.selectedMachine' to filter the data
       // Update this.chartoption.series[0].data with the filtered data
@@ -92,7 +103,11 @@ export default {
       && item.partname === this.selectedPart);
       data.sort((a, b) => a.cyclestarttime - b.cyclestarttime);
 
-      this.chartData = data.map((item) => ({
+      // Paginate the data - show only a subset of the data
+      const maxDataPoints = 500; // Adjust this based on your performance needs
+      const paginatedData = data.slice(0, maxDataPoints);
+
+      this.chartData = paginatedData.map((item) => ({
         x: item.cyclestarttime,
         y: item.cycletimeduration,
         marker: {
@@ -103,6 +118,9 @@ export default {
       }));
 
       this.chartoption.series[0].data = this.chartData;
+
+      // Redraw the chart after updating the data
+      this.chart.redraw();
     },
     sendMessage(message) {
       console.log('Hello');
