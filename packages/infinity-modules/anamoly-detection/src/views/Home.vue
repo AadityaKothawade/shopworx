@@ -1,0 +1,189 @@
+<template>
+  <div class="highcharts-figure">
+    <!-- Use the 'MachineNameFilter' component to filter machine names -->
+    <MachineNameFilter @filter-machine="applyMachineFilter" class="filter-component" />
+
+    <PartFilter @filter-part="applyPartFilter" class="filter-component" />
+
+    <highcharts v-if="chartoption" :options="chartoption" ref="adChart"
+      :style="`height: calc(${scale} * 9.5rem); width: calc(${scale} * 22rem);`"></highcharts>
+  </div>
+</template>
+
+<script>
+import jsonData from '../dummy-data/highchart-data.json'; // Import your JSON data
+import MachineNameFilter from '../components/machine-name-filter.vue'; // Import the MachineNameFilter component
+import PartFilter from '../components/part-filter.vue';
+
+export default {
+  props: {
+    scale: {
+      type: Number,
+      default: 2,
+    },
+  },
+  components: {
+    MachineNameFilter, // Register the MachineNameFilter component
+    PartFilter,
+  },
+  data() {
+    return {
+      chart: null,
+      chartoption: {
+        chart: {
+          type: 'line',
+          zoomType: 'xy',
+        },
+        title: {
+          text: 'Cycle Time Duration Anomaly',
+        },
+        exporting: {
+          enabled: true,
+          buttons: {
+            contextButton: {
+              menuItems: ['downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'],
+            },
+          },
+        },
+        xAxis: {
+          type: 'datetime',
+          labels: {
+            format: '{value:%Y-%m-%d %H:%M:%S}',
+          },
+        },
+        yAxis: {
+          title: {
+            text: 'Cycle Time Duration',
+          },
+        },
+        series: [
+          {
+            name: 'Anomalies',
+            data: [],
+            tooltip: {
+              pointFormat: 'Cycle Start Time: {point.x:%Y-%m-%d %H:%M:%S}<br>Cycle Time Duration: {point.y}',
+            },
+          },
+        ],
+      },
+      selectedMachine: '', // Store the selected machine name for filtering
+      selectedPart: '',
+      connection: null,
+    };
+  },
+  methods: {
+    applyMachineFilter(machine) {
+      // Handle the machine name filter here and update the chart data accordingly
+      this.selectedMachine = machine;
+      this.updateChart(); // Implement this function to update the chart data
+    },
+    applyPartFilter(part) {
+      // Handle the part name filter here and update the chart data accordingly
+      this.selectedPart = part;
+      this.updateChart(); // Implement this function to update the chart data
+    },
+    updateChart() {
+      // Implement the logic to update the chart data based on the selected machine name
+      // You can use 'this.selectedMachine' to filter the data
+      // Update this.chartoption.series[0].data with the filtered data
+
+      // Example: Filter data based on the selected machine (replace with your logic)
+      const data = jsonData.filter((item) => item.machinename === this.selectedMachine
+      && item.partname === this.selectedPart);
+      data.sort((a, b) => a.cyclestarttime - b.cyclestarttime);
+
+      this.chartData = data.map((item) => ({
+        x: item.cyclestarttime,
+        y: item.cycletimeduration,
+        marker: {
+          enabled: item.cyctmdur_anomaly,
+          symbol: 'circle',
+          fillColor: 'red',
+        },
+      }));
+
+      this.chartoption.series[0].data = this.chartData;
+    },
+    sendMessage(message) {
+      console.log('Hello');
+      console.log(this.connection);
+      this.connection.send(message);
+    },
+  },
+
+  created() {
+    console.log('Starting connection to WebSocket Server');
+    this.connection = new WebSocket('ws://192.168.1.9:9876');
+
+    this.connection.onmessage = (event) => {
+      console.log(event);
+      console.log('Received message:', event.data);
+
+      // Increment the message counter
+      this.messageCounter += 1;
+
+      // Log the message counter
+      console.log('Received messages:', this.messageCounter);
+
+      // Assuming the message is JSON
+      const jsonsDataArray = JSON.parse(event.data);
+
+      const series = this.chart.series[0];
+
+      // Determine if we need to shift the series
+      const shift = series.data.length > 20;
+
+      // Clear existing data in the series
+      series.setData([], false);
+
+      jsonsDataArray.forEach((msg) => {
+        const point = {
+          x: msg.cyclestarttime,
+          y: msg.cycletimeduration,
+          marker: {
+            enabled: msg.cyctmdur_anomaly,
+            symbol: 'circle',
+            fillColor: 'red',
+          },
+        };
+        series.addPoint(point, false, shift);
+      });
+
+      // Redraw the chart after adding all points
+      this.chart.redraw();
+    };
+
+    this.connection.onopen = () => {
+      console.log('Successfully connected to the echo WebSocket server...');
+    };
+  },
+
+  mounted() {
+    this.chart = this.$refs.adChart.chart;
+    // this.updateChart(); // Call the updateChart function when the component is mounted
+  },
+};
+</script>
+
+<style scoped>
+/* Add styles for the filter components */
+.filter-component {
+  margin: 10px;
+  padding: 10px;
+  background-color: #f2f2f2;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: inline-block;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.filter-component:hover {
+  background-color: #e0e0e0;
+}
+
+.highcharts-figure {
+  min-width: 310px;
+  max-width: 800px;
+  margin: 1em auto;
+}
+</style>
