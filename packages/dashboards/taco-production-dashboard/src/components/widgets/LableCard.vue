@@ -1,5 +1,5 @@
 <template>
-  <div style="border-bottom: 1px solid;" class="pb-1">
+  <div style="background: #283B52">
     <v-row>
       <v-col cols="7">
         <v-flex class="text-center py-2">{{ station }}</v-flex>
@@ -23,8 +23,7 @@ export default {
   name: 'LabelCard',
   props: {
     station: {
-      type: Number,
-      default: 1,
+      type: String,
     },
   },
   computed: {

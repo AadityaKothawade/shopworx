@@ -1,5 +1,5 @@
 <template>
-  <div style="border-bottom: 1px solid;" class="pb-1">
+  <div style="background: #283B52">
     <v-row v-for="(row, index) in stationData" :key="index">
       <v-row class="py-2">
         <v-col cols="3">
@@ -25,8 +25,7 @@ export default {
   name: 'LineData',
   props: {
     stationData: {
-      type: Number,
-      default: 1,
+      type: Array,
     },
   },
 };

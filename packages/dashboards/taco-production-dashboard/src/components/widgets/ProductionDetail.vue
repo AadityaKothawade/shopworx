@@ -1,21 +1,19 @@
 <template>
   <v-card
     flat
-    dark
     outlined
     rounded="lg"
     height="100%"
-    color="#354493"
     class="flex text-uppercase d-flex flex-column"
   >
     <v-card-text
       :style="`padding: calc(${scale} * 0.4rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
       <v-row class="cardHeader"
-      :style="`font-size: calc(${scale} * 1rem)`"
+      :style="`font-size: calc(${scale} * 1rem); background:#295692`"
       >
         <v-col cols="4">
-          <div class="text-center py-2" style="border-bottom: 1px solid">
+          <div class="text-center py-1" style="border-bottom: 1px solid">
             {{ $t('tacoProductionDashboard.details') }}
           </div>
           <v-row>
@@ -30,9 +28,10 @@
               </v-flex>
             </v-col>
           </v-row>
+          <div style="border-bottom: 1px solid"></div>
         </v-col>
         <v-col cols="4">
-          <div class="text-center py-2" style="border-bottom: 1px solid">
+          <div class="text-center py-1" style="border-bottom: 1px solid">
             {{ selectedLine[0] }}
           </div>
           <v-row>
@@ -57,9 +56,10 @@
               </v-flex>
             </v-col>
           </v-row>
+          <div style="border-bottom: 1px solid"></div>
         </v-col>
         <v-col cols="4">
-          <div class="text-center py-2"  style="border-bottom: 1px solid">
+          <div class="text-center py-1"  style="border-bottom: 1px solid">
             {{ selectedLine[1] }}
           </div>
           <v-divider></v-divider>
@@ -85,12 +85,12 @@
               </v-flex>
             </v-col>
           </v-row>
+          <div style="border-bottom: 1px solid"></div>
         </v-col>
       </v-row>
-      <div style="border-top: 1px solid;"></div>
       <v-row v-for="(value, key) in linesData" :key="key"
-      class="valueRows py-3"
-      :style="`font-size: calc(${scale} * 1.4rem)`"
+      class="valueRows py-1"
+      :style="`font-size: calc(${scale} * 1.5rem)`"
       >
         <v-col cols="4">
           <lable-card :station="key"/>
@@ -133,6 +133,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .cardHeader{
+  margin: 1px;
   color: #dadbe0;
   font-weight: bolder;
 }
