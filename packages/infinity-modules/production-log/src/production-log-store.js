@@ -541,6 +541,7 @@ export default ({
               qty: '',
               reason: '',
               remark: '',
+              weight: 0,
             },
           };
         }));
