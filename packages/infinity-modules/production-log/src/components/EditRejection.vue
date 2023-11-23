@@ -23,6 +23,7 @@
         quantity: item.quantity,
         reasonname: item.reasonname,
         remark: item.remark,
+        rejectionWeight: parseInt(item.rejectionWeight, 10),
         editedBy: item.editedBy,
       },
     })">
@@ -78,7 +79,18 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+            dense
+            v-if="assetType === 'pieces'"
+            outlined
+            type="number"
+            :label="$t('production.weight')"
+            hide-details="auto"
+            @input="handleWeightEdit"
+            v-model="item.rejectionWeight"
+          ></v-text-field>
           <v-textarea
+            class="mt-2"
             v-model="item.remark"
             :label="$t('production.remark')"
             rows="2"
@@ -117,6 +129,10 @@ export default {
       type: Number,
       default: 0,
     },
+    rejectionUnitWeight: {
+      type: Number,
+      default: 1,
+    },
     productioninkgs: {
       type: Number,
       default: 0,
@@ -142,6 +158,11 @@ export default {
       default: false,
     },
   },
+  methods: {
+    handleWeightEdit() {
+      this.item.remark = `Weight edited by ${this.fullName}`;
+    },
+  },
   data() {
     return {
       item: {},
@@ -156,6 +177,11 @@ export default {
     dialog(val) {
       if (val) {
         this.item = { ...this.rejection };
+        if (this.rejection?.rejectionWeight) {
+          this.item.rejectionWeight = this.rejection.rejectionWeight;
+        } else {
+          this.item.rejectionWeight = this.item.quantity * this.rejectionUnitWeight;
+        }
         this.item.editedBy = this.fullName;
         if (this.assetType === 'kgs') {
           const itemforquantity = { ...this.rejection };

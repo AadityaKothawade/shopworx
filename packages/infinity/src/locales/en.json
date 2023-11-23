@@ -391,6 +391,8 @@
     "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
     "productionPlanningVista": "Production Planning",
+    "tacoQualityDashboard": "Quality Dashboard",
+    "tacoProductionDashboard": "Production Dashboard",
     "receivingProductionVista": "Receiving Production Planning",
     "cellScanning": "Cell Scanning",
     "ocvCellSorting": "OCV Cell sorting",
