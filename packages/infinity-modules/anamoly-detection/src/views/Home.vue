@@ -68,6 +68,7 @@ export default {
       },
       selectedMachine: '10-BM-200', // Store the selected machine name for filtering
       selectedPart: 'TRIP HIPS EDGE SX',
+      selectedMold: 'TRIP HIPS EDGE SX',
       connection: null,
       updateInterval: 1000, // Throttle updates to once every second
       lastUpdateTimestamp: 0,
@@ -140,6 +141,7 @@ export default {
         customerid: this.customerid,
         machine: this.selectedMachine,
         part: this.selectedPart,
+        mold: this.selectedMold,
       };
 
       // Send the PARAMS message to the server
@@ -162,7 +164,7 @@ export default {
 
       if (event.data === 'CMD,SENDPARAMS') {
         // Construct and send the PARAMS message
-        this.sendParamsMessage();
+        // this.sendParamsMessage();
 
         return; // Exit the callback to avoid further processing
       }
@@ -207,8 +209,10 @@ export default {
   },
 
   mounted() {
-    this.chart = this.$refs.adChart.chart;
-    this.updateChart(); // Call the updateChart function when the component is mounted
+    this.$nextTick(() => {
+      this.chart = this.$refs.adChart.chart;
+      this.updateChart(); // Call the updateChart function when the component is mounted
+    });
   },
 };
 </script>
