@@ -267,6 +267,8 @@ export default {
       const runtimeHour = runtime === 0 ? 1 : runtime / 3600000;
       const weightperhour = ((netWeight / runtimeHour) / 1000) > 0
         ? ((netWeight / runtimeHour) / 1000) : 0 || 0;
+      const weightinkgs = ((netWeight) / 1000) > 0
+        ? ((netWeight) / 1000) : 0 || 0;
       return {
         ...machine,
         availability,
@@ -274,6 +276,7 @@ export default {
         quality,
         oee,
         weightperhour,
+        weightinkgs,
       };
     },
     setProduction(data) {
