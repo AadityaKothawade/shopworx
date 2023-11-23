@@ -1,7 +1,7 @@
 import { set } from '@shopworx/services/util/store.helper';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
-import ReportData from './dummy-data/dummydata.json';
+// import ReportData from './dummy-data/dummydata.json';
 
 export default ({
   namespaced: true,
@@ -106,35 +106,38 @@ export default ({
     },
 
     getReportData: async ({
-      // state,
+      state,
       commit,
-      // dispatch,
-      // rootState,
+      dispatch,
+      rootState,
     }) => {
-      // const {
-      //   currentDate,
-      //   currentShift,
-      //   selectedLine,
-      // } = state;
-      // const { activeSite } = rootState.user;
-      // const payload = {
-      //   siteid: activeSite,
-      //   dateVal: currentDate, // 20221110 ,
-      //   shiftVal: currentShift,
-      //   lineFilter: lineName,
-      // };
-      // let data = await dispatch(
-      //   'report/executeReport',
-      //   {
-      //     reportName: 'tacoProductionDashboard',
-      //     payload,
-      //   },
-      //   { root: true },
-      // );
-      // if (data) {
-      // data = JSON.parse(data);
-      commit('setLinesData', ReportData);
-      // }
+      const {
+        currentDate,
+        currentShift,
+        selectedLine,
+      } = state;
+      if (selectedLine && selectedLine.length) {
+        const { activeSite } = rootState.user;
+        const payload = {
+          siteid: activeSite,
+          start: currentDate, // 20221110 ,
+          end: currentDate, // 20221110 ,
+          shiftVal: currentShift,
+          lineVal: `{${selectedLine.join()}}`,
+        };
+        let data = await dispatch(
+          'report/executeReport',
+          {
+            reportName: 'tacoproductiondashboard',
+            payload,
+          },
+          { root: true },
+        );
+        if (data) {
+          data = JSON.parse(data);
+          commit('setLinesData', data);
+        }
+      }
     },
   },
   getters: {
