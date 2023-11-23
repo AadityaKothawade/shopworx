@@ -95,7 +95,7 @@
       </v-row>
       <v-row v-for="(value, key) in linesData" :key="key"
       class="valueRows py-1"
-      :style="`font-size: calc(${scale} * 1.4rem)`"
+      :style="`font-size: calc(${scale} * 1.2rem)`"
       >
         <v-col cols="4">
           <lable-card :station="key"/>

@@ -10,14 +10,10 @@ export default ({
     lines: [],
     currentTime: null,
     currentShift: null,
-    currentHour: null,
-    displayHour: null,
     currentDate: null,
     selectedLine: [],
     shifts: [],
     productionDetails: [],
-    operators: [],
-    selectedOperator: '-',
     selectedTheme: null,
     linesData: null,
   },
@@ -27,13 +23,9 @@ export default ({
     setSelectedLine: set('selectedLine'),
     setCurrentTime: set('currentTime'),
     setCurrentShift: set('currentShift'),
-    setCurrentHour: set('currentHour'),
-    setDisplayHour: set('displayHour'),
     setCurrentDate: set('currentDate'),
     setShifts: set('shifts'),
     setProductionDetails: set('productionDetails'),
-    setOperators: set('operators'),
-    setSelectedOperator: set('selectedOperator'),
     setSelectedTheme: set('selectedTheme'),
     setLinesData: set('linesData'),
   },
@@ -62,6 +54,10 @@ export default ({
       if (records && records.length) {
         let lines = records.sort((a, b) => a.linenumber - b.linenumber).map((s) => s.linename);
         lines = [...new Set(lines)];
+        const selectedLine = [];
+        selectedLine.push(lines[0]);
+        selectedLine.push(lines[1]);
+        commit('setSelectedLine', selectedLine);
         commit('setLines', lines);
       }
       return false;
@@ -85,24 +81,11 @@ export default ({
         );
         if (data) {
           commit('setCurrentShift', data.shiftName);
-          commit('setCurrentHour', data.hour);
-          commit('setDisplayHour', data.displayHour);
           commit('setCurrentDate', +data.date);
           return true;
         }
       }
       return false;
-    },
-
-    getAvailableTime: async ({ state, getters }) => {
-      const { currentTime } = state;
-      const now = currentTime;
-      const { shiftStartTime } = getters;
-      const { data } = await HourService.getNonWorkingTime(shiftStartTime, now);
-      if (data) {
-        return now - shiftStartTime - data.results;
-      }
-      return now - shiftStartTime;
     },
 
     getReportData: async ({
@@ -138,17 +121,6 @@ export default ({
           commit('setLinesData', data);
         }
       }
-    },
-  },
-  getters: {
-    shiftStartTime: ({ shifts, currentShift, currentDate }) => {
-      const shift = shifts.find((s) => s.shift === currentShift);
-      const [hr, min] = shift.starttime.split(':');
-      const date = currentDate.toString();
-      const year = date.substring(0, 4);
-      const month = date.substring(6, 4);
-      const day = date.substring(8, 6);
-      return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
   },
 });

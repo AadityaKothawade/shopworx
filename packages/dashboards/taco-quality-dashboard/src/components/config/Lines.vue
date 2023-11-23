@@ -56,12 +56,9 @@ export default {
     if (this.queries && this.queries.line) {
       this.line = this.queries.line;
       this.setLineFromQuery(this.queries.line);
-    } else if (!this.selectedLine) {
-      const initLines = [];
-      initLines.push(this.lines[0]);
-      initLines.push(this.lines[1]);
-      this.line = initLines;
-      this.setLine(initLines);
+    } else if (this.selectedLine) {
+      this.line = this.selectedLine;
+      this.setLine(this.line);
     }
   },
   computed: {
@@ -69,13 +66,6 @@ export default {
     queries() {
       return this.$route.query;
     },
-    // computedCounterValue() {
-    //   let totalCount = 0;
-    //   if (this.line && this.line.length) {
-    //     totalCount = this.line.length;
-    //   }
-    //   return totalCount;
-    // },
   },
   methods: {
     ...mapMutations('tacoQualityDashboard', ['setSelectedLine']),
