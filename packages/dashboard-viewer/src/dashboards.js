@@ -13,6 +13,8 @@ import VistaProductionDashboard from '@shopworx/vista-production-dashboard';
 import DoverProductionDashboard from '@shopworx/dover-production-dashboard';
 import DoverPlantMetricsDashboard from '@shopworx/dover-plant-metrics-dashboard';
 import DoverProductivityMetricsDashboard from '@shopworx/dover-productivity-metrics-dashboard';
+import TacoQualityDashboard from '@shopworx/taco-quality-dashboard';
+import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
@@ -138,6 +140,18 @@ Vue.use(DoverPlantMetricsDashboard, {
 });
 
 Vue.use(DoverProductivityMetricsDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoQualityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoProductionDashboard, {
   router,
   store,
   i18n,
