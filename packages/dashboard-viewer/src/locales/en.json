@@ -85,7 +85,9 @@
     "doverProductionDashboard": "Production Dashboard",
     "assemblyHourlyDashboard": "Production Hourly Dashboard",
     "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
-    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard"
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
+    "tacoQualityDashboard": "Quality Dashboard",
+    "tacoProductionDashboard": "Production Dashboard"
   },
   "snackbar": {
     "close": "Close",

@@ -1,7 +1,7 @@
 <template>
   <div :class="theme.isDark ? '' : 'grey lighten-5'">
     <portal to="dashboard-title">
-      {{$t('title')}}
+      {{$t('assemblyHourlyDashboard.title')}}
     </portal>
     <v-container
       fluid
