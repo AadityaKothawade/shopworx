@@ -6,7 +6,7 @@
     <PartFilter @filter-part="applyPartFilter" class="filter-component" />
 
     <highcharts v-if="chartoption" :options="chartoption" ref="adChart"
-      :style="`height: calc(${scale} * 9.5rem); width: calc(${scale} * 22rem);`"></highcharts>
+    :style="`height: 435px; width: 950px;`"></highcharts>
   </div>
 </template>
 
@@ -66,11 +66,14 @@ export default {
           },
         ],
       },
-      selectedMachine: '', // Store the selected machine name for filtering
-      selectedPart: '',
+      selectedMachine: '10-BM-200', // Store the selected machine name for filtering
+      selectedPart: 'TRIP HIPS EDGE SX',
       connection: null,
       updateInterval: 1000, // Throttle updates to once every second
       lastUpdateTimestamp: 0,
+      messageCounter: 0, // Add the message counter
+      customerid: 7,
+      mmcombo: '',
     };
   },
   methods: {
@@ -126,6 +129,23 @@ export default {
       console.log('Hello');
       console.log(this.connection);
       this.connection.send(message);
+
+      // this.messageCounter += 1;
+      // console.log('Received messages:', this.messageCounter);
+    },
+    sendParamsMessage() {
+      // Construct the PARAMS message with the customerid, selectedMachine, and selectedPart
+      const paramsMessage = {
+        type: 'PARAMS',
+        customerid: this.customerid,
+        machine: this.selectedMachine,
+        part: this.selectedPart,
+      };
+
+      // Send the PARAMS message to the server
+      this.sendMessage(JSON.stringify(paramsMessage));
+
+      console.log('Sent PARAMS message:', paramsMessage);
     },
   },
 
@@ -137,11 +157,15 @@ export default {
       console.log(event);
       console.log('Received message:', event.data);
 
-      // Increment the message counter
       this.messageCounter += 1;
+      console.log('Total Received messages:', this.messageCounter);
 
-      // Log the message counter
-      console.log('Received messages:', this.messageCounter);
+      if (event.data === 'CMD,SENDPARAMS') {
+        // Construct and send the PARAMS message
+        this.sendParamsMessage();
+
+        return; // Exit the callback to avoid further processing
+      }
 
       // Assuming the message is JSON
       const jsonsDataArray = JSON.parse(event.data);
@@ -150,6 +174,7 @@ export default {
 
       // Determine if we need to shift the series
       const shift = series.data.length > 20;
+      console.log('Shifting:', shift);
 
       // Clear existing data in the series
       series.setData([], false);
@@ -174,11 +199,16 @@ export default {
     this.connection.onopen = () => {
       console.log('Successfully connected to the echo WebSocket server...');
     };
+
+    this.connection.onclose = (event) => {
+      console.log('Connection closed:', event);
+    // Implement reconnection logic if necessary
+    };
   },
 
   mounted() {
     this.chart = this.$refs.adChart.chart;
-    // this.updateChart(); // Call the updateChart function when the component is mounted
+    this.updateChart(); // Call the updateChart function when the component is mounted
   },
 };
 </script>
@@ -202,6 +232,6 @@ export default {
 .highcharts-figure {
   min-width: 310px;
   max-width: 800px;
-  margin: 1em auto;
+  margin: 0em 8em;
 }
 </style>
