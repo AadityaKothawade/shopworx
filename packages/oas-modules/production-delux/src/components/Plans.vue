@@ -235,7 +235,7 @@ export default {
       }
       return '';
     },
-    async stopPlan(id, selectedItem, index) {
+    async stopPlan(id) {
       if (await this.$root.$confirm.open(
         'Complete Plan',
         'Are you sure you want to complete plan ?',
