@@ -98,6 +98,16 @@
                 {{ showWeightPerHour }}
               </div>
             </v-col>
+            <v-col v-if="showWeightInKgs && (!qualityText || !showPlannedQuantity) &&
+              (availabilityText && performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Weight (in Kgs)
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightInKgs }}
+              </div>
+            </v-col>
           </v-row>
         </div>
         <div v-if="machineStat === 'DOWN'" class="px-4 mt-2">
@@ -202,6 +212,21 @@ export default {
           if (index >= 0) {
             const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
             return weightHour;
+          }
+        }
+      }
+      return '';
+    },
+    showWeightInKgs() {
+      if (this.machine) {
+        const fields = this.getSelectedFields();
+        const { weightinkgs } = this.machine;
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'weightinkgs');
+          if (index >= 0) {
+            const weightKg = weightinkgs !== undefined || '' || Infinity ? weightinkgs.toFixed(2) : '';
+            return weightKg;
           }
         }
       }

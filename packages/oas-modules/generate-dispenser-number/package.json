@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/generate-dispenser-number",
-  "version": "4.6.12",
+  "version": "4.6.13",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.12",
+    "@shopworx/services": "^4.6.13",
     "moment": "^2.29.1",
     "vuex": "^3.5.1"
   },

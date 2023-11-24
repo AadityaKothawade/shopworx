@@ -335,10 +335,13 @@ export default {
         if (!this.assetid) {
           this.assetid = value.assetid;
         }
+        // eslint-disable-next-line no-param-reassign
         value.remark = false;
         if (value.inputtype === 'Radio') {
+          // eslint-disable-next-line no-param-reassign
           value.remark = true;
         } else {
+          // eslint-disable-next-line no-param-reassign
           value.remark = '';
         }
         this.PDIVisualCheckMaster.push({
@@ -647,8 +650,10 @@ export default {
         const sortedBySequenceAscending = value.slice().sort((a, b) => a.sequence - b.sequence);
         sortedBySequenceAscending.forEach((item) => {
           if (item.isboolean) {
+            // eslint-disable-next-line no-param-reassign
             item.expectedvaluerange = item[item.expectedvalue] || item.expectedvalue;
           } else {
+            // eslint-disable-next-line no-param-reassign
             item.expectedvaluerange = `${item.minvalue} ~ ${item.maxvalue}`;
           }
           canData.push(item);
@@ -662,7 +667,7 @@ export default {
     },
     async printData() {
       this.printCheckListData = [];
-      let count = 0;
+      // let count = 0;
       this.modelName = this.previousMachineStatus.model;
       this.dateTime = '';
       await this.fetchPdiPrintMaster(this.previousMachineStatus);
@@ -688,7 +693,7 @@ export default {
               data[index] = obj;
               this.printCheckListData = [...data];
             });
-            count += 1;
+            // count += 1;
           } else {
             const newRecordObj = {};
             const newArr = [];
@@ -705,7 +710,7 @@ export default {
                 newArr.push(recode[i]);
               }
             }
-            await newArr.forEach((element) => {
+            newArr.forEach((element) => {
               const index = data
                 .findIndex((object) => object.parametername === element.parametername);
               if (index >= 0) {
@@ -716,11 +721,12 @@ export default {
                 this.printCheckListData = [...data];
               }
             });
-            count += 1;
+            // count += 1;
           }
-        } else {
-          count += 1;
         }
+        // else {
+        //   count += 1;
+        // }
         if (tempParamCount === tempCount && this.printCheckListData.length !== 0) {
           this.print.print(document.getElementById('table'), [this.tableStyle]);
         }
