@@ -258,6 +258,8 @@ export default {
         performance: p,
         quality: q,
         netWeight,
+        qty: producedqty,
+        rqty: rejectedqty,
       } = machine;
       const availability = ((runtime / workingTime) * 100 >= 100 ? 100
         : (runtime / workingTime) * 100) || 0;
@@ -269,6 +271,9 @@ export default {
         ? ((netWeight / runtimeHour) / 1000) : 0 || 0;
       const weightinkgs = ((netWeight) / 1000) > 0
         ? ((netWeight) / 1000) : 0 || 0;
+      const acceptqty = producedqty - rejectedqty;
+      const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
+        ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
       return {
         ...machine,
         availability,
@@ -277,6 +282,7 @@ export default {
         oee,
         weightperhour,
         weightinkgs,
+        acceptedweightinkgs,
       };
     },
     setProduction(data) {
@@ -285,6 +291,7 @@ export default {
         planid,
         partname,
         qty,
+        rqty,
         activecavity,
         updatedAtTimestamp: updatedAt,
         runtime,
@@ -304,6 +311,8 @@ export default {
             performance,
             quality,
             netWeight,
+            qty,
+            rqty,
           });
           let payload;
           if (this.machineStatus && this.machineStatus.length) {
