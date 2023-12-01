@@ -127,12 +127,15 @@ export default {
       this.chart.redraw();
     },
     sendMessage(message) {
-      console.log('Hello');
-      console.log(this.connection);
-      this.connection.send(message);
-
-      // this.messageCounter += 1;
-      // console.log('Received messages:', this.messageCounter);
+      try {
+        const jsonString = JSON.stringify(message);
+        console.log('Sending message:', jsonString);
+        this.connection.send(jsonString);
+        // this.messageCounter += 1;
+        // console.log('Received messages:', this.messageCounter);
+      } catch (error) {
+        console.error('Error converting message to JSON:', error);
+      }
     },
     sendParamsMessage() {
       // Construct the PARAMS message with the customerid, selectedMachine, and selectedPart
@@ -145,7 +148,7 @@ export default {
       };
 
       // Send the PARAMS message to the server
-      this.sendMessage(JSON.stringify(paramsMessage));
+      this.sendMessage(paramsMessage);
 
       console.log('Sent PARAMS message:', paramsMessage);
     },
@@ -156,46 +159,55 @@ export default {
     this.connection = new WebSocket('ws://192.168.1.9:9876');
 
     this.connection.onmessage = (event) => {
-      console.log(event);
-      console.log('Received message:', event.data);
+      try {
+        console.log(event);
+        console.log('Received message:', event.data);
 
-      this.messageCounter += 1;
-      console.log('Total Received messages:', this.messageCounter);
+        this.messageCounter += 1;
+        console.log('Total Received messages:', this.messageCounter);
 
-      if (event.data === 'CMD,SENDPARAMS') {
+        if (event.data === 'CMD,SENDPARAMS') {
         // Construct and send the PARAMS message
-        // this.sendParamsMessage();
+          // this.sendParamsMessage();
 
-        return; // Exit the callback to avoid further processing
+          return; // Exit the callback to avoid further processing
+        }
+
+        // Assuming the message is JSON
+        const jsonsDataArray = JSON.parse(event.data);
+        console.info(typeof jsonsDataArray);
+
+        const series = this.chart.series[0];
+
+        // Determine if we need to shift the series
+        const shift = series.data.length > 20;
+        console.log('Shifting:', shift);
+
+        // Clear existing data in the series
+        series.setData([], false);
+
+        jsonsDataArray.forEach((msg) => {
+          const point = {
+            x: msg.cyclestarttime,
+            y: msg.cycletimeduration,
+            marker: {
+              enabled: msg.cyctmdur_anomaly,
+              symbol: 'circle',
+              fillColor: 'red',
+            },
+          };
+          series.addPoint(point, false, shift);
+        });
+
+        // Redraw the chart after adding all points
+        this.chart.redraw();
+      } catch (error) {
+        console.error('Error processing WebSocket message:', error);
       }
+    };
 
-      // Assuming the message is JSON
-      const jsonsDataArray = JSON.parse(event.data);
-
-      const series = this.chart.series[0];
-
-      // Determine if we need to shift the series
-      const shift = series.data.length > 20;
-      console.log('Shifting:', shift);
-
-      // Clear existing data in the series
-      series.setData([], false);
-
-      jsonsDataArray.forEach((msg) => {
-        const point = {
-          x: msg.cyclestarttime,
-          y: msg.cycletimeduration,
-          marker: {
-            enabled: msg.cyctmdur_anomaly,
-            symbol: 'circle',
-            fillColor: 'red',
-          },
-        };
-        series.addPoint(point, false, shift);
-      });
-
-      // Redraw the chart after adding all points
-      this.chart.redraw();
+    this.connection.onerror = (error) => {
+      console.error('WebSocket error:', error);
     };
 
     this.connection.onopen = () => {
@@ -204,7 +216,10 @@ export default {
 
     this.connection.onclose = (event) => {
       console.log('Connection closed:', event);
-    // Implement reconnection logic if necessary
+      // Implement reconnection logic if necessary
+      setTimeout(() => {
+        this.created(); // Reattempt connection
+      }, 5000); // 5 seconds delay
     };
   },
 
