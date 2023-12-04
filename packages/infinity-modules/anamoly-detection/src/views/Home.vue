@@ -66,15 +66,15 @@ export default {
           },
         ],
       },
-      selectedMachine: '10-BM-200', // Store the selected machine name for filtering
-      selectedPart: 'TRIP HIPS EDGE SX',
-      selectedMold: 'TRIP HIPS EDGE SX',
+      // selectedMachine: '10-BM-200', // Store the selected machine name for filtering
+      // selectedPart: 'TRIP HIPS EDGE SX',
+      // selectedMold: 'TRIP HIPS EDGE SX',
       connection: null,
       updateInterval: 1000, // Throttle updates to once every second
       lastUpdateTimestamp: 0,
       messageCounter: 0, // Add the message counter
-      customerid: 7,
-      mmcombo: '',
+      // customerid: 7,
+      // mmcombo: '',
     };
   },
   methods: {
@@ -124,7 +124,7 @@ export default {
       this.chartoption.series[0].data = this.chartData;
 
       // Redraw the chart after updating the data
-      this.chart.redraw();
+      this.$refs.adChart.chart.redraw();
     },
     sendMessage(message) {
       try {
@@ -162,7 +162,6 @@ export default {
       try {
         console.log(event);
         console.log('Received message:', event.data);
-
         this.messageCounter += 1;
         console.log('Total Received messages:', this.messageCounter);
 
@@ -174,8 +173,8 @@ export default {
         }
 
         // Assuming the message is JSON
-        const jsonsDataArray = JSON.parse(event.data);
-        console.info(typeof jsonsDataArray);
+        const messageData = JSON.parse(event.data);
+        console.info(typeof messageData);
 
         const series = this.chart.series[0];
 
@@ -184,20 +183,18 @@ export default {
         console.log('Shifting:', shift);
 
         // Clear existing data in the series
-        series.setData([], false);
+        // series.setData([], false);
 
-        jsonsDataArray.forEach((msg) => {
-          const point = {
-            x: msg.cyclestarttime,
-            y: msg.cycletimeduration,
-            marker: {
-              enabled: msg.cyctmdur_anomaly,
-              symbol: 'circle',
-              fillColor: 'red',
-            },
-          };
-          series.addPoint(point, false, shift);
-        });
+        const point = {
+          x: messageData.cyclestarttime,
+          y: messageData.cycletimeduration,
+          marker: {
+            enabled: messageData.cyctmdur_anomaly,
+            symbol: 'circle',
+            fillColor: 'red',
+          },
+        };
+        series.addPoint(point, false, shift);
 
         // Redraw the chart after adding all points
         this.chart.redraw();
@@ -217,16 +214,23 @@ export default {
     this.connection.onclose = (event) => {
       console.log('Connection closed:', event);
       // Implement reconnection logic if necessary
-      setTimeout(() => {
-        this.created(); // Reattempt connection
-      }, 5000); // 5 seconds delay
+      // setTimeout(() => {
+      //   this.created(); // Reattempt connection
+      // }, 5000); // 5 seconds delay
     };
   },
 
   mounted() {
     this.$nextTick(() => {
       this.chart = this.$refs.adChart.chart;
-      this.updateChart(); // Call the updateChart function when the component is mounted
+
+      // // As a test, directly modify data
+      // this.chartoption.series[0].data = [
+      //   { x: Date.now(), y: 50, marker: { enabled: true, symbol: 'circle', fillColor: 'red' } },
+      // // Add more data points as needed
+      // ];
+
+      this.chart.redraw();
     });
   },
 };
