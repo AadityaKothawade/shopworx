@@ -176,11 +176,9 @@ export default {
         const messageData = JSON.parse(event.data);
         console.info(typeof messageData);
 
-        const series = this.chart.series[0];
-
         // Determine if we need to shift the series
-        const shift = series.data.length > 20;
-        console.log('Shifting:', shift);
+        // const shift = series.data.length > 20;
+        // console.log('Shifting:', shift);
 
         // Clear existing data in the series
         // series.setData([], false);
@@ -194,10 +192,10 @@ export default {
             fillColor: 'red',
           },
         };
-        series.addPoint(point, false, shift);
+        this.chart.series[0].addPoint(point);
 
         // Redraw the chart after adding all points
-        this.chart.redraw();
+        // this.chart.redraw();
       } catch (error) {
         console.error('Error processing WebSocket message:', error);
       }
