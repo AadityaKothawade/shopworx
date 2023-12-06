@@ -218,7 +218,7 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        packbarcode: this.packbarcode,
+        traybarcode: this.traybarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };
@@ -283,7 +283,7 @@ export default {
         };
         const response = await this.saveBatteryPackAssemblyData(payload);
         if (response) {
-          this.packbarcode = '';
+          this.traybarcode = '';
           this.torqueData = {};
           this.torqueAllData = [];
           this.noOfScrew = 0;
