@@ -6,7 +6,7 @@
     <PartFilter @filter-part="applyPartFilter" class="filter-component" />
 
     <highcharts v-if="chartoption" :options="chartoption" ref="adChart"
-    :style="`height: 435px; width: 950px;`"></highcharts>
+    :style="`height: 450px; width: auto;`"></highcharts>
   </div>
 </template>
 
@@ -46,7 +46,10 @@ export default {
           },
         },
         xAxis: {
+
           type: 'datetime',
+          tickPixelInterval: 150,
+          maxPadding: 0.1,
           labels: {
             format: '{value:%Y-%m-%d %H:%M:%S}',
           },
@@ -176,9 +179,11 @@ export default {
         const messageData = JSON.parse(event.data);
         console.info(typeof messageData);
 
+        const series = this.chart.series[0];
+
         // Determine if we need to shift the series
-        // const shift = series.data.length > 20;
-        // console.log('Shifting:', shift);
+        const shift = series.data.length > 200;
+        console.log('Shifting:', shift);
 
         // Clear existing data in the series
         // series.setData([], false);
@@ -192,7 +197,7 @@ export default {
             fillColor: 'red',
           },
         };
-        this.chart.series[0].addPoint(point);
+        this.chart.series[0].addPoint(point, true, shift);
 
         // Redraw the chart after adding all points
         // this.chart.redraw();
@@ -251,8 +256,9 @@ export default {
 }
 
 .highcharts-figure {
-  min-width: 310px;
-  max-width: 800px;
+  min-width: auto;
+  max-width: auto;
+  /* min-height: 800px; */
   margin: 0em 8em;
 }
 </style>
