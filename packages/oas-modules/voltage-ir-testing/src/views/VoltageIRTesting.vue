@@ -92,6 +92,8 @@ export default {
       checkPointRange: {},
       sopList: {},
       isLoad: false,
+      voltageMin: 0,
+      irMin: 0,
     };
   },
   async created() {
@@ -118,6 +120,20 @@ export default {
           }
           this.isConnectedToDevice = true;
           if (this.modulebarcode && (!this.isComplete || this.changeValueIndex !== null)) {
+            console.log('voltageIRList ', this.voltageIRList);
+            console.log('voltageIRList ', this.voltageIRList.length);
+            if (this.voltageIRList.length) {
+              console.log('this.voltageIRList.length ', this.voltageIRList.length);
+            } else {
+              if (this.voltageMin < data.voltage) {
+                this.voltageMin = data.voltage;
+              } else {
+                
+              }
+              if (this.irMin < data.resistance) {
+                this.irMin = data.resistance;
+              }
+            }
             const today = new Date();
             let month = today.getMonth() + 1;
             month = month < 10 ? `0${month}` : month;
@@ -215,7 +231,7 @@ export default {
     }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode',
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList',
       'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
@@ -223,7 +239,7 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR',
       'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     getData() {
       this.moduleList = [];
@@ -257,7 +273,9 @@ export default {
           barcode: this.modulebarcode,
           startdate,
         });
+        console.log('this.previousMachineStatus ', this.previousMachineStatus);
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          await this.fetchVoltageIR(this.previousMachineStatus.packbarcode);
           this.fetchSOPImages({
             machinename: this.machinename,
             model: this.previousMachineStatus.model,
