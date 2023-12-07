@@ -26,8 +26,8 @@
                 <span
                   :class="`${color}--text text--lighten-4 font-weight-medium`"
                 >
-                  {{ meter.kwh }}
-                </span> kWh
+                  {{ meter.flow }}
+                </span> m3/hr
               </div>
             </div>
           </v-list-item-subtitle>
@@ -40,22 +40,15 @@
           :class="`${color}--text text--lighten-4 d-flex justify-space-between pt-2`"
           style="border-top: 1px solid #beffba"
         >
-          <span>Current</span>
-          {{ meter.current }} A
+          <span>Flow</span>
+          {{ meter.flow }} m3/hr
         </div>
         <div
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
         >
-          <span>VLN</span>
-          {{ meter.vln }} V
-        </div>
-        <div
-          class="d-flex justify-space-between mt-1"
-          :class="`${color}--text text--lighten-4`"
-        >
-          <span>PF</span>
-          {{ meter.pf }}
+          <span>Consumption</span>
+          {{ meter.consumption }} m3/hr
         </div>
       </div>
       <div class="white--text mx-n2 mt-2">

@@ -23,7 +23,7 @@
                 Flow
               </div>
               <div :class="`font-weight-medium ${color}--text text--lighten-4`">
-                <span class="display-1">{{ meter.flow }}</span>
+                <span class="display-1">{{ meter.flow }}</span> m3/hr
               </div>
             </v-col>
             <v-col cols="6" class="py-0">
@@ -35,24 +35,6 @@
               </div>
             </v-col>
           </v-row>
-          <!-- <v-row no-gutters class="mt-4">
-            <v-col cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4`">
-                PF
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ meter.pf }}
-              </div>
-            </v-col>
-            <v-col cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4`">
-                Meter reading
-              </div>
-              <div :class="`font-weight-medium ${color}--text text--lighten-4`">
-                <span class="display-1">{{ meter.kwh }}</span> kWh
-              </div>
-            </v-col>
-          </v-row> -->
         </div>
       </div>
       <div class="float-right">
