@@ -185,25 +185,20 @@ export default {
           this.serverTime = this.currentTime;
         }
         if (elementName === 'utility') {
-          this.setEnergy(data);
+          this.setFlow(data);
         }
       }
     },
     roundOff(numb) {
       return Math.round((numb + Number.EPSILON) * 100) / 100;
     },
-    setEnergy(data) {
+    setFlow(data) {
       const {
         metername,
         updatedAtTimestamp: updatedAt,
-        current,
-        vll,
-        vln,
-        pf,
-        kwh,
-        kvah,
+        flow,
+        consumption: consumption_sum,
         meterstatus,
-        kwh_sum: consumption,
       } = data;
       this.meters.forEach((m, index) => {
         if (m.metername === metername) {
@@ -211,12 +206,7 @@ export default {
             ...m,
             meterstatus,
             updatedAt,
-            current: this.roundOff(current),
-            vll: this.roundOff(vll),
-            vln: this.roundOff(vln),
-            pf: this.roundOff(pf),
-            kwh: this.roundOff(kwh),
-            kvah: this.roundOff(kvah),
+            flow: this.roundOff(flow),
             consumption: this.roundOff(consumption),
           };
           this.setMeter({ index, payload });
