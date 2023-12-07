@@ -105,7 +105,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://');
+      this.socket = socketioclient.connect('http://192.168.1.130:10190');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -216,7 +216,7 @@ export default {
   },
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode',
-      'planning', 'moduleStatusList', 'previousMachineStatus']),
+      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
