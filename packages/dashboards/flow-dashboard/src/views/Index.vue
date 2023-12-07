@@ -207,7 +207,7 @@ export default {
             meterstatus,
             updatedAt,
             flow: this.roundOff(flow),
-            consumption: this.roundOff(consumption),
+            consumption: this.roundOff(consumption_sum),
           };
           this.setMeter({ index, payload });
         }
