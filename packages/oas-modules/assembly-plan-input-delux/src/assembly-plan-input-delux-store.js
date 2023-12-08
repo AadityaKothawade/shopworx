@@ -289,6 +289,21 @@ export default ({
       }
       return [];
     },
+    fetchStorageLocation: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'storagelocation',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
     fetchTechnicalDetails: async ({ rootState, dispatch }, { fgcode, elementName, stagename }) => {
       const { assetKey, selectedAsset } = rootState.helper;
       const records = await dispatch(

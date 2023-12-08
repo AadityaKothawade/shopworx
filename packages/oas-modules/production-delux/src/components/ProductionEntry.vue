@@ -710,6 +710,8 @@ export default {
             balancequantity: producedQuantity,
             assetid: 10,
             operatorname: this.previousGrindingRecord.operatorname,
+            counter: this.previousGrindingRecord.counter,
+            activitynumber: this.previousGrindingRecord.activitynumber,
           };
           if (machineData && Object.keys(machineData).length > 0) {
             if (machineData.machinename === 'Assembly') {

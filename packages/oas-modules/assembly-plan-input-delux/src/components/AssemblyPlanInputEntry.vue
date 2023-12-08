@@ -626,6 +626,7 @@ export default {
       allUniquePreviousRecords: [],
       allScannedParts: [],
       bomComponentData: [],
+      sapProductionOrders: [],
       selectedProductionOrder: null,
       fgdescription: null,
       maxPalletNo: 0,
@@ -731,6 +732,7 @@ export default {
       'fetchMachine',
       'fetchSAPData',
       'postSAPRecords',
+      'fetchStorageLocation',
     ]),
     async printDataOnSaveModule(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
@@ -758,6 +760,7 @@ export default {
           this.selectedProductionOrder.productionorderno,
         );
         if (sapproductiondata && sapproductiondata.length) {
+          this.sapProductionOrders = sapproductiondata;
           const bomKeys = [];
           if (sapproductiondata[0].fgdescription !== undefined || null) {
             this.fgdescription = sapproductiondata[0].fgdescription;
@@ -921,6 +924,7 @@ export default {
           binbarcode,
           reservationnumber,
           scheduleddate,
+          activitynumber,
         } = record;
         let { bomquantity } = record;
         bomquantity = (bomquantity !== undefined || null ? bomquantity : 1);
@@ -941,6 +945,7 @@ export default {
             batches[materialdescription].binbarcode = binbarcode;
             batches[materialdescription].reservationnumber = reservationnumber;
             batches[materialdescription].scheduleddate = scheduleddate;
+            batches[materialdescription].activitynumber = activitynumber;
             processData[i].sumScanned -= outputQuantity;
             processMaterials.push(materialdescription);
           }
@@ -982,6 +987,7 @@ export default {
               storagelocation,
               materialnumber,
               requirementquantity,
+              activitynumber,
             } = batchInfo;
             // Assuming there's only one batch number per material description
             // const scheduledDate = batchInfo.scheduleddate;
@@ -1005,6 +1011,7 @@ export default {
               scheduleddate,
               binbarcode,
               sumScanned,
+              activitynumber,
             };
             // Filter out material descriptions with multiple batch numbers
           }).filter((record) => record !== null); // Remove null records
@@ -1423,8 +1430,9 @@ export default {
         const { sequence } = this.machineDetails;
         const nextMachines = await this.fetchNextMachine(sequence + 1);
         // let currentScancount = 1;
-        const sumBalanceQuantity = modalDetails.reduce((accumulator, currentValue) => accumulator
-          + currentValue.updatedQuantity, 0);
+        const sumBalanceQuantity = parseInt(modalDetails[0]
+          .listOfPallets.reduce((accumulator, currentValue) => accumulator
+          + currentValue.materialIssuedQuantity, 0), 10);
         for (let index = 0; index < allGeneratedData.length; index += 1) {
           const element = allGeneratedData[index];
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
@@ -1476,22 +1484,29 @@ export default {
               packagingRecords.push(payload);
             }
           }
-          element.updatedQuantity = (parseInt(modalDetails[findModalQuantity].updatedQuantity, 10)
+          element.updatedQuantity = (parseInt(modalDetails[findModalQuantity]
+            .listOfPallets.reduce((accumulator, currentValue) => accumulator
+            + currentValue.materialIssuedQuantity, 0), 10)
             * bomQuantity);
-          const sapAllPayload = {
-            productionorderno: this.selectedProductionOrder.productionorderno,
-            operation: '0110',
-            yeild: (parseInt(element.updatedQuantity, 10)),
-            materialnumber: element.materialnumber,
-            storagelocation: element.storagelocation,
-            batchnumber: element.batchnumber,
-            movementtype: '261',
-            entryquantity: (parseInt(element.updatedQuantity, 10)),
-            uom: 'EA',
-            plant: this.selectedProductionOrder.plant === null || undefined ? 0
-              : this.selectedProductionOrder.plant,
-          };
-          sapProductionRecords.push(sapAllPayload);
+          const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
+            === element.materialnumber && obj.batchnumber === element.batchnumber
+            && obj.productionorderno === this.selectedProductionOrder.productionorderno);
+          if (findSAPData >= 0) {
+            const sapAllPayload = {
+              productionorderno: this.selectedProductionOrder.productionorderno,
+              operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
+              yeild: (parseInt(element.updatedQuantity, 10)),
+              materialnumber: element.materialnumber,
+              storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
+              batchnumber: element.batchnumber,
+              movementtype: '261',
+              entryquantity: (parseInt(element.updatedQuantity, 10)),
+              uom: 'EA',
+              plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                : this.selectedProductionOrder.plant,
+            };
+            sapProductionRecords.push(sapAllPayload);
+          }
         }
         const remainingQuantity = [];
         allGeneratedData.forEach((obj) => {
@@ -1526,6 +1541,11 @@ export default {
           };
           updatedDataSub.push(updatePayloadObject);
         }
+        let storageData = {};
+        const storageLocationData = await this.fetchStorageLocation();
+        if (storageLocationData) {
+          storageData = storageLocationData;
+        }
         for (let i = 0; i < modalDetails.length; i += 1) {
           const element = modalDetails[i];
           for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
@@ -1539,15 +1559,18 @@ export default {
               fgdescription: this.fgdescription,
             });
           }
+          const yeildquantity = element.listOfPallets
+            .reduce((accumulator, currentValue) => accumulator
+            + currentValue.materialIssuedQuantity, 0);
           const sapFirstPayload = {
             productionorderno: this.selectedProductionOrder.productionorderno,
-            operation: '0110',
-            yeild: parseInt(element.updatedQuantity, 10),
+            operation: element.activitynumber || '0110',
+            yeild: parseInt(yeildquantity, 10),
             materialnumber: this.selectedProductionOrder.fgcode,
-            storagelocation: element.storagelocation,
+            storagelocation: storageData.locationcode,
             batchnumber: element.batchcode.barcode,
             movementtype: '101',
-            entryquantity: parseInt(element.updatedQuantity, 10),
+            entryquantity: parseInt(yeildquantity, 10),
             uom: 'EA',
             plant: this.selectedProductionOrder.plant === null || undefined ? 0
               : this.selectedProductionOrder.plant,
@@ -1647,6 +1670,7 @@ export default {
         }
       });
       const uniqueArrayDataList = Object.values(uniqueArrayData);
+      console.log('uniqueArrayDataList', uniqueArrayDataList);
       this.allPartsData = uniqueArrayDataList;
       this.createBatches();
       this.submitted = false;
