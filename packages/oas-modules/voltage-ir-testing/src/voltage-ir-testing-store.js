@@ -11,6 +11,7 @@ export default ({
     packCheckPoint: [],
     planning: {},
     previousMachineStatus: {},
+    sopImages: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -19,6 +20,7 @@ export default ({
     setPlanning: set('planning'),
     setModuleStatusList: set('moduleStatusList'),
     setPreviousMachineStatus: set('previousMachineStatus'),
+    setSOPImages: set('sopImages'),
   },
   actions: {
     fetchModuleBarcode: async ({ dispatch, commit }, payload) => {

@@ -91,12 +91,13 @@ import {
 // import { getStartDate } from '@shopworx/services/util/date.service';
 // eslint-disable-next-line import/no-unresolved
 import socketioclient from 'socket.io-client';
+import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
 import Sop from '../../../../ui-components/widgets/sop/Sop.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
-import Printd from 'printd';
-import Barcode from 'vue-barcode';
+
 export default {
   name: 'tray-assembly',
   components: {
