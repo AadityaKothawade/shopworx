@@ -197,9 +197,9 @@ export default {
         metername,
         updatedAtTimestamp: updatedAt,
         flow,
-        consumption: consumption_sum,
         meterstatus,
       } = data;
+      const consumption = data.consumption_sum;
       this.meters.forEach((m, index) => {
         if (m.metername === metername) {
           const payload = {
@@ -207,7 +207,7 @@ export default {
             meterstatus,
             updatedAt,
             flow: this.roundOff(flow),
-            consumption: this.roundOff(consumption_sum),
+            consumption: this.roundOff(consumption),
           };
           this.setMeter({ index, payload });
         }
