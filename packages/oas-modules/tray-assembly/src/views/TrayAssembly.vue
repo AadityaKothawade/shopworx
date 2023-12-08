@@ -19,54 +19,66 @@
               <v-col class="pb-0">
                 <v-card class="pa-1" v-if="Object.keys(torqueMasterDataArr).length">
                   <v-card-title>
-                    <h3>{{$t('torqueing')}}</h3>
-                    </v-card-title>
+                    <h3>{{ $t('torqueing') }}</h3>
+                  </v-card-title>
                   <v-divider></v-divider>
-                <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
-                 <v-col class="pa-0" v-if="item
-                 && item.totalnooftorque
-                 && item.totalnooftorque !== 0"
-                  cols="12" md="12" sm="12">
-                    <Torqueing
-                    :nominalTorque=item.nominaltorque
-                    :gunname=item.gunname
-                    :title="$t('torqueing')"
-                    :torqueingSuccess=item.successTorque
-                    :torqueingTotal=item.totalnooftorque
-                    :torqueingError=item.errorTorque></Torqueing>
+                  <v-col class="pa-1" v-for="(item, key) in torqueMasterDataArr" v-bind:key="key">
+                    <v-col class="pa-0" v-if="item
+                      && item.totalnooftorque
+                      && item.totalnooftorque !== 0" cols="12" md="12" sm="12">
+                      <Torqueing :nominalTorque=item.nominaltorque :gunname=item.gunname :title="$t('torqueing')"
+                        :torqueingSuccess=item.successTorque :torqueingTotal=item.totalnooftorque
+                        :torqueingError=item.errorTorque></Torqueing>
+                    </v-col>
                   </v-col>
-                </v-col>
                 </v-card>
                 <v-card class="pa-1 mt-2" v-if="childPartData.length !== 0">
                   <v-card-title>
-                    <h3>{{$t('childPart')}}</h3>
-                    </v-card-title>
+                    <h3>{{ $t('childPart') }}</h3>
+                  </v-card-title>
                   <v-divider></v-divider>
-                    <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
-                      <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
-                      <ChildPart :title="$t('childPart')"
-                      :item="item"></ChildPart>
-                      </v-col>
+                  <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
+                    <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
+                      <ChildPart :title="$t('childPart')" :item="item"></ChildPart>
                     </v-col>
+                  </v-col>
                 </v-card>
-                <Sop class="mt-4" :title="$t('sop')"
-                :imageList="sopList"></Sop>
+                <Sop class="mt-4" :title="$t('sop')" :imageList="sopList"></Sop>
                 <v-row class="ma-4">
-                <v-btn class="text-none ml-4" color="secondary"
-                @click="saveData">
-                  {{ $t('save') }}
-                </v-btn>
+                  <v-btn class="text-none ml-4" color="secondary" @click="saveData">
+                    {{ $t('save') }}
+                  </v-btn>
                 </v-row>
               </v-col>
             </v-row>
           </v-col>
         </v-row>
       </v-card-text>
+      <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`m-${index}`">
+      <div class="qr">
+        <qr-code :text="item.traybarcode"
+          :size="qrcodeOptions.size"
+          :color="qrcodeOptions.color"
+          :bg-color="qrcodeOptions.bgColor"
+          :error-level="qrcodeOptions.errorLevel">
+        </qr-code>
+      </div>
+      <div class="br">
+        <Barcode :value="item.traybarcode"
+            :format="barcodeOptions.format"
+            :lineColor="barcodeOptions.lineColor"
+            :background="barcodeOptions.background"
+            :fontOptions="barcodeOptions.fontOptions"
+            :width="barcodeOptions.width"
+            :height="barcodeOptions.height"
+            :fontSize="barcodeOptions.fontSize"
+            :barWidth="barcodeOptions.barWidth">
+        </Barcode>
+        <!-- <Barcode :value="item.traybarcode" :width=0.8 :height=50></Barcode> -->
+      </div>
+    </div>
     </v-card>
-    <Dialog v-else
-      :title="$t('alert')"
-      :message="$t('inProgrssPlanningErrorMessage')"
-      :btnText="$t('okay')"
+    <Dialog v-else :title="$t('alert')" :message="$t('inProgrssPlanningErrorMessage')" :btnText="$t('okay')"
       :dialog="dialog"></Dialog>
   </v-flex>
 </template>
@@ -77,12 +89,14 @@ import {
   mapMutations,
 } from 'vuex';
 // import { getStartDate } from '@shopworx/services/util/date.service';
+// eslint-disable-next-line import/no-unresolved
 import socketioclient from 'socket.io-client';
 import ChildPart from './ChildPart.vue';
 import Torqueing from './Torqueing.vue';
 import Sop from '../../../../ui-components/widgets/sop/Sop.vue';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
-
+import Printd from 'printd';
+import Barcode from 'vue-barcode';
 export default {
   name: 'tray-assembly',
   components: {
@@ -90,6 +104,7 @@ export default {
     Torqueing,
     Sop,
     Dialog,
+    Barcode,
   },
   data() {
     return {
@@ -109,11 +124,54 @@ export default {
       dialog: false,
       dayThreshold: 10,
       sopList: [],
+      moduleBarcodeList: {},
+      moduleList: [],
+      barcodeDefinationParam: [],
+      linecode: '',
+      totalBatchUsedInPack: 0,
+      gearForPack: '',
+      latestBarcodeData: {},
+      qrcodeOptions: {
+        color: '#000',
+        bgColor: '#FFF',
+        size: 80,
+        errorLevel: 'L',
+      },
+      barcodeOptions: {
+        format: 'CODE128',
+        barWidth: 2,
+        barHeight: 100,
+        height: 50,
+        width: 1,
+        fontSize: 20,
+        displayValue: true,
+        background: '#fff',
+        lineColor: '#000',
+        fontOptions: 'bold',
+      },
+      tableStyle: `
+      .br {
+        float: left;
+      }
+      .qr {
+        float: left;
+        padding-left: 10px;
+        padding-top: 10px;
+      }
+      .modulestring {
+        float: left;
+        padding-left: 20px;
+        padding-top: 10px;
+        font-weight: bold;
+        font-size: 26px;
+      }`,
+      print: {},
     };
   },
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
+    this.linecode = this.helperMachine.linecode;
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
@@ -138,7 +196,7 @@ export default {
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
             if (this.packbarcode && noOfScrew
-            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
+              < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
@@ -195,17 +253,32 @@ export default {
     } else {
       this.dialog = true;
     }
+    await this.fetchExtensionMaster();
+    await this.fetchProductType();
+    await this.fetchYearmaster();
+    await this.fetchMonthMaster();
+    await this.fetchDayMaster();
+    await this.getBusinessTime(); // not done yet
+    await this.fetchbatchMaster();
+    await this.fetchLatestPackBarcode({
+      linename: this.linename,
+    });
+  },
+  mounted() {
+    this.print = new Printd();
   },
   computed: {
-    ...mapState('trayAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages']),
+    ...mapState('trayAssembly', ['barcodedata', 'moduleDefination', 'productTypeMaster', 'extensionMaster', 'batchMaster', 'modulecodeMaster', 'yearMaster', 'monthMaster', 'dayMaster', 'loading', 'planning', 'childpart', 'torque', 'sopImages', 'latestBarcode', 'latestPackBarcode']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
+    ...mapState('calendar', ['businessTime']),
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('trayAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
-      'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
-      'saveBulkRecords', 'fetchSOPLink', 'getImage']),
+    ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('trayAssembly', ['saveBarcodeData', 'fetchInProgressPlanList', 'fetchChildPartData',
+      'fetchTorqueData', 'fetchModulecodeMaster', 'saveBatteryPackAssemblyData', 'saveAllTorqueData',
+      'saveBulkRecords', 'fetchBarcodeDefination', 'fetchLatestPackBarcode', 'fetchProductType', 'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'fetchExtensionMaster', 'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster', 'fetchbatchMaster', 'fetchLatestBarcode']),
     skipClick() {
     },
     async saveChildPart() {
@@ -218,7 +291,7 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
-        traybarcode: this.traybarcode,
+        traybarcode: this.latestBarcodeData.traybarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };
@@ -234,7 +307,13 @@ export default {
       }
     },
     async saveAllTorqueData() {
-      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      if (this.torqueAllData.length) {
+        const newArr = this.torqueAllData.map((a) => {
+          a.traybarcode = this.latestBarcodeData.traybarcode;
+          return a;
+        });
+        await this.saveBulkRecords({ payload: newArr, elementName: 'torquedata' });
+      }
     },
     validateAllTorque() {
       const result = this.torqueAllData.length >= this.totalScrews;
@@ -265,6 +344,12 @@ export default {
       return result;
     },
     async saveData() {
+      await this.generateBarcodeString();
+      if (this.barcodedata) {
+        await this.saveRecord();
+      }
+    },
+    async saveRecord() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
@@ -277,7 +362,7 @@ export default {
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
-          packbarcode: this.packBarcode,
+          traybarcode: this.latestBarcodeData.traybarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
         };
@@ -290,7 +375,10 @@ export default {
           this.successTorque = 0;
           this.errorTorque = 0;
           this.torqueMasterDataArr = [];
-          this.childPartData = [];
+          this.childPartData = this.childPartData.filter((element) => {
+            element.value = '';
+            return element;
+          });
           this.setAlert({
             show: true,
             type: 'success',
@@ -346,6 +434,167 @@ export default {
       this.sopList = sops;
       if (this.sopList) {
         this.isLoad = false;
+      }
+    },
+    // generate bar code function
+    async generateBarcodeString() {
+      await this.getBusinessTime();
+      await this.fetchBatteryPackMaster({ linename: this.linename });
+      // const {
+      //   year, month, day, date, shiftName,
+      // } = this.businessTime;
+      const {
+        year, month, day, date,
+      } = this.businessTime;
+      await this.fetchLatestBarcode({
+        linename: this.linename, moduledescription: this.plan.moduledescription, date: +date,
+      });
+      await this.fetchLatestPackBarcode({
+        linename: this.linename,
+      });
+      const latestBarcodeInfo = this.latestBarcode.traybarcode
+        ? this.latestBarcode : { serialnumber: 0 };
+      if (this.latestPackBarcode && this.latestPackBarcode.year !== +year) {
+        // generate new pack barcode from start of the year
+        latestBarcodeInfo.traybarcode = 0;
+        latestBarcodeInfo.serialnumber = 0;
+      } else {
+        latestBarcodeInfo.traybarcode = this.latestPackBarcode.traybarcode;
+      }
+      if (this.latestBarcode.date !== +date) {
+        // generate new module barcode from start of the day
+        latestBarcodeInfo.serialnumber = 0;
+      }
+      let { serialnumber } = latestBarcodeInfo;
+
+      const {
+        modulecode, batterytypedescription, moduledescription, plantcode,
+      } = this.plan;
+      this.moduleBarcodeList = {};
+      const saveBarcodeArr = [];
+      serialnumber = +serialnumber + 1;
+      const mKey = 'Tray';
+      let moduleSerialNoLength = 4;
+      for (let i = 0; i < this.barcodeDefinationParam.length; i += 1) {
+        if (this.barcodeDefinationParam[i].barcodetype === mKey && this.barcodeDefinationParam[i].name === 'serialno') {
+          moduleSerialNoLength = this.barcodeDefinationParam[i].size || moduleSerialNoLength;
+        }
+      }
+      const newSerialNo = this.getNumber(moduleSerialNoLength, +serialnumber);
+      let companymodulecode = '';
+      if (this.plan.customername === 'TATA') {
+        companymodulecode = 'CHL';
+      } else if (this.plan.customername === 'MG') {
+        companymodulecode = '0MG';
+      }
+      const obj = {
+        companymodulecode,
+        productcode: this.productTypeMaster.productcode,
+        batterycode: batterytypedescription,
+        modulecode,
+        noofbatches: 0,
+        extensioncode: this.extensionMaster[0].extensioncode,
+        plantcode,
+        linecode: 0,
+        yearcode: this.yearMaster[year],
+        monthcode: this.monthMaster[month],
+        daycode: this.dayMaster[day],
+        stagecode: 0,
+        terminaltype: 0,
+        shift: 0,
+        serialno: newSerialNo,
+      };
+      let finalModulebarcode = '';
+      await this.fetchBarcodeDefination(this.plan.customer);
+      for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
+        const key = this.moduleDefination[mKey][i];
+        const value = obj[key];
+        finalModulebarcode = finalModulebarcode.concat('', value);
+      }
+      this.moduleBarcodeList = {
+        traybarcode: finalModulebarcode,
+      };
+      const planData = this.deleteRawFields(this.plan, true);
+      /* eslint max-len: off */
+      saveBarcodeArr.push({
+        ...planData,
+        linename: this.linename,
+        machinename: this.machinename,
+        noofbatches: this.totalBatchUsedInPack,
+        linecode: obj.linecode,
+        traybarcode: finalModulebarcode,
+        moduledescription,
+        serialnumber,
+        assetid: this.plan.assetid,
+        status: 'completed',
+        createdtime: new Date().valueOf(),
+      });
+      // eslint-disable-next-line quotes
+      await this.saveBarcodeData({ payload: saveBarcodeArr });
+      const barcodeDetails = [{
+        traybarcode: finalModulebarcode,
+      }];
+      this.printDataOnSaveModule(barcodeDetails);
+    },
+    getNumber(maxChar = 4, current) {
+      const currentLength = current.toString().length;
+      let newString = '';
+      let i = 0;
+      while (i < (maxChar - currentLength)) {
+        newString += '0';
+        i += 1;
+      }
+      return newString.concat(current);
+    },
+    deleteRawFields(data, isPlan) {
+      if (isPlan) {
+        delete data.scheduledstart;
+        delete data.scheduledend;
+        delete data.actualstart;
+        delete data.starred;
+        delete data.sortindex;
+        delete data.status;
+        delete data.delaytime;
+        delete data.activecavity;
+        delete data.plannedquantity;
+        delete data.stdcycletime;
+        delete data.familyName;
+        delete data.linestdcycletime;
+      }
+      delete data._id;
+      delete data.date;
+      delete data.linename;
+      delete data.machinename;
+      delete data.elementName;
+      delete data.siteId;
+      delete data.year;
+      delete data.month;
+      delete data.week;
+      delete data.day;
+      delete data.hour;
+      delete data.shiftName;
+      delete data.isBreak;
+      delete data.breakName;
+      delete data.isHoliday;
+      delete data.holidayName;
+      delete data.shiftHour;
+      delete data.displayHour;
+      delete data.hourlyBreakTime;
+      delete data.hourlyAvailableTime;
+      delete data.shiftBreakTime;
+      delete data.shiftAvailableTime;
+      delete data.elementId;
+      delete data.customerId;
+      delete data.userId;
+      delete data.createdTimestamp;
+      delete data.modifiedtimestamp;
+      delete data.questions;
+      return data;
+    },
+    async printDataOnSaveModule(barcodeArr) {
+      this.latestBarcodeData = barcodeArr;
+      if (this.latestBarcodeData) {
+        setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 500);
       }
     },
   },
