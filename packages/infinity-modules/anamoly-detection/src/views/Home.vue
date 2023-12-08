@@ -23,7 +23,7 @@ export default {
     },
   },
   components: {
-    MachineNameFilter, // Register the MachineNameFilter component
+    MachineNameFilter,
     PartFilter,
   },
   data() {
@@ -31,7 +31,8 @@ export default {
       chart: null,
       chartoption: {
         chart: {
-          type: 'line',
+          type: 'spline',
+          animation: false,
           zoomType: 'xy',
         },
         title: {
@@ -69,27 +70,21 @@ export default {
           },
         ],
       },
-      // selectedMachine: '10-BM-200', // Store the selected machine name for filtering
-      // selectedPart: 'TRIP HIPS EDGE SX',
-      // selectedMold: 'TRIP HIPS EDGE SX',
       connection: null,
-      updateInterval: 1000, // Throttle updates to once every second
+      updateInterval: 1000,
       lastUpdateTimestamp: 0,
-      messageCounter: 0, // Add the message counter
-      // customerid: 7,
-      // mmcombo: '',
+      messageCounter: 0,
+      windowSize: 200,
     };
   },
   methods: {
     applyMachineFilter(machine) {
-      // Handle the machine name filter here and update the chart data accordingly
       this.selectedMachine = machine;
-      this.updateChart(); // Implement this function to update the chart data
+      this.updateChart();
     },
     applyPartFilter(part) {
-      // Handle the part name filter here and update the chart data accordingly
       this.selectedPart = part;
-      this.updateChart(); // Implement this function to update the chart data
+      this.updateChart();
     },
     updateChart() {
     // Throttle updates
@@ -134,14 +129,11 @@ export default {
         const jsonString = JSON.stringify(message);
         console.log('Sending message:', jsonString);
         this.connection.send(jsonString);
-        // this.messageCounter += 1;
-        // console.log('Received messages:', this.messageCounter);
       } catch (error) {
         console.error('Error converting message to JSON:', error);
       }
     },
     sendParamsMessage() {
-      // Construct the PARAMS message with the customerid, selectedMachine, and selectedPart
       const paramsMessage = {
         type: 'PARAMS',
         customerid: this.customerid,
@@ -150,7 +142,6 @@ export default {
         mold: this.selectedMold,
       };
 
-      // Send the PARAMS message to the server
       this.sendMessage(paramsMessage);
 
       console.log('Sent PARAMS message:', paramsMessage);
@@ -168,27 +159,10 @@ export default {
         this.messageCounter += 1;
         console.log('Total Received messages:', this.messageCounter);
 
-        if (event.data === 'CMD,SENDPARAMS') {
-        // Construct and send the PARAMS message
-          // this.sendParamsMessage();
-
-          return; // Exit the callback to avoid further processing
-        }
-
-        // Assuming the message is JSON
         const messageData = JSON.parse(event.data);
-        console.info(typeof messageData);
 
-        const series = this.chart.series[0];
-
-        // Determine if we need to shift the series
-        const shift = series.data.length > 200;
-        console.log('Shifting:', shift);
-
-        // Clear existing data in the series
-        // series.setData([], false);
-
-        const point = {
+        let point = {};
+        point = {
           x: messageData.cyclestarttime,
           y: messageData.cycletimeduration,
           marker: {
@@ -197,10 +171,12 @@ export default {
             fillColor: 'red',
           },
         };
-        this.chart.series[0].addPoint(point, true, shift);
-
-        // Redraw the chart after adding all points
-        // this.chart.redraw();
+        if (this.chart.series[0].data.length < this.windowSize) {
+          this.chart.series[0].addPoint(point, true, false);
+        } else {
+          this.chart.series[0].addPoint(point, true, true);
+        }
+        console.log('SERIES POINTS', this.chart.series[0].data.length);
       } catch (error) {
         console.error('Error processing WebSocket message:', error);
       }
@@ -216,23 +192,12 @@ export default {
 
     this.connection.onclose = (event) => {
       console.log('Connection closed:', event);
-      // Implement reconnection logic if necessary
-      // setTimeout(() => {
-      //   this.created(); // Reattempt connection
-      // }, 5000); // 5 seconds delay
     };
   },
 
   mounted() {
     this.$nextTick(() => {
       this.chart = this.$refs.adChart.chart;
-
-      // // As a test, directly modify data
-      // this.chartoption.series[0].data = [
-      //   { x: Date.now(), y: 50, marker: { enabled: true, symbol: 'circle', fillColor: 'red' } },
-      // // Add more data points as needed
-      // ];
-
       this.chart.redraw();
     });
   },
@@ -240,7 +205,6 @@ export default {
 </script>
 
 <style scoped>
-/* Add styles for the filter components */
 .filter-component {
   margin: 10px;
   padding: 10px;
@@ -258,7 +222,6 @@ export default {
 .highcharts-figure {
   min-width: auto;
   max-width: auto;
-  /* min-height: 800px; */
   margin: 0em 8em;
 }
 </style>
