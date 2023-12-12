@@ -59,6 +59,13 @@ export default {
           title: {
             text: 'Cycle Time Duration',
           },
+          min: 30,
+          max: 40,
+        },
+        plotOptions: {
+          line: {
+            animation: false,
+          },
         },
         series: [
           {
@@ -154,7 +161,7 @@ export default {
 
     this.connection.onmessage = (event) => {
       try {
-        console.log(event);
+        // console.log(event);
         console.log('Received message:', event.data);
         this.messageCounter += 1;
         console.log('Total Received messages:', this.messageCounter);
@@ -176,7 +183,7 @@ export default {
         } else {
           this.chart.series[0].addPoint(point, true, true);
         }
-        console.log('SERIES POINTS', this.chart.series[0].data.length);
+        // console.log('SERIES POINTS', this.chart.series[0].data.length);
       } catch (error) {
         console.error('Error processing WebSocket message:', error);
       }
