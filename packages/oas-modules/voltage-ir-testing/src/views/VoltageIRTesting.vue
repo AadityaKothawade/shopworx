@@ -233,7 +233,7 @@ export default {
   },
   computed: {
     ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList',
-      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages']),
+      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages', 'sopImages']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {

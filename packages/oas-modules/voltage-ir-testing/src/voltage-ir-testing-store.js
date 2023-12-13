@@ -13,6 +13,7 @@ export default ({
     voltageIRList: [],
     planning: {},
     previousMachineStatus: {},
+    sopImages: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -23,6 +24,7 @@ export default ({
     setModuleStatusList: set('moduleStatusList'),
     setVoltageIRList: set('voltageIRList'),
     setPreviousMachineStatus: set('previousMachineStatus'),
+    setSOPImages: set('sopImages'),
   },
   actions: {
     fetchVoltageIR: async ({ dispatch, commit }, packbarcode) => {
