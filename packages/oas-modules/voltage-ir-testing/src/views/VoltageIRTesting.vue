@@ -16,6 +16,10 @@
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
+                <span class="text-wrap"><strong>{{ $t('vMin') }}</strong></span>
+                <pre><strong>{{ voltageMin }}</strong></pre>
+                <span class="text-wrap"><strong>{{ $t('iMin') }}</strong></span>
+                <pre><strong>{{ irMin }}</strong></pre>
               </v-col>
             </v-row>
             <v-row>
@@ -92,6 +96,9 @@ export default {
       checkPointRange: {},
       sopList: {},
       isLoad: false,
+      voltageFirst: 0,
+      voltageMin: 0,
+      irMin: 0,
     };
   },
   async created() {
@@ -105,7 +112,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://');
+      this.socket = socketioclient.connect('http://192.168.1.130:10190');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -118,6 +125,14 @@ export default {
           }
           this.isConnectedToDevice = true;
           if (this.modulebarcode && (!this.isComplete || this.changeValueIndex !== null)) {
+            let voltageStatus = ConstantString.OK;
+            // if (this.voltageIRList.length) {
+            //   voltageStatus = this.checkVoltageAndIR(this.moduleCheckPointdata, data);
+            // } else {
+            //   // eslint-disable-next-line
+            //   voltageStatus = this.checkVoltageAndIR(this.moduleCheckPointdata, data);
+            // }
+            voltageStatus = this.checkVoltageAndIR(this.moduleCheckPointdata, data);
             const today = new Date();
             let month = today.getMonth() + 1;
             month = month < 10 ? `0${month}` : month;
@@ -129,13 +144,13 @@ export default {
             let resisDiff = 0;
             let minresistance = 0;
             let maxresistance = 0;
-            let minvoltage = 0;
+            // let minvoltage = 0;
             let maxvoltage = 0;
-            let voltageStatus = ConstantString.NOTOK;
+            // let voltageStatus = ConstantString.NOTOK;
             if (this.moduleCheckPointdata.length === 0) {
               // All station checkpoint
-              const moduleData = this.selectedModuleItem;
-              minvoltage = moduleData.virminvoltage;
+              // const moduleData = this.selectedModuleItem;
+              // minvoltage = moduleData.virminvoltage;
               /**
               voltDiff = moduleData.virmaxvoltage - moduleData.virminvoltage;
               resisDiff = moduleData.maxresistance - moduleData.minresistance;
@@ -144,20 +159,20 @@ export default {
               minvoltage = moduleData.virminvoltage - voltDiff;
               maxvoltage = moduleData.virmaxvoltage + voltDiff;
                */
-              voltageStatus = (data.voltage >= moduleData.virminvoltage)
-                ? ConstantString.OK : ConstantString.NOTOK;
+              // voltageStatus = (data.voltage >= moduleData.virminvoltage)
+              //   ? ConstantString.OK : ConstantString.NOTOK;
             } else {
               // individual checkpoint
               voltDiff = this.checkPointRange.maxvoltage - this.checkPointRange.minvoltage;
               resisDiff = this.checkPointRange.maxresistance - this.checkPointRange.minresistance;
               minresistance = this.checkPointRange.minresistance - voltDiff;
               maxresistance = this.checkPointRange.maxresistance + voltDiff;
-              minvoltage = this.checkPointRange.minvoltage - voltDiff;
+              // minvoltage = this.checkPointRange.minvoltage - voltDiff;
               maxvoltage = this.checkPointRange.maxvoltage + voltDiff;
-              voltageStatus = (data.voltage >= minvoltage
-                && data.voltage < maxvoltage && data.resistance >= minresistance
-                && data.resistance < maxresistance)
-                ? ConstantString.OK : ConstantString.NOTOK;
+              // voltageStatus = (data.voltage >= minvoltage
+              //   && data.voltage < maxvoltage && data.resistance >= minresistance
+              //   && data.resistance < maxresistance)
+              //   ? ConstantString.OK : ConstantString.NOTOK;
             }
             const tempCheckPointData = {
               planid: this.plan.planid,
@@ -173,7 +188,9 @@ export default {
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
-              minvoltage: minvoltage + voltDiff,
+              minvoltage: this.voltageMin,
+              minIr: this.irMin,
+              // minvoltage: minvoltage + voltDiff,
               maxvoltage: maxvoltage - voltDiff,
               minresistance: minresistance + resisDiff,
               maxresistance: maxresistance - resisDiff,
@@ -215,15 +232,15 @@ export default {
     }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode',
-      'planning', 'moduleStatusList', 'previousMachineStatus']),
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList',
+      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules',
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR',
       'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     getData() {
       this.moduleList = [];
@@ -258,11 +275,29 @@ export default {
           startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
+          await this.fetchVoltageIR(this.previousMachineStatus.packbarcode);
           this.fetchSOPImages({
             machinename: this.machinename,
             model: this.previousMachineStatus.model,
           });
           const gearDetails = await this.fetchModuleGear(this.modulebarcode);
+          if (this.voltageIRList.length) {
+            // eslint-disable-next-line
+            for (const item of this.voltageIRList) {
+              if (this.voltageMin === 0) {
+                this.voltageMin = item.minvoltage;
+              }
+              if (this.irMin === 0) {
+                this.irMin = item.minIr;
+              }
+              if (item.minvoltage !== 0) {
+                this.voltageMin = Math.min(this.voltageMin, item.minvoltage);
+              }
+              if (item.minIr !== 0) {
+                this.irMin = Math.min(this.irMin, item.minIr);
+              }
+            }
+          }
           this.cellScanningBarcodeData = gearDetails;
           this.checkPointRange = {};
           this.checkPointRange = await this.fetchGearRangeMaster({
@@ -449,6 +484,31 @@ export default {
       let date = dateFrom.getDate();
       date = date < 10 ? `0${date}` : date;
       return +`${today.getFullYear()}${month}${date}`;
+    },
+    checkVoltageAndIR(moduleData, socketData) {
+      let voltageStatus = ConstantString.OK;
+      if (moduleData.length > 0) {
+        if (moduleData.length === 1 && this.voltageIRList.length === 0) {
+          this.voltageMin = socketData.voltage;
+          this.irMin = socketData.resistance;
+        } else {
+          if (((this.voltageMin - socketData.voltage) > 0.07)
+            || ((socketData.voltage - this.voltageMin) > 0.07)) {
+            voltageStatus = ConstantString.NOTOK;
+          } else if ((this.voltageMin - socketData.voltage) > 0
+            && (this.voltageMin > socketData.voltage)) {
+            this.voltageMin = socketData.voltage;
+          }
+          if (((this.irMin - socketData.resistance) > 0.02)
+            || ((socketData.resistance - this.irMin) > 0.02)) {
+            voltageStatus = ConstantString.NOTOK;
+          } else if ((this.irMin - socketData.resistance) > 0
+            && (this.irMin > socketData.resistance)) {
+            this.irMin = socketData.resistance;
+          }
+        }
+      }
+      return voltageStatus;
     },
   },
 };
