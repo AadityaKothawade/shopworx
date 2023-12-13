@@ -31,7 +31,7 @@ export default {
       chart: null,
       chartoption: {
         chart: {
-          type: 'spline',
+          type: 'scatter', // Change the chart type to 'scatter'
           animation: false,
           zoomType: 'xy',
         },
@@ -47,7 +47,6 @@ export default {
           },
         },
         xAxis: {
-
           type: 'datetime',
           tickPixelInterval: 150,
           maxPadding: 0.1,
@@ -63,16 +62,20 @@ export default {
           max: 40,
         },
         plotOptions: {
-          line: {
+          scatter: { // Highlight: Use 'scatter' instead of 'line' for plotOptions
             animation: false,
           },
         },
         series: [
           {
             name: 'Anomalies',
-            data: [],
+            data: [], // Update this with your scatter plot data
             tooltip: {
               pointFormat: 'Cycle Start Time: {point.x:%Y-%m-%d %H:%M:%S}<br>Cycle Time Duration: {point.y}',
+            },
+            marker: {
+              symbol: 'circle', // Set the marker symbol for the scatter plot
+              fillColor: 'red',
             },
           },
         ],
@@ -94,26 +97,18 @@ export default {
       this.updateChart();
     },
     updateChart() {
-    // Throttle updates
       const currentTime = Date.now();
       if (currentTime - this.lastUpdateTimestamp < this.updateInterval) {
         return;
       }
 
-      // Update the last update timestamp
       this.lastUpdateTimestamp = currentTime;
 
-      // Implement the logic to update the chart data based on the selected machine name
-      // You can use 'this.selectedMachine' to filter the data
-      // Update this.chartoption.series[0].data with the filtered data
-
-      // Example: Filter data based on the selected machine (replace with your logic)
       const data = jsonData.filter((item) => item.machinename === this.selectedMachine
       && item.partname === this.selectedPart);
       data.sort((a, b) => a.cyclestarttime - b.cyclestarttime);
 
-      // Paginate the data - show only a subset of the data
-      const maxDataPoints = 500; // Adjust this based on your performance needs
+      const maxDataPoints = 500;
       const paginatedData = data.slice(0, maxDataPoints);
 
       this.chartData = paginatedData.map((item) => ({
@@ -128,7 +123,6 @@ export default {
 
       this.chartoption.series[0].data = this.chartData;
 
-      // Redraw the chart after updating the data
       this.$refs.adChart.chart.redraw();
     },
     sendMessage(message) {
@@ -161,7 +155,6 @@ export default {
 
     this.connection.onmessage = (event) => {
       try {
-        // console.log(event);
         console.log('Received message:', event.data);
         this.messageCounter += 1;
         console.log('Total Received messages:', this.messageCounter);
@@ -173,9 +166,9 @@ export default {
           x: messageData.cyclestarttime,
           y: messageData.cycletimeduration,
           marker: {
-            enabled: messageData.cyctmdur_anomaly,
+            enabled: true,
             symbol: 'circle',
-            fillColor: 'red',
+            fillColor: messageData.cyctmdur_anomaly ? 'red' : 'blue',
           },
         };
         if (this.chart.series[0].data.length < this.windowSize) {
@@ -183,7 +176,6 @@ export default {
         } else {
           this.chart.series[0].addPoint(point, true, true);
         }
-        // console.log('SERIES POINTS', this.chart.series[0].data.length);
       } catch (error) {
         console.error('Error processing WebSocket message:', error);
       }
