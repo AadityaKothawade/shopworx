@@ -4,6 +4,8 @@
   "barcode": "Bar Code",
   "checkPoint": "Check Point",
   "type": "Type",
+  "vMin": "Voltage Min",
+  "iMin": "IR Min",
   "voltage": "Voltage",
   "ir": "IR (Ω)",
   "save": "Save",

@@ -9,6 +9,8 @@ export default ({
     moduleBarCode: {},
     moduleStatusList: [],
     packCheckPoint: [],
+    sopImages: [],
+    voltageIRList: [],
     planning: {},
     previousMachineStatus: {},
     sopImages: [],
@@ -18,11 +20,32 @@ export default ({
     setpackCheckPoint: set('packCheckPoint'),
     setModuleBarCode: set('moduleBarCode'),
     setPlanning: set('planning'),
+    setSOPImages: set('sopImages'),
     setModuleStatusList: set('moduleStatusList'),
+    setVoltageIRList: set('voltageIRList'),
     setPreviousMachineStatus: set('previousMachineStatus'),
     setSOPImages: set('sopImages'),
   },
   actions: {
+    fetchVoltageIR: async ({ dispatch, commit }, packbarcode) => {
+      commit('setLoading', true);
+      commit('setModuleBarCode', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'virtester',
+          query: `?query=packbarcode=="${packbarcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setVoltageIRList', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
     fetchModuleBarcode: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setModuleBarCode', {});
