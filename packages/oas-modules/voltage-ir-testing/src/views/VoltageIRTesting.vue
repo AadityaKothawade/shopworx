@@ -112,7 +112,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://192.168.1.130:10190');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
