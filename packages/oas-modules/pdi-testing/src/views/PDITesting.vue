@@ -10,7 +10,7 @@
           <v-col cols="3" md="2" sm="4">
             <span><strong>{{ $t('batteryPack') }}</strong></span>
             <v-text-field class="v-text-width mr-3"
-              v-model="batterypackbarcode"
+              v-model.trim="batterypackbarcode"
               @change = 'getBatteryPack($event)'
               outlined dense>
             </v-text-field>

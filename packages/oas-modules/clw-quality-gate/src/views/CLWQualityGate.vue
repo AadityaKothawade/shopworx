@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="barcode" @change="verifyBarcode()">
+                outlined dense v-model.trim="barcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -356,7 +356,7 @@ export default {
             model: this.barcode.model,
             variant: this.barcode.variant,
             barcode: this.barcode,
-            packbarcode: this.previousMachineStatus.packbarcode,          
+            packbarcode: this.previousMachineStatus.packbarcode,
             parameter: value.parameter,
             defectname: defect[i].defectname && defect[i].defectname === 'Others' ? value.other : defect[i].defectname,
             defectcode: defect[i].defectcode || '',

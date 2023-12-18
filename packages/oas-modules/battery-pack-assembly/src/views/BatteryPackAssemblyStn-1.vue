@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packbarcode"
+                outlined dense v-model.trim="packbarcode"
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>

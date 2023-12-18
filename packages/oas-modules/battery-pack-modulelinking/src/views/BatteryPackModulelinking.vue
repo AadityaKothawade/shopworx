@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('modulebarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="modulebarcode"
+                outlined dense v-model.trim="modulebarcode"
                 @change="checkAlreadyProcessed()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>

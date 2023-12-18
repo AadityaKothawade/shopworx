@@ -11,11 +11,11 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packbarcode" @change="verifyBarcode()">
+                outlined dense v-model.trim="packbarcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('trayBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="traybarcode" @change="getTrayDetails()">
+                outlined dense v-model.trim="traybarcode" @change="getTrayDetails()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
