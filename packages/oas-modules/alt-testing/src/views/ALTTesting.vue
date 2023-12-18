@@ -366,6 +366,9 @@ export default {
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
       'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),
     async verifyBarcode() {
+      if (!this.batteryPackBarCode) {
+        return;
+      }
       this.startTime = new Date().valueOf();
       this.model = '';
       this.customer = '';

@@ -225,6 +225,9 @@ export default {
       this.selectedItem = item;
     },
     getBatteryPack() {
+      if (!this.batterypackbarcode) {
+        return;
+      }
       this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {

@@ -317,6 +317,9 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      if (!this.packbarcode) {
+        return;
+      }
       this.model = '';
       this.customer = '';
       this.startTime = new Date().valueOf();

@@ -148,6 +148,9 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      if (!this.barcode) {
+        return;
+      }
       await this.fetchDefects(this.machinename);
       this.defectData = await this.fetchDefectdata(this.barcode);
       this.model = '';

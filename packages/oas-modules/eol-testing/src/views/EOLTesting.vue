@@ -399,7 +399,10 @@ export default {
       return canmasterMap;
     },
     async getBatteryPack(barcode, tabId) {
-      await this.verifyBarcode(barcode, tabId);
+      if (!barcode.trim()) {
+        return;
+      }
+      await this.verifyBarcode(barcode.trim(), tabId);
     },
     getPackBarcode(tabCanmasterMap) {
       const { packbarcodeSize, batteryPackBarCode } = tabCanmasterMap;

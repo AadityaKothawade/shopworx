@@ -199,6 +199,9 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      if (!this.moduleBarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);

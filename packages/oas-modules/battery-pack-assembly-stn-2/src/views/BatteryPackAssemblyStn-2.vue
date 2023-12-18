@@ -318,6 +318,9 @@ export default {
       }
     },
     async verifyBarcode() {
+      if (!this.packbarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       // TODO Enable this logic

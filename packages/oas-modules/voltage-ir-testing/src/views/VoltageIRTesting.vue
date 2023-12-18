@@ -260,6 +260,9 @@ export default {
       }
     },
     async verifyBarcode() {
+      if (!this.modulebarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);

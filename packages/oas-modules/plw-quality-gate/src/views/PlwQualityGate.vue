@@ -108,6 +108,9 @@ export default {
       'clearSavedCheckList', 'updateCheckListStatusToSubmit']),
     ...mapMutations('helper', ['setAlert']),
     async verifyBarcode() {
+      if (!this.barcode) {
+        return;
+      }
       await this.fetchDefects(this.machinename);
       this.defectData = await this.fetchDefectdata(this.barcode);
       this.model = '';
