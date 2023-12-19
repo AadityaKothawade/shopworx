@@ -15,7 +15,8 @@
                 </v-text-field>
                 <span><strong>{{ $t('trayBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model.trim="traybarcode" @change="getTrayDetails()">
+                outlined dense :disabled="!packbarcode"
+                v-model.trim="traybarcode" @change="getTrayDetails()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -381,10 +382,14 @@ export default {
         traybarcode: this.traybarcode,
         dayThreshold: this.dayThreshold,
       });
-      if (this.trayDetails.traybarcode) {
+      if (this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
         // set child part details here
       } else {
-        // invalid tray
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Tray barcode not processed on Tray Assembly Station',
+        });
       }
     },
     async getModuleTorque() {

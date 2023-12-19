@@ -363,6 +363,7 @@ export default {
           machinename: this.plan.machinename,
           assetid: this.plan.assetid,
           linename: this.plan.linename,
+          qualityresult: 'OK',
           traybarcode: this.latestBarcodeData.traybarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
