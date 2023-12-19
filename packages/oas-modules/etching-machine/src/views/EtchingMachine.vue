@@ -100,6 +100,7 @@ export default {
   data() {
     return {
       search: '',
+      lineList: [],
       linename: null,
       assetid: null,
       endDate: (new Date(Date.now() - (new Date())
@@ -153,6 +154,7 @@ export default {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
+    await this.fetchUniqueLines();
     this.fetchBarcodeInterval = setInterval(() => {
       this.fetchData();
     }, 30 * 1000);
@@ -175,7 +177,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('etchingMachine', ['fetchBatteryPackBarcodeData', 'sendToEtching', 'updateBatteryPackBarcode']),
+    ...mapActions('etchingMachine', ['fetchBatteryPackBarcodeData', 'sendToEtching', 'updateBatteryPackBarcode',
+      'fetchLines']),
     async fetchData() {
       const startDate = this.startDate.replaceAll('-', '');
       const endDate = this.endDate.replaceAll('-', '');
@@ -190,6 +193,18 @@ export default {
       } else {
         this.batterypackdata = [];
       }
+    },
+    async fetchUniqueLines() {
+      const lineData = await this.fetchLines();
+      const lineList = [];
+      const tempLineObj = {};
+      lineData.forEach((element) => {
+        if (!tempLineObj[element.linename] && element.linenumber != null) {
+          tempLineObj[element.linename] = {};
+          lineList.push({ linename: element.linename, linenumber: element.linenumber });
+        }
+      });
+      this.lineList = lineList.sort((a, b) => a.linenumber - b.linenumber);
     },
     async sendtoetching(item) {
       const payload = {
