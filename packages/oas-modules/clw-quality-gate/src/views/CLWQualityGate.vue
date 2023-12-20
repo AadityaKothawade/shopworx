@@ -356,6 +356,7 @@ export default {
             model: this.barcode.model,
             variant: this.barcode.variant,
             barcode: this.barcode,
+            packbarcode: this.previousMachineStatus.packbarcode,          
             parameter: value.parameter,
             defectname: defect[i].defectname && defect[i].defectname === 'Others' ? value.other : defect[i].defectname,
             defectcode: defect[i].defectcode || '',

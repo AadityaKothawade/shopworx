@@ -14,10 +14,10 @@
       </v-col>
       <v-col cols="2">
         <v-row class="py-2">
-          <v-flex class="text-center">90</v-flex>
+          <v-flex class="text-center">90 %</v-flex>
         </v-row>
         <v-row class="py-2">
-          <v-flex class="text-center">90</v-flex>
+          <v-flex class="text-center">90 %</v-flex>
         </v-row>
       </v-col>
     </v-row>
