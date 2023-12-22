@@ -793,7 +793,6 @@ export default {
     },
     async checkAlreadyProcessed() {
       this.verifyBarcode();
-      return;
       const res = await this.checkBarcodeAlreadyProcessed({
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
