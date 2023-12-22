@@ -466,7 +466,7 @@ export default {
       let { serialnumber } = latestBarcodeInfo;
 
       const {
-        modulecode, batterytypedescription, moduledescription, plantcode,
+        companymodulecode, batterytypedescription, moduledescription, plantcode,
       } = this.plan;
       this.moduleBarcodeList = {};
       const saveBarcodeArr = [];
@@ -480,11 +480,11 @@ export default {
         }
       }
       const newSerialNo = this.getNumber(moduleSerialNoLength, +serialnumber);
-      let companymodulecode = '';
-      if (this.plan.customername === 'TATA') {
-        companymodulecode = 'CHL';
-      } else if (this.plan.customername === 'MG') {
-        companymodulecode = '0MG';
+      let modulecode = '';
+      if (this.plan.customer === 'TATA') {
+        modulecode = 'CHL';
+      } else if (this.plan.customer === 'MG') {
+        modulecode = '0MG';
       }
       const obj = {
         companymodulecode,
