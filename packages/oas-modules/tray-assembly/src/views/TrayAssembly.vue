@@ -207,8 +207,8 @@ export default {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
                 const obj = {
-                  linename: this.linename,
-                  machinename: this.machinename,
+                  linename: this.helperMachine.linename,
+                  machinename: this.helperMachine.machinename,
                   customer: this.plan.customer,
                   model: this.plan.model,
                   variant: this.plan.variant,
@@ -288,11 +288,11 @@ export default {
         customer: this.plan.customer,
         model: this.plan.model,
         variant: this.plan.variant,
-        machinename: this.plan.machinename,
+        machinename: this.helperMachine.machinename,
         assetid: this.plan.assetid,
-        linename: this.plan.linename,
-        barcode: this.latestBarcodeData.traybarcode,
-        traybarcode: this.latestBarcodeData.traybarcode,
+        linename: this.helperMachine.linename,
+        barcode: this.latestBarcodeData[0].traybarcode,
+        traybarcode: this.latestBarcodeData[0].traybarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };
@@ -310,8 +310,8 @@ export default {
     async saveAllTorqueData() {
       if (this.torqueAllData.length) {
         const newArr = this.torqueAllData.map((a) => {
-          a.barcode = this.latestBarcodeData.traybarcode;
-          a.traybarcode = this.latestBarcodeData.traybarcode;
+          a.barcode = this.latestBarcodeData[0].traybarcode;
+          a.traybarcode = this.latestBarcodeData[0].traybarcode;
           return a;
         });
         await this.saveBulkRecords({ payload: newArr, elementName: 'torquedata' });
@@ -346,13 +346,8 @@ export default {
       return result;
     },
     async saveData() {
-      await this.generateBarcodeString();
-      if (this.barcodedata) {
-        await this.saveRecord();
-      }
-    },
-    async saveRecord() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
+        await this.generateBarcodeString();
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
         const payload = {
@@ -361,11 +356,11 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          machinename: this.plan.machinename,
+          machinename: this.helperMachine.machinename,
           assetid: this.plan.assetid,
-          linename: this.plan.linename,
+          linename: this.helperMachine.linename,
           qualityresult: 'OK',
-          traybarcode: this.latestBarcodeData.traybarcode,
+          traybarcode: this.latestBarcodeData[0].traybarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
         };
@@ -521,8 +516,8 @@ export default {
       /* eslint max-len: off */
       saveBarcodeArr.push({
         ...planData,
-        linename: this.linename,
-        machinename: this.machinename,
+        linename: this.helperMachine.linename,
+        machinename: this.helperMachine.machinename,
         noofbatches: this.totalBatchUsedInPack,
         linecode: obj.linecode,
         traybarcode: finalModulebarcode,
