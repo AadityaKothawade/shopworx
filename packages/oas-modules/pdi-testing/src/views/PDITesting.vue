@@ -546,7 +546,12 @@ export default {
             const tempCANResult = this.setCANParam(currentCans, canStatusMap);
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
             if (!isResultWritten && !tempCANResult.canresult) {
+              this.endTime = new Date().valueOf();
+              const duration = this.endTime - this.startTime;
               const canResultObj = [{
+                starttime: this.startTime,
+                endtime: this.endTime,
+                duration,
                 customer: this.previousMachineStatus.customer,
                 model: this.previousMachineStatus.model,
                 variant: this.previousMachineStatus.variant,
@@ -781,9 +786,14 @@ export default {
           type: 'error',
           message: `Pack is not tested on ${previousmachinename}`,
         });
+        this.model = 'Challenger-LR';
+        this.isNewPack = true;
+        await this.fetchMaster(this.model);
       }
     },
     async checkAlreadyProcessed() {
+      this.verifyBarcode();
+      return;
       const res = await this.checkBarcodeAlreadyProcessed({
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
