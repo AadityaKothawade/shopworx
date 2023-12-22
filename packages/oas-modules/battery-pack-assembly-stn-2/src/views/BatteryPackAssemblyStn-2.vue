@@ -211,7 +211,7 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'fetchTrayDetails',
-      'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
+      'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage', 'updatedRecordsByQuery']),
     ...mapMutations('helper', ['setAlert']),
     skipClick() {
     },
@@ -277,6 +277,9 @@ export default {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
+        // update barcode in tray assembly data
+        await this.updateTrayChildPart();
+        await this.updateTrayTorqueData();
         let payload = {};
         payload = {
           ...this.cellScanningPlanDetails,
@@ -350,7 +353,6 @@ export default {
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
-            this.getModuleTorque();
           }
         } else {
           this.isPreviousMachineOk = '';
@@ -384,6 +386,7 @@ export default {
       });
       if (this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
         // set child part details here
+        this.getModuleTorque();
       } else {
         this.setAlert({
           show: true,
@@ -438,6 +441,38 @@ export default {
       this.sopList = sops;
       if (this.sopList) {
         this.isLoad = false;
+      }
+    },
+    async updateTrayChildPart() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'childparts',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
+      }
+    },
+    async updateTrayTorqueData() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'torquedata',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
       }
     },
   },
