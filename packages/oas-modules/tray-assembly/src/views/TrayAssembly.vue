@@ -196,7 +196,7 @@ export default {
           }
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
-            if (this.packbarcode && noOfScrew
+            if (noOfScrew
               < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
@@ -227,7 +227,6 @@ export default {
                   torquehighlimit: data.torquehighlimit,
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
-                  barcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -292,6 +291,7 @@ export default {
         machinename: this.plan.machinename,
         assetid: this.plan.assetid,
         linename: this.plan.linename,
+        barcode: this.latestBarcodeData.traybarcode,
         traybarcode: this.latestBarcodeData.traybarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
@@ -310,6 +310,7 @@ export default {
     async saveAllTorqueData() {
       if (this.torqueAllData.length) {
         const newArr = this.torqueAllData.map((a) => {
+          a.barcode = this.latestBarcodeData.traybarcode;
           a.traybarcode = this.latestBarcodeData.traybarcode;
           return a;
         });
@@ -477,6 +478,7 @@ export default {
       serialnumber = +serialnumber + 1;
       const mKey = 'Tray';
       let moduleSerialNoLength = 4;
+      this.barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
       for (let i = 0; i < this.barcodeDefinationParam.length; i += 1) {
         if (this.barcodeDefinationParam[i].barcodetype === mKey && this.barcodeDefinationParam[i].name === 'serialno') {
           moduleSerialNoLength = this.barcodeDefinationParam[i].size || moduleSerialNoLength;
@@ -507,7 +509,6 @@ export default {
         serialno: newSerialNo,
       };
       let finalModulebarcode = '';
-      await this.fetchBarcodeDefination(this.plan.customer);
       for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
         const key = this.moduleDefination[mKey][i];
         const value = obj[key];
