@@ -786,13 +786,9 @@ export default {
           type: 'error',
           message: `Pack is not tested on ${previousmachinename}`,
         });
-        this.model = 'Challenger-LR';
-        this.isNewPack = true;
-        await this.fetchMaster(this.model);
       }
     },
     async checkAlreadyProcessed() {
-      this.verifyBarcode();
       const res = await this.checkBarcodeAlreadyProcessed({
         plan: this.plan,
         batterypackbarcode: this.batterypackbarcode,
