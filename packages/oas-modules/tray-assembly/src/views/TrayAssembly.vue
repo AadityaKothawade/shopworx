@@ -377,11 +377,7 @@ export default {
           this.noOfScrew = 0;
           this.successTorque = 0;
           this.errorTorque = 0;
-          this.torqueMasterDataArr = [];
-          this.childPartData = this.childPartData.filter((element) => {
-            element.value = '';
-            return element;
-          });
+          this.getModuleTorque();
           this.setAlert({
             show: true,
             type: 'success',
