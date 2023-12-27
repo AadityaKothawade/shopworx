@@ -116,6 +116,7 @@ export default {
       torqueMasterDataArr: {},
       torqueData: {},
       torqueAllData: [],
+      torqueNotOKAllData: [],
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
@@ -197,53 +198,55 @@ export default {
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
             if (noOfScrew
-              < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
+            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
+              const obj = {
+                linename: this.helperMachine.linename,
+                machinename: this.helperMachine.machinename,
+                customer: this.plan.customer,
+                model: this.plan.model,
+                variant: this.plan.variant,
+                lineplanid: this.plan.lineplanid,
+                planid: this.plan.planid,
+                parametername: torqueKey,
+                mintorque: +mintorque,
+                maxtorque: +maxtorque,
+                value: data.peaktorque,
+                peakangle: data.peakangle,
+                cycleresult: data.cycleresult,
+                peaktorque: data.peaktorque,
+                torqueresult: data.torqueresult,
+                angleresult: data.angleresult,
+                cycletime: data.cycletime,
+                torquehighlimit: data.torquehighlimit,
+                torquelowlimit: data.torquelowlimit,
+                gunname: data.gunname,
+                assetid: this.plan.assetid,
+                timestamp: new Date().getTime(),
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                torqueingtime: data.timestamp || new Date().valueOf(),
+              };
+              if (data.anglelowlimit) {
+                obj.anglelowlimit = data.anglelowlimit;
+              }
+              if (data.anglehighlimit) {
+                obj.anglehighlimit = data.anglehighlimit;
+              }
+              obj[torqueKey] = data.peaktorque;
               // TODO Add logic based in cycleresult, torqueresult, angleresult
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const obj = {
-                  linename: this.helperMachine.linename,
-                  machinename: this.helperMachine.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
-                  lineplanid: this.plan.lineplanid,
-                  planid: this.plan.planid,
-                  parametername: torqueKey,
-                  mintorque: +mintorque,
-                  maxtorque: +maxtorque,
-                  value: data.peaktorque,
-                  peakangle: data.peakangle,
-                  cycleresult: data.cycleresult,
-                  peaktorque: data.peaktorque,
-                  torqueresult: data.torqueresult,
-                  angleresult: data.angleresult,
-                  cycletime: data.cycletime,
-                  torquehighlimit: data.torquehighlimit,
-                  torquelowlimit: data.torquelowlimit,
-                  gunname: data.gunname,
-                  assetid: this.plan.assetid,
-                  timestamp: new Date().getTime(),
-                  torquestatus: 'OK',
-                  operatorname: this.selectedOperator.operatorname,
-                  operatorcode: this.selectedOperator.operatorcode,
-                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
-                  torqueingtime: data.timestamp || new Date().valueOf(),
-                };
-                if (data.anglelowlimit) {
-                  obj.anglelowlimit = data.anglelowlimit;
-                }
-                if (data.anglehighlimit) {
-                  obj.anglehighlimit = data.anglehighlimit;
-                }
-                obj[torqueKey] = data.peaktorque;
+                obj.torquestatus = 'OK';
                 this.torqueAllData.push(obj);
               } else {
+                obj.torquestatus = 'NOTOK';
+                this.torqueNotOKAllData.push(obj);
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
             }
@@ -309,7 +312,8 @@ export default {
     },
     async saveAllTorqueData() {
       if (this.torqueAllData.length) {
-        const newArr = this.torqueAllData.map((a) => {
+        const combinedTorque = [...this.torqueAllData, ...this.torqueNotOKAllData];
+        const newArr = combinedTorque.map((a) => {
           a.barcode = this.latestBarcodeData[0].traybarcode;
           a.traybarcode = this.latestBarcodeData[0].traybarcode;
           return a;
@@ -369,6 +373,7 @@ export default {
           this.traybarcode = '';
           this.torqueData = {};
           this.torqueAllData = [];
+          this.torqueNotOKAllData = [];
           this.noOfScrew = 0;
           this.successTorque = 0;
           this.errorTorque = 0;
