@@ -584,6 +584,7 @@ export default {
           if (selectedRejectionList && selectedRejectionList.length) {
             const { machinename } = this.machineDetails;
             const updateRejection = [];
+            const postRecordsSAP = [];
             if (selectedRejectionList && selectedRejectionList.length) {
               for (let index = 0; index < selectedRejectionList.length; index += 1) {
                 const element = selectedRejectionList[index];
@@ -611,6 +612,26 @@ export default {
                   assetid: 10,
                 };
                 updateRejection.push(updateRejectionRecord);
+                const currentyear = new Date(this.serverTime).getFullYear();
+                const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+                  ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+                const currentdate = new Date(this.serverTime).getDate();
+                const sapMarketPayload = {
+                  postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
+                  frommaterial: this.previousGrindingRecord.materialnumber,
+                  fromplant: this.previousGrindingRecord.plant === null || undefined ? 0
+                    : this.previousGrindingRecord.plant,
+                  fromstoragelocation: this.previousGrindingRecord.storagelocation,
+                  frombatch: this.previousGrindingRecord.batchnumber,
+                  movementtype: '311',
+                  quantity: parseInt(element.rejectionQuantity, 10),
+                  tomaterial: this.previousGrindingRecord.materialnumber,
+                  toplant: this.previousGrindingRecord.plant === null || undefined ? 0
+                    : this.previousGrindingRecord.plant,
+                  tostoragelocation: element.selectedReason.storagelocation,
+                  tobatch: this.previousGrindingRecord.batchnumber,
+                };
+                postRecordsSAP.push(sapMarketPayload);
               }
               if (updateRejection && updateRejection.length) {
                 const createRejection = await this.createRejectionRecords({ payload: updateRejection, elementName: 'rejected' });

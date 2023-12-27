@@ -733,6 +733,7 @@ export default {
       'fetchSAPData',
       'postSAPRecords',
       'fetchStorageLocation',
+      'fetchBarcodeLocation',
     ]),
     async printDataOnSaveModule(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
@@ -1027,6 +1028,7 @@ export default {
         const monthDetails = await this.fetchMonthDetails(currentmonth);
         const latestBatchCode = await this.fetchLatestBarcode();
         let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
+        const barcodeLoc = await this.fetchBarcodeLocation();
         const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
         const currentMonth = new Date(this.serverTime).getMonth() + 1;
         if (modifiedMonth !== currentMonth) {
@@ -1070,7 +1072,7 @@ export default {
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
-            const location = 'L';
+            const location = barcodeLoc.code;
             const generatedCode = generateNewBatchCode
               ? `${yearDetails.code}${monthDetails.code}${location}${batchcode}` : `${batchcode}`;
             element1.batchcode = {
@@ -1116,17 +1118,30 @@ export default {
     },
     incrementCode(code, increment) {
       // Convert the code to a number
-      let num = parseInt(code, 36);
+      let num = code;
       // Increment the number
       if (increment) {
-        num += 1;
+        const incrementedText = this.getNextStringId(num);
+        num = incrementedText;
       }
-      // If the number exceeds ZZ, reset to AA
-      if ((num > parseInt('ZZ', 36)) || (this.newMonthStarted)) {
-        num = parseInt('AA', 36);
+      return num;
+    },
+    getNextStringId(str) {
+      // Assuming 'str' is a string of uppercase letters
+      if ((str === 'ZZ') || (this.newMonthStarted)) {
+        return 'AA';
       }
-      // Convert the incremented number back to a code
-      return num.toString(36).toUpperCase();
+      const baseCode = str.charCodeAt(str.length - 1);
+      let nextCode = baseCode + 1;
+      if (nextCode > 90) {
+        nextCode = 65;
+      }
+      const nextChar = String.fromCharCode(nextCode);
+      if (nextChar === 'A' && str.length > 1) {
+        const prefix = this.getNextStringId(str.slice(0, -1));
+        return `${prefix}A`;
+      }
+      return str.slice(0, -1) + nextChar;
     },
     async assignScanCode() {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
@@ -1420,19 +1435,23 @@ export default {
     //   }
     //   return string;
     // },
-    async submitData(allGeneratedData, batchType, modalDetails) {
+    async submitData(allGeneratedData, batchType, modalDetails, showMarketDrop,
+      afterMarket, selectedFGData) {
       if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
+        await this.getServerTime();
         const listOfBarcodeData = [];
         this.latestBarcodeData = [];
         const packagingRecords = [];
         const updateDataPayload = [];
         const sapProductionRecords = [];
+        const listOfAfterMarketData = [];
         const { sequence } = this.machineDetails;
         const nextMachines = await this.fetchNextMachine(sequence + 1);
         // let currentScancount = 1;
         const sumBalanceQuantity = parseInt(modalDetails[0]
-          .listOfPallets.reduce((accumulator, currentValue) => accumulator
-          + currentValue.materialIssuedQuantity, 0), 10);
+          .listOfPallets.reduce((accumulator, currentValue) => parseInt(accumulator, 10)
+          + parseInt(currentValue.materialIssuedQuantity, 10), 0), 10);
+        console.log('sumBalanceQuantity', sumBalanceQuantity);
         for (let index = 0; index < allGeneratedData.length; index += 1) {
           const element = allGeneratedData[index];
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
@@ -1485,8 +1504,8 @@ export default {
             }
           }
           element.updatedQuantity = (parseInt(modalDetails[findModalQuantity]
-            .listOfPallets.reduce((accumulator, currentValue) => accumulator
-            + currentValue.materialIssuedQuantity, 0), 10)
+            .listOfPallets.reduce((accumulator, currentValue) => parseInt(accumulator, 10)
+            + parseInt(currentValue.materialIssuedQuantity, 10), 0), 10)
             * bomQuantity);
           const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
             === element.materialnumber && obj.batchnumber === element.batchnumber
@@ -1560,8 +1579,8 @@ export default {
             });
           }
           const yeildquantity = element.listOfPallets
-            .reduce((accumulator, currentValue) => accumulator
-            + currentValue.materialIssuedQuantity, 0);
+            .reduce((accumulator, currentValue) => parseInt(accumulator, 10)
+            + parseInt(currentValue.materialIssuedQuantity, 10), 0);
           const sapFirstPayload = {
             productionorderno: this.selectedProductionOrder.productionorderno,
             operation: element.activitynumber || '0110',
@@ -1575,6 +1594,25 @@ export default {
             plant: this.selectedProductionOrder.plant === null || undefined ? 0
               : this.selectedProductionOrder.plant,
           };
+          if (showMarketDrop && afterMarket && selectedFGData) {
+            const currentyear = new Date(this.serverTime).getFullYear();
+            const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+              ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+            const currentdate = new Date(this.serverTime).getDate();
+            const sapMarketPayload = {
+              postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
+              fromplant: this.selectedProductionOrder.plant,
+              fromstoragelocation: storageData.locationcode,
+              frombatch: element.batchcode.barcode,
+              movementtype: '309',
+              quantity: parseInt(yeildquantity, 10),
+              tomaterial: selectedFGData.tofgcode,
+              toplant: selectedFGData.toplant,
+              tostoragelocation: selectedFGData.tostoragelocation,
+              tobatch: element.batchcode.barcode,
+            };
+            listOfAfterMarketData.push(sapMarketPayload);
+          }
           sapProductionRecords.push(sapFirstPayload);
         }
         for (let index = 0; index < this.listOfAllParts.length; index += 1) {
@@ -1670,7 +1708,6 @@ export default {
         }
       });
       const uniqueArrayDataList = Object.values(uniqueArrayData);
-      console.log('uniqueArrayDataList', uniqueArrayDataList);
       this.allPartsData = uniqueArrayDataList;
       this.createBatches();
       this.submitted = false;
