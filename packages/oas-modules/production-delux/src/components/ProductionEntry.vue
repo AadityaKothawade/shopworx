@@ -533,7 +533,7 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapMutations('productiondelux', ['setPreviousGrindingRecord']),
-    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine', 'fetchProductionById', 'fetchMachine']),
+    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine', 'fetchProductionById', 'fetchMachine', 'postSAPRecords']),
     async onQuantitySelected() {
       this.loading = true;
       if (this.isValidQrCode && Object.keys(this.selectedProductionOrder).length) {
@@ -616,7 +616,7 @@ export default {
                 const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
                   ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
                 const currentdate = new Date(this.serverTime).getDate();
-                const sapMarketPayload = {
+                const sapRejectionPayload = {
                   postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
                   frommaterial: this.previousGrindingRecord.materialnumber,
                   fromplant: this.previousGrindingRecord.plant === null || undefined ? 0
@@ -631,12 +631,16 @@ export default {
                   tostoragelocation: element.selectedReason.storagelocation,
                   tobatch: this.previousGrindingRecord.batchnumber,
                 };
-                postRecordsSAP.push(sapMarketPayload);
+                postRecordsSAP.push(sapRejectionPayload);
               }
               if (updateRejection && updateRejection.length) {
                 const createRejection = await this.createRejectionRecords({ payload: updateRejection, elementName: 'rejected' });
                 if (createRejection) {
                   rejectionAdded = true;
+                  await this.postSAPRecords({
+                    data: postRecordsSAP,
+                    filetype: 'rejection',
+                  });
                 }
               }
             }

@@ -34,6 +34,19 @@ export default ({
       }
       return false;
     },
+    postSAPRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postSAPRecord',
+        {
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
     fetchProductionOrder: async ({ dispatch, commit }, {
       productionorderno,
       materialnumber,

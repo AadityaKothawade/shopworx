@@ -1601,6 +1601,7 @@ export default {
             const currentdate = new Date(this.serverTime).getDate();
             const sapMarketPayload = {
               postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
+              frommaterial: this.selectedProductionOrder.fgcode,
               fromplant: this.selectedProductionOrder.plant,
               fromstoragelocation: storageData.locationcode,
               frombatch: element.batchcode.barcode,
@@ -1610,6 +1611,7 @@ export default {
               toplant: selectedFGData.toplant,
               tostoragelocation: selectedFGData.tostoragelocation,
               tobatch: element.batchcode.barcode,
+              catelognumber: selectedFGData.catelognumber,
             };
             listOfAfterMarketData.push(sapMarketPayload);
           }
@@ -1640,7 +1642,16 @@ export default {
         if (packagingRecords && packagingRecords.length && updatebarcodepayload
           && updateDataPayload && updatedDataSub && updateLatestBarcode && sapProductionRecords) {
           const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
-          const createSAPRecords = await this.postSAPRecords(sapProductionRecords);
+          const createSAPRecords = await this.postSAPRecords({
+            data: sapProductionRecords,
+            filetype: 'production',
+          });
+          if (listOfAfterMarketData.length) {
+            await this.postSAPRecords({
+              data: listOfAfterMarketData,
+              filetype: 'material',
+            });
+          }
           const createPackageRecord = await this.createBulkRecords(packagingRecords);
           const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
           const time = formatDate(new Date(this.serverTime), 'HH:mm');

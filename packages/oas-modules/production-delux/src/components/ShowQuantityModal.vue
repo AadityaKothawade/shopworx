@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialogVisible" max-width="500px" persistent>
+  <v-dialog v-model="dialogVisible" max-width="500px">
     <v-card>
       <v-card-text class="text-center">
         <v-row class="mt-1">
