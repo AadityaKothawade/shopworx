@@ -304,7 +304,6 @@ export default {
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const packbarcode = this.packbarcode;
                 const obj = {
                   ...this.cellScanningPlanDetails,
                   linename: this.linename,
@@ -325,7 +324,7 @@ export default {
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
                   barcode: this.batteryPackBarCode,
-                  packbarcode,
+                  packbarcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
