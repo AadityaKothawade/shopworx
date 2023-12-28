@@ -304,7 +304,7 @@ export default {
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
+                const packbarcode = this.packbarcode;
                 const obj = {
                   ...this.cellScanningPlanDetails,
                   linename: this.linename,
@@ -372,6 +372,7 @@ export default {
       this.startTime = new Date().valueOf();
       this.model = '';
       this.customer = '';
+      this.packbarcode = '';
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -400,6 +401,7 @@ export default {
           } else {
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
+            this.packbarcode = this.cellScanningPlanDetails.packbarcodestring;
             this.customer = this.cellScanningPlanDetails.customername;
             this.getALTMaster(this.model);
           }
@@ -470,7 +472,7 @@ export default {
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               batterypackbarcode: this.batteryPackBarCode,
-              packbarcode: this.getPackBarcode(this.batteryPackBarCode),
+              packbarcode: this.packbarcode,
               parametername: item.parametername,
               parametervalue: item.physicalValue,
               expectedvaluerange: item.expectedvaluerange,
