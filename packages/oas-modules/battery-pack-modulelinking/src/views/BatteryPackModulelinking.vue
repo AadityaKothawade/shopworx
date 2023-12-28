@@ -170,6 +170,7 @@ export default {
                 torquelowlimit: data.torquelowlimit,
                 gunname: data.gunname,
                 modulename: this.packDetails.modulename,
+                barcode: this.modulebarcode,
                 packbarcode: this.packDetails.packbarcodestring,
                 modulebarcode: this.modulebarcode,
                 assetid: this.plan.assetid,
