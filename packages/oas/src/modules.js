@@ -45,6 +45,7 @@ import ReprintingDelux from '@shopworx/reprinting-delux';
 import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
+import BatteryPackDispatch from '../../oas-modules/battery-pack-dispatch';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -224,6 +225,12 @@ Vue.use(ALTPhotoApp, {
 });
 
 Vue.use(BatteryPackAssembly, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryPackDispatch, {
   router,
   store,
   i18n,
