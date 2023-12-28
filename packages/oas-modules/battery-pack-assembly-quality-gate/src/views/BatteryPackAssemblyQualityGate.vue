@@ -462,8 +462,9 @@ export default {
           const obj = {
             machinename: this.machinename,
             key: 'modulebarcode',
-            model: this.barcode.model,
-            variant: this.barcode.variant,
+            customer: this.cellScanningPlanDetails.customer,
+            model: this.cellScanningPlanDetails.model,
+            variant: this.cellScanningPlanDetails.variant,
             barcode: this.barcode,
             packbarcode: this.previousMachineStatus.packbarcode,
             parameter: value.parameter,
