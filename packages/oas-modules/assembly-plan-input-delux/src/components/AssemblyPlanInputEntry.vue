@@ -735,15 +735,19 @@ export default {
       'fetchStorageLocation',
       'fetchBarcodeLocation',
     ]),
-    async printDataOnSaveModule(barcodeArr, index = 0) {
+    async printDataOnSaveModule(selectedFGData, barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
         this.latestBarcodeData = [barcodeArr[index]];
+        if (selectedFGData) {
+          this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
+          this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
+        }
         setTimeout(() => {
           this.print.print(document.getElementById('print'), [this.tableStyle]);
         }, 500);
         index += 1;
         setTimeout(() => {
-          this.printDataOnSaveModule(barcodeArr, index);
+          this.printDataOnSaveModule(selectedFGData, barcodeArr, index);
         }, 2000);
       }
     },
@@ -1451,7 +1455,6 @@ export default {
         const sumBalanceQuantity = parseInt(modalDetails[0]
           .listOfPallets.reduce((accumulator, currentValue) => parseInt(accumulator, 10)
           + parseInt(currentValue.materialIssuedQuantity, 10), 0), 10);
-        console.log('sumBalanceQuantity', sumBalanceQuantity);
         for (let index = 0; index < allGeneratedData.length; index += 1) {
           const element = allGeneratedData[index];
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
@@ -1611,7 +1614,6 @@ export default {
               toplant: selectedFGData.toplant,
               tostoragelocation: selectedFGData.tostoragelocation,
               tobatch: element.batchcode.barcode,
-              catelognumber: selectedFGData.catelognumber,
             };
             listOfAfterMarketData.push(sapMarketPayload);
           }
@@ -1659,7 +1661,7 @@ export default {
             && createPackageRecord
             && updateAsemblyRecords
             && createSAPRecords) {
-            this.printDataOnSaveModule(listOfBarcodeData);
+            this.printDataOnSaveModule(selectedFGData, listOfBarcodeData);
             this.clear();
             this.alert = {
               show: true,
