@@ -202,5 +202,32 @@ export default ({
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
     },
+    sendBarcodeScanEvent: async ({ dispatch }, payload) => {
+      const orders = await dispatch(
+        'element/postSocket',
+        {
+          functionName: 'scannedbarcode',
+          payload,
+        },
+        { root: true },
+      );
+      return orders;
+    },
+    checkBarcodeAlreadyProcessed: async ({ dispatch, commit }, { machinename, modulebarcode }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackassembly',
+          query: `?query=machinename=="${machinename}"%26%26modulebarcode=="${modulebarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records.length) {
+        commit('setLoading', false);
+        return records[0];
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
 });
