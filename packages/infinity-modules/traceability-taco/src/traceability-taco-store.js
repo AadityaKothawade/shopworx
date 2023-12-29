@@ -10,6 +10,8 @@ export default ({
     records: null,
     reports: [],
     shifts: [],
+    reportTypes: ['Quality', 'Traceability'],
+    selectedType: 'Quality',
   },
   mutations: {
     setRecords: set('records'),
@@ -17,6 +19,7 @@ export default ({
     setShifts: set('shifts'),
     setReports: set('reports'),
     setColumns: set('columns'),
+    setSelectedType: set('selectedType'),
   },
   actions: {
     getMachines: async ({ commit, dispatch }) => {
