@@ -38,9 +38,7 @@
                   </v-card-title>
                   <v-divider></v-divider>
                   <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
-                    <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
-                      <ChildPart :title="$t('childPart')" :item="item"></ChildPart>
-                    </v-col>
+                  <ChildPart :title="$t('childPart')" :childPartData="childPartData"></ChildPart>
                   </v-col>
                 </v-card>
                 <Sop class="mt-4" :title="$t('sop')" :imageList="sopList"></Sop>
@@ -377,7 +375,8 @@ export default {
           this.noOfScrew = 0;
           this.successTorque = 0;
           this.errorTorque = 0;
-          this.getModuleTorque();
+          this.childPartData = [];
+          setTimeout(() => this.getModuleTorque(), 100);
           this.setAlert({
             show: true,
             type: 'success',
@@ -389,15 +388,19 @@ export default {
       }
     },
     async getModuleTorque() {
+      this.plan.machinename = this.machinename;
       await this.fetchTorqueData(this.plan);
       await this.fetchChildPartData(this.plan);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
+      let tempCtr = 0;
       await this.childPartMasterData.forEach((element) => {
         this.childPartData.push({
           key: element.childpartname,
           value: '',
+          indexNo: tempCtr,
         });
+        tempCtr += 1;
       });
       const torqueList = {};
       this.totalScrews = 0;
