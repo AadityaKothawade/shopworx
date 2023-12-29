@@ -375,7 +375,6 @@ export default {
           this.cellScanningPlanDetails = result;
           this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
-          this.getModuleTorque();
         }
       }
     },
@@ -424,6 +423,12 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(plan = this.plan) {
       this.isLoad = true;

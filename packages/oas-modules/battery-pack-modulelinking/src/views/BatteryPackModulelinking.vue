@@ -212,12 +212,12 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackModulelinking', ['setLoading']),
     ...mapActions('batteryPackModulelinking', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
-      'fetchSOPLink', 'getImage', 'fetchPackBarcode', 'sendBarcodeScanEvent',
+      'fetchSOPLink', 'getImage', 'fetchPackBarcode',
       'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     skipClick() {
     },
@@ -268,12 +268,6 @@ export default {
             this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
             await this.getModuleTorque();
-            await this.sendBarcodeScanEvent({
-              linename: this.linename,
-              machinename: this.machinename,
-              model: this.model,
-              modulename: this.packDetails.modulename,
-            });
           }
         } else {
           this.isPreviousMachineOk = '';
@@ -440,6 +434,13 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+        modulename: this.packDetails.modulename,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(plan = this.plan) {
       this.isLoad = true;
