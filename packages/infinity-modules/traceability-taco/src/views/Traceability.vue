@@ -132,10 +132,6 @@ export default {
         colId: 'createdTimestamp',
       }],
       traceabilityColumns: [{
-        headerName: 'Searched Barcode',
-        field: 'searchedbarcode',
-        colId: 'searchedbarcode',
-      }, {
         headerName: 'Machine Name',
         field: 'machinename',
         colId: 'machinename',
@@ -143,10 +139,6 @@ export default {
         headerName: 'Battery Pack Barcode',
         field: 'batterypackbarcode',
         colId: 'batterypackbarcode',
-      }, {
-        headerName: 'Barcode',
-        field: 'barcode',
-        colId: 'barcode',
       }, {
         headerName: 'Pack Barcode',
         field: 'packbarcode',
@@ -216,17 +208,9 @@ export default {
         field: 'checklisttype',
         colId: 'checklisttype',
       }, {
-        headerName: 'Acceptan Cecriteria',
-        field: 'acceptancecriteria',
-        colId: 'acceptancecriteria',
-      }, {
         headerName: 'Value',
         field: 'value',
         colId: 'value',
-      }, {
-        headerName: 'Save Status',
-        field: 'savestatus',
-        colId: 'savestatus',
       }],
       barcode: '',
       isValid: false,
@@ -305,7 +289,7 @@ export default {
                   }
                 }
               };
-
+              processData(report.reportData[0].machinedata, 'machinedata');
               processData(report.reportData[0].torquedata, 'torquedata');
               processData(report.reportData[0].checklistdata, 'checklistdata');
               processData(report.reportData[0].pdicantestparameterresult, 'pdicantestparameterresult');
