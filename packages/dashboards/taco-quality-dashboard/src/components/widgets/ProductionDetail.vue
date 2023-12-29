@@ -29,7 +29,7 @@
             </v-col>
             <v-col cols="2">
               <v-flex class="text-center py-2">
-                {{ $t('tacoQualityDashboard.ftc') }}
+                {{ $t('tacoQualityDashboard.ftcPer') }}
               </v-flex>
             </v-col>
           </v-row>
