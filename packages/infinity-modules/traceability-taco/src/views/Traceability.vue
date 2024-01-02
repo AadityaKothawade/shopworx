@@ -211,6 +211,10 @@ export default {
         headerName: 'Value',
         field: 'value',
         colId: 'value',
+      }, {
+        headerName: 'Created At',
+        field: 'createdTimestamp',
+        colId: 'createdTimestamp',
       }],
       barcode: '',
       isValid: false,
