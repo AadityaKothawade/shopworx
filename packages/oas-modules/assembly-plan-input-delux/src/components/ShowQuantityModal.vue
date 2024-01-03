@@ -85,6 +85,30 @@
       <div>
         <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
+            <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
+              <v-col cols="5">
+                <div class="title" align="center">
+                  {{ $t('afterMarket') }}
+                </div>
+              </v-col>
+              <v-col cols="1" style="margin-top: -3%;">
+                <v-checkbox
+                  v-model="aftermarket"
+                >
+                </v-checkbox>
+              </v-col>
+              <v-col v-if="aftermarket" cols="6">
+                <v-select
+                  dense
+                  outlined
+                  :items="listOfFGCodes"
+                  label="Select FG Code"
+                  v-model="selectedFGCode"
+                  @change="selectedMarket"
+                >
+                </v-select>
+              </v-col>
+            </v-row>
             <v-row class="mt-4">
                 <v-col cols="12">
                     <v-row>
@@ -220,6 +244,12 @@ export default {
       allGenratedMBData: [],
       allDisplayRecords: [],
       listOfPallets: [],
+      listOfFGCodes: [],
+      materialData: [],
+      aftermarket: false,
+      selectedFGCode: null,
+      showMarketDrop: false,
+      selectedFGData: {},
     };
   },
   props: {
@@ -248,7 +278,7 @@ export default {
   //   },
   // },
   methods: {
-    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode']),
+    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial']),
     submitQuantity() {
       // if (this.selectedProductionData.batchtype === 'SB') {
       //   for (let index = 0; index < this.binQuantity; index += 1) {
@@ -260,9 +290,14 @@ export default {
       //   this.dialogVisible = false;
       // } else {
       this.$emit('quantity-selected', this.allGenratedMBData, this.selectedProductionData.batchtype,
-        this.allDisplayRecords);
+        this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData);
       this.dialogVisible = false;
       // }
+    },
+    selectedMarket() {
+      const findFg = this.materialData.find((obj) => obj.tofgcode
+        === this.selectedFGCode.toString());
+      this.selectedFGData = findFg;
     },
     listofbins(item, index) {
       const start = 1; // Starting number
@@ -355,6 +390,16 @@ export default {
             this.submitted = true;
           }
           this.alert.show = false;
+        }
+        const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
+          .fgcode);
+        if (materialResponse && materialResponse.length) {
+          this.showMarketDrop = true;
+          this.materialData = materialResponse;
+          const listOfData = materialResponse.map((obj) => obj.tofgcode);
+          this.listOfFGCodes = listOfData;
+        } else {
+          this.showMarketDrop = false;
         }
       }
     },

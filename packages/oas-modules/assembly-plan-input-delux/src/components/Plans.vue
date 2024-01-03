@@ -206,6 +206,7 @@ export default {
       )) {
         return true;
       }
+      return true;
     },
   },
 };
