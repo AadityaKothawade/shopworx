@@ -131,13 +131,14 @@ export default ({
       );
       return putParameter;
     },
-    fetchPlans: async ({ dispatch, commit }) => {
+    fetchPlans: async ({ dispatch, rootState, commit }) => {
       commit('setPlans', []);
+      const { assetKey, selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: '?query=stagename=="Assembly"&sortquery=createdTimestamp==-1',
+          query: `?query=${assetKey}=="${selectedAsset}"stagename=="Assembly"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -147,17 +148,20 @@ export default ({
           const {
             productionorderno,
             fgcode,
-            producedfgquantity,
-            rejectedfgquantity,
-            balancefgquantity,
+            // producedfgquantity,
+            // rejectedfgquantity,
+            // balancefgquantity,
             batchtype,
           } = item;
           const key = `${productionorderno}-${batchtype}-${fgcode}`;
           if (uniqueArray[key]) {
             // If the combination already exists, add the quantity to the existing sum
-            uniqueArray[key].rejectedfgquantity = parseInt(rejectedfgquantity, 10);
-            uniqueArray[key].producedfgquantity = parseInt(producedfgquantity, 10);
-            uniqueArray[key].balancefgquantity = parseInt(balancefgquantity, 10);
+            // uniqueArray[key].rejectedfgquantity = uniqueArray[key].rejectedfgquantity !== 0
+            //   ? parseInt(rejectedfgquantity, 10) : 0;
+            // uniqueArray[key].producedfgquantity = uniqueArray[key].producedfgquantity !== 0
+            //   ? parseInt(producedfgquantity, 10) : 0;
+            // uniqueArray[key].balancefgquantity = uniqueArray[key].balancefgquantity !== 0
+            //   ? parseInt(balancefgquantity, 10) : 0;
           } else {
             // If it's a new combination, create a new entry
             uniqueArray[key] = {
@@ -280,6 +284,50 @@ export default ({
         'element/getRecords',
         {
           elementName: 'latestbarcode',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchBarcodeLocation: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodelocation',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return [];
+    },
+    fetchMaterialtoMaterial: async ({ dispatch }, fgcode) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'materialtomaterial',
+          query: `?query=fromfgcode=="${fgcode}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchStorageLocation: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'storagelocation',
           query: `?query=linename=="${selectedAsset}"`,
         },
         { root: true },
