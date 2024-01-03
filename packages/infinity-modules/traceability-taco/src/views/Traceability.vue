@@ -108,8 +108,8 @@ export default {
         colId: 'barcode',
       }, {
         headerName: 'Parameter Name',
-        field: 'parametername',
-        colId: 'parametername',
+        field: 'parameter',
+        colId: 'parameter',
       }, {
         headerName: 'Defect Name',
         field: 'defectname',
