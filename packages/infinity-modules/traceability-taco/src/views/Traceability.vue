@@ -288,6 +288,9 @@ export default {
                     .filter((t) => t.machinename === m.machinename);
                   if (dataWithProp) {
                     dataWithProp.forEach((d) => {
+                      if (!d.packbarcode && d.barcode) {
+                        d.packbarcode = d.barcode;
+                      }
                       rowDataArray.push({ searchedbarcode: this.barcode, ...d });
                     });
                   }
