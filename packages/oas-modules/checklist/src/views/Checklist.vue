@@ -42,7 +42,7 @@
                       <v-text-field
                         outlined
                         dense
-                        v-model="item.value"
+                        v-model.trim="item.value"
                         required
                         :label="$t('checklist.value')"
                         :rules="textRules"
@@ -51,7 +51,7 @@
                     </div>
                     <div v-else>
                       <v-switch
-                        v-model="item.value"
+                        v-model.trim="item.value"
                         label="Not Ok/ Ok"
                         class="ma-0 pa-0"
                       ></v-switch>

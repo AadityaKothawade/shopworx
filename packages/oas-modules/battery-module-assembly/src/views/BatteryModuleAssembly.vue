@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="moduleBarcode"
+                outlined dense v-model.trim="moduleBarcode"
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
@@ -190,7 +190,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryModuleAssembly', ['setLoading']),
     ...mapActions('batteryModuleAssembly', ['fetchInProgressPlanList',
@@ -199,6 +199,9 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      if (!this.moduleBarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
@@ -333,6 +336,13 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+        modulename: this.packDetails.modulename,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(plan) {
       this.isLoad = true;

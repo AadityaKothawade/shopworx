@@ -10,7 +10,7 @@
           <v-col cols="3" md="2" sm="4">
             <span><strong>{{ $t('batteryPack') }}</strong></span>
             <v-text-field class="v-text-width mr-3"
-              v-model="batterypackbarcode"
+              v-model.trim="batterypackbarcode"
               @change = 'getBatteryPack($event)'
               outlined dense>
             </v-text-field>
@@ -225,6 +225,9 @@ export default {
       this.selectedItem = item;
     },
     getBatteryPack() {
+      if (!this.batterypackbarcode) {
+        return;
+      }
       this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
@@ -543,7 +546,12 @@ export default {
             const tempCANResult = this.setCANParam(currentCans, canStatusMap);
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
             if (!isResultWritten && !tempCANResult.canresult) {
+              this.endTime = new Date().valueOf();
+              const duration = this.endTime - this.startTime;
               const canResultObj = [{
+                starttime: this.startTime,
+                endtime: this.endTime,
+                duration,
                 customer: this.previousMachineStatus.customer,
                 model: this.previousMachineStatus.model,
                 variant: this.previousMachineStatus.variant,
@@ -553,7 +561,7 @@ export default {
                 linename: this.plan.linename,
                 assetid: this.plan.assetid,
                 batterypackbarcode: this.batterypackbarcode,
-                packbarcode: this.getPackBarcode(this.batterypackbarcode),
+                packbarcode: this.packbarcode,
                 qualityresult: this.finalCANResult,
                 timestamp: now,
                 operatorname: this.selectedOperator.operatorname,
@@ -572,10 +580,6 @@ export default {
         });
       }
     },
-    getPackBarcode(batteryPackBarCode = '') {
-      const size = -this.packbarcodeSize || -6;
-      return batteryPackBarCode.slice(size);
-    },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
       const now = new Date().getTime();
@@ -590,7 +594,7 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
-          packbarcode: this.getPackBarcode(this.batterypackbarcode),
+          packbarcode: this.packbarcode,
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -680,7 +684,7 @@ export default {
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
           startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
-          packbarcode: this.getPackBarcode(this.batterypackbarcode),
+          packbarcode: this.packbarcode,
         });
         tempCount += 1;
         if (recode) {
@@ -752,6 +756,7 @@ export default {
     },
     async verifyBarcode() {
       this.model = '';
+      this.packbarcode = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -770,6 +775,7 @@ export default {
         this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
         await this.fetchMaster(this.previousMachineStatus.model);
         this.model = this.previousMachineStatus.model;
+        this.packbarcode = this.previousMachineStatus.packbarcode;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';
