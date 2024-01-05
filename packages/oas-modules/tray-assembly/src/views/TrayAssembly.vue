@@ -38,9 +38,7 @@
                   </v-card-title>
                   <v-divider></v-divider>
                   <v-col class="pa-0" v-if="childPartData.length !== 0" cols="12" md="12" sm="12">
-                    <v-col class="pa-1" v-for="(item, key) in childPartData" v-bind:key="key">
-                      <ChildPart :title="$t('childPart')" :item="item"></ChildPart>
-                    </v-col>
+                  <ChildPart :title="$t('childPart')" :childPartData="childPartData"></ChildPart>
                   </v-col>
                 </v-card>
                 <Sop class="mt-4" :title="$t('sop')" :imageList="sopList"></Sop>
@@ -116,6 +114,7 @@ export default {
       torqueMasterDataArr: {},
       torqueData: {},
       torqueAllData: [],
+      torqueNotOKAllData: [],
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
@@ -196,55 +195,56 @@ export default {
           }
           if (this.torqueMasterDataArr[data.gunname]) {
             const { noOfScrew } = this.torqueMasterDataArr[data.gunname];
-            if (this.packbarcode && noOfScrew
-              < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
+            if (noOfScrew
+            < this.torqueMasterDataArr[data.gunname].totalnooftorque) {
               const {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
+              const obj = {
+                linename: this.helperMachine.linename,
+                machinename: this.helperMachine.machinename,
+                customer: this.plan.customer,
+                model: this.plan.model,
+                variant: this.plan.variant,
+                lineplanid: this.plan.lineplanid,
+                planid: this.plan.planid,
+                parametername: torqueKey,
+                mintorque: +mintorque,
+                maxtorque: +maxtorque,
+                value: data.peaktorque,
+                peakangle: data.peakangle,
+                cycleresult: data.cycleresult,
+                peaktorque: data.peaktorque,
+                torqueresult: data.torqueresult,
+                angleresult: data.angleresult,
+                cycletime: data.cycletime,
+                torquehighlimit: data.torquehighlimit,
+                torquelowlimit: data.torquelowlimit,
+                gunname: data.gunname,
+                assetid: this.plan.assetid,
+                timestamp: new Date().getTime(),
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                torqueingtime: data.timestamp || new Date().valueOf(),
+              };
+              if (data.anglelowlimit) {
+                obj.anglelowlimit = data.anglelowlimit;
+              }
+              if (data.anglehighlimit) {
+                obj.anglehighlimit = data.anglehighlimit;
+              }
+              obj[torqueKey] = data.peaktorque;
               // TODO Add logic based in cycleresult, torqueresult, angleresult
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const obj = {
-                  linename: this.linename,
-                  machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
-                  lineplanid: this.plan.lineplanid,
-                  planid: this.plan.planid,
-                  parametername: torqueKey,
-                  mintorque: +mintorque,
-                  maxtorque: +maxtorque,
-                  value: data.peaktorque,
-                  peakangle: data.peakangle,
-                  cycleresult: data.cycleresult,
-                  peaktorque: data.peaktorque,
-                  torqueresult: data.torqueresult,
-                  angleresult: data.angleresult,
-                  cycletime: data.cycletime,
-                  torquehighlimit: data.torquehighlimit,
-                  torquelowlimit: data.torquelowlimit,
-                  gunname: data.gunname,
-                  barcode: this.packbarcode,
-                  assetid: this.plan.assetid,
-                  timestamp: new Date().getTime(),
-                  torquestatus: 'OK',
-                  operatorname: this.selectedOperator.operatorname,
-                  operatorcode: this.selectedOperator.operatorcode,
-                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
-                  torqueingtime: data.timestamp || new Date().valueOf(),
-                };
-                if (data.anglelowlimit) {
-                  obj.anglelowlimit = data.anglelowlimit;
-                }
-                if (data.anglehighlimit) {
-                  obj.anglehighlimit = data.anglehighlimit;
-                }
-                obj[torqueKey] = data.peaktorque;
+                obj.torquestatus = 'OK';
                 this.torqueAllData.push(obj);
               } else {
+                obj.torquestatus = 'NOTOK';
+                this.torqueNotOKAllData.push(obj);
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
             }
@@ -289,10 +289,11 @@ export default {
         customer: this.plan.customer,
         model: this.plan.model,
         variant: this.plan.variant,
-        machinename: this.plan.machinename,
+        machinename: this.helperMachine.machinename,
         assetid: this.plan.assetid,
-        linename: this.plan.linename,
-        traybarcode: this.latestBarcodeData.traybarcode,
+        linename: this.helperMachine.linename,
+        barcode: this.latestBarcodeData[0].traybarcode,
+        traybarcode: this.latestBarcodeData[0].traybarcode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };
@@ -309,8 +310,10 @@ export default {
     },
     async saveAllTorqueData() {
       if (this.torqueAllData.length) {
-        const newArr = this.torqueAllData.map((a) => {
-          a.traybarcode = this.latestBarcodeData.traybarcode;
+        const combinedTorque = [...this.torqueAllData, ...this.torqueNotOKAllData];
+        const newArr = combinedTorque.map((a) => {
+          a.barcode = this.latestBarcodeData[0].traybarcode;
+          a.traybarcode = this.latestBarcodeData[0].traybarcode;
           return a;
         });
         await this.saveBulkRecords({ payload: newArr, elementName: 'torquedata' });
@@ -345,13 +348,8 @@ export default {
       return result;
     },
     async saveData() {
-      await this.generateBarcodeString();
-      if (this.barcodedata) {
-        await this.saveRecord();
-      }
-    },
-    async saveRecord() {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
+        await this.generateBarcodeString();
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
         const payload = {
@@ -360,10 +358,11 @@ export default {
           customer: this.plan.customer,
           model: this.plan.model,
           variant: this.plan.variant,
-          machinename: this.plan.machinename,
+          machinename: this.helperMachine.machinename,
           assetid: this.plan.assetid,
-          linename: this.plan.linename,
-          traybarcode: this.latestBarcodeData.traybarcode,
+          linename: this.helperMachine.linename,
+          qualityresult: 'OK',
+          traybarcode: this.latestBarcodeData[0].traybarcode,
           operatorname: this.selectedOperator.operatorname,
           operatorcode: this.selectedOperator.operatorcode,
         };
@@ -372,14 +371,12 @@ export default {
           this.traybarcode = '';
           this.torqueData = {};
           this.torqueAllData = [];
+          this.torqueNotOKAllData = [];
           this.noOfScrew = 0;
           this.successTorque = 0;
           this.errorTorque = 0;
-          this.torqueMasterDataArr = [];
-          this.childPartData = this.childPartData.filter((element) => {
-            element.value = '';
-            return element;
-          });
+          this.childPartData = [];
+          setTimeout(() => this.getModuleTorque(), 100);
           this.setAlert({
             show: true,
             type: 'success',
@@ -391,15 +388,19 @@ export default {
       }
     },
     async getModuleTorque() {
+      this.plan.machinename = this.machinename;
       await this.fetchTorqueData(this.plan);
       await this.fetchChildPartData(this.plan);
       this.childPartMasterData = this.childpart;
       this.childPartData = [];
+      let tempCtr = 0;
       await this.childPartMasterData.forEach((element) => {
         this.childPartData.push({
           key: element.childpartname,
           value: '',
+          indexNo: tempCtr,
         });
+        tempCtr += 1;
       });
       const torqueList = {};
       this.totalScrews = 0;
@@ -469,24 +470,25 @@ export default {
       let { serialnumber } = latestBarcodeInfo;
 
       const {
-        modulecode, batterytypedescription, moduledescription, plantcode,
+        companymodulecode, batterytypedescription, moduledescription, plantcode,
       } = this.plan;
       this.moduleBarcodeList = {};
       const saveBarcodeArr = [];
       serialnumber = +serialnumber + 1;
       const mKey = 'Tray';
       let moduleSerialNoLength = 4;
+      this.barcodeDefinationParam = await this.fetchBarcodeDefination(this.plan.customer);
       for (let i = 0; i < this.barcodeDefinationParam.length; i += 1) {
         if (this.barcodeDefinationParam[i].barcodetype === mKey && this.barcodeDefinationParam[i].name === 'serialno') {
           moduleSerialNoLength = this.barcodeDefinationParam[i].size || moduleSerialNoLength;
         }
       }
       const newSerialNo = this.getNumber(moduleSerialNoLength, +serialnumber);
-      let companymodulecode = '';
-      if (this.plan.customername === 'TATA') {
-        companymodulecode = 'CHL';
-      } else if (this.plan.customername === 'MG') {
-        companymodulecode = '0MG';
+      let modulecode = '';
+      if (this.plan.customer === 'TATA') {
+        modulecode = 'CHL';
+      } else if (this.plan.customer === 'MG') {
+        modulecode = '0MG';
       }
       const obj = {
         companymodulecode,
@@ -506,7 +508,6 @@ export default {
         serialno: newSerialNo,
       };
       let finalModulebarcode = '';
-      await this.fetchBarcodeDefination(this.plan.customer);
       for (let i = 0; i < this.moduleDefination[mKey].length; i += 1) {
         const key = this.moduleDefination[mKey][i];
         const value = obj[key];
@@ -519,8 +520,8 @@ export default {
       /* eslint max-len: off */
       saveBarcodeArr.push({
         ...planData,
-        linename: this.linename,
-        machinename: this.machinename,
+        linename: this.helperMachine.linename,
+        machinename: this.helperMachine.machinename,
         noofbatches: this.totalBatchUsedInPack,
         linecode: obj.linecode,
         traybarcode: finalModulebarcode,

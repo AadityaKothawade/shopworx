@@ -145,6 +145,7 @@ export default {
         .map((e) => ({
           name: e.element.elementName,
           description: e.element.elementDescription,
+          visualizer: e.element.visualizer,
         })).filter((elements) => elements.visualizer === true)
         .sort();
     },

@@ -104,7 +104,7 @@ export default {
       this.dialog = true;
     },
     onDecode(decodeString) {
-      this.batteryPackBarcode = decodeString;
+      this.batteryPackBarcode = decodeString.trim();
       this.dialog = false;
     },
     addImages(inputRef) {

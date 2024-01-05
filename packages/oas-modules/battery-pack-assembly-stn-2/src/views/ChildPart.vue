@@ -9,7 +9,7 @@
               </v-col>
               <v-col cols="8" class="pa-0">
               <v-text-field class="ma-0"
-                outlined dense v-model="item.value">
+                outlined dense v-model.trim="item.value">
               </v-text-field>
             </v-col>
             </v-row>
