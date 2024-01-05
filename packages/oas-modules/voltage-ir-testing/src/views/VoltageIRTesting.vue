@@ -496,8 +496,8 @@ export default {
     },
     checkVoltageAndIR(moduleData, socketData) {
       let voltageStatus = ConstantString.OK;
-      const voltageDiff = 0.07;
-      const resistanceDiff = 0.02;
+      const voltageDiff = 0.007;
+      const resistanceDiff = 0.9;
       if (moduleData.length > 0) {
         if (moduleData.length === 1 && this.voltageIRList.length === 0) {
           this.voltageMin = socketData.voltage;
