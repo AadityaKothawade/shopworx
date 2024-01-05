@@ -93,6 +93,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     this.selectedSubMachineDetails = JSON.parse(localStorage.getItem('selectedSubMachineDetails'));
     this.tabs = this.selectedSubMachineDetails;
     const response = await this.fetchInProgressPlanList({
@@ -119,11 +120,12 @@ export default {
     }
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('eolTesting', ['loading', 'canmasters', 'fileData', 'planning', 'previousMachineStatus']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('eolTesting', ['fetchCamsMasters', 'postFileData',
       'fetchInProgressPlanList', 'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),

@@ -86,6 +86,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -97,12 +98,13 @@ export default {
     }
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('clwQualityGate', ['loading', 'planning', 'checkmaster',
       'previousMachineStatus', 'submitedResult', 'savedCheckListData', 'defectList', 'defectLoading']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapActions('clwQualityGate', ['fetchInProgressPlanList', 'fetchCheckmaster', 'fetchDefects', 'createDefect',
       'saveCheckList', 'updateCheckList', 'submitCheckmaster', 'fetchDefectdata',
       'fetchQualityGateResult', 'checkPreviousMachineStatus', 'fetchCheckListData',

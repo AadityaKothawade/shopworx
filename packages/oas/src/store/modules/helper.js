@@ -177,6 +177,11 @@ export default ({
       }
       return false;
     },
+    getLoginUserNameID: async (_, user) => {
+      const { id, firstname, lastname } = user;
+      const fullName = `${firstname} ${lastname}`;
+      return { userid: id, username: fullName };
+    },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });
