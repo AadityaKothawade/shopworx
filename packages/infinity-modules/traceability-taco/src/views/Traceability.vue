@@ -37,6 +37,13 @@
             dense
             :rules="[(v) => !!v || 'Field is required']"
           ></v-text-field>
+          <v-select
+            :items="reportTypes"
+            label="Type"
+            dense
+            outlined
+            v-model="type"
+          ></v-select>
           <v-btn
             block
             color="primary"
@@ -61,7 +68,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapState, mapActions, mapMutations } from 'vuex';
 import AgGrid from '@shopworx/ui-components/grid/AgGrid.vue';
 
 export default {
@@ -74,102 +81,140 @@ export default {
     return {
       loading: false,
       rowData: [],
-      columnDefs: [{
-        headerName: 'searchedbarcode',
-        field: 'searchedbarcode',
-        colId: 'searchedbarcode',
+      columnDefs: [],
+      qualityColumns: [{
+        headerName: 'Line Name',
+        field: 'linename',
+        colId: 'linename',
       }, {
-        headerName: 'machinename',
+        headerName: 'Machine Name',
         field: 'machinename',
         colId: 'machinename',
       }, {
-        headerName: 'batterypackbarcode',
-        field: 'batterypackbarcode',
-        colId: 'batterypackbarcode',
+        headerName: 'Customer',
+        field: 'customer',
+        colId: 'customer',
       }, {
-        headerName: 'barcode',
+        headerName: 'Model',
+        field: 'model',
+        colId: 'model',
+      }, {
+        headerName: 'Variant',
+        field: 'variant',
+        colId: 'variant',
+      }, {
+        headerName: 'Barcode',
         field: 'barcode',
         colId: 'barcode',
       }, {
-        headerName: 'packbarcode',
-        field: 'packbarcode',
-        colId: 'packbarcode',
-      }, {
-        headerName: 'modulebarcode',
-        field: 'modulebarcode',
-        colId: 'modulebarcode',
-      }, {
-        headerName: 'cellbarcode',
-        field: 'cellbarcode',
-        colId: 'cellbarcode',
-      }, {
-        headerName: 'gear',
-        field: 'gear',
-        colId: 'gear',
-      }, {
-        headerName: 'voltage',
-        field: 'voltage',
-        colId: 'voltage',
-      }, {
-        headerName: 'resistance',
-        field: 'resistance',
-        colId: 'resistance',
-      }, {
-        headerName: 'gunname',
-        field: 'gunname',
-        colId: 'gunname',
-      }, {
-        headerName: 'peaktorque',
-        field: 'peaktorque',
-        colId: 'peaktorque',
-      }, {
-        headerName: 'peakangle',
-        field: 'peakangle',
-        colId: 'peakangle',
-      }, {
-        headerName: 'nominaltorque',
-        field: 'nominaltorque',
-        colId: 'nominaltorque',
-      }, {
-        headerName: 'torquehighlimit',
-        field: 'torquehighlimit',
-        colId: 'torquehighlimit',
-      }, {
-        headerName: 'cycleresult',
-        field: 'cycleresult',
-        colId: 'cycleresult',
-      }, {
-        headerName: 'torquelowlimit',
-        field: 'torquelowlimit',
-        colId: 'torquelowlimit',
-      }, {
-        headerName: 'torquestatus',
-        field: 'torquestatus',
-        colId: 'torquestatus',
-      }, {
-        headerName: 'qualityresult',
-        field: 'qualityresult',
-        colId: 'qualityresult',
-      }, {
-        headerName: 'parameter',
+        headerName: 'Parameter Name',
         field: 'parameter',
         colId: 'parameter',
       }, {
-        headerName: 'checklisttype',
+        headerName: 'Defect Name',
+        field: 'defectname',
+        colId: 'defectname',
+      }, {
+        headerName: 'Defect Code',
+        field: 'defectcode',
+        colId: 'defectcode',
+      }, {
+        headerName: 'Type',
+        field: 'type',
+        colId: 'type',
+      }, {
+        headerName: 'Operater Name',
+        field: 'operatorname',
+        colId: 'operatorname',
+      }, {
+        headerName: 'Created At',
+        field: 'createdTimestamp',
+        colId: 'createdTimestamp',
+      }],
+      traceabilityColumns: [{
+        headerName: 'Machine Name',
+        field: 'machinename',
+        colId: 'machinename',
+      }, {
+        headerName: 'Battery Pack Barcode',
+        field: 'batterypackbarcode',
+        colId: 'batterypackbarcode',
+      }, {
+        headerName: 'Pack Barcode',
+        field: 'packbarcode',
+        colId: 'packbarcode',
+      }, {
+        headerName: 'Module Barcode',
+        field: 'modulebarcode',
+        colId: 'modulebarcode',
+      }, {
+        headerName: 'Cell Barcode',
+        field: 'cellbarcode',
+        colId: 'cellbarcode',
+      }, {
+        headerName: 'Gear',
+        field: 'gear',
+        colId: 'gear',
+      }, {
+        headerName: 'Voltage',
+        field: 'voltage',
+        colId: 'voltage',
+      }, {
+        headerName: 'Resistance',
+        field: 'resistance',
+        colId: 'resistance',
+      }, {
+        headerName: 'Gun Name',
+        field: 'gunname',
+        colId: 'gunname',
+      }, {
+        headerName: 'Peak Torque',
+        field: 'peaktorque',
+        colId: 'peaktorque',
+      }, {
+        headerName: 'Peak Angle',
+        field: 'peakangle',
+        colId: 'peakangle',
+      }, {
+        headerName: 'Nominal Torque',
+        field: 'nominaltorque',
+        colId: 'nominaltorque',
+      }, {
+        headerName: 'Torque High Limit',
+        field: 'torquehighlimit',
+        colId: 'torquehighlimit',
+      }, {
+        headerName: 'Cycle Result',
+        field: 'cycleresult',
+        colId: 'cycleresult',
+      }, {
+        headerName: 'Torque Low Limit',
+        field: 'torquelowlimit',
+        colId: 'torquelowlimit',
+      }, {
+        headerName: 'Torque Status',
+        field: 'torquestatus',
+        colId: 'torquestatus',
+      }, {
+        headerName: 'Quality Result',
+        field: 'qualityresult',
+        colId: 'qualityresult',
+      }, {
+        headerName: 'Parameter',
+        field: 'parameter',
+        colId: 'parameter',
+      }, {
+        headerName: 'Checklist Type',
         field: 'checklisttype',
         colId: 'checklisttype',
       }, {
-        headerName: 'acceptancecriteria',
-        field: 'acceptancecriteria',
-        colId: 'acceptancecriteria',
-      }, {
-        headerName: 'value',
+        headerName: 'Value',
         field: 'value',
         colId: 'value',
       }, {
-        headerName: 'savestatus',
-        field: 'savestatus',
-        colId: 'savestatus',
+        headerName: 'Created At',
+        field: 'createdTimestamp',
+        colId: 'createdTimestamp',
       }],
       barcode: '',
       isValid: false,
@@ -177,6 +222,17 @@ export default {
     };
   },
   computed: {
+    ...mapState('traceabilityTaco', ['reportTypes', 'selectedType']),
+    type: {
+      get() {
+        return this.selectedType;
+      },
+      set(type) {
+        this.columnDefs = type === 'Quality' ? this.qualityColumns : this.traceabilityColumns;
+        this.rowData = [];
+        this.setSelectedType(type);
+      },
+    },
     gridOptions() {
       return this.$refs.grid.gridOptions;
     },
@@ -187,74 +243,71 @@ export default {
     };
   },
   mounted() {
+    this.columnDefs = this.selectedType === 'Quality' ? this.qualityColumns : this.traceabilityColumns;
     this.gridApi = this.gridOptions.api;
     this.gridApi.sizeColumnsToFit();
   },
   methods: {
     ...mapActions('traceabilityTaco', ['getReport']),
+    ...mapMutations('traceabilityTaco', ['setSelectedType']),
     async fetchReport() {
       this.loading = true;
-      const reportName = 'traceability';
-      const payload = {
-        packbarcodeVal: `{${this.barcode}}`,
-      };
+
+      // Determine reportName based on selectedType
+      const reportName = this.selectedType === 'Quality' ? 'defecttraceability' : 'traceability';
+
+      // Set payload
+      const payload = { packbarcodeVal: `{${this.barcode}}` };
+
+      // Get report data
       const report = await this.getReport({ payload, reportName });
-      const cellscanning = [];
-      const torquedata = [];
-      const checklistdata = [];
-      const pdicantestparameterresult = [];
-      const cantestparameterresult = [];
-      const childparts = [];
-      if (report.reportData.length) {
-        report.reportData[0].cellscanning.forEach((r) => {
-          cellscanning.push({ searchedbarcode: this.barcode, ...r });
-        });
-        report.reportData[0].machinedata.forEach((m) => {
-          // torquedata
-          if (report.reportData[0].torquedata) {
-            const datawithtorque = report.reportData[0].torquedata
-              .filter((t) => t.machinename === m.machinename);
-            datawithtorque.forEach((d) => {
-              torquedata.push({ searchedbarcode: this.barcode, ...d });
+
+      if (this.selectedType === 'Quality') {
+        // Process Quality report data
+        if (report.reportData.length && report.reportData[0].defectdata) {
+          this.rowData = report.reportData[0].defectdata.map((r) => ({ ...r }));
+        }
+      } else {
+        // Process other report types
+        const rowDataArray = [];
+
+        if (report.reportData.length) {
+          const { cellscanning, machinedata } = report.reportData[0];
+
+          if (cellscanning) {
+            cellscanning.forEach((r) => {
+              rowDataArray.push({ searchedbarcode: this.barcode, ...r });
             });
           }
-          // checklistdata
-          if (report.reportData[0].checklistdata) {
-            const datawithchecklist = report.reportData[0].checklistdata
-              .filter((t) => t.machinename === m.machinename);
-            datawithchecklist.forEach((d) => {
-              checklistdata.push({ searchedbarcode: this.barcode, ...d });
+
+          if (machinedata) {
+            machinedata.forEach((m) => {
+              const processData = (data, prop) => {
+                if (report.reportData[0][prop]) {
+                  const dataWithProp = report.reportData[0][prop]
+                    .filter((t) => t.machinename === m.machinename);
+                  if (dataWithProp) {
+                    dataWithProp.forEach((d) => {
+                      if (!d.packbarcode && d.barcode) {
+                        d.packbarcode = d.barcode;
+                      }
+                      rowDataArray.push({ searchedbarcode: this.barcode, ...d });
+                    });
+                  }
+                }
+              };
+              processData(report.reportData[0].machinedata, 'machinedata');
+              processData(report.reportData[0].torquedata, 'torquedata');
+              processData(report.reportData[0].checklistdata, 'checklistdata');
+              processData(report.reportData[0].pdicantestparameterresult, 'pdicantestparameterresult');
+              processData(report.reportData[0].cantestparameterresult, 'cantestparameterresult');
+              processData(report.reportData[0].childparts, 'childparts');
             });
           }
-          // pdicantestparameterresult
-          if (report.reportData[0].pdicantestparameterresult) {
-            const datawithpdicantestparameter = report.reportData[0].pdicantestparameterresult
-              .filter((t) => t.machinename === m.machinename);
-            datawithpdicantestparameter.forEach((d) => {
-              pdicantestparameterresult.push({ searchedbarcode: this.barcode, ...d });
-            });
-          }
-          // cantestparameterresult
-          if (report.reportData[0].cantestparameterresult) {
-            const datawithcantestparameter = report.reportData[0].cantestparameterresult
-              .filter((t) => t.machinename === m.machinename);
-            datawithcantestparameter.forEach((d) => {
-              cantestparameterresult.push({ searchedbarcode: this.barcode, ...d });
-            });
-          }
-          // childparts
-          if (report.reportData[0].childparts) {
-            const datawithchildparts = report.reportData[0].childparts
-              .filter((t) => t.machinename === m.machinename);
-            datawithchildparts.forEach((d) => {
-              childparts.push({ searchedbarcode: this.barcode, ...d });
-            });
-          }
-        });
+        }
+        this.rowData = [...rowDataArray];
       }
-      this.rowData = [...cellscanning, ...torquedata, ...checklistdata,
-        ...pdicantestparameterresult, ...cantestparameterresult,
-        ...childparts];
+
       this.loading = false;
     },
     dateFormat(val) {
@@ -269,7 +322,13 @@ export default {
       this.$refs.grid[0].setRowData(e);
     },
     async exportData() {
-      const fileName = 'Traceability';
+      let fileName = '';
+      if (this.selectedType === 'Quality') {
+        fileName = 'Defect Traceability';
+      } else {
+        fileName = 'Traceability';
+      }
+      fileName = `${fileName}-${this.barcode}-${new Date().getTime()}`;
       const params = {
         fileName,
         sheetName: 'Sheet1',

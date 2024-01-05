@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="barcode" @change="verifyBarcode()">
+                outlined dense v-model.trim="barcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -148,6 +148,9 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     async verifyBarcode() {
+      if (!this.barcode) {
+        return;
+      }
       await this.fetchDefects(this.machinename);
       this.defectData = await this.fetchDefectdata(this.barcode);
       this.model = '';
@@ -458,10 +461,12 @@ export default {
           }
           const obj = {
             machinename: this.machinename,
-            key: 'modulebarcode',
-            model: this.barcode.model,
-            variant: this.barcode.variant,
+            key: 'packbarcode',
+            customer: this.cellScanningPlanDetails.customer,
+            model: this.cellScanningPlanDetails.model,
+            variant: this.cellScanningPlanDetails.variant,
             barcode: this.barcode,
+            packbarcode: this.previousMachineStatus.packbarcode,
             parameter: value.parameter,
             defectname: defect[i].defectname && defect[i].defectname === 'Others' ? value.other : defect[i].defectname,
             defectcode: defect[i].defectcode || '',

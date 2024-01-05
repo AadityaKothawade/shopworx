@@ -30,6 +30,26 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchLines: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const queryParam = '';
+      const request = { tags: ['linename', 'linenumber', 'linecode'] };
+      const records = await dispatch(
+        'element/getRecordsByTags',
+        {
+          elementName: 'machine',
+          queryParam,
+          request,
+        },
+        { root: true },
+      );
+      if (records.results && records.results.length) {
+        commit('setLoading', false);
+        return records.results;
+      }
+      commit('setLoading', false);
+      return [];
+    },
     sendToEtching: async ({ dispatch, commit }, { payload }) => {
       commit('setLoading', true);
       const elementName = 'barcodeetching';

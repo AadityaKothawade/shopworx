@@ -7,7 +7,7 @@
       <v-divider></v-divider>
       <v-card-text class="font-weight-bold">
         <v-row>
-          <v-col cols="3" md="2" sm="3">
+          <v-col cols="3" md="2" sm="3" v-if="false">
             <v-btn class="text-none" color="secondary"
             @click="$emit('buttonClick')">{{ $t('startTest') }}</v-btn>
           </v-col>
