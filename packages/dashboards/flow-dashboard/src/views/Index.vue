@@ -198,6 +198,9 @@ export default {
         updatedAtTimestamp: updatedAt,
         flow,
         meterstatus,
+        ismainmeter,
+        meterdescription,
+        portablewaterconsumption,
       } = data;
       const consumption = data.consumption_sum;
       this.meters.forEach((m, index) => {
@@ -208,6 +211,9 @@ export default {
             updatedAt,
             flow: this.roundOff(flow),
             consumption: this.roundOff(consumption),
+            ismainmeter,
+            meterdescription,
+            portablewaterconsumption,
           };
           this.setMeter({ index, payload });
         }

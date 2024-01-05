@@ -9,7 +9,7 @@
         <v-list-item-content>
           <v-list-item-title class="white--text d-flex justify-space-between">
             {{ meter.meterdescription || meter.metername }}
-            <span>
+            <span v-if="meter.ismainmeter">
               {{ meter.consumption }} m3/hr
             </span>
           </v-list-item-title>
@@ -46,9 +46,18 @@
         <div
           class="d-flex justify-space-between mt-1"
           :class="`${color}--text text--lighten-4`"
+          v-if="meter.ismainmeter"
         >
           <span>Consumption</span>
           {{ meter.consumption }} m3/hr
+        </div>
+        <div
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+          v-if="meter.meterdescription == 'Total Water Supply'"
+        >
+          <span>Ecolab Consumption</span>
+          {{ meter.consumption - meter.portablewaterconsumption }} m3/hr
         </div>
       </div>
       <div class="white--text mx-n2 mt-2">

@@ -18,7 +18,7 @@
       <div class="d-inline-block" style="width:60%">
         <div class="px-4 mt-2">
           <v-row no-gutters>
-            <v-col cols="6" class="py-0">
+            <v-col cols="4" class="py-0">
               <div :class="`${color}--text text--lighten-4`">
                 Flow
               </div>
@@ -26,7 +26,7 @@
                 <span class="display-1">{{ meter.flow }}</span> m3/hr
               </div>
             </v-col>
-            <v-col cols="6" class="py-0">
+            <v-col cols="4" class="py-0" v-if="meter.ismainmeter">
               <div :class="`${color}--text text--lighten-4`">
                 Consumption
               </div>
@@ -34,10 +34,20 @@
                 <span class="display-1">{{ meter.consumption }}</span> m3/hr
               </div>
             </v-col>
+            <v-col cols="4" class="py-0" v-if="meter.meterdescription == 'Total Water Supply'">
+              <div :class="`${color}--text text--lighten-4`">
+                Ecolab Consumption
+              </div>
+              <div :class="`font-weight-medium ${color}--text text--lighten-4`">
+                <span class="display-1">
+                  {{ meter.consumption - meter.portablewaterconsumption }}
+                </span> m3/hr
+              </div>
+            </v-col>
           </v-row>
         </div>
       </div>
-      <div class="float-right">
+      <div class="float-right" v-if="meter.ismainmeter">
         <v-progress-circular
           size="155"
           :value="meter.consumption"
