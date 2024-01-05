@@ -6,7 +6,7 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="2" sm="4">
+          <!-- <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
                 <span><strong>{{ $t('OAS') }}</strong></span>
@@ -28,7 +28,7 @@
                 </div>
               </v-col>
             </v-row>
-          </v-col>
+          </v-col> -->
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <h3>Battery Pack Dispatch</h3>
