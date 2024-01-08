@@ -34,6 +34,19 @@ export default ({
       }
       return false;
     },
+    postSAPRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postSAPRecord',
+        {
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
     fetchProductionOrder: async ({ dispatch, commit }, {
       productionorderno,
       materialnumber,
@@ -220,13 +233,15 @@ export default ({
     completePlan: async ({ rootState, commit, dispatch }, planId) => {
       await dispatch('helper/getServerTime', null, { root: true });
       const { assetKey, selectedAsset, selectedSubAsset } = rootState.helper;
+      const id = planId;
       const records = await dispatch(
-        'element/updateRecordByQuery',
+        'element/updateRecordById',
         {
           elementName: 'production',
-          queryParam: `?query=_id=="${planId}"`,
+          id,
           payload: {
             planstatus: 'complete',
+            balancequantity: 0,
           },
         },
         { root: true },

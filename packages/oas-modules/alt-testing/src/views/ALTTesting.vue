@@ -12,7 +12,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense @change="verifyBarcode" v-model="batteryPackBarCode">
+                outlined dense @change="verifyBarcode" v-model.trim="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -304,7 +304,6 @@ export default {
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
                 const obj = {
                   ...this.cellScanningPlanDetails,
                   linename: this.linename,
@@ -325,7 +324,7 @@ export default {
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
                   barcode: this.batteryPackBarCode,
-                  packbarcode,
+                  packbarcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -359,16 +358,20 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
       'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),
     async verifyBarcode() {
+      if (!this.batteryPackBarCode) {
+        return;
+      }
       this.startTime = new Date().valueOf();
       this.model = '';
       this.customer = '';
+      this.packbarcode = '';
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
@@ -397,6 +400,7 @@ export default {
           } else {
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
+            this.packbarcode = this.cellScanningPlanDetails.packbarcodestring;
             this.customer = this.cellScanningPlanDetails.customername;
             this.getALTMaster(this.model);
           }
@@ -467,7 +471,7 @@ export default {
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               batterypackbarcode: this.batteryPackBarCode,
-              packbarcode: this.getPackBarcode(this.batteryPackBarCode),
+              packbarcode: this.packbarcode,
               parametername: item.parametername,
               parametervalue: item.physicalValue,
               expectedvaluerange: item.expectedvaluerange,
@@ -577,6 +581,12 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     getStatus(status) {
       if (status === 'connected') {
