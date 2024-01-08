@@ -269,8 +269,9 @@ export default {
       });
     },
     deleteRecord(item, index) {
+      console.log('deleteRecord');
       if (item.batteryPackNumber) {
-        this.batterypackdata.slice(index, 1);
+        this.batterypackdata.splice(index, 1);
       }
     },
   },
