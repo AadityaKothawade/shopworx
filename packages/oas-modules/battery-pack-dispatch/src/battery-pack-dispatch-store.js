@@ -54,7 +54,7 @@ export default ({
     },
     saveBatteryPackDiapcthData: async ({ dispatch }, payload) => {
       const created = await dispatch(
-        'createBulkrecords',
+        'element/postBulkRecords',
         {
           elementName: 'dispatch',
           payload,
