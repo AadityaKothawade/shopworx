@@ -8,17 +8,18 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="2" sm="4">
+          <v-col cols="3" md="3" sm="3">
             <v-row>
               <h3>Battery Pack Dispatch</h3>
             </v-row>
           </v-col>
-          <v-col cols="6" md="8" sm="4">
+          <v-col cols="9" md="9" sm="9">
             <v-data-table
               :items="batterypackdata"
               :headers="headers"
               :items-per-page="10"
               fixed-header
+              single-select
             >
               <template #item.srNo="{ item, index }">
                 {{ index+1 }}
@@ -26,28 +27,23 @@
               <template #item.bpn="{ item, index }">
                 <input style="border: 1px solid;" type="text" v-model="item.batteryPackNumber"
                 @change="getData(item.batteryPackNumber, index)">
-                <v-btn
-                  small
-                  color="danger"
-                  @click="deleteRecord(item, index)"
-                >
-                <v-icon v-text="'$delete'"></v-icon>
-                </v-btn>
+                <v-icon v-text="'$delete'"  @click="deleteRecord(item, index)"></v-icon>
               </template>
               <!-- eslint-disable-next-line -->
-              <template #item.etchingsend="{ item }">
-                {{ item.etchingsend ? 'Done' : 'Pending' }}
+              <template #item.pdiStatus="{ item }">
+                {{ item.PDIStatus }}
+              </template>
+              <!-- customerName -->
+              <template #item.customer="{ item }">
+                {{ item.customerName }}
               </template>
               <!-- eslint-disable-next-line -->
-              <template #item.actions="{ item }">
-                <v-btn
-                  small
-                  :color="item.etchingsend ? 'secondary' : 'primary'"
-                  @click="sendtoetching(item)"
-                  :disabled="loading"
-                >
-                  {{ $t('sendtoetching') }}
-                </v-btn>
+              <template #item.remark="{ item }">
+                <v-select
+                  outlined
+                  :items="itemList"
+                  v-model="item.action"
+                />
               </template>
             </v-data-table>
           </v-col>
@@ -102,12 +98,12 @@ export default {
         sortable: true,
         filterable: false,
       }, {
-        text: 'POI Number',
-        value: 'pNum',
+        text: 'PDI Status',
+        value: 'pdiStatus',
         sortable: true,
       }, {
         text: 'Customer',
-        value: 'cust',
+        value: 'customer',
         sortable: true,
         filterable: false,
       }, {
@@ -116,8 +112,19 @@ export default {
         sortable: true,
         filterable: false,
       }, {
-        text: 'action',
-        value: 'action',
+        text: 'Remark',
+        value: 'remark',
+        sortable: true,
+        filterable: false,
+      }],
+      itemList: [{
+        text: 'service',
+        value: 'service',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Customer',
+        value: 'customer',
         sortable: true,
         filterable: false,
       }],
@@ -165,6 +172,7 @@ export default {
       plan: {},
       dialog: false,
       totalScrews: 0,
+      pdiStatusError: false,
       tableStyle: `
       .br {
         float: left;
@@ -185,7 +193,7 @@ export default {
     this.batterypackdata.push({
       id: '',
       batteryPackNumber: '',
-      POIStatus: '',
+      PDIStatus: '',
       customerName: '',
       modal: '',
       action: '',
@@ -202,7 +210,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
     ...mapMutations('helper', ['setAlert']),
-    ...mapMutations('batteryPackDispatch', ['setLoading']),
+    // ...mapMutations('batteryPackDispatch', ['setLoading']),
     ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData']),
     ...mapActions('calendar', ['getBusinessTime']),
     async saveData() {
@@ -212,33 +220,45 @@ export default {
     async getData(batteryPackNumber, index) {
       console.log('in getData', batteryPackNumber);
       const res = await this.fetchDispatchData(batteryPackNumber);
-      // eslint-disable-next-line no-underscore-dangle
-      this.batterypackdata[index].id = res._id;
-      this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
-      this.batterypackdata[index].POIStatus = res.POIStatus ?? '';
-      this.batterypackdata[index].customerName = res.customerName ?? '';
-      this.batterypackdata[index].modal = res.modal ?? '';
-      console.log(res);
-      this.batterypackdata.push({
-        id: '',
-        batteryPackNumber: '',
-        POIStatus: '',
-        customerName: '',
-        modal: '',
-        action: '',
-      });
+      if (res.batterypackbarcode) {
+        // eslint-disable-next-line no-underscore-dangle
+        this.batterypackdata[index].id = res._id;
+        this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+        this.batterypackdata[index].PDIStatus = res.qualityresult ?? '';
+        this.batterypackdata[index].customerName = res.customerId ?? '';
+        this.batterypackdata[index].modal = res.modal ?? '';
+        console.log(res);
+        this.batterypackdata.push({
+          id: '',
+          batteryPackNumber: '',
+          PDIStatus: '',
+          customerName: '',
+          modal: '',
+          action: '',
+        });
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Barcode Data not available',
+        });
+        this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+      }
     },
     async dispcthAction() {
       const payload = [];
+      this.pdiStatusError = false;
       this.batterypackdata.forEach((element) => {
-        if (element.batteryPackNumber) {
+        if (element.batteryPackNumber && element.PDIStatus === 'OK') {
           const obj = element;
           obj.assetid = this.helperMachine.assetid;
           obj.machinename = this.helperMachine.machinename;
           payload.push(obj);
+        } else {
+          this.pdiStatusError = true;
         }
       });
-      if (payload.length > 0) {
+      if (payload.length > 0 && !this.pdiStatusError) {
         const response = await this.saveBatteryPackDiapcthData(payload);
         if (response) {
           this.cancelAction();
@@ -258,22 +278,35 @@ export default {
     },
     cancelAction() {
       this.batterypackdata = [];
-      console.log('in cancelAction');
       this.batterypackdata.push({
         id: '',
         batteryPackNumber: '',
-        POIStatus: '',
+        PDIStatus: '',
         customerName: '',
         modal: '',
         action: '',
       });
     },
     deleteRecord(item, index) {
-      console.log('deleteRecord');
       if (item.batteryPackNumber) {
         this.batterypackdata.splice(index, 1);
+      }
+      if (this.batterypackdata.length === 0) {
+        this.batterypackdata.push({
+          id: '',
+          batteryPackNumber: '',
+          PDIStatus: '',
+          customerName: '',
+          modal: '',
+          action: '',
+        });
       }
     },
   },
 };
 </script>
+<style scoped>
+tr.v-data-table__selected {
+    background: #e65f5f !important;
+  }
+</style>
