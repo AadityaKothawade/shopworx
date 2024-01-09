@@ -209,13 +209,13 @@ export default {
   },
   async mounted() {
     this.onResize();
-    // this.autoslide();
+    this.autoslide();
   },
-  watch: {
-    slideInterval() {
-      this.autoslide();
-    },
-  },
+  // watch: {
+  //   slideInterval() {
+  //     this.autoslide();
+  //   },
+  // },
   destroyed() {
     clearInterval(this.currentimeinterval);
   },
@@ -229,7 +229,7 @@ export default {
       clearInterval(this.slidetimeInterval);
       this.slidetimeInterval = setInterval(() => {
         this.next();
-      }, (this.slideInterval / Object.keys(this.compData).length) * 10000);
+      }, (this.slideInterval / Object.keys(this.compData).length) * 1000);
     },
     next() {
       this.onboarding = this.onboarding + 1 === this.length ? 0 : this.onboarding + 1;

@@ -154,7 +154,9 @@
                   </div>
                 </template>
                 <template>
-                  <subComponent class="test" :compData="details.parameters.subComponent"/>
+                  <div v-if="details.parameters.subComponent">
+                    <subComponent class="test" :compData="details.parameters.subComponent"/>
+                  </div>
                 </template>
               </v-window-item>
             </v-window>
