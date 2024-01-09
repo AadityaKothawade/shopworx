@@ -11,7 +11,7 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packbarcode"
+                outlined dense v-model.trim="packbarcode"
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
@@ -270,6 +270,7 @@ export default {
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
                   barcode: this.packbarcode,
+                  packbarcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -305,7 +306,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackAssembly', ['setLoading']),
     ...mapActions('batteryPackAssembly', ['fetchInProgressPlanList', 'fetchChildPartData',
@@ -317,6 +318,9 @@ export default {
     skipClick() {
     },
     async verifyBarcode() {
+      if (!this.packbarcode) {
+        return;
+      }
       this.model = '';
       this.customer = '';
       this.startTime = new Date().valueOf();
@@ -511,6 +515,12 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(modeldetails) {
       this.isLoad = true;

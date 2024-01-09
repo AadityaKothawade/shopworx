@@ -183,6 +183,19 @@ export default ({
         i18n.mergeLocaleMessage(currentLocale, overrideLabel);
       }
     },
+    sendBarcodeScanEvent: async (_, { payload, socketEventName }) => {
+      let result = false;
+      try {
+        const functionName = socketEventName;
+        const { status } = await ElementService.postSocket(functionName, payload);
+        if (status === 200) {
+          result = true;
+        }
+      } catch (ex) {
+        result = false;
+      }
+      return result;
+    },
   },
   getters: {
     primaryLogo: ({ appConfig }) => appConfig.primaryLogo,

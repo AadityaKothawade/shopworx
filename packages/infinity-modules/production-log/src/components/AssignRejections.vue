@@ -402,7 +402,7 @@ export default {
     async getHourlyData() {
       this.loading = true;
       const partInfo = await this.fetchPartInfo({ partname: this.production.partname });
-      this.partRejectionUnitWeight = partInfo.netweight || 1;
+      this.partRejectionUnitWeight = partInfo.netweight ? partInfo.netweight : 1;
       this.hourlyData = await this.fetchHourlyProduction({
         part: this.production.partname,
         shift: this.production.shift,
