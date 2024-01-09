@@ -222,7 +222,7 @@ export default {
   },
   mounted() {
     this.onResize();
-    // this.sseInit();
+    this.sseInit();
   },
   watch: {
     slideInterval(){
@@ -302,8 +302,8 @@ export default {
       return url;
     },
     sseInit() {
-      // this.sseClient = new EventSource('/sse/site-process');
-      this.sseClient = new EventSource('http://localhost:3000/sse/process');
+      this.sseClient = new EventSource('/sse/process');
+      // this.sseClient = new EventSource('http://localhost:3000/sse/process');
       this.readyState = this.sseClient.readyState;
       this.sseClient.onopen = () => {
         if (this.timeout != null) {
