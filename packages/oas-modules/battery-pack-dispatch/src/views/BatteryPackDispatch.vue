@@ -31,7 +31,7 @@
               </template>
               <!-- eslint-disable-next-line -->
               <template #item.pdiStatus="{ item }">
-                {{ item.PDIStatus }}
+                {{ item.qualityresult }}
               </template>
               <!-- customerName -->
               <template #item.customer="{ item }">
@@ -40,6 +40,7 @@
               <!-- eslint-disable-next-line -->
               <template #item.remark="{ item }">
                 <v-select
+                  dense
                   outlined
                   :items="itemList"
                   v-model="item.action"
@@ -117,17 +118,7 @@ export default {
         sortable: true,
         filterable: false,
       }],
-      itemList: [{
-        text: 'service',
-        value: 'service',
-        sortable: true,
-        filterable: false,
-      }, {
-        text: 'Customer',
-        value: 'customer',
-        sortable: true,
-        filterable: false,
-      }],
+      itemList: [],
       model: '',
       customer: '',
       isPreviousStaionOK: false,
@@ -193,11 +184,12 @@ export default {
     this.batterypackdata.push({
       id: '',
       batteryPackNumber: '',
-      PDIStatus: '',
+      qualityresult: '',
       customerName: '',
       modal: '',
       action: '',
     });
+    this.getDispatchRemark();
   },
   computed: {
     ...mapState('user', ['me']),
@@ -211,11 +203,20 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
     ...mapMutations('helper', ['setAlert']),
     // ...mapMutations('batteryPackDispatch', ['setLoading']),
-    ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData']),
+    ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData', 'fetchDispatchRemark']),
     ...mapActions('calendar', ['getBusinessTime']),
     async saveData() {
       console.log(getStartDate);
       // save data
+    },
+    async getDispatchRemark() {
+      const res = await this.fetchDispatchRemark();
+      res.forEach((ele) => {
+        this.itemList.push({
+          text: ele.name,
+          value: ele.name,
+        });
+      });
     },
     async getData(batteryPackNumber, index) {
       console.log('in getData', batteryPackNumber);
@@ -224,14 +225,14 @@ export default {
         // eslint-disable-next-line no-underscore-dangle
         this.batterypackdata[index].id = res._id;
         this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
-        this.batterypackdata[index].PDIStatus = res.qualityresult ?? '';
+        this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
         this.batterypackdata[index].customerName = res.customerId ?? '';
         this.batterypackdata[index].modal = res.modal ?? '';
         console.log(res);
         this.batterypackdata.push({
           id: '',
           batteryPackNumber: '',
-          PDIStatus: '',
+          qualityresult: '',
           customerName: '',
           modal: '',
           action: '',
@@ -249,13 +250,11 @@ export default {
       const payload = [];
       this.pdiStatusError = false;
       this.batterypackdata.forEach((element) => {
-        if (element.batteryPackNumber && element.PDIStatus === 'OK') {
+        if (element.batteryPackNumber && element.qualityresult === 'OK') {
           const obj = element;
           obj.assetid = this.helperMachine.assetid;
           obj.machinename = this.helperMachine.machinename;
           payload.push(obj);
-        } else {
-          this.pdiStatusError = true;
         }
       });
       if (payload.length > 0 && !this.pdiStatusError) {
@@ -281,7 +280,7 @@ export default {
       this.batterypackdata.push({
         id: '',
         batteryPackNumber: '',
-        PDIStatus: '',
+        qualityresult: '',
         customerName: '',
         modal: '',
         action: '',
@@ -295,7 +294,7 @@ export default {
         this.batterypackdata.push({
           id: '',
           batteryPackNumber: '',
-          PDIStatus: '',
+          qualityresult: '',
           customerName: '',
           modal: '',
           action: '',

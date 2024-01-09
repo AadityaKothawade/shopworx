@@ -52,7 +52,7 @@ export default ({
       commit('setLoading', false);
       return [];
     },
-    saveBatteryPackDiapcthData: async ({ dispatch }, payload) => {
+    saveBatteryPackDiapcthData: async ({ dispatch, commit }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
         {
@@ -61,7 +61,20 @@ export default ({
         },
         { root: true },
       );
+      commit('setLoading', false);
       return created;
+    },
+    fetchDispatchRemark: async ({ dispatch, commit }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'dispatchremark',
+        },
+        { root: true },
+      );
+      commit('setLoading', false);
+      return records;
     },
   },
 });
