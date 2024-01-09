@@ -16,6 +16,8 @@
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
+                <span class="text-wrap"><strong>{{ $t('packbarcode') }}</strong></span>
+                <pre><strong>{{ previousMachineStatus.packbarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('vMin') }}</strong></span>
                 <pre><strong>{{ voltageMin }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('iMin') }}</strong></span>
@@ -235,24 +237,25 @@ export default {
   },
   computed: {
     ...mapState('user', ['me']),
-    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList',
-      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages', 'sopImages']),
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList', 'modulecellmaster',
+      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages', 'sopImages', 'voltageIrConfig']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR',
+    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'fetchModulecellmaster', 'saveAllCheckPointData',
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR', 'fetchVoltageIrConfig',
       'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
     getData(modulename) {
       this.moduleList = [];
-      this.packCheckPoint.forEach((element, i) => {
-        this.moduleList.push({
-          ...{ index: i },
-          ...element,
-        });
-      });
+      // this.packCheckPoint.forEach((element, i) => {
+      //   this.moduleList.push({
+      //     ...{ index: i },
+      //     ...element,
+      //   });
+      // });
+      this.moduleList = [...this.modulecellmaster];
       const selectModule = this.moduleList.find(
         (module) => module.modulename === modulename,
       );
@@ -306,6 +309,7 @@ export default {
           }
           this.cellScanningBarcodeData = gearDetails;
           this.checkPointRange = {};
+          await this.fetchVoltageIrConfig(gearDetails.customer);
           this.checkPointRange = await this.fetchGearRangeMaster({
             customer: gearDetails.customer, gear: gearDetails.gear,
           });
@@ -315,6 +319,11 @@ export default {
             customer: this.previousMachineStatus.customer,
             model: this.previousMachineStatus.model,
             modulename: gearDetails.modulename,
+          });
+          await this.fetchModulecellmaster({
+            linename: this.previousMachineStatus.linename,
+            customer: this.previousMachineStatus.customer,
+            variant: this.previousMachineStatus.variant,
           });
           this.getData(gearDetails.modulename);
         } else {
@@ -448,6 +457,11 @@ export default {
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
       });
+      await this.fetchModulecellmaster({
+        linename: this.moduleBarCode.linename,
+        customer: this.moduleBarCode.customer,
+        variant: this.moduleBarCode.variant,
+      });
       // TODO check previous station battery type and running battery pack
       if (this.packbarcode === '') {
         this.packbarcode = this.moduleBarCode.packbarcode;
@@ -498,8 +512,10 @@ export default {
     },
     checkVoltageAndIR(moduleData, socketData) {
       let voltageStatus = ConstantString.OK;
-      const voltageDiff = 0.007;
-      const resistanceDiff = 0.9;
+      const voltageDiff = (this.voltageIrConfig && this.voltageIrConfig.voltagediff)
+        ? this.voltageIrConfig.voltagediff : 0.007;
+      const resistanceDiff = (this.voltageIrConfig && this.voltageIrConfig.resistancediff)
+        ? this.voltageIrConfig.resistancediff : 0.9;
       if (moduleData.length > 0) {
         if (moduleData.length === 1 && this.voltageIRList.length === 0) {
           this.voltageMin = socketData.voltage;

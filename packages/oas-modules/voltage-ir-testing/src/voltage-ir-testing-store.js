@@ -7,7 +7,9 @@ export default ({
   state: {
     loading: false,
     moduleBarCode: {},
+    voltageIrConfig: {},
     moduleStatusList: [],
+    modulecellmaster: [],
     packCheckPoint: [],
     sopImages: [],
     voltageIRList: [],
@@ -16,7 +18,9 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
+    setModulecellmaster: set('modulecellmaster'),
     setpackCheckPoint: set('packCheckPoint'),
+    setVoltageIrConfig: set('voltageIrConfig'),
     setModuleBarCode: set('moduleBarCode'),
     setPlanning: set('planning'),
     setSOPImages: set('sopImages'),
@@ -63,6 +67,25 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchModulecellmaster: async ({ dispatch, commit }, payload) => {
+      commit('setModulecellmaster', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'modulecellmaster',
+          query: `?query=linename=="${payload.linename}"%26%26customer=="${payload.customer}"%26%26variant=="${payload.variant}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const sortByModuleOrder = _.chain(records)
+          .sortBy('moduleorder')
+          .value();
+        commit('setModulecellmaster', sortByModuleOrder);
+        return true;
+      }
+      return false;
+    },
     fetchPackCheckPoint: async ({ dispatch, commit }, payload) => {
       commit('setLoading', true);
       commit('setpackCheckPoint', []);
@@ -79,6 +102,25 @@ export default ({
           .sortBy('moduleorder')
           .value();
         commit('setpackCheckPoint', sortByModuleOrder);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    fetchVoltageIrConfig: async ({ dispatch, commit }, customer) => {
+      commit('setLoading', true);
+      commit('setVoltageIrConfig', {});
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'voltageirconfig',
+          query: `?query=customer=="${customer}"&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setVoltageIrConfig', records[0]);
         commit('setLoading', false);
         return true;
       }
