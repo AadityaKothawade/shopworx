@@ -76,5 +76,20 @@ export default ({
       commit('setLoading', false);
       return records;
     },
+    updateBattryPackDispatchStatus: async ({ dispatch, commit }, payload) => {
+      const records = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'pditesting',
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      return false;
+    },
   },
 });

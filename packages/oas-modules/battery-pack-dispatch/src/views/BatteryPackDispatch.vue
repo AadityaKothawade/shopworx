@@ -203,7 +203,7 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
     ...mapMutations('helper', ['setAlert']),
     // ...mapMutations('batteryPackDispatch', ['setLoading']),
-    ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData', 'fetchDispatchRemark']),
+    ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData', 'fetchDispatchRemark', 'updateBattryPackDispatchStatus']),
     ...mapActions('calendar', ['getBusinessTime']),
     async saveData() {
       console.log(getStartDate);
@@ -219,9 +219,8 @@ export default {
       });
     },
     async getData(batteryPackNumber, index) {
-      console.log('in getData', batteryPackNumber);
       const res = await this.fetchDispatchData(batteryPackNumber);
-      if (res.batterypackbarcode) {
+      if (res.batterypackbarcode && !res.dispatchstatus) {
         // eslint-disable-next-line no-underscore-dangle
         this.batterypackdata[index].id = res._id;
         this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
@@ -238,16 +237,23 @@ export default {
           action: '',
         });
       } else {
+        let msg = '';
+        if (res.dispatchstatus) {
+          msg = 'Battery Pack already dispatched';
+        } else {
+          msg = 'Barcode Data not available';
+        }
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'Barcode Data not available',
+          message: msg,
         });
         this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
       }
     },
     async dispcthAction() {
       const payload = [];
+      const payloadForStatusUpdate = [];
       this.pdiStatusError = false;
       this.batterypackdata.forEach((element) => {
         if (element.batteryPackNumber && element.qualityresult === 'OK') {
@@ -255,11 +261,17 @@ export default {
           obj.assetid = this.helperMachine.assetid;
           obj.machinename = this.helperMachine.machinename;
           payload.push(obj);
+          // code for status update api call create payload
+          payloadForStatusUpdate.push({
+            id: element.id,
+            dispatchstatus: true,
+          });
         }
       });
       if (payload.length > 0 && !this.pdiStatusError) {
         const response = await this.saveBatteryPackDiapcthData(payload);
         if (response) {
+          this.updateBattryPackDispatchStatus(payloadForStatusUpdate);
           this.cancelAction();
           this.setAlert({
             show: true,
