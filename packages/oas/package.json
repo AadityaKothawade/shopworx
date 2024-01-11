@@ -17,6 +17,7 @@
     "@shopworx/assets": "^4.6.13",
     "@shopworx/battery-module-assembly": "^4.6.13",
     "@shopworx/battery-module-quality-gate": "^4.6.13",
+    "@shopworx/battery-pack-dispatch": "^4.6.13",
     "@shopworx/battery-pack-assembly": "^4.6.13",
     "@shopworx/battery-pack-assembly-quality-gate": "^4.6.13",
     "@shopworx/battery-pack-assembly-stn-2": "^4.6.13",

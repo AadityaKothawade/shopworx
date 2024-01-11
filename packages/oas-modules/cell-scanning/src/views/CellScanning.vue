@@ -952,31 +952,35 @@ export default {
       const newBatch = barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    priority(cellInfo, totalBatch = [], totalShop = [], allCellYearMonth = []) {
+    async priority(cellInfo, totalBatch = [], totalShop = [], allCellYearMonth = []) {
       let cellClass = '';
       let multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
-      for (let i = 0; i < this.maxBatches && i < totalBatch.length; i += 1) {
-        if (totalBatch[i] === cellInfo.batchno) {
-          multipleBatch = this.maxBatches - 1;
-          break;
-        }
-      }
+      multipleBatch = await this.getLoopingData(this.maxBatches, totalBatch, cellInfo.batchno, false);
+      // for (let i = 0; i < this.maxBatches && i < totalBatch.length; i += 1) {
+      //   if (totalBatch[i] === cellInfo.batchno) {
+      //     multipleBatch = this.maxBatches - 1;
+      //     break;
+      //   }
+      // }
+
       let isSingleShop = false;
-      for (let i = 0; i < 1 && i < totalShop.length; i += 1) {
-        if (totalShop[i] === cellInfo.shop) {
-          isSingleShop = true;
-          break;
-        }
-      }
-      // Added Cell Year Month validation
+      isSingleShop = await this.getLoopingData(1, totalShop, cellInfo.shop, true);
+      // for (let i = 0; i < 1 && i < totalShop.length; i += 1) {
+      //   if (totalShop[i] === cellInfo.shop) {
+      //     isSingleShop = true;
+      //     break;
+      //   }
+      // }
+      // // Added Cell Year Month validation
       let isYearMonth = false;
-      for (let i = 0; i < 1 && i < allCellYearMonth.length; i += 1) {
-        if (allCellYearMonth[i] === cellInfo.cellyearmonth) {
-          isYearMonth = true;
-          break;
-        }
-      }
+      isYearMonth = await this.getLoopingData(1, allCellYearMonth, cellInfo.cellyearmonth, true);
+      // for (let i = 0; i < 1 && i < allCellYearMonth.length; i += 1) {
+      //   if (allCellYearMonth[i] === cellInfo.cellyearmonth) {
+      //     isYearMonth = true;
+      //     break;
+      //   }
+      // }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
@@ -1074,6 +1078,23 @@ export default {
     },
     onNegativeResponse() {
       this.isSaveDialog = false;
+    },
+    getLoopingData(maxNo, arr1, condition, isBoolean) {
+      debugger;
+      let retData;
+      console.log(maxNo, arr1, condition, isBoolean);
+      for (let i = 0; i < maxNo && i < arr1.length; i += 1) {
+        if (arr1[i] === condition) {
+          if (!isBoolean) {
+            retData = maxNo - 1;
+            break;
+          } else if (isBoolean) {
+            retData = true;
+            break;
+          }
+        }
+      }
+      return retData;
     },
   },
 };
