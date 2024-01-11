@@ -5,32 +5,11 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
-    childpart: [],
-    torque: [],
-    planning: {},
-    previousMachineStatus: {},
-    sopImages: [],
-    batteryPackMaster: [],
-    latestBatteryPackBarcode: {},
-    barcodeDefination: [],
-    yearMaster: {},
-    monthMaster: {},
-    dayMaster: {},
+    dispatchList: [],
   },
   mutations: {
     setLoading: set('loading'),
-    setChildPartData: set('childpart'),
-    setTorqueData: set('torque'),
-    setPlanning: set('planning'),
-    setPreviousMachineStatus: set('previousMachineStatus'),
-    setSOPImages: set('sopImages'),
-    setBatteryPackMaster: set('batteryPackMaster'),
-    setLatestBatteryPackBarcode: set('latestBatteryPackBarcode'),
-    setNewBatteryPackBarcode: set('newBatteryPackBarcode'),
-    setBarcodeDefination: set('barcodeDefination'),
-    setYearMaster: set('yearMaster'),
-    setMonthMaster: set('monthMaster'),
-    setDayMaster: set('dayMaster'),
+    setDispatchList: set('dispatchList'),
   },
   actions: {
     fetchDispatchData: async ({ dispatch, commit }, batteryPackNumber) => {
@@ -44,9 +23,20 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        const res = records[0];
         // const latestBarcode = records;
-        // commit('setLatestBarcodes', latestBarcode[0]);
-        // commit('setLoading', false);
+        if (res.batterypackbarcode) {
+          commit('setDispatchList', {
+            // eslint-disable-next-line no-underscore-dangle
+            id: res._id,
+            batteryPackNumber: res.batterypackbarcode,
+            qualityresult: res.qualityresult ?? '',
+            customerName: res.customerId ?? '',
+            modal: res.modal ?? '',
+            dispatchstatus: res.dispatchstatus,
+          });
+        }
+        commit('setLoading', false);
         return records[0];
       }
       commit('setLoading', false);

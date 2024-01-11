@@ -20,6 +20,7 @@
               :items-per-page="10"
               fixed-header
               single-select
+              :item-class="itemRowBackground"
             >
               <template #item.srNo="{ item, index }">
                 {{ index+1 }}
@@ -188,15 +189,14 @@ export default {
       customerName: '',
       modal: '',
       action: '',
+      dispatchstatus: '',
     });
     this.getDispatchRemark();
   },
   computed: {
     ...mapState('user', ['me']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('batteryPackDispatch', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
-      'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode',
-      'yearMaster', 'monthMaster', 'dayMaster']),
+    ...mapState('batteryPackDispatch', ['loading', 'dispatchList']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
@@ -209,6 +209,15 @@ export default {
       console.log(getStartDate);
       // save data
     },
+    itemRowBackground(item) {
+      if (item.batteryPackNumber) {
+        return 'grey lighten-2';
+      }
+      if (item.qualityresult === 'NOTOK') {
+        return 'red';
+      }
+      return 'white';
+    },
     async getDispatchRemark() {
       const res = await this.fetchDispatchRemark();
       res.forEach((ele) => {
@@ -219,6 +228,7 @@ export default {
       });
     },
     async getData(batteryPackNumber, index) {
+      debugger;
       const res = await this.fetchDispatchData(batteryPackNumber);
       if (res.batterypackbarcode && !res.dispatchstatus) {
         // eslint-disable-next-line no-underscore-dangle
@@ -227,7 +237,7 @@ export default {
         this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
         this.batterypackdata[index].customerName = res.customerId ?? '';
         this.batterypackdata[index].modal = res.modal ?? '';
-        console.log(res);
+        this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
         this.batterypackdata.push({
           id: '',
           batteryPackNumber: '',
@@ -248,7 +258,9 @@ export default {
           type: 'error',
           message: msg,
         });
+        this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
         this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+        // this.itemRowBackground(this.batterypackdata[index]);
       }
     },
     async dispcthAction() {
