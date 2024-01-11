@@ -46,7 +46,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 import FilterDrawer from '../components/FilterDrawer.vue';
 import DataProfile from '../components/DataProfile.vue';
 import ExportLog from '../components/ExportLog.vue';
@@ -63,6 +63,7 @@ export default {
   data() {
     return {
       tab: 0,
+      hours: [],
       dialog: false,
       loading: false,
       exportPayload: null,
@@ -79,8 +80,33 @@ export default {
     ...mapActions('dataVisualizer', [
       'getElements',
     ]),
+    ...mapMutations('dataVisualizer', ['setSift']),
+    ...mapActions('element', ['getRecords']),
     fetchRecords(e) {
       this.$refs.grid[0].setRowData(e);
+    },
+    async fetchShift() {
+      // const obj = {
+      //   type: 'All',
+      //   name: 'ALL',
+      //   shift: 'All',
+      //   sortindex: 1,
+      // };
+      // this.hours.push(obj);
+      const records = await this.getRecords({
+        elementName: 'businesshours',
+      });
+      if (records && records.length) {
+        this.hours = records
+          .map((rec) => ({
+            type: rec.type,
+            name: rec.name,
+            shift: rec.shift,
+            sortindex: rec.sortindex + 1,
+          }))
+          .sort((a, b) => a.sortindex - b.sortindex);
+        this.setSift(this.hours);
+      }
     },
     exportRecords(e) {
       this.dialog = true;
@@ -91,6 +117,7 @@ export default {
     this.loading = true;
     await Promise.all([
       this.getElements(),
+      this.fetchShift(),
     ]);
     this.loading = false;
   },
