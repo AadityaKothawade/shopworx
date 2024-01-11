@@ -737,6 +737,7 @@ export default {
             operatorname: this.previousGrindingRecord.operatorname,
             counter: this.previousGrindingRecord.counter,
             activitynumber: this.previousGrindingRecord.activitynumber,
+            uom: this.previousGrindingRecord.uom,
           };
           if (machineData && Object.keys(machineData).length > 0) {
             if (machineData.machinename === 'Assembly') {
