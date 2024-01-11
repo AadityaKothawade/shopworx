@@ -11,6 +11,7 @@
   "dependencies": {
     "@mdi/font": "^5.9.55",
     "@shopworx/alt-photo-app": "^4.6.13",
+    "@shopworx/alt-image-preview-app": "^4.6.13",
     "@shopworx/alt-testing": "^4.6.13",
     "@shopworx/assembly-plan-input-delux": "^4.6.13",
     "@shopworx/assembly-production": "^4.6.13",

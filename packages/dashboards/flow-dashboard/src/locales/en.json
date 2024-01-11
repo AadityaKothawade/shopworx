@@ -1,0 +1,10 @@
+{
+  "flowDashboard": {
+    "titleshift": "Shift-wise flow dashboard",
+    "titlehour": "Hourly flow dashboard",
+    "light": "Light",
+    "dark": "Dark",
+    "hour": "Hourly",
+    "shift": "Shift-wise"
+  }
+}

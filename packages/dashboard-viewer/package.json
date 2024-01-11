@@ -20,6 +20,7 @@
     "@shopworx/dover-production-dashboard": "^4.6.13",
     "@shopworx/dover-productivity-metrics-dashboard": "^4.6.13",
     "@shopworx/energy-dashboard": "^4.6.13",
+    "@shopworx/flow-dashboard": "^4.6.13",
     "@shopworx/line-dashboard": "^4.6.13",
     "@shopworx/live-shopfloor": "^4.6.13",
     "@shopworx/machine-status-dashboard": "^4.6.13",
