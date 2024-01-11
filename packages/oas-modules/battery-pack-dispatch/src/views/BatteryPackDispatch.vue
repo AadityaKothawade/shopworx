@@ -228,7 +228,6 @@ export default {
       });
     },
     async getData(batteryPackNumber, index) {
-      debugger;
       const res = await this.fetchDispatchData(batteryPackNumber);
       if (res.batterypackbarcode && !res.dispatchstatus) {
         // eslint-disable-next-line no-underscore-dangle
