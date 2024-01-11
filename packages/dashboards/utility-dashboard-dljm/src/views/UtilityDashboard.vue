@@ -235,11 +235,13 @@ export default {
     clearInterval(this.currentimeinterval);
   },
   methods: {
-    ...mapActions('dljmUtilityDashboard', ['fetchConfig']),
+    ...mapActions('dljmUtilityDashboard', ['fetchConfig','fetchParameters']),
     async fetchData() {
       this.loading = true;
       const result = await this.fetchConfig();
-      this.layoutDetails = result.layout;
+      const parameterData = await this.fetchParameters();
+      // logic
+      const layoutDetails = result.layout;
       this.loading = false;
     },
     getImgUrl(imagename) {
