@@ -269,6 +269,8 @@ export default {
       if (!this.modulebarcode) {
         return;
       }
+      this.voltageMin = 0;
+      this.irMin = 0;
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);

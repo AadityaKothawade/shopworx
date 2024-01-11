@@ -31,7 +31,7 @@ export default ({
   actions: {
     fetchVoltageIR: async ({ dispatch, commit }, packbarcode) => {
       commit('setLoading', true);
-      commit('setModuleBarCode', []);
+      commit('setVoltageIRList', []);
       const records = await dispatch(
         'element/getRecords',
         {
