@@ -230,6 +230,7 @@ export default {
     this.linecode = this.helperMachine.linecode;
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -245,6 +246,7 @@ export default {
     this.reset(true);
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
@@ -254,7 +256,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getLoginUserNameID', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),

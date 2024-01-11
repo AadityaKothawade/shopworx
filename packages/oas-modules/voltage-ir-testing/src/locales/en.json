@@ -4,6 +4,7 @@
   "barcode": "Bar Code",
   "checkPoint": "Check Point",
   "type": "Type",
+  "packbarcode": "Pack Barcode",
   "vMin": "Voltage Min",
   "iMin": "IR Min",
   "voltage": "Voltage",

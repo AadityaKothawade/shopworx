@@ -190,6 +190,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -200,12 +201,13 @@ export default {
     }
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
@@ -242,8 +244,10 @@ export default {
         });
         this.validateAndUploadFileData(output, uploadedFile, selectedCanId, true);
       } else {
+        // This field is used for getting header on the defined row in CSV
+        const startRowInCSV = 0;
         const allLines = input.split('\n');
-        const lines = allLines.slice(2);
+        const lines = allLines.slice(startRowInCSV);
         const header = lines[0].split(',');
         const output = lines.slice(1).map((line) => {
           const fields = line.split(',');
@@ -445,17 +449,28 @@ export default {
         const uploadData = {};
         if (isPyro) {
           const currentRow = fileData[0];
-          const key = 'CH1';
-          const valKey = 'Pyro Switch';
-          uploadData[valKey] = {};
-          uploadData[valKey].value = currentRow[key];
-          uploadData[valKey].description = currentRow[key] === 1 ? 'Fault' : 'No Fault';
+          const psFileParam = [
+            { key: 'CH1', name: 'Pyro Switch' },
+            { key: 'CH2', name: 'HVIL' },
+            { key: 'CH3', name: 'Wire Pinch' },
+          ];
+          for (let i = 0; i < psFileParam.length; i += 1) {
+            const temp = psFileParam[i];
+            uploadData[temp.name] = {};
+            uploadData[temp.name].value = currentRow[temp.key];
+            uploadData[temp.name].description = currentRow[temp.key] === 1 ? 'Fault' : 'No Fault';
+          }
         } else {
+          const keys = {
+            name: 'Direction',
+            physicalValue: 'Timesteamp',
+            description: 'Name',
+          };
           for (let index = 0; index < fileData.length; index += 1) {
             const currentRow = fileData[index];
-            uploadData[currentRow.Name] = {};
-            uploadData[currentRow.Name].value = currentRow['Physical value'];
-            uploadData[currentRow.Name].description = currentRow.Description;
+            uploadData[currentRow[keys.name]] = {};
+            uploadData[currentRow[keys.name]].value = currentRow[keys.physicalValue];
+            uploadData[currentRow[keys.name]].description = currentRow[keys.description];
           }
         }
         const updatedCanMasterList = [];

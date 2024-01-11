@@ -16,6 +16,8 @@
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
+                <span class="text-wrap"><strong>{{ $t('packbarcode') }}</strong></span>
+                <pre><strong>{{ previousMachineStatus.packbarcode }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('vMin') }}</strong></span>
                 <pre><strong>{{ voltageMin }}</strong></pre>
                 <span class="text-wrap"><strong>{{ $t('iMin') }}</strong></span>
@@ -107,6 +109,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -184,7 +187,7 @@ export default {
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               packbarcode: this.previousMachineStatus.packbarcode,
-              modulebarcode: this.previousMachineStatus.modulebarcode,
+              modulebarcode: this.modulebarcode,
               status: voltageStatus,
               voltage: data.voltage,
               resistance: data.resistance,
@@ -200,6 +203,7 @@ export default {
               moduleorder: this.selectedModuleItem.moduleorder,
               operatorname: this.selectedOperator.operatorname,
               operatorcode: this.selectedOperator.operatorcode,
+              checkpointtime: new Date().valueOf(),
             };
             if (this.changeValueIndex !== null) {
               this.moduleCheckPointdata[this.changeValueIndex] = tempCheckPointData;
@@ -232,26 +236,28 @@ export default {
     }
   },
   computed: {
-    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList',
-      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages', 'sopImages']),
+    ...mapState('user', ['me']),
+    ...mapState('voltageIRTesting', ['loading', 'packCheckPoint', 'moduleBarCode', 'voltageIRList', 'modulecellmaster',
+      'planning', 'moduleStatusList', 'previousMachineStatus', 'sopImages', 'sopImages', 'voltageIrConfig']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'saveAllCheckPointData',
-      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR',
+    ...mapActions('voltageIRTesting', ['fetchPackCheckPoint', 'fetchModulecellmaster', 'saveAllCheckPointData',
+      'fetchModuleBarcode', 'fetchInProgressPlanList', 'fetchAllModules', 'fetchVoltageIR', 'fetchVoltageIrConfig',
       'checkPreviousMachineStatus', 'fetchModuleGear', 'fetchGearRangeMaster', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
-    getData() {
+    getData(modulename) {
       this.moduleList = [];
-      this.packCheckPoint.forEach((element, i) => {
-        this.moduleList.push({
-          ...{ index: i },
-          ...element,
-        });
-      });
+      // this.packCheckPoint.forEach((element, i) => {
+      //   this.moduleList.push({
+      //     ...{ index: i },
+      //     ...element,
+      //   });
+      // });
+      this.moduleList = [...this.modulecellmaster];
       const selectModule = this.moduleList.find(
-        (module) => module.modulename === this.previousMachineStatus.modulename,
+        (module) => module.modulename === modulename,
       );
       if (selectModule !== undefined) {
         this.moduleCheckPointdata = [];
@@ -263,6 +269,8 @@ export default {
       if (!this.modulebarcode) {
         return;
       }
+      this.voltageMin = 0;
+      this.irMin = 0;
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
@@ -303,6 +311,7 @@ export default {
           }
           this.cellScanningBarcodeData = gearDetails;
           this.checkPointRange = {};
+          await this.fetchVoltageIrConfig(gearDetails.customer);
           this.checkPointRange = await this.fetchGearRangeMaster({
             customer: gearDetails.customer, gear: gearDetails.gear,
           });
@@ -313,7 +322,12 @@ export default {
             model: this.previousMachineStatus.model,
             modulename: gearDetails.modulename,
           });
-          this.getData();
+          await this.fetchModulecellmaster({
+            linename: this.previousMachineStatus.linename,
+            customer: this.previousMachineStatus.customer,
+            variant: this.previousMachineStatus.variant,
+          });
+          this.getData(gearDetails.modulename);
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -382,7 +396,7 @@ export default {
       }
     },
     async saveModuleResult(qualityresult) {
-      const payload = {
+      const payload = [{
         model: this.cellScanningBarcodeData.model,
         variant: this.cellScanningBarcodeData.variant,
         customer: this.cellScanningBarcodeData.customer,
@@ -391,7 +405,12 @@ export default {
         assetid: this.plan.assetid,
         linename: this.plan.linename,
         qualityresult,
-      };
+        machinename: this.plan.machinename,
+        packbarcode: this.previousMachineStatus.packbarcode,
+        modulebarcode: this.modulebarcode,
+        operatorname: this.selectedOperator.operatorname,
+        operatorcode: this.selectedOperator.operatorcode,
+      }];
       const response = await this.saveBulkRecords({ payload, elementName: 'voltageresistance' });
       if (response) {
         this.setAlert({
@@ -436,6 +455,11 @@ export default {
         return;
       }
       await this.fetchPackCheckPoint({
+        linename: this.moduleBarCode.linename,
+        customer: this.moduleBarCode.customer,
+        variant: this.moduleBarCode.variant,
+      });
+      await this.fetchModulecellmaster({
         linename: this.moduleBarCode.linename,
         customer: this.moduleBarCode.customer,
         variant: this.moduleBarCode.variant,
@@ -490,20 +514,24 @@ export default {
     },
     checkVoltageAndIR(moduleData, socketData) {
       let voltageStatus = ConstantString.OK;
+      const voltageDiff = (this.voltageIrConfig && this.voltageIrConfig.voltagediff)
+        ? this.voltageIrConfig.voltagediff : 0.007;
+      const resistanceDiff = (this.voltageIrConfig && this.voltageIrConfig.resistancediff)
+        ? this.voltageIrConfig.resistancediff : 0.9;
       if (moduleData.length > 0) {
         if (moduleData.length === 1 && this.voltageIRList.length === 0) {
           this.voltageMin = socketData.voltage;
           this.irMin = socketData.resistance;
         } else {
-          if (((this.voltageMin - socketData.voltage) > 0.07)
-            || ((socketData.voltage - this.voltageMin) > 0.07)) {
+          if (((this.voltageMin - socketData.voltage) > voltageDiff)
+            || ((socketData.voltage - this.voltageMin) > voltageDiff)) {
             voltageStatus = ConstantString.NOTOK;
           } else if ((this.voltageMin - socketData.voltage) > 0
             && (this.voltageMin > socketData.voltage)) {
             this.voltageMin = socketData.voltage;
           }
-          if (((this.irMin - socketData.resistance) > 0.02)
-            || ((socketData.resistance - this.irMin) > 0.02)) {
+          if (((this.irMin - socketData.resistance) > resistanceDiff)
+            || ((socketData.resistance - this.irMin) > resistanceDiff)) {
             voltageStatus = ConstantString.NOTOK;
           } else if ((this.irMin - socketData.resistance) > 0
             && (this.irMin > socketData.resistance)) {
