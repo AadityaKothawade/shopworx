@@ -1,0 +1,14 @@
+{
+  "altPhotoApp": "ALT Image Preview App",
+  "altPhotoApplication": "ALT IMAGE PREVIEW APPLICATION",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "Type",
+  "photos": "Photos",
+  "add": "Add Images",
+  "save": "Save",
+  "clearAll": "Clear All",
+  "scanqrcode": "Scan QR Code",
+  "nodatafound": "No images found for this battery pack barcode...",
+  "loading": "Loading..."
+}

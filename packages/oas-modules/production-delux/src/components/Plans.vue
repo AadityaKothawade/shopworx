@@ -246,7 +246,7 @@ export default {
     async rollbackPlan(itemid, selectedItem) {
       if (await this.$root.$confirm.open(
         'Rollback Plan',
-        'Are you sure you want to rollback this plan ?',
+        'Are you sure you want to rollback this material ?',
       )) {
         const records = await this.rollBackPlan(selectedItem);
         const saproductiondata = JSON.parse(JSON.stringify(records[0]));
