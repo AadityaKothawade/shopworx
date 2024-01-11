@@ -1523,7 +1523,7 @@ export default {
               batchnumber: element.batchnumber,
               movementtype: '261',
               entryquantity: (parseInt(element.updatedQuantity, 10)),
-              uom: 'EA',
+              uom: this.sapProductionOrders[findSAPData].uom,
               plant: this.selectedProductionOrder.plant === null || undefined ? 0
                 : this.selectedProductionOrder.plant,
             };

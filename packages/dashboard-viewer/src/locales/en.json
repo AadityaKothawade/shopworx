@@ -87,8 +87,8 @@
     "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
     "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "tacoQualityDashboard": "Quality Dashboard",
-    "tacoProductionDashboard": "Production Dashboard",
-    "dljmUtilityDashboard": "Utility Dashboard"
+    "flowDashboard": "Flow Dashboard",
+    "tacoProductionDashboard": "Production Dashboard"
   },
   "snackbar": {
     "close": "Close",

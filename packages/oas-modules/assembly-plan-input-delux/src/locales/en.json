@@ -22,5 +22,6 @@
   "quantity": "Quantity",
   "partNumber": "Part Number",
   "fgDescription": "Catelog Number",
-  "afterMarket": "After Market"
+  "afterMarket": "After Market",
+  "rollback": "Rollback Material"
 }

@@ -26,6 +26,7 @@ import ALTTesting from '@shopworx/alt-testing';
 import ConcernList from '@shopworx/concern-list';
 import UTMTesting from '@shopworx/utm-testing';
 import ALTPhotoApp from '@shopworx/alt-photo-app';
+import ALTImagePreviewApp from '@shopworx/alt-image-preview-app';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
 import BatteryModuleAssembly from '@shopworx/battery-module-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
@@ -219,6 +220,12 @@ Vue.use(UTMTesting, {
 });
 
 Vue.use(ALTPhotoApp, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ALTImagePreviewApp, {
   router,
   store,
   i18n,
