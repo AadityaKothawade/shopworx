@@ -54,7 +54,7 @@ export default {
       if (fields.includes('operatorname') && fields.length - 1 <= 5) {
         this.setSelectedFields(fields);
         this.setSelectFields(fields);
-      } else if (fields.length - 1 <= 4) {
+      } else if (fields.length <= 4) {
         this.setSelectedFields(fields);
         this.setSelectFields(fields);
       } else {
