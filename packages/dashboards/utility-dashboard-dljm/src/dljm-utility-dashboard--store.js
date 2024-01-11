@@ -54,5 +54,22 @@ export default ({
       }
       return false;
     },
+    // fetchParameters
+    fetchParameters: async ({ commit, dispatch }) => {
+      commit('setConfig', []);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'parameters',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        console.log(records);
+        const data = JSON.parse(records[0].config);
+        return data;
+      }
+      return false;
+    },
   },
 });
