@@ -61,44 +61,22 @@
                         {{ $t('startPlan') }}
                       </span>
                     </v-tooltip>
+                  </v-col>
+                  <v-col cols="6" style="margin-left:10px" align="left">
                     <v-tooltip bottom>
                       <template #activator="{ on: stop }">
                         <v-btn
-                          color="warning"
+                          color="primary"
                           small
                           fab
                           v-on="{ ...stop }"
                           class="pl-3 white--text"
-                          v-if="item.planstatus === 'inProgress'"
-                          @click="stopPlan(item._id, item, index)">
-                          <v-icon left small>mdi-stop</v-icon>
+                          @click="openMaterialpopup(item)">
+                          <v-icon left small>mdi-page-previous</v-icon>
                         </v-btn>
                       </template>
                       <span class="text-center">
-                          {{ $t('stopPlan') }}
-                      </span>
-                    </v-tooltip>
-                  </v-col>
-                  <v-col cols="6" align="left">
-                    <v-tooltip bottom>
-                      <template #activator="{ on: cp }">
-                        <v-btn
-                          color="accent"
-                          small
-                          fab
-                          v-on="{ ...cp }"
-                          class="pl-3 white--text"
-                          style="margin-left: 50%;"
-                          v-if="item.planstatus === 'inProgress'"
-                          @click="$router.push({
-                            name: 'assemblyForm',
-                            params: { id: item._id, selectedItem: item, index: index }
-                          })">
-                          <v-icon left small>mdi-qrcode-scan</v-icon>
-                        </v-btn>
-                      </template>
-                      <span class="text-center">
-                        {{ $t('productionEntry') }}
+                          {{ $t('rollback') }}
                       </span>
                     </v-tooltip>
                   </v-col>
@@ -107,12 +85,17 @@
           </v-data-table>
         </v-card-text>
       </v-card>
+      <show-material-modal
+        ref="showMaterialRef"
+        :materialTypeQuantity="listOfAllParts"
+      />
     </div>
   </div>
 </template>
 
 <script>
 import { mapState, mapActions } from 'vuex';
+import ShowMaterialModal from '../components/ShowMaterialModal.vue';
 // import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -121,7 +104,11 @@ export default {
   data() {
     return {
       headers: [],
+      listOfAllParts: [],
     };
+  },
+  components: {
+    ShowMaterialModal,
   },
   async created() {
     this.headers = [{
@@ -192,12 +179,23 @@ export default {
     },
   },
   methods: {
-    ...mapActions('assemblyplaninput', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
+    ...mapActions('assemblyplaninput', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine', 'fetchProductionByDetails']),
     itemRowBackground(item) {
       if (item.isComplete) {
         return 'planCompleteClass';
       }
       return '';
+    },
+    async openMaterialpopup(item) {
+      const records = await this.fetchProductionByDetails({
+        productionorderno: item.productionorderno,
+        fgcode: item.fgcode,
+        stagename: this.machineDetails.machinename,
+      });
+      if (records && records.length) {
+        this.listOfAllParts = records;
+        this.$refs.showMaterialRef.openDialog();
+      }
     },
     async stopPlan(planId) {
       if (await this.$root.$confirm.open(
