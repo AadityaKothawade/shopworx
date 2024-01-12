@@ -352,7 +352,8 @@
     "eolQualityGate": "EOL Quality Gate",
     "sop": "SOP View",
     "trayAssembly": "Tray Assembly",
-    "etchingMachine": "Etching Machine"
+    "etchingMachine": "Etching Machine",
+    "batteryPackDispatch": "Battery Pack Dispatch"
   },
   "account": {
     "account": "Account",
