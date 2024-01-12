@@ -1080,7 +1080,6 @@ export default {
       this.isSaveDialog = false;
     },
     getLoopingData(maxNo, arr1, condition, isBoolean) {
-      debugger;
       let retData;
       console.log(maxNo, arr1, condition, isBoolean);
       for (let i = 0; i < maxNo && i < arr1.length; i += 1) {
