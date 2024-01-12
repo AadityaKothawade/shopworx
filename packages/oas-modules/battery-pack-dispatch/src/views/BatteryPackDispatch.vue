@@ -8,12 +8,7 @@
     <v-card v-if="!dialog">
       <v-card-text>
         <v-row>
-          <v-col cols="3" md="3" sm="3">
-            <v-row>
-              <h3>Battery Pack Dispatch</h3>
-            </v-row>
-          </v-col>
-          <v-col cols="9" md="9" sm="9">
+          <v-col cols="12" md="12" sm="12">
             <v-data-table
               :items="batterypackdata"
               :headers="headers"
@@ -26,7 +21,7 @@
                 {{ index+1 }}
               </template>
               <template #item.bpn="{ item, index }">
-                <input style="border: 1px solid;" type="text" v-model="item.batteryPackNumber"
+                <input style="border: 1px solid;width: 80%;" type="text" v-model="item.batteryPackNumber"
                 @change="getData(item.batteryPackNumber, index)">
                 <v-icon v-text="'$delete'"  @click="deleteRecord(item, index)"></v-icon>
               </template>
@@ -34,13 +29,16 @@
               <template #item.pdiStatus="{ item }">
                 {{ item.qualityresult }}
               </template>
-              <!-- customerName -->
+              <!-- customer -->
               <template #item.customer="{ item }">
-                {{ item.customerName }}
+                {{ item.customer }}
+              </template>
+              <template #item.model="{ item }">
+                {{ item.model }}
               </template>
               <!-- eslint-disable-next-line -->
               <template #item.remark="{ item }">
-                <v-select
+                <v-select style="margin-top: 10px;"
                   dense
                   outlined
                   :items="itemList"
@@ -48,15 +46,15 @@
                 />
               </template>
             </v-data-table>
+            <v-row>
+              <v-btn class="text-none ml-4" color="danger" @click="cancelAction">
+                {{ $t('Cancel') }}
+              </v-btn>
+              <v-btn class="text-none ml-4" color="secondary" @click="dispcthAction">
+                {{ $t('Dispatch') }}
+              </v-btn>
+            </v-row>
           </v-col>
-        </v-row>
-        <v-row>
-          <v-btn class="text-none ml-4" color="danger" @click="cancelAction">
-            {{ $t('Cancel') }}
-          </v-btn>
-          <v-btn class="text-none ml-4" color="secondary" @click="dispcthAction">
-            {{ $t('Dispatch') }}
-          </v-btn>
         </v-row>
       </v-card-text>
     </v-card>
@@ -94,30 +92,36 @@ export default {
         value: 'srNo',
         sortable: true,
         filterable: false,
+        width: '10%',
       }, {
         text: 'Battery Pack Number',
         value: 'bpn',
         sortable: true,
         filterable: false,
+        width: '30%',
       }, {
         text: 'PDI Status',
         value: 'pdiStatus',
         sortable: true,
+        width: '15%',
       }, {
         text: 'Customer',
         value: 'customer',
         sortable: true,
         filterable: false,
+        width: '15%',
       }, {
         text: 'Model',
-        value: 'm',
+        value: 'model',
         sortable: true,
         filterable: false,
+        width: '15%',
       }, {
         text: 'Remark',
         value: 'remark',
         sortable: true,
         filterable: false,
+        width: '30%',
       }],
       itemList: [],
       model: '',
@@ -186,8 +190,8 @@ export default {
       id: '',
       batteryPackNumber: '',
       qualityresult: '',
-      customerName: '',
-      modal: '',
+      customer: '',
+      model: '',
       action: '',
       dispatchstatus: '',
     });
@@ -234,15 +238,15 @@ export default {
         this.batterypackdata[index].id = res._id;
         this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
         this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
-        this.batterypackdata[index].customerName = res.customerId ?? '';
-        this.batterypackdata[index].modal = res.modal ?? '';
+        this.batterypackdata[index].customer = res.customer ?? '';
+        this.batterypackdata[index].model = res.model ?? '';
         this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
         this.batterypackdata.push({
           id: '',
           batteryPackNumber: '',
           qualityresult: '',
-          customerName: '',
-          modal: '',
+          customer: '',
+          model: '',
           action: '',
         });
       } else {
@@ -304,8 +308,8 @@ export default {
         id: '',
         batteryPackNumber: '',
         qualityresult: '',
-        customerName: '',
-        modal: '',
+        customer: '',
+        model: '',
         action: '',
       });
     },
@@ -318,8 +322,8 @@ export default {
           id: '',
           batteryPackNumber: '',
           qualityresult: '',
-          customerName: '',
-          modal: '',
+          customer: '',
+          model: '',
           action: '',
         });
       }
