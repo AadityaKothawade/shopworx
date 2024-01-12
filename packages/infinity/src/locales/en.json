@@ -321,6 +321,7 @@
     "doverProductionDashboard": "Production Dashboard",
     "flowDashboard": "Flow Dashboard",
     "vistaUtilityDashboard": "Utility Dashboard",
+    "dljmUtilityDashboard": "Utility Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",
