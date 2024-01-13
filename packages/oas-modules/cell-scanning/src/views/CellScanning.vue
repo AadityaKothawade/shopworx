@@ -256,7 +256,7 @@ export default {
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getLoginUserNameID', 'getLoginUserNameID']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -952,35 +952,31 @@ export default {
       const newBatch = barcode.slice((this.batchPosition.start || 14), (this.batchPosition.end || 17));
       return { isValid: validBatch === newBatch, newBatch };
     },
-    async priority(cellInfo, totalBatch = [], totalShop = [], allCellYearMonth = []) {
+    priority(cellInfo, totalBatch = [], totalShop = [], allCellYearMonth = []) {
       let cellClass = '';
       let multipleBatch = cellInfo.multipleBatches;
       cellInfo.isInValid = false;
-      multipleBatch = await this.getLoopingData(this.maxBatches, totalBatch, cellInfo.batchno, false);
-      // for (let i = 0; i < this.maxBatches && i < totalBatch.length; i += 1) {
-      //   if (totalBatch[i] === cellInfo.batchno) {
-      //     multipleBatch = this.maxBatches - 1;
-      //     break;
-      //   }
-      // }
-
+      for (let i = 0; i < this.maxBatches && i < totalBatch.length; i += 1) {
+        if (totalBatch[i] === cellInfo.batchno) {
+          multipleBatch = this.maxBatches - 1;
+          break;
+        }
+      }
       let isSingleShop = false;
-      isSingleShop = await this.getLoopingData(1, totalShop, cellInfo.shop, true);
-      // for (let i = 0; i < 1 && i < totalShop.length; i += 1) {
-      //   if (totalShop[i] === cellInfo.shop) {
-      //     isSingleShop = true;
-      //     break;
-      //   }
-      // }
-      // // Added Cell Year Month validation
+      for (let i = 0; i < 1 && i < totalShop.length; i += 1) {
+        if (totalShop[i] === cellInfo.shop) {
+          isSingleShop = true;
+          break;
+        }
+      }
+      // Added Cell Year Month validation
       let isYearMonth = false;
-      isYearMonth = await this.getLoopingData(1, allCellYearMonth, cellInfo.cellyearmonth, true);
-      // for (let i = 0; i < 1 && i < allCellYearMonth.length; i += 1) {
-      //   if (allCellYearMonth[i] === cellInfo.cellyearmonth) {
-      //     isYearMonth = true;
-      //     break;
-      //   }
-      // }
+      for (let i = 0; i < 1 && i < allCellYearMonth.length; i += 1) {
+        if (allCellYearMonth[i] === cellInfo.cellyearmonth) {
+          isYearMonth = true;
+          break;
+        }
+      }
       if (!cellInfo._id) {
         cellClass = 'gear-not-in-ocv';
         cellInfo.isInValid = true;
@@ -1078,22 +1074,6 @@ export default {
     },
     onNegativeResponse() {
       this.isSaveDialog = false;
-    },
-    getLoopingData(maxNo, arr1, condition, isBoolean) {
-      let retData;
-      console.log(maxNo, arr1, condition, isBoolean);
-      for (let i = 0; i < maxNo && i < arr1.length; i += 1) {
-        if (arr1[i] === condition) {
-          if (!isBoolean) {
-            retData = maxNo - 1;
-            break;
-          } else if (isBoolean) {
-            retData = true;
-            break;
-          }
-        }
-      }
-      return retData;
     },
   },
 };
