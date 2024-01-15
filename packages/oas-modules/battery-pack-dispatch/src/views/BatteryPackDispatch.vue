@@ -21,7 +21,8 @@
                 {{ index+1 }}
               </template>
               <template #item.bpn="{ item, index }">
-                <input style="border: 1px solid;width: 80%;" type="text" v-model="item.batteryPackNumber"
+                <input style="border: 1px solid;width: 80%;" type="text"
+                v-model="item.batteryPackNumber"
                 @change="getData(item.batteryPackNumber, index)">
                 <v-icon v-text="'$delete'"  @click="deleteRecord(item, index)"></v-icon>
               </template>
@@ -72,17 +73,12 @@ import {
   mapActions,
   mapMutations,
 } from 'vuex';
-import { getStartDate } from '@shopworx/services/util/date.service';
 import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'battery-pack-assembly-stn-1',
   components: {
-    // ChildPart,
-    // Torqueing,
-    // Sop,
     Dialog,
-    // Barcode  ,
   },
   data() {
     return {
@@ -209,14 +205,10 @@ export default {
     // ...mapMutations('batteryPackDispatch', ['setLoading']),
     ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData', 'fetchDispatchRemark', 'updateBattryPackDispatchStatus']),
     ...mapActions('calendar', ['getBusinessTime']),
-    async saveData() {
-      console.log(getStartDate);
-      // save data
-    },
     itemRowBackground(item) {
-      if (item.batteryPackNumber) {
-        return 'grey lighten-2';
-      }
+      // if (item.batteryPackNumber) {
+      //   return 'grey lighten-2';
+      // }
       if (item.qualityresult === 'NOTOK') {
         return 'red';
       }
@@ -232,38 +224,52 @@ export default {
       });
     },
     async getData(batteryPackNumber, index) {
-      const res = await this.fetchDispatchData(batteryPackNumber);
-      if (res.batterypackbarcode && !res.dispatchstatus) {
-        // eslint-disable-next-line no-underscore-dangle
-        this.batterypackdata[index].id = res._id;
-        this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
-        this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
-        this.batterypackdata[index].customer = res.customer ?? '';
-        this.batterypackdata[index].model = res.model ?? '';
-        this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
-        this.batterypackdata.push({
-          id: '',
-          batteryPackNumber: '',
-          qualityresult: '',
-          customer: '',
-          model: '',
-          action: '',
-        });
-      } else {
-        let msg = '';
-        if (res.dispatchstatus) {
-          msg = 'Battery Pack already dispatched';
-        } else {
-          msg = 'Barcode Data not available';
+      let isNotAvailable = true;
+      this.batterypackdata.forEach((ele) => {
+        if (ele.batteryPackNumber === batteryPackNumber && ele.id) {
+          isNotAvailable = false;
         }
+      });
+      if (isNotAvailable) {
+        const res = await this.fetchDispatchData(batteryPackNumber);
+        if (res.batterypackbarcode && !res.dispatchstatus) {
+          // eslint-disable-next-line no-underscore-dangle
+          this.batterypackdata[index].id = res._id;
+          this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+          this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
+          this.batterypackdata[index].customer = res.customer ?? '';
+          this.batterypackdata[index].model = res.model ?? '';
+          this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
+          this.batterypackdata.push({
+            id: '',
+            batteryPackNumber: '',
+            qualityresult: '',
+            customer: '',
+            model: '',
+            action: '',
+          });
+        } else {
+          let msg = '';
+          if (res.dispatchstatus) {
+            msg = 'Battery Pack already dispatched';
+          } else {
+            msg = 'Barcode Data not available';
+          }
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: msg,
+          });
+          this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
+          this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+          // this.itemRowBackground(this.batterypackdata[index]);
+        }
+      } else {
         this.setAlert({
           show: true,
           type: 'error',
-          message: msg,
+          message: 'This barcode is already scanned.',
         });
-        this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
-        this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
-        // this.itemRowBackground(this.batterypackdata[index]);
       }
     },
     async dispcthAction() {
@@ -281,6 +287,8 @@ export default {
             id: element.id,
             dispatchstatus: true,
           });
+        } else {
+          this.pdiStatusError = true;
         }
       });
       if (payload.length > 0 && !this.pdiStatusError) {
@@ -300,6 +308,12 @@ export default {
             message: 'Something went wrong',
           });
         }
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'NOt OK battery pack cant be dispatched',
+        });
       }
     },
     cancelAction() {
@@ -316,6 +330,17 @@ export default {
     deleteRecord(item, index) {
       if (item.batteryPackNumber) {
         this.batterypackdata.splice(index, 1);
+        const i = this.batterypackdata.length - 1;
+        if (this.batterypackdata[i].id !== '') {
+          this.batterypackdata.push({
+            id: '',
+            batteryPackNumber: '',
+            qualityresult: '',
+            customer: '',
+            model: '',
+            action: '',
+          });
+        }
       }
       if (this.batterypackdata.length === 0) {
         this.batterypackdata.push({
