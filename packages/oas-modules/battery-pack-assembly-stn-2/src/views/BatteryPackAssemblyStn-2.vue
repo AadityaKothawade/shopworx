@@ -308,6 +308,7 @@ export default {
         const response = await this.saveBatteryPackAssemblyData(payload);
         if (response) {
           this.packbarcode = '';
+          this.traybarcode = '';
           this.torqueData = {};
           this.torqueAllData = [];
           this.torqueNotOKAllData = [];
@@ -388,12 +389,15 @@ export default {
       }
     },
     async getTrayDetails() {
+      if (!this.traybarcode) {
+        return;
+      }
       await this.fetchTrayDetails({
         machinename: this.machinename,
         traybarcode: this.traybarcode,
         dayThreshold: this.dayThreshold,
       });
-      if (this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
+      if (this.trayDetails && this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
         // set child part details here
         this.getModuleTorque();
       } else {

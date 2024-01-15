@@ -21,8 +21,8 @@
                 {{ index+1 }}
               </template>
               <template #item.bpn="{ item, index }">
-                <input style="border: 1px solid;width: 80%;" type="text"
-                v-model="item.batteryPackNumber"
+                <input
+                style="border: 1px solid;width: 80%;" type="text" v-model="item.batteryPackNumber"
                 @change="getData(item.batteryPackNumber, index)">
                 <v-icon v-text="'$delete'"  @click="deleteRecord(item, index)"></v-icon>
               </template>

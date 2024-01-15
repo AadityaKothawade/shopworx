@@ -9,10 +9,14 @@
           <v-col cols="3" md="2" sm="4">
             <v-row>
               <v-col cols="12">
-                <span><strong>{{ $t('packBarcode') }}</strong></span>
+                <span><strong>{{ $t('trayBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model.trim="packbarcode"
-                @change="verifyBarcode()">
+                outlined dense
+                v-model.trim="traybarcode" @change="getTrayDetails()">
+                </v-text-field>
+                <span><strong>{{ $t('packBarcode') }}</strong></span>
+                <v-text-field class="v-text-width mr-3" :disabled="!isTrayOK"
+                outlined dense v-model.trim="packbarcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -162,6 +166,8 @@ export default {
     return {
       model: '',
       customer: '',
+      traybarcode: '',
+      isTrayOK: false,
       isPreviousStaionOK: false,
       qrcodeOptions: {
         color: '#000',
@@ -307,7 +313,7 @@ export default {
     ...mapState('calendar', ['businessTime']),
     ...mapState('batteryPackAssembly', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'previousMachineStatus',
       'barcodeDefination', 'batteryPackMaster', 'latestBatteryPackBarcode',
-      'yearMaster', 'monthMaster', 'dayMaster']),
+      'yearMaster', 'monthMaster', 'dayMaster', 'trayDetails']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
@@ -318,7 +324,7 @@ export default {
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
       'fetchSOPLink', 'getImage', 'fetchBatteryPackMaster', 'checkPreviousMachineStatus',
       'createBatteryPackBarcode', 'fetchLatestBatteryPackBarcode', 'fetchBarcodeDefination', 'updateBarcodeData',
-      'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster']),
+      'fetchYearmaster', 'fetchMonthMaster', 'fetchDayMaster', 'fetchTrayDetails']),
     ...mapActions('calendar', ['getBusinessTime']),
     skipClick() {
     },
@@ -455,6 +461,9 @@ export default {
         const duration = this.endTime - this.startTime;
         await this.saveAllTorqueData(batterypackbarcode);
         await this.saveChildPart(batterypackbarcode);
+        // update barcode in tray assembly data
+        await this.updateTrayChildPart();
+        await this.updateTrayTorqueData();
         const payload = {
           ...this.cellScanningPlanDetails,
           starttime: this.startTime,
@@ -473,6 +482,8 @@ export default {
         };
         const response = await this.saveBatteryPackAssemblyData(payload);
         this.packbarcode = '';
+        this.traybarcode = '';
+        this.isTrayOK = false;
         this.torqueData = {};
         this.torqueAllData = [];
         this.torqueNotOKAllData = [];
@@ -606,11 +617,63 @@ export default {
       });
       setTimeout(() => this.print.print(document.getElementById('print'), [this.tableStyle]), 100);
     },
+    async getTrayDetails() {
+      if (!this.traybarcode) {
+        return;
+      }
+      this.isTrayOK = false;
+      await this.fetchTrayDetails({
+        traybarcode: this.traybarcode,
+        dayThreshold: this.dayThreshold,
+      });
+      if (this.trayDetails && this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
+        this.isTrayOK = true;
+        this.verifyBarcode();
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Tray barcode not processed on Tray Assembly Station',
+        });
+      }
+    },
     async printData() {
       const customerName = this.customer;
       await this.fetchBarcodeDefination(customerName);
       await this.fetchBatteryPackMaster({ linename: this.linename });
       await this.generateBatteryPackBarcode();
+    },
+    async updateTrayChildPart() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'childparts',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
+      }
+    },
+    async updateTrayTorqueData() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'torquedata',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
+      }
     },
   },
 };
