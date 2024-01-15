@@ -22,8 +22,8 @@
               </template>
               <template #item.bpn="{ item, index }">
                 <input
-                style="border: 1px solid;width: 80%;" type="text" v-model="item.batteryPackNumber"
-                @change="getData(item.batteryPackNumber, index)">
+                style="border: 1px solid;width: 80%;" type="text" v-model="item.batterypackbarcode"
+                @change="getData(item.batterypackbarcode, index)">
                 <v-icon v-text="'$delete'"  @click="deleteRecord(item, index)"></v-icon>
               </template>
               <!-- eslint-disable-next-line -->
@@ -184,7 +184,7 @@ export default {
     this.dayThreshold = dayThreshold.day || 10;
     this.batterypackdata.push({
       id: '',
-      batteryPackNumber: '',
+      batterypackbarcode: '',
       qualityresult: '',
       customer: '',
       model: '',
@@ -206,7 +206,7 @@ export default {
     ...mapActions('batteryPackDispatch', ['fetchDispatchData', 'saveBatteryPackDiapcthData', 'fetchDispatchRemark', 'updateBattryPackDispatchStatus']),
     ...mapActions('calendar', ['getBusinessTime']),
     itemRowBackground(item) {
-      // if (item.batteryPackNumber) {
+      // if (item.batterypackbarcode) {
       //   return 'grey lighten-2';
       // }
       if (item.qualityresult === 'NOTOK') {
@@ -223,26 +223,26 @@ export default {
         });
       });
     },
-    async getData(batteryPackNumber, index) {
+    async getData(batterypackbarcode, index) {
       let isNotAvailable = true;
       this.batterypackdata.forEach((ele) => {
-        if (ele.batteryPackNumber === batteryPackNumber && ele.id) {
+        if (ele.batterypackbarcode === batterypackbarcode && ele.id) {
           isNotAvailable = false;
         }
       });
       if (isNotAvailable) {
-        const res = await this.fetchDispatchData(batteryPackNumber);
+        const res = await this.fetchDispatchData(batterypackbarcode);
         if (res.batterypackbarcode && !res.dispatchstatus) {
           // eslint-disable-next-line no-underscore-dangle
           this.batterypackdata[index].id = res._id;
-          this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+          this.batterypackdata[index].batterypackbarcode = res.batterypackbarcode;
           this.batterypackdata[index].qualityresult = res.qualityresult ?? '';
           this.batterypackdata[index].customer = res.customer ?? '';
           this.batterypackdata[index].model = res.model ?? '';
           this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
           this.batterypackdata.push({
             id: '',
-            batteryPackNumber: '',
+            batterypackbarcode: '',
             qualityresult: '',
             customer: '',
             model: '',
@@ -261,7 +261,7 @@ export default {
             message: msg,
           });
           this.batterypackdata[index].dispatchstatus = res.dispatchstatus;
-          this.batterypackdata[index].batteryPackNumber = res.batterypackbarcode;
+          this.batterypackdata[index].batterypackbarcode = res.batterypackbarcode;
           // this.itemRowBackground(this.batterypackdata[index]);
         }
       } else {
@@ -276,11 +276,13 @@ export default {
       const payload = [];
       const payloadForStatusUpdate = [];
       this.pdiStatusError = false;
-      this.batterypackdata.forEach((element) => {
-        if (element.batteryPackNumber && element.qualityresult === 'OK') {
-          const obj = element;
+      for (let index = 0; index < this.batterypackdata.length - 1; index += 1) {
+        const element = this.batterypackdata[index];
+        if (element.batterypackbarcode && element.qualityresult === 'OK') {
+          const obj = { ...{}, ...element };
           obj.assetid = this.helperMachine.assetid;
           obj.machinename = this.helperMachine.machinename;
+          delete obj.id;
           payload.push(obj);
           // code for status update api call create payload
           payloadForStatusUpdate.push({
@@ -290,7 +292,7 @@ export default {
         } else {
           this.pdiStatusError = true;
         }
-      });
+      }
       if (payload.length > 0 && !this.pdiStatusError) {
         const response = await this.saveBatteryPackDiapcthData(payload);
         if (response) {
@@ -320,7 +322,7 @@ export default {
       this.batterypackdata = [];
       this.batterypackdata.push({
         id: '',
-        batteryPackNumber: '',
+        batterypackbarcode: '',
         qualityresult: '',
         customer: '',
         model: '',
@@ -328,13 +330,13 @@ export default {
       });
     },
     deleteRecord(item, index) {
-      if (item.batteryPackNumber) {
+      if (item.batterypackbarcode) {
         this.batterypackdata.splice(index, 1);
         const i = this.batterypackdata.length - 1;
         if (this.batterypackdata[i].id !== '') {
           this.batterypackdata.push({
             id: '',
-            batteryPackNumber: '',
+            batterypackbarcode: '',
             qualityresult: '',
             customer: '',
             model: '',
@@ -345,7 +347,7 @@ export default {
       if (this.batterypackdata.length === 0) {
         this.batterypackdata.push({
           id: '',
-          batteryPackNumber: '',
+          batterypackbarcode: '',
           qualityresult: '',
           customer: '',
           model: '',
