@@ -17,6 +17,7 @@ export default ({
     yearMaster: {},
     monthMaster: {},
     dayMaster: {},
+    trayDetails: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -32,6 +33,7 @@ export default ({
     setYearMaster: set('yearMaster'),
     setMonthMaster: set('monthMaster'),
     setDayMaster: set('dayMaster'),
+    setTrayDetails: set('trayDetails'),
   },
   actions: {
     fetchChildPartData: async ({ dispatch, commit }, payload) => {
@@ -361,6 +363,34 @@ export default ({
         return records;
       }
       return [];
+    },
+    fetchTrayDetails: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setTrayDetails', {});
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - payload.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackassembly',
+          query:
+          `?query=traybarcode=="${payload.traybarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setTrayDetails', records[0]);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 });
