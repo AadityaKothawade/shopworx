@@ -43,7 +43,7 @@
               <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
               :saveVisualCheck="saveVisualCheck"
               :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
-              :barcode="batterypackbarcode"></VisualCheck>
+              :barcode="batterypackbarcode" :isSubmitStatus="isSubmitStatus"></VisualCheck>
             </v-row>
             <v-row>
               <CheckList v-if="selectedItem._id=='CHECK_LIST'"
@@ -168,6 +168,7 @@ export default {
       modelName: '',
       dateTime: '',
       isNewPack: false,
+      isSubmitStatus: false,
       tableStyle: `
       table {
         width: 100%;
@@ -269,6 +270,7 @@ export default {
     async saveVisualCheck(status) {
       const now = new Date().getTime();
       if (this.finalCANResult) {
+        this.isSubmitStatus = true;
         const payload = [];
         this.PDIVisualCheckMaster.forEach((value) => {
           let statusVal = value.remark;
@@ -772,6 +774,7 @@ export default {
     async verifyBarcode() {
       this.model = '';
       this.packbarcode = '';
+      this.isSubmitStatus = false;
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
