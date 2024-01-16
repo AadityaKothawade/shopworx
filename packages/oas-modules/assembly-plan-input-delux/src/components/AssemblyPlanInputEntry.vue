@@ -488,6 +488,18 @@
               </div>
             </td>
           </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
+              </div>
+            </td>
+          </tr>
           <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
             <td>
               <tr style="width: 300px;">
@@ -821,13 +833,15 @@ export default {
           // this.allUniquePreviousRecords = uniqueArrayDataList;
           for (let k = 0; k < previousRecords.length; k += 1) {
             const element1 = previousRecords[k];
-            const objectData = {
-              batchcode: { barcode: element1.semifinishedbarcode },
-              materialdescription: element1.materialdescription,
-              batchnumber: element1.batchnumber,
-              sumScanned: element1.producedquantity,
-            };
-            allGeneratedMBRecords.push(objectData);
+            if (element1.storagelocation !== '9999') {
+              const objectData = {
+                batchcode: { barcode: element1.semifinishedbarcode },
+                materialdescription: element1.materialdescription,
+                batchnumber: element1.batchnumber,
+                sumScanned: element1.producedquantity,
+              };
+              allGeneratedMBRecords.push(objectData);
+            }
           }
           const uniqueArrayData = {};
           allGeneratedMBRecords.forEach((element) => {
@@ -1548,7 +1562,7 @@ export default {
                 scheduleddate: element.scheduleddate,
                 requirementquantity: element.requirementquantity,
                 batchnumber: element.batchnumber,
-                storagelocation: element.storagelocation,
+                storagelocation: element.receivingloc,
                 productionorderno: element.productionorderno,
                 fgcode: element.fgcode,
                 fgquantity: element.fgquantity,
@@ -1631,6 +1645,10 @@ export default {
         if (storageLocationData) {
           storageData = storageLocationData;
         }
+        const currentyear = new Date(this.serverTime).getFullYear();
+        const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+          ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+        const currentdate = new Date(this.serverTime).getDate();
         for (let i = 0; i < modalDetails.length; i += 1) {
           const element = modalDetails[i];
           for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
@@ -1642,6 +1660,7 @@ export default {
               fgquantity: this.selectedProductionOrder.fgquantity,
               producedquantity: parseInt(element1.materialIssuedQuantity, 10),
               fgdescription: this.fgdescription,
+              currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
             });
           }
           const yeildquantity = element.listOfPallets
@@ -1661,10 +1680,6 @@ export default {
               : this.selectedProductionOrder.plant,
           };
           if (showMarketDrop && afterMarket && selectedFGData) {
-            const currentyear = new Date(this.serverTime).getFullYear();
-            const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
-              ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
-            const currentdate = new Date(this.serverTime).getDate();
             const sapMarketPayload = {
               postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
               frommaterial: this.selectedProductionOrder.fgcode,
