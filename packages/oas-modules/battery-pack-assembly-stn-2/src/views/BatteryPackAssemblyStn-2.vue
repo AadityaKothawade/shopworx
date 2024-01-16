@@ -11,11 +11,12 @@
               <v-col cols="12">
                 <span><strong>{{ $t('packBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="packbarcode" @change="verifyBarcode()">
+                outlined dense v-model.trim="packbarcode" @change="verifyBarcode()">
                 </v-text-field>
                 <span><strong>{{ $t('trayBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="traybarcode" @change="getTrayDetails()">
+                outlined dense :disabled="!packbarcode"
+                v-model.trim="traybarcode" @change="getTrayDetails()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -174,6 +175,7 @@ export default {
                   torquelowlimit: data.torquelowlimit,
                   gunname: data.gunname,
                   barcode: this.packbarcode,
+                  packbarcode: this.packbarcode,
                   assetid: this.plan.assetid,
                   timestamp: new Date().getTime(),
                   torquestatus: 'OK',
@@ -210,7 +212,7 @@ export default {
     ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
     ...mapActions('batteryPackAssemblyStn2', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'fetchTrayDetails',
-      'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage']),
+      'checkPreviousMachineStatus', 'saveBulkRecords', 'fetchSOPLink', 'getImage', 'updatedRecordsByQuery']),
     ...mapMutations('helper', ['setAlert']),
     skipClick() {
     },
@@ -276,6 +278,9 @@ export default {
       if (this.validateAllTorque() && this.validateAllChildPart()) {
         await this.saveAllTorqueData(this.torqueAllData);
         await this.saveChildPart();
+        // update barcode in tray assembly data
+        await this.updateTrayChildPart();
+        await this.updateTrayTorqueData();
         let payload = {};
         payload = {
           ...this.cellScanningPlanDetails,
@@ -318,6 +323,9 @@ export default {
       }
     },
     async verifyBarcode() {
+      if (!this.packbarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       // TODO Enable this logic
@@ -346,7 +354,6 @@ export default {
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
-            this.getModuleTorque();
           }
         } else {
           this.isPreviousMachineOk = '';
@@ -368,7 +375,6 @@ export default {
           this.cellScanningPlanDetails = result;
           this.model = this.cellScanningPlanDetails.model;
           this.cellScanningPlanDetails.machinename = this.machinename;
-          this.getModuleTorque();
         }
       }
     },
@@ -378,10 +384,15 @@ export default {
         traybarcode: this.traybarcode,
         dayThreshold: this.dayThreshold,
       });
-      if (this.trayDetails.traybarcode) {
+      if (this.trayDetails.traybarcode && this.trayDetails.traybarcode !== 'NOTOK') {
         // set child part details here
+        this.getModuleTorque();
       } else {
-        // invalid tray
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Tray barcode not processed on Tray Assembly Station',
+        });
       }
     },
     async getModuleTorque() {
@@ -412,6 +423,12 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(plan = this.plan) {
       this.isLoad = true;
@@ -430,6 +447,38 @@ export default {
       this.sopList = sops;
       if (this.sopList) {
         this.isLoad = false;
+      }
+    },
+    async updateTrayChildPart() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'childparts',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
+      }
+    },
+    async updateTrayTorqueData() {
+      const payload = {
+        packbarcode: this.packbarcode,
+      };
+      try {
+        const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
+        await this.updatedRecordsByQuery({
+          elementName: 'torquedata',
+          traybarcode: this.trayDetails.traybarcode,
+          payload,
+          startdate,
+        });
+      } catch (ex) {
+        console.log(`Exception in update Tray torque and child part data ${ex}`);
       }
     },
   },

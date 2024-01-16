@@ -727,6 +727,9 @@ export default {
                 bomquantity: this.selectedProductionOrder.bomquantity,
                 binnumber: startNumber,
                 operatorname: this.selectedOperator.operatorname,
+                counter: this.selectedProductionOrder.counter,
+                activitynumber: this.selectedProductionOrder.activitynumber,
+                uom: this.selectedProductionOrder.uom,
               });
             } else {
               listOfBarcodes.push(barcode);
@@ -781,6 +784,9 @@ export default {
                 bomquantity: this.selectedProductionOrder.bomquantity,
                 operatorname: this.selectedOperator.operatorname,
                 binnumber: startNumber,
+                counter: this.selectedProductionOrder.counter,
+                activitynumber: this.selectedProductionOrder.activitynumber,
+                uom: this.selectedProductionOrder.uom,
               });
             }
           }

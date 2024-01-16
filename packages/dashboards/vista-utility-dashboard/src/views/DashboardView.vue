@@ -78,6 +78,7 @@
             <EHSSummary></EHSSummary>
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
+            <Temperature :scale="scale" />
           </v-col>
           <v-col cols="4" style="padding: 0 5px;">
           </v-col>
@@ -124,6 +125,7 @@ import OEETrend from '../components/widgets/OEETrend.vue';
 import Energy from '../components/widgets/Energy.vue';
 import WaterConsumption from '../components/widgets/WaterConsumption.vue';
 import EHSSummary from '../components/widgets/EHSSummary.vue';
+import Temperature from '../components/widgets/Temperature.vue';
 
 export default {
   name: 'DashboardView',
@@ -148,6 +150,7 @@ export default {
     Energy,
     WaterConsumption,
     EHSSummary,
+    Temperature,
   },
   async created() {
     await this.getServerTime();

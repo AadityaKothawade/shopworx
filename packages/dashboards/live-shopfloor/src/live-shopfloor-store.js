@@ -14,6 +14,8 @@ const computeMachineStats = (machine) => {
     performance: p,
     quality: q,
     anetwt_sum: netWeight,
+    producedqty,
+    rejectedqty,
   } = machine;
   const availability = ((runtime / workingTime) * 100 >= 100 ? 100
     : (runtime / workingTime) * 100) || 0;
@@ -25,6 +27,9 @@ const computeMachineStats = (machine) => {
     ? ((netWeight / runtimeperhour) / 1000) : 0 || 0;
   const weightinkgs = ((netWeight) / 1000) > 0
     ? ((netWeight) / 1000) : 0 || 0;
+  const acceptqty = producedqty - rejectedqty;
+  const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
+    ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
   return {
     ...machine,
     availability,
@@ -33,6 +38,7 @@ const computeMachineStats = (machine) => {
     oee,
     weightperhour,
     weightinkgs,
+    acceptedweightinkgs,
   };
 };
 
@@ -221,13 +227,22 @@ export default ({
           };
           if (m.production.length) {
             // eslint-disable-next-line camelcase
-            const { planid, operatorname, anetwt_sum } = m.production[0];
+            const {
+              planid,
+              operatorname,
+              // eslint-disable-next-line camelcase
+              anetwt_sum,
+              produced,
+              rejected,
+            } = m.production[0];
             const { plannedquantity } = m.production[0];
             machinePayload.planid = planid;
             machinePayload.operatorname = operatorname;
             // eslint-disable-next-line camelcase
             machinePayload.anetwt_sum = anetwt_sum;
             machinePayload.plannedquantity = plannedquantity;
+            machinePayload.producedqty = produced;
+            machinePayload.rejectedqty = rejected !== undefined || null ? rejected : 0;
           }
           const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
           return machineStats;
@@ -269,6 +284,13 @@ export default ({
             customFields.push({
               label: 'Weight (in Kgs)',
               value: 'weightinkgs',
+            });
+          }
+          const findWeightInAcceptedKgs = allMachines.findIndex((obj) => Object.keys(obj).includes('acceptedweightinkgs'));
+          if (findWeightInAcceptedKgs >= 0) {
+            customFields.push({
+              label: 'Accepted Weight (in Kgs)',
+              value: 'acceptedweightinkgs',
             });
           }
           const findPlannedQuantity = allMachines.findIndex((obj) => Object.keys(obj).includes('plannedquantity'));

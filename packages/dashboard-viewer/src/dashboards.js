@@ -4,6 +4,7 @@ import CamsoDashboard from '@shopworx/camso-dashboard';
 import CarcassDashboard from '@shopworx/carcass-dashboard';
 import CarcassWeightVariationDashboard from '@shopworx/carcass-weight-variation-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
+import FlowDashboard from '@shopworx/flow-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import ProcessDashboard from '@shopworx/process-dashboard';
@@ -16,6 +17,7 @@ import DoverProductivityMetricsDashboard from '@shopworx/dover-productivity-metr
 import TacoQualityDashboard from '@shopworx/taco-quality-dashboard';
 import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
+import DljmUtilityDashboard from '@shopworx/dljm-utility-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
@@ -44,6 +46,12 @@ Vue.use(CarcassDashboard, {
 });
 
 Vue.use(EnergyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(FlowDashboard, {
   router,
   store,
   i18n,
@@ -152,6 +160,12 @@ Vue.use(TacoQualityDashboard, {
 });
 
 Vue.use(TacoProductionDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DljmUtilityDashboard, {
   router,
   store,
   i18n,

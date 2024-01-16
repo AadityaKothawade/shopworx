@@ -11,7 +11,7 @@
               <v-col cols="12" md="12" sm="12">
                 <span><strong>{{ $t('moduleBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="modulebarcode"
+                outlined dense v-model.trim="modulebarcode"
                 @change="verifyBarcode()">
                 </v-text-field>
                 <span class="text-wrap"><strong>{{ $t('type') }}</strong></span>
@@ -112,7 +112,7 @@ export default {
     });
     if (response) {
       this.plan = this.planning;
-      this.socket = socketioclient.connect('http://192.168.1.130:10190');
+      this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
       });
@@ -260,6 +260,9 @@ export default {
       }
     },
     async verifyBarcode() {
+      if (!this.modulebarcode) {
+        return;
+      }
       this.model = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);

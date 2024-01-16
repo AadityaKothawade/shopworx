@@ -197,5 +197,26 @@ export default ({
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
     },
+    updatedRecordsByQuery: async ({ dispatch, commit }, data) => {
+      const {
+        elementName, traybarcode, payload, startdate,
+      } = data;
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName,
+          queryParam: `?query=traybarcode=="${traybarcode}"%26%26date>=${startdate}`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
   },
 });
