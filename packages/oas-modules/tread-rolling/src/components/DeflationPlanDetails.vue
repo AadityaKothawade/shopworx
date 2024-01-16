@@ -501,24 +501,11 @@ export default {
         const inflationRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'inProgress');
         const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
-        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
-        const missingStripData = metalStripRecords.find((r) => r.assetid === 0
-          && r.metalstrip === this.cycletime.metalstrip);
-        const recordsIndex = records && records.length > 0
-          ? records.findIndex((obj) => obj.metalstrip === missingStripData.metalstrip
-          && obj.assetid === 7) : -1;
-        let alreadyProcessed = false;
-        if (recordsIndex >= 0) {
-          alreadyProcessed = true;
-        }
-        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0
-          && r.metalstrip === this.cycletime.metalstrip).length === 1;
-        if (alreadyProcessed) {
-          this.isValidStrip = !alreadyProcessed;
-        } else if (isInflationRecord && isCarcassRecord) {
+       
+        if (isInflationRecord && isCarcassRecord) {
           this.isValidStrip = isInflationRecord && isCarcassRecord;
-        } else if (isAlreadyAdded) {
-          this.isValidStrip = isAlreadyAdded;
+        } else if (isInflationRecord) {
+          this.isValidStrip = isInflationRecord;
         } else {
           this.isValidStrip = false;
         }
