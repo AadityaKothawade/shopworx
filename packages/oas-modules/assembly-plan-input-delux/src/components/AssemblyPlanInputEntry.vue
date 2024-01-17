@@ -276,7 +276,7 @@
                         <v-tooltip bottom>
                           <template v-slot:activator="{ on }">
                             <v-chip small label  v-on="on" class="float-left transparent"
-                              style="font-size:16px">
+                              style="font-size:16px;">
                               {{ item.batchnumber }}
                             </v-chip>
                           </template>
