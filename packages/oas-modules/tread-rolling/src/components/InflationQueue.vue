@@ -59,8 +59,8 @@ export default {
       search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -102,8 +102,8 @@ export default {
           sortable: false,
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],

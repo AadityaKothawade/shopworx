@@ -477,7 +477,7 @@ export default {
         const defaltionRecord = records.find((r) => (
           r.assetid === 7
           && r.cyclestatus === 'complete'
-          && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
+          && r.gtcode === this.cycletime.gtcode && r.gtscrap !== true));
         this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
         const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
         const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
