@@ -36,7 +36,7 @@
               v-for="(item,i) in imageList"
               :key="i"
               :src="item.url"
-              cover
+              contain
             ></v-carousel-item>
           </v-carousel>
         </v-card-text>
