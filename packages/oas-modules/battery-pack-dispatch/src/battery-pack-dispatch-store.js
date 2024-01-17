@@ -18,7 +18,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pditesting',
-          query: `?query=batterypackbarcode=="${batteryPackNumber}"%26&sortquery=createdtime==-1&pagenumber=1&pagesize=1`,
+          query: `?query=batterypackbarcode=="${batteryPackNumber}"%26&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
