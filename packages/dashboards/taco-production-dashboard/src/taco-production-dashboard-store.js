@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax */
 import { set } from '@shopworx/services/util/store.helper';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
@@ -16,6 +17,8 @@ export default ({
     productionDetails: [],
     selectedTheme: null,
     linesData: null,
+    summaryData: null,
+    defaultCycletime: 1650,
   },
   mutations: {
     setLoading: set('loading'),
@@ -28,6 +31,7 @@ export default ({
     setProductionDetails: set('productionDetails'),
     setSelectedTheme: set('selectedTheme'),
     setLinesData: set('linesData'),
+    setSummaryData: set('summaryData'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -40,7 +44,8 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        commit('setShifts', records);
+        const sortedShift = records.sort((a, b) => a.sortindex - b.sortindex);
+        commit('setShifts', sortedShift);
         return true;
       }
       return false;
@@ -90,7 +95,7 @@ export default ({
 
     getReportData: async ({
       state,
-      commit,
+      // commit,
       dispatch,
       rootState,
     }) => {
@@ -118,9 +123,91 @@ export default ({
         );
         if (data) {
           data = JSON.parse(data);
-          commit('setLinesData', data);
+          // get nonworkingtime
+          // get shift start time
+          dispatch('processData', data);
+          // commit('setLinesData', data);
         }
       }
+    },
+
+    getStartTime: ({ state }, shiftName) => {
+      const { shifts, currentDate } = state;
+      const shift = shifts.find((s) => s.shift === shiftName);
+      const [hr, min] = shift.starttime.split(':');
+      const date = currentDate.toString();
+      const year = date.substring(0, 4);
+      const month = date.substring(6, 4);
+      const day = date.substring(8, 6);
+      return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
+    },
+
+    getAvailableTime: async ({ state }, startTime) => {
+      const { currentTime } = state;
+      const now = currentTime;
+      const { data } = await HourService.getNonWorkingTime(startTime, now);
+      if (data) {
+        return now - startTime - data.results;
+      }
+      return now - startTime;
+    },
+    processData: async ({
+      state,
+      commit,
+      dispatch,
+    }, reportData) => {
+      const {
+        currentShift,
+        shifts,
+        defaultCycletime,
+      } = state;
+      const currentShiftStart = await dispatch('getStartTime', currentShift);
+      const dayStart = await dispatch('getStartTime', shifts[0].name);
+      let shiftAvailableTime = await dispatch('getAvailableTime', currentShiftStart);
+      shiftAvailableTime /= 1000;
+      let dayAvailableTime = await dispatch('getAvailableTime', dayStart);
+      dayAvailableTime /= 1000;
+      const pdiRow = reportData['Total PDI'];
+      delete reportData['Total PDI'];
+      for (const mac of Object.keys(reportData)) {
+        for (const line of Object.keys(reportData[mac])) {
+          reportData[mac][line].target = 0;
+          reportData[mac][line].gap = 0;
+          if (!reportData[mac][line].stdcycletime) {
+            reportData[mac][line].stdcycletime = defaultCycletime;
+          }
+          if (!reportData[mac][line].actualstart) {
+            reportData[mac][line].actualstart = currentShiftStart;
+          }
+          let startDifference = 0;
+          if (reportData[mac][line].actualstart > currentShiftStart) {
+            startDifference = (reportData[mac][line].actualstart - currentShiftStart) / 1000;
+          }
+          reportData[mac][line].target = Math
+            .round((shiftAvailableTime - startDifference) / reportData[mac][line].stdcycletime);
+          reportData[mac][line].gap = reportData[mac][line].target - reportData[mac][line].actual;
+        }
+      }
+      pdiRow.target = 0;
+      pdiRow.gap = 0;
+      if (!pdiRow.stdcycletime) {
+        pdiRow.stdcycletime = defaultCycletime;
+      }
+      if (!pdiRow.actualstart) {
+        pdiRow.actualstart = currentShiftStart;
+      }
+      let startDifference = 0;
+      if (pdiRow.actualstart > dayStart) {
+        startDifference = (pdiRow.actualstart - dayStart) / 1000;
+      }
+      pdiRow.target = Math
+        .round((dayAvailableTime - startDifference) / pdiRow.stdcycletime);
+      pdiRow.gap = pdiRow.target - pdiRow.actual;
+      const summaryData = {
+        'Total PDI': pdiRow,
+      };
+      commit('setLinesData', reportData);
+      commit('setSummaryData', summaryData);
     },
   },
 });
