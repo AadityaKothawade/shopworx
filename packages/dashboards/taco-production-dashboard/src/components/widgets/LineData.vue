@@ -1,20 +1,15 @@
 <template>
-  <div style="background: #283B52">
-    <v-row v-for="(row, index) in stationData" :key="index">
-      <v-row class="py-2">
-        <v-col cols="3">
-          <v-flex class="text-center">{{ row.target }}</v-flex>
-        </v-col>
-        <v-col cols="3">
-          <v-flex class="text-center">{{ row.actual }}</v-flex>
-        </v-col>
-        <v-col cols="3">
-          <v-flex class="text-center">{{ row.gap }}</v-flex>
-        </v-col>
-        <v-col cols="3">
-          <v-flex class="text-center">{{ row.producedPer }}</v-flex>
-        </v-col>
-      </v-row>
+  <div :style="getBGColors(stationData.color)">
+    <v-row class="py-2">
+      <v-col cols="4">
+        <v-flex class="text-center">{{ stationData.target }}</v-flex>
+      </v-col>
+      <v-col cols="4">
+        <v-flex class="text-center">{{ stationData.actual }}</v-flex>
+      </v-col>
+      <v-col cols="4">
+        <v-flex class="text-center" :style="getGapClass(stationData)">{{ stationData.gap }}</v-flex>
+      </v-col>
     </v-row>
   </div>
 </template>
@@ -25,7 +20,21 @@ export default {
   name: 'LineData',
   props: {
     stationData: {
-      type: Array,
+      type: Object,
+    },
+  },
+  methods: {
+    getBGColors(color) {
+      if (color) {
+        return { background: color, color: '#000' };
+      }
+      return { background: '#283B52' };
+    },
+    getGapClass(stationData) {
+      if (stationData && stationData.gap && stationData.gap < 0) {
+        return { color: 'red' };
+      }
+      return { color: '#000' };
     },
   },
 };

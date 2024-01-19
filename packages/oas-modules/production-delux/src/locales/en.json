@@ -21,5 +21,6 @@
   "binbar": "Barcode",
   "operatorName": "Operator Name",
   "rollBack": "Roll Back",
-  "fgcode": "FG Code"
+  "fgcode": "FG Code",
+  "currentdate": "Date"
 }

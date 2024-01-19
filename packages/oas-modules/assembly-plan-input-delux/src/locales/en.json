@@ -23,5 +23,6 @@
   "partNumber": "Part Number",
   "fgDescription": "Catelog Number",
   "afterMarket": "After Market",
-  "rollback": "Rollback Material"
+  "rollback": "Rollback Material",
+  "currentdate": "Date"
 }

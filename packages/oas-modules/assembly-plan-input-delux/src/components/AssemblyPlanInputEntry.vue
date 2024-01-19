@@ -276,7 +276,7 @@
                         <v-tooltip bottom>
                           <template v-slot:activator="{ on }">
                             <v-chip small label  v-on="on" class="float-left transparent"
-                              style="font-size:16px">
+                              style="font-size:16px;">
                               {{ item.batchnumber }}
                             </v-chip>
                           </template>
@@ -485,6 +485,18 @@
             <td style="width: 300px; margin-left: 10px;">
               <div class="custom-font-size">
                 {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
               </div>
             </td>
           </tr>
@@ -735,10 +747,11 @@ export default {
       'fetchStorageLocation',
       'fetchBarcodeLocation',
     ]),
-    async printDataOnSaveModule(selectedFGData, barcodeArr, index = 0) {
+    async printDataOnSaveModule(showMarketDrop, afterMarket,
+      selectedFGData, barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
         this.latestBarcodeData = [barcodeArr[index]];
-        if (selectedFGData) {
+        if (showMarketDrop && afterMarket && selectedFGData) {
           this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
           this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
         }
@@ -747,7 +760,8 @@ export default {
         }, 500);
         index += 1;
         setTimeout(() => {
-          this.printDataOnSaveModule(selectedFGData, barcodeArr, index);
+          this.printDataOnSaveModule(showMarketDrop, afterMarket,
+            selectedFGData, barcodeArr, index);
         }, 2000);
       }
     },
@@ -771,7 +785,7 @@ export default {
             this.fgdescription = sapproductiondata[0].fgdescription;
           }
           sapproductiondata.forEach((obj) => {
-            if (bomKeys.indexOf(obj.materialdescription) === -1) {
+            if (bomKeys.indexOf(obj.materialdescription) === -1 && obj.receivingloc !== '9999') {
               bomKeys.push(obj.materialdescription);
             }
           });
@@ -819,13 +833,15 @@ export default {
           // this.allUniquePreviousRecords = uniqueArrayDataList;
           for (let k = 0; k < previousRecords.length; k += 1) {
             const element1 = previousRecords[k];
-            const objectData = {
-              batchcode: { barcode: element1.semifinishedbarcode },
-              materialdescription: element1.materialdescription,
-              batchnumber: element1.batchnumber,
-              sumScanned: element1.producedquantity,
-            };
-            allGeneratedMBRecords.push(objectData);
+            if (element1.storagelocation !== '9999') {
+              const objectData = {
+                batchcode: { barcode: element1.semifinishedbarcode },
+                materialdescription: element1.materialdescription,
+                batchnumber: element1.batchnumber,
+                sumScanned: element1.producedquantity,
+              };
+              allGeneratedMBRecords.push(objectData);
+            }
           }
           const uniqueArrayData = {};
           allGeneratedMBRecords.forEach((element) => {
@@ -1530,6 +1546,67 @@ export default {
             sapProductionRecords.push(sapAllPayload);
           }
         }
+        if (this.sapProductionOrders && this.sapProductionOrders.length) {
+          const sapOrderLength = this.sapProductionOrders.length;
+          for (let index = 0; index < sapOrderLength; index += 1) {
+            const element = this.sapProductionOrders[index];
+            if (element.receivingloc === '9999') {
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                plant: element.plant === null || undefined ? 0
+                  : element.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.receivingloc,
+                productionorderno: element.productionorderno,
+                fgcode: element.fgcode,
+                fgquantity: element.fgquantity,
+                fgdescription: element.standarddescription,
+                binbarcode: modalDetails[0].batchcode.barcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: (parseInt(sumBalanceQuantity, 10)
+                  * element.bomquantity),
+                producedquantity: (parseInt(sumBalanceQuantity, 10)
+                  * element.bomquantity),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: batchType,
+                bomquantity: element.bomquantity,
+                endTime: 0,
+                semifinishedbarcode: modalDetails[0].batchcode.barcode,
+                planstatus: 'notStarted',
+                balancequantity: (parseInt(sumBalanceQuantity, 10)
+                  * element.bomquantity),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: 0,
+              };
+              packagingRecords.push(payload);
+              const sapAllPayload = {
+                productionorderno: element.productionorderno,
+                operation: element.activitynumber || '0110',
+                yeild: ((parseInt(sumBalanceQuantity, 10)
+                  * element.bomquantity)),
+                materialnumber: element.materialnumber,
+                storagelocation: element.receivingloc,
+                batchnumber: element.batchnumber,
+                movementtype: '261',
+                entryquantity: ((parseInt(sumBalanceQuantity, 10)
+                  * element.bomquantity)),
+                uom: element.uom !== undefined || null ? element.uom : 'EA',
+                plant: element.plant === null || undefined ? 0
+                  : element.plant,
+              };
+              sapProductionRecords.push(sapAllPayload);
+            }
+          }
+        }
         const remainingQuantity = [];
         allGeneratedData.forEach((obj) => {
           remainingQuantity.push({
@@ -1568,6 +1645,10 @@ export default {
         if (storageLocationData) {
           storageData = storageLocationData;
         }
+        const currentyear = new Date(this.serverTime).getFullYear();
+        const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+          ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+        const currentdate = new Date(this.serverTime).getDate();
         for (let i = 0; i < modalDetails.length; i += 1) {
           const element = modalDetails[i];
           for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
@@ -1579,6 +1660,7 @@ export default {
               fgquantity: this.selectedProductionOrder.fgquantity,
               producedquantity: parseInt(element1.materialIssuedQuantity, 10),
               fgdescription: this.fgdescription,
+              currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
             });
           }
           const yeildquantity = element.listOfPallets
@@ -1598,10 +1680,6 @@ export default {
               : this.selectedProductionOrder.plant,
           };
           if (showMarketDrop && afterMarket && selectedFGData) {
-            const currentyear = new Date(this.serverTime).getFullYear();
-            const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
-              ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
-            const currentdate = new Date(this.serverTime).getDate();
             const sapMarketPayload = {
               postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
               frommaterial: this.selectedProductionOrder.fgcode,
@@ -1641,8 +1719,11 @@ export default {
         if (allGeneratedData[0].batchcode.update) {
           updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
         }
+        // console.log('packagingRecords', packagingRecords, updateLatestBarcode);
+        // console.log('sapProductionRecords', sapProductionRecords, updatebarcodepayload);
         if (packagingRecords && packagingRecords.length && updatebarcodepayload
-          && updateDataPayload && updatedDataSub && updateLatestBarcode && sapProductionRecords) {
+          && updateDataPayload && updatedDataSub && updateLatestBarcode
+          && sapProductionRecords) {
           const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
           const createSAPRecords = await this.postSAPRecords({
             data: sapProductionRecords,
@@ -1661,7 +1742,8 @@ export default {
             && createPackageRecord
             && updateAsemblyRecords
             && createSAPRecords) {
-            this.printDataOnSaveModule(selectedFGData, listOfBarcodeData);
+            this.printDataOnSaveModule(showMarketDrop, afterMarket,
+              selectedFGData, listOfBarcodeData);
             this.clear();
             this.alert = {
               show: true,

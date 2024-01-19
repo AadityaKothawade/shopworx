@@ -390,7 +390,7 @@
                 </div>
               </td>
             </tr>
-             <tr>
+            <tr>
               <td style="width: 300px;">
                 <div class="custom-font-size">
                   {{ $t('operatorName') }}
@@ -399,6 +399,18 @@
               <td style="width: 300px; margin-left: 20px;">
                 <div class="custom-font-size">
                   {{ item.operatorname }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('currentdate') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.postingdate }}
                 </div>
               </td>
             </tr>
@@ -574,6 +586,10 @@ export default {
     ) {
       if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
         this.loading = true;
+        const currentyear = new Date(this.serverTime).getFullYear();
+        const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+          ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+        const currentdate = new Date(this.serverTime).getDate();
         if (this.previousGrindingRecord.isrejectionentered === false) {
           let rejectionAdded = false;
           const findDataIndex = selectedRejectionList.findIndex((obj) => obj.rejectionQuantity === ''
@@ -612,10 +628,6 @@ export default {
                   assetid: 10,
                 };
                 updateRejection.push(updateRejectionRecord);
-                const currentyear = new Date(this.serverTime).getFullYear();
-                const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
-                  ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
-                const currentdate = new Date(this.serverTime).getDate();
                 const sapRejectionPayload = {
                   postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
                   frommaterial: this.previousGrindingRecord.materialnumber,
@@ -682,6 +694,7 @@ export default {
               materialdescription: this.previousGrindingRecord.materialdescription,
               storagelocation: this.previousGrindingRecord.storagelocation,
               operatorname: this.selectedOperator.operatorname,
+              postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
             });
             if (rejectionAdded) {
               listOfBarcodeData.push({
@@ -700,6 +713,7 @@ export default {
                 materialdescription: this.previousGrindingRecord.materialdescription,
                 storagelocation: this.previousGrindingRecord.storagelocation,
                 operatorname: this.selectedOperator.operatorname,
+                postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
               });
             }
           } else {
