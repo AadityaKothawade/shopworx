@@ -185,7 +185,7 @@ export default ({
           }
           reportData[mac][line].target = Math
             .round((shiftAvailableTime - startDifference) / reportData[mac][line].stdcycletime);
-          reportData[mac][line].gap = reportData[mac][line].target - reportData[mac][line].actual;
+          reportData[mac][line].gap = reportData[mac][line].actual - reportData[mac][line].target;
         }
       }
       pdiRow.target = 0;
@@ -202,7 +202,7 @@ export default ({
       }
       pdiRow.target = Math
         .round((dayAvailableTime - startDifference) / pdiRow.stdcycletime);
-      pdiRow.gap = pdiRow.target - pdiRow.actual;
+      pdiRow.gap = pdiRow.actual - pdiRow.target;
       const summaryData = {
         'Total PDI': pdiRow,
       };

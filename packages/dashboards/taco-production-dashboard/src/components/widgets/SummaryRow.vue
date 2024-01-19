@@ -52,7 +52,7 @@ export default {
       return { background: '#283B52' };
     },
     getGapClass(stationData) {
-      if (stationData && stationData.gap && stationData.gap > 0) {
+      if (stationData && stationData.gap && stationData.gap < 0) {
         return { color: 'red' };
       }
       return { color: '#000' };
