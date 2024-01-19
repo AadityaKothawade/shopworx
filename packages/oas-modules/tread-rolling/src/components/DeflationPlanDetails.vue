@@ -501,7 +501,6 @@ export default {
         const inflationRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'inProgress');
         const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
-       
         if (isInflationRecord && isCarcassRecord) {
           this.isValidStrip = isInflationRecord && isCarcassRecord;
         } else if (isInflationRecord) {
