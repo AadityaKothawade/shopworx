@@ -175,6 +175,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     // const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
@@ -269,12 +270,13 @@ export default {
     this.print = new Printd();
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('trayAssembly', ['barcodedata', 'moduleDefination', 'productTypeMaster', 'extensionMaster', 'batchMaster', 'modulecodeMaster', 'yearMaster', 'monthMaster', 'dayMaster', 'loading', 'planning', 'childpart', 'torque', 'sopImages', 'latestBarcode', 'latestPackBarcode']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
     ...mapState('calendar', ['businessTime']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('trayAssembly', ['saveBarcodeData', 'fetchInProgressPlanList', 'fetchChildPartData',

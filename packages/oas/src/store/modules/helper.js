@@ -146,6 +146,7 @@ export default ({
             packbarcodestring,
             model,
             moduledescription,
+            modulename,
             trial,
             stagedescription,
             vendorname,
@@ -160,6 +161,7 @@ export default ({
             companycode,
             packbarcodestring,
             packbarcode: packbarcodestring,
+            modulename,
             model,
             moduledescription,
             trial,
@@ -174,6 +176,11 @@ export default ({
         return false;
       }
       return false;
+    },
+    getLoginUserNameID: async (_, user) => {
+      const { id, firstname, lastname } = user;
+      const fullName = `${firstname} ${lastname}`;
+      return { userid: id, username: fullName };
     },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;

@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('batteryPackAssemblyStn1')}}
+        {{$t('Battery Pack Dispatch')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">
@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import BatteryPackDispatch from './BatteryPackDispatchStn-1.vue';
+import BatteryPackDispatch from './BatteryPackDispatch.vue';
 
 export default {
   name: 'Index',
