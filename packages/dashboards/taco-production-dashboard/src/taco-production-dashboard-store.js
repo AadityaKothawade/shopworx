@@ -176,15 +176,8 @@ export default ({
           if (!reportData[mac][line].stdcycletime) {
             reportData[mac][line].stdcycletime = defaultCycletime;
           }
-          if (!reportData[mac][line].actualstart) {
-            reportData[mac][line].actualstart = currentShiftStart;
-          }
-          let startDifference = 0;
-          if (reportData[mac][line].actualstart > currentShiftStart) {
-            startDifference = (reportData[mac][line].actualstart - currentShiftStart) / 1000;
-          }
           reportData[mac][line].target = Math
-            .round((shiftAvailableTime - startDifference) / reportData[mac][line].stdcycletime);
+            .round(shiftAvailableTime / reportData[mac][line].stdcycletime);
           reportData[mac][line].gap = reportData[mac][line].actual - reportData[mac][line].target;
         }
       }
@@ -193,15 +186,8 @@ export default ({
       if (!pdiRow.stdcycletime) {
         pdiRow.stdcycletime = defaultCycletime;
       }
-      if (!pdiRow.actualstart) {
-        pdiRow.actualstart = currentShiftStart;
-      }
-      let startDifference = 0;
-      if (pdiRow.actualstart > dayStart) {
-        startDifference = (pdiRow.actualstart - dayStart) / 1000;
-      }
       pdiRow.target = Math
-        .round((dayAvailableTime - startDifference) / pdiRow.stdcycletime);
+        .round(dayAvailableTime / pdiRow.stdcycletime);
       pdiRow.gap = pdiRow.actual - pdiRow.target;
       const summaryData = {
         'Total PDI': pdiRow,
