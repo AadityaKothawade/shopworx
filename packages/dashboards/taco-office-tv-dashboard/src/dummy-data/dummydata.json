@@ -1,0 +1,152 @@
+{
+  "PDI": {
+    "first": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ],
+    "second": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ]
+  },
+  "ALT": {
+    "first": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ],
+    "second": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ]
+  },
+  "EOL": {
+    "first": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ],
+    "second": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ]
+  },
+  "Pack Assy": {
+    "first": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ],
+    "second": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ]
+  },
+  "CLW": {
+    "first": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ],
+    "second": [
+      {
+        "total": 16,
+        "ok": 14,
+        "ng": 2,
+        "ftcPer": 88
+      },
+      {
+        "total": 48,
+        "ok": 44,
+        "ng": 4,
+        "ftcPer": 92
+      }
+    ]
+  }
+}
