@@ -4,13 +4,13 @@
     outlined
     rounded="lg"
     height="100%"
-    class="flex d-flex flex-column"
+    class="flex text-uppercase d-flex flex-column"
   >
     <v-card-text
       :style="`padding: calc(${scale} * 0.4rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
-      <v-row class="cardHeader text-uppercase"
-        :style="`font-size: calc(${scale} * 1rem); background:#c4d79b`"
+      <v-row class="cardHeader text-uppercase white-text"
+        :style="`font-size: calc(${scale} * 1.8rem); background:#295692`"
       >
         <v-col cols="4">
           <div class="py-1">
@@ -37,65 +37,70 @@
             {{ $t('tacoOfficeTvDashboard.pditotal') }}
           </div>
         </v-col>
-
       </v-row>
       <v-row v-for="sd in shiftData" :key="sd.linename"
-      class="valueRows ma-0 pa-0"
-      :style="`font-size: calc(${scale} * 1.8rem); border: 1px solid #000;`"
+      class="valueRows ma-0 pa-0 white-text"
+      :style="`font-size: calc(${scale} * 1.5rem); border: 1px solid #000;`"
       >
-        <v-col cols="4" class="pa-0">
-          <div style="background:#ccc0da; padding-left: 10px; ">
+        <v-col cols="4" class="pa-0" style="background:#283b52;">
+          <div style="padding-left: 10px; ">
             {{ sd.linename }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ currentShift.split(' ')[1] }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ sd.ok }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ sd.notok }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ sd.total }}
           </div>
         </v-col>
       </v-row>
       <v-row v-for="cus in customerData" :key="cus.customer"
-      class="valueRows ma-0 pa-0"
+      class="valueRows ma-0 pa-0 white-text"
       :style="`font-size: calc(${scale} * 1.8rem); border: 1px solid #000;`"
       >
-        <v-col cols="6" class="pa-0">
-          <div class="text-center" style="background:#ccc0da; padding-left: 10px;">
+        <v-col cols="4" class="pa-0">
+          <div class="text-center" style="background:#295692; padding-left: 10px;">
             {{ cus.customer }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
+          <div class="text-center" >
+           --
+          </div>
+        </v-col>
+        <v-divider thickness="10" color="black" vertical></v-divider>
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ cus.ok }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ cus.notok }}
           </div>
         </v-col>
         <v-divider thickness="10" color="black" vertical></v-divider>
-        <v-col cols="2" class="py-0">
+        <v-col cols="2" style="background:#283b52;" class="py-0">
           <div class="text-center" >
             {{ cus.total }}
           </div>
@@ -137,5 +142,8 @@ export default {
   color: #000;
   font-weight: 500;
   margin: 2px !important;
+}
+.white-text {
+  color: #fff !important;
 }
 </style>
