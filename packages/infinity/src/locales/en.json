@@ -395,6 +395,7 @@
     "productionPlanningVista": "Production Planning",
     "tacoQualityDashboard": "Quality Dashboard",
     "tacoProductionDashboard": "Production Dashboard",
+    "tacoOfficeTvDashboard": "Office TV Dashboard",
     "receivingProductionVista": "Receiving Production Planning",
     "cellScanning": "Cell Scanning",
     "ocvCellSorting": "OCV Cell sorting",
