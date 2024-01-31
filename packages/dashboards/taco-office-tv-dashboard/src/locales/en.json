@@ -1,0 +1,15 @@
+{
+  "tacoOfficeTvDashboard": {
+    "title": "Office TV Dashboard",
+    "lines": "Lines",
+    "theme": "Theme",
+    "line": "Line Number",
+    "shift": "Shift",
+    "pdiok": "PDI OK",
+    "pding": "PDI NG",
+    "pditotal": "PDI Total",
+    "TATA": "Total - TML",
+    "MG": "Total - MG",
+    "Suzuki": "Total - Suzuki"
+  }
+}

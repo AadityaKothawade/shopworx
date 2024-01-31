@@ -15,6 +15,7 @@ import DoverProductionDashboard from '@shopworx/dover-production-dashboard';
 import DoverPlantMetricsDashboard from '@shopworx/dover-plant-metrics-dashboard';
 import DoverProductivityMetricsDashboard from '@shopworx/dover-productivity-metrics-dashboard';
 import TacoQualityDashboard from '@shopworx/taco-quality-dashboard';
+import TacoOfficeTvDashboard from '@shopworx/taco-office-tv-dashboard';
 import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import DljmUtilityDashboard from '@shopworx/dljm-utility-dashboard';
@@ -166,6 +167,12 @@ Vue.use(TacoProductionDashboard, {
 });
 
 Vue.use(DljmUtilityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoOfficeTvDashboard, {
   router,
   store,
   i18n,

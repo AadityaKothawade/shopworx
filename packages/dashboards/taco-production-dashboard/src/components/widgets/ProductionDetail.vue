@@ -10,7 +10,7 @@
       :style="`padding: calc(${scale} * 0.4rem) calc(${scale} * 0.4rem); line-height: normal;`"
     >
       <v-row class="cardHeader"
-      :style="`font-size: calc(${scale} * 1rem); background:#295692`"
+      :style="`font-size: calc(${scale} * 1.3rem); background:#295692`"
       >
         <v-col cols="4">
           <div class="text-center py-1" style="border-bottom: 1px solid">
@@ -75,7 +75,7 @@
       </v-row>
       <v-row v-for="(value, key) in linesData" :key="key"
       class="valueRows py-1"
-      :style="`font-size: calc(${scale} * 3rem); font-weight: bold`"
+      :style="`font-size: calc(${scale} * 2.4rem); font-weight: bold`"
       >
         <v-col cols="4">
           <lable-card :station="key" :color="value[selectedLine[0]].color"/>

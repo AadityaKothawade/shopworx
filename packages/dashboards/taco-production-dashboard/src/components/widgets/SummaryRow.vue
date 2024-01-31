@@ -4,7 +4,7 @@
       <v-col cols="4">
         <v-flex class="text-center">
           <v-icon
-          size="60"
+          size="50"
           style="color: blue">
             mdi-target
           </v-icon>
@@ -14,7 +14,7 @@
       <v-col cols="4">
         <v-flex class="text-center">
           <v-icon
-          size="60"
+          size="50"
           style="color: green">
             mdi-check-circle
           </v-icon>
@@ -24,7 +24,7 @@
       <v-col cols="4">
         <v-flex class="text-center" :style="getGapClass(stationData)">
           <v-icon
-          size="60"
+          size="50"
           style="color: rgb(255, 106, 0)">
             mdi-delta
           </v-icon>
