@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+
+### Bug Fixes
+
+* valid strip in case missingserialno. ([194cabe](https://bitbucket.org/entrib/shopworx/commits/194cabe3ddd1959bfd6694a60f0e033d7a82baaa))
+
+
+
+
+
 ## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
 
 **Note:** Version bump only for package @shopworx/tread-rolling

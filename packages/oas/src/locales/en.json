@@ -164,7 +164,8 @@
     "alreadyProduced": "Data already entered.",
     "recordDeletionError": "Error while deleting record.",
     "timeError": "Total loss time should not be greater than 24 hours.",
-    "productNotFound": "Product not found."
+    "productNotFound": "Product not found.",
+    "ROLLBACK_QUANTITY_ERROR": "Please enter valid rollback quantity."
   },
   "fields": {
     "email": "Email",
@@ -308,6 +309,7 @@
     "concernList": "Concern List",
     "utmTesting": "UTM Testing",
     "altPhotoApp": "ALT Photo App",
+    "altImagePreviewApp": "ALT Image Preview App",
     "batteryPackModulelinking": "Battery Pack ModuleLinking",
     "batteryPackAssembly": "Battery Pack Assembly",
     "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
@@ -350,7 +352,8 @@
     "eolQualityGate": "EOL Quality Gate",
     "sop": "SOP View",
     "trayAssembly": "Tray Assembly",
-    "etchingMachine": "Etching Machine"
+    "etchingMachine": "Etching Machine",
+    "batteryPackDispatch": "Battery Pack Dispatch"
   },
   "account": {
     "account": "Account",

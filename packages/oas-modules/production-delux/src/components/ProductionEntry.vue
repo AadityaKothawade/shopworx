@@ -390,7 +390,7 @@
                 </div>
               </td>
             </tr>
-             <tr>
+            <tr>
               <td style="width: 300px;">
                 <div class="custom-font-size">
                   {{ $t('operatorName') }}
@@ -399,6 +399,18 @@
               <td style="width: 300px; margin-left: 20px;">
                 <div class="custom-font-size">
                   {{ item.operatorname }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('currentdate') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.postingdate }}
                 </div>
               </td>
             </tr>
@@ -533,7 +545,7 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapMutations('productiondelux', ['setPreviousGrindingRecord']),
-    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine', 'fetchProductionById', 'fetchMachine']),
+    ...mapActions('productiondelux', ['fetchProductionOrder', 'saveProduction', 'fetchProductionByDetails', 'updateRecord', 'createRejectionRecords', 'fetchNextMachine', 'fetchProductionById', 'fetchMachine', 'postSAPRecords']),
     async onQuantitySelected() {
       this.loading = true;
       if (this.isValidQrCode && Object.keys(this.selectedProductionOrder).length) {
@@ -574,6 +586,10 @@ export default {
     ) {
       if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
         this.loading = true;
+        const currentyear = new Date(this.serverTime).getFullYear();
+        const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+          ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+        const currentdate = new Date(this.serverTime).getDate();
         if (this.previousGrindingRecord.isrejectionentered === false) {
           let rejectionAdded = false;
           const findDataIndex = selectedRejectionList.findIndex((obj) => obj.rejectionQuantity === ''
@@ -584,6 +600,7 @@ export default {
           if (selectedRejectionList && selectedRejectionList.length) {
             const { machinename } = this.machineDetails;
             const updateRejection = [];
+            const postRecordsSAP = [];
             if (selectedRejectionList && selectedRejectionList.length) {
               for (let index = 0; index < selectedRejectionList.length; index += 1) {
                 const element = selectedRejectionList[index];
@@ -611,11 +628,31 @@ export default {
                   assetid: 10,
                 };
                 updateRejection.push(updateRejectionRecord);
+                const sapRejectionPayload = {
+                  postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
+                  frommaterial: this.previousGrindingRecord.materialnumber,
+                  fromplant: this.previousGrindingRecord.plant === null || undefined ? 0
+                    : this.previousGrindingRecord.plant,
+                  fromstoragelocation: this.previousGrindingRecord.storagelocation,
+                  frombatch: this.previousGrindingRecord.batchnumber,
+                  movementtype: '311',
+                  quantity: parseInt(element.rejectionQuantity, 10),
+                  tomaterial: this.previousGrindingRecord.materialnumber,
+                  toplant: this.previousGrindingRecord.plant === null || undefined ? 0
+                    : this.previousGrindingRecord.plant,
+                  tostoragelocation: element.selectedReason.storagelocation,
+                  tobatch: this.previousGrindingRecord.batchnumber,
+                };
+                postRecordsSAP.push(sapRejectionPayload);
               }
               if (updateRejection && updateRejection.length) {
                 const createRejection = await this.createRejectionRecords({ payload: updateRejection, elementName: 'rejected' });
                 if (createRejection) {
                   rejectionAdded = true;
+                  await this.postSAPRecords({
+                    data: postRecordsSAP,
+                    filetype: 'rejection',
+                  });
                 }
               }
             }
@@ -657,6 +694,7 @@ export default {
               materialdescription: this.previousGrindingRecord.materialdescription,
               storagelocation: this.previousGrindingRecord.storagelocation,
               operatorname: this.selectedOperator.operatorname,
+              postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
             });
             if (rejectionAdded) {
               listOfBarcodeData.push({
@@ -675,6 +713,7 @@ export default {
                 materialdescription: this.previousGrindingRecord.materialdescription,
                 storagelocation: this.previousGrindingRecord.storagelocation,
                 operatorname: this.selectedOperator.operatorname,
+                postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
               });
             }
           } else {
@@ -710,6 +749,9 @@ export default {
             balancequantity: producedQuantity,
             assetid: 10,
             operatorname: this.previousGrindingRecord.operatorname,
+            counter: this.previousGrindingRecord.counter,
+            activitynumber: this.previousGrindingRecord.activitynumber,
+            uom: this.previousGrindingRecord.uom,
           };
           if (machineData && Object.keys(machineData).length > 0) {
             if (machineData.machinename === 'Assembly') {

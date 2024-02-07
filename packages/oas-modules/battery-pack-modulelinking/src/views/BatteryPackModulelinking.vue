@@ -11,8 +11,8 @@
               <v-col cols="12">
                 <span><strong>{{ $t('modulebarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense v-model="modulebarcode"
-                @change="verifyBarcode()">
+                outlined dense v-model.trim="modulebarcode"
+                @change="checkAlreadyProcessed()">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
                 <pre><strong>{{ model }}</strong></pre>
@@ -110,6 +110,7 @@ export default {
       torqueMasterDataArr: {},
       torqueData: {},
       torqueAllData: [],
+      torqueNotOKAllData: [],
       noOfScrew: 0,
       successTorque: 0,
       errorTorque: 0,
@@ -126,6 +127,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -149,48 +151,52 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
+              const obj = {
+                ...this.cellScanningPlanDetails,
+                linename: this.linename,
+                machinename: this.machinename,
+                lineplanid: this.plan.lineplanid,
+                planid: this.plan.planid,
+                parametername: torqueKey,
+                mintorque: +mintorque,
+                maxtorque: +maxtorque,
+                value: data.peaktorque,
+                peakangle: data.peakangle,
+                cycleresult: data.cycleresult,
+                peaktorque: data.peaktorque,
+                torqueresult: data.torqueresult,
+                angleresult: data.angleresult,
+                cycletime: data.cycletime,
+                torquehighlimit: data.torquehighlimit,
+                torquelowlimit: data.torquelowlimit,
+                gunname: data.gunname,
+                modulename: this.packDetails.modulename,
+                barcode: this.modulebarcode,
+                packbarcode: this.packDetails.packbarcodestring,
+                modulebarcode: this.modulebarcode,
+                assetid: this.plan.assetid,
+                timestamp: new Date().getTime(),
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                torqueingtime: data.timestamp || new Date().valueOf(),
+              };
+              if (data.anglelowlimit) {
+                obj.anglelowlimit = data.anglelowlimit;
+              }
+              if (data.anglehighlimit) {
+                obj.anglehighlimit = data.anglehighlimit;
+              }
+              obj[torqueKey] = data.peaktorque;
               // TODO Add logic based in cycleresult, torqueresult, angleresult
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const obj = {
-                  ...this.cellScanningPlanDetails,
-                  linename: this.linename,
-                  machinename: this.machinename,
-                  lineplanid: this.plan.lineplanid,
-                  planid: this.plan.planid,
-                  parametername: torqueKey,
-                  mintorque: +mintorque,
-                  maxtorque: +maxtorque,
-                  value: data.peaktorque,
-                  peakangle: data.peakangle,
-                  cycleresult: data.cycleresult,
-                  peaktorque: data.peaktorque,
-                  torqueresult: data.torqueresult,
-                  angleresult: data.angleresult,
-                  cycletime: data.cycletime,
-                  torquehighlimit: data.torquehighlimit,
-                  torquelowlimit: data.torquelowlimit,
-                  gunname: data.gunname,
-                  modulename: this.packDetails.modulename,
-                  barcode: this.packDetails.packbarcodestring,
-                  assetid: this.plan.assetid,
-                  timestamp: new Date().getTime(),
-                  torquestatus: 'OK',
-                  operatorname: this.selectedOperator.operatorname,
-                  operatorcode: this.selectedOperator.operatorcode,
-                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
-                  torqueingtime: data.timestamp || new Date().valueOf(),
-                };
-                if (data.anglelowlimit) {
-                  obj.anglelowlimit = data.anglelowlimit;
-                }
-                if (data.anglehighlimit) {
-                  obj.anglehighlimit = data.anglehighlimit;
-                }
-                obj[torqueKey] = data.peaktorque;
+                obj.torquestatus = 'OK';
                 this.torqueAllData.push(obj);
               } else {
+                obj.torquestatus = 'NOTOK';
+                this.torqueNotOKAllData.push(obj);
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
             }
@@ -202,17 +208,38 @@ export default {
     }
   },
   computed: {
-    ...mapState('batteryPackModulelinking', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'packBarcode']),
+    ...mapState('user', ['me']),
+    ...mapState('batteryPackModulelinking', ['loading', 'planning', 'childpart', 'torque', 'sopImages', 'packBarcode',
+      'previousMachineStatus']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('batteryPackModulelinking', ['setLoading']),
     ...mapActions('batteryPackModulelinking', ['fetchInProgressPlanList', 'fetchChildPartData',
       'fetchTorqueData', 'saveBatteryPackAssemblyData', 'saveBulkRecords',
-      'fetchSOPLink', 'getImage', 'fetchPackBarcode']),
+      'fetchSOPLink', 'getImage', 'fetchPackBarcode',
+      'checkPreviousMachineStatus', 'checkBarcodeAlreadyProcessed']),
     skipClick() {
+    },
+    async checkAlreadyProcessed() {
+      if (!this.modulebarcode) {
+        return;
+      }
+      const res = await this.checkBarcodeAlreadyProcessed({
+        machinename: this.machinename,
+        modulebarcode: this.modulebarcode,
+      });
+      if (res && res.qualityresult) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Duplicate Modulebarcode',
+        });
+      } else {
+        this.verifyBarcode();
+      }
     },
     async verifyBarcode() {
       this.model = '';
@@ -226,7 +253,7 @@ export default {
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.barcode,
+          barcode: this.modulebarcode,
           startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
@@ -242,7 +269,7 @@ export default {
             this.cellScanningPlanDetails = result;
             this.model = this.cellScanningPlanDetails.model;
             this.cellScanningPlanDetails.machinename = this.machinename;
-            this.getModuleTorque();
+            await this.getModuleTorque();
           }
         } else {
           this.isPreviousMachineOk = '';
@@ -295,6 +322,9 @@ export default {
     async saveAllTorqueData() {
       if (this.torqueAllData.length) {
         await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      }
+      if (this.torqueNotOKAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueNotOKAllData, elementName: 'torquedata' });
       }
     },
     validateAllTorque() {
@@ -351,6 +381,7 @@ export default {
         this.modulebarcode = '';
         this.torqueData = {};
         this.torqueAllData = [];
+        this.torqueNotOKAllData = [];
         this.noOfScrew = 0;
         this.successTorque = 0;
         this.errorTorque = 0;
@@ -405,6 +436,13 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+        modulename: this.packDetails.modulename,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     async fetchSOPImages(plan = this.plan) {
       this.isLoad = true;

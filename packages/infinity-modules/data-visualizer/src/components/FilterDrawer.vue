@@ -36,6 +36,17 @@
             outlined
             :rules="dateToRules"
           ></v-text-field>
+          <v-select
+            dense
+            outlined
+            class="mt-1"
+            label="Shift"
+            v-model="selectedShift"
+            :items="shifts"
+            item-value="shift"
+            item-text="shift"
+            :loading="loading"
+          ></v-select>
           <div class="font-weight-medium">
             Parameters
           </div>
@@ -117,6 +128,7 @@ export default {
       search: '',
       dateFrom: null,
       dateTo: null,
+      selectedShift: '',
       selectedParameters: [],
       parameters: [],
       requiredParameters: [],
@@ -139,12 +151,14 @@ export default {
     ...mapState('dataVisualizer', [
       'elements',
       'fetching',
+      'shifts',
     ]),
     detaultElements() {
       return this.elements
         .map((e) => ({
           name: e.element.elementName,
           description: e.element.elementDescription,
+          visualizer: e.element.visualizer,
         })).filter((elements) => elements.visualizer === true)
         .sort();
     },
@@ -213,6 +227,7 @@ export default {
       ));
       const payload = {
         elementName: this.selectedElement,
+        shift: this.selectedShift,
         tags: [
           ...this.requiredParameters,
           ...this.selectedParameters,
@@ -224,6 +239,8 @@ export default {
         dateFrom: new Date(this.dateFrom).getTime(),
         dateTo: new Date(this.dateTo).getTime(),
       };
+      // if (this.selectedShift) {
+      // }
       this.$emit('on-fetch', payload);
     },
     exportData() {

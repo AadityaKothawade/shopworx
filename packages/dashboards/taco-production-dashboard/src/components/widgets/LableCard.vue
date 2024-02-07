@@ -1,17 +1,7 @@
 <template>
-  <div style="background: #283B52">
-    <v-row>
-      <v-col cols="7">
-        <v-flex class="text-center py-2">{{ station }}</v-flex>
-      </v-col>
-      <v-col cols="5">
-        <v-row class="py-2">
-          <v-flex class="text-center">{{ currentShift }}</v-flex>
-        </v-row>
-        <v-row class="py-2">
-          <v-flex class="text-center">Total</v-flex>
-        </v-row>
-      </v-col>
+  <div :style="getBGColors(color)">
+    <v-row class="py-3">
+      <v-flex class="text-center py-2">{{ station }}</v-flex>
     </v-row>
   </div>
 </template>
@@ -25,9 +15,20 @@ export default {
     station: {
       type: String,
     },
+    color: {
+      type: String,
+    },
   },
   computed: {
     ...mapState('tacoProductionDashboard', ['currentShift']),
+  },
+  methods: {
+    getBGColors(color) {
+      if (color) {
+        return { background: color, color: '#000' };
+      }
+      return { background: '#283B52' };
+    },
   },
 };
 </script>

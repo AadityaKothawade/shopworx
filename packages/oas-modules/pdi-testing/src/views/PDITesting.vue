@@ -1,105 +1,105 @@
 <template>
-<div>
-  <v-flex>
-    <template v-if="loading">
-      <v-progress-linear indeterminate></v-progress-linear>
-    </template>
-    <v-card v-if="!dialog">
-      <v-card-text>
-        <v-row>
-          <v-col cols="3" md="2" sm="4">
-            <span><strong>{{ $t('batteryPack') }}</strong></span>
-            <v-text-field class="v-text-width mr-3"
-              v-model="batterypackbarcode"
-              @change = 'getBatteryPack($event)'
-              outlined dense>
-            </v-text-field>
-            <span><strong>{{ $t('type') }}</strong></span>
-            <pre><strong>{{ model }}</strong></pre>
-            <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
-                  {{ $t('startNewCycle') }}
-                </v-btn>
-            <div class="mt-4" >
+  <div>
+    <v-flex>
+      <template v-if="loading">
+        <v-progress-linear indeterminate></v-progress-linear>
+      </template>
+      <v-card v-if="!dialog">
+        <v-card-text>
+          <v-row>
+            <v-col cols="3" md="2" sm="4">
+              <span><strong>{{ $t('batteryPack') }}</strong></span>
+              <v-text-field class="v-text-width mr-3"
+              v-model.trim="batterypackbarcode" @change='getBatteryPack($event)'
+                outlined dense>
+              </v-text-field>
+              <span><strong>{{ $t('type') }}</strong></span>
+              <pre><strong>{{ model }}</strong></pre>
+              <v-btn class="text-none mt-2" color="secondary" @click="startNewCycle()">
+                {{ $t('startNewCycle') }}
+              </v-btn>
+              <div class="mt-4">
                 <span><strong>{{ $t('printLabel') }}</strong></span>
-            </div>
+              </div>
               <v-btn :disabled="!batterypackbarcode"
               class="text-none mt-2" color="secondary" @click="printData">
                 {{ $t('print') }}
               </v-btn>
-          </v-col>
-          <v-col cols="12" md="10" sm="8" v-if="isNewPack">
-            <v-row class="mt-1">
-              <menu-button :items="moduleList" :selectedItem="selectedItem"
-              @handleStationClick="handleStationClick"></menu-button>
-            </v-row>
-            <v-row>
-              <CanTest class="pa-1 ma-1" v-if="selectedItem._id=='CAN_TEST'"
-              :canMasterData="canMasterData" :handleFileImport="handleFileImport"
-              :canmasterStatusMap="canmasterStatusMap"
-              :barcode="batterypackbarcode" :saveCANData="saveCANData"
-              :isEnableSave="isEnableSave"></CanTest>
-            </v-row>
-            <v-row>
-              <VisualCheck v-if="selectedItem._id=='VISUAL_CHECK'"
-              :saveVisualCheck="saveVisualCheck"
-              :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
-              :barcode="batterypackbarcode"></VisualCheck>
-            </v-row>
-            <v-row>
-              <CheckList v-if="selectedItem._id=='CHECK_LIST'"
-              :saveCheckList="saveCheckList" :key="selectedItem._id"
-              :indexRef='selectedItem.modulename'
-              :PDICheckListMaster="PDICheckListMaster"
-              :barcode="batterypackbarcode"></CheckList>
-            </v-row>
-            <v-row>
-              <NGTracker v-if="selectedItem._id=='NG_TRACKER'"
-              :indexRef='selectedItem.modulename'
-              :ngTrackers="ngTrackers"
-              :saveNGTracking="saveNGTracking"
-              :barcode="batterypackbarcode"></NGTracker>
-            </v-row>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-    <Dialog v-else
-      :title="$t('alert')"
-      :message="$t('inProgrssPlanningErrorMessage')"
-      :btnText="$t('okay')"
-      :dialog="dialog"></Dialog>
-  </v-flex>
-  <div v-show="false">
-    <v-card>
-      <table id="table">
-        <tr><td colspan="8">Date : {{ this.dateTime }}</td></tr>
-        <tr><td colspan="8">Model : {{ this.modelName }}</td></tr>
-        <tr><td colspan="8">PackBarcode : {{ this.batterypackbarcode }}</td></tr>
-        <tr>
-          <th>{{ $t('srno') }}</th>
-          <th>{{ $t('station') }}</th>
-          <th>{{ $t('checkPoint') }}</th>
-          <th>{{ $t('specification') }}</th>
-          <th>{{ $t('checkingMethod') }}</th>
-          <th>{{ $t('okng') }}</th>
-          <th>{{ $t('ngRemark') }}</th>
-          <th>{{ $t('reworkRemark') }}</th>
-        </tr>
-        <tr v-for="(item) in printCheckListData"
-          :key="item._id">
-          <td>{{ item.sequence }}</td>
-          <td>{{ item.machinename }}</td>
-          <td>{{ item.parametername }}</td>
-          <td>{{ item.parameterdescription }}</td>
-          <td>{{ item.checkingmethod }}</td>
-          <td>{{ item.status }}</td>
-          <td></td>
-          <td></td>
-        </tr>
-      </table>
-    </v-card>
+            </v-col>
+            <v-col cols="12" md="10" sm="8" v-if="isNewPack">
+              <v-row class="mt-1">
+                <menu-button :items="moduleList" :selectedItem="selectedItem"
+                  @handleStationClick="handleStationClick"></menu-button>
+              </v-row>
+              <v-row>
+                <CanTest class="pa-1 ma-1"
+                v-if="selectedItem._id == 'CAN_TEST'" :canMasterData="canMasterData"
+                  :handleFileImport="handleFileImport" :canmasterStatusMap="canmasterStatusMap"
+                  :barcode="batterypackbarcode"
+                  :saveCANData="saveCANData" :isEnableSave="isEnableSave"></CanTest>
+              </v-row>
+              <v-row>
+                <VisualCheck v-if="selectedItem._id == 'VISUAL_CHECK'"
+                  :saveVisualCheck="saveVisualCheck"
+                  :indexRef='selectedItem.modulename' :PDIVisualCheckMaster="PDIVisualCheckMaster"
+                  :barcode="batterypackbarcode" :isSubmitStatus="isSubmitStatus"></VisualCheck>
+              </v-row>
+              <v-row>
+                <CheckList v-if="selectedItem._id == 'CHECK_LIST'"
+                  :saveCheckList="saveCheckList" :key="selectedItem._id"
+                  :indexRef='selectedItem.modulename' :PDICheckListMaster="PDICheckListMaster"
+                  :barcode="batterypackbarcode"></CheckList>
+              </v-row>
+              <v-row>
+                <NGTracker v-if="selectedItem._id == 'NG_TRACKER'"
+                  :indexRef='selectedItem.modulename'
+                  :ngTrackers="ngTrackers"
+                  :saveNGTracking="saveNGTracking" :barcode="batterypackbarcode"></NGTracker>
+              </v-row>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
+      <Dialog v-else :title="$t('alert')"
+      :message="$t('inProgrssPlanningErrorMessage')" :btnText="$t('okay')"
+        :dialog="dialog"></Dialog>
+    </v-flex>
+    <div v-show="false">
+      <v-card>
+        <table id="table">
+          <tr>
+            <td colspan="8">Date : {{ this.dateTime }}</td>
+          </tr>
+          <tr>
+            <td colspan="8">Model : {{ this.modelName }}</td>
+          </tr>
+          <tr>
+            <td colspan="8">PackBarcode : {{ this.batterypackbarcode }}</td>
+          </tr>
+          <tr>
+            <th>{{ $t('srno') }}</th>
+            <th>{{ $t('station') }}</th>
+            <th>{{ $t('checkPoint') }}</th>
+            <th>{{ $t('specification') }}</th>
+            <th>{{ $t('checkingMethod') }}</th>
+            <th>{{ $t('okng') }}</th>
+            <th>{{ $t('ngRemark') }}</th>
+            <th>{{ $t('reworkRemark') }}</th>
+          </tr>
+          <tr v-for="(item) in printCheckListData" :key="item._id">
+            <td>{{ item.sequence }}</td>
+            <td>{{ item.machinename }}</td>
+            <td>{{ item.parametername }}</td>
+            <td>{{ item.parameterdescription }}</td>
+            <td>{{ item.checkingmethod }}</td>
+            <td>{{ item.status }}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+      </v-card>
+    </div>
   </div>
-</div>
 </template>
 
 <script>
@@ -168,6 +168,7 @@ export default {
       modelName: '',
       dateTime: '',
       isNewPack: false,
+      isSubmitStatus: false,
       tableStyle: `
       table {
         width: 100%;
@@ -190,6 +191,7 @@ export default {
     await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
     const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
     this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
@@ -200,12 +202,13 @@ export default {
     }
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('pdiTesting', ['loading', 'pdiCanMaster', 'pdiCheckListMaster', 'pdiVisualCheckMaster',
       'fileData', 'planning', 'pdiPrintSequenceMaster', 'pdiPrintElementMaster', 'previousMachineStatus']),
     ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
-    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData']),
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'getLoginUserNameID']),
     ...mapActions('pdiTesting', ['fetchPdiCanMasters', 'fetchPdiCheckMasters',
       'savePDICheckMaster', 'savePdiNGTrackingMasters',
       'postFileData', 'savePDICanRecordsData', 'fetchInProgressPlanList', 'fetchPdiPrintMaster',
@@ -225,6 +228,9 @@ export default {
       this.selectedItem = item;
     },
     getBatteryPack() {
+      if (!this.batterypackbarcode) {
+        return;
+      }
       this.checkAlreadyProcessed();
     },
     convertCSVtoJSON(input, uploadedFile, selectedCanId) {
@@ -239,8 +245,10 @@ export default {
         });
         this.validateAndUploadFileData(output, uploadedFile, selectedCanId, true);
       } else {
+        // This field is used for getting header on the defined row in CSV
+        const startRowInCSV = 0;
         const allLines = input.split('\n');
-        const lines = allLines.slice(2);
+        const lines = allLines.slice(startRowInCSV);
         const header = lines[0].split(',');
         const output = lines.slice(1).map((line) => {
           const fields = line.split(',');
@@ -262,6 +270,7 @@ export default {
     async saveVisualCheck(status) {
       const now = new Date().getTime();
       if (this.finalCANResult) {
+        this.isSubmitStatus = true;
         const payload = [];
         this.PDIVisualCheckMaster.forEach((value) => {
           let statusVal = value.remark;
@@ -442,17 +451,28 @@ export default {
         const uploadData = {};
         if (isPyro) {
           const currentRow = fileData[0];
-          const key = 'CH1';
-          const valKey = 'Pyro Switch';
-          uploadData[valKey] = {};
-          uploadData[valKey].value = currentRow[key];
-          uploadData[valKey].description = currentRow[key] === 1 ? 'Fault' : 'No Fault';
+          const psFileParam = [
+            { key: 'CH1', name: 'Pyro Switch' },
+            { key: 'CH2', name: 'HVIL' },
+            { key: 'CH3', name: 'Wire Pinch' },
+          ];
+          for (let i = 0; i < psFileParam.length; i += 1) {
+            const temp = psFileParam[i];
+            uploadData[temp.name] = {};
+            uploadData[temp.name].value = currentRow[temp.key];
+            uploadData[temp.name].description = currentRow[temp.key] === 1 ? 'Fault' : 'No Fault';
+          }
         } else {
+          const keys = {
+            name: 'Direction',
+            physicalValue: 'Timesteamp',
+            description: 'Name',
+          };
           for (let index = 0; index < fileData.length; index += 1) {
             const currentRow = fileData[index];
-            uploadData[currentRow.Name] = {};
-            uploadData[currentRow.Name].value = currentRow['Physical value'];
-            uploadData[currentRow.Name].description = currentRow.Description;
+            uploadData[currentRow[keys.name]] = {};
+            uploadData[currentRow[keys.name]].value = currentRow[keys.physicalValue];
+            uploadData[currentRow[keys.name]].description = currentRow[keys.description];
           }
         }
         const updatedCanMasterList = [];
@@ -529,52 +549,56 @@ export default {
       if (Object.keys(this.canResultObj).length) {
         this.finalCANResult = '';
         const now = new Date().getTime();
-        let isResultWritten = false;
         const totalCAN = Object.entries(this.canResultObj).length;
         let index = 0;
+        let isCanFailed = false;
         Object.entries(this.canResultObj).forEach(async (entry) => {
           const [key, value] = entry;
           const filePayload = value.fileData;
           const currentCans = this.canMasterData[key];
           const canStatusMap = this.canmasterStatusMap[key];
+          if (!isCanFailed && !canStatusMap) {
+            isCanFailed = true;
+          }
           index += 1;
           if (currentCans) {
             await this.postFileData({ filePayload });
             const tempCANResult = this.setCANParam(currentCans, canStatusMap);
             this.finalCANResult = canStatusMap ? 'OK' : 'NOTOK';
-            if (!isResultWritten && !tempCANResult.canresult) {
-              const canResultObj = [{
-                customer: this.previousMachineStatus.customer,
-                model: this.previousMachineStatus.model,
-                variant: this.previousMachineStatus.variant,
-                planid: this.plan.planid,
-                lineplanid: this.plan.lineplanid,
-                machinename: this.plan.machinename,
-                linename: this.plan.linename,
-                assetid: this.plan.assetid,
-                batterypackbarcode: this.batterypackbarcode,
-                packbarcode: this.getPackBarcode(this.batterypackbarcode),
-                qualityresult: this.finalCANResult,
-                timestamp: now,
-                operatorname: this.selectedOperator.operatorname,
-                operatorcode: this.selectedOperator.operatorcode,
-              }];
-              isResultWritten = true;
-              this.saveCANResult(canResultObj);
-            }
             const canParamList = tempCANResult.canparameters;
             await this.saveCANParameters(canParamList);
-            if (totalCAN === index && !isResultWritten) {
+            if (totalCAN === index && !isCanFailed) {
               const m = this.moduleList[1];
               this.selectedItem = m;
             }
           }
         });
+        // if CAN fail then write record in pditesting for qualityresult as notok
+        if (isCanFailed) {
+          this.endTime = new Date().valueOf();
+          const duration = this.endTime - this.startTime;
+          const canResultObj = [{
+            starttime: this.startTime,
+            endtime: this.endTime,
+            duration,
+            customer: this.previousMachineStatus.customer,
+            model: this.previousMachineStatus.model,
+            variant: this.previousMachineStatus.variant,
+            planid: this.plan.planid,
+            lineplanid: this.plan.lineplanid,
+            machinename: this.plan.machinename,
+            linename: this.plan.linename,
+            assetid: this.plan.assetid,
+            batterypackbarcode: this.batterypackbarcode,
+            packbarcode: this.packbarcode,
+            qualityresult: 'NOTOK',
+            timestamp: now,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
+          }];
+          this.saveCANResult(canResultObj);
+        }
       }
-    },
-    getPackBarcode(batteryPackBarCode = '') {
-      const size = -this.packbarcodeSize || -6;
-      return batteryPackBarCode.slice(size);
     },
     setCANParam(value, canStatusMap) {
       const payloadList = [];
@@ -590,7 +614,7 @@ export default {
           assetid: this.plan.assetid,
           linename: this.plan.linename,
           batterypackbarcode: this.batterypackbarcode,
-          packbarcode: this.getPackBarcode(this.batterypackbarcode),
+          packbarcode: this.packbarcode,
           parametername: item.parameternname,
           parametervalue: item.actualvalue,
           parameterstringvalue: item.parameterstringvalue,
@@ -680,7 +704,7 @@ export default {
           elementname: _key,
           batterypackbarcode: this.batterypackbarcode,
           startdate: getStartDate(new Date().valueOf(), this.dayThreshold || 10),
-          packbarcode: this.getPackBarcode(this.batterypackbarcode),
+          packbarcode: this.packbarcode,
         });
         tempCount += 1;
         if (recode) {
@@ -752,6 +776,9 @@ export default {
     },
     async verifyBarcode() {
       this.model = '';
+      this.packbarcode = '';
+      this.isSubmitStatus = false;
+      this.finalCANResult = '';
       this.startTime = new Date().valueOf();
       const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
@@ -770,6 +797,7 @@ export default {
         this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
         await this.fetchMaster(this.previousMachineStatus.model);
         this.model = this.previousMachineStatus.model;
+        this.packbarcode = this.previousMachineStatus.packbarcode;
         this.isNewPack = true;
       } else {
         this.isPreviousMachineOk = '';

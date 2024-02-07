@@ -63,36 +63,43 @@ export default {
       console.log('Connect');
     });
     this.socket.on('update_ocvmanualcellsorting', (data) => {
-      if (data.status === 'disconnected') {
-        this.isConnectedToDevice = false;
-        console.log('Please check the V/IR Tester device connected to system or not!!!');
-        return;
-      }
-      this.isConnectedToDevice = true;
-      if (this.cellSortingList[this.currentIndex].cellbarcode
-      && this.cellSortingList[this.currentIndex]) {
-        this.cellSortingList[this.currentIndex].voltage = data.voltage;
-        this.cellSortingList[this.currentIndex].resistance = data.resistance;
-        this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
-        this.cellSortingList[this.currentIndex].judgementresult = Constants.NOTOK;
-        for (let i = 0; i < this.cellGear.length; i += 1) {
-          const obj = this.cellGear[i];
-          this.cellSortingList[this.currentIndex].assetid = obj.assetid;
-          this.cellSortingList[this.currentIndex].linename = this.linename;
-          this.cellSortingList[this.currentIndex].machinename = this.machinename;
-          this.cellSortingList[this.currentIndex].operatorname = this.selectedOperator.operatorname;
-          this.cellSortingList[this.currentIndex].operatorcode = this.selectedOperator.operatorcode;
-          if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
-            this.cellSortingList[this.currentIndex].gear = obj.gear;
-            this.cellSortingList[this.currentIndex].isValidVoltage = true;
-            this.cellSortingList[this.currentIndex].judgementresult = Constants.OK;
-            this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
-            this.isSaveEnabled = false;
-            this.scannedBarcode = '';
-            break;
-          }
+      if (data.linename === this.linename && data.machinename === this.machinename) {
+        if (data.status === 'disconnected') {
+          this.isConnectedToDevice = false;
+          console.log('Please check the V/IR Tester device connected to system or not!!!');
+          return;
         }
-        this.currentIndex += 1;
+        this.isConnectedToDevice = true;
+        if (this.cellSortingList[this.currentIndex].cellbarcode
+        && this.cellSortingList[this.currentIndex]) {
+          this.cellSortingList[this.currentIndex].voltage = data.voltage;
+          this.cellSortingList[this.currentIndex].resistance = data.resistance;
+          this.cellSortingList[this.currentIndex].timestamp = data.timestamp;
+          this.cellSortingList[this.currentIndex].judgementresult = Constants.NOTOK;
+          for (let i = 0; i < this.cellGear.length; i += 1) {
+            const obj = this.cellGear[i];
+            this.cellSortingList[this.currentIndex].assetid = obj.assetid;
+            this.cellSortingList[this.currentIndex].linename = this.linename;
+            this.cellSortingList[this.currentIndex].machinename = this.machinename;
+            const operatorDetail = {
+              operatorname: this.selectedOperator.operatorname,
+              operatorcode: this.selectedOperator.operatorcode,
+            };
+            this.cellSortingList[this.currentIndex] = {
+              ...this.cellSortingList[this.currentIndex], ...operatorDetail,
+            };
+            if (data.voltage > obj.minvoltage && data.voltage <= obj.maxvoltage) {
+              this.cellSortingList[this.currentIndex].gear = obj.gear;
+              this.cellSortingList[this.currentIndex].isValidVoltage = true;
+              this.cellSortingList[this.currentIndex].judgementresult = Constants.OK;
+              this.cellSortingList[this.currentIndex].gearrange = ''.concat(obj.minvoltage.toString(), ' ~ ', obj.maxvoltage.toString());
+              this.isSaveEnabled = false;
+              this.scannedBarcode = '';
+              break;
+            }
+          }
+          this.currentIndex += 1;
+        }
       }
     });
     await this.fetchCellGear({ machinename: this.machinename });

@@ -37,7 +37,7 @@
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <span class="headline font-weight-medium">
-        {{ now }} | {{currentShift}}
+        {{ now }}
       </span>
     </v-app-bar>
   </div>
@@ -73,7 +73,7 @@ export default {
   async created() {
     await this.getServerTime();
     if (this.currentTime) {
-      this.now = formatDate(this.currentTime, 'HH:mm');
+      this.now = formatDate(this.currentTime, 'dd MMM,yyyy HH:mm');
     }
   },
   async mounted() {
@@ -89,7 +89,7 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('user', ['activeSite']),
-    ...mapState('tacoProductionDashboard', ['currentTime', 'currentShift']),
+    ...mapState('tacoProductionDashboard', ['currentTime']),
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
@@ -113,7 +113,7 @@ export default {
   },
   watch: {
     currentTime(val) {
-      this.now = formatDate(val, 'HH:mm');
+      this.now = formatDate(val, 'dd MMM,yyyy HH:mm');
     },
     isFullscreen() {
       this.onResize();

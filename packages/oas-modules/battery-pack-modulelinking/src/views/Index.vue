@@ -2,7 +2,7 @@
   <v-container fluid>
     <portal to="app-header">
       <template>
-        {{$t('batteryPackModulelinking')}}
+        {{$t('batteryPackAssemblyModuleLinking')}}
       </template>
     </portal>
     <v-fade-transition mode="out-in">

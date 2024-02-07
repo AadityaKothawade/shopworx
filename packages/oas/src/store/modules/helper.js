@@ -146,6 +146,7 @@ export default ({
             packbarcodestring,
             model,
             moduledescription,
+            modulename,
             trial,
             stagedescription,
             vendorname,
@@ -160,6 +161,7 @@ export default ({
             companycode,
             packbarcodestring,
             packbarcode: packbarcodestring,
+            modulename,
             model,
             moduledescription,
             trial,
@@ -175,6 +177,11 @@ export default ({
       }
       return false;
     },
+    getLoginUserNameID: async (_, user) => {
+      const { id, firstname, lastname } = user;
+      const fullName = `${firstname} ${lastname}`;
+      return { userid: id, username: fullName };
+    },
     getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
       const { currentLocale } = state;
       await dispatch('webApp/getAppSchema', appId, { root: true });
@@ -182,6 +189,19 @@ export default ({
       if (overrideLabel) {
         i18n.mergeLocaleMessage(currentLocale, overrideLabel);
       }
+    },
+    sendBarcodeScanEvent: async (_, { payload, socketEventName }) => {
+      let result = false;
+      try {
+        const functionName = socketEventName;
+        const { status } = await ElementService.postSocket(functionName, payload);
+        if (status === 200) {
+          result = true;
+        }
+      } catch (ex) {
+        result = false;
+      }
+      return result;
     },
   },
   getters: {

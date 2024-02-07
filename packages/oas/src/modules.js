@@ -26,6 +26,7 @@ import ALTTesting from '@shopworx/alt-testing';
 import ConcernList from '@shopworx/concern-list';
 import UTMTesting from '@shopworx/utm-testing';
 import ALTPhotoApp from '@shopworx/alt-photo-app';
+import ALTImagePreviewApp from '@shopworx/alt-image-preview-app';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
 import BatteryModuleAssembly from '@shopworx/battery-module-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
@@ -45,6 +46,7 @@ import ReprintingDelux from '@shopworx/reprinting-delux';
 import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
+import BatteryPackDispatch from '../../oas-modules/battery-pack-dispatch';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -223,7 +225,19 @@ Vue.use(ALTPhotoApp, {
   i18n,
 });
 
+Vue.use(ALTImagePreviewApp, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(BatteryPackAssembly, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryPackDispatch, {
   router,
   store,
   i18n,

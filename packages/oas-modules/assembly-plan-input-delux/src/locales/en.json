@@ -21,5 +21,8 @@
   "operatorName": "Operator Name",
   "quantity": "Quantity",
   "partNumber": "Part Number",
-  "fgDescription": "Catelog Number"
+  "fgDescription": "Catelog Number",
+  "afterMarket": "After Market",
+  "rollback": "Rollback Material",
+  "currentdate": "Date"
 }

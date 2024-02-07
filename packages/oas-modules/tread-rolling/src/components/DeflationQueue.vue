@@ -63,8 +63,8 @@ export default {
       search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -78,18 +78,8 @@ export default {
           sortable: false,
         },
         {
-          text: 'PID',
-          value: 'partnumber',
-          sortable: false,
-        },
-        {
           text: 'PID DESCRIPTION',
           value: 'partname',
-          sortable: false,
-        },
-        {
-          text: 'COMPOUND TYPE',
-          value: 'compoundtype',
           sortable: false,
         },
         {
@@ -110,8 +100,18 @@ export default {
           align: 'right',
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'PID',
+          value: 'partnumber',
+          sortable: false,
+        },
+        {
+          text: 'COMPOUND TYPE',
+          value: 'compoundtype',
+          sortable: false,
+        },
+        {
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],
