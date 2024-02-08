@@ -252,6 +252,18 @@
               </div>
             </td>
           </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
+              </div>
+            </td>
+          </tr>
         </table>
         <table v-if="machineDetails.machinename === 'Packaging'">
           <th></th>
@@ -324,6 +336,18 @@
             <td style="width: 300px; margin-left: 10px;">
               <div class="custom-font-size">
                 {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
               </div>
             </td>
           </tr>
@@ -426,12 +450,6 @@ export default {
         {
           text: 'Material No',
           value: 'materialnumber',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'Material Description',
-          value: 'materialdescription',
           sortable: false,
           width: '15%',
         },
@@ -594,6 +612,9 @@ export default {
       const listOfBarcodeData = [];
       this.selectedProductionOrder = this.sapproductionorderdata[index];
       console.log('this.selectedProductionOrder', this.selectedProductionOrder);
+      const currentdate = this.selectedProductionOrder.date.toString().substring(6, 8);
+      const currentmonth = this.selectedProductionOrder.date.toString().substring(4, 6);
+      const currentyear = this.selectedProductionOrder.date.toString().substring(0, 4);
       if (this.machineDetails.machinename !== 'Packaging') {
         listOfBarcodeData.push({
           binbarcode: this.selectedProductionOrder.semifinishedbarcode,
@@ -612,6 +633,7 @@ export default {
           storagelocation: this.selectedProductionOrder.storagelocation,
           binnumber: this.selectedProductionOrder.binnumber,
           operatorname: this.selectedProductionOrder.operatorname,
+          currentdate: `${currentdate}-${currentmonth}-${currentyear}`,
         });
       } else {
         listOfBarcodeData.push({
@@ -621,6 +643,7 @@ export default {
           fgquantity: this.selectedProductionOrder.fgquantity,
           producedquantity: parseInt(this.selectedProductionOrder.producedquantity, 10),
           fgdescription: this.selectedProductionOrder.fgdescription,
+          currentdate: `${currentdate}-${currentmonth}-${currentyear}`,
         });
       }
       // console.log('selected', this.selectedProductionOrder);
