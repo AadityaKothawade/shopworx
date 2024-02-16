@@ -17,12 +17,12 @@ export default ({
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
       commit('setMachineDetails', null);
-      const { selectedSubAsset } = rootState.helper;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=machinename=="${selectedSubAsset}"`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"`,
         },
         { root: true },
       );
@@ -32,14 +32,15 @@ export default ({
       }
       return false;
     },
-    fetchProductionByDetails: async ({ dispatch }, {
+    fetchProductionByDetails: async ({ dispatch, rootState }, {
       productionorderno, fgcode, stagename,
     }) => {
+      const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26stagename=="${stagename}"`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26stagename=="${stagename}"`,
         },
         { root: true },
       );
@@ -48,14 +49,15 @@ export default ({
       }
       return [];
     },
-    fetchPackingDetails: async ({ dispatch }, {
+    fetchPackingDetails: async ({ dispatch, rootState }, {
       productionorderno, fgcode, stagename,
     }) => {
+      const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -92,14 +94,15 @@ export default ({
       }
       return {};
     },
-    fetchPackingDetailsByBatchcode: async ({ dispatch }, {
+    fetchPackingDetailsByBatchcode: async ({ dispatch, rootState }, {
       productionorderno, fgcode, stagename, batchcode,
     }) => {
+      const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'assemblyproduction',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
