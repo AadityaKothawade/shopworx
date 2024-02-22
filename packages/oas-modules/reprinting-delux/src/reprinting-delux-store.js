@@ -20,12 +20,12 @@ export default ({
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
       commit('setMachineDetails', null);
-      const { selectedSubAsset } = rootState.helper;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=machinename=="${selectedSubAsset}"`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"`,
         },
         { root: true },
       );
@@ -63,10 +63,10 @@ export default ({
       let [start, end] = state.dateRange;
       start = +start.split('-').join('');
       end = +end.split('-').join('');
-      const { selectedSubAsset } = rootState.helper;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
       let element = '';
       if (!query) {
-        query = `?query=date>=${start}%26%26date<=${end}%26%26stagename=="${selectedSubAsset}"%26%26producedquantity > 0&sortquery=productionorderno==1`;
+        query = `?query=date>=${start}%26%26date<=${end}%26%26stagename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"%26%26producedquantity > 0&sortquery=productionorderno==1`;
       }
       if (selectedSubAsset === 'Packaging') {
         element = 'assemblyproduction';
@@ -121,12 +121,12 @@ export default ({
       commit('setPlans', []);
       // TODO - default date selection, date format, query
       // const { dateRange } = state;
-      const { selectedSubAsset } = rootState.helper;
+      const { selectedAsset, selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${selectedSubAsset}"%26%26producedquantity > 0&sortquery=productionorderno==1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"%26%26producedquantity > 0&sortquery=productionorderno==1`,
         },
         { root: true },
       );

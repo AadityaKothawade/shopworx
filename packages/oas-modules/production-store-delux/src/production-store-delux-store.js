@@ -20,12 +20,12 @@ export default ({
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
       commit('setMachineDetails', null);
-      const { selectedSubAsset } = rootState.helper;
+      const { assetKey, selectedAsset, selectedSubAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=machinename=="${selectedSubAsset}"`,
+          query: `?query=machinename=="${selectedSubAsset}"%26%26${assetKey}=="${selectedAsset}"`,
         },
         { root: true },
       );

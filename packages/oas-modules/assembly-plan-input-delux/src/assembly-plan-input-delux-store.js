@@ -141,7 +141,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=${assetKey}=="${selectedAsset}"stagename=="Assembly"&sortquery=createdTimestamp==-1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
