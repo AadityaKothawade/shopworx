@@ -198,6 +198,8 @@ export default {
         const machineCount = machinedetails.length;
         const totalStdCycletime = machinedetails.reduce((acc, cur) => {
           acc += (+cur.stdcycletime * 1000);
+          cur.activecavity = +cur.activecavity;
+          cur.delaytime = +cur.delaytime;
           return acc;
         }, 0);
         let ctAvg = 0;
@@ -419,12 +421,14 @@ export default {
                 stdcycletime,
                 linename,
                 delaytime,
+                cavity,
               } = part;
               planDetails.machinedetails.push({
                 machinename,
                 stdcycletime,
                 linename,
                 delaytime,
+                activecavity: cavity,
               });
             });
 
