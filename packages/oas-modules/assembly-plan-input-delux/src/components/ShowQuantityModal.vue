@@ -278,7 +278,7 @@ export default {
   //   },
   // },
   methods: {
-    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial']),
+    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial', 'fetchBarcodeLocation']),
     submitQuantity() {
       // if (this.selectedProductionData.batchtype === 'SB') {
       //   for (let index = 0; index < this.binQuantity; index += 1) {
@@ -406,6 +406,35 @@ export default {
     closeDialog() {
       this.$emit('close-popup', this.dialogVisible);
       this.dialogVisible = false;
+    },
+  },
+  watch: {
+    async selectedFGCode() {
+      if (this.selectedFGCode !== null) {
+        const barcodeLoc = await this.fetchBarcodeLocation();
+        const displayRecords = [...this.allDisplayRecords];
+        displayRecords.forEach((element) => {
+          const replaceChar = element.batchcode.barcode.charAt(2);
+          const afterMarketCode = barcodeLoc.aftermarket;
+          element.batchcode.barcode = element.batchcode.barcode
+            .replace(replaceChar, afterMarketCode);
+        });
+        this.allDisplayRecords = displayRecords;
+      }
+    },
+    async aftermarket() {
+      if (!this.aftermarket) {
+        const barcodeLoc = await this.fetchBarcodeLocation();
+        const displayRecords = [...this.allDisplayRecords];
+        displayRecords.forEach((element) => {
+          const replaceChar = element.batchcode.barcode.charAt(2);
+          const afterMarketCode = barcodeLoc.code;
+          element.batchcode.barcode = element.batchcode.barcode
+            .replace(replaceChar, afterMarketCode);
+        });
+        this.allDisplayRecords = displayRecords;
+        this.selectedFGCode = null;
+      }
     },
   },
 };
