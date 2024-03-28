@@ -4,7 +4,7 @@ import { set } from '@shopworx/services/util/store.helper';
 
 export default ({
   state: {
-    appSchema: null,
+    appSchema: [],
     overrideLabel: null,
     activeAppId: null,
     config: {

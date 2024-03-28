@@ -23,6 +23,7 @@
     "binbarcode": "Bin Barcode",
     "operatorName": "Operator Name",
     "print": "Print",
-    "searchbyproductionorder": "By Production Order No "
+    "searchbyproductionorder": "By Production Order No ",
+    "currentdate": "Date"
   }
 }
