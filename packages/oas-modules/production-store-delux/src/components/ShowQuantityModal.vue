@@ -47,6 +47,8 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 export default {
   data() {
     return {
@@ -68,6 +70,7 @@ export default {
     assemblyChecked: Boolean,
   },
   methods: {
+    ...mapActions('productionstore', ['fetchLatestAssemblyRecord']),
     async submitQuantity() {
       if (await this.$root.$confirm.open(
         `${this.selectedProductionData.materialdescription} Material`,
@@ -77,15 +80,20 @@ export default {
         this.dialogVisible = false;
       }
     },
-    openDialog() {
+    async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {
-        this.availableQuantity = parseInt(this.selectedProductionData.requirementquantity, 10);
+        // const findAssemblyRecords = await this.fetchLatestAssemblyRecord(
+        //   this.selectedProductionData
+        //     .productionorderno,
+        // );
+        // console.log('findAssemblyRecords', findAssemblyRecords);
+        this.availableQuantity = parseFloat(this.selectedProductionData.requirementquantity);
         if (this.selectedProductionData.balancequantity === 0
           || this.selectedProductionData.balancequantity === undefined
           || this.selectedProductionData.balancequantity === null) {
-          this.balanceQuantity = parseInt(this.selectedProductionData.requirementquantity, 10);
+          this.balanceQuantity = parseFloat(this.selectedProductionData.requirementquantity);
         } else {
-          this.balanceQuantity = parseInt(this.selectedProductionData.balancequantity, 10);
+          this.balanceQuantity = parseFloat(this.selectedProductionData.balancequantity);
         }
         if (this.binQuantity !== 1) {
           this.validForm();
@@ -100,16 +108,16 @@ export default {
     },
     validForm() {
       const totalmaterialissued = this.listofbins.reduce((total, item1) => total
-        + parseInt(item1.materialIssuedQuantity, 10), 0);
+        + parseFloat(item1.materialIssuedQuantity), 0);
       const nonzerovalues = this.listofbins.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-      if (totalmaterialissued <= this.balanceQuantity && nonzerovalues < 0) {
+      if (totalmaterialissued <= parseFloat(this.balanceQuantity) && nonzerovalues < 0) {
         this.submitted = false;
         this.alert.show = false;
       } else {
         this.submitted = true;
         this.alert = {
           show: true,
-          text: `Sum of bin quantity should be less than total quantity ${this.balanceQuantity}.`,
+          text: `Sum of bin quantity should be less than total quantity ${parseFloat(this.balanceQuantity)}.`,
           type: 'info',
         };
       }
@@ -125,9 +133,9 @@ export default {
           if (end === 1) {
             const obj = {
               id: i,
-              materialIssuedQuantity: parseInt(this.selectedProductionData.balancequantity
-                !== undefined ? this.selectedProductionData.balancequantity
-                : this.selectedProductionData.requirementquantity, 10),
+              materialIssuedQuantity: parseFloat(this.selectedProductionData.balancequantity
+                !== undefined ? parseFloat(this.selectedProductionData.balancequantity)
+                : parseFloat(this.selectedProductionData.requirementquantity)),
             };
             range.push(obj);
           } else {

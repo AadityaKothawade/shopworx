@@ -284,11 +284,12 @@ export default {
       //   for (let index = 0; index < this.binQuantity; index += 1) {
       //     this.generatedbatchcode.push(this.batchcode);
       //   }
-      //   this.$emit('quantity-selected', parseInt(this.outQuantity, 10),
+      //   this.$emit('quantity-selected', parseFloat(this.outQuantity, 10),
       //  this.generatedbatchcode, null,
       //     this.selectedProductionData.batchtype, null);
       //   this.dialogVisible = false;
       // } else {
+      this.submitted = true;
       this.$emit('quantity-selected', this.allGenratedMBData, this.selectedProductionData.batchtype,
         this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData);
       this.dialogVisible = false;
@@ -307,7 +308,7 @@ export default {
         if (end === 1) {
           const obj = {
             id: i,
-            materialIssuedQuantity: parseInt(item.updatedQuantity
+            materialIssuedQuantity: parseFloat(item.updatedQuantity
               !== undefined ? item.updatedQuantity
               : item.updatedQuantity, 10),
           };
@@ -324,12 +325,12 @@ export default {
       this.validateBatch(item, index);
     },
     validateBatch(item, index) {
-      if (parseInt(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0) {
-        if (parseInt(item.updatedQuantity, 10) <= parseInt(item.sumScanned, 10)) {
+      if (parseFloat(item.updatedQuantity, 10) > 0 && parseInt(item.binQuantity, 10) > 0) {
+        if (parseFloat(item.updatedQuantity, 10) <= parseFloat(item.sumScanned, 10)) {
           const totalmaterialissued = this.listOfPallets.reduce((total, item1) => total
-            + parseInt(item1.materialIssuedQuantity, 10), 0);
+            + parseFloat(item1.materialIssuedQuantity, 10), 0);
           const nonzerovalues = this.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-          if (totalmaterialissued === parseInt(item.updatedQuantity, 10) && nonzerovalues < 0) {
+          if (totalmaterialissued === parseFloat(item.updatedQuantity, 10) && nonzerovalues < 0) {
             this.allDisplayRecords[index].listOfPallets = this.listOfPallets;
             this.submitted = false;
             this.alert.show = false;
@@ -376,9 +377,9 @@ export default {
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
             if (parseInt(currentValue.binQuantity, 10) > 0) {
               const product = currentValue.listOfPallets.reduce((total, item1) => total
-              + parseInt(item1.materialIssuedQuantity, 10), 0);
+              + parseFloat(item1.materialIssuedQuantity, 10), 0);
               const nonzerovalues = currentValue.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-              if (product === parseInt(currentValue.updatedQuantity, 10) && nonzerovalues < 0) {
+              if (product === parseFloat(currentValue.updatedQuantity, 10) && nonzerovalues < 0) {
                 return accumulator + product;
               }
             }

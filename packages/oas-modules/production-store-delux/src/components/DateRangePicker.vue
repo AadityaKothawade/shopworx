@@ -66,7 +66,7 @@ export default {
     this.dates = this.dateRange;
   },
   computed: {
-    ...mapState('productionstore', ['dateRange']),
+    ...mapState('productionstore', ['dateRange', 'plans']),
     ...mapGetters('helper', ['locale']),
     dateRangeText() {
       return this.dates.join(` ${this.$t('to')} `);
@@ -75,6 +75,37 @@ export default {
   methods: {
     ...mapMutations('productionstore', ['setDateRange']),
     ...mapActions('productionstore', ['fetchPlans']),
+    getFilteredData(arrayData) {
+      // Find the minimum reservation date for each productionorderno and reservation number
+      const minReservationObject = {};
+      arrayData.forEach((obj) => {
+        const key = `${obj.productionorderno}_${obj.reservationnumber}`;
+        if (!(key in minReservationObject) || (obj.reservationdate < minReservationObject[key]
+          .reservationdate && obj.balancequantity > 0)) {
+          minReservationObject[key] = obj;
+        }
+      });
+      // Mark objects as disabled based on minimum reservation date and balance quantity
+      arrayData.forEach((obj) => {
+        const key = `${obj.productionorderno}_${obj.reservationnumber}`;
+        obj.isDisabled = obj !== minReservationObject[key] || obj.planstatus === 'complete';
+      });
+      // Find the next minimum reservation date among the remaining objects
+      // with non-zero balance quantity
+      let minreservationdate = new Date('9999-12-31');
+      let nextMinReservationObject = null;
+      Object.values(minReservationObject).forEach((obj) => {
+        if (obj.balancequantity > 0 && new Date(obj.reservationdate) < minreservationdate) {
+          minreservationdate = new Date(obj.reservationdate);
+          nextMinReservationObject = obj;
+        }
+      });
+      // If the next minimum reservation object is found, mark it as not disabled
+      if (nextMinReservationObject) {
+        nextMinReservationObject.isDisabled = false;
+      }
+      return arrayData;
+    },
     async saveDateRange() {
       if (this.dates && this.dates.length === 2) {
         let [start, end] = this.dates;
@@ -88,6 +119,10 @@ export default {
         const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
         if (machineDetails.machinename === 'Store') {
           await this.fetchPlans();
+          if (this.plans && this.plans.length) {
+            const getUpdatedData = this.getFilteredData(this.plans);
+            this.plans = getUpdatedData;
+          }
           this.$emit('setPlanslist');
         }
       }

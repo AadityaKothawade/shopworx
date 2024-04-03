@@ -65,15 +65,21 @@ export default ({
       return false;
     },
     // TODO - Remove below function (Single fetch plan function can be used with query)
-    fetchPlans: async ({ state, dispatch, commit }, query) => {
+    fetchPlans: async ({
+      state,
+      rootState,
+      dispatch,
+      commit,
+    }, query) => {
       commit('setPlans', []);
       // TODO - default date selection, date format, query
       // const { dateRange } = state;
+      const { assetKey, selectedAsset } = rootState.helper;
       let [start, end] = state.dateRange;
       start = +start.split('-').join('');
       end = +end.split('-').join('');
       if (!query) {
-        query = `?query=scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=productionorderno==1`;
+        query = `?query=${assetKey}=="${selectedAsset}"%26%26scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=productionorderno==1`;
       }
       const records = await dispatch(
         'element/getRecords',
@@ -116,6 +122,22 @@ export default ({
         return records;
       }
       return [];
+    },
+    fetchLatestAssemblyRecord: async ({ rootState, dispatch }, productionorderno) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'assemblyproduction',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Packaging"%26%26productionorderno=="${productionorderno}"%26%26storagelocation!="9999"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records && records.length) {
+        return records[0];
+      }
+      return false;
     },
   },
 });

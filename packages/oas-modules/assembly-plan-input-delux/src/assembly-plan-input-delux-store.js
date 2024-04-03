@@ -7,12 +7,15 @@ export default ({
     plans: [],
     machineDetails: [],
     lastRefreshedAt: null,
+    dateRange: [new Date(new Date().getTime() - (7 * 24 * 3600000)).toISOString().substr(0, 10),
+      new Date().toISOString().substr(0, 10)],
   },
   mutations: {
     setDefectReasons: set('defectReasons'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setMachineDetails: set('machineDetails'),
     setPlans: set('plans'),
+    setDateRange: set('dateRange'),
   },
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
@@ -134,14 +137,22 @@ export default ({
       );
       return putParameter;
     },
-    fetchPlans: async ({ dispatch, rootState, commit }) => {
+    fetchPlans: async ({
+      state,
+      dispatch,
+      rootState,
+      commit,
+    }) => {
       commit('setPlans', []);
       const { assetKey, selectedAsset } = rootState.helper;
+      let [start, end] = state.dateRange;
+      start = +start.split('-').join('');
+      end = +end.split('-').join('');
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"%26%26scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -151,9 +162,9 @@ export default ({
           const {
             productionorderno,
             fgcode,
-            // producedfgquantity,
+            producedfgquantity,
             // rejectedfgquantity,
-            // balancefgquantity,
+            balancefgquantity,
             batchtype,
           } = item;
           const key = `${productionorderno}-${batchtype}-${fgcode}`;
@@ -161,10 +172,10 @@ export default ({
             // If the combination already exists, add the quantity to the existing sum
             // uniqueArray[key].rejectedfgquantity = uniqueArray[key].rejectedfgquantity !== 0
             //   ? parseInt(rejectedfgquantity, 10) : 0;
-            // uniqueArray[key].producedfgquantity = uniqueArray[key].producedfgquantity !== 0
-            //   ? parseInt(producedfgquantity, 10) : 0;
-            // uniqueArray[key].balancefgquantity = uniqueArray[key].balancefgquantity !== 0
-            //   ? parseInt(balancefgquantity, 10) : 0;
+            uniqueArray[key].producedfgquantity = producedfgquantity !== 0
+              ? parseFloat(producedfgquantity, 10) : 0;
+            uniqueArray[key].balancefgquantity = balancefgquantity !== 0
+              ? parseFloat(balancefgquantity, 10) : 0;
           } else {
             // If it's a new combination, create a new entry
             uniqueArray[key] = {
@@ -176,9 +187,10 @@ export default ({
         });
         // Convert the object values to an array to get the desired result
         const uniqueArrayResult = Object.values(uniqueArray);
+        const filteredList = uniqueArrayResult.filter((obj) => obj.balancefgquantity > 0);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
-        commit('setPlans', uniqueArrayResult);
-        return uniqueArrayResult;
+        commit('setPlans', filteredList);
+        return filteredList;
       }
       return false;
     },

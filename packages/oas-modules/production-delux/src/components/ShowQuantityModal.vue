@@ -129,8 +129,8 @@ export default {
       const findEmptyField = this.reasonsList.findIndex((obj) => obj.selectedReason === null || obj.rejectionQuantity === '');
       if (findEmptyField < 0) {
         const sumOfQuantity = this.reasonsList.reduce((sum, item) => sum
-          + parseInt(item.rejectionQuantity, 10), 0);
-        if (sumOfQuantity <= parseInt(this.productionMaterial, 10)) {
+          + parseFloat(item.rejectionQuantity), 0);
+        if (sumOfQuantity <= parseFloat(this.productionMaterial)) {
           this.reasonsList.push({ rejectionQuantity: '', selectedReason: null });
           this.alert.show = false;
         } else {
@@ -152,17 +152,17 @@ export default {
       this.reasonsList.splice(index, 1);
     },
     submitQuantity() {
-      this.$emit('quantity-selected', parseInt(this.productionMaterial, 10), parseInt(this.rejectionMaterial, 10),
-        parseInt(this.remainingQuantity, 10));
+      this.$emit('quantity-selected', parseFloat(this.productionMaterial), parseFloat(this.rejectionMaterial),
+        parseFloat(this.remainingQuantity));
       this.dialogVisible = false;
     },
     openDialog() {
       if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
         if (this.previousGrindingRecord.isrejectionentered === false) {
-          this.availableQuantity = parseInt(this.previousGrindingRecord.requirementquantity, 10);
-          this.issuedQuantity = parseInt(this.previousGrindingRecord.materialrecieved, 10);
-          this.balancedQuantity = parseInt(this.previousGrindingRecord.balancequantity, 10);
-          this.productionMaterial = parseInt(this.previousGrindingRecord.balancequantity, 10);
+          this.availableQuantity = parseFloat(this.previousGrindingRecord.requirementquantity, 10);
+          this.issuedQuantity = parseFloat(this.previousGrindingRecord.materialrecieved);
+          this.balancedQuantity = parseFloat(this.previousGrindingRecord.balancequantity);
+          this.productionMaterial = parseFloat(this.previousGrindingRecord.balancequantity);
           this.finished = true;
         } else {
           this.finished = false;
@@ -174,8 +174,8 @@ export default {
       this.dialogVisible = true;
     },
     submitRejectionQuantity() {
-      this.$emit('rejection-quantity', parseInt(this.producedQuantity, 10), parseInt(this.rejectionMaterial, 10),
-        parseInt(this.remainingQuantity, 10),
+      this.$emit('rejection-quantity', parseFloat(this.producedQuantity), parseFloat(this.rejectionMaterial),
+        parseFloat(this.remainingQuantity),
         this.reasonsList);
       this.dialogVisible = false;
     },
@@ -185,17 +185,17 @@ export default {
     },
     validForm() {
       this.rejectionMaterial = this.reasonsList.reduce((sum, item) => sum
-        + parseInt(item.rejectionQuantity, 10), 0);
+        + parseFloat(item.rejectionQuantity), 0);
       const findEmptyField = this.reasonsList.findIndex((obj) => obj.selectedReason === null);
       if (this.previousGrindingRecord.isrejectionentered === false) {
-        const additionQuantity = parseInt(this.productionMaterial, 10)
-          + parseInt(this.rejectionMaterial, 10);
+        const additionQuantity = parseFloat(this.productionMaterial)
+          + parseFloat(this.rejectionMaterial);
         if (this.productionMaterial !== null && this.rejectionMaterial !== null
-          && parseInt(this.rejectionMaterial, 10) <= parseInt(this.productionMaterial, 10)
-          && parseInt(this.productionMaterial, 10) <= this.balancedQuantity
-          && parseInt(additionQuantity, 10) <= this.balancedQuantity) {
-          this.producedQuantity = parseInt(this.productionMaterial, 10);
-          this.remainingQuantity = parseInt(this.balancedQuantity, 10)
+          && parseFloat(this.rejectionMaterial) <= parseFloat(this.productionMaterial)
+          && parseFloat(this.productionMaterial) <= this.balancedQuantity
+          && parseFloat(additionQuantity) <= this.balancedQuantity) {
+          this.producedQuantity = parseFloat(this.productionMaterial);
+          this.remainingQuantity = parseFloat(this.balancedQuantity)
           - additionQuantity;
           if (this.rejectionMaterial === 0) {
             this.finished = false;

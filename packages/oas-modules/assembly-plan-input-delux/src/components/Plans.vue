@@ -1,6 +1,15 @@
 <template>
   <div>
     <div>
+      <v-card-text>
+        <v-row>
+          <v-col cols="10">
+          </v-col>
+          <v-col cols="2">
+            <date-range-picker @setPlanslist="fetchPlans()"/>
+          </v-col>
+        </v-row>
+      </v-card-text>
       <v-card style="height:100%">
         <v-card-text class="px-0">
           <v-data-table
@@ -96,6 +105,7 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import ShowMaterialModal from '../components/ShowMaterialModal.vue';
+import DateRangePicker from '../components/DateRangePicker.vue';
 // import { formatDate } from '@shopworx/services/util/date.service';
 
 export default {
@@ -109,6 +119,7 @@ export default {
   },
   components: {
     ShowMaterialModal,
+    DateRangePicker,
   },
   async created() {
     this.headers = [{
