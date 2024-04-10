@@ -662,7 +662,7 @@ export default {
       // Find the minimum reservation date for each productionorderno and reservation number
       const minReservationObject = {};
       arrayData.forEach((obj) => {
-        const key = `${obj.productionorderno}_${obj.materialnumber}_${obj.batchnumber}`;
+        const key = `${obj.productionorderno}_${obj.materialnumber}`;
         if (!(key in minReservationObject) || (obj.reservationdate <= minReservationObject[key]
           .reservationdate && obj.balancequantity > 0)) {
           minReservationObject[key] = obj;
@@ -670,7 +670,7 @@ export default {
       });
       // Mark objects as disabled based on minimum reservation date and balance quantity
       arrayData.forEach((obj) => {
-        const key = `${obj.productionorderno}_${obj.materialnumber}_${obj.batchnumber}`;
+        const key = `${obj.productionorderno}_${obj.materialnumber}`;
         obj.isDisabled = obj !== minReservationObject[key] || obj.planstatus === 'complete';
       });
       // Find the next minimum reservation date among the remaining objects

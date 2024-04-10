@@ -916,7 +916,7 @@ export default {
         const { materialdescription, bomquantity } = record;
         let { sumScanned } = record;
         sumScanned = Math.floor(parseFloat(sumScanned, 10) / (bomquantity !== undefined || null
-          ? parseInt(bomquantity, 10) : 1));
+          ? parseFloat(bomquantity, 10) : 1));
         if (!materialMinimums[materialdescription]) {
           materialMinimums[materialdescription] = sumScanned;
         } else {
@@ -1106,7 +1106,7 @@ export default {
             element1.updatedQuantity = (parseFloat((element1.sumScanned.toFixed(0)), 10));
             element1.sumScanned = (parseFloat(element1.sumScanned, 10)
               * (element1.bomquantity !== undefined || null
-                ? parseInt(element1.bomquantity, 10) : 1));
+                ? parseFloat(element1.bomquantity, 10) : 1));
             allGeneratedMBRecords.push(element1);
           }
           const minObject = element.reduce((min, obj) => (obj.updatedQuantity
@@ -1477,7 +1477,9 @@ export default {
         const sapProductionRecords = [];
         const listOfAfterMarketData = [];
         const updateBoxRecords = [];
+        let boxbalance = false;
         const { sequence } = this.machineDetails;
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
         const nextMachines = await this.fetchNextMachine(sequence + 1);
         // let currentScancount = 1;
         const sumBalanceQuantity = parseFloat(modalDetails[0]
@@ -1488,7 +1490,7 @@ export default {
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
             === element.batchcode.barcode);
           const bomQuantity = (element.bomquantity !== undefined || null
-            ? parseInt(element.bomquantity, 10) : 1);
+            ? parseFloat(element.bomquantity, 10) : 1);
           if (findModalQuantity >= 0) {
             const modelDetailsLength = modalDetails[findModalQuantity].listOfPallets.length;
             for (let index2 = 0; index2 < modelDetailsLength; index2 += 1) {
@@ -1606,17 +1608,11 @@ export default {
               packagingRecords.push(payload);
               const updatedbalancequantity = this.listOfAllParts[findAssemblyRecord].balancequantity
                 - (parseFloat(sumBalanceQuantity, 10)
-                  * element.bomquantity) >= 0
-                ? this.listOfAllParts[findAssemblyRecord].balancequantity
-                - (parseFloat(sumBalanceQuantity, 10)
-                  * element.bomquantity) : 0;
+                  * element.bomquantity);
               const updatedproducedquantity = this.listOfAllParts[findAssemblyRecord]
                 .producedquantity
                   + (parseFloat(sumBalanceQuantity, 10)
-                    * element.bomquantity) >= 0
-                ? this.listOfAllParts[findAssemblyRecord].producedquantity
-                + (parseFloat(sumBalanceQuantity, 10)
-                  * element.bomquantity) : 0;
+                    * element.bomquantity);
               const updateBoxData = {
                 id: this.listOfAllParts[findAssemblyRecord]._id,
                 balancequantity: updatedbalancequantity,
@@ -1626,13 +1622,13 @@ export default {
               const sapAllPayload = {
                 productionorderno: element.productionorderno,
                 operation: element.activitynumber || '0110',
-                yeild: ((parseFloat(sumBalanceQuantity, 10)
+                yeild: (parseFloat(parseFloat(sumBalanceQuantity, 10)
                   * element.bomquantity)),
                 materialnumber: element.materialnumber,
                 storagelocation: element.receivingloc,
                 batchnumber: element.batchnumber,
                 movementtype: '261',
-                entryquantity: ((parseFloat(sumBalanceQuantity, 10)
+                entryquantity: (parseFloat(parseFloat(sumBalanceQuantity, 10)
                   * element.bomquantity)),
                 uom: element.uom !== undefined || null ? element.uom : 'EA',
                 plant: element.plant === null || undefined ? 0
@@ -1646,7 +1642,7 @@ export default {
         allGeneratedData.forEach((obj) => {
           remainingQuantity.push({
             [obj.materialdescription]: (parseFloat(sumBalanceQuantity, 10)
-              * parseInt([obj.bomquantity], 10)),
+              * parseFloat([obj.bomquantity], 10)),
           });
         });
         const remainingToSubtract = Object.assign(...remainingQuantity, {});
@@ -1754,47 +1750,60 @@ export default {
         if (allGeneratedData[0].batchcode.update) {
           updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
         }
+        if (updateBoxRecords && updateBoxRecords.length) {
+          const findMinusIndex = updateBoxRecords.findIndex((obj) => obj.balancequantity < 0);
+          if (findMinusIndex >= 0) {
+            boxbalance = true;
+          }
+        }
         // console.log('packagingRecords', packagingRecords, updateLatestBarcode);
         // console.log('sapProductionRecords', sapProductionRecords, updatebarcodepayload);
-        if (packagingRecords && packagingRecords.length && updatebarcodepayload
-          && updateDataPayload.length && updatedDataSub.length && updateLatestBarcode
-          && sapProductionRecords) {
-          const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
-          const createSAPRecords = await this.postSAPRecords({
-            data: sapProductionRecords,
-            filetype: 'production',
-          });
-          if (listOfAfterMarketData.length) {
-            await this.postSAPRecords({
-              data: listOfAfterMarketData,
-              filetype: 'material',
+        if (!boxbalance) {
+          if (packagingRecords && packagingRecords.length && updatebarcodepayload
+            && updateDataPayload.length && updatedDataSub.length && updateLatestBarcode
+            && sapProductionRecords) {
+            const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+            const createSAPRecords = await this.postSAPRecords({
+              data: sapProductionRecords,
+              filetype: 'production',
             });
+            if (listOfAfterMarketData.length) {
+              await this.postSAPRecords({
+                data: listOfAfterMarketData,
+                filetype: 'material',
+              });
+            }
+            const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
+            const createPackageRecord = await this.createBulkRecords(packagingRecords);
+            if (updateBoxRecords && updateBoxRecords.length) {
+              await this.updateRecord(updateBoxRecords);
+            }
+            if (updateScannedAsemblyRecords
+              && createPackageRecord
+              && updateAsemblyRecords
+              && createSAPRecords) {
+              this.printDataOnSaveModule(showMarketDrop, afterMarket,
+                selectedFGData, listOfBarcodeData);
+              this.clear();
+              this.alert = {
+                show: true,
+                text: `${time}: Data saved successfully!`,
+                type: 'success',
+              };
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Data submission failed!`,
+                type: 'error',
+              };
+            }
           }
-          const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
-          const createPackageRecord = await this.createBulkRecords(packagingRecords);
-          if (updateBoxRecords && updateBoxRecords.length) {
-            await this.updateRecord(updateBoxRecords);
-          }
-          const time = formatDate(new Date(this.serverTime), 'HH:mm');
-          if (updateScannedAsemblyRecords
-            && createPackageRecord
-            && updateAsemblyRecords
-            && createSAPRecords) {
-            this.printDataOnSaveModule(showMarketDrop, afterMarket,
-              selectedFGData, listOfBarcodeData);
-            this.clear();
-            this.alert = {
-              show: true,
-              text: `${time}: Data saved successfully!`,
-              type: 'success',
-            };
-          } else {
-            this.alert = {
-              show: true,
-              text: `${time}: Data submission failed!`,
-              type: 'error',
-            };
-          }
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Box quantity is not sufficient!`,
+            type: 'error',
+          };
         }
       }
       this.loading = false;

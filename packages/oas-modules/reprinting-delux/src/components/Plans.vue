@@ -611,7 +611,6 @@ export default {
     selectRow(index) {
       const listOfBarcodeData = [];
       this.selectedProductionOrder = this.sapproductionorderdata[index];
-      console.log('this.selectedProductionOrder', this.selectedProductionOrder);
       const currentdate = this.selectedProductionOrder.date.toString().substring(6, 8);
       const currentmonth = this.selectedProductionOrder.date.toString().substring(4, 6);
       const currentyear = this.selectedProductionOrder.date.toString().substring(0, 4);
@@ -624,7 +623,7 @@ export default {
           requirementquantity: this.selectedProductionOrder.requirementquantity,
           fgcode: this.selectedProductionOrder.fgcode,
           fgquantity: this.selectedProductionOrder.fgquantity,
-          producedquantity: this.selectedProductionOrder.producedquantity,
+          producedquantity: parseFloat(this.selectedProductionOrder.producedquantity),
           stagename: this.selectedProductionOrder.stagename,
           linename: this.selectedProductionOrder.linename,
           reservationnumber: this.selectedProductionOrder.reservationnumber,
@@ -641,13 +640,12 @@ export default {
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
           fgquantity: this.selectedProductionOrder.fgquantity,
-          producedquantity: parseInt(this.selectedProductionOrder.producedquantity, 10),
+          producedquantity: parseFloat(this.selectedProductionOrder.producedquantity, 10),
           fgdescription: this.selectedProductionOrder.fgdescription,
           currentdate: `${currentdate}-${currentmonth}-${currentyear}`,
         });
       }
       // console.log('selected', this.selectedProductionOrder);
-      console.log('listOfBarcodeData', listOfBarcodeData);
       this.printDataOnSaveModule(listOfBarcodeData);
       this.alert.show = false;
     },
