@@ -24,5 +24,6 @@
   "fgDescription": "Catelog Number",
   "afterMarket": "After Market",
   "rollback": "Rollback Material",
-  "currentdate": "Date"
+  "currentdate": "Date",
+  "binBox": "No of Boxes"
 }

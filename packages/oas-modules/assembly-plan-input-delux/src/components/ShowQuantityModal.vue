@@ -85,7 +85,7 @@
       <div>
         <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
-            <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
+            <!-- <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
               <v-col cols="5">
                 <div class="title" align="center">
                   {{ $t('afterMarket') }}
@@ -108,8 +108,8 @@
                 >
                 </v-select>
               </v-col>
-            </v-row>
-            <v-row class="mt-4">
+            </v-row> -->
+            <v-row class="mt-2">
                 <v-col cols="12">
                     <v-row>
                         <v-col cols="5">
@@ -147,7 +147,7 @@
                     </v-row>
                 </v-col>
             </v-row>
-            <v-row style="margin-top: -5%;">
+            <!-- <v-row style="margin-top: -5%;">
                 <v-col cols="12">
                     <v-row>
                         <v-col cols="5">
@@ -167,7 +167,7 @@
                         </v-col>
                     </v-row>
                 </v-col>
-            </v-row>
+            </v-row> -->
             <div style="margin-top: -5%;" v-for="(item1,index1) in listOfPallets" :key="index1">
               <v-col cols="12">
                 <v-row>
@@ -278,7 +278,7 @@ export default {
   //   },
   // },
   methods: {
-    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial', 'fetchBarcodeLocation']),
+    ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial', 'fetchBarcodeLocation', 'fetchPackingDetailsByPO']),
     submitQuantity() {
       // if (this.selectedProductionData.batchtype === 'SB') {
       //   for (let index = 0; index < this.binQuantity; index += 1) {
@@ -291,7 +291,7 @@ export default {
       // } else {
       this.submitted = true;
       this.$emit('quantity-selected', this.allGenratedMBData, this.selectedProductionData.batchtype,
-        this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData);
+        this.allDisplayRecords);
       this.dialogVisible = false;
       // }
     },
@@ -371,71 +371,94 @@ export default {
     async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {
         if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
+          console.log('this.desplaybatchrecord', this.desplaybatchrecord);
+          console.log('this.allgeneratedbatches', this.allgeneratedbatches);
           this.allDisplayRecords = this.desplaybatchrecord;
           this.allGenratedMBData = this.allgeneratedbatches;
-          this.dialogVisible = true;
-          const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
-            if (parseInt(currentValue.binQuantity, 10) > 0) {
-              const product = currentValue.listOfPallets.reduce((total, item1) => total
-              + parseFloat(item1.materialIssuedQuantity, 10), 0);
-              const nonzerovalues = currentValue.listOfPallets.findIndex((obj) => obj.materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
-              if (product === parseFloat(currentValue.updatedQuantity, 10) && nonzerovalues < 0) {
-                return accumulator + product;
-              }
+          this.allDisplayRecords.forEach((ele) => {
+            if (ele.binQuantity > 0) {
+              ele.binQuantity = 0;
             }
-            return 0;
-          }, 0);
-          if (result > 0) {
+          });
+          this.dialogVisible = true;
+          const packingDetails = await this.fetchPackingDetailsByPO({
+            productionorderno: this.selectedProductionData.productionorderno,
+            fgcode: this.selectedProductionData.fgcode,
+          });
+          if (packingDetails && packingDetails.length) {
+            const packingObj = { ...packingDetails[0] };
+            this.packingDetails = packingObj;
+            const totalQuantity = parseFloat(this.allDisplayRecords[0].updatedQuantity);
+            const quantityPerBox = parseFloat(packingObj.palletquantity);
+            const boxes = this.createPallets(totalQuantity, quantityPerBox);
+            const result = [];
+            if (boxes && boxes.length) {
+              boxes.forEach((element, i) => {
+                const obj = {
+                  id: i,
+                  materialIssuedQuantity: element,
+                };
+                result.push(obj);
+              });
+            }
+            this.listOfPallets = result;
+            this.allDisplayRecords[0].listOfPallets = this.listOfPallets;
             this.submitted = false;
           } else {
+            this.alert = {
+              show: true,
+              text: 'Packing Details Not Found for this production order no',
+              type: 'info',
+            };
             this.submitted = true;
           }
-          this.alert.show = false;
+          // const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
+          //   if (parseInt(currentValue.binQuantity, 10) > 0) {
+          //     const product = currentValue.listOfPallets.reduce((total, item1) => total
+          //     + parseFloat(item1.materialIssuedQuantity, 10), 0);
+          //     const nonzerovalues = currentValue.listOfPallets.findIndex((obj) => obj
+          // .materialIssuedQuantity === 0 || obj.materialIssuedQuantity === '0');
+          //  if (product === parseFloat(currentValue.updatedQuantity, 10) && nonzerovalues < 0) {
+          //       return accumulator + product;
+          //     }
+          //   }
+          //   return 0;
+          // }, 0);
+          // if (result > 0) {
+          //   this.submitted = false;
+          // } else {
+          //   this.submitted = true;
+          // }
+          // this.alert.show = false;
         }
-        const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
-          .fgcode);
-        if (materialResponse && materialResponse.length) {
-          this.showMarketDrop = true;
-          this.materialData = materialResponse;
-          const listOfData = materialResponse.map((obj) => obj.tofgcode);
-          this.listOfFGCodes = listOfData;
-        } else {
-          this.showMarketDrop = false;
-        }
+        // const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
+        //   .fgcode);
+        // if (materialResponse && materialResponse.length) {
+        //   this.showMarketDrop = true;
+        //   this.materialData = materialResponse;
+        //   const listOfData = materialResponse.map((obj) => obj.tofgcode);
+        //   this.listOfFGCodes = listOfData;
+        // } else {
+        //   this.showMarketDrop = false;
+        // }
       }
+    },
+    createPallets(totalQuantity, quantityPerBox) {
+      const Pallets = [];
+      let remainingQuantity = totalQuantity;
+      const numPallets = Math.floor(totalQuantity / quantityPerBox);
+      for (let i = 0; i < numPallets; i += 1) {
+        Pallets.push(quantityPerBox);
+        remainingQuantity -= quantityPerBox;
+      }
+      if (remainingQuantity > 0) {
+        Pallets.push(remainingQuantity);
+      }
+      return Pallets;
     },
     closeDialog() {
       this.$emit('close-popup', this.dialogVisible);
       this.dialogVisible = false;
-    },
-  },
-  watch: {
-    async selectedFGCode() {
-      if (this.selectedFGCode !== null) {
-        const barcodeLoc = await this.fetchBarcodeLocation();
-        const displayRecords = [...this.allDisplayRecords];
-        displayRecords.forEach((element) => {
-          const replaceChar = element.batchcode.barcode.charAt(2);
-          const afterMarketCode = barcodeLoc.aftermarket;
-          element.batchcode.barcode = element.batchcode.barcode
-            .replace(replaceChar, afterMarketCode);
-        });
-        this.allDisplayRecords = displayRecords;
-      }
-    },
-    async aftermarket() {
-      if (!this.aftermarket) {
-        const barcodeLoc = await this.fetchBarcodeLocation();
-        const displayRecords = [...this.allDisplayRecords];
-        displayRecords.forEach((element) => {
-          const replaceChar = element.batchcode.barcode.charAt(2);
-          const afterMarketCode = barcodeLoc.code;
-          element.batchcode.barcode = element.batchcode.barcode
-            .replace(replaceChar, afterMarketCode);
-        });
-        this.allDisplayRecords = displayRecords;
-        this.selectedFGCode = null;
-      }
     },
   },
 };

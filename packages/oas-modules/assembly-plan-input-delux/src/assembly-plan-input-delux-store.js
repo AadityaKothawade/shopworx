@@ -97,6 +97,23 @@ export default ({
       }
       return {};
     },
+    fetchPackingDetailsByPO: async ({ dispatch, rootState }, {
+      productionorderno, fgcode,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'packingdetails',
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
     fetchPackingDetailsByBatchcode: async ({ dispatch, rootState }, {
       productionorderno, fgcode, stagename, batchcode,
     }) => {
@@ -114,11 +131,95 @@ export default ({
       }
       return [];
     },
+    fetchPreviousMarkingDetails: async ({ dispatch, rootState }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'markingdetails',
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchScannedDetails: async ({ dispatch, rootState }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'scanneddetails',
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchFGCodeDetails: async ({ dispatch, rootState }, {
+      productionorderno, fgcode,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'fgcodedetails',
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
     updateRecord: async ({ dispatch }, payload) => {
       const putParameter = await dispatch(
         'element/updateMultipleRecords',
         {
           elementName: 'production',
+          payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updatePreviousMarkingRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'markingdetails',
+          payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updatePreviousScanningRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'scanningdetails',
+          payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updatePreviousFGCodeRecord: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateMultipleRecords',
+        {
+          elementName: 'fgcodedetails',
           payload,
         },
         { root: true },
@@ -237,11 +338,81 @@ export default ({
       }
       return false;
     },
+    saveMarkingRecord: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'markingoutput',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+    saveFGCodeRecord: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'fgcodedetails',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
     createBulkRecords: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/postBulkRecords',
         {
           elementName: 'assemblyproduction',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    createPackingBoxRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'packingboxstickers',
+          payload,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        return true;
+      }
+      return false;
+    },
+    createScannedRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'scanneddetails',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    createPackRecords: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'markingdetails',
           payload,
         },
         { root: true },
@@ -351,6 +522,51 @@ export default ({
         return records[0];
       }
       return [];
+    },
+    fetchMarkingDetails: async ({ dispatch, rootState }, productionorderno) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'markinginput',
+          query: `?query=linename=="${selectedAsset}"%26%26production_order_no=="${productionorderno}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return {};
+    },
+    fetchLineMarkingDetails: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'linemarkingmachinemapping',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return {};
+    },
+    fetchMarkingOutputDetails: async ({ dispatch, rootState }, markingmachinename) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'markingoutput',
+          query: `?query=linename=="${selectedAsset}"%26%26markingmachinename=="${markingmachinename}"%26%26mark_indication==1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return {};
     },
     fetchTechnicalDetails: async ({ rootState, dispatch }, { fgcode, elementName, stagename }) => {
       const { assetKey, selectedAsset } = rootState.helper;

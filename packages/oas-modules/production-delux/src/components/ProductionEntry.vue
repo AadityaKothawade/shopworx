@@ -586,10 +586,12 @@ export default {
     ) {
       if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
         this.loading = true;
+        await this.getServerTime();
         const currentyear = new Date(this.serverTime).getFullYear();
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
         const currentdate = new Date(this.serverTime).getDate();
+        const formattedToday = new Date(this.serverTime).getTime();
         if (this.previousGrindingRecord.isrejectionentered === false) {
           let rejectionAdded = false;
           const findDataIndex = selectedRejectionList.findIndex((obj) => obj.rejectionQuantity === ''
@@ -674,9 +676,9 @@ export default {
           const listOfBarcodeData = [];
           if (generatebarcode) {
             if (this.previousGrindingRecord.semifinishedbarcode.indexOf('2') === 0) {
-              semiFinishedBarcode = `${barcodeprefix}${this.previousGrindingRecord.semifinishedbarcode.split('_')[0]}_${producedQuantity}`;
+              semiFinishedBarcode = `${barcodeprefix}${formattedToday}_${producedQuantity}`;
             } else {
-              semiFinishedBarcode = `${barcodeprefix}${(this.previousGrindingRecord.semifinishedbarcode.substring(2)).split('_')[0]}_${producedQuantity}`;
+              semiFinishedBarcode = `${barcodeprefix}${formattedToday}_${producedQuantity}`;
             }
             listOfBarcodeData.push({
               linename: this.machineDetails.linename,

@@ -76,34 +76,28 @@ export default {
     ...mapMutations('productionstore', ['setDateRange']),
     ...mapActions('productionstore', ['fetchPlans']),
     getFilteredData(arrayData) {
-      // Find the minimum reservation date for each productionorderno and reservation number
-      const minReservationObject = {};
-      arrayData.forEach((obj) => {
-        const key = `${obj.productionorderno}_${obj.reservationnumber}`;
-        if (!(key in minReservationObject) || (obj.reservationdate < minReservationObject[key]
-          .reservationdate && obj.balancequantity > 0)) {
-          minReservationObject[key] = obj;
+      const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
+        const productionOrderNo = obj.productionorderno;
+        const materialNo = obj.materialnumber;
+        const key = `${productionOrderNo}_${materialNo}`;
+        if (!acc[key]) {
+          acc[key] = [];
         }
+        acc[key].push(obj);
+        return acc;
+      }, {});
+      Object.values(groupedByProductionOrder).forEach((items) => {
+        const minReservationDate = Math.min(
+          ...items
+            .filter((item) => item.planstatus !== 'complete')
+            .map((item) => parseInt(item.reservationdate, 10)),
+        );
+        items.forEach((item) => {
+          const isComplete = item.planstatus === 'complete';
+          const isNotEarliest = parseInt(item.reservationdate, 10) !== minReservationDate;
+          item.isDisabled = isComplete || isNotEarliest;
+        });
       });
-      // Mark objects as disabled based on minimum reservation date and balance quantity
-      arrayData.forEach((obj) => {
-        const key = `${obj.productionorderno}_${obj.reservationnumber}`;
-        obj.isDisabled = obj !== minReservationObject[key] || obj.planstatus === 'complete';
-      });
-      // Find the next minimum reservation date among the remaining objects
-      // with non-zero balance quantity
-      let minreservationdate = new Date('9999-12-31');
-      let nextMinReservationObject = null;
-      Object.values(minReservationObject).forEach((obj) => {
-        if (obj.balancequantity > 0 && new Date(obj.reservationdate) < minreservationdate) {
-          minreservationdate = new Date(obj.reservationdate);
-          nextMinReservationObject = obj;
-        }
-      });
-      // If the next minimum reservation object is found, mark it as not disabled
-      if (nextMinReservationObject) {
-        nextMinReservationObject.isDisabled = false;
-      }
       return arrayData;
     },
     async saveDateRange() {

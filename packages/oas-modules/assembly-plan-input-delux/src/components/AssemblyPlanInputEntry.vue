@@ -153,22 +153,23 @@
                       </v-row>
                     </v-col>
                   </v-row>
-                  <v-row >
-                    <v-col cols="3">
+                  <v-row>
+                    <v-col cols="4">
                       <v-btn
-                        block
-                        depressed
+                        color="secondary"
+                        class="white--text"
+                        style="width: 80%;"
                         @click="clear"
                         :disabled="loading"
                       >
                         Clear
                       </v-btn>
                     </v-col>
-                    <v-col cols="3">
+                    <v-col cols="4">
                       <v-btn
-                        block
-                        depressed
-                        class="secondary"
+                        color="secondary"
+                        class="white--text"
+                        style="width: 80%;"
                         @click="add"
                         :disabled="!isValidQrCode"
                         :loading="loading"
@@ -176,11 +177,11 @@
                         Add
                       </v-btn>
                     </v-col>
-                    <v-col cols="3">
+                    <v-col cols="4">
                       <v-btn
-                        block
-                        depressed
-                        class="primary"
+                        color="primary"
+                        class="white--text"
+                        style="width: 80%;"
                         @click="submit"
                         :disabled="!submitted"
                         :loading="loading"
@@ -188,16 +189,42 @@
                         Validate
                       </v-btn>
                     </v-col>
-                    <v-col cols="3">
+                  </v-row>
+                  <v-row class="borderedClass">
+                    <v-col cols="4">
                       <v-btn
-                        block
-                        depressed
-                        class="primary"
+                        color="secondary"
+                        class="white--text"
+                        style="width: 80%;"
+                        @click="submitMarkingData"
+                        :disabled="!marking"
+                        :loading="loading"
+                      >
+                      Send To Marking
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="4">
+                      <v-btn
+                        color="primary"
+                        class="white--text"
+                        style="width: 80%;"
+                        :disabled="!validated"
+                        @click="submitBoxData"
+                        :loading="loading"
+                      >
+                        Print Box
+                      </v-btn>
+                    </v-col>
+                    <v-col cols="4">
+                      <v-btn
+                        color="primary"
+                        class="white--text"
+                        style="width: 80%;"
                         :disabled="!validated"
                         @click="submitAllData"
                         :loading="loading"
                       >
-                        Finish
+                        Print Pallet
                       </v-btn>
                     </v-col>
                   </v-row>
@@ -394,6 +421,25 @@
       ref="showQuantityRef"
       @close-popup="closePopup"
     />
+    <show-box-modal
+      :selectedProductionData="selectedProductionOrder"
+      :generatedBatchesOfMB="generatedRecords"
+      :desplaybatchrecord="allDisplayRecords"
+      :allgeneratedbatches="allGenratedMBData"
+      :showmarketdrop="showMarketDrop"
+      :aftermarket="afterMarket"
+      :selectefgcode="selectedFGData"
+      :outputQuantity="outputQuantity"
+      @quantity-box-selected="submitBoxDetails"
+      ref="showBoxRef"
+    />
+    <show-marking-modal
+      :selectedProductionData="selectedProductionOrder"
+      :desplaybatchrecord="allDisplayRecords"
+      :allgeneratedbatches="allGenratedMBData"
+      @marking-quantity-selected="submitMarkData"
+      ref="showMarkingRef"
+    />
     <show-barcodes-modal
       ref="showBarcodesRef"
       :materialTypeQuantity="listOfAllParts"
@@ -410,45 +456,69 @@
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
-      <div class="qr">
+      <!-- <div class="qr">
         <qr-code :text="item.binbarcode" :size=120 ></qr-code>
-      </div>
+      </div> -->
       <div class="modulestring">
         <table>
           <th></th>
           <tr>
-            <td>
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ $t('batchcode') }}
+                <Barcode
+                  :value="item.binbarcode"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
-            <td style="width: 300px; margin-left: 30px;">
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ item.binbarcode }}
+                <Barcode
+                  :value="item.productionorderno"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
           </tr>
           <tr>
-            <td>
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ $t('productionorderno') }}
+                <Barcode
+                  :value="item.fgcode"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
-            <td style="width: 300px; margin-left: 30px;">
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ item.productionorderno }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('partNumber') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.fgcode }}
+                <Barcode
+                  :value="item.producedquantity"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
           </tr>
@@ -466,35 +536,26 @@
           </tr> -->
           <tr>
             <td>
-              <div class="custom-font-size">
-                {{ $t('quantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.producedquantity }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.fgdescription">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgDescription') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgdescription }}
-              </div>
+              <tr v-if="item.fgdescription">
+                <td style="width: 300px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.fgdescription"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+              </tr>
             </td>
           </tr>
           <tr v-if="item.currentdate">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('currentdate') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
+            <td style="width: 300px;">
               <div class="custom-font-size">
                 {{ item.currentdate }}
               </div>
@@ -549,9 +610,12 @@
 
 <script>
 import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
+import ShowMarkingModal from '../components/ShowMarkingModal.vue';
+import ShowBoxModal from '../components/ShowBoxModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
 import Preview from '../components/Preview.vue';
@@ -570,6 +634,18 @@ export default {
         show: false,
         text: '',
         type: '',
+      },
+      barcodeOptions: {
+        format: 'CODE128',
+        barWidth: 2,
+        barHeight: 100,
+        height: 60,
+        width: 5,
+        fontSize: 25,
+        displayValue: true,
+        background: '#fff',
+        lineColor: '#000',
+        fontOptions: 'bold',
       },
       headers: [{
         text: this.$t('productionOrderNo'),
@@ -619,8 +695,11 @@ export default {
       submitted: false,
       scanQrCode: '',
       validated: false,
+      marking: false,
       outputQuantity: 0,
       barcodeData: {},
+      allMarkingDetails: {},
+      allLineMarkingDetails: {},
       componentQuantity: 1,
       materialTypeQuantity: [],
       allPartsData: [],
@@ -643,6 +722,10 @@ export default {
       fgdescription: null,
       maxPalletNo: 0,
       newMonthStarted: false,
+      showMarketDrop: false,
+      afterMarket: false,
+      previousMarkingFound: false,
+      selectedFGData: {},
       tableStyle: `
       .br {
         float: left;
@@ -673,7 +756,10 @@ export default {
     ShowQuantityModal,
     ShowBarcodesModal,
     ShowTechnicalDetailsModal,
+    ShowMarkingModal,
+    ShowBoxModal,
     Preview,
+    Barcode,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -681,7 +767,7 @@ export default {
       await this.fetchMachine();
       this.selectedProductionOrder = await this.fetchProductionById(this.id);
     }
-    await this.init();
+    this.fetchMarkData();
   },
   beforeDestroy() {
     this.alert = {
@@ -746,6 +832,19 @@ export default {
       'postSAPRecords',
       'fetchStorageLocation',
       'fetchBarcodeLocation',
+      'fetchMarkingDetails',
+      'saveMarkingRecord',
+      'fetchPreviousMarkingDetails',
+      'fetchScannedDetails',
+      'createScannedRecords',
+      'createPackRecords',
+      'fetchLineMarkingDetails',
+      'fetchMarkingOutputDetails',
+      'fetchFGCodeDetails',
+      'updatePreviousFGCodeRecord',
+      'updatePreviousScanningRecord',
+      'updatePreviousMarkingRecord',
+      'createPackingBoxRecords',
     ]),
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
@@ -763,6 +862,29 @@ export default {
           this.printDataOnSaveModule(showMarketDrop, afterMarket,
             selectedFGData, barcodeArr, index);
         }, 2000);
+      }
+    },
+    async fetchMarkData() {
+      const linemarkingDetails = await this.fetchLineMarkingDetails();
+      if (linemarkingDetails && Object.keys(linemarkingDetails).length) {
+        const miliSeconds = parseInt(linemarkingDetails.checkintervalsec, 10) * 1000;
+        await this.init();
+        const markingOutputFirst = await this.fetchMarkingOutputDetails(linemarkingDetails
+          .markingmachinename);
+        if (markingOutputFirst && Object.keys(markingOutputFirst).length) {
+          if (this.previousMarkingFound && markingOutputFirst.mark_indication === 1) {
+            this.validated = true;
+          }
+        }
+        setInterval(async () => {
+          const markingOutput = await this.fetchMarkingOutputDetails(linemarkingDetails
+            .markingmachinename);
+          if (markingOutput && Object.keys(markingOutput).length) {
+            if (this.previousMarkingFound && markingOutputFirst.mark_indication === 1) {
+              this.validated = true;
+            }
+          }
+        }, miliSeconds);
       }
     },
     async init() {
@@ -807,32 +929,77 @@ export default {
             this.newMonthStarted = true;
           }
         }
+        const previousMarkingData = await this.fetchPreviousMarkingDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: nextMachine[0].machinename,
+        });
+        console.log('previousMarkingData', previousMarkingData);
+        const previousScannedData = await this.fetchScannedDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: 'Assembly',
+        });
+        console.log('previousScannedData', previousScannedData);
         const previousRecords = await this.fetchPackingDetailsByBatchcode({
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: nextMachine[0].machinename,
-          batchcode: previousSingleRecords.semifinishedbarcode,
         });
-        if (previousRecords && previousRecords.length) {
+        const previousFGCodeRecords = await this.fetchFGCodeDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+        });
+        if (previousFGCodeRecords && previousFGCodeRecords.length) {
+          const previousFgRecord = previousFGCodeRecords[0];
+          this.selectedFGData = previousFgRecord;
+          this.afterMarket = previousFgRecord.afterMarket;
+          this.showMarketDrop = previousFgRecord.showMarketDrop;
+        }
+        let allData = [];
+        if (previousMarkingData && previousMarkingData.length) {
+          previousMarkingData.forEach((element) => {
+            element.batchcode = {
+              barcode: element.barcode,
+              id: element.id,
+              update: element.update,
+            };
+          });
+          console.log('previousMarkingData', previousMarkingData);
+          this.allPreviousRecords = previousMarkingData;
+          this.allUniquePreviousRecords = previousMarkingData;
+          const minObject = previousMarkingData.reduce((min, obj) => (obj.updatedQuantity
+            < min.updatedQuantity ? obj : min), previousMarkingData[0]);
+          this.allDisplayRecords = [minObject];
+          this.allGenratedMBData = previousMarkingData;
+          this.previousMarkingFound = true;
+        }
+        if (previousScannedData && previousScannedData.length) {
+          this.allScannedParts = previousScannedData;
+        }
+        if (!previousMarkingData && previousRecords && previousRecords.length) {
           this.previouPackagingRecords = previousRecords;
+          allData = previousRecords;
+        }
+        // const groupedRecords = previousRecords.reduce((result, currentValue) => {
+        //   const key = `${currentValue.semifinishedbarcode}-${currentValue.batchnumber}`;
+        //   if (!result[key]) {
+        //     result[key] = {};
+        //     result[key].sumScanned = 0;
+        //   }
+        //   result[key] = {
+        //     ...currentValue,
+        //   };
+        //   result.sumScanned += currentValue.producedquantity;
+        //   return result;
+        // }, {});
+        // const uniqueArrayDataList = Object.values(groupedRecords);
+        // this.allPreviousRecords = uniqueArrayDataList;
+        // this.allUniquePreviousRecords = uniqueArrayDataList;
+        if (allData && allData.length) {
           const allGeneratedMBRecords = [];
-          // const groupedRecords = previousRecords.reduce((result, currentValue) => {
-          //   const key = `${currentValue.semifinishedbarcode}-${currentValue.batchnumber}`;
-          //   if (!result[key]) {
-          //     result[key] = {};
-          //     result[key].sumScanned = 0;
-          //   }
-          //   result[key] = {
-          //     ...currentValue,
-          //   };
-          //   result.sumScanned += currentValue.producedquantity;
-          //   return result;
-          // }, {});
-          // const uniqueArrayDataList = Object.values(groupedRecords);
-          // this.allPreviousRecords = uniqueArrayDataList;
-          // this.allUniquePreviousRecords = uniqueArrayDataList;
-          for (let k = 0; k < previousRecords.length; k += 1) {
-            const element1 = previousRecords[k];
+          for (let k = 0; k < allData.length; k += 1) {
+            const element1 = allData[k];
             if (element1.storagelocation !== '9999') {
               const objectData = {
                 batchcode: { barcode: element1.semifinishedbarcode },
@@ -1121,7 +1288,30 @@ export default {
           this.allGenratedMBData = allGeneratedMBRecords;
           this.allPreviousRecords = allGeneratedMBRecords;
         }
-        this.validated = true;
+        const markingDetails = await this.fetchMarkingDetails(this.selectedProductionOrder
+          .productionorderno);
+        const linemarkingDetails = await this.fetchLineMarkingDetails();
+        console.log('markingDetails', markingDetails);
+        const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        if (linemarkingDetails && markingDetails && Object.keys(markingDetails).length) {
+          const markingOutputFirst = await this.fetchMarkingOutputDetails(linemarkingDetails
+            .markingmachinename);
+          console.log('markingOutputFirst', markingOutputFirst);
+          if (markingOutputFirst && Object.keys(markingOutputFirst).length) {
+            if (markingOutputFirst.mark_indication === 1) {
+              this.marking = true;
+            }
+          }
+          this.marking = true;
+          this.allLineMarkingDetails = linemarkingDetails;
+          this.allMarkingDetails = markingDetails;
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Marking details not found.`,
+            type: 'error',
+          };
+        }
       }
     },
     batchNumbersHaveChanged(previousBatchNumbers, currentBatchNumbers) {
@@ -1284,11 +1474,19 @@ export default {
       this.allUniquePreviousRecords = [];
       this.allScannedParts = [];
       this.bomComponentData = [];
+      this.marking = false;
       this.clearAllData();
       await this.init();
+      await this.fetchMarkData();
     },
     openChildPopup() {
       this.$refs.showQuantityRef.openDialog();
+    },
+    openMarkingPopup() {
+      this.$refs.showMarkingRef.openDialog();
+    },
+    openBoxPopup() {
+      this.$refs.showBoxRef.openDialog();
     },
     openBarcodePopup() {
       this.$refs.showBarcodesRef.openDialog();
@@ -1307,7 +1505,8 @@ export default {
     },
     async add() {
       this.loading = true;
-      if (this.isValidQrCode && this.barcodeData) {
+      const time = formatDate(new Date(this.serverTime), 'HH:mm');
+      if (this.isValidQrCode && this.barcodeData && !this.previousMarkingFound) {
         const bomComponentKeys = this.bomComponentData;
         const materialType = this.barcodeData.materialdescription;
         // const bomQuantity = this.barcodeData.bomquantity;
@@ -1318,7 +1517,6 @@ export default {
           === materialType && obj.batchnumber === this.barcodeData.batchnumber);
         const findMaterialInBom = bomComponentKeys.findIndex((ele) => ele
           === this.barcodeData.materialdescription);
-        const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (findMaterialInBom >= 0) {
           if (findMatrialIndex >= 0) {
             const sumproducedquantity = this.materialTypeQuantity[findMatrialIndex].sumProduced;
@@ -1456,6 +1654,12 @@ export default {
           this.submitted = false;
         }
         // }
+      } else {
+        this.alert = {
+          show: true,
+          text: `${time}: Marking Process is not completed.`,
+          type: 'error',
+        };
       }
       this.loading = false;
     },
@@ -1465,8 +1669,73 @@ export default {
     //   }
     //   return string;
     // },
-    async submitData(allGeneratedData, batchType, modalDetails, showMarketDrop,
-      afterMarket, selectedFGData) {
+    async submitBoxDetails(allGenData, batchTy, modalData) {
+      const listOfBarcodeData = [];
+      const boxpackingRecords = [];
+      const currentyear = new Date(this.serverTime).getFullYear();
+      const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
+        ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
+      const currentdate = new Date(this.serverTime).getDate();
+      const { sequence } = this.machineDetails;
+      const nextMachines = await this.fetchNextMachine(sequence + 1);
+      const modelLength = modalData.length;
+      for (let i = 0; i < modelLength; i += 1) {
+        const element = modalData[i];
+        for (let index2 = 0; index2 < element.listOfPallets.length; index2 += 1) {
+          const element1 = element.listOfPallets[index2];
+          listOfBarcodeData.push({
+            binbarcode: element.batchcode.barcode,
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            fgcode: this.selectedProductionOrder.fgcode,
+            fgquantity: this.selectedProductionOrder.fgquantity,
+            producedquantity: parseFloat(element1.materialIssuedQuantity, 10),
+            fgdescription: this.fgdescription,
+            currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
+          });
+          const startNumber = index2 === 0 ? index2 + 1 : index2 + 1;
+          const palletNo = startNumber;
+          const payload = {
+            linename: this.selectedProductionOrder.linename,
+            stagename: nextMachines[0].machinename,
+            materialnumber: element.materialnumber,
+            materialdescription: element.materialdescription,
+            plant: this.selectedProductionOrder.plant === null || undefined ? 0
+              : this.selectedProductionOrder.plant,
+            reservationnumber: element.reservationnumber,
+            scheduleddate: element.scheduleddate,
+            requirementquantity: element.requirementquantity,
+            batchnumber: element.batchnumber,
+            storagelocation: element.storagelocation,
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            fgcode: this.selectedProductionOrder.fgcode,
+            fgquantity: this.selectedProductionOrder.fgquantity,
+            fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+            binbarcode: element.binbarcode,
+            // TODO - repeated bomquantity check use single variable
+            materialrecieved: parseFloat(element1.materialIssuedQuantity, 10),
+            producedquantity: parseFloat(element1.materialIssuedQuantity, 10),
+            rejectedquantity: 0,
+            startTime: 0,
+            batchtype: batchTy,
+            endTime: 0,
+            semifinishedbarcode: element.batchcode.barcode,
+            planstatus: 'notStarted',
+            balancequantity: parseFloat(element1.materialIssuedQuantity, 10),
+            assetid: 10,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
+            boxno: palletNo,
+          };
+          boxpackingRecords.push(payload);
+        }
+      }
+      if (boxpackingRecords && boxpackingRecords.length) {
+        await this.createPackingBoxRecords(boxpackingRecords);
+        this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+          this.selectedFGData, listOfBarcodeData);
+      }
+    },
+    async submitData(allGeneratedData, batchType, modalDetails) {
       this.loading = true;
       if (allGeneratedData && allGeneratedData.length && modalDetails && batchType) {
         await this.getServerTime();
@@ -1477,6 +1746,9 @@ export default {
         const sapProductionRecords = [];
         const listOfAfterMarketData = [];
         const updateBoxRecords = [];
+        const updatePreviousMarkingRecords = [];
+        const updatePreviousScanningData = [];
+        const updateFgCodeRecords = [];
         let boxbalance = false;
         const { sequence } = this.machineDetails;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -1487,6 +1759,11 @@ export default {
           + parseFloat(currentValue.materialIssuedQuantity, 10), 0), 10);
         for (let index = 0; index < allGeneratedData.length; index += 1) {
           const element = allGeneratedData[index];
+          const updatePreviousMarking = {
+            id: element._id,
+            planstatus: 'completed',
+          };
+          updatePreviousMarkingRecords.push(updatePreviousMarking);
           const findModalQuantity = modalDetails.findIndex((obj) => obj.batchcode.barcode
             === element.batchcode.barcode);
           const bomQuantity = (element.bomquantity !== undefined || null
@@ -1670,6 +1947,11 @@ export default {
             producedquantity: element.producedquantity,
           };
           updatedDataSub.push(updatePayloadObject);
+          const updatePreviousScanned = {
+            id: element._id,
+            planstatus: 'completed',
+          };
+          updatePreviousScanningData.push(updatePreviousScanned);
         }
         let storageData = {};
         const storageLocationData = await this.fetchStorageLocation();
@@ -1710,7 +1992,7 @@ export default {
             plant: this.selectedProductionOrder.plant === null || undefined ? 0
               : this.selectedProductionOrder.plant,
           };
-          if (showMarketDrop && afterMarket && selectedFGData) {
+          if (this.showMarketDrop && this.afterMarket && this.selectedFGData) {
             const sapMarketPayload = {
               postingdate: `${currentdate}.${currentMonth}.${currentyear}`,
               frommaterial: this.selectedProductionOrder.fgcode,
@@ -1719,12 +2001,17 @@ export default {
               frombatch: element.batchcode.barcode,
               movementtype: '309',
               quantity: parseFloat(yeildquantity, 10),
-              tomaterial: selectedFGData.tofgcode,
-              toplant: selectedFGData.toplant,
-              tostoragelocation: selectedFGData.tostoragelocation,
+              tomaterial: this.selectedFGData.tofgcode,
+              toplant: this.selectedFGData.toplant,
+              tostoragelocation: this.selectedFGData.tostoragelocation,
               tobatch: element.batchcode.barcode,
             };
             listOfAfterMarketData.push(sapMarketPayload);
+            const updateFgCode = {
+              id: this.selectedFGData._id,
+              planstatus: 'completed',
+            };
+            updateFgCodeRecords.push(updateFgCode);
           }
           sapProductionRecords.push(sapFirstPayload);
         }
@@ -1767,14 +2054,17 @@ export default {
               data: sapProductionRecords,
               filetype: 'production',
             });
+            await this.updatePreviousMarkingRecord(updatePreviousMarkingRecords);
             if (listOfAfterMarketData.length) {
               await this.postSAPRecords({
                 data: listOfAfterMarketData,
                 filetype: 'material',
               });
+              await this.updatePreviousFGCodeRecord(updateFgCodeRecords);
             }
             const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
             const createPackageRecord = await this.createBulkRecords(packagingRecords);
+            await this.updatePreviousScanningRecord(updatePreviousScanningData);
             if (updateBoxRecords && updateBoxRecords.length) {
               await this.updateRecord(updateBoxRecords);
             }
@@ -1782,8 +2072,8 @@ export default {
               && createPackageRecord
               && updateAsemblyRecords
               && createSAPRecords) {
-              this.printDataOnSaveModule(showMarketDrop, afterMarket,
-                selectedFGData, listOfBarcodeData);
+              this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+                this.selectedFGData, listOfBarcodeData);
               this.clear();
               this.alert = {
                 show: true,
@@ -1838,6 +2128,77 @@ export default {
       delete data.questions;
       return data;
     },
+    async submitMarkData(allRecords, showMarketDrop, afterMarket, selectedFGData,
+      allGeneratedData) {
+      this.deleteRawFields(this.allMarkingDetails);
+      delete this.allMarkingDetails._id;
+      let fgCodeObj = {};
+      if (showMarketDrop && afterMarket && selectedFGData) {
+        this.deleteRawFields(selectedFGData);
+        delete selectedFGData._id;
+        fgCodeObj = { ...selectedFGData };
+        fgCodeObj.productionorderno = this.selectedProductionOrder.productionorderno;
+        fgCodeObj.fgcode = this.selectedProductionOrder.fgcode;
+        fgCodeObj.planstatus = 'notStarted';
+        fgCodeObj.showMarketDrop = showMarketDrop;
+        fgCodeObj.afterMarket = afterMarket;
+      }
+      const time = formatDate(new Date(this.serverTime), 'HH:mm');
+      Object.keys(this.allMarkingDetails).forEach((element) => {
+        if (this.allMarkingDetails[element] === '{OB}') {
+          this.allMarkingDetails[element] = allRecords[0].batchcode.barcode;
+        }
+      });
+      this.allMarkingDetails.quantity = parseFloat(allRecords[0].updatedQuantity, 10);
+      const payloadObject = { ...this.allMarkingDetails };
+      payloadObject.marking_status = 'pending';
+      payloadObject.markingmachinename = this.allLineMarkingDetails.markingmachinename;
+      payloadObject.sqlip = this.allLineMarkingDetails.sqlip;
+      payloadObject.sqlusername = this.allLineMarkingDetails.sqlusername;
+      payloadObject.sqlpassword = this.allLineMarkingDetails.sqlpassword;
+      payloadObject.checkintervalsec = this.allLineMarkingDetails.checkintervalsec;
+      payloadObject.remark = '';
+      payloadObject.mark_indication = 1;
+      console.log('allGeneratedData', allGeneratedData);
+      const allGeneratedDataLength = allGeneratedData.length;
+      const allDataToPush = [];
+      const { sequence } = this.machineDetails;
+      const nextMachines = await this.fetchNextMachine(sequence + 1);
+      for (let index2 = 0; index2 < allGeneratedDataLength; index2 += 1) {
+        const element = allGeneratedData[index2];
+        allDataToPush.push({
+          ...element.batchcode,
+          assetid: 10,
+          planstatus: 'notStarted',
+          linename: this.selectedProductionOrder.linename,
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          stagename: nextMachines[0].machinename,
+          fgcode: this.selectedProductionOrder.fgcode,
+          ...element,
+        });
+      }
+      allDataToPush.forEach((ele) => {
+        delete ele.batchcode;
+      });
+      console.log('allDataToPush', allDataToPush);
+      console.log('payloadObject', payloadObject);
+      console.log('allScanned', this.allScannedParts);
+      console.log('fgCodeObj', fgCodeObj);
+      const createScannedRecord = await this.createScannedRecords(this.allScannedParts);
+      const postMarkingRecords = await this.saveMarkingRecord(payloadObject);
+      const createPackRecord = await this.createPackRecords(allDataToPush);
+      if (showMarketDrop && afterMarket && selectedFGData) {
+        await this.saveFGCodeRecord(fgCodeObj);
+      }
+      if (postMarkingRecords && createScannedRecord && createPackRecord) {
+        this.alert = {
+          show: true,
+          text: `${time}: Data send to marking machine successfully!`,
+          type: 'success',
+        };
+      }
+      this.marking = false;
+    },
     async submit() {
       const uniqueArrayData = {};
       this.assemblyParts.forEach((element) => {
@@ -1860,6 +2221,12 @@ export default {
     },
     submitAllData() {
       this.openChildPopup();
+    },
+    submitMarkingData() {
+      this.openMarkingPopup();
+    },
+    submitBoxData() {
+      this.openBoxPopup();
     },
   },
   watch: {
