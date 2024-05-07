@@ -289,8 +289,15 @@
                   outlined
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity
-                    || !plan.tendernumber"
+                  :disabled="savingAndNew
+                  || !selectedPart
+                  || !selectedModel
+                  || !selectedVariant
+                  || !selectedCustomer
+                  || !selectedLine
+                  || !selectedDispatchLocation
+                  || !plan.plannedquantity
+                  || !plan.tendernumber"
                   :loading="savingAndExit"
                   @click="onSaveAndExit"
                 >

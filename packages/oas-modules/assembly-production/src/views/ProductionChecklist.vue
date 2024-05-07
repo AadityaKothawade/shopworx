@@ -70,7 +70,7 @@
               class="text-none"
               color="success"
               @click="save"
-              :disabled="!productCode || disableSave || !isValid"
+              :disabled="!productCode || productCode.length < 8 || disableSave || !isValid"
             >
               {{$t('assemblyProduction.save')}}
             </v-btn>
