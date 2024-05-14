@@ -166,10 +166,14 @@ export default {
       const findFg = this.materialData.find((obj) => obj.tofgcode
         === this.selectedFGCode.toString());
       this.selectedFGData = findFg;
-      console.log('findFg', findFg);
+      // // console.log('findFg', findFg);
     },
     validateBatch(item) {
-      if (parseFloat(item.updatedQuantity, 10) <= parseFloat(item.sumScanned, 10)) {
+      const sumOfQuantity = parseFloat(item.updatedQuantity, 10) + parseFloat(item
+        .packagingQuantity);
+      // console.log('sumOfQuantity', sumOfQuantity);
+      if (parseFloat(item.updatedQuantity, 10) <= parseFloat(item.sumScanned, 10)
+        && sumOfQuantity <= parseFloat(item.sumScanned, 10)) {
         this.submitted = false;
         this.alert.show = false;
       } else {
@@ -198,6 +202,7 @@ export default {
     async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {
         if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
+          // console.log('this.desplaybatchrecord', this.desplaybatchrecord);
           this.allDisplayRecords = this.desplaybatchrecord;
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;

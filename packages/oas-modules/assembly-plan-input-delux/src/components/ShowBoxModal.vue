@@ -82,7 +82,7 @@
           </v-row>
         </v-card-text>
       </div> -->
-      <div>
+      <div v-if="allDisplayRecords.length">
         <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
             <!-- <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
@@ -193,6 +193,155 @@
           </v-card-text>
         </div>
       </div>
+      <div v-if="latestBarcodeData.length" id="print" class="d-none d-print-block">
+        <div v-for="(item, index) in latestBarcodeData"
+          :key="index">
+          <div class="modulestring">
+            <table>
+              <th></th>
+              <tr>
+                <td style="width: 150px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.binbarcode"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+                <td style="width: 150px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.productionorderno"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="width: 150px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.fgcode"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+                <td style="width: 150px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.producedquantity"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+              </tr>
+              <!-- <tr>
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('fgquantity') }}
+                  </div>
+                </td>
+                <td style="width: 300px; margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ item.fgquantity }}
+                  </div>
+                </td>
+              </tr> -->
+              <tr>
+                <td>
+                  <tr v-if="item.fgdescription">
+                    <td style="width: 300px;">
+                      <div class="custom-font-size">
+                        <Barcode
+                          :value="item.fgdescription"
+                          :format="barcodeOptions.format"
+                          :lineColor="barcodeOptions.lineColor"
+                          :background="barcodeOptions.background"
+                          :fontOptions="barcodeOptions.fontOptions"
+                          :height="barcodeOptions.height"
+                          :fontSize="barcodeOptions.fontSize"
+                        >
+                        </Barcode>
+                      </div>
+                    </td>
+                  </tr>
+                </td>
+              </tr>
+              <tr v-if="item.currentdate">
+                <td style="width: 300px;">
+                  <div class="custom-font-size">
+                    {{ item.currentdate }}
+                  </div>
+                </td>
+              </tr>
+              <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
+                <td>
+                  <tr style="width: 300px;">
+                    <td>
+                      <div class="custom-font-size">
+                        {{ $t('materialDescription') }}
+                      </div>
+                    </td>
+                    <td style="margin-left: 10px;">
+                      <div class="custom-font-size">
+                        {{ element.materialdescription }}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr style="width: 300px;">
+                    <td>
+                      <div class="custom-font-size">
+                        {{ $t('batchNumber') }}
+                      </div>
+                    </td>
+                    <td style="margin-left: 10px;">
+                      <div class="custom-font-size">
+                        {{ element.batchnumber }}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr style="width: 300px;">
+                    <td>
+                      <div class="custom-font-size">
+                        {{ $t('proquantity') }}
+                      </div>
+                    </td>
+                    <td style="margin-left: 10px;">
+                      <div class="custom-font-size">
+                        {{ element.updatedQuantity }}
+                      </div>
+                    </td>
+                  </tr>
+                </td>
+              </tr> -->
+            </table>
+          </div>
+        </div>
+      </div>
       <div>
         <v-card-actions v-if="alert.show">
           <v-alert
@@ -221,158 +370,6 @@
           <v-btn @click="closeDialog">Close</v-btn>
         </v-card-actions>
       </div>
-      <div id="print" class="d-none d-print-block">
-      <div v-for="(item, index) in latestBarcodeData"
-      :key="index">
-      <!-- <div class="qr">
-        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
-      </div> -->
-      <div class="modulestring">
-        <table>
-          <th></th>
-          <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                <Barcode
-                  :value="item.binbarcode"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                <Barcode
-                  :value="item.productionorderno"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                <Barcode
-                  :value="item.fgcode"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                <Barcode
-                  :value="item.producedquantity"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr>
-          <!-- <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgquantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgquantity }}
-              </div>
-            </td>
-          </tr> -->
-          <tr>
-            <td>
-              <tr v-if="item.fgdescription">
-                <td style="width: 300px;">
-                  <div class="custom-font-size">
-                    <Barcode
-                      :value="item.fgdescription"
-                      :format="barcodeOptions.format"
-                      :lineColor="barcodeOptions.lineColor"
-                      :background="barcodeOptions.background"
-                      :fontOptions="barcodeOptions.fontOptions"
-                      :height="barcodeOptions.height"
-                      :fontSize="barcodeOptions.fontSize"
-                    >
-                    </Barcode>
-                  </div>
-                </td>
-              </tr>
-            </td>
-          </tr>
-          <tr v-if="item.currentdate">
-            <td style="width: 300px;">
-              <div class="custom-font-size">
-                {{ item.currentdate }}
-              </div>
-            </td>
-          </tr>
-          <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
-            <td>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('materialDescription') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.materialdescription }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('batchNumber') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.batchnumber }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('proquantity') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.updatedQuantity }}
-                  </div>
-                </td>
-              </tr>
-            </td>
-          </tr> -->
-        </table>
-      </div>
-      </div>
-    </div>
     </v-card>
   </v-dialog>
 </template>
@@ -402,6 +399,7 @@ export default {
         lineColor: '#000',
         fontOptions: 'bold',
       },
+      printed: false,
       submitted: false,
       dialogVisible: false,
       availableQuantity: 0,
@@ -423,7 +421,7 @@ export default {
       showMarketDrop: false,
       selectedFGData: {},
       latestBarcodeData: [],
-      fgdescription: '',
+      fgDescription: '',
       printIndex: 0,
       tableStyle: `
       .br {
@@ -451,9 +449,6 @@ export default {
       }`,
     };
   },
-  components: {
-    Barcode,
-  },
   props: {
     showModal: Boolean,
     selectedProductionData: Object,
@@ -464,9 +459,14 @@ export default {
     showmarketdrop: Boolean,
     aftermarket: Boolean,
     selectefgcode: Object,
+    fgdescription: String,
   },
   computed: {
     ...mapState('assemblyplaninput', ['machineDetails']),
+    ...mapState('helper', ['serverTime', 'selectedOperator']),
+  },
+  components: {
+    Barcode,
   },
   mounted() {
     this.print = new Printd();
@@ -486,6 +486,7 @@ export default {
   //   },
   // },
   methods: {
+    ...mapActions('helper', ['getServerTime']),
     ...mapActions('assemblyplaninput', ['fetchYearDetails', 'fetchMonthDetails', 'fetchNextMachine', 'fetchPackingDetails', 'fetchAssemblyProductionDetails', 'fetchLatestBarcode', 'fetchMaterialtoMaterial', 'fetchBarcodeLocation', 'fetchPackingDetailsByPO']),
     submitQuantity() {
       // if (this.selectedProductionData.batchtype === 'SB') {
@@ -581,6 +582,7 @@ export default {
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
+        // // console.log('barcodeArr', barcodeArr);
         this.latestBarcodeData = [barcodeArr[index]];
         if (showMarketDrop && afterMarket && selectedFGData) {
           this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
@@ -589,14 +591,15 @@ export default {
         setTimeout(() => {
           this.print.print(document.getElementById('print'), [this.tableStyle]);
         }, 500);
-        index += 1;
-        setTimeout(() => {
-          this.printDataOnSaveModule(showMarketDrop, afterMarket,
-            selectedFGData, barcodeArr, index);
-        }, 2000);
+        // index += 1;
+        // setTimeout(() => {
+        //   this.printDataOnSaveModule(showMarketDrop, afterMarket,
+        //     selectedFGData, barcodeArr, index);
+        // }, 2000);
       }
     },
     async printBox() {
+      await this.getServerTime();
       const listOfBarcodeData = [];
       this.printIndex += 1;
       if (this.printIndex === 0) {
@@ -608,18 +611,19 @@ export default {
         };
         this.listOfPallets.push(obj);
       }
-      this.fgdescription = this.selectedProductionData.fgdescription;
+      this.fgDescription = this.fgdescription;
       const currentyear = new Date(this.serverTime).getFullYear();
       const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
         ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
       const currentdate = new Date(this.serverTime).getDate();
+      // // console.log('this.allDisplayRecords', this.allDisplayRecords);
       listOfBarcodeData.push({
         binbarcode: this.allDisplayRecords[0].batchcode.barcode,
         productionorderno: this.selectedProductionData.productionorderno,
         fgcode: this.selectedProductionData.fgcode,
         fgquantity: this.selectedProductionData.fgquantity,
         producedquantity: parseFloat(this.materialIssuedQuantity, 10),
-        fgdescription: this.fgdescription,
+        fgdescription: this.fgDescription,
         currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
       });
       this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
@@ -647,6 +651,9 @@ export default {
             result.push(obj);
             this.listOfPallets = result;
             this.printIndex = 0;
+            this.afterMarket = this.aftermarket;
+            this.showMarketDrop = this.showmarketdrop;
+            this.selectedFGData = this.selectefgcode;
             this.allDisplayRecords[0].listOfPallets = this.listOfPallets;
             this.submitted = false;
           } else {

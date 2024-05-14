@@ -110,7 +110,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        return records;
+        return records[0];
       }
       return [];
     },
@@ -139,6 +139,23 @@ export default ({
         'element/getRecords',
         {
           elementName: 'markingdetails',
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchPreviousPrintedDetails: async ({ dispatch, rootState }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'packingboxstickers',
           query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
@@ -208,7 +225,7 @@ export default ({
       const putParameter = await dispatch(
         'element/updateMultipleRecords',
         {
-          elementName: 'scanningdetails',
+          elementName: 'scanneddetails',
           payload,
         },
         { root: true },
@@ -231,6 +248,30 @@ export default ({
         'element/updateRecordById',
         {
           elementName: 'latestbarcode',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updatePrevMarkById: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'markingdetails',
+          id: payload.id,
+          payload: payload.payload,
+        },
+        { root: true },
+      );
+      return putParameter;
+    },
+    updateMarkingOutputById: async ({ dispatch }, payload) => {
+      const putParameter = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'markingoutput',
           id: payload.id,
           payload: payload.payload,
         },
@@ -529,7 +570,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'markinginput',
-          query: `?query=linename=="${selectedAsset}"%26%26production_order_no=="${productionorderno}"`,
+          query: `?query=linename=="${selectedAsset}"%26%26productionorderno=="${productionorderno}"`,
         },
         { root: true },
       );
@@ -553,13 +594,14 @@ export default ({
       }
       return {};
     },
-    fetchMarkingOutputDetails: async ({ dispatch, rootState }, markingmachinename) => {
+    fetchMarkingOutputDetails: async ({ dispatch, rootState },
+      { markingmachinename, productionorderno }) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'markingoutput',
-          query: `?query=linename=="${selectedAsset}"%26%26markingmachinename=="${markingmachinename}"%26%26mark_indication==1`,
+          query: `?query=linename=="${selectedAsset}"%26%26markingmachinename=="${markingmachinename}"%26%26productionorderno=="${productionorderno}"%26%26marking_status=="complete"`,
         },
         { root: true },
       );

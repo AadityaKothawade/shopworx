@@ -371,8 +371,8 @@ export default {
     async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {
         if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
-          console.log('this.desplaybatchrecord', this.desplaybatchrecord);
-          console.log('this.allgeneratedbatches', this.allgeneratedbatches);
+          // // console.log('this.desplaybatchrecord', this.desplaybatchrecord);
+          // // console.log('this.allgeneratedbatches', this.allgeneratedbatches);
           this.allDisplayRecords = this.desplaybatchrecord;
           this.allGenratedMBData = this.allgeneratedbatches;
           this.allDisplayRecords.forEach((ele) => {
