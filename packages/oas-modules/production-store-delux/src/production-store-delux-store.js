@@ -6,6 +6,7 @@ export default ({
     defectReasons: [],
     plans: [],
     machineDetails: [],
+    filters: [],
     lastRefreshedAt: null,
     dateRange: [new Date(new Date().getTime() - (7 * 24 * 3600000)).toISOString().substr(0, 10),
       new Date().toISOString().substr(0, 10)],
@@ -16,6 +17,7 @@ export default ({
     setMachineDetails: set('machineDetails'),
     setPlans: set('plans'),
     setDateRange: set('dateRange'),
+    setFilters: set('filters'),
   },
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {

@@ -1000,14 +1000,13 @@ export default {
       const markingOutputFirst = await this.fetchMarkingOutputDetails({
         markingmachinename: linemarkingDetails.markingmachinename,
         productionorderno: this.selectedProductionOrder.productionorderno,
+        markingstatus: 'complete',
       });
       // this.marking = true;
       // console.log('markingOutputFirst', markingOutputFirst);
       // console.log('allDis', this.allDisplayRecords[0]);
       if (markingOutputFirst && Object.keys(markingOutputFirst).length) {
-        if (this.previousMarkingFound && (markingOutputFirst.marking_indication === 1
-          || markingOutputFirst.marking_indication === 0)
-          && markingOutputFirst.marking_status === 'complete') {
+        if (this.previousMarkingFound && markingOutputFirst.marking_indication === 1) {
           if (markingOutputFirst.produce && markingOutputFirst.produce > 0) {
             const updateMarkingOutput = {
               id: markingOutputFirst._id,
@@ -1559,6 +1558,7 @@ export default {
           const markingOutputFirst = await this.fetchMarkingOutputDetails({
             markingmachinename: linemarkingDetails.markingmachinename,
             productionorderno: this.selectedProductionOrder.productionorderno,
+            markingstatus: 'closed',
           });
           // // console.log('markingOutputFirst', markingOutputFirst);
           if (markingOutputFirst && Object.keys(markingOutputFirst).length) {
@@ -1983,6 +1983,7 @@ export default {
       this.allMarkingDetails.batchcode = allRecords[0].batchcode.barcode;
       const payloadObject = { ...this.allMarkingDetails };
       payloadObject.marking_status = 'pending';
+      payloadObject.marking_indication = 0;
       payloadObject.markingmachinename = this.allLineMarkingDetails.markingmachinename;
       payloadObject.sqlip = this.allLineMarkingDetails.sqlip;
       payloadObject.sqlusername = this.allLineMarkingDetails.sqlusername;

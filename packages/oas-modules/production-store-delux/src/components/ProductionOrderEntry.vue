@@ -215,6 +215,9 @@
           <v-col cols="2">
             <date-range-picker @setPlanslist="getPlansList"/>
           </v-col>
+          <v-col cols="2">
+            <status-filter />
+          </v-col>
         </v-row>
       </v-card-text>
       <v-card-text v-if="sapproductionorderdata.length">
@@ -243,7 +246,7 @@
           </template>
           <template #item.planstatus="{ item }">
             <v-card-text>
-              <span>{{item.planstatus === "notStarted" ? "Not Started" : ""}}</span>
+              <span>{{item.planstatus === "" ? "Not Started" : ""}}</span>
               <span>{{item.planstatus === "inProgress" ? "In Progress" : ""}}</span>
               <span>{{item.planstatus === "complete" ? "Complete" : ""}}</span>
             </v-card-text>
@@ -449,6 +452,7 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import DateRangePicker from '../components/DateRangePicker.vue';
+import StatusFilter from '../components/StatusFilter.vue';
 
 export default {
   name: 'ProductionOrderEntry',
@@ -612,6 +616,7 @@ export default {
   components: {
     ShowQuantityModal,
     DateRangePicker,
+    StatusFilter,
   },
   async created() {
     const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));

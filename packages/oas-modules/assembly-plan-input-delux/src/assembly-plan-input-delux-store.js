@@ -595,13 +595,13 @@ export default ({
       return {};
     },
     fetchMarkingOutputDetails: async ({ dispatch, rootState },
-      { markingmachinename, productionorderno }) => {
+      { markingmachinename, productionorderno, markingstatus }) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'markingoutput',
-          query: `?query=linename=="${selectedAsset}"%26%26markingmachinename=="${markingmachinename}"%26%26productionorderno=="${productionorderno}"%26%26marking_status=="complete"`,
+          query: `?query=linename=="${selectedAsset}"%26%26markingmachinename=="${markingmachinename}"%26%26productionorderno=="${productionorderno}"%26%26marking_status=="${markingstatus}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
