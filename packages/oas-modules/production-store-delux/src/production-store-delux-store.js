@@ -92,6 +92,11 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        records.forEach((element) => {
+          if (element.planstatus === '') {
+            element.planstatus = 'notStarted';
+          }
+        });
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setPlans', records);
         return records;

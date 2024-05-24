@@ -72,13 +72,8 @@ export default {
   methods: {
     ...mapActions('productionstore', ['fetchLatestAssemblyRecord']),
     async submitQuantity() {
-      if (await this.$root.$confirm.open(
-        `${this.selectedProductionData.materialdescription} Material`,
-        `Are you sure you want to release this material to ${this.assemblyChecked ? 'Assembly' : 'Production'} ?`,
-      )) {
-        this.$emit('quantity-selected', this.listofbins);
-        this.dialogVisible = false;
-      }
+      this.$emit('quantity-selected', this.listofbins);
+      this.dialogVisible = false;
     },
     async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {

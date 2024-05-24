@@ -126,6 +126,13 @@
                 </v-col>
               </v-row>
             </template>
+            <template #item.standarddescription="{ item }">
+              <v-card-text>
+                <span>{{item.standarddescription !== undefined || null || '' ? item
+                  .standarddescription : item.materialdescription}}
+                </span>
+              </v-card-text>
+            </template>
         </v-data-table>
       </v-card-text>
     </v-card>
@@ -176,7 +183,7 @@ export default {
     },
     {
       text: this.$t('materialDescri'),
-      value: 'materialdescription',
+      value: 'standarddescription',
       sortable: true,
     },
     {

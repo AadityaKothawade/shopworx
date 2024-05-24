@@ -24,7 +24,8 @@
 <script>
 import {
   mapMutations,
-  mapGetters,
+  mapState,
+  mapActions,
 } from 'vuex';
 
 const FIELD_NAME = 'planstatus';
@@ -41,8 +42,8 @@ export default {
         name: 'In Progress',
         value: 'inProgress',
       }, {
-        name: 'Completed',
-        value: 'completed',
+        name: 'Complete',
+        value: 'complete',
       }],
     };
   },
@@ -57,36 +58,78 @@ export default {
     }
   },
   computed: {
-    ...mapGetters('productionstore', ['filters']),
+    ...mapState('productionstore', ['filters', 'plans']),
     filter() {
       return this.filters && this.filters[FIELD_NAME];
     },
   },
   methods: {
-    ...mapMutations('productionstore', ['setFilter']),
+    ...mapMutations('productionstore', ['setFilters', 'setPlans']),
+    ...mapActions('productionstore', ['fetchPlans']),
     color(status) {
-      console.log('status', status);
+      // console.log('status', status);
       let result = { text: 'notStarted', color: 'info' };
-      if (status === 'completed') {
-        result = { text: 'completed', color: 'success' };
+      if (status === 'complete') {
+        result = { text: 'complete', color: 'success' };
       } else if (status === 'inProgress') {
         result = { text: 'inProgress', color: 'primary' };
       }
       return result;
     },
+    getFilteredData(arrayData) {
+      const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
+        const productionOrderNo = obj.productionorderno;
+        const materialNo = obj.materialnumber;
+        const key = `${productionOrderNo}_${materialNo}`;
+        if (!acc[key]) {
+          acc[key] = [];
+        }
+        acc[key].push(obj);
+        return acc;
+      }, {});
+      Object.values(groupedByProductionOrder).forEach((items) => {
+        const minReservationDate = Math.min(
+          ...items
+            .filter((item) => item.planstatus !== 'complete')
+            .map((item) => parseInt(item.reservationdate, 10)),
+        );
+        items.forEach((item) => {
+          const isComplete = item.planstatus === 'complete';
+          const isNotEarliest = parseInt(item.reservationdate, 10) !== minReservationDate;
+          item.isDisabled = isComplete || isNotEarliest;
+        });
+      });
+      return arrayData;
+    },
+    async getStatusFilteredRecords() {
+      const filteredRecords = [];
+      const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+      if (machineDetails.machinename === 'Store') {
+        await this.fetchPlans();
+        if (this.filters && Object.keys(this.filters).length) {
+          const { value } = this.filters;
+          const getUpdatedData = this.getFilteredData(this.plans);
+          getUpdatedData.forEach((ele) => {
+            value.forEach((element) => {
+              if (ele.planstatus === element) {
+                filteredRecords.push(ele);
+              }
+            });
+          });
+          this.setPlans(filteredRecords);
+          this.$emit('setPlanslist');
+        }
+      }
+    },
   },
   watch: {
     status: {
-      deep: true,
       handler(val) {
         if (this.status) {
-          this.setFilter({
-            field: FIELD_NAME,
-            value: {
-              value: val.map((s) => s.value),
-              operation: 'includes',
-            },
+          this.setFilters({
+            value: val.map((s) => s.value),
           });
+          this.getStatusFilteredRecords();
         }
       },
     },

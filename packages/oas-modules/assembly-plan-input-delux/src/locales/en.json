@@ -25,5 +25,6 @@
   "afterMarket": "After Market",
   "rollback": "Rollback Material",
   "currentdate": "Date",
-  "binBox": "No of Boxes"
+  "binBox": "No of Boxes",
+  "completePlan": "Complete Plan"
 }

@@ -66,7 +66,7 @@
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
-      <div class="qr">
+      <div class="qr" v-if="machineDetails.machinename !== 'Packaging'">
         <qr-code :text="item.binbarcode" :size=120 ></qr-code>
       </div>
       <div class="modulestring">
@@ -268,38 +268,62 @@
         <table v-if="machineDetails.machinename === 'Packaging'">
           <th></th>
           <tr>
-            <td>
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ $t('batchcode') }}
+                <Barcode
+                  :value="item.binbarcode"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
-            <td style="width: 300px; margin-left: 30px;">
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ item.binbarcode }}
+                <Barcode
+                  :value="item.productionorderno"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
           </tr>
           <tr>
-            <td>
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ $t('productionorderno') }}
+                <Barcode
+                  :value="item.fgcode"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
-            <td style="width: 300px; margin-left: 30px;">
+            <td style="width: 150px;">
               <div class="custom-font-size">
-                {{ item.productionorderno }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('partNumber') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.fgcode }}
+                <Barcode
+                  :value="item.producedquantity"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
               </div>
             </td>
           </tr>
@@ -317,35 +341,26 @@
           </tr> -->
           <tr>
             <td>
-              <div class="custom-font-size">
-                {{ $t('quantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.producedquantity }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.fgdescription">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgDescription') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgdescription }}
-              </div>
+              <tr v-if="item.fgdescription">
+                <td style="width: 300px;">
+                  <div class="custom-font-size">
+                    <Barcode
+                      :value="item.fgdescription"
+                      :format="barcodeOptions.format"
+                      :lineColor="barcodeOptions.lineColor"
+                      :background="barcodeOptions.background"
+                      :fontOptions="barcodeOptions.fontOptions"
+                      :height="barcodeOptions.height"
+                      :fontSize="barcodeOptions.fontSize"
+                    >
+                    </Barcode>
+                  </div>
+                </td>
+              </tr>
             </td>
           </tr>
           <tr v-if="item.currentdate">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('currentdate') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
+            <td style="width: 300px;">
               <div class="custom-font-size">
                 {{ item.currentdate }}
               </div>
@@ -392,17 +407,148 @@
             </td>
           </tr> -->
         </table>
+        <!-- <table v-if="machineDetails.machinename === 'Packaging'">
+          <th></th>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('batchcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('partNumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('quantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.fgdescription">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgDescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
+              </div>
+            </td>
+          </tr>
+          <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
+            <td>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('materialDescription') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.materialdescription }}
+                  </div>
+                </td>
+              </tr>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('batchNumber') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.batchnumber }}
+                  </div>
+                </td>
+              </tr>
+              <tr style="width: 300px;">
+                <td>
+                  <div class="custom-font-size">
+                    {{ $t('proquantity') }}
+                  </div>
+                </td>
+                <td style="margin-left: 10px;">
+                  <div class="custom-font-size">
+                    {{ element.updatedQuantity }}
+                  </div>
+                </td>
+              </tr>
+            </td>
+          </tr>
+        </table> -->
       </div>
       </div>
     </div>
+    <auth-by-role role="ADMIN" :openAuthDialog="openAuthDialog"
+        @updateOpenAuthDialog="openAuthDialog=false" @success="successResponse" />
   </div>
 </template>
 
 <script>
 import Printd from 'printd';
+import Barcode from 'vue-barcode';
 import { mapState, mapActions, mapGetters } from 'vuex';
 // import { formatDate } from '@shopworx/services/util/date.service';
 import DateRangePicker from '../components/DateRangePicker.vue';
+import AuthByRole from '../../../../ui-components/widgets/Auth/AuthByRole.vue';
 
 export default {
   name: 'ProductionOrderEntry',
@@ -418,7 +564,9 @@ export default {
         text: '',
         type: '',
       },
+      selectedRowIndex: null,
       productionorder: '',
+      openAuthDialog: false,
       sapproductionorderdata: [],
       // sapproductionorder: [],
       // startDate: null,
@@ -428,6 +576,18 @@ export default {
       listOfBarcodes: [],
       latestBarcodeData: [],
       // dates: [],
+      barcodeOptions: {
+        format: 'CODE39',
+        barWidth: 2,
+        barHeight: 100,
+        height: 60,
+        width: 5,
+        fontSize: 25,
+        displayValue: true,
+        background: '#fff',
+        lineColor: '#000',
+        fontOptions: 'bold',
+      },
       headers: [
         {
           text: 'Production Order No',
@@ -519,6 +679,8 @@ export default {
   },
   components: {
     DateRangePicker,
+    Barcode,
+    AuthByRole,
   },
   async created() {
     await this.fetchMachine();
@@ -608,9 +770,9 @@ export default {
       const [month, day, year] = date.split('/');
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     },
-    selectRow(index) {
+    async successResponse() {
       const listOfBarcodeData = [];
-      this.selectedProductionOrder = this.sapproductionorderdata[index];
+      this.selectedProductionOrder = this.sapproductionorderdata[this.selectedRowIndex];
       const currentdate = this.selectedProductionOrder.date.toString().substring(6, 8);
       const currentmonth = this.selectedProductionOrder.date.toString().substring(4, 6);
       const currentyear = this.selectedProductionOrder.date.toString().substring(0, 4);
@@ -648,6 +810,10 @@ export default {
       // console.log('selected', this.selectedProductionOrder);
       this.printDataOnSaveModule(listOfBarcodeData);
       this.alert.show = false;
+    },
+    selectRow(index) {
+      this.selectedRowIndex = index;
+      this.openAuthDialog = true;
     },
     async searchByProductionorder() {
       if (this.productionorder !== '') {

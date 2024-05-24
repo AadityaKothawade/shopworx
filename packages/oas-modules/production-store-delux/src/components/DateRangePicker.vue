@@ -66,14 +66,14 @@ export default {
     this.dates = this.dateRange;
   },
   computed: {
-    ...mapState('productionstore', ['dateRange', 'plans']),
+    ...mapState('productionstore', ['dateRange', 'plans', 'filters']),
     ...mapGetters('helper', ['locale']),
     dateRangeText() {
       return this.dates.join(` ${this.$t('to')} `);
     },
   },
   methods: {
-    ...mapMutations('productionstore', ['setDateRange']),
+    ...mapMutations('productionstore', ['setDateRange', 'setPlans']),
     ...mapActions('productionstore', ['fetchPlans']),
     getFilteredData(arrayData) {
       const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
@@ -113,9 +113,20 @@ export default {
         const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
         if (machineDetails.machinename === 'Store') {
           await this.fetchPlans();
+          const filteredRecords = [];
           if (this.plans && this.plans.length) {
             const getUpdatedData = this.getFilteredData(this.plans);
-            this.plans = getUpdatedData;
+            if (this.filters && Object.keys(this.filters).length) {
+              const { value } = this.filters;
+              getUpdatedData.forEach((ele) => {
+                value.forEach((element) => {
+                  if (ele.planstatus === element) {
+                    filteredRecords.push(ele);
+                  }
+                });
+              });
+              this.setPlans(filteredRecords);
+            }
           }
           this.$emit('setPlanslist');
         }

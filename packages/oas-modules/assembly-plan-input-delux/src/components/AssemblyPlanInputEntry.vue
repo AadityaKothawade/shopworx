@@ -328,6 +328,16 @@
                           </v-chip>
                         </v-col>
                       </v-row>
+                      <v-row>
+                        <v-col col="1">
+                          <span>Available Qty</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ actualPalletDetails.availableQuantity }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
                       <v-row style="marging-top:-3%;">
                         <v-col col="1">
                           <span>Remaining Qty</span>
@@ -762,7 +772,7 @@ export default {
         type: '',
       },
       barcodeOptions: {
-        format: 'CODE128',
+        format: 'CODE39',
         barWidth: 2,
         barHeight: 100,
         height: 60,
@@ -1060,6 +1070,14 @@ export default {
           }
         }
       }
+      const markingOutputClosed = await this.fetchMarkingOutputDetails({
+        markingmachinename: linemarkingDetails.markingmachinename,
+        productionorderno: this.selectedProductionOrder.productionorderno,
+        markingstatus: 'closed',
+      });
+      if (markingOutputClosed && Object.keys(markingOutputClosed).length) {
+        this.marking = true;
+      }
       if ((parseFloat(this.actualBoxDetails.materialIssuedQuantity) <= this.actualBoxDetails
         .remainingQuantity) && (this.actualBoxDetails.remainingQuantity > 0)
         && (this.actualBoxDetails.materialIssuedQuantity > 0)
@@ -1085,6 +1103,7 @@ export default {
             this.actualBoxDetails.materialIssuedQuantity = 0;
           }
           this.actualPalletDetails.perPalletQuantity = markingDetails.unitperboxpalet;
+          this.actualPalletDetails.availableQuantity = markingDetails.unitperboxpalet;
           this.actualPalletDetails.materialIssuedQuantity = markingDetails.unitperboxpalet;
           if (this.actualPalletDetails.perPalletQuantity === '-') {
             this.actualPalletDetails.perPalletQuantity = 0;
@@ -1099,6 +1118,7 @@ export default {
           this.actualPalletDetails.stickercount = 0;
           this.actualPalletDetails.outputQuantity = 0;
           this.actualPalletDetails.perPalletQuantity = 0;
+          this.actualPalletDetails.availableQuantity = 0;
         }
         this.allMarkingDetails = markingDetails;
         const miliSeconds = parseInt(linemarkingDetails.checkintervalsec, 10) * 1000;
@@ -1212,9 +1232,9 @@ export default {
           });
           this.allDisplayRecords = [minObject];
           // // console.log('minObject', minObject);
-          if (minObject.remainingQuantity > 0) {
-            this.marking = true;
-          }
+          // if (minObject.remainingQuantity > 0) {
+          //   this.marking = true;
+          // }
           this.actualBoxDetails.remainingQuantity = minObject.packagingQuantity;
           this.actualPalletDetails.remainingQuantity = minObject.packagingQuantity;
           this.actualPalletDetails.stickercount = minObject.stickercount > 0
@@ -1565,8 +1585,9 @@ export default {
             if (markingOutputFirst.marking_indication === 1) {
               this.marking = true;
             }
+          } else {
+            this.marking = true;
           }
-          this.marking = true;
           this.allLineMarkingDetails = linemarkingDetails;
           this.allMarkingDetails = markingDetails;
         } else {
@@ -1975,7 +1996,7 @@ export default {
       }
       const time = formatDate(new Date(this.serverTime), 'HH:mm');
       Object.keys(this.allMarkingDetails).forEach((element) => {
-        if (this.allMarkingDetails[element] === '{OB}') {
+        if (this.allMarkingDetails[element] === '[OB]') {
           this.allMarkingDetails[element] = allRecords[0].batchcode.barcode;
         }
       });
@@ -2525,6 +2546,10 @@ export default {
         });
         this.actualBoxDetails.remainingQuantity -= parseFloat(this.actualBoxDetails
           .materialIssuedQuantity, 10);
+        this.actualPalletDetails.availableQuantity = parseFloat(this.actualPalletDetails
+          .availableQuantity) > 0 ? parseFloat(this.actualPalletDetails
+            .availableQuantity) - parseFloat(this.actualBoxDetails
+            .materialIssuedQuantity, 10) : 0;
         if (this.actualBoxDetails.remainingQuantity < 0) {
           this.actualBoxDetails.remainingQuantity = 0;
         }
@@ -2571,6 +2596,9 @@ export default {
           await this.createPackingBoxRecords(boxpackingRecords);
           this.printPallet = true;
           if (this.actualBoxDetails.remainingQuantity === 0) {
+            this.validated = false;
+          }
+          if (this.actualPalletDetails.availableQuantity === 0) {
             this.validated = false;
           }
           this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,

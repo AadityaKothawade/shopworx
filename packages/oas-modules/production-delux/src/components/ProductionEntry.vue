@@ -154,7 +154,9 @@
                         </v-col>
                         <v-col col="6">
                           <v-chip small label class="float-left transparent" style="font-size:18px">
-                            {{ selectedProductionOrder.materialdescription }}
+                            {{ selectedProductionOrder.standarddescription !== undefined || null
+                              || '' ? selectedProductionOrder.standarddescription
+                              : selectedProductionOrder.materialdescription}}
                           </v-chip>
                         </v-col>
                       </v-row>
@@ -399,6 +401,18 @@
               <td style="width: 300px; margin-left: 20px;">
                 <div class="custom-font-size">
                   {{ item.operatorname }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
+                  {{ $t('nextStage') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.nextstage }}
                 </div>
               </td>
             </tr>
@@ -728,6 +742,7 @@ export default {
             linename: this.previousGrindingRecord.linename,
             materialnumber: this.previousGrindingRecord.materialnumber,
             materialdescription: this.previousGrindingRecord.materialdescription,
+            standarddescription: this.previousGrindingRecord.standarddescription,
             plant: this.previousGrindingRecord.plant === null || undefined ? 0
               : this.previousGrindingRecord.plant,
             reservationnumber: this.previousGrindingRecord.reservationnumber,
@@ -769,6 +784,11 @@ export default {
             }
             payload.stagename = machineData.machinename;
             payload.sequence = machineData.sequence;
+            if (listOfBarcodeData && listOfBarcodeData.length) {
+              listOfBarcodeData.forEach((ele) => {
+                ele.nextstage = machineData.machinename;
+              });
+            }
           } else {
             const machineInfo = Object.assign(...this.nextMachines, {});
             if (machineInfo.machinename === 'Assembly') {
@@ -784,6 +804,11 @@ export default {
             }
             payload.stagename = machineInfo.machinename;
             payload.sequence = machineInfo.sequence;
+            if (listOfBarcodeData && listOfBarcodeData.length) {
+              listOfBarcodeData.forEach((ele) => {
+                ele.nextstage = machineInfo.machinename;
+              });
+            }
           }
           if ((payload && updatePayload) || rejectionAdded) {
             const time = formatDate(new Date(this.serverTime), 'HH:mm');

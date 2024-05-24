@@ -24,6 +24,7 @@
     "operatorName": "Operator Name",
     "print": "Print",
     "searchbyproductionorder": "By Production Order No ",
-    "currentdate": "Date"
+    "currentdate": "Date",
+    "nextStage": "Next Stage"
   }
 }

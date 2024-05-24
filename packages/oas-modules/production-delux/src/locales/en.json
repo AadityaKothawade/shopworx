@@ -22,5 +22,6 @@
   "operatorName": "Operator Name",
   "rollBack": "Roll Back",
   "fgcode": "FG Code",
-  "currentdate": "Date"
+  "currentdate": "Date",
+  "nextStage": "Next Stage"
 }

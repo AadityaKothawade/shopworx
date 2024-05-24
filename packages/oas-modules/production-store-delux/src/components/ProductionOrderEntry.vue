@@ -212,11 +212,11 @@
     <v-card class="mt-1">
       <v-card-text>
         <v-row>
-          <v-col cols="2">
-            <date-range-picker @setPlanslist="getPlansList"/>
+          <v-col cols="2" >
+            <status-filter @setPlanslist="getPlansList"/>
           </v-col>
-          <v-col cols="2">
-            <status-filter />
+          <v-col cols="2" style="margin-top: 1%;">
+            <date-range-picker @setPlanslist="getPlansList"/>
           </v-col>
         </v-row>
       </v-card-text>
@@ -246,7 +246,7 @@
           </template>
           <template #item.planstatus="{ item }">
             <v-card-text>
-              <span>{{item.planstatus === "" ? "Not Started" : ""}}</span>
+              <span>{{item.planstatus === "notStarted" ? "Not Started" : ""}}</span>
               <span>{{item.planstatus === "inProgress" ? "In Progress" : ""}}</span>
               <span>{{item.planstatus === "complete" ? "Complete" : ""}}</span>
             </v-card-text>
@@ -439,6 +439,18 @@
               </div>
             </td>
           </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.nextStage') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.nextstage }}
+              </div>
+            </td>
+          </tr>
         </table>
       </div>
       </div>
@@ -628,7 +640,8 @@ export default {
       this.nextMachines = machinData;
       if (this.plans && this.plans.length) {
         const getUpdatedData = this.getFilteredData(this.plans);
-        this.sapproductionorderdata = getUpdatedData;
+        const getStatusData = this.getStatusFilteredRecords(getUpdatedData);
+        this.sapproductionorderdata = getStatusData;
       }
       this.fetching = false;
     }
@@ -647,7 +660,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime', 'selectedOperator']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('productionstore', ['plans', 'machineDetails']),
+    ...mapState('productionstore', ['plans', 'machineDetails', 'filters']),
     id() {
       return this.$route.params.id;
     },
@@ -662,6 +675,20 @@ export default {
     ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine', 'fetchLatestAssemblyRecord']),
     getPlansList() {
       this.sapproductionorderdata = this.plans;
+    },
+    getStatusFilteredRecords(records) {
+      const filteredRecords = [];
+      if (this.filters && Object.keys(this.filters).length) {
+        const { value } = this.filters;
+        records.forEach((ele) => {
+          value.forEach((element) => {
+            if (ele.planstatus === element) {
+              filteredRecords.push(ele);
+            }
+          });
+        });
+      }
+      return filteredRecords;
     },
     getFilteredData(arrayData) {
       const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
@@ -735,6 +762,7 @@ export default {
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
                 operatorname: this.selectedOperator.operatorname,
+                nextstage: 'Assembly',
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -756,6 +784,7 @@ export default {
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
+                standarddescription: this.selectedProductionOrder.standarddescription,
                 materialreceived: parseFloat(element.materialIssuedQuantity, 10),
                 planstatus: 'notStarted',
                 startTime: 0,
@@ -792,6 +821,7 @@ export default {
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
                 operatorname: this.selectedOperator.operatorname,
+                nextstage: this.nextMachines.machinename,
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -799,6 +829,7 @@ export default {
                 sequence: this.nextMachines.sequence,
                 materialnumber: this.selectedProductionOrder.materialnumber,
                 materialdescription: this.selectedProductionOrder.materialdescription,
+                standarddescription: this.selectedProductionOrder.standarddescription,
                 plant: this.selectedProductionOrder.plant === null || undefined ? 0
                   : this.selectedProductionOrder.plant,
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
