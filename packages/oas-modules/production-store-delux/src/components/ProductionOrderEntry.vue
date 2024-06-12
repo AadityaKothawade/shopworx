@@ -537,7 +537,7 @@ export default {
         },
         {
           text: 'Material Description',
-          value: 'materialdescription',
+          value: 'standarddescription',
           sortable: false,
           width: '15%',
         },

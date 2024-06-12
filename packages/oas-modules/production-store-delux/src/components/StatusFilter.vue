@@ -48,7 +48,15 @@ export default {
     };
   },
   created() {
-    if (this.filter) {
+    const selectedStatus = localStorage.getItem('selectedStatus');
+    if (selectedStatus) {
+      const tempArray = selectedStatus.split(',');
+      const resultArray = tempArray.map((item) => item.trim());
+      const value = this.statusList.filter((s) => resultArray.includes(s.value));
+      if (value) {
+        this.status = [...value];
+      }
+    } else if (this.filter) {
       const value = this.statusList.filter((s) => this.filter.value.includes(s.value));
       if (value) {
         this.status = [...value];
@@ -126,9 +134,12 @@ export default {
     status: {
       handler(val) {
         if (this.status) {
-          this.setFilters({
+          const valueObj = {
             value: val.map((s) => s.value),
-          });
+          };
+          console.log('value', [...valueObj.value]);
+          localStorage.setItem('selectedStatus', [...valueObj.value]);
+          this.setFilters(valueObj);
           this.getStatusFilteredRecords();
         }
       },
