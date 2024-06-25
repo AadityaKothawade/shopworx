@@ -97,23 +97,6 @@ export default ({
       }
       return {};
     },
-    fetchPackingDetailsByPO: async ({ dispatch, rootState }, {
-      productionorderno, fgcode,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'packingdetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records[0];
-      }
-      return [];
-    },
     fetchPackingDetailsByBatchcode: async ({ dispatch, rootState }, {
       productionorderno, fgcode, stagename, batchcode,
     }) => {

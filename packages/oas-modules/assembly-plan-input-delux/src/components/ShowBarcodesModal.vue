@@ -9,13 +9,13 @@
           <v-card-text>
               <div>
                   <v-row :class="theme.isDark ? 'secondary' : 'primary'">
-                    <v-col cols="2">
+                    <v-col cols="3">
                     <v-chip small label class="float-left transparent"
                       style="font-size:18px; color: white;">
                         Material
                     </v-chip>
                     </v-col>
-                    <v-col cols="4">
+                    <v-col cols="3">
                     <v-chip small label class="float-left transparent"
                       style="font-size:18px; color: white;">
                         QR Code
@@ -43,12 +43,12 @@
               </div>
               <div v-for="(item, index) in materialTypeQuantity" :key="index">
                   <v-row>
-                    <v-col cols="2">
+                    <v-col cols="3">
                     <v-chip small label class="float-left transparent" style="font-size:16px">
-                        {{ item.materialdescription }}
+                        {{ item.standarddescription }}
                     </v-chip>
                     </v-col>
-                    <v-col cols="4">
+                    <v-col cols="3">
                       <v-chip small label class="float-left transparent" style="font-size:16px">
                           {{ item.semifinishedbarcode }}
                       </v-chip>

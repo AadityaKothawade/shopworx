@@ -26,5 +26,6 @@
   "rollback": "Rollback Material",
   "currentdate": "Date",
   "binBox": "No of Boxes",
-  "completePlan": "Complete Plan"
+  "completePlan": "Complete Plan",
+  "fgdescription": "FG Description"
 }

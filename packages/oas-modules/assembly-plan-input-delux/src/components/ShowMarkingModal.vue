@@ -124,6 +124,7 @@ export default {
   },
   props: {
     showModal: Boolean,
+    submitType: String,
     selectedProductionData: Object,
     allgeneratedbatches: Array,
     desplaybatchrecord: Array,
@@ -158,7 +159,7 @@ export default {
       //   this.dialogVisible = false;
       // } else {
       this.submitted = true;
-      this.$emit('marking-quantity-selected', this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData, this.allGenratedMBData);
+      this.$emit('marking-quantity-selected', this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData, this.allGenratedMBData, this.submitType);
       this.dialogVisible = false;
       // }
     },
@@ -207,7 +208,10 @@ export default {
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
+            const sumOfQuantity = parseFloat(currentValue.updatedQuantity, 10)
+              + parseFloat(currentValue.packagingQuantity);
             if (parseFloat(currentValue.updatedQuantity, 10)
+              <= parseFloat(currentValue.sumScanned, 10) && sumOfQuantity
               <= parseFloat(currentValue.sumScanned, 10)) {
               return parseFloat(currentValue.updatedQuantity, 10);
             }

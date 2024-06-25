@@ -63,7 +63,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <div id="print" class="d-none d-print-block">
+    <!-- <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
       <div class="qr" v-if="machineDetails.machinename !== 'Packaging'">
@@ -327,18 +327,6 @@
               </div>
             </td>
           </tr>
-          <!-- <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgquantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgquantity }}
-              </div>
-            </td>
-          </tr> -->
           <tr>
             <td>
               <tr v-if="item.fgdescription">
@@ -361,6 +349,298 @@
           </tr>
           <tr v-if="item.currentdate">
             <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      </div>
+    </div> -->
+    <div id="print" class="d-none d-print-block">
+      <div v-for="(item, index) in latestBarcodeData"
+      :key="index">
+      <div class="qr">
+        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
+      </div>
+      <div class="modulestring">
+        <table v-if="machineDetails.machinename !== 'Packaging'">
+          <th></th>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.binbarcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.batchnumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.batchnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.reservationno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.reservationnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.fgcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="machineDetails.machinename === 'Grinding'">
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.dispatchedquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-else>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.producedQuantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.materialno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.materialnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.materialdescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.materialdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.storagelocation') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.storagelocation }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.stagename') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.stagename }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.linename') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.linename }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="machineDetails.machinename === 'Grinding'">
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.binnumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.binnumber }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('reprinting.operatorName') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.operatorname }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.currentdate }}
+              </div>
+            </td>
+          </tr>
+        </table>
+        <table v-if="machineDetails.machinename === 'Packaging'">
+          <th></th>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('batchcode') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.binbarcode }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('productionorderno') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.productionorderno }}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('partNumber') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.fgcode }}
+              </div>
+            </td>
+          </tr>
+          <!-- <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgquantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgquantity }}
+              </div>
+            </td>
+          </tr> -->
+          <tr>
+            <td>
+              <div class="custom-font-size">
+                {{ $t('quantity') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 30px;">
+              <div class="custom-font-size">
+                {{ item.producedquantity }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.fgdescription">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('fgDescription') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
+              <div class="custom-font-size">
+                {{ item.fgdescription }}
+              </div>
+            </td>
+          </tr>
+          <tr v-if="item.currentdate">
+            <td>
+              <div class="custom-font-size">
+                {{ $t('currentdate') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 10px;">
               <div class="custom-font-size">
                 {{ item.currentdate }}
               </div>
@@ -407,133 +687,6 @@
             </td>
           </tr> -->
         </table>
-        <!-- <table v-if="machineDetails.machinename === 'Packaging'">
-          <th></th>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('batchcode') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.binbarcode }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('productionorderno') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.productionorderno }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('partNumber') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.fgcode }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgquantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgquantity }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('quantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.producedquantity }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.fgdescription">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgDescription') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgdescription }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.currentdate">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('currentdate') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.currentdate }}
-              </div>
-            </td>
-          </tr>
-          <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
-            <td>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('materialDescription') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.materialdescription }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('batchNumber') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.batchnumber }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('proquantity') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.updatedQuantity }}
-                  </div>
-                </td>
-              </tr>
-            </td>
-          </tr>
-        </table> -->
       </div>
       </div>
     </div>
@@ -544,7 +697,7 @@
 
 <script>
 import Printd from 'printd';
-import Barcode from 'vue-barcode';
+// import Barcode from 'vue-barcode';
 import { mapState, mapActions, mapGetters } from 'vuex';
 // import { formatDate } from '@shopworx/services/util/date.service';
 import DateRangePicker from '../components/DateRangePicker.vue';
@@ -679,7 +832,7 @@ export default {
   },
   components: {
     DateRangePicker,
-    Barcode,
+    // Barcode,
     AuthByRole,
   },
   async created() {
@@ -790,7 +943,7 @@ export default {
           linename: this.selectedProductionOrder.linename,
           reservationnumber: this.selectedProductionOrder.reservationnumber,
           scheduleddate: this.selectedProductionOrder.scheduleddate,
-          materialdescription: this.selectedProductionOrder.materialdescription,
+          materialdescription: this.selectedProductionOrder.standarddescription,
           storagelocation: this.selectedProductionOrder.storagelocation,
           binnumber: this.selectedProductionOrder.binnumber,
           operatorname: this.selectedProductionOrder.operatorname,
