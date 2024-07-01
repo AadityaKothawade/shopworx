@@ -1221,7 +1221,8 @@ export default {
         this.validated = true;
         this.alert.show = false;
       }
-      if (parseFloat(this.actualBoxDetails.perBoxQuantity) === 0) {
+      if (parseFloat(this.actualBoxDetails.perBoxQuantity) === 0 && parseFloat(this.actualPalletDetails
+        .remainingQuantity) > 0) {
         this.printPallet = true;
       }
       if (this.previousMarkingFound) {
@@ -1755,6 +1756,7 @@ export default {
           this.allLineMarkingDetails = linemarkingDetails;
           this.allMarkingDetails = markingDetails;
         } else {
+          this.skipMarking = true;
           this.alert = {
             show: true,
             text: `${time}: Marking details not found.`,
@@ -2157,6 +2159,13 @@ export default {
           const element = allGeneratedData[index2];
           element.packagingQuantity = submitType === 'skipmarking' ? allRecords[0].updatedQuantity
             : 0;
+          if (submitType === 'skipmarking') {
+            element.updatedQuantity = parseFloat(allRecords[0]
+              .sumScanned) - parseFloat(allRecords[0].updatedQuantity);
+            if (element.updatedQuantity < 0) {
+              element.updatedQuantity = 0;
+            }
+          }
           allDataToPush.push({
             ...element.batchcode,
             assetid: 10,
@@ -2262,10 +2271,12 @@ export default {
             .updatedQuantity);
         }
         allRecords[0].updatedQuantity = parseFloat(allRecords[0]
-          .sumScanned) - parseFloat(allRecords[0].packagingQuantity);
+          .sumScanned) - (parseFloat(allRecords[0].packagingQuantity)
+          + parseFloat(allRecords[0].remainingQuantity));
         if (allRecords[0].updatedQuantity < 0) {
           allRecords[0].updatedQuantity = 0;
         }
+        // console.log('allRecords', allRecords);
         const updatePrevMarkObj = {
           id: allRecords[0]._id,
           payload: {
@@ -2273,6 +2284,7 @@ export default {
             updatedQuantity: parseFloat(allRecords[0].updatedQuantity),
           },
         };
+        // console.log('updatePrevMarkObj', updatePrevMarkObj);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (!this.previousMarkingFound) {
           await this.createScannedRecords(allScannedDataToPush);
@@ -2732,8 +2744,9 @@ export default {
     },
     validateBoxData() {
       const time = formatDate(new Date(this.serverTime), 'HH:mm');
-      if (this.actualBoxDetails.materialIssuedQuantity <= this.actualBoxDetails.remainingQuantity
-        && this.actualBoxDetails.materialIssuedQuantity <= this.actualBoxDetails.perBoxQuantity) {
+      if (parseFloat(this.actualBoxDetails.materialIssuedQuantity) <= parseFloat(this
+        .actualBoxDetails.remainingQuantity) && parseFloat(this.actualBoxDetails
+        .materialIssuedQuantity) <= parseFloat(this.actualBoxDetails.perBoxQuantity)) {
         this.validated = true;
         this.alert.show = false;
       } else {
@@ -2752,9 +2765,9 @@ export default {
     },
     validatePalletData() {
       const time = formatDate(new Date(this.serverTime), 'HH:mm');
-      if (this.actualPalletDetails.materialIssuedQuantity <= this.actualPalletDetails
-        .remainingQuantity && this.actualPalletDetails.materialIssuedQuantity <= this
-        .actualPalletDetails.perPalletQuantity) {
+      if (parseFloat(this.actualPalletDetails.materialIssuedQuantity) <= parseFloat(this
+        .actualPalletDetails.remainingQuantity) && parseFloat(this.actualPalletDetails
+        .materialIssuedQuantity) <= parseFloat(this.actualPalletDetails.perPalletQuantity)) {
         this.printPallet = true;
         this.alert.show = false;
       } else {
