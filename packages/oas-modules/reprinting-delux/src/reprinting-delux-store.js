@@ -66,7 +66,7 @@ export default ({
       const { selectedAsset, selectedSubAsset } = rootState.helper;
       let element = '';
       if (!query) {
-        query = `?query=date>=${start}%26%26date<=${end}%26%26stagename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"%26%26producedquantity > 0&sortquery=productionorderno==1`;
+        query = `?query=date>=${start}%26%26date<=${end}%26%26stagename=="${selectedSubAsset}"%26%26linename=="${selectedAsset}"&sortquery=productionorderno==1`;
       }
       if (selectedSubAsset === 'Packaging') {
         element = 'assemblyproduction';
@@ -105,6 +105,13 @@ export default ({
           commit('setPlans', uniqueArrayResult);
           arrayResult = uniqueArrayResult;
         } else {
+          records.forEach((item) => {
+            if (item.materialreceived > 0) {
+              item.producedquantity = item.materialreceived;
+            } else if (item.materialrecieved > 0) {
+              item.producedquantity = item.materialrecieved;
+            }
+          });
           commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
           commit('setPlans', records);
           arrayResult = records;

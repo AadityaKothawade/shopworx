@@ -1221,8 +1221,8 @@ export default {
         this.validated = true;
         this.alert.show = false;
       }
-      if (parseFloat(this.actualBoxDetails.perBoxQuantity) === 0 && parseFloat(this.actualPalletDetails
-        .remainingQuantity) > 0) {
+      if (parseFloat(this.actualBoxDetails.perBoxQuantity) === 0
+        && parseFloat(this.actualPalletDetails.remainingQuantity) > 0) {
         this.printPallet = true;
       }
       if (this.previousMarkingFound) {
