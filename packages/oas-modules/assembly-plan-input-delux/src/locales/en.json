@@ -27,5 +27,9 @@
   "currentdate": "Date",
   "binBox": "No of Boxes",
   "completePlan": "Complete Plan",
-  "fgdescription": "FG Description"
+  "fgdescription": "FG Description",
+  "yourReference": "YOUR REFERENCE",
+  "ourReference": "OUR REFERENCE",
+  "stickerQuantity": "QUANTITY",
+  "stickerBatch": "BATCH"
 }

@@ -621,25 +621,12 @@
       <div class="modulestring">
         <table>
           <th></th>
-          <tr>
-            <td style="width: 150px;">
+          <tr v-if="item.fgdescription">
+            <td style="width: 100%;">
               <div class="custom-font-size">
+                {{ $t('yourReference') }}
                 <Barcode
-                  :value="item.binbarcode"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                <Barcode
-                  :value="item.productionorderno"
+                  :value="item.fgdescription"
                   :format="barcodeOptions.format"
                   :lineColor="barcodeOptions.lineColor"
                   :background="barcodeOptions.background"
@@ -654,6 +641,7 @@
           <tr>
             <td style="width: 150px;">
               <div class="custom-font-size">
+                {{ $t('ourReference') }}
                 <Barcode
                   :value="item.fgcode"
                   :format="barcodeOptions.format"
@@ -666,8 +654,11 @@
                 </Barcode>
               </div>
             </td>
+          </tr>
+          <tr>
             <td style="width: 150px;">
               <div class="custom-font-size">
+                {{ $t('stickerQuantity') }}
                 <Barcode
                   :value="item.producedquantity"
                   :format="barcodeOptions.format"
@@ -682,29 +673,46 @@
             </td>
           </tr>
           <tr>
-            <td>
-              <tr v-if="item.fgdescription">
-                <td style="width: 300px;">
-                  <div class="custom-font-size">
-                    <Barcode
-                      :value="item.fgdescription"
-                      :format="barcodeOptions.format"
-                      :lineColor="barcodeOptions.lineColor"
-                      :background="barcodeOptions.background"
-                      :fontOptions="barcodeOptions.fontOptions"
-                      :height="barcodeOptions.height"
-                      :fontSize="barcodeOptions.fontSize"
-                    >
-                    </Barcode>
-                  </div>
-                </td>
-              </tr>
+            <td style="width: 150px;">
+              <div class="custom-font-size">
+                {{ $t('stickerBatch') }}
+                <Barcode
+                  :value="item.binbarcode"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 150px;">
+              <div class="custom-font-size">
+                {{ $t('productionorderno') }}
+                <Barcode
+                  :value="item.productionorderno"
+                  :format="barcodeOptions.format"
+                  :lineColor="barcodeOptions.lineColor"
+                  :background="barcodeOptions.background"
+                  :fontOptions="barcodeOptions.fontOptions"
+                  :height="barcodeOptions.height"
+                  :fontSize="barcodeOptions.fontSize"
+                >
+                </Barcode>
+              </div>
             </td>
           </tr>
           <tr v-if="item.currentdate">
-            <td style="width: 300px;">
+            <td style="width: 100%;">
               <div class="custom-font-size">
-                {{ item.currentdate }}
+              {{ item.fgdescription }}
+              </div>
+              <div class="custom-font-size">
+                QTY: {{item.producedquantity}}  {{ item.currentdate }}
               </div>
             </td>
           </tr>
@@ -1367,7 +1375,7 @@ export default {
           this.allPreviousRecords = previousMarkingData;
           this.allUniquePreviousRecords = previousMarkingData;
           const minObject = previousMarkingData.reduce((min, obj) => {
-            if (obj.packagingQuantity > 0 || obj.remainingQuantity > 0) {
+            if (parseFloat(obj.packagingQuantity) > 0 || parseFloat(obj.remainingQuantity) > 0) {
               return obj;
             }
             return (obj.sumScanned
@@ -2425,6 +2433,10 @@ export default {
           } else {
             updatePreviousMarking.planstatus = 'notStarted';
           }
+          if (parseFloat(this.allDisplayRecords[0].remainingQuantity) > parseFloat(this
+            .allDisplayRecords[0].sumScanned)) {
+            updatePreviousMarking.planstatus = 'completed';
+          }
           updatePreviousMarkingRecords.push(updatePreviousMarking);
           const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
             === element.materialnumber && obj.batchnumber === element.batchnumber
@@ -2567,6 +2579,10 @@ export default {
           } else {
             updatePreviousScanned.planstatus = 'notStarted';
           }
+          if (parseFloat(this.allDisplayRecords[0].remainingQuantity) > parseFloat(this
+            .allDisplayRecords[0].sumScanned)) {
+            updatePreviousScanned.planstatus = 'completed';
+          }
           updatePreviousScanningData.push(updatePreviousScanned);
         }
         let storageData = {};
@@ -2673,55 +2689,65 @@ export default {
         // console.log('boxbalance', boxbalance);
         // console.log('allDisplay', this.allDisplayRecords);
         if (!boxbalance) {
-          const updatePrevMarkObj = {
-            id: this.allDisplayRecords[0]._id,
-            payload: {
-              packagingQuantity: parseFloat(this.allDisplayRecords[0].packagingQuantity),
-              remainingQuantity: parseFloat(this.allDisplayRecords[0].remainingQuantity),
-            },
-          };
-          await this.updatePrevMarkById(updatePrevMarkObj);
-          if (packagingRecords && packagingRecords.length && updatebarcodepayload
-            && updateDataPayload.length && updatedDataSub.length && updateLatestBarcode
-            && sapProductionRecords) {
-            const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
-            const createSAPRecords = await this.postSAPRecords({
-              data: sapProductionRecords,
-              filetype: 'production',
-            });
-            await this.updatePreviousMarkingRecord(updatePreviousMarkingRecords);
-            if (listOfAfterMarketData.length) {
-              await this.postSAPRecords({
-                data: listOfAfterMarketData,
-                filetype: 'material',
+          if ((updatePreviousScanningData && updatePreviousScanningData.length > 0)
+            && (updatePreviousMarkingRecords && updatePreviousMarkingRecords.length > 0)) {
+            const updatePrevMarkObj = {
+              id: this.allDisplayRecords[0]._id,
+              payload: {
+                packagingQuantity: parseFloat(this.allDisplayRecords[0].packagingQuantity),
+                remainingQuantity: parseFloat(this.allDisplayRecords[0].remainingQuantity),
+              },
+            };
+            await this.updatePrevMarkById(updatePrevMarkObj);
+            if (packagingRecords && packagingRecords.length && updatebarcodepayload
+              && updateDataPayload.length > 0 && updatedDataSub.length > 0 && updateLatestBarcode
+              && sapProductionRecords) {
+              const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+              const createSAPRecords = await this.postSAPRecords({
+                data: sapProductionRecords,
+                filetype: 'production',
               });
-              await this.updatePreviousFGCodeRecord(updateFgCodeRecords);
+              await this.updatePreviousMarkingRecord(updatePreviousMarkingRecords);
+              if (listOfAfterMarketData.length) {
+                await this.postSAPRecords({
+                  data: listOfAfterMarketData,
+                  filetype: 'material',
+                });
+                await this.updatePreviousFGCodeRecord(updateFgCodeRecords);
+              }
+              const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
+              const createPackageRecord = await this.createBulkRecords(packagingRecords);
+              await this.updatePreviousScanningRecord(updatePreviousScanningData);
+              if (updateBoxRecords && updateBoxRecords.length) {
+                await this.updateRecord(updateBoxRecords);
+              }
+              if (updateScannedAsemblyRecords
+                && createPackageRecord
+                && updateAsemblyRecords
+                && createSAPRecords) {
+                this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+                  this.selectedFGData, listOfBarcodeData);
+                this.clear();
+                this.alert = {
+                  show: true,
+                  text: `${time}: Data saved successfully!`,
+                  type: 'success',
+                };
+              } else {
+                this.alert = {
+                  show: true,
+                  text: `${time}: Data submission failed!`,
+                  type: 'error',
+                };
+              }
             }
-            const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
-            const createPackageRecord = await this.createBulkRecords(packagingRecords);
-            await this.updatePreviousScanningRecord(updatePreviousScanningData);
-            if (updateBoxRecords && updateBoxRecords.length) {
-              await this.updateRecord(updateBoxRecords);
-            }
-            if (updateScannedAsemblyRecords
-              && createPackageRecord
-              && updateAsemblyRecords
-              && createSAPRecords) {
-              this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
-                this.selectedFGData, listOfBarcodeData);
-              this.clear();
-              this.alert = {
-                show: true,
-                text: `${time}: Data saved successfully!`,
-                type: 'success',
-              };
-            } else {
-              this.alert = {
-                show: true,
-                text: `${time}: Data submission failed!`,
-                type: 'error',
-              };
-            }
+          } else {
+            this.alert = {
+              show: true,
+              text: `${time}: Batch quantity has fully consumed!
+                please scan and create new batch!`,
+              type: 'error',
+            };
           }
         } else {
           this.alert = {
@@ -2853,7 +2879,7 @@ export default {
           boxpackingRecords.push(payload);
         }
         if (boxpackingRecords && boxpackingRecords.length) {
-          await this.createPackingBoxRecords(boxpackingRecords);
+          // await this.createPackingBoxRecords(boxpackingRecords);
           this.printPallet = true;
           if (this.actualBoxDetails.remainingQuantity === 0) {
             this.validated = false;
