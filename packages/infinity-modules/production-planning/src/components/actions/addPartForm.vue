@@ -302,7 +302,9 @@ export default {
   name: 'AddPart',
   data() {
     return {
-      formData: {},
+      formData: {
+        assetid: 2,
+      },
       submitPartMatrix: false,
     };
   },

@@ -397,9 +397,34 @@ export default ({
       }
       commit('setLoading', false);
     },
-    addNewPartToMatrix: async (payload) => {
-      console.log(payload);
-      this.getPartMatrixMaster();
+    addNewPartToMatrix: async ({ dispatch }, data) => {
+      const payload = [data];
+      const added = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'part',
+          payload,
+        },
+        { root: true },
+      );
+      if (added) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        }, {
+          root: true,
+        });
+      }
+      data = await dispatch('getPartMatrixMaster', { generateData: true });
       return true;
     },
     fetchPartMatrix: async ({ dispatch }, { partname }) => {
