@@ -47,6 +47,14 @@
             <v-card-title primary-title>
               {{ $t(`${selectedTitle}`) }}
               <v-spacer></v-spacer>
+              <v-btn
+                color="primary"
+                class="text-none"
+                @click="partDialog = true"
+              >
+                <v-icon left>mdi-plus</v-icon>
+                {{ $t('planning.addPart') }}
+              </v-btn>
               <portal-target name="settings-header"></portal-target>
             </v-card-title>
             <v-card-text>
@@ -112,16 +120,35 @@
         </v-col>
       </v-row>
     </template>
+    <v-dialog
+      v-model="partDialog"
+      scrollable
+      persistent
+      max-width="800px"
+      transition="dialog-transition"
+    >
+      <v-card>
+        <v-card-title>
+          {{ $t('planning.addPart') }}
+        </v-card-title>
+        <v-card-text>
+          <AddPart @closePartDialog="partDialog=false" @dateToSave="dateToSave"/>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
 <script>
+import { mapActions } from 'vuex';
 import SettingsWindow from '../components/settings/SettingsWindow.vue';
+import AddPart from '../components/actions/addPartForm.vue';
 
 export default {
   name: 'ProductionPlanSettings',
   components: {
     SettingsWindow,
+    AddPart,
   },
   data() {
     return {
@@ -147,6 +174,7 @@ export default {
         },
       ],
       routes: [],
+      partDialog: false,
     };
   },
   created() {
@@ -178,6 +206,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions('productionPlanning', ['addNewPartToMatrix']),
     goBack() {
       this.$router.push({ name: 'productionPlanning' });
     },
@@ -195,6 +224,11 @@ export default {
           this.$router.push({ name: '404', params: { 0: invalidPath } });
         }
       }
+    },
+    dateToSave(val) {
+      console.log('received Data from subcomp =>', val);
+      this.addNewPartToMatrix(val);
+      this.partDialog = false;
     },
   },
 };

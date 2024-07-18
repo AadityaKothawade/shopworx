@@ -397,7 +397,11 @@ export default ({
       }
       commit('setLoading', false);
     },
-
+    addNewPartToMatrix: async (payload) => {
+      console.log(payload);
+      this.getPartMatrixMaster();
+      return true;
+    },
     fetchPartMatrix: async ({ dispatch }, { partname }) => {
       const payload = {
         elementName: 'partmatrix',
