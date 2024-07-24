@@ -741,69 +741,9 @@ export default {
         lineColor: '#000',
         fontOptions: 'bold',
       },
-      headers: [
-        {
-          text: 'Production Order No',
-          value: 'productionorderno',
-          sortable: true,
-          width: '15%',
-        },
-        {
-          text: 'Reservation No',
-          value: 'reservationnumber',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'Batch No',
-          value: 'batchnumber',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'Material No',
-          value: 'materialnumber',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'BOM Quantity',
-          value: 'bomquantity',
-          sortable: false,
-          width: '10%',
-        },
-        {
-          text: 'FG Quantity',
-          value: 'fgquantity',
-          sortable: false,
-          width: '10%',
-        },
-        {
-          text: 'Total Quantity',
-          value: 'requirementquantity',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'Produced Quantity',
-          value: 'producedquantity',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: 'Scheduled Date',
-          value: 'scheduleddate',
-          sortable: false,
-          width: '15%',
-        },
-        {
-          text: '',
-          value: 'actions',
-          sortable: false,
-        },
-      ],
       selectedProductionOrder: {},
       allStages: [],
+      headers: [],
       tableStyle: `
       .br {
         float: left;
@@ -842,6 +782,7 @@ export default {
       this.allStages = filteredMachines;
       if (this.machineDetails.machinename === 'Assembly') {
         await this.fetchPlans();
+        this.headers = this.headersAll;
         if (this.plans && this.plans.length) {
           this.sapproductionorderdata = this.plans;
         }
@@ -850,6 +791,7 @@ export default {
           === this.machineDetails.machinename);
         if (findMachine >= 0) {
           await this.fetchPlans();
+          this.headers = this.headersAll;
           if (this.plans && this.plans.length) {
             this.sapproductionorderdata = this.plans;
           }
@@ -872,7 +814,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime', 'selectedOperator']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('reprinting', ['plans', 'machineDetails']),
+    ...mapState('reprinting', ['plans', 'headersAll', 'machineDetails']),
     id() {
       return this.$route.params.id;
     },
@@ -972,7 +914,12 @@ export default {
       if (this.productionorder !== '') {
         if (this.machineDetails && this.allStages && this.allStages.length) {
           if (this.machineDetails.machinename === 'Assembly') {
-            await this.fetchPlansByProductionOrderNo(this.productionorder);
+            await this.fetchPlansByProductionOrderNo({
+              productionorderno: this.productionorder,
+              machinename: this.machineDetails.machinename,
+            });
+            this.sapproductionorderdata = [];
+            this.headers = this.headersAll;
             if (this.plans && this.plans.length) {
               this.sapproductionorderdata = this.plans;
             }
@@ -980,7 +927,12 @@ export default {
             const findMachine = this.allStages.findIndex((obj) => obj.machinename
               === this.machineDetails.machinename);
             if (findMachine >= 0) {
-              await this.fetchPlansByProductionOrderNo(this.productionorder);
+              await this.fetchPlansByProductionOrderNo({
+                productionorderno: this.productionorder,
+                machinename: this.machineDetails.machinename,
+              });
+              this.sapproductionorderdata = [];
+              this.headers = this.headersAll;
               if (this.plans && this.plans.length) {
                 this.sapproductionorderdata = this.plans;
               }
@@ -992,6 +944,8 @@ export default {
       if (this.machineDetails && this.allStages && this.allStages.length && this.productionorder === '') {
         if (this.machineDetails.machinename === 'Assembly') {
           await this.fetchPlans();
+          this.headers = this.headersAll;
+          this.sapproductionorderdata = [];
           if (this.plans && this.plans.length) {
             this.sapproductionorderdata = this.plans;
           }
@@ -999,7 +953,9 @@ export default {
           const findMachine = this.allStages.findIndex((obj) => obj.machinename
             === this.machineDetails.machinename);
           if (findMachine >= 0) {
+            this.sapproductionorderdata = [];
             await this.fetchPlans();
+            this.headers = this.headersAll;
             if (this.plans && this.plans.length) {
               this.sapproductionorderdata = this.plans;
             }

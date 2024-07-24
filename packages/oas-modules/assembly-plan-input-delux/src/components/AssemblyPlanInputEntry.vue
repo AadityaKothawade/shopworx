@@ -247,8 +247,7 @@
                   dark
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
-                  <v-card-text v-if="(actualBoxDetails && actualBoxDetails.remainingQuantity > 0)
-                      || (previousMarkingFound)">
+                  <v-card-text v-if="(actualBoxDetails && actualBoxDetails.remainingQuantity > 0)">
                     <div>
                       <v-row>
                         <v-col col="1">
@@ -339,7 +338,7 @@
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
                   <v-card-text v-if="(actualPalletDetails && actualPalletDetails
-                    .remainingQuantity > 0) || (previousMarkingFound)">
+                    .remainingQuantity > 0)">
                     <div>
                       <v-row>
                         <v-col col="1">
@@ -599,7 +598,9 @@
       :desplaybatchrecord="allDisplayRecords"
       :allgeneratedbatches="allGenratedMBData"
       @marking-quantity-selected="submitMarkData"
+      @complete-marking="completeMarking"
       :submitType="submitMarkingType"
+      :actualPalletDetails="actualPalletDetails"
       ref="showMarkingRef"
     />
     <show-barcodes-modal
@@ -625,16 +626,7 @@
             <td style="width: 100%;">
               <div class="custom-font-size">
                 {{ $t('yourReference') }}
-                <Barcode
-                  :value="toCode39FullASCII(item.fgdescription)"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
+                  <svg ref="fgbarcode"></svg>
               </div>
             </td>
           </tr>
@@ -859,6 +851,7 @@
 
 <script>
 import Printd from 'printd';
+import JsBarcode from 'jsbarcode';
 import Barcode from 'vue-barcode';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
@@ -968,6 +961,7 @@ export default {
       allScannedParts: [],
       bomComponentData: [],
       sapProductionOrders: [],
+      packingInfo: {},
       selectedProductionOrder: null,
       fgdescription: null,
       maxPalletNo: 0,
@@ -1102,6 +1096,11 @@ export default {
       'updateMarkingOutputById',
       'updatePrevMarkById',
       'fetchPreviousPrintedDetails',
+      'savePackingInfo',
+      'fetchPackingInfo',
+      'updatePrevPackInfo',
+      'fetchBatchcodewiseMarkDetails',
+      'fetchPrevSingleMark',
     ]),
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
@@ -1121,6 +1120,27 @@ export default {
         }, 2000);
       }
     },
+    generateBarcode(value) {
+      this.$nextTick(() => {
+        JsBarcode(this.$refs.fgbarcode, value, {
+          format: 'CODE39',
+          ascii: true,
+          displayValue: true,
+          textMargin: 2,
+          fontSize: 25,
+          width: 2,
+          height: 60,
+          background: '#fff',
+          lineColor: '#000',
+          fontOptions: 'bold',
+          // Add this to enable Full ASCII mode
+          // valid: this.isValidCode39FullASCII,
+        });
+      });
+    },
+    isValidCode39FullASCII(value) {
+      return /^[\x20-\x7E]*$/.test(value);
+    },
     async printDataOnSaveModuleBox(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
@@ -1129,6 +1149,8 @@ export default {
           this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
           this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
         }
+        const latestBarcode = { ...this.latestBarcodeData[0] };
+        this.generateBarcode(latestBarcode.fgdescription);
         setTimeout(() => {
           this.print.print(document.getElementById('printBox'), [this.tableStyle]);
         }, 500);
@@ -1165,8 +1187,7 @@ export default {
                 .produce) + parseFloat(this.allDisplayRecords[0].packagingQuantity);
             }
             this.allDisplayRecords[0].updatedQuantity = parseFloat(this.allDisplayRecords[0]
-              .sumScanned) - (parseFloat(this.allDisplayRecords[0].packagingQuantity)
-              + parseFloat(this.allDisplayRecords[0].remainingQuantity));
+              .sumScanned) - (parseFloat(this.allDisplayRecords[0].packagingQuantity));
             if (this.allDisplayRecords[0].updatedQuantity < 0) {
               this.allDisplayRecords[0].updatedQuantity = 0;
             }
@@ -1180,6 +1201,40 @@ export default {
             } else {
               this.actualPalletDetails.remainingQuantity += parseFloat(markingOutputFirst.produce);
             }
+            if (this.packingInfo.packagingQuantity === 0) {
+              this.packingInfo.packagingQuantity = parseFloat(markingOutputFirst.produce);
+            } else {
+              this.packingInfo.packagingQuantity = parseFloat(markingOutputFirst.produce)
+                + parseFloat(this.packingInfo.packagingQuantity);
+            }
+            let updatePreviousMark = true;
+            const updatePrevMarkRecords = [];
+            const allGeneratedDataLength = this.allGenratedMBData.length;
+            if (this.allGenratedMBData && allGeneratedDataLength > 0) {
+              for (let index2 = 0; index2 < allGeneratedDataLength; index2 += 1) {
+                const element = this.allGenratedMBData[index2];
+                const updatePreviousMarking = {
+                  id: element._id,
+                };
+                if (parseFloat(this.allDisplayRecords[0].sumScanned) === parseFloat(this
+                  .allDisplayRecords[0].packagingQuantity)) {
+                  updatePreviousMarking.planstatus = 'completed';
+                  updatePrevMarkRecords.push(updatePreviousMarking);
+                }
+                if (parseFloat(this.allDisplayRecords[0].packagingQuantity) > parseFloat(this
+                  .allDisplayRecords[0].sumScanned)) {
+                  updatePreviousMarking.planstatus = 'completed';
+                  updatePrevMarkRecords.push(updatePreviousMarking);
+                }
+              }
+            }
+            if (updatePrevMarkRecords && updatePrevMarkRecords.length) {
+              const updatePrevMarking = await this
+                .updatePreviousMarkingRecord(updatePrevMarkRecords);
+              if (updatePrevMarking) {
+                updatePreviousMark = true;
+              }
+            }
             const updatePrevMarkObj = {
               id: this.allDisplayRecords[0]._id,
               payload: {
@@ -1187,11 +1242,80 @@ export default {
                 updatedQuantity: parseFloat(this.allDisplayRecords[0].updatedQuantity),
               },
             };
-            const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
-            if (updatedPrev) {
-              const updateMarkOutput = await this.updateMarkingOutputById(updateMarkingOutput);
-              if (updateMarkOutput) {
-                this.marking = true;
+            const updatePrevPackObj = {
+              id: this.packingInfo._id,
+              payload: {
+                packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
+              },
+            };
+            const updatePrevScanData = [];
+            const remainingQuantity = [];
+            this.allGenratedMBData.forEach((obj) => {
+              remainingQuantity.push({
+                [obj.materialdescription]: (parseFloat(markingOutputFirst.produce, 10)
+                  * parseFloat([obj.bomquantity], 10)),
+              });
+            });
+            const scannedLength = this.allScannedParts.length;
+            const remainingToSubtract = Object.assign(...remainingQuantity, {});
+            for (let index1 = 0; index1 < scannedLength; index1 += 1) {
+              const element = this.allScannedParts[index1];
+              const description = element.materialdescription;
+              if (remainingToSubtract[description] > 0 && element.balancequantity >= 0) {
+                if (element.balancequantity >= remainingToSubtract[description]) {
+                  element.balancequantity -= remainingToSubtract[description];
+                  element.producedquantity += remainingToSubtract[description];
+                  remainingToSubtract[description] = 0;
+                } else {
+                  element.producedquantity += element.balancequantity;
+                  remainingToSubtract[description] -= element.balancequantity;
+                  element.balancequantity = 0;
+                }
+              }
+            }
+            const updatedDataSub = [];
+            for (let l = 0; l < this.allScannedParts.length; l += 1) {
+              const element = this.allScannedParts[l];
+              const updatePayloadObject = {
+                id: element.scanningid,
+                balancequantity: element.balancequantity,
+                producedquantity: element.producedquantity,
+              };
+              updatedDataSub.push(updatePayloadObject);
+              const updatePreviousScanned = {
+                id: element._id,
+                balancequantity: element.balancequantity,
+                producedquantity: element.producedquantity,
+              };
+              if (parseFloat(this.allDisplayRecords[0].sumScanned) === parseFloat(this
+                .allDisplayRecords[0].packagingQuantity)) {
+                updatePreviousScanned.planstatus = 'completed';
+              }
+              if (parseFloat(this.allDisplayRecords[0].packagingQuantity) > parseFloat(this
+                .allDisplayRecords[0].sumScanned)) {
+                updatePreviousScanned.planstatus = 'completed';
+              }
+              updatePrevScanData.push(updatePreviousScanned);
+            }
+            if (updatePrevScanData && updatePrevScanData.length
+              && updatedDataSub && updatedDataSub.length) {
+              const updatedScanningData = await this.updateRecord(updatedDataSub);
+              if (updatedScanningData) {
+                const updatePrevScanned = await this
+                  .updatePreviousScanningRecord(updatePrevScanData);
+                if (updatePrevScanned) {
+                  const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
+                  if (updatedPrev && updatePreviousMark) {
+                    const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+                    if (updatePrevPack) {
+                      const updateMarkOutput = await this
+                        .updateMarkingOutputById(updateMarkingOutput);
+                      if (updateMarkOutput) {
+                        this.marking = true;
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -1271,13 +1395,14 @@ export default {
         }
         this.allMarkingDetails = markingDetails;
         const miliSeconds = parseInt(linemarkingDetails.checkintervalsec, 10) * 1000;
-        await this.init();
         setInterval(async () => {
           await this.fetchMarkOutput(linemarkingDetails);
         }, miliSeconds);
+        await this.init();
       }
     },
     async init() {
+      // this.alert.show = false;
       await this.getServerTime();
       if (this.selectedProductionOrder) {
         this.validated = false;
@@ -1323,6 +1448,7 @@ export default {
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: nextMachine[0].machinename,
+          planstatus: 'notStarted',
         });
         const previousPrintedStickers = await this.fetchPreviousPrintedDetails({
           productionorderno: this.selectedProductionOrder.productionorderno,
@@ -1351,7 +1477,7 @@ export default {
           stagename: nextMachine[0].machinename,
           batchcode: previousSingleRecords.semifinishedbarcode,
         });
-        // // console.log('previousRecords', previousRecords);
+        // console.log('previousRecords', previousRecords);
         const previousFGCodeRecords = await this.fetchFGCodeDetails({
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
@@ -1363,6 +1489,37 @@ export default {
           this.showMarketDrop = previousFgRecord.showMarketDrop;
         }
         let allData = [];
+        const previousSingleMarkData = await this.fetchPrevSingleMark({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          stagename: nextMachine[0].machinename,
+          planstatus: 'completed',
+        });
+        if (previousSingleMarkData && previousSingleMarkData.length) {
+          const previousPackingInfo = await this.fetchPackingInfo({
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            batchcode: previousSingleMarkData[0].barcode,
+          });
+          // console.log('previousPackingInfo', previousPackingInfo);
+          if (previousPackingInfo) {
+            this.packingInfo = previousPackingInfo;
+            this.actualBoxDetails.remainingQuantity = this.packingInfo.packagingQuantity;
+            this.actualPalletDetails.remainingQuantity = this.packingInfo.packagingQuantity;
+            if (parseFloat(this.actualBoxDetails.remainingQuantity)
+              <= parseFloat(this.actualBoxDetails.perBoxQuantity)
+              && parseFloat(this.actualBoxDetails.remainingQuantity) !== 0) {
+              this.actualBoxDetails.materialIssuedQuantity = this.actualBoxDetails
+                .remainingQuantity;
+            }
+            if (parseFloat(this.actualPalletDetails.remainingQuantity)
+              <= parseFloat(this.actualPalletDetails.perPalletQuantity)
+              && parseFloat(this.actualBoxDetails.remainingQuantity) !== 0) {
+              this.actualPalletDetails.materialIssuedQuantity = this.actualPalletDetails
+                .remainingQuantity;
+            }
+          }
+        }
+        // console.log('previousSingleMarkData', previousSingleMarkData);
         if (previousMarkingData && previousMarkingData.length) {
           previousMarkingData.forEach((element) => {
             element.batchcode = {
@@ -1389,23 +1546,13 @@ export default {
           //   this.marking = true;
           // }
           // console.log('this.allDis', this.allDisplayRecords);
-          this.actualBoxDetails.remainingQuantity = minObject.packagingQuantity;
-          this.actualPalletDetails.remainingQuantity = minObject.packagingQuantity;
-          if (parseFloat(this.actualBoxDetails.remainingQuantity)
-            <= parseFloat(this.actualBoxDetails.perBoxQuantity)
-            && parseFloat(this.actualBoxDetails.remainingQuantity) !== 0) {
-            this.actualBoxDetails.materialIssuedQuantity = this.actualBoxDetails.remainingQuantity;
-          }
-          if (parseFloat(this.actualPalletDetails.remainingQuantity)
-            <= parseFloat(this.actualPalletDetails.perPalletQuantity)
-            && parseFloat(this.actualBoxDetails.remainingQuantity) !== 0) {
-            this.actualPalletDetails.materialIssuedQuantity = this.actualPalletDetails
-              .remainingQuantity;
-          }
           this.actualPalletDetails.stickercount = minObject.stickercount > 0
             ? minObject.stickercount : 0;
           this.allGenratedMBData = this.previousMarkingRecords;
           this.previousMarkingFound = true;
+        } else {
+          this.allPreviousRecords = [];
+          this.allUniquePreviousRecords = [];
         }
         if (previousScannedData && previousScannedData.length) {
           // console.log('previousScannedData', previousScannedData);
@@ -1728,7 +1875,6 @@ export default {
             element1.binQuantity = 0;
             element1.quantBinPer = 0;
             element1.listOfPallets = [];
-            element1.sumRemainingQty = parseFloat(element1.sumScanned, 10);
             element1.updatedQuantity = (parseFloat((element1.sumScanned.toFixed(0)), 10));
             element1.sumScanned = (parseFloat(element1.sumScanned, 10)
               * (element1.bomquantity !== undefined || null
@@ -1740,52 +1886,15 @@ export default {
             < min.sumScanned ? obj : min), element[0]);
           // console.log('minObject', minObjectNB);
           // console.log('generateNewBatchCode', generateNewBatchCode);
-          if (this.previousMarkingRecords && this.previousMarkingRecords.length
-            && !generateNewBatchCode) {
-            const findBatchIndex = allGeneratedMBRecords.findIndex((obj) => obj.batchcode.barcode
-              === this.previousMarkingRecords[0].batchcode.barcode);
-            if (findBatchIndex !== -1) {
-              this.previousMarkingRecords.forEach((obj) => {
-                const findObj = allGeneratedMBRecords.find((ele) => ele.batchnumber
-                  === obj.batchnumber && ele.materialdescription === obj.materialdescription);
-                if (findObj && Object.keys(findObj).length) {
-                  obj.sumScanned += findObj.sumScanned;
-                }
-              });
-              const minObject = this.previousMarkingRecords.reduce((min, obj) => {
-                if (parseFloat(obj.packagingQuantity) > 0 || parseFloat(obj
-                  .remainingQuantity) > 0) {
-                  return obj;
-                }
-                return (obj.sumScanned
-                  < min.sumScanned ? obj : min);
-              });
-              minObject.updatedQuantity = parseFloat(minObjectNB.updatedQuantity)
-                + parseFloat(minObject.updatedQuantity);
-              minObject.sumRemainingQty = parseFloat(minObjectNB.sumRemainingQty)
-                + parseFloat(minObject.sumRemainingQty);
-              // console.log('minObject', minObject);
-              allDataToPush.push(minObject);
-              this.allDisplayRecords = allDataToPush;
-              if (this.allPreviousRecords && this.allPreviousRecords.length) {
-                this.allPreviousRecords = [...this.previousMarkingRecords];
-                this.allGenratedMBData = this.previousMarkingRecords;
-              } else {
-                this.allGenratedMBData = this.previousMarkingRecords;
-                this.allPreviousRecords = this.previousMarkingRecords;
-              }
-            }
+          // console.log('hello');
+          allDataToPush.push(minObjectNB);
+          this.allDisplayRecords = allDataToPush;
+          if (this.allPreviousRecords && this.allPreviousRecords.length) {
+            this.allPreviousRecords = [...allGeneratedMBRecords];
+            this.allGenratedMBData = allGeneratedMBRecords;
           } else {
-            // console.log('hello');
-            allDataToPush.push(minObjectNB);
-            this.allDisplayRecords = allDataToPush;
-            if (this.allPreviousRecords && this.allPreviousRecords.length) {
-              this.allPreviousRecords = [...allGeneratedMBRecords];
-              this.allGenratedMBData = allGeneratedMBRecords;
-            } else {
-              this.allGenratedMBData = allGeneratedMBRecords;
-              this.allPreviousRecords = allGeneratedMBRecords;
-            }
+            this.allGenratedMBData = allGeneratedMBRecords;
+            this.allPreviousRecords = allGeneratedMBRecords;
           }
         }
         // console.log('this.previousMarkingRecords', this.previousMarkingRecords);
@@ -1941,6 +2050,13 @@ export default {
             } else {
               this.isValidQrCode = true;
               this.barcodeData = productionRecords[indexInArray1];
+            }
+            if (this.allDisplayRecords && this.allDisplayRecords.length) {
+              if (parseFloat(this.allDisplayRecords[0].updatedQuantity) > 0) {
+                this.isValidQrCode = false;
+              } else {
+                this.isValidQrCode = true;
+              }
             }
           }
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -2217,77 +2333,166 @@ export default {
       for (let index2 = 0; index2 < allGeneratedDataLength; index2 += 1) {
         const element = allGeneratedData[index2];
         if (!this.previousMarkingFound) {
-          allDataToPush.push({
+          const addMarkingObj = {
             ...element.batchcode,
             assetid: 10,
-            planstatus: 'notStarted',
             linename: this.selectedProductionOrder.linename,
             productionorderno: this.selectedProductionOrder.productionorderno,
             stagename: nextMachines[0].machinename,
             fgcode: this.selectedProductionOrder.fgcode,
             remainingQuantity: 0,
             ...element,
-          });
-        }
-        if (this.previousMarkingRecords && this.previousMarkingRecords.length > 0
-          && this.previousMarkingFound) {
-          const updatePreviousMarking = {
-            id: element._id,
-            sumScanned: element.sumScanned,
           };
-          allDataToPush.push(updatePreviousMarking);
+          if (submitType === 'skipmarking') {
+            if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+              .updatedQuantity)) {
+              addMarkingObj.planstatus = 'completed';
+            } else {
+              addMarkingObj.planstatus = 'notStarted';
+            }
+            if (parseFloat(allRecords[0].updatedQuantity) > parseFloat(allRecords[0].sumScanned)) {
+              addMarkingObj.planstatus = 'completed';
+            }
+          }
+          allDataToPush.push(addMarkingObj);
         }
       }
-      if (!this.previousMarkingFound) {
+      if (!this.previousMarkingFound && submitType === 'sendtomarking') {
         allDataToPush.forEach((ele) => {
           delete ele.batchcode;
         });
+        const scannedLength = this.allScannedParts.length;
+        for (let index2 = 0; index2 < scannedLength; index2 += 1) {
+          const element = this.allScannedParts[index2];
+          this.deleteRawFields(element);
+          const scanningId = element._id;
+          delete element._id;
+          const addScannedObj = {
+            assetid: 10,
+            scanningid: scanningId,
+            ...element,
+          };
+          allScannedDataToPush.push(addScannedObj);
+        }
         const minObject = allDataToPush.reduce((min, obj) => (obj.sumScanned
-            < min.sumScanned ? obj : min));
-        minObject.packagingQuantity = submitType === 'skipmarking' ? parseFloat(allRecords[0]
-          .updatedQuantity) : 0;
-        if (submitType === 'skipmarking') {
-          minObject.updatedQuantity = parseFloat(minObject.sumScanned)
-            - parseFloat(allRecords[0].updatedQuantity);
-          allRecords[0].updatedQuantity = minObject.updatedQuantity;
+          < min.sumScanned ? obj : min));
+        const createPack = await this.createPackRecords(allDataToPush);
+        if (createPack) {
+          const createScanned = await this.createScannedRecords(allScannedDataToPush);
+          if (createScanned) {
+            let createPackInfo = true;
+            if (minObject.update) {
+              createPackInfo = await this.savePackingInfo(minObject);
+            }
+            if (createPackInfo) {
+              this.alert = {
+                show: true,
+                text: `${time}: Data saved successfully!`,
+                type: 'success',
+              };
+            }
+          }
         }
       }
-      const scannedLength = this.allScannedParts.length;
-      for (let index2 = 0; index2 < scannedLength; index2 += 1) {
-        const element = this.allScannedParts[index2];
-        this.deleteRawFields(element);
-        const scanningId = element._id;
-        delete element._id;
-        allScannedDataToPush.push({
-          assetid: 10,
-          planstatus: 'notStarted',
-          scanningid: scanningId,
-          ...element,
+      if (!this.previousMarkingFound && submitType === 'skipmarking') {
+        allDataToPush.forEach((ele) => {
+          delete ele.batchcode;
         });
-      }
-      // console.log('allScannedDataToPush', allScannedDataToPush);
-      if (allScannedDataToPush && allScannedDataToPush.length > 0) {
-        const uniqueRecords = Object.values(
-          allScannedDataToPush.reduce((acc, record) => {
-            if (!acc[record.semifinishedbarcode]) {
-              acc[record.semifinishedbarcode] = record;
+        const remainingQuantity = [];
+        allGeneratedData.forEach((obj) => {
+          remainingQuantity.push({
+            [obj.materialdescription]: (parseFloat(allRecords[0].updatedQuantity)
+              * parseFloat([obj.bomquantity], 10)),
+          });
+        });
+        const scannedLength = this.allScannedParts.length;
+        const remainingToSubtract = Object.assign(...remainingQuantity, {});
+        for (let index1 = 0; index1 < scannedLength; index1 += 1) {
+          const element = this.allScannedParts[index1];
+          const description = element.materialdescription;
+          if (remainingToSubtract[description] > 0 && element.balancequantity >= 0) {
+            if (element.balancequantity >= remainingToSubtract[description]) {
+              element.balancequantity -= remainingToSubtract[description];
+              element.producedquantity += remainingToSubtract[description];
+              remainingToSubtract[description] = 0;
+            } else {
+              element.producedquantity += element.balancequantity;
+              remainingToSubtract[description] -= element.balancequantity;
+              element.balancequantity = 0;
             }
-            return acc;
-          }, {}),
-        );
-        // console.log('uniqueRecords', uniqueRecords);
-        if (this.previousScanningRecords && this.previousScanningRecords.length) {
-          const indexInArray1 = this.previousScanningRecords.findIndex((obj1) => uniqueRecords
-            .some((obj2) => obj1.productionorderno === obj2.productionorderno
-            && obj1.fgcode === obj2.fgcode && obj1.semifinishedbarcode
-            === obj2.semifinishedbarcode
-            && obj1.batchnumber === obj2.batchnumber));
-          // console.log('indexInArray1', indexInArray1);
-          if (indexInArray1 === -1) {
-            await this.createScannedRecords(uniqueRecords);
           }
-        } else {
-          await this.createScannedRecords(uniqueRecords);
+        }
+        const updatedDataSub = [];
+        for (let index2 = 0; index2 < scannedLength; index2 += 1) {
+          const element = this.allScannedParts[index2];
+          this.deleteRawFields(element);
+          const scanningId = element._id;
+          const updatePayloadObject = {
+            id: scanningId,
+            balancequantity: element.balancequantity,
+            producedquantity: element.producedquantity,
+          };
+          updatedDataSub.push(updatePayloadObject);
+          delete element._id;
+          const addScannedObj = {
+            assetid: 10,
+            scanningid: scanningId,
+            ...element,
+          };
+          if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+            .updatedQuantity)) {
+            addScannedObj.planstatus = 'completed';
+          }
+          if (parseFloat(allRecords[0].updatedQuantity) > parseFloat(allRecords[0].sumScanned)) {
+            addScannedObj.planstatus = 'completed';
+          }
+          allScannedDataToPush.push(addScannedObj);
+        }
+        const minObject = allDataToPush.reduce((min, obj) => (obj.sumScanned
+          < min.sumScanned ? obj : min));
+        minObject.packagingQuantity = parseFloat(allRecords[0]
+          .updatedQuantity);
+        minObject.updatedQuantity = parseFloat(minObject.sumScanned)
+          - parseFloat(allRecords[0].updatedQuantity);
+        // allRecords[0].updatedQuantity = minObject.updatedQuantity;
+        // console.log('allDataToPush', allDataToPush);
+        // console.log('allScannedDataToPush', allScannedDataToPush);
+        // console.log('minObject', minObject);
+        // console.log('allRecords', allRecords);
+        const createPack = await this.createPackRecords(allDataToPush);
+        if (createPack) {
+          const updatedScanningData = await this.updateRecord(updatedDataSub);
+          if (updatedScanningData) {
+            const createScanned = await this.createScannedRecords(allScannedDataToPush);
+            if (createScanned) {
+              let createPackInfo;
+              if (minObject.update) {
+                createPackInfo = await this.savePackingInfo(minObject);
+              } else {
+                if (this.packingInfo.packagingQuantity === 0) {
+                  this.packingInfo.packagingQuantity = parseFloat(allRecords[0]
+                    .updatedQuantity);
+                } else {
+                  this.packingInfo.packagingQuantity = parseFloat(allRecords[0]
+                    .updatedQuantity) + parseFloat(this.packingInfo.packagingQuantity);
+                }
+                const updatePrevPackObj = {
+                  id: this.packingInfo._id,
+                  payload: {
+                    packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
+                  },
+                };
+                createPackInfo = await this.updatePrevPackInfo(updatePrevPackObj);
+              }
+              if (createPackInfo) {
+                this.alert = {
+                  show: true,
+                  text: `${time}: Data saved successfully!`,
+                  type: 'success',
+                };
+              }
+            }
+          }
         }
       }
       if (showMarketDrop && afterMarket && selectedFGData) {
@@ -2323,16 +2528,6 @@ export default {
         payloadObject.sqlpassword = this.allLineMarkingDetails.sqlpassword;
         payloadObject.checkintervalsec = this.allLineMarkingDetails.checkintervalsec;
         payloadObject.remark = '';
-        // // console.log('allDataToPush', allDataToPush);
-        // // console.log('payloadObject', payloadObject);
-        // // console.log('allScanned', allScannedDataToPush);
-        // // console.log('fgCodeObj', fgCodeObj);
-        // // console.log('allRecords', allRecords);
-        if (!this.previousMarkingFound) {
-          await this.createPackRecords(allDataToPush);
-        } else {
-          await this.updatePreviousMarkingRecord(allDataToPush);
-        }
         const postMarkingRecords = await this.saveMarkingRecord(payloadObject);
         // // console.log('postMarkingRecords', postMarkingRecords);
         if (postMarkingRecords) {
@@ -2346,13 +2541,21 @@ export default {
       } else {
         // eslint-disable-next-line
         if (this.previousMarkingFound && this.previousMarkingRecords
-          && this.previousMarkingRecords.length) {
+          && this.previousMarkingRecords.length && this.packingInfo) {
+          // console.log('hello');
           if (allRecords[0].packagingQuantity === 0) {
             allRecords[0].packagingQuantity = parseFloat(allRecords[0]
               .updatedQuantity);
           } else {
             allRecords[0].packagingQuantity = parseFloat(allRecords[0]
               .updatedQuantity) + parseFloat(allRecords[0].packagingQuantity);
+          }
+          if (this.packingInfo.packagingQuantity === 0) {
+            this.packingInfo.packagingQuantity = parseFloat(allRecords[0]
+              .updatedQuantity);
+          } else {
+            this.packingInfo.packagingQuantity = parseFloat(allRecords[0]
+              .updatedQuantity) + parseFloat(this.packingInfo.packagingQuantity);
           }
           if (this.actualBoxDetails.remainingQuantity === 0) {
             this.actualBoxDetails.remainingQuantity = parseFloat(allRecords[0]
@@ -2368,13 +2571,87 @@ export default {
             this.actualPalletDetails.remainingQuantity += parseFloat(allRecords[0]
               .updatedQuantity);
           }
+          // console.log('allRecords', allRecords);
+          let updatePreviousMark = true;
+          const updatePrevMarkRecords = [];
+          const updatePrevScanData = [];
+          if (allGeneratedData && allGeneratedDataLength > 0) {
+            for (let index2 = 0; index2 < allGeneratedDataLength; index2 += 1) {
+              const element = allGeneratedData[index2];
+              const updatePreviousMarking = {
+                id: element._id,
+              };
+              if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+                .packagingQuantity)) {
+                updatePreviousMarking.planstatus = 'completed';
+                updatePrevMarkRecords.push(updatePreviousMarking);
+              }
+              if (parseFloat(allRecords[0].packagingQuantity) > parseFloat(allRecords[0]
+                .sumScanned)) {
+                updatePreviousMarking.planstatus = 'completed';
+                updatePrevMarkRecords.push(updatePreviousMarking);
+              }
+            }
+          }
+          const updatePrevPackObj = {
+            id: this.packingInfo._id,
+            payload: {
+              packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
+            },
+          };
+          const remainingQuantity = [];
+          allGeneratedData.forEach((obj) => {
+            remainingQuantity.push({
+              [obj.materialdescription]: (parseFloat(allRecords[0].updatedQuantity, 10)
+                * parseFloat([obj.bomquantity], 10)),
+            });
+          });
+          const scannedLength = this.allScannedParts.length;
+          const remainingToSubtract = Object.assign(...remainingQuantity, {});
+          for (let index1 = 0; index1 < scannedLength; index1 += 1) {
+            const element = this.allScannedParts[index1];
+            const description = element.materialdescription;
+            if (remainingToSubtract[description] > 0 && element.balancequantity >= 0) {
+              if (element.balancequantity >= remainingToSubtract[description]) {
+                element.balancequantity -= remainingToSubtract[description];
+                element.producedquantity += remainingToSubtract[description];
+                remainingToSubtract[description] = 0;
+              } else {
+                element.producedquantity += element.balancequantity;
+                remainingToSubtract[description] -= element.balancequantity;
+                element.balancequantity = 0;
+              }
+            }
+          }
+          const updatedDataSub = [];
+          for (let l = 0; l < this.allScannedParts.length; l += 1) {
+            const element = this.allScannedParts[l];
+            const updatePayloadObject = {
+              id: element.scanningid,
+              balancequantity: element.balancequantity,
+              producedquantity: element.producedquantity,
+            };
+            updatedDataSub.push(updatePayloadObject);
+            const updatePreviousScanned = {
+              id: element._id,
+              balancequantity: element.balancequantity,
+              producedquantity: element.producedquantity,
+            };
+            if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+              .packagingQuantity)) {
+              updatePreviousScanned.planstatus = 'completed';
+            }
+            if (parseFloat(allRecords[0].packagingQuantity) > parseFloat(allRecords[0]
+              .sumScanned)) {
+              updatePreviousScanned.planstatus = 'completed';
+            }
+            updatePrevScanData.push(updatePreviousScanned);
+          }
           allRecords[0].updatedQuantity = parseFloat(allRecords[0]
-            .sumRemainingQty) - (parseFloat(allRecords[0].packagingQuantity)
-            + parseFloat(allRecords[0].remainingQuantity));
+            .sumScanned) - (parseFloat(allRecords[0].packagingQuantity));
           if (allRecords[0].updatedQuantity < 0) {
             allRecords[0].updatedQuantity = 0;
           }
-          // console.log('allRecords', allRecords);
           const updatePrevMarkObj = {
             id: allRecords[0]._id,
             payload: {
@@ -2382,30 +2659,71 @@ export default {
               updatedQuantity: parseFloat(allRecords[0].updatedQuantity),
             },
           };
-          // console.log('allDataPush', allDataToPush);
-          // console.log('updatePrevMarkObj', updatePrevMarkObj);
-          if (allDataToPush && allDataToPush.length) {
-            const updateRecords = await this.updatePreviousMarkingRecord(allDataToPush);
-            if (updateRecords) {
-              const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
-              if (updatedPrev) {
-                this.alert = {
-                  show: true,
-                  text: `${time}: Data updated successfully!`,
-                  type: 'success',
-                };
+          if (updatePrevScanData && updatePrevScanData.length
+            && updatedDataSub && updatedDataSub.length) {
+            if (updatePrevMarkRecords && updatePrevMarkRecords.length) {
+              const updatePrevMarking = await this
+                .updatePreviousMarkingRecord(updatePrevMarkRecords);
+              if (updatePrevMarking) {
+                updatePreviousMark = true;
+              }
+            }
+            const updatedScanningData = await this.updateRecord(updatedDataSub);
+            if (updatedScanningData) {
+              const updatePrevScanned = await this.updatePreviousScanningRecord(updatePrevScanData);
+              if (updatePrevScanned) {
+                const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+                if (updatePrevPack) {
+                  const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
+                  if (updatedPrev) {
+                    if (updatePreviousMark) {
+                      this.alert = {
+                        show: true,
+                        text: `${time}: Data updated successfully!`,
+                        type: 'success',
+                      };
+                    }
+                  }
+                }
               }
             }
           }
-        } else {
-          // console.log('hello');
-          await this.createPackRecords(allDataToPush);
-          this.alert = {
-            show: true,
-            text: `${time}: Data updated successfully!`,
-            type: 'success',
-          };
         }
+      }
+      await this.init();
+    },
+    async completeMarking() {
+      if (this.previousMarkingRecords && this.previousMarkingRecords.length
+        && this.previousScanningRecords && this.previousScanningRecords.length) {
+        const markingRecords = [];
+        const scanningRecords = [];
+        this.previousMarkingRecords.forEach((element) => {
+          const updatePreviousMarking = {
+            id: element._id,
+            planstatus: 'completed',
+          };
+          markingRecords.push(updatePreviousMarking);
+        });
+        this.previousScanningRecords.forEach((element) => {
+          const updatePreviousMarking = {
+            id: element._id,
+            planstatus: 'completed',
+          };
+          scanningRecords.push(updatePreviousMarking);
+        });
+        if (markingRecords && markingRecords.length) {
+          await this.updatePreviousMarkingRecord(markingRecords);
+        }
+        if (scanningRecords && scanningRecords.length) {
+          await this.updatePreviousScanningRecord(scanningRecords);
+        }
+        this.clear();
+      } else {
+        this.alert = {
+          show: true,
+          text: 'No batch records found!',
+          type: 'warning',
+        };
       }
     },
     async submit() {
@@ -2431,34 +2749,56 @@ export default {
     async submitAllData() {
       this.loading = true;
       // // console.log('this.allGenratedMBData', this.allGenratedMBData);
-      if (this.allGenratedMBData && this.allGenratedMBData.length && this.allDisplayRecords
-        && this.allDisplayRecords.length && parseFloat(this.actualPalletDetails
-        .materialIssuedQuantity) > 0) {
-        await this.getServerTime();
-        const listOfBarcodeData = [];
-        this.latestBarcodeData = [];
-        const packagingRecords = [];
-        const updateDataPayload = [];
-        const sapProductionRecords = [];
-        const listOfAfterMarketData = [];
-        const updateBoxRecords = [];
-        const updatePreviousMarkingRecords = [];
-        const updatePreviousScanningData = [];
-        const updateFgCodeRecords = [];
-        let boxbalance = false;
+      await this.getServerTime();
+      const listOfBarcodeData = [];
+      this.latestBarcodeData = [];
+      const packagingRecords = [];
+      const updateDataPayload = [];
+      const sapProductionRecords = [];
+      const listOfAfterMarketData = [];
+      const updateBoxRecords = [];
+      let prevPackMarkData = [];
+      let prevSingleMarkData = [];
+      let boxbalance = false;
+      if (this.packingInfo && parseFloat(this.packingInfo.packagingQuantity) > 0) {
+        const previousMarkingInfo = await this.fetchBatchcodewiseMarkDetails({
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          batchcode: this.packingInfo.barcode,
+        });
+        // console.log('previousMarkingInfo', previousMarkingInfo);
+        const filteredArray = [];
+        const filteredPrevMarkData = [];
+        if (previousMarkingInfo && previousMarkingInfo.length) {
+          previousMarkingInfo.forEach((obj) => {
+            const { barcode, batchnumber } = obj;
+            const key = `${barcode}-${batchnumber}`;
+            if (!filteredArray.includes(key)) {
+              filteredPrevMarkData.push({ ...obj });
+              filteredArray.push(key);
+            }
+          });
+          const minObject = filteredPrevMarkData.reduce((min, obj) => {
+            if (parseFloat(obj.packagingQuantity) > 0 || parseFloat(obj.remainingQuantity) > 0) {
+              return obj;
+            }
+            return (obj.sumScanned
+              < min.sumScanned ? obj : min);
+          });
+          prevPackMarkData = [...filteredPrevMarkData];
+          prevSingleMarkData = [minObject];
+        }
+        this.packingInfo.packagingQuantity = parseFloat(this.packingInfo.packagingQuantity)
+          - parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
+        if (this.packingInfo.packagingQuantity < 0) {
+          this.packingInfo.packagingQuantity = 0;
+        }
         const { sequence } = this.machineDetails;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         const nextMachines = await this.fetchNextMachine(sequence + 1);
         // let currentScancount = 1;
         this.actualPalletDetails.remainingQuantity -= parseFloat(this.actualPalletDetails
           .materialIssuedQuantity, 10);
-        this.allDisplayRecords[0].remainingQuantity += parseFloat(this.actualPalletDetails
-          .materialIssuedQuantity, 10);
-        this.allDisplayRecords[0].packagingQuantity -= parseFloat(this.actualPalletDetails
-          .materialIssuedQuantity, 10);
-        if (this.allDisplayRecords[0].packagingQuantity < 0) {
-          this.allDisplayRecords[0].packagingQuantity = 0;
-        }
         this.actualPalletDetails.outputQuantity += parseFloat(this.actualPalletDetails
           .materialIssuedQuantity, 10);
         if (this.actualPalletDetails.remainingQuantity < 0) {
@@ -2467,71 +2807,53 @@ export default {
         this.actualPalletDetails.stickercount = parseInt(this.actualPalletDetails
           .stickercount, 10) + 1;
         const sumBalanceQuantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
-        for (let index = 0; index < this.allGenratedMBData.length; index += 1) {
-          const element = this.allGenratedMBData[index];
-          const findModalQuantity = this.allDisplayRecords.findIndex((obj) => obj.batchcode.barcode
-            === element.batchcode.barcode);
+        const allGenDataLength = prevPackMarkData.length;
+        for (let index = 0; index < allGenDataLength; index += 1) {
+          const element = prevPackMarkData[index];
           const bomQuantity = (element.bomquantity !== undefined || null
             ? parseFloat(element.bomquantity, 10) : 1);
-          if (findModalQuantity >= 0) {
-            const startNumber = index === 0 ? index + 1 : index + 1;
-            const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
-            const payload = {
-              linename: this.selectedProductionOrder.linename,
-              stagename: nextMachines[0].machinename,
-              materialnumber: element.materialnumber,
-              materialdescription: element.materialdescription,
-              standarddescription: element.standarddescription,
-              plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                : this.selectedProductionOrder.plant,
-              reservationnumber: element.reservationnumber,
-              scheduleddate: element.scheduleddate,
-              requirementquantity: element.requirementquantity,
-              batchnumber: element.batchnumber,
-              storagelocation: element.storagelocation,
-              productionorderno: this.selectedProductionOrder.productionorderno,
-              fgcode: this.selectedProductionOrder.fgcode,
-              fgquantity: this.selectedProductionOrder.fgquantity,
-              fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
-              binbarcode: element.binbarcode,
-              // TODO - repeated bomquantity check use single variable
-              materialrecieved: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-                * bomQuantity),
-              producedquantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-                * bomQuantity),
-              rejectedquantity: 0,
-              startTime: 0,
-              batchtype: this.selectedProductionOrder.batchtype,
-              bomquantity: bomQuantity,
-              endTime: 0,
-              semifinishedbarcode: this.allDisplayRecords[findModalQuantity].batchcode.barcode,
-              planstatus: 'notStarted',
-              balancequantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-                * bomQuantity),
-              assetid: 10,
-              operatorname: this.selectedOperator.operatorname,
-              operatorcode: this.selectedOperator.operatorcode,
-              palletno: palletNo,
-            };
-            packagingRecords.push(payload);
-          }
+          const startNumber = index === 0 ? index + 1 : index + 1;
+          const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
+          const payload = {
+            linename: this.selectedProductionOrder.linename,
+            stagename: nextMachines[0].machinename,
+            materialnumber: element.materialnumber,
+            materialdescription: element.materialdescription,
+            standarddescription: element.standarddescription,
+            plant: this.selectedProductionOrder.plant === null || undefined ? 0
+              : this.selectedProductionOrder.plant,
+            reservationnumber: element.reservationnumber,
+            scheduleddate: element.scheduleddate,
+            requirementquantity: element.requirementquantity,
+            batchnumber: element.batchnumber,
+            storagelocation: element.storagelocation,
+            productionorderno: this.selectedProductionOrder.productionorderno,
+            fgcode: this.selectedProductionOrder.fgcode,
+            fgquantity: this.selectedProductionOrder.fgquantity,
+            fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+            binbarcode: element.binbarcode,
+            // TODO - repeated bomquantity check use single variable
+            materialrecieved: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
+              * bomQuantity),
+            producedquantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
+              * bomQuantity),
+            rejectedquantity: 0,
+            startTime: 0,
+            batchtype: this.selectedProductionOrder.batchtype,
+            bomquantity: bomQuantity,
+            endTime: 0,
+            semifinishedbarcode: element.barcode,
+            planstatus: 'notStarted',
+            balancequantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
+              * bomQuantity),
+            assetid: 10,
+            operatorname: this.selectedOperator.operatorname,
+            operatorcode: this.selectedOperator.operatorcode,
+            palletno: palletNo,
+          };
+          packagingRecords.push(payload);
           const consumedQty = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
             * bomQuantity;
-          const updatePreviousMarking = {
-            id: element._id,
-            stickercount: this.actualPalletDetails.stickercount,
-          };
-          if (parseFloat(this.allDisplayRecords[0].sumRemainingQty) === parseFloat(this
-            .allDisplayRecords[0].remainingQuantity)) {
-            updatePreviousMarking.planstatus = 'completed';
-          } else {
-            updatePreviousMarking.planstatus = 'notStarted';
-          }
-          if (parseFloat(this.allDisplayRecords[0].remainingQuantity) > parseFloat(this
-            .allDisplayRecords[0].sumRemainingQty)) {
-            updatePreviousMarking.planstatus = 'completed';
-          }
-          updatePreviousMarkingRecords.push(updatePreviousMarking);
           const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
             === element.materialnumber && obj.batchnumber === element.batchnumber
             && obj.productionorderno === this.selectedProductionOrder.productionorderno);
@@ -2577,7 +2899,7 @@ export default {
                 fgcode: element.fgcode,
                 fgquantity: element.fgquantity,
                 fgdescription: element.standarddescription,
-                binbarcode: this.allDisplayRecords[0].batchcode.barcode,
+                binbarcode: prevSingleMarkData[0].barcode,
                 // TODO - repeated bomquantity check use single variable
                 materialrecieved: parseFloat(((sumBalanceQuantity, 10)
                   * element.bomquantity).toFixed(2)),
@@ -2588,7 +2910,7 @@ export default {
                 batchtype: this.selectedProductionOrder.batchtype,
                 bomquantity: element.bomquantity,
                 endTime: 0,
-                semifinishedbarcode: this.allDisplayRecords[0].batchcode.barcode,
+                semifinishedbarcode: prevSingleMarkData[0].barcode,
                 planstatus: 'notStarted',
                 balancequantity: parseFloat(((sumBalanceQuantity, 10)
                   * element.bomquantity).toFixed(2)),
@@ -2630,55 +2952,6 @@ export default {
             }
           }
         }
-        const remainingQuantity = [];
-        this.allGenratedMBData.forEach((obj) => {
-          remainingQuantity.push({
-            [obj.materialdescription]: (parseFloat(sumBalanceQuantity, 10)
-              * parseFloat([obj.bomquantity], 10)),
-          });
-        });
-        const remainingToSubtract = Object.assign(...remainingQuantity, {});
-        for (let index1 = 0; index1 < this.allScannedParts.length; index1 += 1) {
-          const element = this.allScannedParts[index1];
-          const description = element.materialdescription;
-          if (remainingToSubtract[description] > 0 && element.balancequantity >= 0) {
-            if (element.balancequantity >= remainingToSubtract[description]) {
-              element.balancequantity -= remainingToSubtract[description];
-              element.producedquantity += remainingToSubtract[description];
-              remainingToSubtract[description] = 0;
-            } else {
-              element.producedquantity += element.balancequantity;
-              remainingToSubtract[description] -= element.balancequantity;
-              element.balancequantity = 0;
-            }
-          }
-        }
-        const updatedDataSub = [];
-        for (let l = 0; l < this.allScannedParts.length; l += 1) {
-          const element = this.allScannedParts[l];
-          const updatePayloadObject = {
-            id: element.scanningid,
-            balancequantity: element.balancequantity,
-            producedquantity: element.producedquantity,
-          };
-          updatedDataSub.push(updatePayloadObject);
-          const updatePreviousScanned = {
-            id: element._id,
-            balancequantity: element.balancequantity,
-            producedquantity: element.producedquantity,
-          };
-          if (parseFloat(this.allDisplayRecords[0].sumRemainingQty) === parseFloat(this
-            .allDisplayRecords[0].remainingQuantity)) {
-            updatePreviousScanned.planstatus = 'completed';
-          } else {
-            updatePreviousScanned.planstatus = 'notStarted';
-          }
-          if (parseFloat(this.allDisplayRecords[0].remainingQuantity) > parseFloat(this
-            .allDisplayRecords[0].sumRemainingQty)) {
-            updatePreviousScanned.planstatus = 'completed';
-          }
-          updatePreviousScanningData.push(updatePreviousScanned);
-        }
         let storageData = {};
         const storageLocationData = await this.fetchStorageLocation();
         if (storageLocationData) {
@@ -2688,10 +2961,11 @@ export default {
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
         const currentdate = new Date(this.serverTime).getDate();
-        for (let i = 0; i < this.allDisplayRecords.length; i += 1) {
-          const element = this.allDisplayRecords[i];
+        for (let i = 0; i < prevSingleMarkData.length; i += 1) {
+          const element1 = prevSingleMarkData[i];
+          // console.log('ele', element1);
           listOfBarcodeData.push({
-            binbarcode: element.batchcode.barcode,
+            binbarcode: element1.barcode,
             productionorderno: this.selectedProductionOrder.productionorderno,
             fgcode: this.selectedProductionOrder.fgcode,
             fgquantity: this.selectedProductionOrder.fgquantity,
@@ -2702,11 +2976,11 @@ export default {
           const yeildquantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
           const sapFirstPayload = {
             productionorderno: this.selectedProductionOrder.productionorderno,
-            operation: element.activitynumber || '0110',
+            operation: element1.activitynumber || '0110',
             yeild: parseFloat(yeildquantity, 10),
             materialnumber: this.selectedProductionOrder.fgcode,
             storagelocation: storageData.locationcode,
-            batchnumber: element.batchcode.barcode,
+            batchnumber: element1.barcode,
             movementtype: '101',
             entryquantity: parseFloat(yeildquantity, 10),
             uom: 'EA',
@@ -2719,29 +2993,15 @@ export default {
               frommaterial: this.selectedProductionOrder.fgcode,
               fromplant: this.selectedProductionOrder.plant,
               fromstoragelocation: storageData.locationcode,
-              frombatch: element.batchcode.barcode,
+              frombatch: element1.barcode,
               movementtype: '309',
               quantity: parseFloat(yeildquantity, 10),
               tomaterial: this.selectedFGData.tofgcode,
               toplant: this.selectedFGData.toplant,
               tostoragelocation: this.selectedFGData.tostoragelocation,
-              tobatch: element.batchcode.barcode,
+              tobatch: element1.barcode,
             };
             listOfAfterMarketData.push(sapMarketPayload);
-            if (parseFloat(this.allDisplayRecords[0].sumRemainingQty) === parseFloat(this
-              .allDisplayRecords[0].remainingQuantity)) {
-              const updateFgCode = {
-                id: this.selectedFGData._id,
-                planstatus: 'completed',
-              };
-              updateFgCodeRecords.push(updateFgCode);
-            } else {
-              const updateFgCode = {
-                id: this.selectedFGData._id,
-                planstatus: 'notStarted',
-              };
-              updateFgCodeRecords.push(updateFgCode);
-            }
           }
           sapProductionRecords.push(sapFirstPayload);
         }
@@ -2756,15 +3016,14 @@ export default {
           };
           updateDataPayload.push(updatePayloadObject);
         }
-        const lastIndex = this.allDisplayRecords.length - 1;
         const updatebarcodepayload = {
-          id: this.allDisplayRecords[lastIndex].batchcode.batchcodeid,
+          id: prevSingleMarkData[0].batchcodeid,
           payload: {
-            latestbatchcode: this.allDisplayRecords[lastIndex].batchcode.barcode,
+            latestbatchcode: prevSingleMarkData[0].barcode,
           },
         };
         let updateLatestBarcode = true;
-        if (this.allGenratedMBData[0].batchcode.update) {
+        if (prevSingleMarkData[0].update) {
           updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
         }
         if (updateBoxRecords && updateBoxRecords.length) {
@@ -2773,75 +3032,58 @@ export default {
             boxbalance = true;
           }
         }
+        const updatePrevPackObj = {
+          id: this.packingInfo._id,
+          payload: {
+            packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
+          },
+        };
+        // console.log('updatePrevPackObj', updatePrevPackObj);
         // console.log('packagingRecords', packagingRecords);
         // console.log('sapProductionRecords', sapProductionRecords, updatebarcodepayload);
-        // console.log('updatePreviousScanningData', updatePreviousScanningData);
-        // console.log('updatePreviousMarkingRecords', updatePreviousMarkingRecords);
         // console.log('updateLatestBarcode', updateLatestBarcode);
-        // console.log('updatedDataSub', updatedDataSub);
         // console.log('time', time);
         // console.log('boxbalance', boxbalance);
-        // console.log('allDisplay', this.allDisplayRecords);
+        // console.log('allDisplay', prevSingleMarkData);
         if (!boxbalance) {
-          if ((updatePreviousScanningData && updatePreviousScanningData.length > 0)
-            && (updatePreviousMarkingRecords && updatePreviousMarkingRecords.length > 0)) {
-            const updatePrevMarkObj = {
-              id: this.allDisplayRecords[0]._id,
-              payload: {
-                packagingQuantity: parseFloat(this.allDisplayRecords[0].packagingQuantity),
-                remainingQuantity: parseFloat(this.allDisplayRecords[0].remainingQuantity),
-              },
-            };
-            await this.updatePrevMarkById(updatePrevMarkObj);
-            if (packagingRecords && packagingRecords.length && updatebarcodepayload
-              && updateDataPayload.length > 0 && updatedDataSub.length > 0 && updateLatestBarcode
-              && sapProductionRecords) {
-              const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
-              const createSAPRecords = await this.postSAPRecords({
-                data: sapProductionRecords,
-                filetype: 'production',
+          if (packagingRecords && packagingRecords.length && updatebarcodepayload
+            && updateDataPayload.length > 0 && updateLatestBarcode
+            && sapProductionRecords && updatePrevPackObj) {
+            const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+            const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+            const createSAPRecords = await this.postSAPRecords({
+              data: sapProductionRecords,
+              filetype: 'production',
+            });
+            if (listOfAfterMarketData.length) {
+              await this.postSAPRecords({
+                data: listOfAfterMarketData,
+                filetype: 'material',
               });
-              await this.updatePreviousMarkingRecord(updatePreviousMarkingRecords);
-              if (listOfAfterMarketData.length) {
-                await this.postSAPRecords({
-                  data: listOfAfterMarketData,
-                  filetype: 'material',
-                });
-                await this.updatePreviousFGCodeRecord(updateFgCodeRecords);
-              }
-              const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
-              const createPackageRecord = await this.createBulkRecords(packagingRecords);
-              await this.updatePreviousScanningRecord(updatePreviousScanningData);
-              if (updateBoxRecords && updateBoxRecords.length) {
-                await this.updateRecord(updateBoxRecords);
-              }
-              if (updateScannedAsemblyRecords
-                && createPackageRecord
-                && updateAsemblyRecords
-                && createSAPRecords) {
-                this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
-                  this.selectedFGData, listOfBarcodeData);
-                this.clear();
-                this.alert = {
-                  show: true,
-                  text: `${time}: Data saved successfully!`,
-                  type: 'success',
-                };
-              } else {
-                this.alert = {
-                  show: true,
-                  text: `${time}: Data submission failed!`,
-                  type: 'error',
-                };
-              }
             }
-          } else {
-            this.alert = {
-              show: true,
-              text: `${time}: Batch quantity has fully consumed!
-                please scan and create new batch!`,
-              type: 'error',
-            };
+            const createPackageRecord = await this.createBulkRecords(packagingRecords);
+            if (updateBoxRecords && updateBoxRecords.length) {
+              await this.updateRecord(updateBoxRecords);
+            }
+            if (updatePrevPack
+              && createPackageRecord
+              && updateAsemblyRecords
+              && createSAPRecords) {
+              this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+                this.selectedFGData, listOfBarcodeData);
+              this.alert = {
+                show: true,
+                text: `${time}: Data saved successfully!`,
+                type: 'success',
+              };
+              this.clear();
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Data submission failed!`,
+                type: 'error',
+              };
+            }
           }
         } else {
           this.alert = {
@@ -2905,7 +3147,7 @@ export default {
       }
     },
     async submitBoxData() {
-      if (this.allDisplayRecords && this.allDisplayRecords.length) {
+      if (this.packingInfo && Object.keys(this.packingInfo).length) {
         await this.getServerTime();
         const listOfBarcodeData = [];
         const boxpackingRecords = [];
@@ -2918,7 +3160,7 @@ export default {
         // // console.log('this.allDisplayRecords', this.allDisplayRecords);
         // // console.log('this.selectedProductionOrder', this.selectedProductionOrder);
         listOfBarcodeData.push({
-          binbarcode: this.allDisplayRecords[0].batchcode.barcode,
+          binbarcode: this.packingInfo.barcode,
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
           fgquantity: this.selectedProductionOrder.fgquantity,
@@ -2936,49 +3178,47 @@ export default {
         this.actualBoxDetails.outputQuantity += parseFloat(this.actualBoxDetails
           .materialIssuedQuantity, 10);
         this.actualBoxDetails.stickercount = parseInt(this.actualBoxDetails.stickercount, 10) + 1;
-        for (let index2 = 0; index2 < this.allDisplayRecords.length; index2 += 1) {
-          const element1 = this.allDisplayRecords[index2];
-          const payload = {
-            linename: this.selectedProductionOrder.linename,
-            stagename: nextMachines[0].machinename,
-            materialnumber: element1.materialnumber,
-            materialdescription: element1.materialdescription,
-            plant: this.selectedProductionOrder.plant === null || undefined ? 0
-              : this.selectedProductionOrder.plant,
-            reservationnumber: element1.reservationnumber,
-            scheduleddate: element1.scheduleddate,
-            requirementquantity: element1.requirementquantity,
-            batchnumber: element1.batchnumber,
-            storagelocation: element1.storagelocation,
-            productionorderno: this.selectedProductionOrder.productionorderno,
-            fgcode: this.selectedProductionOrder.fgcode,
-            fgquantity: this.selectedProductionOrder.fgquantity,
-            fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
-            binbarcode: element1.binbarcode,
-            // TODO - repeated bomquantity check use single variable
-            materialrecieved: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
-            producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
-            rejectedquantity: 0,
-            startTime: 0,
-            batchtype: this.selectedProductionOrder.batchtype,
-            endTime: 0,
-            semifinishedbarcode: element1.batchcode.barcode,
-            planstatus: 'notStarted',
-            balancequantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
-            assetid: 10,
-            operatorname: this.selectedOperator.operatorname,
-            operatorcode: this.selectedOperator.operatorcode,
-            stickercount: this.actualBoxDetails.stickercount,
-          };
-          boxpackingRecords.push(payload);
-        }
+        const payload = {
+          linename: this.selectedProductionOrder.linename,
+          stagename: nextMachines[0].machinename,
+          materialnumber: this.packingInfo.materialnumber,
+          materialdescription: this.packingInfo.materialdescription,
+          plant: this.selectedProductionOrder.plant === null || undefined ? 0
+            : this.selectedProductionOrder.plant,
+          reservationnumber: this.packingInfo.reservationnumber,
+          scheduleddate: this.packingInfo.scheduleddate,
+          requirementquantity: this.packingInfo.requirementquantity,
+          batchnumber: this.packingInfo.batchnumber,
+          storagelocation: this.packingInfo.storagelocation,
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          fgquantity: this.selectedProductionOrder.fgquantity,
+          fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+          binbarcode: this.packingInfo.binbarcode,
+          // TODO - repeated bomquantity check use single variable
+          materialrecieved: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
+          producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
+          rejectedquantity: 0,
+          startTime: 0,
+          batchtype: this.selectedProductionOrder.batchtype,
+          endTime: 0,
+          semifinishedbarcode: this.packingInfo.barcode,
+          planstatus: 'notStarted',
+          balancequantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
+          assetid: 10,
+          operatorname: this.selectedOperator.operatorname,
+          operatorcode: this.selectedOperator.operatorcode,
+          stickercount: this.actualBoxDetails.stickercount,
+        };
+        // console.log('pay', payload);
+        boxpackingRecords.push(payload);
         if (boxpackingRecords && boxpackingRecords.length) {
           await this.createPackingBoxRecords(boxpackingRecords);
           this.printPallet = true;
           if (this.actualBoxDetails.remainingQuantity === 0) {
             this.validated = false;
           }
-          if (parseFloat(this.actualPalletDetails.availableQuantity) === parseFloat(this
+          if (parseFloat(this.actualPalletDetails.availableQuantity) >= parseFloat(this
             .actualPalletDetails.perPalletQuantity)) {
             this.validated = false;
           }

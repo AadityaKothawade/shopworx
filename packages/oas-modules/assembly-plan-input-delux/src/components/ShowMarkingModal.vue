@@ -90,6 +90,10 @@
           >Submit
           </v-btn>
           <v-btn @click="closeDialog">Close</v-btn>
+          <v-btn color="secondary"
+            :disabled="completed"
+            @click="completeMarking"
+          >Complete</v-btn>
         </v-card-actions>
       </div>
     </v-card>
@@ -120,6 +124,7 @@ export default {
       selectedFGCode: null,
       showMarketDrop: false,
       selectedFGData: {},
+      completed: false,
     };
   },
   props: {
@@ -128,6 +133,7 @@ export default {
     selectedProductionData: Object,
     allgeneratedbatches: Array,
     desplaybatchrecord: Array,
+    actualPalletDetails: Object,
   },
   computed: {
     ...mapState('assemblyplaninput', ['machineDetails']),
@@ -202,11 +208,17 @@ export default {
     },
     async openDialog() {
       if (Object.keys(this.selectedProductionData).length > 0) {
+        // console.log('actua', this.actualPalletDetails);
         if (this.desplaybatchrecord && this.desplaybatchrecord.length) {
           // console.log('this.desplaybatchrecord', this.desplaybatchrecord);
           this.allDisplayRecords = this.desplaybatchrecord;
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
+          let updateSubmit = false;
+          if (parseFloat(this.actualPalletDetails.remainingQuantity) > 0 && this
+            .allDisplayRecords[0].batchcode.update) {
+            updateSubmit = true;
+          }
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
             const sumOfQuantity = parseFloat(currentValue.updatedQuantity, 10)
               + parseFloat(currentValue.packagingQuantity);
@@ -217,12 +229,21 @@ export default {
             }
             return 0;
           }, 0);
-          if (result > 0) {
+          if (result > 0 && !updateSubmit) {
             this.submitted = false;
           } else {
             this.submitted = true;
           }
-          this.alert.show = false;
+          if (updateSubmit) {
+            this.alert = {
+              show: true,
+              text: `Please complete previous batch as remaining quantity is ${this
+                .actualPalletDetails.remainingQuantity}.`,
+              type: 'info',
+            };
+          } else {
+            this.alert.show = false;
+          }
         }
         const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
           .fgcode);
@@ -235,6 +256,11 @@ export default {
           this.showMarketDrop = false;
         }
       }
+    },
+    completeMarking() {
+      this.completed = true;
+      this.$emit('complete-marking');
+      this.dialogVisible = false;
     },
     closeDialog() {
       // this.$emit('close-marking-popup', this.dialogVisible);
