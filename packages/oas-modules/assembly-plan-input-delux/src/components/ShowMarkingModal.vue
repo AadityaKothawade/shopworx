@@ -66,6 +66,24 @@
                     </v-row>
                 </v-col>
             </v-row>
+            <v-row v-if="submitType === 'sendtomarking'" style="margin-top: -5%">
+              <v-col cols="5">
+                <div class="title" align="center">
+                  {{ $t('markingmachine') }}
+                </div>
+              </v-col>
+              <v-col cols="7">
+                <v-select
+                  dense
+                  outlined
+                  :items="listOfMarkMachines"
+                  label="Select Marking Machine"
+                  v-model="selectedMarkingMachine"
+                  @change="selectedMarkMac"
+                >
+                </v-select>
+              </v-col>
+            </v-row>
           </v-card-text>
         </div>
       </div>
@@ -119,12 +137,17 @@ export default {
       allDisplayRecords: [],
       listOfPallets: [],
       listOfFGCodes: [],
+      listOfMarkMachines: [],
       materialData: [],
+      markingMachineData: [],
       aftermarket: false,
       selectedFGCode: null,
+      selectedMarkingMachine: null,
       showMarketDrop: false,
       selectedFGData: {},
+      selectedMarkMachine: {},
       completed: false,
+      remainingSubmit: false,
     };
   },
   props: {
@@ -134,6 +157,7 @@ export default {
     allgeneratedbatches: Array,
     desplaybatchrecord: Array,
     actualPalletDetails: Object,
+    lineMarkingDetails: Array,
   },
   computed: {
     ...mapState('assemblyplaninput', ['machineDetails']),
@@ -165,7 +189,7 @@ export default {
       //   this.dialogVisible = false;
       // } else {
       this.submitted = true;
-      this.$emit('marking-quantity-selected', this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData, this.allGenratedMBData, this.submitType);
+      this.$emit('marking-quantity-selected', this.allDisplayRecords, this.showMarketDrop, this.aftermarket, this.selectedFGData, this.allGenratedMBData, this.submitType, this.selectedMarkMachine);
       this.dialogVisible = false;
       // }
     },
@@ -175,21 +199,35 @@ export default {
       this.selectedFGData = findFg;
       // // console.log('findFg', findFg);
     },
+    selectedMarkMac() {
+      const findMarkMachine = this.markingMachineData.find((obj) => obj.markingmachinename
+        === this.selectedMarkingMachine.toString());
+      this.selectedMarkMachine = findMarkMachine;
+    },
     validateBatch(item) {
       const sumOfQuantity = parseFloat(item.updatedQuantity, 10) + parseFloat(item
         .packagingQuantity);
       // console.log('sumOfQuantity', sumOfQuantity);
       if (parseFloat(item.updatedQuantity, 10) <= parseFloat(item.sumScanned, 10)
-        && sumOfQuantity <= parseFloat(item.sumScanned, 10)) {
+        && sumOfQuantity <= parseFloat(item.sumScanned, 10) && !this.remainingSubmit) {
         this.submitted = false;
         this.alert.show = false;
       } else {
         this.submitted = true;
-        this.alert = {
-          show: true,
-          text: `Output quantity should be less than or equal to ${item.sumScanned}.`,
-          type: 'info',
-        };
+        if (this.remainingSubmit) {
+          this.alert = {
+            show: true,
+            text: `Please complete previous batch as remaining quantity is ${this
+              .actualPalletDetails.remainingQuantity}.`,
+            type: 'info',
+          };
+        } else {
+          this.alert = {
+            show: true,
+            text: `Output quantity should be less than or equal to ${item.sumScanned}.`,
+            type: 'info',
+          };
+        }
       }
     },
     clearData() {
@@ -218,6 +256,7 @@ export default {
           if (parseFloat(this.actualPalletDetails.remainingQuantity) > 0 && this
             .allDisplayRecords[0].batchcode.update) {
             updateSubmit = true;
+            // console.log('this.allDisplayRecords[0]', this.allDisplayRecords[0]);
           }
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
             const sumOfQuantity = parseFloat(currentValue.updatedQuantity, 10)
@@ -244,6 +283,23 @@ export default {
           } else {
             this.alert.show = false;
           }
+          this.remainingSubmit = updateSubmit;
+        }
+        if (this.lineMarkingDetails && this.lineMarkingDetails.length) {
+          const markdetails = [];
+          this.markingMachineData = this.lineMarkingDetails;
+          this.lineMarkingDetails.forEach((element) => {
+            markdetails.push(element.markingmachinename);
+          });
+          this.selectedMarkingMachine = this.lineMarkingDetails[0].markingmachinename;
+          this.selectedMarkMachine = { ...this.lineMarkingDetails[0] };
+          this.listOfMarkMachines = markdetails;
+        } else {
+          this.alert = {
+            show: true,
+            text: 'Please add marking machines in master data.',
+            type: 'info',
+          };
         }
         const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
           .fgcode);

@@ -224,6 +224,7 @@ export default ({
             }
           });
           const uniqueArrayResult = Object.values(uniqueArray);
+          // console.log('uniqueArrayResult', uniqueArrayResult);
           commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
           commit('setPlans', uniqueArrayResult);
           arrayResult = uniqueArrayResult;

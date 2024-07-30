@@ -245,14 +245,14 @@ export default ({
       return [];
     },
     fetchPrevSingleMark: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename, planstatus,
+      productionorderno, fgcode, stagename,
     }) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'markingdetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="${planstatus}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -730,6 +730,21 @@ export default ({
       );
       if (records && records.length) {
         return records[0];
+      }
+      return {};
+    },
+    fetchAllLineMarkingDetails: async ({ dispatch, rootState }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'linemarkingmachinemapping',
+          query: `?query=linename=="${selectedAsset}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
       }
       return {};
     },

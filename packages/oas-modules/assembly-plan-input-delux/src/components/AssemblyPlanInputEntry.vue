@@ -247,7 +247,7 @@
                   dark
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
-                  <v-card-text v-if="(actualBoxDetails && actualBoxDetails.remainingQuantity > 0)">
+                  <v-card-text v-if="(packingInfo && packingInfo.packagingQuantity > 0)">
                     <div>
                       <v-row>
                         <v-col col="1">
@@ -337,8 +337,7 @@
                   dark
                   :class="theme.isDark ? 'secondary' : 'primary'"
                 >
-                  <v-card-text v-if="(actualPalletDetails && actualPalletDetails
-                    .remainingQuantity > 0)">
+                  <v-card-text v-if="(packingInfo && packingInfo.packagingQuantity)">
                     <div>
                       <v-row>
                         <v-col col="1">
@@ -601,6 +600,7 @@
       @complete-marking="completeMarking"
       :submitType="submitMarkingType"
       :actualPalletDetails="actualPalletDetails"
+      :lineMarkingDetails="LineMarkingMachineDetails"
       ref="showMarkingRef"
     />
     <show-barcodes-modal
@@ -941,6 +941,7 @@ export default {
       barcodeData: {},
       allMarkingDetails: {},
       allLineMarkingDetails: {},
+      LineMarkingMachineDetails: [],
       componentQuantity: 1,
       materialTypeQuantity: [],
       allPartsData: [],
@@ -1039,6 +1040,7 @@ export default {
     this.previouPackagingRecords = [];
     this.allUniquePreviousRecords = [];
     this.allScannedParts = [];
+    this.LineMarkingMachineDetails = [];
     // this.clearAllData();
   },
   computed: {
@@ -1087,6 +1089,7 @@ export default {
       'createScannedRecords',
       'createPackRecords',
       'fetchLineMarkingDetails',
+      'fetchAllLineMarkingDetails',
       'fetchMarkingOutputDetails',
       'fetchFGCodeDetails',
       'updatePreviousFGCodeRecord',
@@ -1167,11 +1170,13 @@ export default {
         productionorderno: this.selectedProductionOrder.productionorderno,
         markingstatus: 'complete',
       });
+      // console.log('machine', linemarkingDetails.markingmachinename);
       // this.marking = true;
       // console.log('markingOutputFirst', markingOutputFirst);
       // console.log('allDis', this.allDisplayRecords[0]);
-      if (markingOutputFirst && Object.keys(markingOutputFirst).length) {
-        if (this.previousMarkingFound && markingOutputFirst.marking_indication === 1) {
+      if (markingOutputFirst && Object.keys(markingOutputFirst).length
+        && this.allDisplayRecords && this.allDisplayRecords.length) {
+        if (markingOutputFirst.marking_indication === 1) {
           if (markingOutputFirst.produce && markingOutputFirst.produce > 0) {
             const updateMarkingOutput = {
               id: markingOutputFirst._id,
@@ -1311,6 +1316,7 @@ export default {
                       const updateMarkOutput = await this
                         .updateMarkingOutputById(updateMarkingOutput);
                       if (updateMarkOutput) {
+                        await this.init();
                         this.marking = true;
                       }
                     }
@@ -1327,7 +1333,7 @@ export default {
         markingstatus: 'inProgress',
       });
       // console.log('previo', this.previousMarkingFound, markingOutputinProgress);
-      if (this.previousMarkingFound && markingOutputinProgress
+      if (markingOutputinProgress
         && Object.keys(markingOutputinProgress).length) {
         this.marking = false;
       } else {
@@ -1336,7 +1342,7 @@ export default {
           productionorderno: this.selectedProductionOrder.productionorderno,
           markingstatus: 'closed',
         });
-        if (this.previousMarkingFound && markingOutputClosed
+        if (markingOutputClosed
           && Object.keys(markingOutputClosed).length
           && this.allDisplayRecords.length && this.allDisplayRecords[0].updatedQuantity > 0) {
           this.marking = true;
@@ -1363,6 +1369,10 @@ export default {
     },
     async fetchMarkData() {
       const linemarkingDetails = await this.fetchLineMarkingDetails();
+      const allLineMarkingData = await this.fetchAllLineMarkingDetails();
+      if (allLineMarkingData && allLineMarkingData.length) {
+        this.LineMarkingMachineDetails = allLineMarkingData;
+      }
       const markingDetails = await this.fetchMarkingDetails(this.selectedProductionOrder
         .productionorderno);
       // // console.log('linemarkingDetails', linemarkingDetails);
@@ -1493,8 +1503,8 @@ export default {
           productionorderno: this.selectedProductionOrder.productionorderno,
           fgcode: this.selectedProductionOrder.fgcode,
           stagename: nextMachine[0].machinename,
-          planstatus: 'completed',
         });
+        // console.log('previousSingleMarkData', previousSingleMarkData);
         if (previousSingleMarkData && previousSingleMarkData.length) {
           const previousPackingInfo = await this.fetchPackingInfo({
             productionorderno: this.selectedProductionOrder.productionorderno,
@@ -2321,7 +2331,7 @@ export default {
       return data;
     },
     async submitMarkData(allRecords, showMarketDrop, afterMarket, selectedFGData,
-      allGeneratedData, submitType) {
+      allGeneratedData, submitType, selectedMarkMachine) {
       // console.log('submitT', submitType);
       // console.log('allGeneratedData', allGeneratedData);
       const allDataToPush = [];
@@ -2353,11 +2363,13 @@ export default {
             if (parseFloat(allRecords[0].updatedQuantity) > parseFloat(allRecords[0].sumScanned)) {
               addMarkingObj.planstatus = 'completed';
             }
+          } else {
+            addMarkingObj.planstatus = 'notStarted';
           }
           allDataToPush.push(addMarkingObj);
         }
       }
-      if (!this.previousMarkingFound && submitType === 'sendtomarking') {
+      if (!this.previousMarkingFound && (submitType === 'sendtomarking')) {
         allDataToPush.forEach((ele) => {
           delete ele.batchcode;
         });
@@ -2371,6 +2383,7 @@ export default {
             assetid: 10,
             scanningid: scanningId,
             ...element,
+            planstatus: 'notStarted',
           };
           allScannedDataToPush.push(addScannedObj);
         }
@@ -2394,7 +2407,7 @@ export default {
           }
         }
       }
-      if (!this.previousMarkingFound && submitType === 'skipmarking') {
+      if (!this.previousMarkingFound && (submitType === 'skipmarking')) {
         allDataToPush.forEach((ele) => {
           delete ele.batchcode;
         });
@@ -2452,8 +2465,22 @@ export default {
           < min.sumScanned ? obj : min));
         minObject.packagingQuantity = parseFloat(allRecords[0]
           .updatedQuantity);
-        minObject.updatedQuantity = parseFloat(minObject.sumScanned)
-          - parseFloat(allRecords[0].updatedQuantity);
+        minObject.updatedQuantity = parseFloat(allRecords[0]
+          .sumScanned) - (parseFloat(allRecords[0].updatedQuantity));
+        if (this.actualBoxDetails.remainingQuantity === 0) {
+          this.actualBoxDetails.remainingQuantity = parseFloat(allRecords[0]
+            .updatedQuantity);
+        } else {
+          this.actualBoxDetails.remainingQuantity += parseFloat(allRecords[0]
+            .updatedQuantity);
+        }
+        if (this.actualPalletDetails.remainingQuantity === 0) {
+          this.actualPalletDetails.remainingQuantity = parseFloat(allRecords[0]
+            .updatedQuantity);
+        } else {
+          this.actualPalletDetails.remainingQuantity += parseFloat(allRecords[0]
+            .updatedQuantity);
+        }
         // allRecords[0].updatedQuantity = minObject.updatedQuantity;
         // console.log('allDataToPush', allDataToPush);
         // console.log('allScannedDataToPush', allScannedDataToPush);
@@ -2522,11 +2549,11 @@ export default {
         const payloadObject = { ...this.allMarkingDetails };
         payloadObject.marking_status = 'pending';
         payloadObject.marking_indication = 0;
-        payloadObject.markingmachinename = this.allLineMarkingDetails.markingmachinename;
-        payloadObject.sqlip = this.allLineMarkingDetails.sqlip;
-        payloadObject.sqlusername = this.allLineMarkingDetails.sqlusername;
-        payloadObject.sqlpassword = this.allLineMarkingDetails.sqlpassword;
-        payloadObject.checkintervalsec = this.allLineMarkingDetails.checkintervalsec;
+        payloadObject.markingmachinename = selectedMarkMachine.markingmachinename;
+        payloadObject.sqlip = selectedMarkMachine.sqlip;
+        payloadObject.sqlusername = selectedMarkMachine.sqlusername;
+        payloadObject.sqlpassword = selectedMarkMachine.sqlpassword;
+        payloadObject.checkintervalsec = selectedMarkMachine.checkintervalsec;
         payloadObject.remark = '';
         const postMarkingRecords = await this.saveMarkingRecord(payloadObject);
         // // console.log('postMarkingRecords', postMarkingRecords);
@@ -2808,12 +2835,12 @@ export default {
           .stickercount, 10) + 1;
         const sumBalanceQuantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
         const allGenDataLength = prevPackMarkData.length;
+        const startNumber = 1;
+        const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
         for (let index = 0; index < allGenDataLength; index += 1) {
           const element = prevPackMarkData[index];
           const bomQuantity = (element.bomquantity !== undefined || null
             ? parseFloat(element.bomquantity, 10) : 1);
-          const startNumber = index === 0 ? index + 1 : index + 1;
-          const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
           const payload = {
             linename: this.selectedProductionOrder.linename,
             stagename: nextMachines[0].machinename,
