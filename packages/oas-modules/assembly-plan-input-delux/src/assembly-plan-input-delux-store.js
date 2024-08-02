@@ -131,15 +131,14 @@ export default ({
       }
       return false;
     },
-    fetchProductionByDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename,
+    fetchRecordsByLineQuery: async ({ dispatch }, {
+      elementName, query,
     }) => {
-      const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
-          elementName: 'production',
-          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26stagename=="${stagename}"`,
+          elementName: `${elementName}`,
+          query: `${query}`,
         },
         { root: true },
       );
@@ -165,20 +164,6 @@ export default ({
       }
       return [];
     },
-    fetchSAPData: async ({ dispatch }, productionorderno) => {
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'sapproductionorder',
-          query: `?query=productionorderno=="${productionorderno}"`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
     fetchProductionById: async ({ dispatch }, id) => {
       const records = await dispatch(
         'element/getRecordById',
@@ -192,125 +177,6 @@ export default ({
         return records;
       }
       return {};
-    },
-    fetchPackingDetailsByBatchcode: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename, batchcode,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'assemblyproduction',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26semifinishedbarcode=="${batchcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchPreviousMarkingDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename, planstatus,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'markingdetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="${planstatus}"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchBatchcodewiseMarkDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, batchcode,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'markingdetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26barcode=="${batchcode}"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchPrevSingleMark: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'markingdetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchPreviousPrintedDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'packingboxstickers',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchScannedDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode, stagename,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'scanneddetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26stagename=="${stagename}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
-    },
-    fetchFGCodeDetails: async ({ dispatch, rootState }, {
-      productionorderno, fgcode,
-    }) => {
-      const { selectedAsset } = rootState.helper;
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'fgcodedetails',
-          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
     },
     updateRecord: async ({ dispatch }, payload) => {
       const putParameter = await dispatch(
@@ -360,43 +226,7 @@ export default ({
       const putParameter = await dispatch(
         'element/updateRecordById',
         {
-          elementName: 'latestbarcode',
-          id: payload.id,
-          payload: payload.payload,
-        },
-        { root: true },
-      );
-      return putParameter;
-    },
-    updatePrevMarkById: async ({ dispatch }, payload) => {
-      const putParameter = await dispatch(
-        'element/updateRecordById',
-        {
-          elementName: 'markingdetails',
-          id: payload.id,
-          payload: payload.payload,
-        },
-        { root: true },
-      );
-      return putParameter;
-    },
-    updatePrevPackInfo: async ({ dispatch }, payload) => {
-      const putParameter = await dispatch(
-        'element/updateRecordById',
-        {
-          elementName: 'packinginformation',
-          id: payload.id,
-          payload: payload.payload,
-        },
-        { root: true },
-      );
-      return putParameter;
-    },
-    updateMarkingOutputById: async ({ dispatch }, payload) => {
-      const putParameter = await dispatch(
-        'element/updateRecordById',
-        {
-          elementName: 'markingoutput',
+          elementName: payload.elementName,
           id: payload.id,
           payload: payload.payload,
         },
@@ -475,20 +305,6 @@ export default ({
         return records;
       }
       return false;
-    },
-    fetchProductionDetails: async ({ dispatch }, qrcode) => {
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'production',
-          query: `?query=semifinishedbarcode=="${qrcode}"`,
-        },
-        { root: true },
-      );
-      if (records && records.length) {
-        return records;
-      }
-      return [];
     },
     savePackagingRecord: async ({ dispatch }, payload) => {
       const created = await dispatch(
@@ -748,13 +564,13 @@ export default ({
       }
       return {};
     },
-    fetchPackingInfo: async ({ dispatch, rootState }, { productionorderno, batchcode }) => {
+    fetchPackingInfo: async ({ dispatch, rootState }, { productionorderno, fgcode, batchcode }) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'packinginformation',
-          query: `?query=linename=="${selectedAsset}"%26%26productionorderno=="${productionorderno}"%26%26barcode=="${batchcode}"`,
+          query: `?query=linename=="${selectedAsset}"%26%26productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26barcode=="${batchcode}"`,
         },
         { root: true },
       );

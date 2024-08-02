@@ -253,6 +253,7 @@ export default {
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
           let updateSubmit = false;
+          console.log('this.allDisplayRecords[0]', this.allDisplayRecords[0]);
           if (parseFloat(this.actualPalletDetails.remainingQuantity) > 0 && this
             .allDisplayRecords[0].batchcode.update) {
             updateSubmit = true;

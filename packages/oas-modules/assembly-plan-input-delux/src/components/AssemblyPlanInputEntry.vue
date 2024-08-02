@@ -573,7 +573,7 @@
                           </v-chip>
                         </v-col>
                       </v-row>
-                      <v-row>
+                      <!-- <v-row>
                         <v-col col="1">
                           <span> Output Quantity</span>
                         </v-col>
@@ -582,7 +582,7 @@
                             {{ outputQuantity }}
                           </v-chip>
                         </v-col>
-                      </v-row>
+                      </v-row> -->
                     </div>
                   </v-card-text>
                 </v-card>
@@ -1047,7 +1047,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapGetters('assemblyplaninput', ['toCode39FullASCII']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('helper', ['serverTime', 'selectedOperator']),
+    ...mapState('helper', ['serverTime', 'selectedOperator', 'selectedAsset']),
     ...mapState('assemblyplaninput', ['machineDetails']),
     id() {
       return this.$route.params.id;
@@ -1064,9 +1064,8 @@ export default {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('assemblyplaninput', [
-      'fetchProductionDetails',
       'savePackagingRecord',
-      'fetchProductionByDetails',
+      'fetchRecordsByLineQuery',
       'fetchNextMachine',
       'updateRecord',
       'updateRecordById',
@@ -1075,7 +1074,6 @@ export default {
       'fetchMonthDetails',
       'fetchLatestBarcode',
       'fetchPackingDetails',
-      'fetchPackingDetailsByBatchcode',
       'fetchProductionById',
       'fetchMachine',
       'fetchSAPData',
@@ -1084,26 +1082,17 @@ export default {
       'fetchBarcodeLocation',
       'fetchMarkingDetails',
       'saveMarkingRecord',
-      'fetchPreviousMarkingDetails',
-      'fetchScannedDetails',
       'createScannedRecords',
       'createPackRecords',
       'fetchLineMarkingDetails',
-      'fetchAllLineMarkingDetails',
       'fetchMarkingOutputDetails',
       'fetchFGCodeDetails',
       'updatePreviousFGCodeRecord',
       'updatePreviousScanningRecord',
       'updatePreviousMarkingRecord',
       'createPackingBoxRecords',
-      'updateMarkingOutputById',
-      'updatePrevMarkById',
-      'fetchPreviousPrintedDetails',
       'savePackingInfo',
       'fetchPackingInfo',
-      'updatePrevPackInfo',
-      'fetchBatchcodewiseMarkDetails',
-      'fetchPrevSingleMark',
     ]),
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
@@ -1183,6 +1172,7 @@ export default {
               payload: {
                 marking_status: 'closed',
               },
+              elementName: 'markingoutput',
             };
             if (this.allDisplayRecords[0].packagingQuantity === 0) {
               this.allDisplayRecords[0].packagingQuantity = parseFloat(markingOutputFirst
@@ -1246,12 +1236,14 @@ export default {
                 packagingQuantity: parseFloat(this.allDisplayRecords[0].packagingQuantity),
                 updatedQuantity: parseFloat(this.allDisplayRecords[0].updatedQuantity),
               },
+              elementName: 'markingdetails',
             };
             const updatePrevPackObj = {
               id: this.packingInfo._id,
               payload: {
                 packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
               },
+              elementName: 'packinginformation',
             };
             const updatePrevScanData = [];
             const remainingQuantity = [];
@@ -1309,12 +1301,12 @@ export default {
                 const updatePrevScanned = await this
                   .updatePreviousScanningRecord(updatePrevScanData);
                 if (updatePrevScanned) {
-                  const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
+                  const updatedPrev = await this.updateRecordById(updatePrevMarkObj);
                   if (updatedPrev && updatePreviousMark) {
-                    const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+                    const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
                     if (updatePrevPack) {
                       const updateMarkOutput = await this
-                        .updateMarkingOutputById(updateMarkingOutput);
+                        .updateRecordById(updateMarkingOutput);
                       if (updateMarkOutput) {
                         await this.init();
                         this.marking = true;
@@ -1342,6 +1334,7 @@ export default {
           productionorderno: this.selectedProductionOrder.productionorderno,
           markingstatus: 'closed',
         });
+        // console.log('markingOutputClosed', markingOutputClosed);
         if (markingOutputClosed
           && Object.keys(markingOutputClosed).length
           && this.allDisplayRecords.length && this.allDisplayRecords[0].updatedQuantity > 0) {
@@ -1369,7 +1362,12 @@ export default {
     },
     async fetchMarkData() {
       const linemarkingDetails = await this.fetchLineMarkingDetails();
-      const allLineMarkingData = await this.fetchAllLineMarkingDetails();
+      const linemarkingElement = 'linemarkingmachinemapping';
+      const linemarkingQuery = `?query=linename=="${this.selectedAsset}"`;
+      const allLineMarkingData = await this.fetchRecordsByLineQuery({
+        elementName: linemarkingElement,
+        query: linemarkingQuery,
+      });
       if (allLineMarkingData && allLineMarkingData.length) {
         this.LineMarkingMachineDetails = allLineMarkingData;
       }
@@ -1417,14 +1415,20 @@ export default {
       if (this.selectedProductionOrder) {
         this.validated = false;
         this.submitted = false;
-        const records = await this.fetchProductionByDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: this.machineDetails.machinename,
+        const produtionElement = 'production';
+        const productionQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26fgcode=="${this.selectedProductionOrder.fgcode}"%26%26linename=="${this.selectedAsset}"
+          %26%26stagename=="${this.machineDetails.machinename}"`;
+        const records = await this.fetchRecordsByLineQuery({
+          elementName: produtionElement,
+          query: productionQuery,
         });
-        const sapproductiondata = await this.fetchSAPData(
-          this.selectedProductionOrder.productionorderno,
-        );
+        const sapElement = 'sapproductionorder';
+        const sapQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"`;
+        const sapproductiondata = await this.fetchRecordsByLineQuery({
+          elementName: sapElement,
+          query: sapQuery,
+        });
         if (sapproductiondata && sapproductiondata.length) {
           this.sapProductionOrders = sapproductiondata;
           const bomKeys = [];
@@ -1454,18 +1458,22 @@ export default {
             this.newMonthStarted = true;
           }
         }
-        const previousMarkingData = await this.fetchPreviousMarkingDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: nextMachine[0].machinename,
-          planstatus: 'notStarted',
+        const markingElement = 'markingdetails';
+        const markingQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26stagename=="${nextMachine[0].machinename}"%26%26fgcode=="${this.selectedProductionOrder.fgcode}"
+          %26%26linename=="${this.selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`;
+        const previousMarkingData = await this.fetchRecordsByLineQuery({
+          elementName: markingElement,
+          query: markingQuery,
         });
-        const previousPrintedStickers = await this.fetchPreviousPrintedDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: nextMachine[0].machinename,
+        const previousBoxElement = 'packingboxstickers';
+        const previousBoxQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26stagename=="${nextMachine[0].machinename}"%26%26fgcode=="${this.selectedProductionOrder.fgcode}
+          "%26%26linename=="${this.selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`;
+        const previousPrintedStickers = await this.fetchRecordsByLineQuery({
+          elementName: previousBoxElement,
+          query: previousBoxQuery,
         });
-        // console.log('previousMarkingData', previousMarkingData);
         if (previousPrintedStickers && previousPrintedStickers) {
           const sumOutQuant = previousPrintedStickers.reduce((accumulator,
             currentItem) => accumulator + currentItem.producedquantity, 0);
@@ -1475,22 +1483,29 @@ export default {
           this.actualBoxDetails.stickercount = 0;
           this.actualBoxDetails.outputQuantity = 0;
         }
-        const previousScannedData = await this.fetchScannedDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: 'Assembly',
+        const scanningElement = 'scanneddetails';
+        const scanningQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26stagename=="Assembly"%26%26fgcode=="${this.selectedProductionOrder.fgcode}"
+          %26%26linename=="${this.selectedAsset}"%26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`;
+        const previousScannedData = await this.fetchRecordsByLineQuery({
+          elementName: scanningElement,
+          query: scanningQuery,
         });
-        // console.log('previousScannedData', previousScannedData);
-        const previousRecords = await this.fetchPackingDetailsByBatchcode({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: nextMachine[0].machinename,
-          batchcode: previousSingleRecords.semifinishedbarcode,
+        const assemblyPackingElement = 'assemblyproduction';
+        const assemblyPackingQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26stagename=="${nextMachine[0].machinename}"%26%26fgcode=="${this.selectedProductionOrder.fgcode}"
+          %26%26linename=="${this.selectedAsset}"%26%26semifinishedbarcode=="${previousSingleRecords.semifinishedbarcode}"&sortquery=createdTimestamp==-1`;
+        const previousRecords = await this.fetchRecordsByLineQuery({
+          elementName: assemblyPackingElement,
+          query: assemblyPackingQuery,
         });
-        // console.log('previousRecords', previousRecords);
-        const previousFGCodeRecords = await this.fetchFGCodeDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
+        const fgcodeElement = 'fgcodedetails';
+        const fgcodeQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26fgcode=="${this.selectedProductionOrder.fgcode}"%26%26linename=="${this.selectedAsset}"
+          %26%26planstatus=="notStarted"&sortquery=createdTimestamp==-1`;
+        const previousFGCodeRecords = await this.fetchRecordsByLineQuery({
+          elementName: fgcodeElement,
+          query: fgcodeQuery,
         });
         if (previousFGCodeRecords && previousFGCodeRecords.length) {
           const previousFgRecord = previousFGCodeRecords[0];
@@ -1499,15 +1514,18 @@ export default {
           this.showMarketDrop = previousFgRecord.showMarketDrop;
         }
         let allData = [];
-        const previousSingleMarkData = await this.fetchPrevSingleMark({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          stagename: nextMachine[0].machinename,
+        const prevSingleQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+        %26%26stagename=="${nextMachine[0].machinename}"%26%26fgcode=="${this.selectedProductionOrder.fgcode}"
+        %26%26linename=="${this.selectedAsset}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`;
+        const previousSingleMarkData = await this.fetchRecordsByLineQuery({
+          elementName: markingElement,
+          query: prevSingleQuery,
         });
         // console.log('previousSingleMarkData', previousSingleMarkData);
         if (previousSingleMarkData && previousSingleMarkData.length) {
           const previousPackingInfo = await this.fetchPackingInfo({
             productionorderno: this.selectedProductionOrder.productionorderno,
+            fgcode: this.selectedProductionOrder.fgcode,
             batchcode: previousSingleMarkData[0].barcode,
           });
           // console.log('previousPackingInfo', previousPackingInfo);
@@ -1985,9 +2003,14 @@ export default {
     async assignScanCode() {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;
       if (isValidQRCode) {
+        const productionElement = 'production';
+        const productionQuery = `?query=semifinishedbarcode=="${this.scanQrCode}"`;
         if (this.selectedProductionOrder.batchtype === 'SB') {
           this.fetching = true;
-          const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
+          const productionRecords = await this.fetchRecordsByLineQuery({
+            elementName: productionElement,
+            query: productionQuery,
+          });
           const indexInArray1 = productionRecords.findIndex((obj1) => this.listOfAllParts
             .some((obj2) => obj1.productionorderno === obj2.productionorderno
             && obj1.fgcode === obj2.fgcode && obj1.materialrecieved === obj2.materialrecieved
@@ -1998,6 +2021,13 @@ export default {
             this.barcodeData = productionRecords[indexInArray1];
           } else {
             this.isValidQrCode = false;
+          }
+          if (this.allDisplayRecords && this.allDisplayRecords.length) {
+            if (parseFloat(this.allDisplayRecords[0].updatedQuantity) > 0) {
+              this.isValidQrCode = false;
+            } else {
+              this.isValidQrCode = true;
+            }
           }
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
           if (this.isValidQrCode) {
@@ -2017,7 +2047,10 @@ export default {
           this.fetching = false;
         } else {
           this.fetching = true;
-          const productionRecords = await this.fetchProductionDetails(this.scanQrCode);
+          const productionRecords = await this.fetchRecordsByLineQuery({
+            elementName: productionElement,
+            query: productionQuery,
+          });
           const indexInArray1 = productionRecords.findIndex((obj1) => this.listOfAllParts
             .some((obj2) => obj1.productionorderno === obj2.productionorderno
             && obj1.fgcode === obj2.fgcode && obj1.materialrecieved === obj2.materialrecieved
@@ -2394,10 +2427,19 @@ export default {
           const createScanned = await this.createScannedRecords(allScannedDataToPush);
           if (createScanned) {
             let createPackInfo = true;
+            let updateLatestBarcode = true;
             if (minObject.update) {
+              const updatebarcodepayload = {
+                id: minObject.batchcodeid,
+                payload: {
+                  latestbatchcode: minObject.barcode,
+                },
+                elementName: 'latestbarcode',
+              };
+              updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
               createPackInfo = await this.savePackingInfo(minObject);
             }
-            if (createPackInfo) {
+            if (createPackInfo && updateLatestBarcode) {
               this.alert = {
                 show: true,
                 text: `${time}: Data saved successfully!`,
@@ -2407,7 +2449,7 @@ export default {
           }
         }
       }
-      if (!this.previousMarkingFound && (submitType === 'skipmarking')) {
+      if (!this.previousMarkingFound && submitType === 'skipmarking') {
         allDataToPush.forEach((ele) => {
           delete ele.batchcode;
         });
@@ -2493,7 +2535,16 @@ export default {
             const createScanned = await this.createScannedRecords(allScannedDataToPush);
             if (createScanned) {
               let createPackInfo;
+              let updateLatestBarcode = true;
               if (minObject.update) {
+                const updatebarcodepayload = {
+                  id: minObject.batchcodeid,
+                  payload: {
+                    latestbatchcode: minObject.barcode,
+                  },
+                  elementName: 'latestbarcode',
+                };
+                updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
                 createPackInfo = await this.savePackingInfo(minObject);
               } else {
                 if (this.packingInfo.packagingQuantity === 0) {
@@ -2508,10 +2559,11 @@ export default {
                   payload: {
                     packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
                   },
+                  elementName: 'packinginformation',
                 };
-                createPackInfo = await this.updatePrevPackInfo(updatePrevPackObj);
+                createPackInfo = await this.updateRecordById(updatePrevPackObj);
               }
-              if (createPackInfo) {
+              if (createPackInfo && updateLatestBarcode) {
                 this.alert = {
                   show: true,
                   text: `${time}: Data saved successfully!`,
@@ -2568,7 +2620,8 @@ export default {
       } else {
         // eslint-disable-next-line
         if (this.previousMarkingFound && this.previousMarkingRecords
-          && this.previousMarkingRecords.length && this.packingInfo) {
+          && this.previousMarkingRecords.length && this.packingInfo
+            && submitType === 'skipmarking') {
           // console.log('hello');
           if (allRecords[0].packagingQuantity === 0) {
             allRecords[0].packagingQuantity = parseFloat(allRecords[0]
@@ -2625,6 +2678,7 @@ export default {
             payload: {
               packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
             },
+            elementName: 'packinginformation',
           };
           const remainingQuantity = [];
           allGeneratedData.forEach((obj) => {
@@ -2685,6 +2739,7 @@ export default {
               packagingQuantity: parseFloat(allRecords[0].packagingQuantity),
               updatedQuantity: parseFloat(allRecords[0].updatedQuantity),
             },
+            elementName: 'markingdetails',
           };
           if (updatePrevScanData && updatePrevScanData.length
             && updatedDataSub && updatedDataSub.length) {
@@ -2699,9 +2754,9 @@ export default {
             if (updatedScanningData) {
               const updatePrevScanned = await this.updatePreviousScanningRecord(updatePrevScanData);
               if (updatePrevScanned) {
-                const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+                const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
                 if (updatePrevPack) {
-                  const updatedPrev = await this.updatePrevMarkById(updatePrevMarkObj);
+                  const updatedPrev = await this.updateRecordById(updatePrevMarkObj);
                   if (updatedPrev) {
                     if (updatePreviousMark) {
                       this.alert = {
@@ -2788,10 +2843,13 @@ export default {
       let prevSingleMarkData = [];
       let boxbalance = false;
       if (this.packingInfo && parseFloat(this.packingInfo.packagingQuantity) > 0) {
-        const previousMarkingInfo = await this.fetchBatchcodewiseMarkDetails({
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          batchcode: this.packingInfo.barcode,
+        const previousMarkElement = 'markingdetails';
+        const previousMarkQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26fgcode=="${this.selectedProductionOrder.fgcode}"%26%26linename=="${this.selectedAsset}"
+          %26%26barcode=="${this.packingInfo.barcode}"&sortquery=createdTimestamp==-1`;
+        const previousMarkingInfo = await this.fetchRecordsByLineQuery({
+          elementName: previousMarkElement,
+          query: previousMarkQuery,
         });
         // console.log('previousMarkingInfo', previousMarkingInfo);
         const filteredArray = [];
@@ -3043,16 +3101,6 @@ export default {
           };
           updateDataPayload.push(updatePayloadObject);
         }
-        const updatebarcodepayload = {
-          id: prevSingleMarkData[0].batchcodeid,
-          payload: {
-            latestbatchcode: prevSingleMarkData[0].barcode,
-          },
-        };
-        let updateLatestBarcode = true;
-        if (prevSingleMarkData[0].update) {
-          updateLatestBarcode = await this.updateRecordById(updatebarcodepayload);
-        }
         if (updateBoxRecords && updateBoxRecords.length) {
           const findMinusIndex = updateBoxRecords.findIndex((obj) => obj.balancequantity < 0);
           if (findMinusIndex >= 0) {
@@ -3064,6 +3112,7 @@ export default {
           payload: {
             packagingQuantity: parseFloat(this.packingInfo.packagingQuantity),
           },
+          elementName: 'packinginformation',
         };
         // console.log('updatePrevPackObj', updatePrevPackObj);
         // console.log('packagingRecords', packagingRecords);
@@ -3073,10 +3122,9 @@ export default {
         // console.log('boxbalance', boxbalance);
         // console.log('allDisplay', prevSingleMarkData);
         if (!boxbalance) {
-          if (packagingRecords && packagingRecords.length && updatebarcodepayload
-            && updateDataPayload.length > 0 && updateLatestBarcode
+          if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
             && sapProductionRecords && updatePrevPackObj) {
-            const updatePrevPack = await this.updatePrevPackInfo(updatePrevPackObj);
+            const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
             const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
             const createSAPRecords = await this.postSAPRecords({
               data: sapProductionRecords,
