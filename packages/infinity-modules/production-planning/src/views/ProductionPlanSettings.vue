@@ -53,7 +53,7 @@
                 @click="partDialog = true"
               >
                 <v-icon left>mdi-plus</v-icon>
-                {{ $t('planning.addPart') }}
+                {{ $t('planning.updateMatrix') }}
               </v-btn>
               <portal-target name="settings-header"></portal-target>
             </v-card-title>
@@ -129,7 +129,7 @@
     >
       <v-card>
         <v-card-title>
-          {{ $t('planning.addPart') }}
+          {{ $t('planning.updateMatrix') }}
         </v-card-title>
         <v-card-text>
           <AddPart @closePartDialog="partDialog=false" @dateToSave="dateToSave"/>

@@ -16,159 +16,125 @@
                       name="partName"
                       #default="{ errors }"
                     >
-                      <v-text-field
-                        :label="$t('planning.partName')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
+                      <v-select
                         outlined
-                        v-model="formData.partName"
-                        hide-details="auto"
-                      ></v-text-field>
+                        :error-messages="errors"
+                        item-value="partname"
+                        item-text="partname"
+                        label="Select Parts"
+                        v-model="selectedParts"
+                        :items="partList"
+                        class="basic"
+                        multiple
+                      >
+                        <template v-slot:prepend-item>
+                          <v-list-item
+                            ripple
+                            @click="selectAllParts"
+                          >
+                            <v-list-item-action>
+                              <v-icon :color="selectedParts.length > 0 ? 'indigo darken-4' : ''">
+                                {{ partIcon }}
+                              </v-icon>
+                            </v-list-item-action>
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                Select All
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </template>
+                        <template v-slot:selection="{ item }">
+                          <!-- <span v-if="selectedParts.length > 1">
+                            <span>{{ selectedParts.length }}</span>
+                          </span> -->
+                          <span>
+                            <span>{{ item.partname }}</span>
+                          </span>
+                        </template>
+                      </v-select>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="partNumber"
+                      name="machinename"
                       #default="{ errors }"
                     >
-                      <v-text-field
-                        :label="$t('planning.partNumber')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
+                      <v-select
                         outlined
-                        v-model="formData.partNumber"
-                        hide-details="auto"
-                      ></v-text-field>
+                        :error-messages="errors"
+                        item-value="machinename"
+                        item-text="machinename"
+                        label="Select Machine"
+                        v-model="selectedMachines"
+                        :items="machineList"
+                         class="basic"
+                        multiple
+                      >
+                        <template v-slot:prepend-item>
+                          <v-list-item
+                            ripple
+                            @click="selectAllMachines"
+                          >
+                            <v-list-item-action>
+                              <v-icon :color="selectedMachines.length > 0 ? 'indigo darken-4' : ''">
+                                {{ machineIcon }}
+                              </v-icon>
+                            </v-list-item-action>
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                Select All
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </template>
+                        <template v-slot:selection="{ item }">
+                          <span>
+                            <span>{{ item.machinename}}</span>
+                          </span>
+                        </template>
+                      </v-select>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="runnerWeight"
+                      name="moldName"
                       #default="{ errors }"
                     >
-                      <v-text-field
-                        :label="$t('planning.runnerWeight')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
+                      <v-select
                         outlined
-                        v-model="formData.runnerWeight"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="costPrice"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.costPrice')"
-                        type="text"
-                        :disabled="saving"
                         :error-messages="errors"
-                        outlined
-                        v-model="formData.costPrice"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="rawMaterialList"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.rawMaterialList')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.rawMaterialList"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="dimentions"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.dimentions')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.dimentions"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="color"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.color')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.color"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="grossWeight"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.grossWeight')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.grossWeight"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="grossWeight"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.grossWeight')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.netWeight"
-                        hide-details="auto"
-                      ></v-text-field>
-                    </validation-provider>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <validation-provider
-                      name="semiFinishedGoodCode"
-                      #default="{ errors }"
-                    >
-                      <v-text-field
-                        :label="$t('planning.semiFinishedGoodCode')"
-                        type="text"
-                        :disabled="saving"
-                        :error-messages="errors"
-                        outlined
-                        v-model="formData.semiFinishedGoodCode"
-                        hide-details="auto"
-                      ></v-text-field>
+                        item-value="moldname"
+                        item-text="moldname"
+                        label="Select Molds"
+                        v-model="selectedMolds"
+                        :items="moldList"
+                         class="basic"
+                        multiple
+                      >
+                        <template v-slot:prepend-item>
+                          <v-list-item
+                            ripple
+                            @click="selectAllMolds"
+                          >
+                            <v-list-item-action>
+                              <v-icon :color="selectedMolds.length > 0 ? 'indigo darken-4' : ''">
+                                {{ moldIcon }}
+                              </v-icon>
+                            </v-list-item-action>
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                Select All
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </template>
+                        <template v-slot:selection="{ item }">
+                          <span>
+                            <span>{{ item.moldname }}</span>
+                          </span>
+                        </template>
+                      </v-select>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
@@ -286,7 +252,7 @@
                   class="text-none"
                   @click="onSaveAndExit"
                 >
-                  {{ $t('planning.generatePartMatrix') }}
+                  {{ $t('planning.updateMatrix') }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -298,6 +264,8 @@
   </div>
 </template>
 <script>
+import { mapState } from 'vuex';
+
 export default {
   name: 'AddPart',
   data() {
@@ -305,25 +273,123 @@ export default {
       formData: {
         assetid: 2,
       },
+      selectedParts: [],
+      selectedMachines: [],
+      selectedMolds: [],
       submitPartMatrix: false,
     };
   },
   computed: {
+    ...mapState('productionPlanning', ['parts', 'machines', 'molds']),
     saving() {
       return this.submitPartMatrix;
+    },
+    partList() {
+      return this.parts;
+    },
+    selectedAllParts() {
+      console.log(this.selectedPart);
+      return this.selectedParts.length === this.partList.length;
+    },
+    selectedSomeParts() {
+      return this.selectedParts.length > 0 && !this.partList;
+    },
+    partIcon() {
+      if (this.selectedAllParts) return 'mdi-close-box';
+      if (this.selectedSomeParts) return 'mdi-minus-box';
+      return 'mdi-checkbox-blank-outline';
+    },
+    machineList() {
+      return this.machines;
+    },
+    selectedAllMachines() {
+      console.log(this.selectedPart);
+      return this.selectedMachines.length === this.machineList.length;
+    },
+    selectedSomeMachines() {
+      return this.selectedMachines.length > 0 && !this.machineList;
+    },
+    machineIcon() {
+      if (this.selectedAllMachines) return 'mdi-close-box';
+      if (this.selectedSomeMachines) return 'mdi-minus-box';
+      return 'mdi-checkbox-blank-outline';
+    },
+    moldList() {
+      return this.molds;
+    },
+    selectedAllMolds() {
+      console.log(this.selectedPart);
+      return this.selectedMolds.length === this.moldList.length;
+    },
+    selectedSomeMolds() {
+      return this.selectedMolds.length > 0 && !this.moldList;
+    },
+    moldIcon() {
+      if (this.selectedAllMolds) return 'mdi-close-box';
+      if (this.selectedSomeMolds) return 'mdi-minus-box';
+      return 'mdi-checkbox-blank-outline';
     },
   },
   methods: {
     exit() {
+      debugger;
       this.clear();
       this.$emit('closePartDialog');
     },
     clear() {
       this.formData = {};
+      this.selectedMolds = [];
+      this.selectedPart = [];
+      this.selectedMachines = [];
     },
     onSaveAndExit() {
-      this.$emit('dateToSave', this.formData);
+      const obj = {
+        formData: this.formData,
+        selectedPart: this.selectedPart,
+        selectedMachines: this.selectedMachines,
+        selectedMolds: this.selectedAllMolds,
+      };
+      this.$emit('dateToSave', obj);
+    },
+    selectAllParts() {
+      this.$nextTick(() => {
+        if (this.selectedAllParts) {
+          this.selectedParts = [];
+        } else {
+          this.selectedParts = this.partList.slice();
+        }
+      });
+    },
+    selectAllMachines() {
+      this.$nextTick(() => {
+        if (this.selectedAllMachines) {
+          this.selectedMachines = [];
+        } else {
+          this.selectedMachines = this.machineList.slice();
+        }
+      });
+    },
+    selectAllMolds() {
+      this.$nextTick(() => {
+        if (this.selectedAllMolds) {
+          this.selectedMolds = [];
+        } else {
+          this.selectedMolds = this.moldList.slice();
+        }
+      });
     },
   },
 };
 </script>
+<style>
+  .v-text-field--box .v-input__slot, .v-text-field--outline .v-input__slot{
+    min-height:56px;
+  }
+  .basic{
+    /* width: 200px; */
+    height: 56px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

@@ -21,6 +21,7 @@ export default ({
     assets: [],
     machines: [],
     parts: [],
+    molds: [],
     shifts: [],
     planningList: [],
     reorderPlanList: [],
@@ -48,6 +49,7 @@ export default ({
     setAssets: set('assets'),
     setMachines: set('machines'),
     setParts: set('parts'),
+    setMolds: set('molds'),
     setShifts: set('shifts'),
     setLoading: set('loading'),
     setError: set('error'),
@@ -327,6 +329,21 @@ export default ({
       return false;
     },
 
+    fetchMold: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'mold',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMolds', records);
+        return true;
+      }
+      return false;
+    },
+
     fetchPlanningList: async ({
       commit, dispatch, getters, rootGetters,
     }) => {
@@ -399,31 +416,32 @@ export default ({
     },
     addNewPartToMatrix: async ({ dispatch }, data) => {
       const payload = [data];
-      const added = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'part',
-          payload,
-        },
-        { root: true },
-      );
-      if (added) {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'success',
-          message: 'CREATED_RECORD',
-        }, {
-          root: true,
-        });
-      } else {
-        commit('helper/setAlert', {
-          show: true,
-          type: 'error',
-          message: 'ERROR_CREATING_RECORD',
-        }, {
-          root: true,
-        });
-      }
+      // const added = await dispatch(
+      //   'element/postBulkRecords',
+      //   {
+      //     elementName: 'part',
+      //     payload,
+      //   },
+      //   { root: true },
+      // );
+      // if (added) {
+      //   commit('helper/setAlert', {
+      //     show: true,
+      //     type: 'success',
+      //     message: 'CREATED_RECORD',
+      //   }, {
+      //     root: true,
+      //   });
+      // } else {
+      //   commit('helper/setAlert', {
+      //     show: true,
+      //     type: 'error',
+      //     message: 'ERROR_CREATING_RECORD',
+      //   }, {
+      //     root: true,
+      //   });
+      // }
+      console.log(payload);
       data = await dispatch('getPartMatrixMaster', { generateData: true });
       return true;
     },
