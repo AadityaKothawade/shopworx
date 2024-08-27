@@ -156,6 +156,7 @@ export default {
     selectedProductionData: Object,
     allgeneratedbatches: Array,
     desplaybatchrecord: Array,
+    packagingDetails: Object,
     actualPalletDetails: Object,
     lineMarkingDetails: Array,
   },
@@ -253,12 +254,13 @@ export default {
           this.allGenratedMBData = this.allgeneratedbatches;
           this.dialogVisible = true;
           let updateSubmit = false;
-          console.log('this.allDisplayRecords[0]', this.allDisplayRecords[0]);
-          if (parseFloat(this.actualPalletDetails.remainingQuantity) > 0 && this
-            .allDisplayRecords[0].batchcode.update) {
-            updateSubmit = true;
-            // console.log('this.allDisplayRecords[0]', this.allDisplayRecords[0]);
+          if (parseFloat(this.actualPalletDetails.remainingQuantity) > 0) {
+            if (this.packagingDetails && Object.keys(this.packagingDetails).length && this
+              .allDisplayRecords[0].batchcode.barcode !== this.packagingDetails.barcode) {
+              updateSubmit = true;
+            }
           }
+          // console.log('this.allDisplayRecords[0]', this.allDisplayRecords[0]);
           const result = this.allDisplayRecords.reduce((accumulator, currentValue) => {
             const sumOfQuantity = parseFloat(currentValue.updatedQuantity, 10)
               + parseFloat(currentValue.packagingQuantity);

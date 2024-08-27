@@ -171,6 +171,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('fgdescription'),
+      value: 'fgdescription',
+      sortable: true,
+    },
+    {
       text: this.$t('producedQuantity'),
       value: 'producedfgquantity',
       sortable: true,

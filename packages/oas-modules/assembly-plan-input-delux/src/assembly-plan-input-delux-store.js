@@ -253,7 +253,15 @@ export default ({
         },
         { root: true },
       );
-      if (records && records.length) {
+      const sapdetails = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'sapproductionorder',
+          query: '?query',
+        },
+        { root: true },
+      );
+      if (records && records.length && sapdetails.length) {
         const uniqueArray = {};
         records.forEach((item) => {
           const {
@@ -285,11 +293,37 @@ export default ({
         // Convert the object values to an array to get the desired result
         const uniqueArrayResult = Object.values(uniqueArray);
         const filteredList = uniqueArrayResult.filter((obj) => obj.balancefgquantity > 0);
+        filteredList.forEach((obj) => {
+          const { productionorderno, fgcode } = obj;
+          const findSapIndex = sapdetails.findIndex((ele) => ele.productionorderno
+            === productionorderno && ele.fgcode === fgcode);
+          if (findSapIndex >= 0) {
+            const sapFgDesc = sapdetails[findSapIndex].fgdescription;
+            obj.fgdescription = sapFgDesc;
+          }
+        });
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setPlans', filteredList);
         return filteredList;
       }
       return false;
+    },
+    fetchProductionByDetails: async ({ dispatch, rootState }, {
+      productionorderno, fgcode, stagename,
+    }) => {
+      const { selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=productionorderno=="${productionorderno}"%26%26fgcode=="${fgcode}"%26%26linename=="${selectedAsset}"%26%26stagename=="${stagename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
     },
     fetchNextMachine: async ({ rootState, dispatch }, sequence) => {
       const { assetKey, selectedAsset } = rootState.helper;

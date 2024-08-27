@@ -555,6 +555,16 @@
                       </v-row>
                       <v-row>
                         <v-col col="1">
+                          <span>FG Description</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ selectedProductionOrder.fgdescription }}
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
                           <span>FG Quantity</span>
                         </v-col>
                         <v-col col="6">
@@ -599,6 +609,7 @@
       @marking-quantity-selected="submitMarkData"
       @complete-marking="completeMarking"
       :submitType="submitMarkingType"
+      :packagingDetails="packingInfo"
       :actualPalletDetails="actualPalletDetails"
       :lineMarkingDetails="LineMarkingMachineDetails"
       ref="showMarkingRef"
@@ -620,230 +631,19 @@
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
       <div class="modulestring">
-        <table>
-          <th></th>
-          <tr>
-            <td style="width: 100%;">
-              <div class="custom-font-size">
-                {{ $t('yourReference') }}
-                  <svg ref="fgbarcode"></svg>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                {{ $t('ourReference') }}
-                <Barcode
-                  :value="item.fgcode"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                {{ $t('stickerQuantity') }}
-                <Barcode
-                  :value="item.producedquantity"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                {{ $t('stickerBatch') }}
-                <Barcode
-                  :value="item.binbarcode"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr>
-          <!-- <tr>
-            <td style="width: 150px;">
-              <div class="custom-font-size">
-                {{ $t('productionorderno') }}
-                <Barcode
-                  :value="item.productionorderno"
-                  :format="barcodeOptions.format"
-                  :lineColor="barcodeOptions.lineColor"
-                  :background="barcodeOptions.background"
-                  :fontOptions="barcodeOptions.fontOptions"
-                  :height="barcodeOptions.height"
-                  :fontSize="barcodeOptions.fontSize"
-                >
-                </Barcode>
-              </div>
-            </td>
-          </tr> -->
-          <tr v-if="item.currentdate">
-            <td>
-              <div class="custom-font-size">
-              {{ item.fgdescription }} QTY: {{item.producedquantity}} {{ item.currentdate }}
-              </div>
-            </td>
-          </tr>
-        </table>
+        <div v-html="printBoxTable(item)" />
       </div>
       </div>
     </div>
     <div id="print" class="d-none d-print-block">
       <div v-for="(item, index) in latestBarcodeData"
       :key="index">
-      <div class="qr">
-        <qr-code :text="item.binbarcode" :size=120 ></qr-code>
-      </div>
-      <div class="modulestring">
-        <table>
-          <th></th>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('batchcode') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.binbarcode }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('productionorderno') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.productionorderno }}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('partNumber') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.fgcode }}
-              </div>
-            </td>
-          </tr>
-          <!-- <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgquantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgquantity }}
-              </div>
-            </td>
-          </tr> -->
-          <tr>
-            <td>
-              <div class="custom-font-size">
-                {{ $t('quantity') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 30px;">
-              <div class="custom-font-size">
-                {{ item.producedquantity }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.fgdescription">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('fgDescription') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.fgdescription }}
-              </div>
-            </td>
-          </tr>
-          <tr v-if="item.currentdate">
-            <td>
-              <div class="custom-font-size">
-                {{ $t('currentdate') }}
-              </div>
-            </td>
-            <td style="width: 300px; margin-left: 10px;">
-              <div class="custom-font-size">
-                {{ item.currentdate }}
-              </div>
-            </td>
-          </tr>
-          <!-- <tr v-for="(element, index) in item.allgeneratedbatches" :key="index">
-            <td>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('materialDescription') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.materialdescription }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('batchNumber') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.batchnumber }}
-                  </div>
-                </td>
-              </tr>
-              <tr style="width: 300px;">
-                <td>
-                  <div class="custom-font-size">
-                    {{ $t('proquantity') }}
-                  </div>
-                </td>
-                <td style="margin-left: 10px;">
-                  <div class="custom-font-size">
-                    {{ element.updatedQuantity }}
-                  </div>
-                </td>
-              </tr>
-            </td>
-          </tr> -->
-        </table>
-      </div>
+        <div class="qr">
+          <qr-code :text="item.binbarcode" :size=120 ></qr-code>
+        </div>
+        <div class="modulestring">
+          <div v-html="printPalletTable(item)" />
+        </div>
       </div>
     </div>
   </div>
@@ -852,7 +652,7 @@
 <script>
 import Printd from 'printd';
 import JsBarcode from 'jsbarcode';
-import Barcode from 'vue-barcode';
+// import Barcode from 'vue-barcode';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowMarkingModal from '../components/ShowMarkingModal.vue';
@@ -976,6 +776,8 @@ export default {
       actualPalletDetails: {},
       printPallet: false,
       submitMarkingType: '',
+      printBoxTemplate: '',
+      printPalletTemplate: '',
       tableStyle: `
       .br {
         float: left;
@@ -1007,7 +809,6 @@ export default {
     ShowTechnicalDetailsModal,
     ShowMarkingModal,
     Preview,
-    Barcode,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -1094,6 +895,19 @@ export default {
       'savePackingInfo',
       'fetchPackingInfo',
     ]),
+    printPalletTable(item) {
+      let template;
+      template = this.printPalletTemplate.replace(/\$\{item\.(\w+)\}/g, (_, key) => item[key] || '');
+      template = template.replace(/\$\{this\.\$t\('(\w+)'\)\}/g, (_, key) => this.$t(key) || '');
+      return template;
+    },
+    printBoxTable(item) {
+      let template;
+      template = this.printBoxTemplate.replace(/\$\{item\.(\w+)\}/g, (_, key) => item[key] || '');
+      template = template.replace(/\$\{this\.\$t\('(\w+)'\)\}/g, (_, key) => this.$t(key) || '');
+      return template;
+      // return `${this.printBoxTemplate.replaceAll('${item.fgdescription}', item.fgdescription)}`;
+    },
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
@@ -1112,22 +926,25 @@ export default {
         }, 2000);
       }
     },
-    generateBarcode(value) {
+    generateBarcode(id, value) {
       this.$nextTick(() => {
-        JsBarcode(this.$refs.fgbarcode, value, {
-          format: 'CODE39',
-          ascii: true,
-          displayValue: true,
-          textMargin: 2,
-          fontSize: 25,
-          width: 2,
-          height: 60,
-          background: '#fff',
-          lineColor: '#000',
-          fontOptions: 'bold',
-          // Add this to enable Full ASCII mode
-          // valid: this.isValidCode39FullASCII,
-        });
+        const svgElement = document.getElementById(id);
+        if (svgElement) {
+          JsBarcode(svgElement, value, {
+            format: 'CODE39',
+            ascii: true,
+            displayValue: true,
+            textMargin: 2,
+            fontSize: 25,
+            width: 2,
+            height: 60,
+            background: '#fff',
+            lineColor: '#000',
+            fontOptions: 'bold',
+          });
+        } else {
+          console.error(`No SVG element found for id: ${id}`);
+        }
       });
     },
     isValidCode39FullASCII(value) {
@@ -1142,7 +959,13 @@ export default {
           this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
         }
         const latestBarcode = { ...this.latestBarcodeData[0] };
-        this.generateBarcode(latestBarcode.fgdescription);
+        this.$nextTick(() => {
+          // Generate barcodes after the HTML has been rendered
+          this.generateBarcode('fgbarcode', latestBarcode.fgdescription);
+          this.generateBarcode('fgcodebarcode', latestBarcode.fgcode);
+          this.generateBarcode('producedqtybarcode', latestBarcode.producedquantity);
+          this.generateBarcode('binbarcode', latestBarcode.binbarcode);
+        });
         setTimeout(() => {
           this.print.print(document.getElementById('printBox'), [this.tableStyle]);
         }, 500);
@@ -1353,7 +1176,11 @@ export default {
         this.alert.show = false;
       }
       if (parseFloat(this.actualBoxDetails.perBoxQuantity) === 0
-        && parseFloat(this.actualPalletDetails.remainingQuantity) > 0) {
+        && parseFloat(this.actualPalletDetails.remainingQuantity) > 0
+        && parseFloat(this.actualPalletDetails.materialIssuedQuantity) <= parseFloat(this
+          .actualPalletDetails.remainingQuantity)
+        && parseFloat(this.actualPalletDetails.materialIssuedQuantity) <= parseFloat(this
+          .actualPalletDetails.perPalletQuantity)) {
         this.printPallet = true;
       }
       if (this.previousMarkingFound) {
@@ -1379,12 +1206,14 @@ export default {
         if (markingDetails && Object.keys(markingDetails).length) {
           this.actualBoxDetails.perBoxQuantity = markingDetails.unitperboxmaster;
           this.actualBoxDetails.materialIssuedQuantity = markingDetails.unitperboxmaster;
+          this.actualBoxDetails.labeltype = 'singlebox';
           if (this.actualBoxDetails.perBoxQuantity === '-') {
             this.actualBoxDetails.perBoxQuantity = 0;
             this.actualBoxDetails.materialIssuedQuantity = 0;
           }
           this.actualPalletDetails.perPalletQuantity = markingDetails.unitperboxpalet;
           this.actualPalletDetails.materialIssuedQuantity = markingDetails.unitperboxpalet;
+          this.actualPalletDetails.labeltype = 'pallet';
           if (this.actualPalletDetails.perPalletQuantity === '-') {
             this.actualPalletDetails.perPalletQuantity = 0;
             this.actualPalletDetails.materialIssuedQuantity = 0;
@@ -1705,10 +1534,12 @@ export default {
       }
       for (let i = 0; i < processData.length; i += 1) {
         const record = processData[i];
+        // console.log('record', record);
         const { materialdescription, bomquantity } = record;
         let { sumScanned } = record;
         sumScanned = Math.floor(parseFloat(sumScanned, 10) / (bomquantity !== undefined || null
           ? parseFloat(bomquantity, 10) : 1));
+        // console.log('sumScanned', sumScanned);
         if (!materialMinimums[materialdescription]) {
           materialMinimums[materialdescription] = sumScanned;
         } else {
@@ -1718,8 +1549,10 @@ export default {
           );
         }
       }
+      // console.log('materialMinimums', materialMinimums);
       // Find the minimum value among material descriptions
       const outputQuantity = Math.min(...Object.values(materialMinimums));
+      // console.log('outputQuantity', outputQuantity);
       if (Number.isNaN(outputQuantity) || outputQuantity === Infinity || outputQuantity === 0) {
         return;
       }
@@ -1741,7 +1574,7 @@ export default {
           standarddescription,
         } = record;
         let { bomquantity } = record;
-        bomquantity = (bomquantity !== undefined || null ? bomquantity : 1);
+        bomquantity = parseFloat(bomquantity !== undefined || null ? bomquantity : 1);
         if (sumScanned > 0) {
           if (!batches[materialdescription]) {
             batches[materialdescription] = {};
@@ -1766,6 +1599,7 @@ export default {
           }
         }
       }
+      // console.log('bathes', batches);
       this.finalBatches.push(batches);
 
       // Filter out records with sumScanned > 0
@@ -1779,13 +1613,37 @@ export default {
       // }
       // Recursive call to continue creating batches
     },
+    sortingOfKeys(obj) {
+      const keys = Object.keys(obj).sort((a, b) => {
+        const isNumericA = !Number.isNaN(Number(a));
+        const isNumericB = !Number.isNaN(Number(b));
+        if (isNumericA && isNumericB) {
+          // If both are numeric, sort them numerically
+          return parseFloat(a) - parseFloat(b);
+        }
+        if (isNumericA) {
+          // If only a is numeric, it should come first
+          return -1;
+        }
+        if (isNumericB) {
+          // If only b is numeric, it should come first
+          return 1;
+        }
+        // If neither is numeric, keep the original order
+        return 0;
+      });
+      return keys;
+    },
     async generateRecordsFromFinalBatches() {
       const bomComponentKeys = this.bomComponentData;
       // Iterate through finalbatches and generate records
+      // console.log('this.finalBatches', this.finalBatches);
       const batchKeys = Object.keys(this.finalBatches);
       for (let i = 0; i < batchKeys.length; i += 1) {
         const batchKey = batchKeys[i];
         const batch = this.finalBatches[batchKey];
+        // console.log('batch', batch);
+        // console.log('bomComponentKeys', bomComponentKeys);
         // Filter material descriptions based on bomComponentKeys
         const filteredMaterialDescriptions = Object.keys(batch)
           .filter((materialdescription) => bomComponentKeys
@@ -1794,7 +1652,11 @@ export default {
           // Generate records for each material description
           const generatedRecords = filteredMaterialDescriptions.map((materialdescription) => {
             const batchInfo = batch[materialdescription];
-            const batchNumbers = Object.keys(batchInfo);
+            // console.log('batchInfo', batchInfo);
+            // const sortedKeys = this.sortingOfKeys(batchInfo);
+            // console.log('sortedKeys', sortedKeys);
+            const batchNumbers = this.sortingOfKeys(batchInfo);
+            // console.log('batchNumbers', batchNumbers);
             const {
               scheduleddate,
               reservationnumber,
@@ -2039,7 +1901,8 @@ export default {
           } else {
             this.alert = {
               show: true,
-              text: `${time}: Scanned QR Code ${this.scanQrCode} is invalid.`,
+              text: `${time}: ${this.allDisplayRecords && this.allDisplayRecords.length
+                ? 'Please complete previous batch output quantity.' : `Scanned QR Code ${this.scanQrCode} is invalid.`}`,
               type: 'error',
             };
             this.$refs.scanQrCode.focus();
@@ -2839,6 +2702,7 @@ export default {
       const sapProductionRecords = [];
       const listOfAfterMarketData = [];
       const updateBoxRecords = [];
+      const updatePrevScannings = [];
       let prevPackMarkData = [];
       let prevSingleMarkData = [];
       let boxbalance = false;
@@ -2851,7 +2715,16 @@ export default {
           elementName: previousMarkElement,
           query: previousMarkQuery,
         });
+        const previousScannedElement = 'scanneddetails';
+        const previousScannedQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
+          %26%26fgcode=="${this.selectedProductionOrder.fgcode}"%26%26linename=="${this.selectedAsset}"
+          &sortquery=createdTimestamp==-1`;
+        const previousScanningInfo = await this.fetchRecordsByLineQuery({
+          elementName: previousScannedElement,
+          query: previousScannedQuery,
+        });
         // console.log('previousMarkingInfo', previousMarkingInfo);
+        // console.log('previousScanningInfo', previousScanningInfo);
         const filteredArray = [];
         const filteredPrevMarkData = [];
         if (previousMarkingInfo && previousMarkingInfo.length) {
@@ -2892,73 +2765,160 @@ export default {
         this.actualPalletDetails.stickercount = parseInt(this.actualPalletDetails
           .stickercount, 10) + 1;
         const sumBalanceQuantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
-        const allGenDataLength = prevPackMarkData.length;
+        // const allGenDataLength = prevPackMarkData.length;
         const startNumber = 1;
         const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
-        for (let index = 0; index < allGenDataLength; index += 1) {
-          const element = prevPackMarkData[index];
-          const bomQuantity = (element.bomquantity !== undefined || null
-            ? parseFloat(element.bomquantity, 10) : 1);
-          const payload = {
-            linename: this.selectedProductionOrder.linename,
-            stagename: nextMachines[0].machinename,
-            materialnumber: element.materialnumber,
-            materialdescription: element.materialdescription,
-            standarddescription: element.standarddescription,
-            plant: this.selectedProductionOrder.plant === null || undefined ? 0
-              : this.selectedProductionOrder.plant,
-            reservationnumber: element.reservationnumber,
-            scheduleddate: element.scheduleddate,
-            requirementquantity: element.requirementquantity,
-            batchnumber: element.batchnumber,
-            storagelocation: element.storagelocation,
-            productionorderno: this.selectedProductionOrder.productionorderno,
-            fgcode: this.selectedProductionOrder.fgcode,
-            fgquantity: this.selectedProductionOrder.fgquantity,
-            fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
-            binbarcode: element.binbarcode,
-            // TODO - repeated bomquantity check use single variable
-            materialrecieved: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-              * bomQuantity),
-            producedquantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-              * bomQuantity),
-            rejectedquantity: 0,
-            startTime: 0,
-            batchtype: this.selectedProductionOrder.batchtype,
-            bomquantity: bomQuantity,
-            endTime: 0,
-            semifinishedbarcode: element.barcode,
-            planstatus: 'notStarted',
-            balancequantity: (parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-              * bomQuantity),
-            assetid: 10,
-            operatorname: this.selectedOperator.operatorname,
-            operatorcode: this.selectedOperator.operatorcode,
-            palletno: palletNo,
-          };
-          packagingRecords.push(payload);
-          const consumedQty = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10)
-            * bomQuantity;
+        const remainingQuantity = [];
+        prevPackMarkData.forEach((obj) => {
+          remainingQuantity.push({
+            [obj.materialdescription]: (parseFloat(sumBalanceQuantity, 10)
+              * parseFloat(obj.bomquantity, 10)),
+          });
+        });
+        const remainingToSubtract = Object.assign(...remainingQuantity, {});
+        // Use a for loop to iterate over the allScannedParts array
+        for (let i = 0; i < previousScanningInfo.length; i += 1) {
+          const element = previousScanningInfo[i];
+          const description = element.materialdescription;
           const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
             === element.materialnumber && obj.batchnumber === element.batchnumber
             && obj.productionorderno === this.selectedProductionOrder.productionorderno);
-          if (findSAPData >= 0) {
-            const sapAllPayload = {
-              productionorderno: this.selectedProductionOrder.productionorderno,
-              operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
-              yeild: (parseFloat(consumedQty, 10)),
-              materialnumber: element.materialnumber,
-              storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
-              batchnumber: element.batchnumber,
-              movementtype: '261',
-              entryquantity: (parseFloat(consumedQty, 10)),
-              uom: this.sapProductionOrders[findSAPData].uom,
-              plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                : this.selectedProductionOrder.plant,
-            };
-            sapProductionRecords.push(sapAllPayload);
+          if (findSAPData >= 0 && remainingToSubtract[description] > 0
+            && element.producedquantity > 0) {
+            if (element.producedquantity >= remainingToSubtract[description]) {
+              element.producedquantity -= remainingToSubtract[description];
+              const sapAllPayload = {
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
+                yeild: (parseFloat(remainingToSubtract[description], 10)),
+                materialnumber: element.materialnumber,
+                storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
+                batchnumber: element.batchnumber,
+                movementtype: '261',
+                entryquantity: (parseFloat(remainingToSubtract[description], 10)),
+                uom: this.sapProductionOrders[findSAPData].uom,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+              };
+              sapProductionRecords.push(sapAllPayload);
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                standarddescription: element.standarddescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: parseFloat(remainingToSubtract[description]),
+                producedquantity: parseFloat(remainingToSubtract[description]),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: this.selectedProductionOrder.batchtype,
+                bomquantity: element.bomquantity,
+                endTime: 0,
+                semifinishedbarcode: prevSingleMarkData[0].barcode,
+                planstatus: 'notStarted',
+                balancequantity: parseFloat(remainingToSubtract[description]),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: palletNo,
+              };
+              packagingRecords.push(payload);
+              const updatePrevScan = {
+                id: element._id,
+                producedquantity: parseFloat(element.producedquantity),
+              };
+              updatePrevScannings.push(updatePrevScan);
+              remainingToSubtract[description] = 0;
+            } else {
+              const sapAllPayload = {
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
+                yeild: (parseFloat(element.producedquantity, 10)),
+                materialnumber: element.materialnumber,
+                storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
+                batchnumber: element.batchnumber,
+                movementtype: '261',
+                entryquantity: (parseFloat(element.producedquantity, 10)),
+                uom: this.sapProductionOrders[findSAPData].uom,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+              };
+              sapProductionRecords.push(sapAllPayload);
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                standarddescription: element.standarddescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: parseFloat(element.producedquantity, 10),
+                producedquantity: parseFloat(element.producedquantity, 10),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: this.selectedProductionOrder.batchtype,
+                bomquantity: element.bomquantity,
+                endTime: 0,
+                semifinishedbarcode: prevSingleMarkData[0].barcode,
+                planstatus: 'notStarted',
+                balancequantity: parseFloat(element.producedquantity, 10),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: palletNo,
+              };
+              packagingRecords.push(payload);
+              remainingToSubtract[description] -= element.producedquantity;
+              element.producedquantity = 0;
+              const updatePrevScan = {
+                id: element._id,
+                producedquantity: parseFloat(element.producedquantity),
+              };
+              updatePrevScannings.push(updatePrevScan);
+            }
           }
         }
+        const fetchSinglePallet = await this.fetchRecordsByLineQuery({
+          elementName: 'labeldesign',
+          query: `?query=labeltype=="${this.actualPalletDetails.labeltype}"`,
+        });
+        // console.log('fetchSingleBox', fetchSingleBox);
+        if (fetchSinglePallet && fetchSinglePallet.length) {
+          const palletDetails = fetchSinglePallet[0];
+          this.printPalletTemplate = palletDetails.template;
+        }
+        // for (let index = 0; index < previousScanningInfo.length; index += 1) {
+        //   const element = previousScanningInfo[index];
+        //   const updatePrevScan = {
+        //     id: element._id,
+        //     producedquantity: parseFloat(element.producedquantity),
+        //   };
+        //   updatePrevScannings.push(updatePrevScan);
+        // }
         if (this.sapProductionOrders && this.sapProductionOrders.length) {
           const sapOrderLength = this.sapProductionOrders.length;
           for (let index = 0; index < sapOrderLength; index += 1) {
@@ -3115,9 +3075,9 @@ export default {
           elementName: 'packinginformation',
         };
         // console.log('updatePrevPackObj', updatePrevPackObj);
+        // console.log('updatePrevScannings', updatePrevScannings);
         // console.log('packagingRecords', packagingRecords);
-        // console.log('sapProductionRecords', sapProductionRecords, updatebarcodepayload);
-        // console.log('updateLatestBarcode', updateLatestBarcode);
+        // console.log('sapProductionRecords', sapProductionRecords);
         // console.log('time', time);
         // console.log('boxbalance', boxbalance);
         // console.log('allDisplay', prevSingleMarkData);
@@ -3125,6 +3085,8 @@ export default {
           if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
             && sapProductionRecords && updatePrevPackObj) {
             const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
+            const updatePrevScanned = await this
+              .updatePreviousScanningRecord(updatePrevScannings);
             const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
             const createSAPRecords = await this.postSAPRecords({
               data: sapProductionRecords,
@@ -3141,6 +3103,7 @@ export default {
               await this.updateRecord(updateBoxRecords);
             }
             if (updatePrevPack
+              && updatePrevScanned
               && createPackageRecord
               && updateAsemblyRecords
               && createSAPRecords) {
@@ -3230,8 +3193,19 @@ export default {
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
         const currentdate = new Date(this.serverTime).getDate();
+        const currentHours = new Date(this.serverTime).getHours();
+        const currentMinutes = new Date(this.serverTime).getMinutes();
         const { sequence } = this.machineDetails;
         const nextMachines = await this.fetchNextMachine(sequence + 1);
+        const fetchSingleBox = await this.fetchRecordsByLineQuery({
+          elementName: 'labeldesign',
+          query: `?query=labeltype=="${this.actualBoxDetails.labeltype}"`,
+        });
+        console.log('fetchSingleBox', fetchSingleBox);
+        if (fetchSingleBox && fetchSingleBox.length) {
+          const boxDetails = fetchSingleBox[0];
+          this.printBoxTemplate = boxDetails.template;
+        }
         // // console.log('this.allDisplayRecords', this.allDisplayRecords);
         // // console.log('this.selectedProductionOrder', this.selectedProductionOrder);
         listOfBarcodeData.push({
@@ -3241,7 +3215,7 @@ export default {
           fgquantity: this.selectedProductionOrder.fgquantity,
           producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
           fgdescription: this.fgdescription,
-          currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
+          currentdate: `${currentdate}-${currentMonth}-${currentyear} ${currentHours}:${currentMinutes}`,
         });
         this.actualBoxDetails.remainingQuantity -= parseFloat(this.actualBoxDetails
           .materialIssuedQuantity, 10);
