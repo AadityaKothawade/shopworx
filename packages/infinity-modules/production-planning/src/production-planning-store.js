@@ -414,35 +414,32 @@ export default ({
       }
       commit('setLoading', false);
     },
-    addNewPartToMatrix: async ({ dispatch }, data) => {
-      const payload = [data];
-      // const added = await dispatch(
-      //   'element/postBulkRecords',
-      //   {
-      //     elementName: 'part',
-      //     payload,
-      //   },
-      //   { root: true },
-      // );
-      // if (added) {
-      //   commit('helper/setAlert', {
-      //     show: true,
-      //     type: 'success',
-      //     message: 'CREATED_RECORD',
-      //   }, {
-      //     root: true,
-      //   });
-      // } else {
-      //   commit('helper/setAlert', {
-      //     show: true,
-      //     type: 'error',
-      //     message: 'ERROR_CREATING_RECORD',
-      //   }, {
-      //     root: true,
-      //   });
-      // }
-      console.log(payload);
-      data = await dispatch('getPartMatrixMaster', { generateData: true });
+    addNewPartToMatrix: async ({ commit, dispatch }, payload) => {
+      const added = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'partmatrix',
+          payload,
+        },
+        { root: true },
+      );
+      if (added) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        }, {
+          root: true,
+        });
+      }
       return true;
     },
     fetchPartMatrix: async ({ dispatch }, { partname }) => {
@@ -492,6 +489,22 @@ export default ({
       );
       if (partMatrixRecords && partMatrixRecords.length) {
         return partMatrixRecords;
+      }
+      return [];
+    },
+
+    getColors: async ({ dispatch }, query) => {
+      const payload = {
+        elementName: 'colors',
+        query,
+      };
+      const colorsList = await dispatch(
+        'element/getRecords',
+        payload,
+        { root: true },
+      );
+      if (colorsList && colorsList.length) {
+        return colorsList;
       }
       return [];
     },

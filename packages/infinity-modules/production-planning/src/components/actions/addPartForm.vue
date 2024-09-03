@@ -13,10 +13,11 @@
                 <v-row>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="partName"
+                      name="partname"
+                      rules="required"
                       #default="{ errors }"
                     >
-                      <v-select
+                      <v-autocomplete
                         outlined
                         :error-messages="errors"
                         item-value="partname"
@@ -24,12 +25,14 @@
                         label="Select Parts"
                         v-model="selectedParts"
                         :items="partList"
-                        class="basic"
+                        clearable
                         multiple
+                        class="custom-autocomplete"
                       >
                         <template v-slot:prepend-item>
                           <v-list-item
                             ripple
+                            class="fixed-height-list-item"
                             @click="selectAllParts"
                           >
                             <v-list-item-action>
@@ -44,23 +47,24 @@
                             </v-list-item-content>
                           </v-list-item>
                         </template>
-                        <template v-slot:selection="{ item }">
-                          <!-- <span v-if="selectedParts.length > 1">
-                            <span>{{ selectedParts.length }}</span>
-                          </span> -->
-                          <span>
-                            <span>{{ item.partname }}</span>
+                        <template v-slot:selection="{ index }">
+                          <span v-if="selectedParts.length === partList.length && index === 0">
+                            All Parts Selected
+                          </span>
+                          <span v-else-if="index === 0">
+                            {{ selectedParts.length }} Parts Selected
                           </span>
                         </template>
-                      </v-select>
+                      </v-autocomplete>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
                       name="machinename"
+                      rules="required"
                       #default="{ errors }"
                     >
-                      <v-select
+                      <v-autocomplete
                         outlined
                         :error-messages="errors"
                         item-value="machinename"
@@ -68,12 +72,14 @@
                         label="Select Machine"
                         v-model="selectedMachines"
                         :items="machineList"
-                         class="basic"
+                        clearable
                         multiple
+                        class="custom-autocomplete"
                       >
                         <template v-slot:prepend-item>
                           <v-list-item
                             ripple
+                            class="fixed-height-list-item"
                             @click="selectAllMachines"
                           >
                             <v-list-item-action>
@@ -88,20 +94,25 @@
                             </v-list-item-content>
                           </v-list-item>
                         </template>
-                        <template v-slot:selection="{ item }">
-                          <span>
-                            <span>{{ item.machinename}}</span>
+                        <template v-slot:selection="{ index }">
+                          <span v-if="selectedMachines.length === machineList.length
+                            && index === 0">
+                            All Machines Selected
+                          </span>
+                          <span v-else-if="index === 0">
+                            {{ selectedMachines.length }} Machines Selected
                           </span>
                         </template>
-                      </v-select>
+                      </v-autocomplete>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="moldName"
+                      name="moldname"
+                      rules="required"
                       #default="{ errors }"
                     >
-                      <v-select
+                      <v-autocomplete
                         outlined
                         :error-messages="errors"
                         item-value="moldname"
@@ -109,12 +120,14 @@
                         label="Select Molds"
                         v-model="selectedMolds"
                         :items="moldList"
-                         class="basic"
+                        clearable
                         multiple
+                        class="custom-autocomplete"
                       >
                         <template v-slot:prepend-item>
                           <v-list-item
                             ripple
+                            class="fixed-height-list-item"
                             @click="selectAllMolds"
                           >
                             <v-list-item-action>
@@ -129,22 +142,81 @@
                             </v-list-item-content>
                           </v-list-item>
                         </template>
-                        <template v-slot:selection="{ item }">
-                          <span>
-                            <span>{{ item.moldname }}</span>
+                        <template v-slot:selection="{ index }">
+                          <span v-if="selectedMolds.length === moldList.length && index === 0">
+                            All Molds Selected
+                          </span>
+                          <span v-else-if="index === 0">
+                            {{ selectedMolds.length }} Molds Selected
                           </span>
                         </template>
-                      </v-select>
+                      </v-autocomplete>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4" style="marginTop: -3%">
+                    <validation-provider
+                      name="netweight"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.netWeight')"
+                        type="number"
+                        min="0"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="formData.netweight"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4" style="marginTop: -3%">
+                    <validation-provider
+                      name="cycletimetoleranceplus"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.cycletimeTolerancePlus')"
+                        type="number"
+                        min="0"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="formData.cycletimeTolerancePlus"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4" style="marginTop: -3%">
+                    <validation-provider
+                      name="cycletimetoleranceminus"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.cycletimeToleranceMinus')"
+                        type="number"
+                        min="0"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="formData.cycletimeToleranceMinus"
+                        hide-details="auto"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="delayTime"
+                      name="delaytime"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('planning.delayTime')"
-                        type="text"
+                        type="number"
+                        min="0"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
@@ -155,15 +227,17 @@
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="manPowerCost"
+                      name="manpowercost"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('planning.manPowerCost')"
-                        type="text"
+                        type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
+                        min="0"
                         v-model="formData.manPowerCost"
                         hide-details="auto"
                       ></v-text-field>
@@ -171,15 +245,17 @@
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="manufacturingCost"
+                      name="manufacturingcost"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('planning.manufacturingCost')"
-                        type="text"
+                        type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
+                        min="0"
                         v-model="formData.manufacturingCost"
                         hide-details="auto"
                       ></v-text-field>
@@ -188,14 +264,16 @@
                   <v-col cols="12" sm="4">
                     <validation-provider
                       name="cavity"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('planning.cavity')"
-                        type="text"
+                        type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
+                        min="0"
                         v-model="formData.cavity"
                         hide-details="auto"
                       ></v-text-field>
@@ -203,15 +281,17 @@
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="standardInjectionTime"
+                      name="standardinjectiontime"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('planning.standardInjectionTime')"
-                        type="text"
+                        type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
+                        min="0"
                         v-model="formData.standardInjectionTime"
                         hide-details="auto"
                       ></v-text-field>
@@ -219,15 +299,17 @@
                   </v-col>
                   <v-col cols="12" sm="4">
                     <validation-provider
-                      name="standardCt"
+                      name="standardcycletime"
+                      rules="required"
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.standardCt')"
-                        type="text"
+                        :label="$t('planning.standardCycleTime')"
+                        type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         outlined
+                        min="0"
                         v-model="formData.standardCycletime"
                         hide-details="auto"
                       ></v-text-field>
@@ -280,6 +362,7 @@ export default {
     };
   },
   computed: {
+    ...mapState('user', ['licenses']),
     ...mapState('productionPlanning', ['parts', 'machines', 'molds']),
     saving() {
       return this.submitPartMatrix;
@@ -288,14 +371,13 @@ export default {
       return this.parts;
     },
     selectedAllParts() {
-      console.log(this.selectedPart);
       return this.selectedParts.length === this.partList.length;
     },
     selectedSomeParts() {
       return this.selectedParts.length > 0 && !this.partList;
     },
     partIcon() {
-      if (this.selectedAllParts) return 'mdi-close-box';
+      if (this.selectedAllParts) return 'mdi-checkbox-marked';
       if (this.selectedSomeParts) return 'mdi-minus-box';
       return 'mdi-checkbox-blank-outline';
     },
@@ -303,14 +385,13 @@ export default {
       return this.machines;
     },
     selectedAllMachines() {
-      console.log(this.selectedPart);
       return this.selectedMachines.length === this.machineList.length;
     },
     selectedSomeMachines() {
       return this.selectedMachines.length > 0 && !this.machineList;
     },
     machineIcon() {
-      if (this.selectedAllMachines) return 'mdi-close-box';
+      if (this.selectedAllMachines) return 'mdi-checkbox-marked';
       if (this.selectedSomeMachines) return 'mdi-minus-box';
       return 'mdi-checkbox-blank-outline';
     },
@@ -318,45 +399,51 @@ export default {
       return this.molds;
     },
     selectedAllMolds() {
-      console.log(this.selectedPart);
       return this.selectedMolds.length === this.moldList.length;
     },
     selectedSomeMolds() {
       return this.selectedMolds.length > 0 && !this.moldList;
     },
     moldIcon() {
-      if (this.selectedAllMolds) return 'mdi-close-box';
+      if (this.selectedAllMolds) return 'mdi-checkbox-marked';
       if (this.selectedSomeMolds) return 'mdi-minus-box';
       return 'mdi-checkbox-blank-outline';
     },
   },
   methods: {
     exit() {
-      debugger;
       this.clear();
       this.$emit('closePartDialog');
     },
     clear() {
       this.formData = {};
       this.selectedMolds = [];
-      this.selectedPart = [];
+      this.selectedParts = [];
       this.selectedMachines = [];
+      this.$nextTick(() => {
+        this.$refs.form.reset();
+      });
     },
-    onSaveAndExit() {
-      const obj = {
-        formData: this.formData,
-        selectedPart: this.selectedPart,
-        selectedMachines: this.selectedMachines,
-        selectedMolds: this.selectedAllMolds,
-      };
-      this.$emit('dateToSave', obj);
+    async onSaveAndExit() {
+      this.formData.assetid = this.licenses[0].assetId;
+      const isValid = await this.$refs.form.validate();
+      if (isValid) {
+        const obj = {
+          formData: this.formData,
+          selectedParts: this.selectedParts,
+          selectedMachines: this.selectedMachines,
+          selectedMolds: this.selectedMolds,
+        };
+        this.$emit('dateToSave', obj);
+        this.exit();
+      }
     },
     selectAllParts() {
       this.$nextTick(() => {
         if (this.selectedAllParts) {
           this.selectedParts = [];
         } else {
-          this.selectedParts = this.partList.slice();
+          this.selectedParts = this.partList.map((part) => part.partname);
         }
       });
     },
@@ -365,7 +452,7 @@ export default {
         if (this.selectedAllMachines) {
           this.selectedMachines = [];
         } else {
-          this.selectedMachines = this.machineList.slice();
+          this.selectedMachines = this.machineList.map((part) => part.machinename);
         }
       });
     },
@@ -374,7 +461,7 @@ export default {
         if (this.selectedAllMolds) {
           this.selectedMolds = [];
         } else {
-          this.selectedMolds = this.moldList.slice();
+          this.selectedMolds = this.moldList.map((part) => part.moldname);
         }
       });
     },
@@ -385,11 +472,29 @@ export default {
   .v-text-field--box .v-input__slot, .v-text-field--outline .v-input__slot{
     min-height:56px;
   }
-  .basic{
-    /* width: 200px; */
-    height: 56px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .custom-autocomplete .fixed-height-list-item {
+  /* Set a fixed height for the selected list items */
+  height: 32px;
+  max-width: 100; /* Optional: to limit the width */
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.custom-autocomplete .v-input__control {
+  /* Set a fixed height for the input area */
+  min-height: 56px;
+}
+
+.custom-autocomplete .v-menu__content {
+  /* Fix the position of the dropdown */
+  position: absolute;
+  z-index: 1000;
+}
+
+.custom-autocomplete .v-select__selections {
+  /* Set a fixed height for the selection area */
+  max-height: 56px; /* Adjust the height as needed */
+  flex-wrap: nowrap; /* Prevent wrapping */
+  overflow: hidden;
+}
 </style>

@@ -225,9 +225,42 @@ export default {
         }
       }
     },
-    dateToSave(val) {
-      console.log('received Data from subcomp =>', val);
-      this.addNewPartToMatrix(val);
+    async dateToSave(val) {
+      // console.log('received Data from subcomp =>', val);
+      if (val && Object.keys(val).length) {
+        const allPartsLength = val.selectedParts.length;
+        const allMachineLength = val.selectedMachines.length;
+        const allMoldsLength = val.selectedMolds.length;
+        const payloadObjects = [];
+        for (let index1 = 0; index1 < allPartsLength; index1 += 1) {
+          const element1 = val.selectedParts[index1];
+          for (let index2 = 0; index2 < allMachineLength; index2 += 1) {
+            const element2 = val.selectedMachines[index2];
+            for (let index3 = 0; index3 < allMoldsLength; index3 += 1) {
+              const element3 = val.selectedMolds[index3];
+              const payloadObj = {
+                netweight: parseFloat(val.formData.netweight),
+                partname: element1,
+                machinename: element2,
+                cycletimetoleranceplus: parseInt(val.formData.cycletimeTolerancePlus, 10),
+                cycletimetoleranceminus: parseInt(val.formData.cycletimeToleranceMinus, 10),
+                delaytime: parseInt(val.formData.delayTime, 10),
+                manpowercost: parseFloat(val.formData.manPowerCost),
+                manufacturingcost: parseFloat(val.formData.manufacturingCost),
+                cavity: parseInt(val.formData.cavity, 10),
+                stdinjectiontime: parseInt(val.formData.standardInjectionTime, 10),
+                moldname: element3,
+                stdcycletime: parseInt(val.formData.standardCycletime, 10),
+                assetid: val.formData.assetid,
+              };
+              payloadObjects.push(payloadObj);
+            }
+          }
+        }
+        // console.log('payload Object Part Matx=>', payloadObjects);
+        await this.addNewPartToMatrix(payloadObjects);
+      }
+      // this.addNewPartToMatrix(val);
       this.partDialog = false;
     },
   },
