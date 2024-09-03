@@ -46,6 +46,15 @@
                     </v-row>
                 </v-container>
               </template>
+              <template>
+                <v-text-field
+                  dense
+                  outlined
+                  type="text"
+                  v-model="sortIndex"
+                  ref="sortIndex"
+                ></v-text-field>
+              </template>
               <template #item.actions="{ item, index }">
                 <v-row>
                   <v-col cols="3" align="left">
@@ -138,6 +147,7 @@ export default {
       listOfAllParts: [],
       openAuthDialog: false,
       selectedPlan: {},
+      sortIndex: 0,
     };
   },
   components: {

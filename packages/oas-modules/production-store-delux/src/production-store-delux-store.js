@@ -146,5 +146,35 @@ export default ({
       }
       return false;
     },
+    fetchLastPlan: async ({ dispatch, rootState }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query==${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=sortindex==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length === 1) {
+        return records[0];
+      }
+      return null;
+    },
+    fetchAssemblyReecordbyPO: async ({ dispatch, rootState }, productionorderno) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query==${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26productionorderno==${productionorderno}&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
   },
 });
