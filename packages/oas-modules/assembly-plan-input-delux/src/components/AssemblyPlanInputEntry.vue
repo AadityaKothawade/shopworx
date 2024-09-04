@@ -2768,140 +2768,109 @@ export default {
         // const allGenDataLength = prevPackMarkData.length;
         const startNumber = 1;
         const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
+        // Step 1: Calculate remaining quantity for each material
+        //  description based on sumBalanceQuantity and bomquantity
         const remainingQuantity = [];
         prevPackMarkData.forEach((obj) => {
           remainingQuantity.push({
-            [obj.materialdescription]: (parseFloat(sumBalanceQuantity, 10)
-              * parseFloat(obj.bomquantity, 10)),
+            [obj.materialdescription]: parseFloat(sumBalanceQuantity, 10)
+              * parseFloat(obj.bomquantity, 10),
           });
         });
         const remainingToSubtract = Object.assign(...remainingQuantity, {});
-        // Use a for loop to iterate over the allScannedParts array
-        for (let i = 0; i < previousScanningInfo.length; i += 1) {
-          const element = previousScanningInfo[i];
+        // Step 2: Aggregate produced quantities for each material description
+        const aggregatedQuantities = {};
+        previousScanningInfo.forEach((element) => {
           const description = element.materialdescription;
-          const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
-            === element.materialnumber && obj.batchnumber === element.batchnumber
-            && obj.productionorderno === this.selectedProductionOrder.productionorderno);
-          if (findSAPData >= 0 && remainingToSubtract[description] > 0
-            && element.producedquantity > 0) {
-            if (element.producedquantity >= remainingToSubtract[description]) {
-              element.producedquantity -= remainingToSubtract[description];
-              const sapAllPayload = {
-                productionorderno: this.selectedProductionOrder.productionorderno,
-                operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
-                yeild: (parseFloat(remainingToSubtract[description], 10)),
-                materialnumber: element.materialnumber,
-                storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
-                batchnumber: element.batchnumber,
-                movementtype: '261',
-                entryquantity: (parseFloat(remainingToSubtract[description], 10)),
-                uom: this.sapProductionOrders[findSAPData].uom,
-                plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                  : this.selectedProductionOrder.plant,
-              };
-              sapProductionRecords.push(sapAllPayload);
-              const payload = {
-                linename: this.selectedProductionOrder.linename,
-                stagename: nextMachines[0].machinename,
-                materialnumber: element.materialnumber,
-                materialdescription: element.materialdescription,
-                standarddescription: element.standarddescription,
-                plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                  : this.selectedProductionOrder.plant,
-                reservationnumber: element.reservationnumber,
-                scheduleddate: element.scheduleddate,
-                requirementquantity: element.requirementquantity,
-                batchnumber: element.batchnumber,
-                storagelocation: element.storagelocation,
-                productionorderno: this.selectedProductionOrder.productionorderno,
-                fgcode: this.selectedProductionOrder.fgcode,
-                fgquantity: this.selectedProductionOrder.fgquantity,
-                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
-                binbarcode: element.binbarcode,
-                // TODO - repeated bomquantity check use single variable
-                materialrecieved: parseFloat(remainingToSubtract[description]),
-                producedquantity: parseFloat(remainingToSubtract[description]),
-                rejectedquantity: 0,
-                startTime: 0,
-                batchtype: this.selectedProductionOrder.batchtype,
-                bomquantity: element.bomquantity,
-                endTime: 0,
-                semifinishedbarcode: prevSingleMarkData[0].barcode,
-                planstatus: 'notStarted',
-                balancequantity: parseFloat(remainingToSubtract[description]),
-                assetid: 10,
-                operatorname: this.selectedOperator.operatorname,
-                operatorcode: this.selectedOperator.operatorcode,
-                palletno: palletNo,
-              };
-              packagingRecords.push(payload);
-              const updatePrevScan = {
-                id: element._id,
-                producedquantity: parseFloat(element.producedquantity),
-              };
-              updatePrevScannings.push(updatePrevScan);
+          if (!aggregatedQuantities[description]) {
+            aggregatedQuantities[description] = {
+              totalProduced: 0,
+              elements: [],
+            };
+          }
+          aggregatedQuantities[description].totalProduced += parseFloat(element.producedquantity, 10);
+          aggregatedQuantities[description].elements.push(element);
+        });
+        // Step 3: Iterate over each material description in aggregatedQuantities
+        Object.keys(aggregatedQuantities).forEach((description) => {
+          let totalProduced = aggregatedQuantities[description].totalProduced;
+          const elements = aggregatedQuantities[description].elements;
+          // Subtract the remaining quantity from the total produced quantity
+          if (remainingToSubtract[description] !== undefined) {
+            if (totalProduced >= remainingToSubtract[description]) {
+              totalProduced -= remainingToSubtract[description];
               remainingToSubtract[description] = 0;
             } else {
+              remainingToSubtract[description] -= totalProduced;
+              totalProduced = 0;
+            }
+          }
+          if (totalProduced > 0) {
+            // Find the matching SAP data for the first element (assuming they share the same SAP data)
+            const findSAPData = this.sapProductionOrders.findIndex(
+              (obj) => obj.materialnumber === elements[0].materialnumber &&
+              obj.batchnumber === elements[0].batchnumber &&
+              obj.productionorderno === this.selectedProductionOrder.productionorderno
+            );
+            if (findSAPData >= 0) {
+              // Create a single packaging record for the remaining quantity after subtraction
               const sapAllPayload = {
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
-                yeild: (parseFloat(element.producedquantity, 10)),
-                materialnumber: element.materialnumber,
+                yeild: totalProduced,
+                materialnumber: elements[0].materialnumber,
                 storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
-                batchnumber: element.batchnumber,
+                batchnumber: elements[0].batchnumber,
                 movementtype: '261',
-                entryquantity: (parseFloat(element.producedquantity, 10)),
+                entryquantity: totalProduced,
                 uom: this.sapProductionOrders[findSAPData].uom,
-                plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                  : this.selectedProductionOrder.plant,
+                plant: this.selectedProductionOrder.plant ?? 0,
               };
               sapProductionRecords.push(sapAllPayload);
               const payload = {
                 linename: this.selectedProductionOrder.linename,
                 stagename: nextMachines[0].machinename,
-                materialnumber: element.materialnumber,
-                materialdescription: element.materialdescription,
-                standarddescription: element.standarddescription,
-                plant: this.selectedProductionOrder.plant === null || undefined ? 0
-                  : this.selectedProductionOrder.plant,
-                reservationnumber: element.reservationnumber,
-                scheduleddate: element.scheduleddate,
-                requirementquantity: element.requirementquantity,
-                batchnumber: element.batchnumber,
-                storagelocation: element.storagelocation,
+                materialnumber: elements[0].materialnumber,
+                materialdescription: description,
+                standarddescription: elements[0].standarddescription,
+                plant: this.selectedProductionOrder.plant ?? 0,
+                reservationnumber: elements[0].reservationnumber,
+                scheduleddate: elements[0].scheduleddate,
+                requirementquantity: elements[0].requirementquantity,
+                batchnumber: elements[0].batchnumber,
+                storagelocation: elements[0].storagelocation,
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
-                binbarcode: element.binbarcode,
-                // TODO - repeated bomquantity check use single variable
-                materialrecieved: parseFloat(element.producedquantity, 10),
-                producedquantity: parseFloat(element.producedquantity, 10),
+                fgdescription: this.fgdescription ?? '',
+                binbarcode: elements[0].binbarcode,
+                materialrecieved: totalProduced,
+                producedquantity: totalProduced,
                 rejectedquantity: 0,
                 startTime: 0,
                 batchtype: this.selectedProductionOrder.batchtype,
-                bomquantity: element.bomquantity,
+                bomquantity: elements[0].bomquantity,
                 endTime: 0,
                 semifinishedbarcode: prevSingleMarkData[0].barcode,
                 planstatus: 'notStarted',
-                balancequantity: parseFloat(element.producedquantity, 10),
+                balancequantity: totalProduced,
                 assetid: 10,
                 operatorname: this.selectedOperator.operatorname,
                 operatorcode: this.selectedOperator.operatorcode,
                 palletno: palletNo,
               };
               packagingRecords.push(payload);
-              remainingToSubtract[description] -= element.producedquantity;
-              element.producedquantity = 0;
-              const updatePrevScan = {
-                id: element._id,
-                producedquantity: parseFloat(element.producedquantity),
-              };
-              updatePrevScannings.push(updatePrevScan);
+              // Update each element's producedquantity in previousScanningInfo
+              elements.forEach((element) => {
+                const updatePrevScan = {
+                  id: element._id,
+                  producedquantity: 0, // All quantity is consumed in packaging, so set to 0
+                };
+                updatePrevScannings.push(updatePrevScan);
+              });
             }
           }
-        }
+        });
         const fetchSinglePallet = await this.fetchRecordsByLineQuery({
           elementName: 'labeldesign',
           query: `?query=labeltype=="${this.actualPalletDetails.labeltype}"`,
@@ -3074,62 +3043,62 @@ export default {
           },
           elementName: 'packinginformation',
         };
-        // console.log('updatePrevPackObj', updatePrevPackObj);
-        // console.log('updatePrevScannings', updatePrevScannings);
-        // console.log('packagingRecords', packagingRecords);
-        // console.log('sapProductionRecords', sapProductionRecords);
-        // console.log('time', time);
-        // console.log('boxbalance', boxbalance);
-        // console.log('allDisplay', prevSingleMarkData);
-        if (!boxbalance) {
-          if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
-            && sapProductionRecords && updatePrevPackObj) {
-            const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
-            const updatePrevScanned = await this
-              .updatePreviousScanningRecord(updatePrevScannings);
-            const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
-            const createSAPRecords = await this.postSAPRecords({
-              data: sapProductionRecords,
-              filetype: 'production',
-            });
-            if (listOfAfterMarketData.length) {
-              await this.postSAPRecords({
-                data: listOfAfterMarketData,
-                filetype: 'material',
-              });
-            }
-            const createPackageRecord = await this.createBulkRecords(packagingRecords);
-            if (updateBoxRecords && updateBoxRecords.length) {
-              await this.updateRecord(updateBoxRecords);
-            }
-            if (updatePrevPack
-              && updatePrevScanned
-              && createPackageRecord
-              && updateAsemblyRecords
-              && createSAPRecords) {
-              this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
-                this.selectedFGData, listOfBarcodeData);
-              this.alert = {
-                show: true,
-                text: `${time}: Data saved successfully!`,
-                type: 'success',
-              };
-              this.clear();
-            } else {
-              this.alert = {
-                show: true,
-                text: `${time}: Data submission failed!`,
-                type: 'error',
-              };
-            }
-          }
-        } else {
-          this.alert = {
-            show: true,
-            text: `${time}: Box quantity is not sufficient!`,
-            type: 'error',
-          };
-        }
+        console.log('updatePrevPackObj', updatePrevPackObj);
+        console.log('updatePrevScannings', updatePrevScannings);
+        console.log('packagingRecords', packagingRecords);
+        console.log('sapProductionRecords', sapProductionRecords);
+        console.log('time', time);
+        console.log('boxbalance', boxbalance);
+        console.log('allDisplay', prevSingleMarkData);
+        // if (!boxbalance) {
+        //   if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
+        //     && sapProductionRecords && updatePrevPackObj) {
+        //     const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
+        //     const updatePrevScanned = await this
+        //       .updatePreviousScanningRecord(updatePrevScannings);
+        //     const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+        //     const createSAPRecords = await this.postSAPRecords({
+        //       data: sapProductionRecords,
+        //       filetype: 'production',
+        //     });
+        //     if (listOfAfterMarketData.length) {
+        //       await this.postSAPRecords({
+        //         data: listOfAfterMarketData,
+        //         filetype: 'material',
+        //       });
+        //     }
+        //     const createPackageRecord = await this.createBulkRecords(packagingRecords);
+        //     if (updateBoxRecords && updateBoxRecords.length) {
+        //       await this.updateRecord(updateBoxRecords);
+        //     }
+        //     if (updatePrevPack
+        //       && updatePrevScanned
+        //       && createPackageRecord
+        //       && updateAsemblyRecords
+        //       && createSAPRecords) {
+        //       this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+        //         this.selectedFGData, listOfBarcodeData);
+        //       this.alert = {
+        //         show: true,
+        //         text: `${time}: Data saved successfully!`,
+        //         type: 'success',
+        //       };
+        //       this.clear();
+        //     } else {
+        //       this.alert = {
+        //         show: true,
+        //         text: `${time}: Data submission failed!`,
+        //         type: 'error',
+        //       };
+        //     }
+        //   }
+        // } else {
+        //   this.alert = {
+        //     show: true,
+        //     text: `${time}: Box quantity is not sufficient!`,
+        //     type: 'error',
+        //   };
+        // }
       }
       this.loading = false;
       this.printPallet = false;

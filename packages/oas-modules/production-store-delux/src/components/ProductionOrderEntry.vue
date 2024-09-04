@@ -737,7 +737,7 @@ export default {
             ? parseInt(findAssemblyRecords.sortindex, 10) : 1;
         } else if (findLastPlanIndex && Object.keys(findLastPlanIndex).length) {
           sortIndex = findLastPlanIndex.sortindex !== undefined || null
-            ? parseInt(findLastPlanIndex.sortindex, 10) : 1;
+            ? parseInt(findLastPlanIndex.sortindex, 10) + 1 : 1;
         } else {
           sortIndex = 1;
         }
