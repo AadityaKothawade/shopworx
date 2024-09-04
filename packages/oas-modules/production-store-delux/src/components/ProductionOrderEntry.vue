@@ -672,7 +672,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine', 'fetchLatestAssemblyRecord']),
+    ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine', 'fetchLatestAssemblyRecord', 'fetchLastPlanByIndex', 'fetchAssemblyRecordbyPO']),
     getPlansList() {
       this.sapproductionorderdata = this.plans;
     },
@@ -724,13 +724,23 @@ export default {
         const payload = [];
         const listOfBarcodeData = [];
         let issueQuantity = 0;
+        let sortIndex = 0;
         let balancedQuantity = parseFloat(this.selectedProductionOrder.balancequantity
           !== undefined ? parseFloat(this.selectedProductionOrder.balancequantity)
           : parseFloat(this.selectedProductionOrder.requirementquantity), 10);
-        // const findAssemblyRecords = await this.fetchLatestAssemblyRecord(
-        //   this.selectedProductionData
-        //     .productionorderno,
-        // );
+        const findLastPlanIndex = await this.fetchLastPlanByIndex();
+        const findAssemblyRecords = await this.fetchAssemblyRecordbyPO(
+          this.selectedProductionData.productionorderno,
+        );
+        if (findAssemblyRecords && Object.keys(findAssemblyRecords).length) {
+          sortIndex = findAssemblyRecords.sortindex !== undefined || null
+            ? parseInt(findAssemblyRecords.sortindex, 10) : 1;
+        } else if (findLastPlanIndex && Object.keys(findLastPlanIndex).length) {
+          sortIndex = findLastPlanIndex.sortindex !== undefined || null
+            ? parseInt(findLastPlanIndex.sortindex, 10) : 1;
+        } else {
+          sortIndex = 1;
+        }
         // eslint-disable-next-line
         for (let i = 0; i <= binsValues.length; i++) {
           const element = binsValues[i];
@@ -801,6 +811,7 @@ export default {
                 counter: this.selectedProductionOrder.counter,
                 activitynumber: this.selectedProductionOrder.activitynumber,
                 uom: this.selectedProductionOrder.uom,
+                sortindex: sortIndex,
               });
             } else {
               listOfBarcodes.push(barcode);
@@ -860,6 +871,7 @@ export default {
                 counter: this.selectedProductionOrder.counter,
                 activitynumber: this.selectedProductionOrder.activitynumber,
                 uom: this.selectedProductionOrder.uom,
+                sortindex: sortIndex,
               });
             }
           }

@@ -146,7 +146,7 @@ export default ({
       }
       return false;
     },
-    fetchLastPlan: async ({ dispatch, rootState }) => {
+    fetchLastPlanByIndex: async ({ dispatch, rootState }) => {
       const { assetKey, selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
@@ -161,7 +161,7 @@ export default ({
       }
       return null;
     },
-    fetchAssemblyReecordbyPO: async ({ dispatch, rootState }, productionorderno) => {
+    fetchAssemblyRecordbyPO: async ({ dispatch, rootState }, productionorderno) => {
       const { assetKey, selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
@@ -172,7 +172,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        return records;
+        return records[0];
       }
       return [];
     },
