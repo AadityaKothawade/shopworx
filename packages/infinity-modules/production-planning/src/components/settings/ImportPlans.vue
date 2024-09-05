@@ -111,6 +111,11 @@ export default {
         required: true,
         emgTagType: 'string',
       }, {
+        tagName: 'colorname',
+        tagDescription: 'Color Name',
+        required: true,
+        emgTagType: 'string',
+      }, {
         tagName: 'plannedquantity',
         tagDescription: 'Quantity',
         required: true,
