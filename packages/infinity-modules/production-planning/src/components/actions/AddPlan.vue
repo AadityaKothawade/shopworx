@@ -84,7 +84,7 @@
                   </v-col>
                 </v-row>
                 <v-row v-if="isInjectionMolding">
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="4" v-if="isShowColor">
                     <validation-provider
                       name="color"
                       #default="{ errors }"
@@ -459,6 +459,8 @@ export default {
   },
   computed: {
     ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines']),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -556,6 +558,10 @@ export default {
       }
       return 0;
     },
+    isShowColor() {
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      return found.isShowColor || false;
+    },
   },
   created() {
     this.initPlan();
@@ -611,6 +617,10 @@ export default {
       if (this.selectedPart) {
         this.fetchingMatrix = true;
         this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
+        if (!this.isShowColor) {
+          const colorname = this.selectedPart.color;
+          this.selectedColor = { colorname };
+        }
         this.fetchingMatrix = false;
       }
     },
@@ -628,6 +638,7 @@ export default {
           machinename,
           partname,
         } = this.selectedMatrix;
+        this.plan.cell = this.machines.find((e) => e.machinename === machinename).machinecell;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
         this.plan.machinename = machinename;
