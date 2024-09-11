@@ -8,6 +8,7 @@
     <v-select
       outlined
       label="Select Cell"
+      clearable
       v-model="cell"
       :items="cells"
       class="basic mt-2"
@@ -41,6 +42,9 @@ export default {
   name: 'CellWiseFilter',
   computed: {
     ...mapState('shopfloor', ['cells', 'selectedCells']),
+    queries() {
+      return this.$route.query;
+    },
     cell: {
       get() {
         return this.selectedCell;
