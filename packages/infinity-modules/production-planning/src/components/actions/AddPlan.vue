@@ -618,8 +618,7 @@ export default {
         this.fetchingMatrix = true;
         this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
         if (!this.isShowColor) {
-          const colorname = this.selectedPart.color;
-          this.selectedColor = { colorname };
+          this.selectedColor = this.selectedPart.color;
         }
         this.fetchingMatrix = false;
       }
@@ -734,7 +733,7 @@ export default {
       let payload = [{
         ...partMatrix,
         ...this.plan,
-        color: this.selectedColor.colorname,
+        color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
         eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
