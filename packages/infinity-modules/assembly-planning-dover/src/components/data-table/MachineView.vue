@@ -86,7 +86,7 @@ export default {
           width: '10%',
         },
         { text: this.$t('assemblyPlanningDover.plannedQty'), value: 'plannedquantity' },
-        { text: this.$t('assemblyPlanningDover.smh'), value: 'smh' },
+        { text: this.$t('assemblyPlanningDover.rmh'), value: 'smh' },
         {
           text: this.$t('assemblyPlanningDover.action'),
           value: 'action',

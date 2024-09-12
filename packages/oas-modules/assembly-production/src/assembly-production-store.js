@@ -471,6 +471,20 @@ export default ({
       commit('setLoading', false);
       return false;
     },
+    fetchOnHoldData: async ({ dispatch }, payload) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'onhold',
+          query: `?query=machinename=="${payload.machineName}"%26%26productcode=="${payload.productCode}"%26%26planid=="${payload.planId}"%26%26(status=="inProgress"%7C%7Cstatus=="onHold")`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return true;
+      }
+      return false;
+    },
   },
   getters: {
     checklistToFill: ({

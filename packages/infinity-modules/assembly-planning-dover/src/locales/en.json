@@ -57,6 +57,7 @@
       "importPlans": "Import plans"
     },
     "smh": "Std. Man Hours",
+    "rmh": "Required Man Hours",
     "hrs": "hrs.",
     "settingsTitle": "Settings",
     "lastRefreshed": "Last refreshed at:",
@@ -138,7 +139,9 @@
     "scheduledStart": "Scheduled start",
     "scheduledEnd": "Scheduled end",
     "planCt": "Plan CT",
+    "planManHours": "Plan Man Hours",
     "standardCt": "Standard CT",
+    "standardManHours": "Standard Man Hours",
     "averageCt": "Average CT",
     "runtime": "Runtime",
     "cavity": "CAVITY:",
