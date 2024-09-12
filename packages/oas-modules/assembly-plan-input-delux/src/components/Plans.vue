@@ -46,14 +46,20 @@
                     </v-row>
                 </v-container>
               </template>
-              <template>
-                <v-text-field
-                  dense
-                  outlined
-                  type="text"
-                  v-model="sortIndex"
-                  ref="sortIndex"
-                ></v-text-field>
+              <template v-slot:[`item.sortindex`]="{ item }">
+                <v-row style="marginTop: 0.5%">
+                  <v-col cols="6">
+                    <v-text-field
+                      dense
+                      outlined
+                      type="number"
+                      v-model="item.sortindex"
+                      @change="updateIndex(item)"
+                      align="center"
+                      class="text-center"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
               </template>
               <template #item.actions="{ item, index }">
                 <v-row>
@@ -132,7 +138,7 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapActions, mapMutations } from 'vuex';
 import ShowMaterialModal from '../components/ShowMaterialModal.vue';
 import DateRangePicker from '../components/DateRangePicker.vue';
 import AuthByRole from '../../../../ui-components/widgets/Auth/AuthByRole.vue';
@@ -186,6 +192,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('priority'),
+      value: 'sortindex',
+      sortable: true,
+    },
+    {
       text: this.$t('producedQuantity'),
       value: 'producedfgquantity',
       sortable: true,
@@ -214,11 +225,14 @@ export default {
     if (machineDetails.machinename === 'Assembly') {
       await this.fetchMachine();
       await this.fetchPlans();
+      if (this.plans && this.plans.length) {
+        this.setPlans([...this.plans].sort((a, b) => a.sortindex - b.sortindex));
+      }
     }
     await this.getMe();
   },
   computed: {
-    ...mapState('assemblyplaninput', ['loading', 'plans', 'machineDetails']),
+    ...mapState('assemblyplaninput', ['loading', 'plans', 'allPlans', 'machineDetails']),
     ...mapState('helper', ['selectedAsset', 'assetKey', 'serverTime']),
     ...mapState('user', ['me']),
     // productionTrigger() {
@@ -229,16 +243,59 @@ export default {
         ? 'not-found-dark'
         : 'not-found-light';
     },
+    // Compute the sorted items based on the index
   },
   methods: {
     ...mapActions('assemblyplaninput', ['fetchPlans', 'startPlan', 'postSAPRecords', 'fetchMachine', 'fetchProductionByDetails', 'updateRecord']),
     ...mapActions('user', ['getMe']),
     ...mapActions('helper', ['getServerTime', 'setAlert']),
+    ...mapMutations('assemblyplaninput', ['setPlans']),
     itemRowBackground(item) {
       if (item.isComplete) {
         return 'planCompleteClass';
       }
       return '';
+    },
+    async updateIndex(updatedPlan) {
+      const oldIndex = this.plans.find((plan) => plan.productionorderno
+        === updatedPlan.productionorderno).sortindex;
+      const newIndex = Number(updatedPlan.sortindex);
+      // console.log('oldIndex', oldIndex);
+      // console.log('newIndex', newIndex === oldIndex);
+      // Ensure the new index is within valid range
+      if (newIndex < 1 || newIndex > this.plans.length) {
+        updatedPlan.sortindex = oldIndex;
+        return;
+      }
+      // Update plans locally before committing
+      let updatedPlans = [...this.plans];
+      // Remove the plan being moved
+      updatedPlans = updatedPlans.filter((plan) => plan.productionorderno
+        !== updatedPlan.productionorderno);
+      // Insert the updated plan at the new index
+      updatedPlans.splice(newIndex - 1, 0, updatedPlan);
+      // Adjust indices to maintain a continuous sequence
+      updatedPlans = updatedPlans.map((plan, i) => ({
+        ...plan,
+        sortindex: i + 1,
+      }));
+      // Commit the updated plans to the store
+      const allPlansObj = [...this.allPlans];
+      const updatedProdRecords = [];
+      allPlansObj.forEach((obj) => {
+        const findObj = updatedPlans.find((ele) => ele.productionorderno
+          === obj.productionorderno);
+        if (findObj) {
+          obj.sortindex = findObj.sortindex;
+        }
+        const updateProdObj = {
+          id: obj._id,
+          sortindex: parseInt(obj.sortindex, 10),
+        };
+        updatedProdRecords.push(updateProdObj);
+      });
+      await this.updateRecord(updatedProdRecords);
+      this.setPlans(updatedPlans);
     },
     async openMaterialpopup(item) {
       const records = await this.fetchProductionByDetails({

@@ -730,8 +730,10 @@ export default {
           : parseFloat(this.selectedProductionOrder.requirementquantity), 10);
         const findLastPlanIndex = await this.fetchLastPlanByIndex();
         const findAssemblyRecords = await this.fetchAssemblyRecordbyPO(
-          this.selectedProductionData.productionorderno,
+          this.selectedProductionOrder.productionorderno,
         );
+        // console.log('findAssemblyRecords', findAssemblyRecords);
+        // console.log('findLastPlanIndex', findLastPlanIndex);
         if (findAssemblyRecords && Object.keys(findAssemblyRecords).length) {
           sortIndex = findAssemblyRecords.sortindex !== undefined || null
             ? parseInt(findAssemblyRecords.sortindex, 10) : 1;
@@ -785,6 +787,7 @@ export default {
                 batchnumber: this.selectedProductionOrder.batchnumber,
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
+                fgdescription: this.selectedProductionOrder.fgdescription,
                 fgquantity: this.selectedProductionOrder.fgquantity,
                 producedfgquantity: 0,
                 rejectedfgquantity: 0,
@@ -850,6 +853,7 @@ export default {
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
+                fgdescription: this.selectedProductionOrder.fgdescription,
                 fgquantity: this.selectedProductionOrder.fgquantity,
                 producedfgquantity: 0,
                 rejectedfgquantity: 0,
@@ -902,6 +906,10 @@ export default {
           },
         };
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        // console.log('payload', payload);
+        // console.log('time', time);
+        // console.log('updatePayload', updatePayload);
+        // console.log('listOfBarcodeData', listOfBarcodeData);
         if (payload && updatePayload && listOfBarcodeData) {
           const elementName = 'production';
           const result = await this.createProductionOrder({ payload, elementName });

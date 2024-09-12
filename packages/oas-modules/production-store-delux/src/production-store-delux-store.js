@@ -152,7 +152,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query==${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=sortindex==-1&pagenumber=1&pagesize=1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=sortindex==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -167,7 +167,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'production',
-          query: `?query==${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26productionorderno==${productionorderno}&sortquery=createdTimestamp==-1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%7C%7Cstagename=="Grinding"%26%26productionorderno=="${productionorderno}"&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );

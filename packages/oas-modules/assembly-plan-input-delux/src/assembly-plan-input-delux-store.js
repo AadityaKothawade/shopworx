@@ -101,6 +101,7 @@ export default ({
   state: {
     defectReasons: [],
     plans: [],
+    allPlans: [],
     machineDetails: [],
     lastRefreshedAt: null,
     dateRange: [new Date(new Date().getTime() - (7 * 24 * 3600000)).toISOString().substr(0, 10),
@@ -111,6 +112,7 @@ export default ({
     setLastRefreshedAt: set('lastRefreshedAt'),
     setMachineDetails: set('machineDetails'),
     setPlans: set('plans'),
+    setAllPlans: set('allPlans'),
     setDateRange: set('dateRange'),
   },
   actions: {
@@ -262,6 +264,7 @@ export default ({
         { root: true },
       );
       if (records && records.length && sapdetails.length) {
+        commit('setAllPlans', records);
         const uniqueArray = {};
         records.forEach((item) => {
           const {

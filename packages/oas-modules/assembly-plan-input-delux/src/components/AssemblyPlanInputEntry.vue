@@ -794,6 +794,7 @@ export default {
       .custom-font-size {
         font-size: 26px;
         letter-spacing: 0.5px;
+        margin-left: 10px;
       }
       .modulestring {
         float: left;
@@ -916,6 +917,18 @@ export default {
           this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
           this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
         }
+        const latestBarcode = { ...this.latestBarcodeData[0] };
+        this.$nextTick(() => {
+          // Generate barcodes after the HTML has been rendered
+          this.generateBarcode('fgbarcode1', latestBarcode.fgdescription);
+          this.generateBarcode('fgcodebarcode1', latestBarcode.fgcode);
+          this.generateBarcode('producedqtybarcode1', latestBarcode.producedquantity);
+          this.generateBarcode('binbarcode1', latestBarcode.binbarcode);
+          this.generateBarcode('productionorderno1', latestBarcode.productionorderno);
+          this.generateBarcode('supplier1', latestBarcode.customervendorcode);
+          this.generateBarcode('customerno1', latestBarcode.customernumber);
+          this.generateBarcode('catalogreferenceno1', latestBarcode.catalogreferenceno);
+        });
         setTimeout(() => {
           this.print.print(document.getElementById('print'), [this.tableStyle]);
         }, 500);
@@ -965,6 +978,10 @@ export default {
           this.generateBarcode('fgcodebarcode', latestBarcode.fgcode);
           this.generateBarcode('producedqtybarcode', latestBarcode.producedquantity);
           this.generateBarcode('binbarcode', latestBarcode.binbarcode);
+          this.generateBarcode('productionorderno', latestBarcode.productionorderno);
+          this.generateBarcode('supplier', latestBarcode.customervendorcode);
+          this.generateBarcode('customerno', latestBarcode.customernumber);
+          this.generateBarcode('catalogreferenceno', latestBarcode.catalogreferenceno);
         });
         setTimeout(() => {
           this.print.print(document.getElementById('printBox'), [this.tableStyle]);
@@ -1204,16 +1221,25 @@ export default {
       if (linemarkingDetails && Object.keys(linemarkingDetails).length) {
         this.allLineMarkingDetails = linemarkingDetails;
         if (markingDetails && Object.keys(markingDetails).length) {
+          console.log('markingDetails', markingDetails);
           this.actualBoxDetails.perBoxQuantity = markingDetails.unitperboxmaster;
           this.actualBoxDetails.materialIssuedQuantity = markingDetails.unitperboxmaster;
-          this.actualBoxDetails.labeltype = 'singlebox';
+          this.actualBoxDetails.labeltype = markingDetails.industrialboxlabeltype
+            !== undefined || null ? markingDetails.industrialboxlabeltype : 'Single Box';
+          this.actualBoxDetails.catalogreferenceno = markingDetails.catalogreferenceno;
+          this.actualBoxDetails.customernumber = markingDetails.customernumber;
+          this.actualBoxDetails.customervendorcode = markingDetails.customervendorcode;
           if (this.actualBoxDetails.perBoxQuantity === '-') {
             this.actualBoxDetails.perBoxQuantity = 0;
             this.actualBoxDetails.materialIssuedQuantity = 0;
           }
           this.actualPalletDetails.perPalletQuantity = markingDetails.unitperboxpalet;
           this.actualPalletDetails.materialIssuedQuantity = markingDetails.unitperboxpalet;
-          this.actualPalletDetails.labeltype = 'pallet';
+          this.actualPalletDetails.labeltype = markingDetails.palletlabeltype !== undefined || null
+            ? markingDetails.palletlabeltype : 'Pallet';
+          this.actualPalletDetails.catalogreferenceno = markingDetails.catalogreferenceno;
+          this.actualPalletDetails.customernumber = markingDetails.customernumber;
+          this.actualPalletDetails.customervendorcode = markingDetails.customervendorcode;
           if (this.actualPalletDetails.perPalletQuantity === '-') {
             this.actualPalletDetails.perPalletQuantity = 0;
             this.actualPalletDetails.materialIssuedQuantity = 0;
@@ -2768,112 +2794,184 @@ export default {
         // const allGenDataLength = prevPackMarkData.length;
         const startNumber = 1;
         const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
-        // Step 1: Calculate remaining quantity for each material
-        //  description based on sumBalanceQuantity and bomquantity
         const remainingQuantity = [];
         prevPackMarkData.forEach((obj) => {
           remainingQuantity.push({
-            [obj.materialdescription]: parseFloat(sumBalanceQuantity, 10)
-              * parseFloat(obj.bomquantity, 10),
+            [obj.materialdescription]: (parseFloat(sumBalanceQuantity, 10)
+              * parseFloat(obj.bomquantity, 10)),
           });
         });
         const remainingToSubtract = Object.assign(...remainingQuantity, {});
-        // Step 2: Aggregate produced quantities for each material description
-        const aggregatedQuantities = {};
-        previousScanningInfo.forEach((element) => {
+        // console.log('previousScanningInfo', previousScanningInfo);
+        // Use a for loop to iterate over the allScannedParts array
+        for (let i = 0; i < previousScanningInfo.length; i += 1) {
+          const element = previousScanningInfo[i];
           const description = element.materialdescription;
-          if (!aggregatedQuantities[description]) {
-            aggregatedQuantities[description] = {
-              totalProduced: 0,
-              elements: [],
-            };
-          }
-          aggregatedQuantities[description].totalProduced += parseFloat(element.producedquantity, 10);
-          aggregatedQuantities[description].elements.push(element);
-        });
-        // Step 3: Iterate over each material description in aggregatedQuantities
-        Object.keys(aggregatedQuantities).forEach((description) => {
-          let totalProduced = aggregatedQuantities[description].totalProduced;
-          const elements = aggregatedQuantities[description].elements;
-          // Subtract the remaining quantity from the total produced quantity
-          if (remainingToSubtract[description] !== undefined) {
-            if (totalProduced >= remainingToSubtract[description]) {
-              totalProduced -= remainingToSubtract[description];
-              remainingToSubtract[description] = 0;
-            } else {
-              remainingToSubtract[description] -= totalProduced;
-              totalProduced = 0;
-            }
-          }
-          if (totalProduced > 0) {
-            // Find the matching SAP data for the first element (assuming they share the same SAP data)
-            const findSAPData = this.sapProductionOrders.findIndex(
-              (obj) => obj.materialnumber === elements[0].materialnumber &&
-              obj.batchnumber === elements[0].batchnumber &&
-              obj.productionorderno === this.selectedProductionOrder.productionorderno
-            );
-            if (findSAPData >= 0) {
-              // Create a single packaging record for the remaining quantity after subtraction
+          const findSAPData = this.sapProductionOrders.findIndex((obj) => obj.materialnumber
+            === element.materialnumber && obj.batchnumber === element.batchnumber
+            && obj.productionorderno === this.selectedProductionOrder.productionorderno);
+          if (findSAPData >= 0 && remainingToSubtract[description] > 0
+            && element.producedquantity > 0) {
+            if (element.producedquantity >= remainingToSubtract[description]) {
+              element.producedquantity -= remainingToSubtract[description];
               const sapAllPayload = {
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
-                yeild: totalProduced,
-                materialnumber: elements[0].materialnumber,
+                yeild: (parseFloat(remainingToSubtract[description], 10)),
+                materialnumber: element.materialnumber,
                 storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
-                batchnumber: elements[0].batchnumber,
+                batchnumber: element.batchnumber,
                 movementtype: '261',
-                entryquantity: totalProduced,
+                entryquantity: (parseFloat(remainingToSubtract[description], 10)),
                 uom: this.sapProductionOrders[findSAPData].uom,
-                plant: this.selectedProductionOrder.plant ?? 0,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
               };
-              sapProductionRecords.push(sapAllPayload);
+              const findSapIndex = sapProductionRecords.findIndex((obj) => obj.batchnumber
+                === element.batchnumber);
+              if (findSapIndex >= 0) {
+                sapProductionRecords[findSapIndex].yeild
+                  += (parseFloat(remainingToSubtract[description], 10));
+                sapProductionRecords[findSapIndex].entryquantity
+                  += (parseFloat(remainingToSubtract[description], 10));
+              } else {
+                sapProductionRecords.push(sapAllPayload);
+              }
               const payload = {
                 linename: this.selectedProductionOrder.linename,
                 stagename: nextMachines[0].machinename,
-                materialnumber: elements[0].materialnumber,
-                materialdescription: description,
-                standarddescription: elements[0].standarddescription,
-                plant: this.selectedProductionOrder.plant ?? 0,
-                reservationnumber: elements[0].reservationnumber,
-                scheduleddate: elements[0].scheduleddate,
-                requirementquantity: elements[0].requirementquantity,
-                batchnumber: elements[0].batchnumber,
-                storagelocation: elements[0].storagelocation,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                standarddescription: element.standarddescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                fgdescription: this.fgdescription ?? '',
-                binbarcode: elements[0].binbarcode,
-                materialrecieved: totalProduced,
-                producedquantity: totalProduced,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: parseFloat(remainingToSubtract[description]),
+                producedquantity: parseFloat(remainingToSubtract[description]),
                 rejectedquantity: 0,
                 startTime: 0,
                 batchtype: this.selectedProductionOrder.batchtype,
-                bomquantity: elements[0].bomquantity,
+                bomquantity: element.bomquantity,
                 endTime: 0,
                 semifinishedbarcode: prevSingleMarkData[0].barcode,
                 planstatus: 'notStarted',
-                balancequantity: totalProduced,
+                balancequantity: parseFloat(remainingToSubtract[description]),
                 assetid: 10,
                 operatorname: this.selectedOperator.operatorname,
                 operatorcode: this.selectedOperator.operatorcode,
                 palletno: palletNo,
               };
-              packagingRecords.push(payload);
-              // Update each element's producedquantity in previousScanningInfo
-              elements.forEach((element) => {
-                const updatePrevScan = {
-                  id: element._id,
-                  producedquantity: 0, // All quantity is consumed in packaging, so set to 0
-                };
-                updatePrevScannings.push(updatePrevScan);
-              });
+              const findPackIndex = packagingRecords.findIndex((obj) => obj.batchnumber
+                === element.batchnumber);
+              if (findPackIndex >= 0) {
+                packagingRecords[findPackIndex].materialrecieved
+                  += (parseFloat(remainingToSubtract[description], 10));
+                packagingRecords[findPackIndex].producedquantity
+                  += (parseFloat(remainingToSubtract[description], 10));
+                packagingRecords[findPackIndex].balancequantity
+                  += (parseFloat(remainingToSubtract[description], 10));
+              } else {
+                packagingRecords.push(payload);
+              }
+              const updatePrevScan = {
+                id: element._id,
+                producedquantity: parseFloat(element.producedquantity),
+              };
+              updatePrevScannings.push(updatePrevScan);
+              remainingToSubtract[description] = 0;
+            } else {
+              const sapAllPayload = {
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                operation: this.sapProductionOrders[findSAPData].activitynumber || '0110',
+                yeild: (parseFloat(element.producedquantity, 10)),
+                materialnumber: element.materialnumber,
+                storagelocation: this.sapProductionOrders[findSAPData].receivingloc,
+                batchnumber: element.batchnumber,
+                movementtype: '261',
+                entryquantity: (parseFloat(element.producedquantity, 10)),
+                uom: this.sapProductionOrders[findSAPData].uom,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+              };
+              const findSapIndex = sapProductionRecords.findIndex((obj) => obj.batchnumber
+                === element.batchnumber);
+              if (findSapIndex >= 0) {
+                sapProductionRecords[findSapIndex].yeild
+                  += (parseFloat(element.producedquantity, 10));
+                sapProductionRecords[findSapIndex].entryquantity
+                  += (parseFloat(element.producedquantity, 10));
+              } else {
+                sapProductionRecords.push(sapAllPayload);
+              }
+              const payload = {
+                linename: this.selectedProductionOrder.linename,
+                stagename: nextMachines[0].machinename,
+                materialnumber: element.materialnumber,
+                materialdescription: element.materialdescription,
+                standarddescription: element.standarddescription,
+                plant: this.selectedProductionOrder.plant === null || undefined ? 0
+                  : this.selectedProductionOrder.plant,
+                reservationnumber: element.reservationnumber,
+                scheduleddate: element.scheduleddate,
+                requirementquantity: element.requirementquantity,
+                batchnumber: element.batchnumber,
+                storagelocation: element.storagelocation,
+                productionorderno: this.selectedProductionOrder.productionorderno,
+                fgcode: this.selectedProductionOrder.fgcode,
+                fgquantity: this.selectedProductionOrder.fgquantity,
+                fgdescription: this.fgdescription !== undefined || null ? this.fgdescription : '',
+                binbarcode: element.binbarcode,
+                // TODO - repeated bomquantity check use single variable
+                materialrecieved: parseFloat(element.producedquantity, 10),
+                producedquantity: parseFloat(element.producedquantity, 10),
+                rejectedquantity: 0,
+                startTime: 0,
+                batchtype: this.selectedProductionOrder.batchtype,
+                bomquantity: element.bomquantity,
+                endTime: 0,
+                semifinishedbarcode: prevSingleMarkData[0].barcode,
+                planstatus: 'notStarted',
+                balancequantity: parseFloat(element.producedquantity, 10),
+                assetid: 10,
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                palletno: palletNo,
+              };
+              const findPackIndex = packagingRecords.findIndex((obj) => obj.batchnumber
+                === element.batchnumber);
+              if (findPackIndex >= 0) {
+                packagingRecords[findPackIndex].materialrecieved
+                  += parseFloat(element.producedquantity, 10);
+                packagingRecords[findPackIndex].producedquantity
+                  += parseFloat(element.producedquantity, 10);
+                packagingRecords[findPackIndex].balancequantity
+                  += parseFloat(element.producedquantity, 10);
+              } else {
+                packagingRecords.push(payload);
+              }
+              remainingToSubtract[description] -= element.producedquantity;
+              element.producedquantity = 0;
+              const updatePrevScan = {
+                id: element._id,
+                producedquantity: parseFloat(element.producedquantity),
+              };
+              updatePrevScannings.push(updatePrevScan);
             }
           }
-        });
+        }
         const fetchSinglePallet = await this.fetchRecordsByLineQuery({
           elementName: 'labeldesign',
-          query: `?query=labeltype=="${this.actualPalletDetails.labeltype}"`,
+          query: `?query=labelname=="${this.actualPalletDetails.labeltype}"`,
         });
         // console.log('fetchSingleBox', fetchSingleBox);
         if (fetchSinglePallet && fetchSinglePallet.length) {
@@ -2985,7 +3083,11 @@ export default {
             fgquantity: this.selectedProductionOrder.fgquantity,
             producedquantity: parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10),
             fgdescription: this.fgdescription,
+            customernumber: this.actualPalletDetails.customernumber,
+            catalogreferenceno: this.actualPalletDetails.catalogreferenceno,
+            customervendorcode: this.actualPalletDetails.customervendorcode,
             currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
+            stickercount: this.actualPalletDetails.stickercount,
           });
           const yeildquantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
           const sapFirstPayload = {
@@ -3043,62 +3145,62 @@ export default {
           },
           elementName: 'packinginformation',
         };
-        console.log('updatePrevPackObj', updatePrevPackObj);
-        console.log('updatePrevScannings', updatePrevScannings);
-        console.log('packagingRecords', packagingRecords);
-        console.log('sapProductionRecords', sapProductionRecords);
-        console.log('time', time);
-        console.log('boxbalance', boxbalance);
-        console.log('allDisplay', prevSingleMarkData);
-        // if (!boxbalance) {
-        //   if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
-        //     && sapProductionRecords && updatePrevPackObj) {
-        //     const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
-        //     const updatePrevScanned = await this
-        //       .updatePreviousScanningRecord(updatePrevScannings);
-        //     const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
-        //     const createSAPRecords = await this.postSAPRecords({
-        //       data: sapProductionRecords,
-        //       filetype: 'production',
-        //     });
-        //     if (listOfAfterMarketData.length) {
-        //       await this.postSAPRecords({
-        //         data: listOfAfterMarketData,
-        //         filetype: 'material',
-        //       });
-        //     }
-        //     const createPackageRecord = await this.createBulkRecords(packagingRecords);
-        //     if (updateBoxRecords && updateBoxRecords.length) {
-        //       await this.updateRecord(updateBoxRecords);
-        //     }
-        //     if (updatePrevPack
-        //       && updatePrevScanned
-        //       && createPackageRecord
-        //       && updateAsemblyRecords
-        //       && createSAPRecords) {
-        //       this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
-        //         this.selectedFGData, listOfBarcodeData);
-        //       this.alert = {
-        //         show: true,
-        //         text: `${time}: Data saved successfully!`,
-        //         type: 'success',
-        //       };
-        //       this.clear();
-        //     } else {
-        //       this.alert = {
-        //         show: true,
-        //         text: `${time}: Data submission failed!`,
-        //         type: 'error',
-        //       };
-        //     }
-        //   }
-        // } else {
-        //   this.alert = {
-        //     show: true,
-        //     text: `${time}: Box quantity is not sufficient!`,
-        //     type: 'error',
-        //   };
-        // }
+        // console.log('updatePrevPackObj', updatePrevPackObj);
+        // console.log('updatePrevScannings', updatePrevScannings);
+        // console.log('packagingRecords', packagingRecords);
+        // console.log('sapProductionRecords', sapProductionRecords);
+        // console.log('time', time);
+        // console.log('boxbalance', boxbalance);
+        // console.log('allDisplay', prevSingleMarkData);
+        if (!boxbalance) {
+          if (packagingRecords && packagingRecords.length && updateDataPayload.length > 0
+            && sapProductionRecords && updatePrevPackObj) {
+            const updatePrevPack = await this.updateRecordById(updatePrevPackObj);
+            const updatePrevScanned = await this
+              .updatePreviousScanningRecord(updatePrevScannings);
+            const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
+            const createSAPRecords = await this.postSAPRecords({
+              data: sapProductionRecords,
+              filetype: 'production',
+            });
+            if (listOfAfterMarketData.length) {
+              await this.postSAPRecords({
+                data: listOfAfterMarketData,
+                filetype: 'material',
+              });
+            }
+            const createPackageRecord = await this.createBulkRecords(packagingRecords);
+            if (updateBoxRecords && updateBoxRecords.length) {
+              await this.updateRecord(updateBoxRecords);
+            }
+            if (updatePrevPack
+              && updatePrevScanned
+              && createPackageRecord
+              && updateAsemblyRecords
+              && createSAPRecords) {
+              this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
+                this.selectedFGData, listOfBarcodeData);
+              this.alert = {
+                show: true,
+                text: `${time}: Data saved successfully!`,
+                type: 'success',
+              };
+              this.clear();
+            } else {
+              this.alert = {
+                show: true,
+                text: `${time}: Data submission failed!`,
+                type: 'error',
+              };
+            }
+          }
+        } else {
+          this.alert = {
+            show: true,
+            text: `${time}: Box quantity is not sufficient!`,
+            type: 'error',
+          };
+        }
       }
       this.loading = false;
       this.printPallet = false;
@@ -3168,7 +3270,7 @@ export default {
         const nextMachines = await this.fetchNextMachine(sequence + 1);
         const fetchSingleBox = await this.fetchRecordsByLineQuery({
           elementName: 'labeldesign',
-          query: `?query=labeltype=="${this.actualBoxDetails.labeltype}"`,
+          query: `?query=labelname=="${this.actualBoxDetails.labeltype}"`,
         });
         console.log('fetchSingleBox', fetchSingleBox);
         if (fetchSingleBox && fetchSingleBox.length) {
@@ -3177,15 +3279,6 @@ export default {
         }
         // // console.log('this.allDisplayRecords', this.allDisplayRecords);
         // // console.log('this.selectedProductionOrder', this.selectedProductionOrder);
-        listOfBarcodeData.push({
-          binbarcode: this.packingInfo.barcode,
-          productionorderno: this.selectedProductionOrder.productionorderno,
-          fgcode: this.selectedProductionOrder.fgcode,
-          fgquantity: this.selectedProductionOrder.fgquantity,
-          producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
-          fgdescription: this.fgdescription,
-          currentdate: `${currentdate}-${currentMonth}-${currentyear} ${currentHours}:${currentMinutes}`,
-        });
         this.actualBoxDetails.remainingQuantity -= parseFloat(this.actualBoxDetails
           .materialIssuedQuantity, 10);
         this.actualPalletDetails.availableQuantity += parseFloat(this.actualBoxDetails
@@ -3196,6 +3289,19 @@ export default {
         this.actualBoxDetails.outputQuantity += parseFloat(this.actualBoxDetails
           .materialIssuedQuantity, 10);
         this.actualBoxDetails.stickercount = parseInt(this.actualBoxDetails.stickercount, 10) + 1;
+        listOfBarcodeData.push({
+          binbarcode: this.packingInfo.barcode,
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          fgquantity: this.selectedProductionOrder.fgquantity,
+          producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
+          fgdescription: this.fgdescription,
+          customernumber: this.actualBoxDetails.customernumber,
+          customervendorcode: this.actualBoxDetails.customervendorcode,
+          catalogreferenceno: this.actualBoxDetails.catalogreferenceno,
+          currentdate: `${currentdate}-${currentMonth}-${currentyear} ${currentHours}:${currentMinutes}`,
+          stickercount: this.actualBoxDetails.stickercount,
+        });
         const payload = {
           linename: this.selectedProductionOrder.linename,
           stagename: nextMachines[0].machinename,
