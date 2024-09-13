@@ -14,6 +14,7 @@ import {
   mapGetters,
   mapMutations,
   mapActions,
+  mapState,
 } from 'vuex';
 
 const FIELD_NAME = 'machinename';
@@ -21,7 +22,8 @@ const FIELD_NAME = 'machinename';
 export default {
   name: 'MachineSelection',
   computed: {
-    ...mapGetters('webApp', ['filters']),
+    // ...mapGetters('webApp', ['filters']),
+    ...mapState('helper', ['selectedSubAsset']),
     ...mapGetters('checklist', ['machineList']),
     isMachineFilterInactive() {
       return !Object
@@ -37,11 +39,12 @@ export default {
     },
     machine: {
       get() {
-        const machineFilter = this.filters && this.filters[FIELD_NAME];
-        if (machineFilter) {
-          return machineFilter.value;
-        }
-        return this.machines && this.machines.length && this.machines[0].value;
+        // const machineFilter = this.filters && this.filters[FIELD_NAME];
+        // if (machineFilter) {
+        //   return machineFilter.value;
+        // }
+        // return this.machines && this.machines.length && this.machines[0].value;
+        return this.selectedSubAsset;
       },
       async set(machineVal) {
         await this.setMachineFilter(machineVal);

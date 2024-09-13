@@ -106,7 +106,6 @@
                         required
                         :label="$t('value')"
                         class="inputClass"
-                        :rules="textRules"
                         @keyup="validateList"
                       ></v-text-field>
                     </div>
@@ -125,7 +124,7 @@
         </v-card-text>
       </v-form>
     </v-card>
-    <v-card class="mt-1">
+    <v-card class="mt-1" v-if="productCode && productCode.length >= 8">
         <v-row class="mt-1">
           <v-col cols="12">
             <v-btn
@@ -162,10 +161,10 @@ export default {
       disableSave: true,
       cycleStart: null,
       showList: false,
-      textRules: [
-        (v) => /^[a-zA-Z0-9,. '":;/-_&%]*$/.test(v)
-          || 'Special characters not allowed.',
-      ],
+      // textRules: [
+      //   (v) => /^[a-zA-Z0-9,. '":;/-_&%]*$/.test(v)
+      //     || 'Special characters not allowed.',
+      // ],
     };
   },
   watch: {
