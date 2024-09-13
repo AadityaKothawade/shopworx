@@ -266,7 +266,7 @@ export default {
         planid = records[0].planid;
         this.planedQty = records[0].plannedquantity;
         const station = this.selectedStation ? this.selectedStation : this.queries.station;
-        const query = `?query=machinename=="${station}"%26%26partname=="${partname}"&sortquery=createdTimestamp==1`;
+        const query = `?query=machinename=="${encodeURIComponent(station)}"%26%26partname=="${encodeURIComponent(partname)}"&sortquery=createdTimestamp==1`;
         // this.producedQty = '-';
         downloadLinks = await this.getSOPs(query);
       }
