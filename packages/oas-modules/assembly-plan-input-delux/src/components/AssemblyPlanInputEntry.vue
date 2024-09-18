@@ -598,6 +598,19 @@
                 </v-card>
               </v-col>
             </v-row>
+            <v-row>
+              <v-col col="6">
+                <v-btn
+                  color="secondary"
+                  class="white--text"
+                  style="width: 60%; margin-left: 20%; margin-top: 5%;"
+                  @click="submitIndividualBox"
+                  :loading="loading"
+                >
+                  Print Individual Box
+                </v-btn>
+              </v-col>
+            </v-row>
           </v-col>
         </v-row>
       </v-card-text>
@@ -627,8 +640,16 @@
         :machinename="machineDetails.machinename"
         :partname="selectedProductionOrder.fgcode"
       />
+    <div id="printIndivisualBox" class="d-none d-print-block">
+      <div v-for="(item, index) in latestBarcodeIndData"
+      :key="index">
+        <div class="modulestring">
+          <div v-html="printIndividualBoxTable(item)" />
+        </div>
+      </div>
+    </div>
     <div id="printBox" class="d-none d-print-block">
-      <div v-for="(item, index) in latestBarcodeData"
+      <div v-for="(item, index) in latestBarcodeBoxData"
       :key="index">
       <div class="modulestring">
         <div v-html="printBoxTable(item)" />
@@ -636,9 +657,9 @@
       </div>
     </div>
     <div id="print" class="d-none d-print-block">
-      <div v-for="(item, index) in latestBarcodeData"
+      <div v-for="(item, index) in latestBarcodePalletData"
       :key="index">
-        <div class="qr">
+        <div class="qr" v-if="actualPalletDetails.labeltype === 'Pallet'">
           <qr-code :text="item.binbarcode" :size=120 ></qr-code>
         </div>
         <div class="modulestring">
@@ -747,7 +768,9 @@ export default {
       allPartsData: [],
       listOfAllParts: [],
       assemblyParts: [],
-      latestBarcodeData: [],
+      latestBarcodePalletData: [],
+      latestBarcodeBoxData: [],
+      latestBarcodeIndData: [],
       scannedCount: 0,
       generatedRecords: [],
       finalBatches: [],
@@ -778,6 +801,7 @@ export default {
       submitMarkingType: '',
       printBoxTemplate: '',
       printPalletTemplate: '',
+      printIndBoxTemplate: '',
       tableStyle: `
       .br {
         float: left;
@@ -831,7 +855,9 @@ export default {
     this.materialTypeQuantity = [];
     this.allPartsData = [];
     this.listOfAllParts = [];
-    this.latestBarcodeData = [];
+    this.latestBarcodePalletData = [];
+    this.latestBarcodeBoxData = [];
+    this.latestBarcodeIndData = [];
     this.scannedCount = 0;
     this.generatedRecords = [];
     this.finalBatches = [];
@@ -907,27 +933,87 @@ export default {
       template = this.printBoxTemplate.replace(/\$\{item\.(\w+)\}/g, (_, key) => item[key] || '');
       template = template.replace(/\$\{this\.\$t\('(\w+)'\)\}/g, (_, key) => this.$t(key) || '');
       return template;
-      // return `${this.printBoxTemplate.replaceAll('${item.fgdescription}', item.fgdescription)}`;
     },
-    async printDataOnSaveModule(showMarketDrop, afterMarket,
-      selectedFGData, barcodeArr, index = 0) {
+    printIndividualBoxTable(item) {
+      let template;
+      template = this.printIndBoxTemplate.replace(/\$\{item\.(\w+)\}/g, (_, key) => item[key] || '');
+      template = template.replace(/\$\{this\.\$t\('(\w+)'\)\}/g, (_, key) => this.$t(key) || '');
+      return template;
+    },
+    async submitIndividualBox() {
+      this.latestBarcodeIndData = [];
+      const listOfBarcodeData = [];
+      const fetchSingleBox = await this.fetchRecordsByLineQuery({
+        elementName: 'labeldesign',
+        query: `?query=labelname=="${this.actualBoxDetails.individuallabeltype}"`,
+      });
+      if (fetchSingleBox && fetchSingleBox.length) {
+        const boxDetails = fetchSingleBox[0];
+        this.printIndBoxTemplate = boxDetails.template;
+        listOfBarcodeData.push({
+          binbarcode: this.packingInfo.barcode,
+          productionorderno: this.selectedProductionOrder.productionorderno,
+          fgcode: this.selectedProductionOrder.fgcode,
+          fgquantity: this.selectedProductionOrder.fgquantity,
+          producedquantity: parseFloat(this.actualBoxDetails.materialIssuedQuantity, 10),
+          fgdescription: this.fgdescription,
+          customernumber: this.actualBoxDetails.customernumber,
+          customervendorcode: this.actualBoxDetails.customervendorcode,
+          catalogreferenceno: this.actualBoxDetails.catalogreferenceno,
+          internaldiameter: this.actualBoxDetails.innerdiameterlabel,
+          externaldiameter: this.actualBoxDetails.outerdiameterlabel,
+          height: this.actualBoxDetails.heightlabel,
+        });
+        this.printDataOnIndividualBox(listOfBarcodeData);
+      }
+    },
+    async printDataOnIndividualBox(barcodeArr, index = 0) {
       if (barcodeArr.length > index) {
-        this.latestBarcodeData = [barcodeArr[index]];
-        if (showMarketDrop && afterMarket && selectedFGData) {
-          this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
-          this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
-        }
-        const latestBarcode = { ...this.latestBarcodeData[0] };
+        this.latestBarcodeIndData = [barcodeArr[index]];
+        const latestBarcode = { ...this.latestBarcodeIndData[0] };
         this.$nextTick(() => {
           // Generate barcodes after the HTML has been rendered
-          this.generateBarcode('fgbarcode1', latestBarcode.fgdescription);
-          this.generateBarcode('fgcodebarcode1', latestBarcode.fgcode);
-          this.generateBarcode('producedqtybarcode1', latestBarcode.producedquantity);
-          this.generateBarcode('binbarcode1', latestBarcode.binbarcode);
-          this.generateBarcode('productionorderno1', latestBarcode.productionorderno);
-          this.generateBarcode('supplier1', latestBarcode.customervendorcode);
-          this.generateBarcode('customerno1', latestBarcode.customernumber);
-          this.generateBarcode('catalogreferenceno1', latestBarcode.catalogreferenceno);
+          this.generateBarcode('fgbarcode2', latestBarcode.fgdescription, true);
+          this.generateBarcode('fgcodebarcode2', latestBarcode.fgcode, true);
+          this.generateBarcode('producedqtybarcode2', latestBarcode.producedquantity, true);
+          this.generateBarcode('binbarcode2', latestBarcode.binbarcode, false);
+          this.generateBarcode('productionorderno2', latestBarcode.productionorderno, true);
+          this.generateBarcode('supplier2', latestBarcode.customervendorcode, true);
+          this.generateBarcode('customerno2', latestBarcode.customernumber, true);
+          this.generateBarcode('catalogreferenceno2', latestBarcode.catalogreferenceno, true);
+        });
+        setTimeout(() => {
+          this.print.print(document.getElementById('printIndivisualBox'), [this.tableStyle]);
+        }, 500);
+        index += 1;
+        setTimeout(() => {
+          this.printDataOnIndividualBox(barcodeArr, index);
+        }, 2000);
+      }
+    },
+    async printDataOnSaveModule(showMarketDrop, afterMarket,
+      selectedFGData, barcodeArr, labelType, index = 0) {
+      if (barcodeArr.length > index) {
+        let showBarcodeValue = true;
+        this.latestBarcodePalletData = [barcodeArr[index]];
+        if (showMarketDrop && afterMarket && selectedFGData) {
+          this.latestBarcodePalletData[0].fgcode = selectedFGData.tofgcode;
+          this.latestBarcodePalletData[0].fgdescription = selectedFGData.catelognumber;
+        }
+        if (labelType === 'NTN') {
+          showBarcodeValue = false;
+        }
+        const latestBarcode = { ...this.latestBarcodePalletData[0] };
+        this.$nextTick(() => {
+          // Generate barcodes after the HTML has been rendered
+          this.generateBarcode('fgbarcode1', latestBarcode.fgdescription, showBarcodeValue);
+          this.generateBarcode('fgcodebarcode1', latestBarcode.fgcode, showBarcodeValue);
+          this.generateBarcode('producedqtybarcode1', latestBarcode.producedquantity, showBarcodeValue);
+          this.generateBarcode('binbarcode1', latestBarcode.binbarcode, showBarcodeValue);
+          this.generateBarcode('productionorderno1', latestBarcode.productionorderno, showBarcodeValue);
+          this.generateBarcode('supplier1', latestBarcode.customervendorcode, showBarcodeValue);
+          this.generateBarcode('customerno1', latestBarcode.customernumber, showBarcodeValue);
+          this.generateBarcode('catalogreferenceno1', latestBarcode.catalogreferenceno, showBarcodeValue);
         });
         setTimeout(() => {
           this.print.print(document.getElementById('print'), [this.tableStyle]);
@@ -935,18 +1021,18 @@ export default {
         index += 1;
         setTimeout(() => {
           this.printDataOnSaveModule(showMarketDrop, afterMarket,
-            selectedFGData, barcodeArr, index);
+            selectedFGData, barcodeArr, labelType, index);
         }, 2000);
       }
     },
-    generateBarcode(id, value) {
+    generateBarcode(id, value, dispVal) {
       this.$nextTick(() => {
         const svgElement = document.getElementById(id);
         if (svgElement) {
           JsBarcode(svgElement, value, {
             format: 'CODE39',
             ascii: true,
-            displayValue: true,
+            displayValue: dispVal,
             textMargin: 2,
             fontSize: 25,
             width: 2,
@@ -964,24 +1050,28 @@ export default {
       return /^[\x20-\x7E]*$/.test(value);
     },
     async printDataOnSaveModuleBox(showMarketDrop, afterMarket,
-      selectedFGData, barcodeArr, index = 0) {
+      selectedFGData, barcodeArr, labelType, index = 0) {
       if (barcodeArr.length > index) {
-        this.latestBarcodeData = [barcodeArr[index]];
+        let showBarcodeValue = true;
+        this.latestBarcodeBoxData = [barcodeArr[index]];
         if (showMarketDrop && afterMarket && selectedFGData) {
-          this.latestBarcodeData[0].fgcode = selectedFGData.tofgcode;
-          this.latestBarcodeData[0].fgdescription = selectedFGData.catelognumber;
+          this.latestBarcodeBoxData[0].fgcode = selectedFGData.tofgcode;
+          this.latestBarcodeBoxData[0].fgdescription = selectedFGData.catelognumber;
         }
-        const latestBarcode = { ...this.latestBarcodeData[0] };
+        if (labelType === 'NTN') {
+          showBarcodeValue = false;
+        }
+        const latestBarcode = { ...this.latestBarcodeBoxData[0] };
         this.$nextTick(() => {
           // Generate barcodes after the HTML has been rendered
-          this.generateBarcode('fgbarcode', latestBarcode.fgdescription);
-          this.generateBarcode('fgcodebarcode', latestBarcode.fgcode);
-          this.generateBarcode('producedqtybarcode', latestBarcode.producedquantity);
-          this.generateBarcode('binbarcode', latestBarcode.binbarcode);
-          this.generateBarcode('productionorderno', latestBarcode.productionorderno);
-          this.generateBarcode('supplier', latestBarcode.customervendorcode);
-          this.generateBarcode('customerno', latestBarcode.customernumber);
-          this.generateBarcode('catalogreferenceno', latestBarcode.catalogreferenceno);
+          this.generateBarcode('fgbarcode', latestBarcode.fgdescription, showBarcodeValue);
+          this.generateBarcode('fgcodebarcode', latestBarcode.fgcode, showBarcodeValue);
+          this.generateBarcode('producedqtybarcode', latestBarcode.producedquantity, showBarcodeValue);
+          this.generateBarcode('binbarcode', latestBarcode.binbarcode, showBarcodeValue);
+          this.generateBarcode('productionorderno', latestBarcode.productionorderno, showBarcodeValue);
+          this.generateBarcode('supplier', latestBarcode.customervendorcode, showBarcodeValue);
+          this.generateBarcode('customerno', latestBarcode.customernumber, showBarcodeValue);
+          this.generateBarcode('catalogreferenceno', latestBarcode.catalogreferenceno, showBarcodeValue);
         });
         setTimeout(() => {
           this.print.print(document.getElementById('printBox'), [this.tableStyle]);
@@ -989,7 +1079,7 @@ export default {
         index += 1;
         setTimeout(() => {
           this.printDataOnSaveModuleBox(showMarketDrop, afterMarket,
-            selectedFGData, barcodeArr, index);
+            selectedFGData, barcodeArr, labelType, index);
         }, 2000);
       }
     },
@@ -1221,14 +1311,18 @@ export default {
       if (linemarkingDetails && Object.keys(linemarkingDetails).length) {
         this.allLineMarkingDetails = linemarkingDetails;
         if (markingDetails && Object.keys(markingDetails).length) {
-          console.log('markingDetails', markingDetails);
           this.actualBoxDetails.perBoxQuantity = markingDetails.unitperboxmaster;
           this.actualBoxDetails.materialIssuedQuantity = markingDetails.unitperboxmaster;
+          this.actualBoxDetails.individuallabeltype = markingDetails.indivisuallabeltype
+            !== undefined || null ? markingDetails.indivisuallabeltype : 'Individual Box';
           this.actualBoxDetails.labeltype = markingDetails.industrialboxlabeltype
             !== undefined || null ? markingDetails.industrialboxlabeltype : 'Single Box';
           this.actualBoxDetails.catalogreferenceno = markingDetails.catalogreferenceno;
           this.actualBoxDetails.customernumber = markingDetails.customernumber;
           this.actualBoxDetails.customervendorcode = markingDetails.customervendorcode;
+          this.actualBoxDetails.innerdiameterlabel = markingDetails.innerdiameterlabel;
+          this.actualBoxDetails.outerdiameterlabel = markingDetails.outerdiameterlabel;
+          this.actualBoxDetails.heightlabel = markingDetails.heightlabel;
           if (this.actualBoxDetails.perBoxQuantity === '-') {
             this.actualBoxDetails.perBoxQuantity = 0;
             this.actualBoxDetails.materialIssuedQuantity = 0;
@@ -2722,7 +2816,7 @@ export default {
       // // console.log('this.allGenratedMBData', this.allGenratedMBData);
       await this.getServerTime();
       const listOfBarcodeData = [];
-      this.latestBarcodeData = [];
+      this.latestBarcodePalletData = [];
       const packagingRecords = [];
       const updateDataPayload = [];
       const sapProductionRecords = [];
@@ -2732,6 +2826,7 @@ export default {
       let prevPackMarkData = [];
       let prevSingleMarkData = [];
       let boxbalance = false;
+      let labelType = '';
       if (this.packingInfo && parseFloat(this.packingInfo.packagingQuantity) > 0) {
         const previousMarkElement = 'markingdetails';
         const previousMarkQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
@@ -2978,6 +3073,9 @@ export default {
           const palletDetails = fetchSinglePallet[0];
           this.printPalletTemplate = palletDetails.template;
         }
+        if (this.actualPalletDetails.labeltype.includes('NTN')) {
+          labelType = 'NTN';
+        }
         // for (let index = 0; index < previousScanningInfo.length; index += 1) {
         //   const element = previousScanningInfo[index];
         //   const updatePrevScan = {
@@ -3179,7 +3277,7 @@ export default {
               && updateAsemblyRecords
               && createSAPRecords) {
               this.printDataOnSaveModule(this.showMarketDrop, this.afterMarket,
-                this.selectedFGData, listOfBarcodeData);
+                this.selectedFGData, listOfBarcodeData, labelType);
               this.alert = {
                 show: true,
                 text: `${time}: Data saved successfully!`,
@@ -3258,8 +3356,10 @@ export default {
     async submitBoxData() {
       if (this.packingInfo && Object.keys(this.packingInfo).length) {
         await this.getServerTime();
+        this.latestBarcodeBoxData = [];
         const listOfBarcodeData = [];
         const boxpackingRecords = [];
+        let labelType = '';
         const currentyear = new Date(this.serverTime).getFullYear();
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
@@ -3272,10 +3372,13 @@ export default {
           elementName: 'labeldesign',
           query: `?query=labelname=="${this.actualBoxDetails.labeltype}"`,
         });
-        console.log('fetchSingleBox', fetchSingleBox);
+        // console.log('fetchSingleBox', fetchSingleBox);
         if (fetchSingleBox && fetchSingleBox.length) {
           const boxDetails = fetchSingleBox[0];
           this.printBoxTemplate = boxDetails.template;
+        }
+        if (this.actualBoxDetails.labeltype.includes('NTN')) {
+          labelType = 'NTN';
         }
         // // console.log('this.allDisplayRecords', this.allDisplayRecords);
         // // console.log('this.selectedProductionOrder', this.selectedProductionOrder);
@@ -3347,7 +3450,7 @@ export default {
             this.validated = false;
           }
           this.printDataOnSaveModuleBox(this.showMarketDrop, this.afterMarket,
-            this.selectedFGData, listOfBarcodeData);
+            this.selectedFGData, listOfBarcodeData, labelType);
         }
       }
     },

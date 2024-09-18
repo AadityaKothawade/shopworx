@@ -297,15 +297,18 @@ export default ({
         const uniqueArrayResult = Object.values(uniqueArray);
         const filteredList = uniqueArrayResult.filter((obj) => obj.balancefgquantity > 0);
         filteredList.forEach((obj) => {
-          const { productionorderno, fgcode } = obj;
-          const findSapIndex = sapdetails.findIndex((ele) => ele.productionorderno
-            === productionorderno && ele.fgcode === fgcode);
-          if (findSapIndex >= 0) {
-            const sapFgDesc = sapdetails[findSapIndex].fgdescription;
-            obj.fgdescription = sapFgDesc;
+          if (obj.fgdescription !== null || undefined) {
+            const { productionorderno, fgcode } = obj;
+            const findSapIndex = sapdetails.findIndex((ele) => ele.productionorderno
+              === productionorderno && ele.fgcode === fgcode);
+            if (findSapIndex >= 0) {
+              const sapFgDesc = sapdetails[findSapIndex].fgdescription;
+              obj.fgdescription = sapFgDesc;
+            }
           }
         });
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+        filteredList.sort((a, b) => a.sortindex - b.sortindex);
         commit('setPlans', filteredList);
         return filteredList;
       }

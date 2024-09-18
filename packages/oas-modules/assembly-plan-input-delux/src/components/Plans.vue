@@ -225,9 +225,6 @@ export default {
     if (machineDetails.machinename === 'Assembly') {
       await this.fetchMachine();
       await this.fetchPlans();
-      if (this.plans && this.plans.length) {
-        this.setPlans([...this.plans].sort((a, b) => a.sortindex - b.sortindex));
-      }
     }
     await this.getMe();
   },

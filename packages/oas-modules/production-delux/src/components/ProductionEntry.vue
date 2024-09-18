@@ -754,6 +754,7 @@ export default {
             batchtype: this.previousGrindingRecord.batchtype,
             fgcode: this.previousGrindingRecord.fgcode,
             fgquantity: this.previousGrindingRecord.fgquantity,
+            fgdescription: this.previousGrindingRecord.fgdescription,
             materialrecieved: producedQuantity,
             producedquantity: producedQuantity,
             bomquantity: this.previousGrindingRecord.bomquantity,
