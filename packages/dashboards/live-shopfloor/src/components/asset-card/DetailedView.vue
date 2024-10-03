@@ -29,7 +29,7 @@
               pt-2 title font-weight-regular ${color}--text text--lighten-4`"
             style="max-width: 65%"
           >
-            {{ prod.partname }}
+            {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
           </div>
           <span class="float-right">
             <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">

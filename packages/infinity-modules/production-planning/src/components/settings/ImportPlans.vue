@@ -110,7 +110,14 @@ export default {
         tagDescription: 'Equipment name',
         required: true,
         emgTagType: 'string',
-      }, {
+      },
+      // {
+      //   tagName: 'colorname',
+      //   tagDescription: 'Color Name',
+      //   required: true,
+      //   emgTagType: 'string',
+      // },
+      {
         tagName: 'plannedquantity',
         tagDescription: 'Quantity',
         required: true,
@@ -124,7 +131,8 @@ export default {
     };
   },
   computed: {
-    ...mapState('user', ['licenses']),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['partMatrixTags']),
     isCnc() {
       return this.licenses.length === 1 && this.licenses[0].assetId === 9;
@@ -135,6 +143,20 @@ export default {
       }
       return this.allMasterTags;
     },
+    isShowColor() {
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      return found.isShowColor || false;
+    },
+  },
+  created() {
+    if (this.isShowColor) {
+      this.allMasterTags.push({
+        tagName: 'color',
+        tagDescription: 'Color Name',
+        required: true,
+        emgTagType: 'string',
+      });
+    }
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),

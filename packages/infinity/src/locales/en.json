@@ -196,7 +196,15 @@
     "solutionname": "Checklist name",
     "maintenancecount": "Production count",
     "maintenancecron": "Repeat rule",
-    "taskname": "Task name"
+    "taskname": "Task name",
+    "netweight": "Net Weight",
+    "manpowercost": "Man Power Cost",
+    "manufacturingcost": "Manufacturing Cost",
+    "standardinjectiontime": "Standard Injection Time",
+    "standardcycletime": "Standard Cycle Time",
+    "cycletimetoleranceplus": "Cycletime Tolerance Plus",
+    "cycletimetoleranceminus": "Cycletime Tolerance Minus",
+    "cavity": "Cavity"
   },
   "snackbar": {
     "close": "Close",
