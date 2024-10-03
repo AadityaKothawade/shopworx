@@ -27,6 +27,7 @@
           <oee-filter />
           <status-filter />
           <custom-fields />
+          <CellWiseFilter />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -43,6 +44,7 @@ import QualityFilter from './config/filters/QualityFilter.vue';
 import OeeFilter from './config/filters/OeeFilter.vue';
 import StatusFilter from './config/filters/StatusFilter.vue';
 import CustomFields from './config/CustomFields.vue';
+import CellWiseFilter from './config/filters/CellWiseFilter.vue';
 
 export default {
   name: 'ConfigDrawer',
@@ -55,6 +57,7 @@ export default {
     OeeFilter,
     StatusFilter,
     CustomFields,
+    CellWiseFilter,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
