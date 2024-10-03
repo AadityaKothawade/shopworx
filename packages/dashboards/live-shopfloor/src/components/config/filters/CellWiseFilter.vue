@@ -19,32 +19,33 @@ const FIELD_NAME = 'machinecell';
 
 export default {
   name: 'CellWiseFilter',
+  data() {
+    return {
+      cell: '',
+    };
+  },
   computed: {
     ...mapState('shopfloor', ['cells', 'selectedCells']),
     queries() {
       return this.$route.query;
     },
+  },
+  watch: {
     cell: {
-      get() {
-        return this.selectedCell;
-      },
-      set(cell) {
-        this.setView(cell);
+      deep: true,
+      handler(val) {
+        this.setFilter({
+          field: FIELD_NAME,
+          value: {
+            value: val,
+            operation: 'eq',
+          },
+        });
       },
     },
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
-    async setView(val) {
-      this.setFilter({
-        field: FIELD_NAME,
-        value: {
-          value: val,
-          operation: 'includes',
-        },
-      });
-    },
   },
 };
 </script>
-<!-- packages/infinity-modules/production-planning/src/components/actions/addPartForm.vue -->
