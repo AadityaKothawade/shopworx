@@ -329,6 +329,8 @@ export default ({
     },
   },
   getters: {
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
+
     totalMachines: ({ machines }) => machines.length,
 
     operatingMachines: ({ machines }) => machines
@@ -359,8 +361,6 @@ export default ({
       const day = date.substring(8, 6);
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
-
-    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
 
     screens: (
       { rows, cols },
