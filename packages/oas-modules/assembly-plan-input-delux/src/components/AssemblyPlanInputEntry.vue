@@ -291,6 +291,23 @@
                       </v-row>
                       <v-row>
                         <v-col col="1">
+                          <span>Weight Of Box</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ actualBoxDetails.weight > 0 ? actualBoxDetails.weight : 0 }}
+                            <v-icon v-if="actualBoxDetails.weightOk"
+                              large color="secondary" style="margin-left: 20%;">
+                              mdi-check-bold
+                            </v-icon>
+                            <v-icon v-else large color="red" style="margin-left: 20%;">
+                              mdi-close-thick
+                            </v-icon>
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row>
+                        <v-col col="1">
                           <span>Sticker Print Qty</span>
                         </v-col>
                         <v-col cols="6">
@@ -306,10 +323,10 @@
                           </v-text-field>
                         </v-col>
                       </v-row>
-                      <v-row style="margin-top: 6%;">
+                      <!-- <v-row style="margin-top: 6%;">
                         <v-col col="12">
                         </v-col>
-                      </v-row>
+                      </v-row> -->
                       <v-row>
                         <v-col col="1">
                         </v-col>
@@ -318,7 +335,7 @@
                               color="secondary"
                               class="white--text"
                               style="width: 80%;"
-                              :disabled="!validated"
+                              :disabled="!validated || !actualBoxDetails.weightOk"
                               @click="submitBoxData"
                               :loading="loading"
                             >
@@ -671,6 +688,7 @@
 </template>
 
 <script>
+import socketioclient from 'socket.io-client';
 import Printd from 'printd';
 import JsBarcode from 'jsbarcode';
 // import Barcode from 'vue-barcode';
@@ -795,7 +813,10 @@ export default {
       previousMarkingFound: false,
       selectedFGData: {},
       packagingDetails: {},
-      actualBoxDetails: {},
+      actualBoxDetails: {
+        weight: 0,
+        weightOk: false,
+      },
       actualPalletDetails: {},
       printPallet: false,
       submitMarkingType: '',
@@ -841,6 +862,20 @@ export default {
       await this.fetchMachine();
       this.selectedProductionOrder = await this.fetchProductionById(this.id);
     }
+    this.socket = socketioclient.connect('http://10.12.0.250/');
+    this.socket.on('connect', () => {
+      console.log('Connected');
+    });
+    this.socket.on('update_weight', async (data) => {
+      if (data) {
+        this.actualBoxDetails.weight = data.weight.toFixed(2);
+        if (data.isOk) {
+          this.actualBoxDetails.weightOk = true;
+        } else {
+          this.actualBoxDetails.weightOk = false;
+        }
+      }
+    });
     this.fetchMarkData();
   },
   beforeDestroy() {
