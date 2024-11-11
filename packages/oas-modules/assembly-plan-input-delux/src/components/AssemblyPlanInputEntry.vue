@@ -291,23 +291,6 @@
                       </v-row>
                       <v-row>
                         <v-col col="1">
-                          <span>Weight Of Box</span>
-                        </v-col>
-                        <v-col col="6">
-                          <v-chip small label class="float-left transparent" style="font-size:18px">
-                            {{ actualBoxDetails.weight > 0 ? actualBoxDetails.weight : 0 }}
-                            <v-icon v-if="actualBoxDetails.weightOk"
-                              large color="secondary" style="margin-left: 20%;">
-                              mdi-check-bold
-                            </v-icon>
-                            <v-icon v-else large color="red" style="margin-left: 20%;">
-                              mdi-close-thick
-                            </v-icon>
-                          </v-chip>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col col="1">
                           <span>Sticker Print Qty</span>
                         </v-col>
                         <v-col cols="6">
@@ -323,10 +306,28 @@
                           </v-text-field>
                         </v-col>
                       </v-row>
-                      <!-- <v-row style="margin-top: 6%;">
+                      <v-row v-if="this.actualBoxDetails.weightrequired === 'YES'">
+                        <v-col col="1">
+                          <span>Weight Of Box</span>
+                        </v-col>
+                        <v-col col="6">
+                          <v-chip small label class="float-left transparent" style="font-size:18px">
+                            {{ actualBoxDetails.weight > 0 ? actualBoxDetails.weight : 0 }}
+                            <v-icon v-if="actualBoxDetails.weightOk"
+                              large color="secondary" style="margin-left: 20%; margin-top: -3%;">
+                              mdi-check-bold
+                            </v-icon>
+                            <v-icon v-else large color="red" style="margin-left: 20%;
+                              margin-top: -3%;">
+                              mdi-close-thick
+                            </v-icon>
+                          </v-chip>
+                        </v-col>
+                      </v-row>
+                      <v-row v-else style="margin-top: 6%;">
                         <v-col col="12">
                         </v-col>
-                      </v-row> -->
+                      </v-row>
                       <v-row>
                         <v-col col="1">
                         </v-col>
@@ -335,7 +336,7 @@
                               color="secondary"
                               class="white--text"
                               style="width: 80%;"
-                              :disabled="!validated || !actualBoxDetails.weightOk"
+                              :disabled="!validated || !weightValidaton"
                               @click="submitBoxData"
                               :loading="loading"
                             >
@@ -819,6 +820,7 @@ export default {
       },
       actualPalletDetails: {},
       printPallet: false,
+      weightValidaton: false,
       submitMarkingType: '',
       printBoxTemplate: '',
       printPalletTemplate: '',
@@ -862,21 +864,25 @@ export default {
       await this.fetchMachine();
       this.selectedProductionOrder = await this.fetchProductionById(this.id);
     }
-    this.socket = socketioclient.connect('http://10.12.0.250/');
+    this.fetchMarkData();
+    // console.log('this.actualBoxDetails', this.actualBoxDetails);
+    this.socket = socketioclient.connect('http://');
     this.socket.on('connect', () => {
       console.log('Connected');
     });
     this.socket.on('update_weight', async (data) => {
-      if (data) {
-        this.actualBoxDetails.weight = data.weight.toFixed(2);
+      // console.log('data', data);
+      if (data && this.actualBoxDetails.weightrequired === 'YES') {
+        this.actualBoxDetails.weight = data.weight.toFixed(3);
         if (data.isOk) {
           this.actualBoxDetails.weightOk = true;
+          this.weightValidaton = true;
         } else {
+          this.weightValidaton = false;
           this.actualBoxDetails.weightOk = false;
         }
       }
     });
-    this.fetchMarkData();
   },
   beforeDestroy() {
     this.alert = {
@@ -1358,6 +1364,10 @@ export default {
           this.actualBoxDetails.innerdiameterlabel = markingDetails.innerdiameterlabel;
           this.actualBoxDetails.outerdiameterlabel = markingDetails.outerdiameterlabel;
           this.actualBoxDetails.heightlabel = markingDetails.heightlabel;
+          this.actualBoxDetails.weightrequired = markingDetails.weightrequired;
+          if (this.actualBoxDetails.weightrequired === 'NO' || this.actualBoxDetails.weightrequired === '-') {
+            this.weightValidaton = true;
+          }
           if (this.actualBoxDetails.perBoxQuantity === '-') {
             this.actualBoxDetails.perBoxQuantity = 0;
             this.actualBoxDetails.materialIssuedQuantity = 0;
