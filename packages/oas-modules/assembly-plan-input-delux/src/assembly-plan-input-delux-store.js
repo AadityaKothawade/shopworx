@@ -255,15 +255,15 @@ export default ({
         },
         { root: true },
       );
-      const sapdetails = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'sapproductionorder',
-          query: '?query',
-        },
-        { root: true },
-      );
-      if (records && records.length && sapdetails.length) {
+      // const sapdetails = await dispatch(
+      //   'element/getRecords',
+      //   {
+      //     elementName: 'sapproductionorder',
+      //     query: '?query',
+      //   },
+      //   { root: true },
+      // );
+      if (records && records.length) {
         commit('setAllPlans', records);
         const uniqueArray = {};
         records.forEach((item) => {
@@ -296,17 +296,17 @@ export default ({
         // Convert the object values to an array to get the desired result
         const uniqueArrayResult = Object.values(uniqueArray);
         const filteredList = uniqueArrayResult.filter((obj) => obj.balancefgquantity > 0);
-        filteredList.forEach((obj) => {
-          if (obj.fgdescription !== null || undefined) {
-            const { productionorderno, fgcode } = obj;
-            const findSapIndex = sapdetails.findIndex((ele) => ele.productionorderno
-              === productionorderno && ele.fgcode === fgcode);
-            if (findSapIndex >= 0) {
-              const sapFgDesc = sapdetails[findSapIndex].fgdescription;
-              obj.fgdescription = sapFgDesc;
-            }
-          }
-        });
+        // filteredList.forEach((obj) => {
+        //   if (obj.fgdescription !== null || undefined) {
+        //     const { productionorderno, fgcode } = obj;
+        //     const findSapIndex = sapdetails.findIndex((ele) => ele.productionorderno
+        //       === productionorderno && ele.fgcode === fgcode);
+        //     if (findSapIndex >= 0) {
+        //       const sapFgDesc = sapdetails[findSapIndex].fgdescription;
+        //       obj.fgdescription = sapFgDesc;
+        //     }
+        //   }
+        // });
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         filteredList.sort((a, b) => a.sortindex - b.sortindex);
         commit('setPlans', filteredList);

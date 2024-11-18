@@ -1318,7 +1318,7 @@ export default {
         && (parseFloat(this.actualBoxDetails.materialIssuedQuantity) <= parseFloat(this
           .actualBoxDetails.perBoxQuantity) || (parseFloat(this.actualBoxDetails.perBoxQuantity)
             === 0 || undefined))
-        && !(parseFloat(this.actualPalletDetails.availableQuantity) === parseFloat(this
+        && !(parseFloat(this.actualPalletDetails.availableQuantity) >= parseFloat(this
           .actualPalletDetails.perPalletQuantity))) {
         this.validated = true;
         this.alert.show = false;
@@ -1365,6 +1365,8 @@ export default {
           this.actualBoxDetails.outerdiameterlabel = markingDetails.outerdiameterlabel;
           this.actualBoxDetails.heightlabel = markingDetails.heightlabel;
           this.actualBoxDetails.weightrequired = markingDetails.weightrequired;
+          this.actualBoxDetails.packaginglocation = markingDetails.packaginglocation3
+            !== undefined || null ? markingDetails.packaginglocation3 : '-';
           if (this.actualBoxDetails.weightrequired === 'NO' || this.actualBoxDetails.weightrequired === '-') {
             this.weightValidaton = true;
           }
@@ -3238,7 +3240,8 @@ export default {
             operation: element1.activitynumber || '0110',
             yeild: parseFloat(yeildquantity, 10),
             materialnumber: this.selectedProductionOrder.fgcode,
-            storagelocation: storageData.locationcode,
+            storagelocation: this.actualBoxDetails.packaginglocation !== '-' ? this
+              .actualBoxDetails.packaginglocation : storageData.locationcode,
             batchnumber: element1.barcode,
             movementtype: '101',
             entryquantity: parseFloat(yeildquantity, 10),
@@ -3487,8 +3490,12 @@ export default {
         if (boxpackingRecords && boxpackingRecords.length) {
           await this.createPackingBoxRecords(boxpackingRecords);
           this.printPallet = true;
-          if (this.actualBoxDetails.remainingQuantity === 0) {
+          if (this.actualBoxDetails.remainingQuantity === 0 || this.actualBoxDetails
+            .materialIssuedQuantity > this.actualBoxDetails.remainingQuantity) {
             this.validated = false;
+          }
+          if (this.actualBoxDetails.remainingQuantity < this.actualBoxDetails.perBoxQuantity) {
+            this.actualBoxDetails.materialIssuedQuantity = this.actualBoxDetails.remainingQuantity;
           }
           if (parseFloat(this.actualPalletDetails.availableQuantity) >= parseFloat(this
             .actualPalletDetails.perPalletQuantity)) {
