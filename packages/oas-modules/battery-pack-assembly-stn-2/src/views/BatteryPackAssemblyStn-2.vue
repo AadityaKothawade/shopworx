@@ -353,14 +353,7 @@ export default {
         });
         if (this.previousMachineStatus) {
           // pack is ok in last station
-          const result = await this.getCellScanningBarcodeData(
-            {
-              elementName: 'barcodedata',
-              key: 'packbarcode',
-              barcode: +this.packbarcode,
-              moduleDesc: this.plan.moduledescription,
-            },
-          );
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
           if (!result) {
             this.setAlert({
               show: true,
@@ -381,15 +374,7 @@ export default {
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData(
-          {
-            elementName: 'barcodedata',
-            key: 'packbarcode',
-            barcode: +this.packbarcode,
-            moduleKey: 'moduledescription',
-            moduledescription: this.plan.moduledescription,
-          },
-        );
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
         if (!result) {
           this.setAlert({
             show: true,

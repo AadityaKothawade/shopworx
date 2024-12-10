@@ -309,9 +309,7 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const result = await this.getCellScanningBarcodeData({
-            elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-          });
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
           if (!result) {
             console.error('Packbarcode not processed in Cell Scanning');
           } else {
@@ -331,9 +329,7 @@ export default {
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData({
-          elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-        });
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +this.packbarcode });
         if (!result) {
           this.setAlert({
             show: true,

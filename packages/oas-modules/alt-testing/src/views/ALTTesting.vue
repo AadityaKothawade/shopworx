@@ -395,11 +395,7 @@ export default {
           const customer = this.previousMachineStatus.customer || this.plan.customer;
           this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
           const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
-          const result = await this.getCellScanningBarcodeData(
-            {
-              elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-            },
-          );
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
           if (!result) {
             this.setAlert({
               show: true,
@@ -425,11 +421,7 @@ export default {
         const customer = this.plan.customer || '';
         this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
         const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
-        const result = await this.getCellScanningBarcodeData(
-          {
-            elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-          },
-        );
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
         if (!result) {
           this.setAlert({
             show: true,

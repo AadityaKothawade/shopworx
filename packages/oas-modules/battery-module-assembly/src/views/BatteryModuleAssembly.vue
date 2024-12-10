@@ -224,11 +224,7 @@ export default {
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
           // OK or BYPASS
-          const result = await this.getCellScanningBarcodeData(
-            {
-              elementName: 'barcodedata', key: 'modulebarcode', barcode: this.moduleBarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-            },
-          );
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: this.moduleBarcode });
           if (!result) {
             this.setAlert({
               show: true,
@@ -251,9 +247,7 @@ export default {
           });
         }
       } else {
-        const result = await this.getCellScanningBarcodeData({
-          elementName: 'barcodedata', key: 'modulebarcode', barcode: this.moduleBarcode, moduleKey: 'moduledescription', moduledescription: this.plan.moduledescription,
-        });
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'modulebarcode', barcode: this.moduleBarcode });
         if (!result) {
           this.setAlert({
             show: true,
