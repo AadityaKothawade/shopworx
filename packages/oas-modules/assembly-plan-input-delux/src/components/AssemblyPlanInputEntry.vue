@@ -8,6 +8,7 @@
           @click="$router.push({
             name: 'assemblyPlanInput',
           })"
+          :loading="loading"
         >
         <v-icon left small>mdi-arrow-left</v-icon>
        Back
@@ -17,6 +18,7 @@
           class="white--text"
           style="margin-top: -1%; margin-left: 1%"
           @click="openBarcodePopup"
+          :loading="loading"
         >
        Show Details
       </v-btn>
@@ -25,6 +27,7 @@
           class="white--text"
           style="margin-left: 1%; margin-top: -1%;"
           @click="openTechnicalDetailPopup"
+          :loading="loading"
         >
        Other Details
       </v-btn>
@@ -33,6 +36,7 @@
           class="white--text"
           style="margin-left: 1%; margin-top: -1%;"
           @click="openPreviewPopup"
+          :loading="loading"
         >
        SOP Details
       </v-btn>
@@ -216,6 +220,7 @@
                         style="width: 80%;"
                         @click="skipMarkingData"
                         :disabled="!skipMarking"
+                        :loading="loading"
                       >
                         Without Marking
                       </v-btn>
@@ -1407,6 +1412,7 @@ export default {
     },
     async init() {
       // this.alert.show = false;
+      this.loading = true;
       await this.getServerTime();
       if (this.selectedProductionOrder) {
         this.validated = false;
@@ -1683,6 +1689,7 @@ export default {
       }
       // console.log('this.actualPalletDetails', this.actualPalletDetails);
       this.fetching = false;
+      this.loading = false;
     },
     sumByKey(arr) {
       const res = Array.from(arr.reduce((acc, { sumScanned, ...r }) => {
@@ -2680,6 +2687,14 @@ export default {
           } else {
             this.actualPalletDetails.remainingQuantity += parseFloat(allRecords[0]
               .updatedQuantity);
+          }
+          if (this.actualPalletDetails.remainingQuantity <= this
+            .actualPalletDetails.perPalletQuantity) {
+            this.actualPalletDetails.materialIssuedQuantity = this
+              .actualPalletDetails.remainingQuantity;
+          } else {
+            this.actualPalletDetails.materialIssuedQuantity = this
+              .actualPalletDetails.perPalletQuantity;
           }
           // console.log('allRecords', allRecords);
           let updatePreviousMark = true;
