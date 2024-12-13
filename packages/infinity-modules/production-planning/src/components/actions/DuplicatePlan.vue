@@ -549,8 +549,12 @@ export default {
       return 0;
     },
     isShowColor() {
+      let isColor = false;
       const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
-      return found.isShowColor || false;
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
     },
   },
   async created() {
