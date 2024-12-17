@@ -167,6 +167,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('binNo'),
+      value: 'binnumber',
+      sortable: true,
+    },
+    {
       text: this.$t('batchNo'),
       value: 'batchnumber',
       sortable: true,

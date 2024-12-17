@@ -1459,6 +1459,8 @@ export default {
           if (currentmonth !== previousSingleRecords.month) {
             this.newMonthStarted = true;
           }
+        } else {
+          this.maxPalletNo = 0;
         }
         const markingElement = 'markingdetails';
         const markingQuery = `?query=productionorderno=="${this.selectedProductionOrder.productionorderno}"
@@ -1914,14 +1916,12 @@ export default {
                 generateNewBatchCode = true;
                 batchcode = this.generateBatchCodes(currentCode, increment);
                 currentCode = batchcode;
-                this.maxPalletNo = 0;
               }
             }
           } else {
             generateNewBatchCode = true;
             batchcode = this.generateBatchCodes(currentCode, increment);
             currentCode = batchcode;
-            this.maxPalletNo = 0;
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
@@ -2560,6 +2560,18 @@ export default {
           this.actualPalletDetails.remainingQuantity += parseFloat(allRecords[0]
             .updatedQuantity);
         }
+        if (this.actualPalletDetails.remainingQuantity <= this
+          .actualPalletDetails.perPalletQuantity) {
+          this.actualPalletDetails.materialIssuedQuantity = this
+            .actualPalletDetails.remainingQuantity;
+        } else {
+          this.actualPalletDetails.materialIssuedQuantity = this
+            .actualPalletDetails.perPalletQuantity;
+        }
+        if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+          .updatedQuantity)) {
+          this.skipMarking = false;
+        }
         // allRecords[0].updatedQuantity = minObject.updatedQuantity;
         // console.log('allDataToPush', allDataToPush);
         // console.log('allScannedDataToPush', allScannedDataToPush);
@@ -2695,6 +2707,10 @@ export default {
           } else {
             this.actualPalletDetails.materialIssuedQuantity = this
               .actualPalletDetails.perPalletQuantity;
+          }
+          if (parseFloat(allRecords[0].sumScanned) === parseFloat(allRecords[0]
+            .updatedQuantity)) {
+            this.skipMarking = false;
           }
           // console.log('allRecords', allRecords);
           let updatePreviousMark = true;
