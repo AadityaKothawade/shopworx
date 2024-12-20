@@ -690,6 +690,8 @@
         </div>
       </div>
     </div>
+    <auth-by-role role="ADMIN" :openAuthDialog="openAuthDialog"
+        @updateOpenAuthDialog="openAuthDialog=false" @success="successResponse" />
   </div>
 </template>
 
@@ -704,6 +706,7 @@ import ShowMarkingModal from '../components/ShowMarkingModal.vue';
 import ShowBarcodesModal from '../components/ShowBarcodesModal.vue';
 import ShowTechnicalDetailsModal from '../components/ShowTechnicalDetailsModal.vue';
 import Preview from '../components/Preview.vue';
+import AuthByRole from '../../../../ui-components/widgets/Auth/AuthByRole.vue';
 
 export default {
   name: 'AssemblyPlanInputEntry',
@@ -826,6 +829,7 @@ export default {
       actualPalletDetails: {},
       printPallet: false,
       weightValidaton: false,
+      openAuthDialog: false,
       submitMarkingType: '',
       printBoxTemplate: '',
       printPalletTemplate: '',
@@ -862,6 +866,7 @@ export default {
     ShowTechnicalDetailsModal,
     ShowMarkingModal,
     Preview,
+    AuthByRole,
   },
   async created() {
     this.selectedProductionOrder = this.$route.params.selectedItem;
@@ -1898,6 +1903,7 @@ export default {
           const element = this.generatedRecords[index];
           if (this.allUniquePreviousRecords && this.allUniquePreviousRecords.length) {
             if (this.selectedProductionOrder.batchtype === 'SB') {
+              generateNewBatchCode = false;
               batchcode = this.allUniquePreviousRecords[0].batchcode.barcode;
               currentCode = batchcode;
             } else {
@@ -2195,6 +2201,9 @@ export default {
       this.$refs.showBoxRef.openDialog();
     },
     openBarcodePopup() {
+      this.openAuthDialog = true;
+    },
+    async successResponse() {
       this.$refs.showBarcodesRef.openDialog();
     },
     openTechnicalDetailPopup() {
@@ -3249,6 +3258,8 @@ export default {
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
         const currentdate = new Date(this.serverTime).getDate();
+        const currentHours = new Date(this.serverTime).getHours();
+        const currentMinutes = new Date(this.serverTime).getMinutes();
         for (let i = 0; i < prevSingleMarkData.length; i += 1) {
           const element1 = prevSingleMarkData[i];
           // console.log('ele', element1);
@@ -3262,7 +3273,7 @@ export default {
             customernumber: this.actualPalletDetails.customernumber,
             catalogreferenceno: this.actualPalletDetails.catalogreferenceno,
             customervendorcode: this.actualPalletDetails.customervendorcode,
-            currentdate: `${currentdate}-${currentMonth}-${currentyear}`,
+            currentdate: `${currentdate}-${currentMonth}-${currentyear} ${currentHours}:${currentMinutes}`,
             stickercount: this.actualPalletDetails.stickercount,
           });
           const yeildquantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
