@@ -848,7 +848,7 @@ export default {
         padding-top: 10px;
       }
       .custom-font-size {
-        font-size: 26px;
+        font-size: 28px;
         letter-spacing: 0.5px;
         margin-left: 10px;
       }
@@ -857,7 +857,7 @@ export default {
         padding-left: 20px;
         padding-top: 10px;
         font-weight: bold;
-        font-size: 26px;
+        font-size: 28px;
       }`,
     };
   },
@@ -2413,6 +2413,7 @@ export default {
       allGeneratedData, submitType, selectedMarkMachine) {
       // console.log('submitT', submitType);
       // console.log('allGeneratedData', allGeneratedData);
+      this.loading = true;
       const allDataToPush = [];
       const allScannedDataToPush = [];
       const time = formatDate(new Date(this.serverTime), 'HH:mm');
@@ -2842,6 +2843,7 @@ export default {
           }
         }
       }
+      this.loading = false;
       await this.init();
     },
     async completeMarking() {
@@ -2974,8 +2976,6 @@ export default {
           .stickercount, 10) + 1;
         const sumBalanceQuantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
         // const allGenDataLength = prevPackMarkData.length;
-        const startNumber = 1;
-        const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
         const remainingQuantity = [];
         prevPackMarkData.forEach((obj) => {
           remainingQuantity.push({
@@ -3051,7 +3051,6 @@ export default {
                 assetid: 10,
                 operatorname: this.selectedOperator.operatorname,
                 operatorcode: this.selectedOperator.operatorcode,
-                palletno: palletNo,
               };
               const findPackIndex = packagingRecords.findIndex((obj) => obj.batchnumber
                 === element.batchnumber);
@@ -3127,7 +3126,6 @@ export default {
                 assetid: 10,
                 operatorname: this.selectedOperator.operatorname,
                 operatorcode: this.selectedOperator.operatorcode,
-                palletno: palletNo,
               };
               const findPackIndex = packagingRecords.findIndex((obj) => obj.batchnumber
                 === element.batchnumber);
@@ -3214,7 +3212,6 @@ export default {
                 assetid: 10,
                 operatorname: this.selectedOperator.operatorname,
                 operatorcode: this.selectedOperator.operatorcode,
-                palletno: 0,
               };
               packagingRecords.push(payload);
               const updatedbalancequantity = this.listOfAllParts[findAssemblyRecord].balancequantity
@@ -3333,6 +3330,11 @@ export default {
           },
           elementName: 'packinginformation',
         };
+        const startNumber = 1;
+        const palletNo = startNumber + parseInt(this.maxPalletNo, 10);
+        packagingRecords.forEach((obj) => {
+          obj.palletno = palletNo;
+        });
         // console.log('updatePrevPackObj', updatePrevPackObj);
         // console.log('updatePrevScannings', updatePrevScannings);
         // console.log('packagingRecords', packagingRecords);
