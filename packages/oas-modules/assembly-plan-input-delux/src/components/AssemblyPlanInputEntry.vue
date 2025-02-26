@@ -1389,6 +1389,7 @@ export default {
           this.actualPalletDetails.labeltype = markingDetails.palletlabeltype !== undefined || null
             ? markingDetails.palletlabeltype : 'Pallet';
           this.actualPalletDetails.catalogreferenceno = markingDetails.catalogreferenceno;
+          this.actualPalletDetails.partweight = markingDetails.weight;
           this.actualPalletDetails.customernumber = markingDetails.customernumber;
           this.actualPalletDetails.customervendorcode = markingDetails.customervendorcode;
           if (this.actualPalletDetails.perPalletQuantity === '-') {
@@ -3272,6 +3273,8 @@ export default {
             customervendorcode: this.actualPalletDetails.customervendorcode,
             currentdate: `${currentdate}-${currentMonth}-${currentyear} ${currentHours}:${currentMinutes}`,
             stickercount: this.actualPalletDetails.stickercount,
+            partweight: this.actualPalletDetails.partweight * parseFloat(this.actualPalletDetails
+              .materialIssuedQuantity, 10),
           });
           const yeildquantity = parseFloat(this.actualPalletDetails.materialIssuedQuantity, 10);
           const sapFirstPayload = {
