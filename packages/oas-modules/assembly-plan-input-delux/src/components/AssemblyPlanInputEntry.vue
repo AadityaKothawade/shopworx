@@ -437,7 +437,7 @@
                             color="secondary"
                             class="white--text"
                             style="width: 80%;"
-                            :disabled="!printPallet"
+                            :disabled="!printPallet && blockTiming"
                             @click="submitAllData"
                             :loading="loading"
                           >
@@ -828,6 +828,7 @@ export default {
       },
       actualPalletDetails: {},
       printPallet: false,
+      blockTiming: false,
       weightValidaton: false,
       openAuthDialog: false,
       submitMarkingType: '',
@@ -3397,6 +3398,10 @@ export default {
       }
       this.loading = false;
       this.printPallet = false;
+      this.blockTiming = true;
+      setTimeout(() => {
+        this.blockTiming = false;
+      }, 70000);
     },
     submitMarkingData() {
       this.submitMarkingType = 'sendtomarking';
