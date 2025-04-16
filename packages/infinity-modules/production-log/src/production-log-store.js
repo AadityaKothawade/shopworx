@@ -556,6 +556,7 @@ export default ({
       part,
       date,
       hour,
+      machinename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
