@@ -264,7 +264,7 @@
                           </v-chip>
                         </v-col>
                       </v-row>
-                      <v-row style="marging-top:-3%;">
+                      <v-row style="margin-top:-3%;">
                         <v-col col="1">
                           <span>Remaining Qty</span>
                         </v-col>
@@ -305,7 +305,7 @@
                             v-model="actualBoxDetails.materialIssuedQuantity"
                             type="number"
                             min="1"
-                            style="marging-top:-3%;width: 80%;"
+                            style="margin-top:-3%;width: 80%;"
                             @change="validateBoxData"
                           >
                           </v-text-field>
@@ -382,7 +382,7 @@
                           </v-chip>
                         </v-col>
                       </v-row>
-                      <v-row style="marging-top:-3%;">
+                      <v-row style="margin-top:-3%;">
                         <v-col col="1">
                           <span>Remaining Qty</span>
                         </v-col>
@@ -423,7 +423,7 @@
                             v-model="actualPalletDetails.materialIssuedQuantity"
                             type="number"
                             min="1"
-                            style="marging-top:-3%;width: 80%;"
+                            style="margin-top:-3%;width: 80%;"
                             @change="validatePalletData"
                           >
                           </v-text-field>
