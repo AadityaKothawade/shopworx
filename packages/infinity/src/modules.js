@@ -24,6 +24,7 @@ import ReportViewer from '@shopworx/report-viewer';
 import Setup from '@shopworx/setup';
 import Spc from '@shopworx/spc';
 import UserDashboard from '@shopworx/user-dashboard';
+import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import OrderManagement from '@shopworx/order-management';
 import ModelManagement from '@shopworx/model-management';
 import ManualInbound from '@shopworx/manual-inbound';
@@ -152,6 +153,12 @@ Vue.use(Spc, {
   i18n,
 });
 Vue.use(UserDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BottleneckMachineDashboard, {
   router,
   store,
   i18n,
