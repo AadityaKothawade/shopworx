@@ -436,7 +436,8 @@
     "productionStore": "Production Store",
     "productionDelux": "Production",
     "assemblyPlanInput": "Assembly Plan",
-    "cylinderBlockDashboard": "Cylinder Block Dashboard"
+    "cylinderBlockDashboard": "Cylinder Block Dashboard",
+    "bottleneckMachineDashboard": "Bottleneck Dashboard"
   },
   "account": {
     "account": "Account",
