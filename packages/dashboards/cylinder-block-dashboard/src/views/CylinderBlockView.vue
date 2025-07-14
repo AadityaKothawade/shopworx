@@ -1,7 +1,7 @@
 <template>
   <div style="height: calc(100% - 64px);">
     <portal to="dashboard-title">
-       Cylinder Block Hourly Production
+       Cylinder Block Production
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">

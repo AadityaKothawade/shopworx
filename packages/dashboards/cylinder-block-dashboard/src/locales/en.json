@@ -1,7 +1,7 @@
 {
   "cylinderblockdashboard": {
-    "title": "Cylinder Block Hourly Production",
-    "titlehour": "Cylinder Block Hourly Production",
+    "title": "Cylinder Block Production",
+    "titlehour": "Cylinder Block Production",
     "light": "Light",
     "dark": "Dark",
     "hour": "Hourly",
