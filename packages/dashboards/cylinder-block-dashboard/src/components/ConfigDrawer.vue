@@ -20,7 +20,7 @@
         <v-card-text>
           <theme />
           <!-- <LineFilter /> -->
-          <!-- <view-type class="mt-4" /> -->
+          <view-type class="mt-4" />
           <!-- <display-type class="mt-4" /> -->
           <!-- <group class="mt-4" /> -->
         </v-card-text>
@@ -31,7 +31,7 @@
 
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
-// import ViewType from './config/ViewType.vue';
+import ViewType from './config/ViewType.vue';
 // import DisplayType from './config/DisplayType.vue';
 import Theme from './config/Theme.vue';
 // import LineFilter from './config/LineFilter.vue';
@@ -40,7 +40,7 @@ import Theme from './config/Theme.vue';
 export default {
   name: 'ConfigDrawer',
   components: {
-    // ViewType,
+    ViewType,
     // DisplayType,
     Theme,
     // LineFilter,

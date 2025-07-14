@@ -51,11 +51,24 @@ export default {
     }
   },
   beforeDestroy() {
+    this.setSelectedView('');
     clearInterval(this.timeInterval);
   },
   watch: {
     selectedTheme(val) {
       this.$vuetify.theme.dark = (val === 'dark');
+    },
+    async selectedView() {
+      this.setLoading(true);
+      await this.getBusinessTime();
+      // await this.getMachines();
+      // await this.getDevices();
+      // await this.getMachineStatus();
+      // if (this.sseClient) {
+      //   this.sseClient.close();
+      // }
+      // this.sseInit();
+      this.setLoading(false);
     },
   },
   computed: {
@@ -64,12 +77,15 @@ export default {
       'selectedTheme',
       'currentTime',
       'themes',
+      'selectedView',
+      'views',
     ]),
   },
   methods: {
     ...mapMutations('cylinderblockdashboard', [
       'setLoading',
       'setSelectedTheme',
+      'setSelectedView',
     ]),
     ...mapActions('cylinderblockdashboard', [
       'getBusinessTime',
@@ -80,23 +96,30 @@ export default {
     async setQueryParams() {
       const { query } = this.$route;
       // Handle theme
-      let { theme } = query;
+      let { theme, view } = query;
       const isValidTheme = theme && this.themes.includes(theme);
+      const isValidView = view && this.views.includes(view);
       if (!isValidTheme) {
         theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       }
+      if (!isValidView) {
+        [view] = this.views;
+      }
+      view = localStorage.getItem('cylinder-block-dashboard') !== null || '' ? localStorage.getItem('cylinder-block-dashboard') : view;
       // Handle line and machines
       const { line, machines } = query;
       const payload = {
         theme,
         ...(line && { line }),
         ...(machines && { machines }),
+        view,
       };
       // Update URL and theme
       this.$router.replace({ query: payload }).catch(() => {});
       this.setSelectedTheme(theme);
       // Initialize store with URL parameters
       await this.initializeFromUrl({ line, machines });
+      this.setSelectedView(view);
     },
   },
 };

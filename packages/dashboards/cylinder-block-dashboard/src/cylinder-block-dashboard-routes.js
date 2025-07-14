@@ -1,15 +1,15 @@
 const routes = [
   {
     path: 'cylinder-block-dashboard',
-    component: () => import(/* webpackChunkName: "stellantis-paint-shop-jph-graph-dashboard" */ './views/Index.vue'),
+    component: () => import(/* webpackChunkName: "cylinder-block-dashboard" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {
         path: '',
         name: 'cylinderBlockDashboard',
-        component: () => import(/* webpackChunkName: "stellantis-paint-shop-jph-graph-dashboard" */ './views/CylinderBlockView.vue'),
+        component: () => import(/* webpackChunkName: "cylinder-block-dashboard" */ './views/CylinderBlockView.vue'),
       },
     ],
   },

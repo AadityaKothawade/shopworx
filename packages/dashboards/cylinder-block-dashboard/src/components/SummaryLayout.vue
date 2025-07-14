@@ -1,7 +1,6 @@
 <template>
   <div class='dashboard'>
-    <h1 v-if="!isTV && !isFullscreen">Cylinder Block Hourly Production {{ hour }}</h1>
-    <h1>{{ isTV }}</h1>
+    <h1>{{ displayType }}</h1>
     <div class="grid-container">
       <div class="first-row">
         <CylinderChartMinMax :theme="selectedTheme" class="chart-20" />
@@ -26,11 +25,16 @@ export default {
     ...mapState('cylinderblockdashboard', [
       'selectedTheme',
       'displayHour',
+      'selectedView',
+      'currentShift',
     ]),
     ...mapState('helper', ['isFullscreen', 'isTV']),
     ...mapGetters('cylinderblockdashboard', ['getJPHData']),
-    hour() {
-      return this.displayHour ? ` - ${this.displayHour}` : '';
+    displayType() {
+      if (this.selectedView === 'hour') {
+        return this.displayHour ? `${this.displayHour}` : '';
+      }
+      return this.currentShift ? `${this.currentShift}` : '';
     },
   },
   components: {

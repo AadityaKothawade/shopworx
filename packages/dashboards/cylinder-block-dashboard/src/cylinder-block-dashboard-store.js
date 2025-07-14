@@ -2,6 +2,11 @@
 import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
 
+const REPORTS = {
+  hour: 'hourlyliveshopfloor',
+  shift: 'shiftliveshopfloor',
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -38,6 +43,11 @@ export default ({
     minMachine: [],
     lastMachineName: '',
     currentHour: null,
+    selectedView: null,
+    views: [
+      'shift',
+      'hour',
+    ],
   },
   mutations: {
     setLoading: set('loading'),
@@ -74,7 +84,7 @@ export default ({
     setminMachine: set('minMachine'),
     setlastValue: set('lastValue'),
     setlastMachineName: set('lastMachineName'),
-
+    setSelectedView: set('selectedView'),
   },
   actions: {
     async getServerTime({ commit }) {
@@ -190,23 +200,42 @@ export default ({
     async fetchDashboardData({
       commit, state, rootState, dispatch,
     }) {
+      const {
+        currentDate,
+        currentHour,
+        selectedView,
+        currentShift,
+      } = state;
       const { activeSite } = rootState.user;
-      const { currentDate, currentHour } = state;
       // const year = Math.floor(currentDate / 10000);
       // const month = Math.floor((currentDate % 10000) / 100);
       // const monthStart = year * 10000 + month * 100 + 1;
       let rawData;
-      // TODO - remove default customer ID
-      const payload = {
-        siteid: activeSite || 36164,
-        dateVal: currentDate,
-        hourVal: currentHour,
-      };
+      // const payload = {
+      //   siteid: activeSite || 36164,
+      //   dateVal: currentDate,
+      //   hourVal: currentHour,
+      // };
+      // TODO - remove default Site ID
+      let payload = {};
+      if (selectedView === 'shift') {
+        payload = {
+          siteid: activeSite || 37174,
+          dateVal: currentDate,
+          shiftVal: currentShift,
+        };
+      } else if (selectedView === 'hour') {
+        payload = {
+          siteid: activeSite || 37174,
+          dateVal: currentDate,
+          hourVal: currentHour,
+        };
+      }
       try {
         const data = await dispatch(
           'report/executeReport',
           {
-            reportName: 'hourlyliveshopfloor',
+            reportName: REPORTS[selectedView],
             payload,
           },
           { root: true },
@@ -215,505 +244,6 @@ export default ({
         /* eslint-disable */
         if (reportData && reportData.machines && reportData.machines.length) {
           rawData = reportData;
-        } else {
-          // TODO - remove dummy data
-         rawData = {
-            machines: [
-              {
-                "machinecode": "BM-1-JMV-60",
-                "machinename": "BM-1-JMV-60",
-                "machinecell": "PLC3",
-                "eaid": "cc:82:7f:59:87:74_M1",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "BM-2-JMV-20",
-                "machinename": "BM-2-JMV-20",
-                "machinecell": "PLC3",
-                "eaid": "cc:82:7f:59:87:74_M2",
-                "runtime": 351230,
-                "performance": 150,
-                "quality": 100,
-                "updatedAt": 1752145283564,
-                "production": [
-                  {
-                    "planid": "100-6158",
-                    "partname": "SFG - CAIXA TERMICA LIKE IT- OUTER-INNER BODY",
-                    "color": "Red MB",
-                    "produced": 7,
-                    "timeTarget": 15
-                  },
-                  {
-                    "planid": "100-6158",
-                    "partname": "SFG - CAIXA TERMICA LIKE IT- OUTER-INNER BODY",
-                    "color": "Red MB",
-                    "produced": 7,
-                    "timeTarget": 15
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "BM-3-JMV-05",
-                "machinename": "BM-3-JMV-05",
-                "machinecell": "PLC3",
-                "eaid": "cc:82:7f:59:87:74_M3",
-                "runtime": 339524,
-                "performance": 100,
-                "quality": 100,
-                "updatedAt": 1752145302770,
-                "production": [
-                  {
-                    "planid": "100-6159",
-                    "partname": "Sfg- Termica Flor Do Sol Pequena Lid",
-                    "color": "White MB",
-                    "produced": 18,
-                    "timeTarget": 14
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-1-CLF-1200",
-                "machinename": "IM-1-CLF-1200",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M1",
-                "runtime": 155695,
-                "performance": 300,
-                "quality": 100,
-                "updatedAt": 1752145305958,
-                "production": [
-                  {
-                    "planid": "100-6165",
-                    "partname": "SFG - CADEIRA MODERNA",
-                    "color": "Black MB",
-                    "produced": 3,
-                    "timeTarget": 0
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-10-HT-530",
-                "machinename": "IM-10-HT-530",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M10",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 100,
-                "updatedAt": 1752145151718,
-                "production": [],
-                "downtimestart": 1752145200246,
-                "downsince": 1752143578544,
-                "downreason": "No reason",
-                "machinestatus": "DOWN"
-              },
-              {
-                "machinecode": "IM-11-OMG-350",
-                "machinename": "IM-11-OMG-350",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M11",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 100,
-                "updatedAt": 1752145144671,
-                "production": [],
-                "downtimestart": 1752145200246,
-                "downsince": 1752144972790,
-                "downreason": "No reason",
-                "machinestatus": "DOWN"
-              },
-              {
-                "machinecode": "IM-12-CLF-285",
-                "machinename": "IM-12-CLF-285",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M12",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-13-HT-250",
-                "machinename": "IM-13-HT-250",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M13",
-                "runtime": 151652,
-                "performance": 50,
-                "quality": 100,
-                "updatedAt": 1752145310428,
-                "production": [
-                  {
-                    "planid": "100-6128",
-                    "partname": "SFG - MARMITA QUADRADA MEDIA BOTTOM",
-                    "color": "Transparent",
-                    "produced": 3,
-                    "timeTarget": 10
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-14-CLF-275",
-                "machinename": "IM-14-CLF-275",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M14",
-                "runtime": 170683,
-                "performance": 0,
-                "quality": 100,
-                "updatedAt": 1752145334471,
-                "production": [
-                  {
-                    "planid": "100-6179",
-                    "partname": "SFG - BACIA OVAL COM TAMPA BOTTOM",
-                    "color": "Apple Green MB",
-                    "produced": 0,
-                    "timeTarget": 1
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-15-CLF-180",
-                "machinename": "IM-15-CLF-180",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M15",
-                "runtime": 132607,
-                "performance": 100,
-                "quality": 100,
-                "updatedAt": 1752145303870,
-                "production": [
-                  {
-                    "planid": "100-6207",
-                    "partname": "Sfg - Caixa Kwanza Pequena - Tampa",
-                    "color": "Orange MB",
-                    "produced": 10,
-                    "timeTarget": 16
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-16-CLF-180",
-                "machinename": "IM-16-CLF-180",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M16",
-                "runtime": 177604,
-                "performance": 100,
-                "quality": 100,
-                "updatedAt": 1752145327975,
-                "production": [
-                  {
-                    "planid": "100-6193",
-                    "partname": "Bandeja Novo",
-                    "color": "Apple Green MB",
-                    "produced": 3,
-                    "timeTarget": 1
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-17-WIND-180",
-                "machinename": "IM-17-WIND-180",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:f1_M1",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-18-HT-250",
-                "machinename": "IM-18-HT-250",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:f1_M2",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-19-HT-250",
-                "machinename": "IM-19-HT-250",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M3",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-2-CLF-1200",
-                "machinename": "IM-2-CLF-1200",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M2",
-                "runtime": 121069,
-                "performance": 200,
-                "quality": 100,
-                "updatedAt": 1752145324921,
-                "production": [
-                  {
-                    "planid": "100-6188",
-                    "partname": "Sfg- Mesa Moderna 60x90 - TOP",
-                    "color": "Royal Blue MB",
-                    "produced": 16,
-                    "timeTarget": 14
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-20-HT-360",
-                "machinename": "IM-20-HT-360",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M4",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-21-HT-360",
-                "machinename": "IM-21-HT-360",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M5",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-22-HT-250",
-                "machinename": "IM-22-HT-250",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M6",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-23-HT-250",
-                "machinename": "IM-23-HT-250",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M7",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-24-CLF-180",
-                "machinename": "IM-24-CLF-180",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M8",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-25-CLF-120",
-                "machinename": "IM-25-CLF-120",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M9",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-26-CLF-120",
-                "machinename": "IM-26-CLF-120",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M10",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-27-CLF-120",
-                "machinename": "IM-27-CLF-120",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M11",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-28-CLF-180",
-                "machinename": "IM-28-CLF-180",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M12",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-29-HT-120",
-                "machinename": "IM-29-HT-120",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M13",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-              {
-                "machinecode": "IM-3-OMG-775",
-                "machinename": "IM-3-OMG-775",
-                "machinecell": "Cell-1",
-                "eaid": "cc:82:7f:2b:f7:46_M3",
-                "runtime": 143562,
-                "performance": 200,
-                "quality": 100,
-                "updatedAt": 1752145324917,
-                "production": [
-                  {
-                    "planid": "100-6099",
-                    "partname": "CADEIRA BODA",
-                    "color": "Royal Blue MB",
-                    "produced": 2,
-                    "timeTarget": 0
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "UP"
-              },
-              {
-                "machinecode": "IM-30-HT-200",
-                "machinename": "IM-30-HT-200",
-                "machinecell": "Cell-2",
-                "eaid": "cc:82:7f:2b:f7:f1_M14",
-                "runtime": 0,
-                "performance": 0,
-                "quality": 0,
-                "updatedAt": 0,
-                "production": [
-                  {
-                    "planid": "100-6158",
-                    "partname": "SFG - CAIXA TERMICA LIKE IT- OUTER-INNER BODY",
-                    "color": "Red MB",
-                    "produced": 12,
-                    "timeTarget": 15
-                  }
-                ],
-                "downtimestart": "-",
-                "downsince": "-",
-                "downreason": "No reason",
-                "machinestatus": "NOPLAN"
-              },
-            ],
-            "records": 27
-          };
         }
         const machinename = [];
         const produced = [];
