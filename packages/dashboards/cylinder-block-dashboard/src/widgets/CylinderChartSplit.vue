@@ -1,0 +1,191 @@
+<template>
+  <div :class="['chart-container', themeClass]">
+    <highcharts ref="chartComponent" :options="getChartOptions()"></highcharts>
+  </div>
+</template>
+
+<script>
+import { mapGetters, mapState } from 'vuex';
+
+export default {
+  props: {
+    station: {
+      type: String,
+      required: false,
+    },
+    theme: {
+      type: String,
+      default: 'light',
+    },
+  },
+  data() {
+    return {
+      fontSizeMultiplier: Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2),
+    };
+  },
+  computed: {
+    ...mapState('cylinderblockdashboard', ['targetsValuessplit', 'machineValuessplit', 'actualValuessplit']),
+    ...mapGetters('cylinderblockdashboard', ['getJPHData', 'getShiftHours']),
+    themeClass() {
+      return this.theme === 'dark' ? 'dark-theme' : 'light-theme';
+    },
+    textColor() {
+      return this.theme === 'dark' ? 'white' : 'black';
+    },
+    chartData() {
+      return {
+        actual: this.actualValuessplit,
+        target: this.targetsValuessplit,
+      };
+    },
+    getMachines() {
+      return this.machineValuessplit;
+    },
+  },
+  watch: {
+    chartData: {
+      handler(newData) {
+        if (newData) {
+          this.updateChart(newData);
+        }
+      },
+      deep: true,
+    },
+  },
+  mounted() {
+    window.addEventListener('resize', this.resizeChart);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeChart);
+  },
+  methods: {
+    updateChart(newData) {
+      if (this.$refs.chartComponent?.chart) {
+        const { chart } = this.$refs.chartComponent;
+        chart.series[0].setData(newData.actual.length ? newData.actual : [null], false);
+        chart.series[1].setData(newData.target.length ? newData.target : [null], true);
+        chart.reflow();
+      }
+    },
+    resizeChart() {
+      this.fontSizeMultiplier = Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2);
+      this.$nextTick(() => {
+        if (this.$refs.chartComponent?.chart) {
+          this.$refs.chartComponent.chart.reflow();
+        }
+      });
+    },
+    getChartOptions() {
+      return {
+        chart: {
+          type: 'column',
+          style: {
+            fontFamily: 'Poppins, sans-serif',
+          },
+          backgroundColor: this.theme === 'dark' ? '#0a1931' : '#ffffff',
+          events: {
+            load: function onChartLoad() {
+              this.chartInstance = this;
+            },
+          },
+        },
+        title: {
+          text: '',
+          style: { color: this.textColor, fontSize: `${1.6 * this.fontSizeMultiplier}vw` },
+        },
+        xAxis: {
+          categories: this.getMachines,
+          labels: { rotation: -40, style: { color: this.textColor, fontSize: `${1.7 * this.fontSizeMultiplier}vw`, textAlign: 'right' } },
+        },
+        yAxis: {
+          title: { text: 'Production Count', style: { color: this.textColor, fontSize: `${1.4 * this.fontSizeMultiplier}vw` } },
+          labels: { style: { color: this.textColor, fontSize: `${1.5 * this.fontSizeMultiplier}vw` } },
+          gridLineColor: 'transparent',
+          min: 0,
+          max: Math.max(...this.chartData.actual, ...this.chartData.target, 15),
+          // tickInterval: 5,
+          endOnTick: true,
+          showLastLabel: true,
+        },
+        legend: {
+          itemStyle: { color: this.textColor, fontSize: `${0.9 * this.fontSizeMultiplier}vw` },
+          floating: false,
+        },
+        series: [
+          {
+            name: 'Actual JPH (>= Target)',
+            grouping: false,
+            type: 'column',
+            data: this.chartData.actual.length
+              ? this.chartData.actual.map((value, index) => (value >= this.chartData.target[index] ? { y: value, color: '#28a745' } : { y: null })) : Array(this.getMachines.length).fill({ y: null }),
+            color: '#28a745',
+            dataLabels: {
+              enabled: true,
+              format: '{y}',
+              verticalAlign: 'bottom',
+              inside: true,
+              style: {
+                fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
+                fontWeight: 'bold',
+                color: this.textColor,
+              },
+            },
+          },
+          {
+            name: 'Actual JPH (< Target)',
+            grouping: false,
+            type: 'column',
+            data: this.chartData.actual.length
+              ? this.chartData.actual.map((value, index) => (value < this.chartData.target[index] ? { y: value, color: '#ff3d00' } : { y: null })) : Array(this.getMachines.length).fill({ y: null }),
+            color: '#ff3d00',
+            dataLabels: {
+              enabled: true,
+              format: '{y}',
+              verticalAlign: 'bottom',
+              inside: true,
+              style: {
+                fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
+                fontWeight: 'bold',
+                color: this.textColor,
+              },
+            },
+          },
+          {
+            name: 'Target JPH',
+            type: 'line',
+            data: this.chartData.target.length
+              ? this.chartData.target
+              : Array(this.getMachines.length).fill(null),
+            color: '#ffc107',
+            lineWidth: 3,
+            marker: {
+              enabled: true,
+              symbol: 'circle',
+              radius: 5,
+              fillColor: '#ffc107',
+            },
+            dataLabels: {
+              enabled: true,
+              format: '{y}',
+              style: {
+                fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
+                fontWeight: 'bold',
+                color: '#6c757d',
+                textOutline: 'none',
+              },
+            },
+          },
+        ],
+      };
+    },
+  },
+};
+</script>
+
+<style scoped>
+  .chart-container {
+    height: 100%;
+    width: 100%;
+    display: grid;
+  }
+</style>

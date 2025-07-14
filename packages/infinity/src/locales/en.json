@@ -435,7 +435,8 @@
     "etchingMachine": "Etching Machine",
     "productionStore": "Production Store",
     "productionDelux": "Production",
-    "assemblyPlanInput": "Assembly Plan"
+    "assemblyPlanInput": "Assembly Plan",
+    "cylinderBlockDashboard": "Cylinder Block Dashboard"
   },
   "account": {
     "account": "Account",

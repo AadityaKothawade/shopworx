@@ -503,7 +503,6 @@ export default {
         this.plan.activecavity = 1;
         this.plan.machinedetails = [];
         this.selectedMatrix.forEach((part) => {
-          debugger;
           const {
             machinename,
             stdcycletime,

@@ -89,7 +89,8 @@
     "tacoQualityDashboard": "Quality Dashboard",
     "tacoOfficeTvDashboard": "Office TV Dashboard",
     "flowDashboard": "Flow Dashboard",
-    "tacoProductionDashboard": "Production Dashboard"
+    "tacoProductionDashboard": "Production Dashboard",
+    "cylinderBlockDashboard": "Cylinder Block Dashboard"
   },
   "snackbar": {
     "close": "Close",
