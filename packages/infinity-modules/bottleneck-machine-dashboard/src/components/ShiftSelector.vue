@@ -110,13 +110,13 @@ export default {
     this.getDashboardData();
   },
   computed: {
-    ...mapState('bottleneckMachine', [
+    ...mapState('bottleneckMachineDashboard', [
       'thisShift',
       'thisDate',
       'currentShift',
       'currentDate',
     ]),
-    ...mapGetters('bottleneckMachine', ['shiftList']),
+    ...mapGetters('bottleneckMachineDashboard', ['shiftList']),
     ...mapGetters('helper', ['locale']),
     shifts() {
       let shifts = [...this.shiftList];
@@ -135,13 +135,13 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('bottleneckMachine', [
+    ...mapMutations('bottleneckMachineDashboard', [
       'setThisShift',
       'setThisDate',
       'setPreviousShift',
       'setPreviousDate',
     ]),
-    ...mapActions('bottleneckMachine', ['getDashboardData']),
+    ...mapActions('bottleneckMachineDashboard', ['getDashboardData']),
     formattedDate(date) {
       const year = date.substring(0, 4);
       const month = date.substring(6, 4);

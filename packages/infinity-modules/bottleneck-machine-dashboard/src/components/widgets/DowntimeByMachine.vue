@@ -32,7 +32,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('bottleneckMachine', [
+    ...mapState('bottleneckMachineDashboard', [
       'loading',
       'downtimeByMachine',
     ]),
@@ -94,7 +94,7 @@ export default {
     downtimeByMachine(val) {
       this.downtimeByMachineOptions = this.setOptions(val);
     },
-   
+
     isDark() {
       // this.downtimeByMachineOptions = this.setOptions(this.downtimeByMachine);
       this.downtimeByReasonOptions = this.setOptions(this.downtimeByReason);

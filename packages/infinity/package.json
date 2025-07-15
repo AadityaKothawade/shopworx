@@ -62,7 +62,7 @@
 		"@shopworx/traceability-taco": "^4.6.17",
 		"@shopworx/ui-components": "^4.6.17",
 		"@shopworx/user-dashboard": "^4.6.17",
-        "@shopworx/bottleneck-machine-dashboard": "^4.6.17",
+    "@shopworx/bottleneck-machine-dashboard": "^4.6.17",
 		"ag-grid-community": "^25.0.1",
 		"ag-grid-enterprise": "^25.0.1",
 		"ag-grid-vue": "^25.0.0",

@@ -17,7 +17,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('bottleneckMachine', store);
+    options.store.registerModule('bottleneckMachineDashboard', store);
     loadLocaleMessages(options.i18n);
   },
 };

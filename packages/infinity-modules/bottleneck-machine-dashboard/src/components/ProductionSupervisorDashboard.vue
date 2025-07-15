@@ -61,7 +61,7 @@ export default {
     this.fetching = false;
   },
   computed: {
-    ...mapState('bottleneckMachine', [
+    ...mapState('bottleneckMachineDashboard', [
       'currentDate',
       'lastRefreshedAt',
       'loading',
@@ -69,10 +69,10 @@ export default {
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
-    ...mapGetters('bottleneckMachine', ['shiftList']),
+    ...mapGetters('bottleneckMachineDashboard', ['shiftList']),
   },
   methods: {
-    ...mapActions('bottleneckMachine', [
+    ...mapActions('bottleneckMachineDashboard', [
       'getBusinessTime',
       'getShifts',
       'getMachines',
