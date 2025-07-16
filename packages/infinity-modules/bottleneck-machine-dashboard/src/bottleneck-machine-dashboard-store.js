@@ -113,25 +113,24 @@ export default ({
       );
       if (data) {
         const { chartOptions } = JSON.parse(data);
-        // console.log('=========================>', chartOptions);
         commit('setDowntimeByMachine', chartOptions);
       } else {
         commit('setDowntimeByMachine', null);
       }
     },
-    getGetCycleTime: async ({
-      commit,
-      dispatch,
-      state,
-      rootState,
-    }) => {
+    getGetCycleTime: async (
+      {
+        commit, dispatch, state, rootState,
+      },
+    ) => {
       const { activeSite } = rootState.user;
       const { thisDate, thisShift } = state;
       const date = parseInt(thisDate.replace(/-/g, ''), 10);
+
       const data = await dispatch(
         'report/executeReport',
         {
-          reportName: 'shiftdowntimebymachine',
+          reportName: 'shiftliveshopfloor',
           payload: {
             siteid: activeSite,
             dateVal: date,
@@ -140,15 +139,71 @@ export default ({
         },
         { root: true },
       );
+
       if (data) {
-        const { chartOptions } = JSON.parse(data);
-        // console.log('==========cycletime===============>', chartOptions);
+        const rowData = JSON.parse(data);
+        const sortedMachines = rowData.machines
+          .map((m) => ({
+            name: m.machinename,
+            runtime: +(m.runtime / 60000).toFixed(2),
+          }))
+          .filter((m) => m.runtime > 0)
+          .sort((a, b) => b.runtime - a.runtime);
+
+        const categories = sortedMachines.map((m) => m.name);
+        const runtimeInMinutes = sortedMachines.map((m) => m.runtime);
+
+        const chartOptions = {
+          title: {
+            text: 'Cycletime By Machine',
+            style: { color: '#333333' },
+          },
+          chart: { type: 'column' },
+          tooltip: { shared: true },
+          yAxis: [
+            {
+              title: { text: 'Cycletime  (in mins)' },
+            },
+            {
+              title: { text: '' },
+              minPadding: 0,
+              maxPadding: 0,
+              max: 100,
+              min: 0,
+              opposite: true,
+              labels: { format: '{value}%' },
+            },
+          ],
+          xAxis: {
+            categories,
+            crosshair: true,
+            labels: { style: { color: '#666666' } },
+          },
+          series: [
+            {
+              type: 'pareto',
+              showInLegend: false,
+              name: 'Pareto',
+              yAxis: 1,
+              zIndex: 10,
+              baseSeries: 1,
+              tooltip: { valueDecimals: 2, valueSuffix: '%' },
+            },
+            {
+              name: 'Cycletime  (in mins)',
+              type: 'column',
+              showInLegend: false,
+              zIndex: 2,
+              data: runtimeInMinutes,
+            },
+          ],
+        };
+
         commit('setCycleTimeAnalysis', chartOptions);
       } else {
         commit('setCycleTimeAnalysis', null);
       }
     },
-
   },
   getters: {
     shiftList: ({ shifts }) => {
