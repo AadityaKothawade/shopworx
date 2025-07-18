@@ -41,7 +41,16 @@ export default {
   methods: {
     ...mapMutations('cylinderblockdashboard', ['setSelectedView']),
     async setView(view) {
-      localStorage.setItem('cylinder-block-dashboard', view);
+      let storageData = localStorage.getItem('cylinder-block-dashboard');
+      if (storageData !== null && storageData !== '') {
+        storageData = {
+          ...JSON.parse(storageData),
+          view,
+        };
+      } else {
+        storageData = { view };
+      }
+      localStorage.setItem('cylinder-block-dashboard', JSON.stringify(storageData));
       const query = {
         ...this.queries,
         view,

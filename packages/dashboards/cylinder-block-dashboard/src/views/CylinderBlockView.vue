@@ -1,7 +1,7 @@
 <template>
   <div style="height: calc(100% - 64px);">
     <portal to="dashboard-title">
-       Cylinder Block Production
+      {{ dashboardTitle }}
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
@@ -65,7 +65,11 @@ export default {
       'currentShift',
       'currentTime',
       'title',
+      'selectedCell',
     ]),
+    dashboardTitle() {
+      return this.selectedCell ? `${this.selectedCell} - Dashboard` : 'Production Dashboard';
+    },
     logoName() {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`

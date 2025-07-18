@@ -23,6 +23,7 @@
           <view-type class="mt-4" />
           <!-- <display-type class="mt-4" /> -->
           <!-- <group class="mt-4" /> -->
+          <cell-wise-filter class="mt-4" />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -36,6 +37,7 @@ import ViewType from './config/ViewType.vue';
 import Theme from './config/Theme.vue';
 // import LineFilter from './config/LineFilter.vue';
 // import Group from './config/Group.vue';
+import CellWiseFilter from './config/CellWiseFilter.vue';
 
 export default {
   name: 'ConfigDrawer',
@@ -45,6 +47,7 @@ export default {
     Theme,
     // LineFilter,
     // Group,
+    CellWiseFilter,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),

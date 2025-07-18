@@ -48,6 +48,8 @@ export default ({
       'shift',
       'hour',
     ],
+    cells: [],
+    selectedCell: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -85,6 +87,8 @@ export default ({
     setlastValue: set('lastValue'),
     setlastMachineName: set('lastMachineName'),
     setSelectedView: set('selectedView'),
+    setMachineCell: set('cells'),
+    setSelectedCell: set('selectedCell'),
   },
   actions: {
     async getServerTime({ commit }) {
@@ -108,6 +112,24 @@ export default ({
       }
       return false;
     },
+    async fetchMachines({ commit, dispatch }) {
+      const records = await dispatch('element/getRecords', {
+        elementName: 'machine',
+      }, { root: true });
+
+      if (records?.length) {
+        const cells = [];
+        records.forEach((ele) => {
+          const isThere = cells.includes(ele.machinecell);
+          if (!isThere) {
+            cells.push(ele.machinecell);
+          }
+        });
+        commit('setMachineCell', cells);
+        return true;
+      }
+      return false;
+    },
     async getBusinessTime({ commit, dispatch }) {
       const serverTime = await dispatch('getServerTime');
       if (serverTime) {
@@ -123,52 +145,59 @@ export default ({
       return false;
     },
 
-    getMachinesForSelectedLine: ({ commit, state }, line) => {
-      try {
-        const { machineRecords } = state;
-        const selectedLine = line || state.line;
+    // getMachinesForSelectedLine: ({ commit, state }, line) => {
+    //   try {
+    //     const { machineRecords } = state;
+    //     const selectedLine = line || state.line;
 
-        if (!selectedLine || !machineRecords.length) {
-          console.warn('No line selected or no machine records available');
-          return false;
-        }
+    //     if (!selectedLine || !machineRecords.length) {
+    //       console.warn('No line selected or no machine records available');
+    //       return false;
+    //     }
 
-        // Get unique masterlines, filtering out null/undefined values
-        const masterlineSet = new Set(
-          machineRecords.map((rec) => rec.linename).filter(Boolean),
-        );
+    //     // Get unique masterlines, filtering out null/undefined values
+    //     const masterlineSet = new Set(
+    //       machineRecords.map((rec) => rec.linename).filter(Boolean),
+    //     );
 
-        // Collect machines that match either:
-        // 1. Direct line match
-        // 2. Masterline match when line is a masterline
-        const machines = machineRecords
-          .filter((rec) => (
-            rec.linename === selectedLine
-              || (masterlineSet.has(selectedLine) && rec.linename === selectedLine)
-          ))
-          .map((rec) => ({
-            name: rec.machinecode,
-            isproduction: rec.isproduction || false,
-          }));
+    //     // Collect machines that match either:
+    //     // 1. Direct line match
+    //     // 2. Masterline match when line is a masterline
+    //     const machines = machineRecords
+    //       .filter((rec) => (
+    //         rec.linename === selectedLine
+    //           || (masterlineSet.has(selectedLine) && rec.linename === selectedLine)
+    //       ))
+    //       .map((rec) => ({
+    //         name: rec.machinecode,
+    //         isproduction: rec.isproduction || false,
+    //       }));
 
-        // Set machines in state
-        commit('setMachines', machines.map((m) => m.name));
+    //     // Set machines in state
+    //     commit('setMachines', machines.map((m) => m.name));
+    //     const cells = [];
+    //     machineRecords.forEach((ele) => {
+    //       const isThere = cells.includes(ele.machinecell);
+    //       if (!isThere) {
+    //         cells.push(ele.machinecell);
+    //       }
+    //     });
+    //     commit('setMachineCell', cells);
+    //     // Set default selected machines (those with isproduction=true)
+    //     const defaultSelectedMachines = machines
+    //       .filter((m) => m.isproduction)
+    //       .map((m) => m.name)
+    //       .slice(0, 4); // Limit to max 4 machines
 
-        // Set default selected machines (those with isproduction=true)
-        const defaultSelectedMachines = machines
-          .filter((m) => m.isproduction)
-          .map((m) => m.name)
-          .slice(0, 4); // Limit to max 4 machines
-
-        if (defaultSelectedMachines.length > 0) {
-          commit('setSelectedMachines', defaultSelectedMachines);
-        }
-        return true;
-      } catch (error) {
-        console.error('Error getting machines for line:', error);
-        return false;
-      }
-    },
+    //     if (defaultSelectedMachines.length > 0) {
+    //       commit('setSelectedMachines', defaultSelectedMachines);
+    //     }
+    //     return true;
+    //   } catch (error) {
+    //     console.error('Error getting machines for line:', error);
+    //     return false;
+    //   }
+    // },
 
     displayHourList: ({ commit }, startTime) => {
       if (startTime) {
@@ -205,12 +234,13 @@ export default ({
         currentHour,
         selectedView,
         currentShift,
+        selectedCell,
       } = state;
       const { activeSite } = rootState.user;
       // const year = Math.floor(currentDate / 10000);
       // const month = Math.floor((currentDate % 10000) / 100);
       // const monthStart = year * 10000 + month * 100 + 1;
-      let rawData;
+      const rawData = {};
       // const payload = {
       //   siteid: activeSite || 36164,
       //   dateVal: currentDate,
@@ -243,7 +273,7 @@ export default ({
         const reportData = JSON.parse(data);
         /* eslint-disable */
         if (reportData && reportData.machines && reportData.machines.length) {
-          rawData = reportData;
+          rawData.machines = reportData.machines.filter((item) => item.machinecell === selectedCell);
         }
         const machinename = [];
         const produced = [];
@@ -266,21 +296,21 @@ export default ({
             });
           }
 
-          machinename.push(machine.machinename || '');
+          machinename.push(machine.machinecode || '');
           produced.push(totalProduced);
           timeTarget.push(totalTimeTarget);
 
           if (totalProduced > maxVal) {
             maxVal = totalProduced;
-            maxValMachis = [machine.machinename];
+            maxValMachis = [machine.machinecode];
           } else if (totalProduced === maxVal) {
-            maxValMachis.push(machine.machinename);
+            maxValMachis.push(machine.machinecode);
           }
           if (totalProduced < minVal) {
             minVal = totalProduced;
-            minValMachis = [machine.machinename];
+            minValMachis = [machine.machinecode];
           } else if (totalProduced === minVal) {
-            minValMachis.push(machine.machinename);
+            minValMachis.push(machine.machinecode);
           }
         });
         // Step 3: Split into two groups: 12 and 15
@@ -327,16 +357,16 @@ export default ({
         commit('setError', error.message);
       }
     },
-    initializeFromUrl: ({ commit, dispatch }, { line, machines }) => {
-      if (line) {
-        commit('setLine', line);
-        if (machines) {
-          commit('setSelectedMachines', machines.split(','));
-        }
-        return dispatch('getMachinesForSelectedLine', line);
-      }
-      return Promise.resolve();
-    },
+    // initializeFromUrl: ({ commit, dispatch }, { line, machines }) => {
+    //   if (line) {
+    //     commit('setLine', line);
+    //     if (machines) {
+    //       commit('setSelectedMachines', machines.split(','));
+    //     }
+    //     return dispatch('getMachinesForSelectedLine', line);
+    //   }
+    //   return Promise.resolve();
+    // },
   },
   getters: {
     getJPHData: (state, getters) => (station) => {

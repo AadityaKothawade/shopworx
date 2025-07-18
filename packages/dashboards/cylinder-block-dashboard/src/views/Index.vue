@@ -34,6 +34,7 @@ export default {
       // Fetch initial data
       await this.getShifts();
       await this.getBusinessTime();
+      await this.fetchMachines();
       // Set up time interval
       this.serverTime = this.currentTime;
       this.timeInterval = setInterval(async () => {
@@ -79,6 +80,7 @@ export default {
       'themes',
       'selectedView',
       'views',
+      'cells',
     ]),
   },
   methods: {
@@ -86,40 +88,47 @@ export default {
       'setLoading',
       'setSelectedTheme',
       'setSelectedView',
+      'setSelectedCell',
     ]),
     ...mapActions('cylinderblockdashboard', [
       'getBusinessTime',
       'getShifts',
-      'getMachinesForSelectedLine',
-      'initializeFromUrl',
+      'fetchMachines',
+      // 'initializeFromUrl',
     ]),
     async setQueryParams() {
       const { query } = this.$route;
       // Handle theme
-      let { theme, view } = query;
+      let { theme, view, cell } = query;
       const isValidTheme = theme && this.themes.includes(theme);
       const isValidView = view && this.views.includes(view);
+      const isValidCell = cell && this.cells.includes(cell);
       if (!isValidTheme) {
         theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       }
       if (!isValidView) {
         [view] = this.views;
       }
-      view = localStorage.getItem('cylinder-block-dashboard') !== null || '' ? localStorage.getItem('cylinder-block-dashboard') : view;
+
+      if (!isValidCell) {
+        [cell] = this.cells; // Reset cell if not valid
+      }
       // Handle line and machines
-      const { line, machines } = query;
+      // const { line, machines, } = query;
       const payload = {
         theme,
-        ...(line && { line }),
-        ...(machines && { machines }),
+        // ...(line && { line }),
+        // ...(machines && { machines }),
         view,
+        cell,
       };
       // Update URL and theme
       this.$router.replace({ query: payload }).catch(() => {});
       this.setSelectedTheme(theme);
       // Initialize store with URL parameters
-      await this.initializeFromUrl({ line, machines });
+      // await this.initializeFromUrl({ line, machines });
       this.setSelectedView(view);
+      this.setSelectedCell(cell || null);
     },
   },
 };
