@@ -1,5 +1,4 @@
 import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.helper';
-import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
@@ -67,22 +66,11 @@ export default ({
       return false;
     },
 
-    getAvailableTime: async ({ state, getters }) => {
-      const now = new Date().getTime();
-      const { thisShift } = state;
-      const shiftStartTime = getters.getShiftStart(thisShift);
-      const { data } = await HourService.getNonWorkingTime(shiftStartTime, now);
-      if (data) {
-        return now - shiftStartTime - data.results;
-      }
-      return now - shiftStartTime;
-    },
-
     getDashboardData: async ({ commit, dispatch }) => {
       commit('setLoading', true);
       // await dispatch('getShiftAvailableTime');
       await Promise.all([
-        dispatch('getThisShfitSummary'),
+        // dispatch('getThisShfitSummary'),
         dispatch('getDowntimeByMachine'),
         dispatch('getGetCycleTime'),
       ]);
@@ -163,9 +151,11 @@ export default ({
           yAxis: [
             {
               title: { text: 'Cycletime  (in mins)' },
+              gridLineWidth: 0,
             },
             {
-              title: { text: '' },
+              title: { text: 'Contribution %' },
+              gridLineWidth: 0,
               minPadding: 0,
               maxPadding: 0,
               max: 100,
@@ -177,6 +167,7 @@ export default ({
           xAxis: {
             categories,
             crosshair: true,
+            gridLineWidth: 0,
             labels: { style: { color: '#666666' } },
           },
           series: [
@@ -184,6 +175,7 @@ export default ({
               type: 'pareto',
               showInLegend: false,
               name: 'Pareto',
+              color: '#063d90',
               yAxis: 1,
               zIndex: 10,
               baseSeries: 1,
@@ -192,6 +184,7 @@ export default ({
             {
               name: 'Cycletime  (in mins)',
               type: 'column',
+              color: '#7cb5ec',
               showInLegend: false,
               zIndex: 2,
               data: runtimeInMinutes,

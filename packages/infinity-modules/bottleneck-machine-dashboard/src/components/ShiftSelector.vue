@@ -151,17 +151,17 @@ export default {
     setFilters() {
       this.setThisDate(this.date);
       this.setThisShift(this.shift);
-      const currentIndex = this.shiftList.findIndex((s) => s === this.shift);
-      if (currentIndex === 0) {
-        const newDate = new Date(this.date);
-        newDate.setDate(newDate.getDate() - 1);
-        const newShift = this.shiftList[this.shiftList.length - 1];
-        this.setPreviousDate(newDate.toISOString().substr(0, 10));
-        this.setPreviousShift(newShift);
-      } else {
-        this.setPreviousDate(this.date);
-        this.setPreviousShift(this.shiftList[currentIndex - 1]);
-      }
+      // const currentIndex = this.shiftList.findIndex((s) => s === this.shift);
+      // if (currentIndex === 0) {
+      //   const newDate = new Date(this.date);
+      //   newDate.setDate(newDate.getDate() - 1);
+      //   const newShift = this.shiftList[this.shiftList.length - 1];
+      //   this.setPreviousDate(newDate.toISOString().substr(0, 10));
+      //   this.setPreviousShift(newShift);
+      // } else {
+      //   this.setPreviousDate(this.date);
+      //   this.setPreviousShift(this.shiftList[currentIndex - 1]);
+      // }
     },
     apply() {
       this.setFilters();

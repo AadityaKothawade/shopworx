@@ -163,13 +163,13 @@ export default {
             data: this.chartData.target.length
               ? this.chartData.target
               : Array(this.getMachines.length).fill(null),
-            color: '#ffc107',
+            color: this.theme === 'dark' ? '#fff' : '#000',
             lineWidth: 3,
             marker: {
               enabled: true,
               symbol: 'circle',
               radius: 5,
-              fillColor: '#ffc107',
+              fillColor: this.theme === 'dark' ? '#fff' : '#000',
             },
             dataLabels: {
               enabled: true,

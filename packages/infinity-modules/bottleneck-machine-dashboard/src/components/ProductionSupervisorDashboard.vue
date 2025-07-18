@@ -38,7 +38,7 @@ import DowntimeByMachine from './widgets/DowntimeByMachine.vue';
 import CycleTimeAnalysis from './widgets/CycleTimeAnalysis.vue';
 
 export default {
-  name: 'ProductionSupervisorDashboard',
+  name: 'ProductionDetails',
   components: {
     ShiftSelector,
     DowntimeByMachine,
@@ -54,9 +54,9 @@ export default {
     await this.getBusinessTime();
     await Promise.all([
       this.getShifts(),
-      this.getMachines(),
-      this.fetchMachines(),
-      this.getOperators(),
+      // this.getMachines(),
+      // this.fetchMachines(),
+      // this.getOperators(),
     ]);
     this.fetching = false;
   },
@@ -75,11 +75,11 @@ export default {
     ...mapActions('bottleneckMachineDashboard', [
       'getBusinessTime',
       'getShifts',
-      'getMachines',
-      'fetchMachines',
-      'getOperators',
-      'getRejectionReasons',
-      'getDowntimeReasons',
+      // 'getMachines',
+      // 'fetchMachines',
+      // 'getOperators',
+      // 'getRejectionReasons',
+      // 'getDowntimeReasons',
       'getDashboardData',
     ]),
   },

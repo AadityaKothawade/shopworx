@@ -66,9 +66,12 @@ export default {
       'currentTime',
       'title',
       'selectedCell',
+      'selectedView',
     ]),
     dashboardTitle() {
-      return this.selectedCell ? `${this.selectedCell} - Dashboard` : 'Production Dashboard';
+      const label = this.selectedView && this.selectedView === 'shift'
+        ? 'Cumulative Part Count Dashboard' : 'JPH Dashboard';
+      return this.selectedCell ? `${this.selectedCell} - ${label}` : 'Production Dashboard';
     },
     logoName() {
       return this.$vuetify.theme.dark

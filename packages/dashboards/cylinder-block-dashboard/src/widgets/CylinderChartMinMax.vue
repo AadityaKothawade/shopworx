@@ -87,7 +87,7 @@ export default {
           style: {
             fontFamily: 'Poppins, sans-serif',
           },
-          backgroundColor: this.theme === 'dark' ? '#0a1931' : '#ffffff',
+          backgroundColor: this.theme === 'dark' ? '#0a1931' : '#fff',
           events: {
             load: function onChartLoad() {
               this.chartInstance = this;
@@ -184,11 +184,11 @@ export default {
                   .join('');
 
                 return `
-          <div style="text-align:center;">
-            <div style="font-weight:bold; font-size:${2.2 * fontSize}vw">${this.y}</div>
-            ${nameHtml}
-          </div>
-        `;
+                  <div style="text-align:center;">
+                    <div style="font-weight:bold; font-size:${2.2 * fontSize}vw">${this.y}</div>
+                    ${nameHtml}
+                  </div>
+                `;
               },
               verticalAlign: 'top',
               y: -70,

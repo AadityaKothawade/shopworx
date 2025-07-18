@@ -71,10 +71,18 @@ export default {
       const opt = { ...options };
       opt.title.style = {};
       opt.title.text = 'Cycle Time Analysis';
-      opt.title.style.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.title.style = {
+        color: this.isDark ? '#FFFFFF' : '#333333',
+        fontSize: '1.5rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
       opt.yAxis = options.yAxis.map((axis) => {
         const labels = {
-          style: { color: this.isDark ? '#FFFFFF' : '#666666' },
+          style: {
+            color: this.isDark ? '#FFFFFF' : '#666666',
+            fontSize: '1.2rem',
+            fontFamily: 'Poppins, sans-serif',
+          },
         };
         if (axis.labels) {
           return { ...axis, labels: { ...axis.labels, ...labels } };
@@ -84,9 +92,23 @@ export default {
           labels,
         };
       });
+      opt.yAxis[0].title.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
+      opt.yAxis[1].title.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
       opt.xAxis.labels = {};
       opt.xAxis.labels.style = {};
-      opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#666666';
+      opt.xAxis.labels.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
       return opt;
     },
   },

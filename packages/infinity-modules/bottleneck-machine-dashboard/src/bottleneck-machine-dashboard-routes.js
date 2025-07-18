@@ -4,7 +4,7 @@ const routes = [
     name: 'bottleneckMachineDashboard',
     component: () => import(/* webpackChunkName: "bottleneck-machine-dashboard" */ './views/UserDashboard.vue'),
     meta: {
-      permissionRequired: true,
+      permissionRequired: false,
     },
   },
 ];

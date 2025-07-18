@@ -299,14 +299,13 @@ export default ({
           machinename.push(machine.machinecode || '');
           produced.push(totalProduced);
           timeTarget.push(totalTimeTarget);
-
           if (totalProduced > maxVal) {
             maxVal = totalProduced;
             maxValMachis = [machine.machinecode];
           } else if (totalProduced === maxVal) {
             maxValMachis.push(machine.machinecode);
           }
-          if (totalProduced < minVal) {
+          if (totalProduced > 0 && totalProduced < minVal) {
             minVal = totalProduced;
             minValMachis = [machine.machinecode];
           } else if (totalProduced === minVal) {

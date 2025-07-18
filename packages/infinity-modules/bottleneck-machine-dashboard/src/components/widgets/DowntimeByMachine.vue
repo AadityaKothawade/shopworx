@@ -1,10 +1,6 @@
-<!-- eslint-disable -->
 <template>
   <v-container fluid class="pa-0">
     <v-card flat>
-      <!-- <v-card-title primary-title>
-        {{ $t('shiftOee') }}
-      </v-card-title> -->
       <v-card-text class="text-center">
         <v-row no-gutters>
           <v-col cols="12">
@@ -16,7 +12,6 @@
   </v-container>
 </template>
 
- <!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -71,22 +66,51 @@ export default {
       const opt = { ...options };
       opt.title.style = {};
       opt.title.text = 'Downtime By Machine';
-      opt.title.style.color = this.isDark ? '#FFFFFF' : '#333333';
+      opt.title.style = {
+        color: this.isDark ? '#FFFFFF' : '#333333',
+        fontSize: '1.5rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
       opt.yAxis = options.yAxis.map((axis) => {
         const labels = {
-          style: { color: this.isDark ? '#FFFFFF' : '#666666' },
+          style: {
+            color: this.isDark ? '#FFFFFF' : '#666666',
+            fontSize: '1.2rem',
+            fontFamily: 'Poppins, sans-serif',
+          },
         };
         if (axis.labels) {
-          return { ...axis, labels: { ...axis.labels, ...labels } };
+          return { ...axis, labels: { ...axis.labels, ...labels }, gridLineWidth: 0 };
         }
         return {
           ...axis,
           labels,
+          gridLineWidth: 0,
         };
       });
+      opt.yAxis[0].title.text = 'Downtime (in mins)';
+      opt.yAxis[0].gridLineWidth = 0;
+      opt.yAxis[0].title.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
+      opt.yAxis[1].title.text = 'Contribution %';
+      opt.yAxis[0].gridLineWidth = 0;
+      opt.yAxis[1].title.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
       opt.xAxis.labels = {};
       opt.xAxis.labels.style = {};
-      opt.xAxis.labels.style.color = this.isDark ? '#FFFFFF' : '#666666';
+      opt.xAxis.labels.style = {
+        color: this.isDark ? '#FFFFFF' : '#666666',
+        fontSize: '1.2rem',
+        fontFamily: 'Poppins, sans-serif',
+      };
+      opt.series[0].color = '#063d90';
+      opt.series[1].color = '#7cb5ec';
       return opt;
     },
   },
@@ -96,7 +120,6 @@ export default {
     },
 
     isDark() {
-      // this.downtimeByMachineOptions = this.setOptions(this.downtimeByMachine);
       this.downtimeByReasonOptions = this.setOptions(this.downtimeByReason);
     },
   },
