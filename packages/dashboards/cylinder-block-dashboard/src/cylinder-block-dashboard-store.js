@@ -288,17 +288,23 @@ export default ({
         sortedMachines.forEach(machine => {
           let totalProduced = 0;
           let totalTimeTarget = 0;
+          let runningTarget = 0;
 
           if (Array.isArray(machine.production)) {
             machine.production.forEach(item => {
               totalProduced += item.produced || 0;
               totalTimeTarget += item.timeTarget || 0;
+              runningTarget += item.runningTarget || 0;
             });
           }
 
           machinename.push(machine.machinecode || '');
           produced.push(totalProduced);
-          timeTarget.push(totalTimeTarget);
+          if (selectedView == 'shift') {
+            timeTarget.push(runningTarget);
+          } else {
+            timeTarget.push(totalTimeTarget);
+          }
           if (totalProduced > maxVal) {
             maxVal = totalProduced;
             maxValMachis = [machine.machinecode];
