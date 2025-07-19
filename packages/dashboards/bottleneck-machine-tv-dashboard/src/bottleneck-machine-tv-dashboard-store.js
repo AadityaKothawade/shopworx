@@ -12,6 +12,7 @@ export default ({
     selectedTheme: null,
     currentTime: null,
     shifts: [],
+    machines: [],
   },
   mutations: {
     setLoading: set('loading'),
@@ -23,6 +24,7 @@ export default ({
     setSelectedTheme: set('selectedTheme'),
     setCurrentTime: set('currentTime'),
     setShifts: set('shifts'),
+    setMachines: set('machines'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -63,11 +65,24 @@ export default ({
       return null;
     },
 
-    getDashboardData: async ({ commit, dispatch }) => {
+    getMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'machine' },
+        { root: true },
+      );
+      if (records) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    getDashboardData: async ({ commit, dispatch }, cell = null) => {
       commit('setLoading', true);
       await Promise.all([
-        dispatch('getDowntimeByMachine'),
-        dispatch('getGetCycleTime'),
+        dispatch('getDowntimeByMachine', cell),
+        dispatch('getGetCycleTime', cell),
       ]);
       commit('setLoading', false);
     },
@@ -77,9 +92,16 @@ export default ({
       dispatch,
       state,
       rootState,
-    }) => {
+    }, cell = null) => {
       const { activeSite } = rootState.user;
-      const { currentDate, currentShift } = state;
+      const { currentDate, currentShift, machines } = state;
+      const machineNames = cell
+        ? machines
+          .filter((m) => m.machinecell === cell)
+          .map((m) => m.machinename)
+        : machines.map((m) => m.machinename);
+      const machineval = `{${machineNames.join(',')}}`;
+      console.log(machineval);
       const data = await dispatch(
         'report/executeReport',
         {
@@ -88,6 +110,7 @@ export default ({
             siteid: activeSite,
             dateVal: currentDate,
             shiftVal: currentShift,
+            machineval,
           },
         },
         { root: true },
@@ -103,6 +126,7 @@ export default ({
       {
         commit, dispatch, state, rootState,
       },
+      cell = null,
     ) => {
       const { activeSite } = rootState.user;
       const { currentDate, currentShift } = state;
@@ -121,7 +145,9 @@ export default ({
 
       if (data) {
         const rowData = JSON.parse(data);
-        const sortedMachines = rowData.machines
+        const filteredMachines = cell ? rowData.machines
+          .filter((m) => m.machinecell === cell) : rowData.machines;
+        const sortedMachines = filteredMachines
           .map((m) => ({
             name: m.machinename,
             runtime: +(m.runtime / 60000).toFixed(2),

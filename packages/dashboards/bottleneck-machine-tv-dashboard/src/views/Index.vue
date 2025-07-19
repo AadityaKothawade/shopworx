@@ -31,13 +31,15 @@ export default {
   },
   async created() {
     this.setLoading(true);
+    await this.getMachines();
     await this.getShifts();
     await this.getBusinessTime();
     this.serverTime = this.currentTime;
-    await this.getDashboardData();
+    const cell = this.$route.query.cell || null;
+    await this.getDashboardData(cell);
     this.timeInterval = setInterval(async () => {
       await this.getBusinessTime();
-      await this.getDashboardData();
+      await this.getDashboardData(cell);
     }, 60000);
     this.setLoading(false);
   },
@@ -50,6 +52,7 @@ export default {
       'getShifts',
       'getBusinessTime',
       'getDashboardData',
+      'getMachines',
     ]),
     ...mapMutations('bottleneckMachineTvDashboard', ['setLoading']),
   },
