@@ -138,19 +138,20 @@ export default {
                 const fontSize = this.series.chart.options.chart.fontSizeMultiplier;
 
                 const nameHtml = names
-                  .map(name => `<div style="font-size:${1.4 * fontSize}vw">${name.trim()}</div>`)
+                  .map(name => `<div style="font-size:${1.4 * fontSize}vw; margin-bottom: 0.2vw;">${name.trim()}</div>`)
                   .join('');
 
                 return `
-          <div style="text-align:center;">
-            <div style="font-weight:bold; font-size:${2.2 * fontSize}vw">${this.y}</div>
-            ${nameHtml}
-          </div>
-        `;
+                  <div style="text-align:center;">
+                    ${nameHtml}
+                    <div style="font-weight:bold; font-size:${2.2 * fontSize}vw; color: white;">${this.y}</div>
+                  </div>
+                `;
               },
-              verticalAlign: 'top',
-              y: -70,
-              inside: false,
+              verticalAlign: 'top',   
+              y: -10,                
+              inside: true,
+
               style: {
                 textOutline: 'none',
                 fontWeight: 'bold',

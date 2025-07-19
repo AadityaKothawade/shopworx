@@ -167,6 +167,8 @@ export default {
             dataLabels: {
               enabled: true,
               format: '{y}',
+              verticalAlign: 'top',
+              inside: false,
               style: {
                 fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
                 fontWeight: 'bold',
