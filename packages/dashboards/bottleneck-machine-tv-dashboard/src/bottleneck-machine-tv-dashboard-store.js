@@ -203,8 +203,8 @@ export default ({
                 inside: true,
                 style: {
                   fontSize: '1.2em',
-                  fontWeight: 'bold',
-                  color: '#000',
+                  color: '#666666',
+                  fontFamily: 'Poppins, sans-serif',
                 },
               },
               tooltip: { valueDecimals: 2, valueSuffix: '%' },
@@ -223,7 +223,8 @@ export default ({
                 style: {
                   fontSize: '1.2em',
                   fontWeight: 'bold',
-                  color: '#000',
+                  color: '#666666',
+                  fontFamily: 'Poppins, sans-serif',
                 },
               },
               data: runtimeInMinutes,

@@ -1,7 +1,7 @@
 <template>
   <div :class="theme.isDark ? '' : 'grey lighten-5'">
     <portal to="dashboard-title">
-      {{$t('bottleneckMachineTvDashboard.title')}}
+      {{ dynamicTitle }}
     </portal>
     <v-container
       fluid
@@ -94,6 +94,11 @@ export default {
       return this.$vuetify.theme.dark
         ? `${this.primaryLogo.name}-dark`
         : `${this.primaryLogo.name}-light`;
+    },
+    dynamicTitle() {
+      const baseTitle = this.$t('bottleneckMachineTvDashboard.title');
+      const { cell } = this.$route.query;
+      return cell ? `${baseTitle} - ${cell}` : baseTitle;
     },
     logoSize() {
       return this.primaryLogo.size;
