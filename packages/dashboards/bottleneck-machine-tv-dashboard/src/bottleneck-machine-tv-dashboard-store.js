@@ -170,6 +170,17 @@ export default ({
               yAxis: 1,
               zIndex: 10,
               baseSeries: 1,
+              dataLabels: {
+                enabled: true,
+                format: '{y:.2f} %',
+                verticalAlign: 'bottom',
+                inside: true,
+                style: {
+                  fontSize: '1.2em',
+                  fontWeight: 'bold',
+                  color: '#000',
+                },
+              },
               tooltip: { valueDecimals: 2, valueSuffix: '%' },
             },
             {
@@ -178,6 +189,17 @@ export default ({
               color: '#7cb5ec',
               showInLegend: false,
               zIndex: 2,
+              dataLabels: {
+                enabled: true,
+                format: '{y:.2f}',
+                verticalAlign: 'bottom',
+                inside: true,
+                style: {
+                  fontSize: '1.2em',
+                  fontWeight: 'bold',
+                  color: '#000',
+                },
+              },
               data: runtimeInMinutes,
             },
           ],

@@ -109,7 +109,29 @@ export default {
         fontFamily: 'Poppins, sans-serif',
       };
       opt.series[0].color = '#063d90';
+      opt.series[0].dataLabels = {
+        enabled: true,
+        format: '{y:.2f} %',
+        verticalAlign: 'bottom',
+        inside: true,
+        style: {
+          color: this.isDark ? '#FFFFFF' : '#666666',
+          fontSize: '1.2rem',
+          fontFamily: 'Poppins, sans-serif',
+        },
+      };
       opt.series[1].color = '#7cb5ec';
+      opt.series[1].dataLabels = {
+        enabled: true,
+        format: '{y:.2f}',
+        verticalAlign: 'bottom',
+        inside: true,
+        style: {
+          color: this.isDark ? '#FFFFFF' : '#666666',
+          fontSize: '1.2rem',
+          fontFamily: 'Poppins, sans-serif',
+        },
+      };
       return opt;
     },
   },
