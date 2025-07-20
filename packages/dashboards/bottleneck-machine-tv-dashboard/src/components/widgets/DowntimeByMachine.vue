@@ -111,7 +111,7 @@ export default {
       opt.series[0].color = '#063d90';
       opt.series[0].dataLabels = {
         enabled: true,
-        format: '{y:.2f} %',
+        format: '{y:.0f} %',
         verticalAlign: 'bottom',
         inside: true,
         style: {
@@ -123,7 +123,7 @@ export default {
       opt.series[1].color = '#7cb5ec';
       opt.series[1].dataLabels = {
         enabled: true,
-        format: '{y:.2f}',
+        format: '{y:.0f}',
         verticalAlign: 'bottom',
         inside: true,
         style: {

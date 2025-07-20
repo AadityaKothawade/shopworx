@@ -101,7 +101,6 @@ export default ({
           .map((m) => m.machinename)
         : machines.map((m) => m.machinename);
       const machineval = `{${machineNames.join(',')}}`;
-      console.log(machineval);
       const data = await dispatch(
         'report/executeReport',
         {
@@ -150,7 +149,7 @@ export default ({
         const sortedMachines = filteredMachines
           .map((m) => ({
             name: m.machinename,
-            runtime: +(m.runtime / 60000).toFixed(2),
+            runtime: Math.round(m.runtime / 60000),
           }))
           .filter((m) => m.runtime > 0)
           .sort((a, b) => b.runtime - a.runtime);
@@ -198,7 +197,7 @@ export default ({
               baseSeries: 1,
               dataLabels: {
                 enabled: true,
-                format: '{y:.2f} %',
+                format: '{y:.0f} %',
                 verticalAlign: 'bottom',
                 inside: true,
                 style: {
@@ -207,7 +206,7 @@ export default ({
                   fontFamily: 'Poppins, sans-serif',
                 },
               },
-              tooltip: { valueDecimals: 2, valueSuffix: '%' },
+              tooltip: { valueDecimals: 0, valueSuffix: '%' },
             },
             {
               name: 'Cycletime  (in mins)',
@@ -217,7 +216,7 @@ export default ({
               zIndex: 2,
               dataLabels: {
                 enabled: true,
-                format: '{y:.2f}',
+                format: '{y}',
                 verticalAlign: 'bottom',
                 inside: true,
                 style: {
