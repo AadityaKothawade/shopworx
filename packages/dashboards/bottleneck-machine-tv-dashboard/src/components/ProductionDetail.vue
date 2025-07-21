@@ -1,13 +1,11 @@
 <template>
-  <div style="height:100%">
+  <div style="height: 100%">
     <v-row v-if="currentDate">
-      <v-col cols="12" lg="12">
-        <DowntimeByMachine />
-      </v-col>
-       <v-col cols="12" lg="12">
-        <CycleTimeAnalysis />
-      </v-col>
-    </v-row>
+    <v-col cols="12">
+      <DowntimeByMachine v-show="currentComponent === 'DowntimeByMachine'" />
+      <CycleTimeAnalysis v-show="currentComponent === 'CycleTimeAnalysis'" />
+    </v-col>
+  </v-row>
   </div>
 </template>
 
@@ -21,6 +19,22 @@ export default {
   components: {
     DowntimeByMachine,
     CycleTimeAnalysis,
+  },
+  data() {
+    return {
+      currentComponent: 'DowntimeByMachine',
+      intervalId: null,
+    };
+  },
+  mounted() {
+    this.intervalId = setInterval(() => {
+      this.currentComponent = this.currentComponent === 'DowntimeByMachine'
+        ? 'CycleTimeAnalysis'
+        : 'DowntimeByMachine';
+    }, 10000); // switch every 10 seconds
+  },
+  beforeDestroy() {
+    clearInterval(this.intervalId);
   },
   computed: {
     ...mapState('bottleneckMachineTvDashboard', [
