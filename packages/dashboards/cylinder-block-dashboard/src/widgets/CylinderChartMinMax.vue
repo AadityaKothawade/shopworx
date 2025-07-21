@@ -131,26 +131,8 @@ export default {
             color: '#28a745',
             dataLabels: {
               enabled: true,
-              useHTML: true,
-              formatter: function () {
-                const index = this.point.index;
-                const names = (this.series.chart.options.customLabels?.[index] || '').split(',');
-                const fontSize = this.series.chart.options.chart.fontSizeMultiplier;
-
-                const nameHtml = names
-                  .map(name => `<div style="font-size:${1.4 * fontSize}vw; margin-bottom: 0.2vw;">${name.trim()}</div>`)
-                  .join('');
-
-                return `
-                  <div style="text-align:center;">
-                    ${nameHtml}
-                    <div style="font-weight:bold; font-size:${2.2 * fontSize}vw; color: white;">${this.y}</div>
-                  </div>
-                `;
-              },
-              verticalAlign: 'top',   
-              y: -10,                
               inside: true,
+              y: -10,
 
               style: {
                 textOutline: 'none',
@@ -174,23 +156,9 @@ export default {
             color: '#ff3d00',
             dataLabels: {
               enabled: true,
-              useHTML: true,
-              formatter: function () {
-                const index = this.point.index;
-                const names = (this.series.chart.options.customLabels?.[index] || '').split(',');
-                const fontSize = this.series.chart.options.chart.fontSizeMultiplier;
-
-                const nameHtml = names
-                  .map(name => `<div style="font-size:${1.4 * fontSize}vw">${name.trim()}</div>`)
-                  .join('');
-
-                return `
-                  <div style="text-align:center;">
-                    <div style="font-weight:bold; font-size:${2.2 * fontSize}vw">${this.y}</div>
-                    ${nameHtml}
-                  </div>
-                `;
-              },
+              useHTML: false,
+              inside: true,
+              
               verticalAlign: 'top',
               y: -70,
               inside: false,
@@ -201,6 +169,30 @@ export default {
               },
             },
           },
+          {
+            name: 'Machine Labels',
+            type: 'column',
+            color: 'transparent',
+            linkedTo: null,
+            data: this.chartData.actual.map((value, index) => ({ y: value })),
+            dataLabels: {
+              enabled: true,
+              inside: false,
+              y: -20, // adjust upward
+              style: {
+                color: '#F00',
+                fontWeight: 'bold',
+                fontSize: '0.9vw',
+                textOutline: 'none',
+              },
+              formatter: function () {
+                const index = this.point.index;
+                const label = this.series.chart.options.customLabels?.[index] || '';
+                return label;
+              }
+            },
+            showInLegend: false,
+          }
         ],
       };
     },
