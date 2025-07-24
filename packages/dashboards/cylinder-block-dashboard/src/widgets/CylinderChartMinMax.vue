@@ -149,11 +149,11 @@ export default {
             data: this.chartData.actual.length
               ? this.chartData.actual.map((value, index) =>
                 value < this.chartData.target[index]
-                  ? { y: value, color: '#ff3d00' }
+                  ? { y: value, color: '#ffc107' }
                   : { y: null }
               )
               : Array(this.getMachines.length).fill({ y: null }),
-            color: '#ff3d00',
+            color: '#ffc107',
             dataLabels: {
               enabled: true,
               useHTML: false,

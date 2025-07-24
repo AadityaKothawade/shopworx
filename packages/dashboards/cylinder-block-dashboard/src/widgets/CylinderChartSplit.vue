@@ -136,8 +136,8 @@ export default {
             grouping: false,
             type: 'column',
             data: this.chartData.actual.length
-              ? this.chartData.actual.map((value, index) => (value < this.chartData.target[index] ? { y: value, color: '#ff3d00' } : { y: null })) : Array(this.getMachines.length).fill({ y: null }),
-            color: '#ff3d00',
+              ? this.chartData.actual.map((value, index) => (value < this.chartData.target[index] ? { y: value, color: '#ffc107' } : { y: null })) : Array(this.getMachines.length).fill({ y: null }),
+            color: '#ffc107',
             dataLabels: {
               enabled: true,
               format: '{y}',
@@ -166,8 +166,11 @@ export default {
             },
             dataLabels: {
               enabled: true,
+              crop: false,
+              overflow: 'allow',
+              verticalAlign: 'bottom',
+              y: -7,
               format: '{y}',
-              verticalAlign: 'top',
               inside: false,
               style: {
                 fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
