@@ -14,6 +14,7 @@ export default ({
     currentTime: null,
     currentShift: null,
     currentDate: null,
+    availableTime: 8,
     displayHour: null,
     selectedTheme: null,
     dashboardData: null,
@@ -89,6 +90,7 @@ export default ({
     setSelectedView: set('selectedView'),
     setMachineCell: set('cells'),
     setSelectedCell: set('selectedCell'),
+    setAvailableTime: set('availableTime'),
   },
   actions: {
     async getServerTime({ commit }) {
@@ -139,10 +141,21 @@ export default ({
           commit('setCurrentDate', +data.date);
           commit('setCurrentHour', data.hour);
           commit('setDisplayHour', data.displayHour);
+          await dispatch('getAvailableTime');
           return true;
         }
       }
       return false;
+    },
+    async getAvailableTime({ commit, state, getters }) {
+      const now = state.currentTime || Date.now();
+      const { currentShift } = state;
+      const shiftStartTime = getters.getShiftStart(currentShift);
+      const { data } = await HourService.getNonWorkingTime(shiftStartTime, now);
+      if (data) {
+        commit('setAvailableTime', now - shiftStartTime - data.results);
+      }
+      commit('setAvailableTime', now - shiftStartTime);
     },
 
     // getMachinesForSelectedLine: ({ commit, state }, line) => {
@@ -297,6 +310,9 @@ export default ({
               runningTarget += item.runningTarget || 0;
             });
           }
+          //calculate target based on machine jph and available time
+          console.log('Available Time:', state.availableTime);
+          runningTarget = Math.floor(machine.machinejph * (state.availableTime / 3600000));
 
           machinename.push(machine.machinecode || '');
           produced.push(totalProduced);
@@ -405,5 +421,19 @@ export default ({
     ),
     getZone: (state) => state.dashboardData?.zone || 'Unknown Zone',
     getShiftHours: (state) => state.shiftHours || [],
+    getShiftStart: ({ shifts, currentDate }) => (shiftName) => {
+      const currentShift = shifts
+        .sort((a, b) => a.sortindex - b.sortindex)
+        .find((s) => s.shift === shiftName);
+
+      const [hr, min] = currentShift.starttime.split(':');
+      const dateStr = currentDate.toString();
+      const year = parseInt(dateStr.substring(0, 4), 10);
+      const month = parseInt(dateStr.substring(4, 6), 10) - 1; // month is 0-based in JS
+      const day = parseInt(dateStr.substring(6, 8), 10);
+
+      return new Date(year, month, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
+    }
+
   },
 });
