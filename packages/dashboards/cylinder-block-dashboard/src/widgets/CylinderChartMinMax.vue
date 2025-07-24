@@ -97,14 +97,14 @@ export default {
         customLabels,
         title: {
           text: '',
-          style: { color: this.textColor, fontSize: `${1.6 * this.fontSizeMultiplier}vw` },
+          style: { color: this.textColor, fontSize: `${2.6 * this.fontSizeMultiplier}vw` },
         },
         xAxis: {
           categories: this.getMachines,
-          labels: { rotation: -40, style: { color: this.textColor, fontSize: `${1.2 * this.fontSizeMultiplier}vw`, textAlign: 'right' } },
+          labels: { rotation: -40, style: { color: this.textColor, fontSize: `${1.6 * this.fontSizeMultiplier}vw`, textAlign: 'right' } },
         },
         yAxis: {
-          title: { text: 'Summary', style: { color: this.textColor, fontSize: `${1.4 * this.fontSizeMultiplier}vw` } },
+          title: { text: 'Summary', style: { color: this.textColor, fontSize: `${1.2 * this.fontSizeMultiplier}vw` } },
           labels: { style: { color: this.textColor, fontSize: `${1.5 * this.fontSizeMultiplier}vw` } },
           gridLineColor: 'transparent',
           min: 0,
@@ -114,7 +114,7 @@ export default {
           showLastLabel: true,
         },
         legend: {
-          itemStyle: { color: this.textColor, fontSize: `${0.9 * this.fontSizeMultiplier}vw` },
+          itemStyle: { color: this.textColor, fontSize: `${1.9 * this.fontSizeMultiplier}vw` },
           floating: false,
         },
         series: [
@@ -138,6 +138,8 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
+                fontSize: '2.0vw',
+              
               },
             },
           },
@@ -160,7 +162,7 @@ export default {
               inside: true,
               
               verticalAlign: 'top',
-              y: -70,
+              y: -20,
               inside: false,
               style: {
                 textOutline: 'none',
@@ -182,7 +184,7 @@ export default {
               style: {
                 color: '#F00',
                 fontWeight: 'bold',
-                fontSize: '0.9vw',
+                fontSize: '1.5vw',
                 textOutline: 'none',
               },
               formatter: function () {
