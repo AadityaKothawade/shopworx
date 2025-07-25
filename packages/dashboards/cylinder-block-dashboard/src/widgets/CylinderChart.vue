@@ -78,6 +78,7 @@ export default {
     getChartOptions() {
       return {
         chart: {
+          spacingTop: 50,
           type: 'column',
           style: {
             fontFamily: 'Poppins, sans-serif',
@@ -128,8 +129,11 @@ export default {
             color: '#28a745',
             dataLabels: {
               enabled: true,
-              format: '{y}',
+              crop: false,
+              overflow: 'none',
+              allowOverlap: false, // ✅ force labels to show even if overlapping
               verticalAlign: 'bottom',
+              format: '{y}',
               inside: true,
               style: {
                 fontSize: `${2.5 * this.fontSizeMultiplier}vw`,
@@ -147,8 +151,11 @@ export default {
             color: '#ffc107',
             dataLabels: {
               enabled: true,
-              format: '{y}',
+              crop: false,
+              overflow: 'none',
+              allowOverlap: false,
               verticalAlign: 'bottom',
+              format: '{y}',
               inside: true,
               style: {
                 fontSize: `${2.4 * this.fontSizeMultiplier}vw`,
@@ -174,9 +181,10 @@ export default {
             dataLabels: {
               enabled: true,
               crop: false,
-              overflow: 'allow',
+              overflow: 'none',
+              allowOverlap: false, // ✅ force labels to show even if overlapping
               verticalAlign: 'bottom',
-              y: -7,
+              y: -12,
               inside: false,
               format: '{y}',
               style: {

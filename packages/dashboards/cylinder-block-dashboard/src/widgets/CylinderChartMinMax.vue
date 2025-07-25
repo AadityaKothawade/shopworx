@@ -179,20 +179,29 @@ export default {
             data: this.chartData.actual.map((value, index) => ({ y: value })),
             dataLabels: {
               enabled: true,
+              useHTML: true,          // ✅ Allows custom HTML
               inside: false,
-              y: -20, // adjust upward
+              crop: false,            // ✅ Prevents cutting off
+              overflow: 'allow',      // ✅ Ensures visibility
+              y: 60,                  // ✅ Position below the column
               style: {
                 color: '#F00',
                 fontWeight: 'bold',
-                fontSize: '1.5vw',
+                fontSize: '1.0vw',
                 textOutline: 'none',
               },
-              formatter: function () {
-                const index = this.point.index;
-                const label = this.series.chart.options.customLabels?.[index] || '';
-                return label;
-              }
-            },
+  formatter: function () {
+    const index = this.point.index;
+    const label = this.series.chart.options.customLabels?.[index] || '';
+
+    // ✅ Split the label into words and display one below another
+    return label
+      .split(' ') // split by space between words
+      .map(word => `<div style="margin-bottom:1px;">${word}</div>`)
+      .join('');
+  }
+}
+,
             showInLegend: false,
           }
         ],

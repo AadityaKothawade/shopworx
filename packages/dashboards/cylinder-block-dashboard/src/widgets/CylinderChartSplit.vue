@@ -78,6 +78,7 @@ export default {
     getChartOptions() {
       return {
         chart: {
+          spacingTop: 50,
           type: 'column',
           style: {
             fontFamily: 'Poppins, sans-serif',
@@ -169,7 +170,7 @@ export default {
               crop: false,
               overflow: 'allow',
               verticalAlign: 'bottom',
-              y: -7,
+              y: -12,
               format: '{y}',
               inside: false,
               style: {
