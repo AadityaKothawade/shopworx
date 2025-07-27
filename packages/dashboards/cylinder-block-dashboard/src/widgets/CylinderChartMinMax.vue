@@ -138,7 +138,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
-                fontSize: '2.0vw',
+                fontSize: '2.3vw',
               
               },
             },
@@ -168,6 +168,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
+                fontSize: '2.3vw', 
               },
             },
           },
@@ -183,11 +184,11 @@ export default {
               inside: false,
               crop: false,            // ✅ Prevents cutting off
               overflow: 'allow',      // ✅ Ensures visibility
-              y: 60,                  // ✅ Position below the column
+              y: 20,                  // ✅ Position below the column
               style: {
                 color: '#F00',
                 fontWeight: 'bold',
-                fontSize: '1.0vw',
+                fontSize: '1.3vw',
                 textOutline: 'none',
               },
   formatter: function () {
