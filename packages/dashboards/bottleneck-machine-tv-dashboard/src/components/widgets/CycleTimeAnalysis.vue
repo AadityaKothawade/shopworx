@@ -1,19 +1,15 @@
 <!-- eslint-disable -->
 <template>
-  <v-container fluid class="pa-0">
-    <v-card flat>
-      <!-- <v-card-title primary-title>
-        {{ $t('shiftOee') }}
-      </v-card-title> -->
-      <v-card-text class="text-center">
-        <v-row no-gutters>
-          <v-col cols="12">
-            <highcharts class="mt-4 w-100" :options="downtimeByMachineOptions"></highcharts>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-  </v-container>
+  <v-card flat style="height: 100%;">
+    <!-- <v-card-title primary-title>
+      {{ $t('shiftOee') }}
+    </v-card-title> -->
+    <v-card-text class="text-center" style="height: 100%;">
+      <highcharts :options="downtimeByMachineOptions"
+        style="height: 100%;" :key="uuid">
+      </highcharts>
+    </v-card-text>
+  </v-card>
 </template>
 
  <!-- eslint-disable  -->
@@ -28,6 +24,7 @@ export default {
     return {
       tab: 0,
       downtimeByMachineOptions: {},
+      uuid: '',
     };
   },
   computed: {
@@ -109,8 +106,26 @@ export default {
         fontSize: '1.2rem',
         fontFamily: 'Poppins, sans-serif',
       };
+      this.uuid = this.createUUID();
       return opt;
     },
+    createUUID() {
+      let dt = new Date().getTime();
+      const replacer = (c) => {
+        const r = Math.floor((dt + Math.random() * 16) % 16);
+        dt = Math.floor(dt / 16);
+        if (c === 'x') {
+          return r.toString(16);
+        }
+        return ((r % 4) + 8).toString(16);
+      };
+      const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
+      this.uuid = uuid;
+    },
+  },
+  mounted() {
+    this.createUUID();
+    window.addEventListener('resize', this.createUUID);
   },
   watch: {
     cycleTime(val) {
