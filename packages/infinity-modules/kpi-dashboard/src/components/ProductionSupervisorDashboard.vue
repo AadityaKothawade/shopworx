@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      {{ $t('shiftSummary') }}
+      Line Summary
       <shift-selector v-if="currentDate && shiftList.length" />
       <v-tooltip bottom v-if="!isMobile">
         <template #activator="{ on, attrs }">

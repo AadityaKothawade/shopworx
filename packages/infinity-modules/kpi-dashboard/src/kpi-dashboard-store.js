@@ -2,6 +2,146 @@
 import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
+// working
+// function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []) {
+//   // Normalize shift input to array
+//   let shiftArray = [];
+
+//   if (typeof thisShift === 'string') {
+//     shiftArray = thisShift.split(',').map(s => s.trim());
+//   } else if (Array.isArray(thisShift)) {
+//     shiftArray = thisShift.map(s => s.trim());
+//   } else {
+//     console.warn('Invalid shift format in getFilteredMachines');
+//     return [];
+//   }
+
+//   if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
+//     console.warn('Invalid reportData or filterMachine in getFilteredMachines');
+//     return [];
+//   }
+
+//   const grouped = {};
+
+//   reportData.forEach(item => {
+//     const { machinename, shift, availability } = item;
+
+//     if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
+//       const key = `${machinename}|${shift}`;
+
+//       if (!grouped[key]) {
+//         grouped[key] = { machinename, shift, total: 0, count: 0 };
+//       }
+
+//       grouped[key].total += availability;
+//       grouped[key].count += 1;
+//     }
+//   });
+
+//   return Object.values(grouped).map(item => ({
+//     machinename: item.machinename,
+//     shift: item.shift,
+//     a: Math.round((item.total / item.count) * 100) / 100,
+//   }));
+// }
+
+// utilization
+function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []) {
+  // Normalize shift input to array
+  let shiftArray = [];
+
+  if (typeof thisShift === 'string') {
+    shiftArray = thisShift.split(',').map(s => s.trim());
+  } else if (Array.isArray(thisShift)) {
+    shiftArray = thisShift.map(s => s.trim());
+  } else {
+    console.warn('Invalid shift format in getFilteredMachines');
+    return [];
+  }
+
+  if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
+    console.warn('Invalid reportData or filterMachine in getFilteredMachines');
+    return [];
+  }
+
+  const grouped = {};
+
+  reportData.forEach(item => {
+    const { machinename, shift, date, availability } = item;
+
+    if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
+      const key = `${machinename}|${shift}|${date}`;
+
+      if (!grouped[key]) {
+        grouped[key] = { machinename, shift, date, total: 0, count: 0 };
+      }
+
+      grouped[key].total += availability;
+      grouped[key].count += 1;
+    }
+  });
+
+  return Object.values(grouped).map(item => ({
+    machinename: item.machinename,
+    shift: item.shift,
+    date: item.date,
+    a: Math.round((item.total / item.count) * 100) / 100,
+  })).sort((a, b) => a.machinename.localeCompare(b.machinename));;
+}
+// cycletime
+function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisShift = []) {
+  // Normalize shift input to array
+  let shiftArray = [];
+
+  if (typeof thisShift === 'string') {
+    shiftArray = thisShift.split(',').map(s => s.trim());
+  } else if (Array.isArray(thisShift)) {
+    shiftArray = thisShift.map(s => s.trim());
+  } else {
+    console.warn('Invalid shift format in getFilteredMachines');
+    return [];
+  }
+
+  if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
+    console.warn('Invalid reportData or filterMachine in getFilteredMachines');
+    return [];
+  }
+
+  const groupedByMachine = {};
+
+  reportData.forEach(item => {
+    const { machinename, shift, produced, target } = item;
+
+    if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
+      if (!groupedByMachine[machinename]) {
+        groupedByMachine[machinename] = {
+          machinename,
+          totalProduced: 0,
+          totalTarget: 0,
+        };
+      }
+
+      groupedByMachine[machinename].totalProduced += Number(produced) || 0;
+      groupedByMachine[machinename].totalTarget += Number(target) || 0;
+    }
+  });
+
+  return Object.values(groupedByMachine).map(item => {
+    const { machinename, totalProduced, totalTarget } = item;
+    const percentage = totalTarget > 0
+      ? Math.round((totalProduced / totalTarget) * 10000) / 100 // Rounded to 2 decimals
+      : 0;
+
+    return {
+      machinename,
+      produced: totalProduced,
+      target: totalTarget,
+      a:percentage
+    };
+  }).sort((a, b) => a.machinename.localeCompare(b.machinename));
+}
+
+
 
 function filterChartOptionsByMachines(chartOptions, Filtermachine) {
     
@@ -51,6 +191,8 @@ export default ({
     shiftAvailabletime: [],
     machinerecords:[],
     thisShiftSummary: null,
+    thisShiftSummarynew: null,
+    thisTargetActual:null,
     previousShiftSummary: null,
     productionList: [],
     downtimeList: [],
@@ -87,6 +229,8 @@ export default ({
     setShiftAvailabletime: set('shiftAvailabletime'),
     setmachinerecords: set('machinerecords'),
     setThisShiftSummary: set('thisShiftSummary'),
+    setThisShiftSummarynew: set('thisShiftSummarynew'),
+    setThisTargetActual: set('thisTargetActual'),
     setPreviousShiftSummary: set('previousShiftSummary'),
     setProductionList: set('productionList'),
     setDowntimeList: set('downtimeList'),
@@ -273,7 +417,7 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log("============my machine records",records);
+        // console.log("============my machine records",records);
         commit('setmachinerecords', records);
         return true;
       }
@@ -286,6 +430,8 @@ export default ({
       rootState,
     }) => {
       commit('setThisShiftSummary', null);
+      commit('setThisShiftSummarynew', null);
+      commit('setThisTargetActual', null);
       const { activeSite } = rootState.user;
       const {
         thisDate,
@@ -302,7 +448,7 @@ export default ({
       const data = await dispatch(
         'report/executeReport',
         {
-          reportName: 'shiftoee',
+          reportName: 'shiftoee', 
           payload: {
             siteid: activeSite,
             dateVal: date,
@@ -311,15 +457,70 @@ export default ({
         },
         { root: true },
       );
+        const data1 = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'shiftwisemachineperformance', 
+          payload: {
+            siteid: activeSite,
+            start: parseInt(thisStart.replace(/-/g, '')),
+            end: parseInt(thisEnd.replace(/-/g, '')),
+          },
+        },
+        { root: true },
+      );
+        const data2 = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'shiftanalysis', 
+          payload: {
+            siteid: activeSite,
+            start: parseInt(thisStart.replace(/-/g, '')),
+            end: parseInt(thisEnd.replace(/-/g, '')),
+          },
+        },
+        { root: true },
+      );
       if (data) {
         let { machines } = JSON.parse(data);
-        console.log("=======Filtermachine=====d=ss=====>",Filtermachine);
-        if(Filtermachine !== undefined){
-         machines = machines.filter(machine =>
-    Filtermachine.includes(machine.machinename)
-  );
-}
-        // console.log("=======machines=====d======>",machines);
+//         if(Filtermachine !== undefined){
+//          machines = machines.filter(machine =>
+//     Filtermachine.includes(machine.machinename)
+//   );
+// }
+ let  rawJson= JSON.parse(data1);
+  let  rawJson2= JSON.parse(data2);
+//   const reportData = [
+//   {
+//     date: "14-7-2025",
+//     shift: "Shift1",
+//     machinename: "IM-6-OMG-450",
+//     availability: 72.53,
+//     performance: 86.28,
+//     quality: 100,
+//     oee: 62.58
+//   },
+//   {
+//     date: "14-7-2025",
+//     shift: "Shift1",
+//     machinename: "IM-7-CLF-400",
+//     availability: 57.53,
+//     performance: 58.33,
+//     quality: 100,
+//     oee: 33.56
+//   }
+// ]; // your full JSON response
+const thisShift1 = thisShift;
+// console.log("==Filtermachine==== thisShift ==========>",thisShift)
+// console.log("=============result rawJson=======",rawJson);
+// console.log("============= Filtermachine=======",Filtermachine);
+// console.log("============= thisShift=======",thisShift);
+const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
+const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
+
+console.log("=============result2 222=======",result2);
+// console.log("=============result one 1111=======",result1);
+        // console.log("=======filterdata=====d======>",filterdata);
         let workingTime = 0;
         if (currentDate === date && currentShift === thisShift) {
           workingTime = await dispatch('getAvailableTime');
@@ -362,6 +563,11 @@ export default ({
         // eslint-disable-next-line
         const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
+          // console.log("=======a=====d=ss=====>",a);
+          // console.log("=======p=====d=ss=====>",p);
+          // console.log("=======q=====d=ss=====>",q);
+          // console.log("=======oee=====d=ss=====>",oee);
+          //    console.log("=======machines=====d=ss=====>",machines);
         commit('setThisShiftSummary', {
           a,
           p,
@@ -369,8 +575,13 @@ export default ({
           oee,
           machines,
         });
+          // console.log("=======rawJson2=====d=ss=====>",rawJson2);
+        commit('setThisShiftSummarynew', {result1});
+          commit('setThisTargetActual', {result2});
       } else {
         commit('setThisShiftSummary', null);
+         commit('setThisShiftSummarynew', null);
+         commit('setThisTargetActual', null);
       }
     },
 
@@ -455,6 +666,7 @@ export default ({
     }) => {
       const { activeSite } = rootState.user;
       const { thisDate, thisShift , Filtermachine } = state;
+      // console.log("==Filtermachine==== thisShift ==========>",thisShift)
       const date = parseInt(thisDate.replace(/-/g, ''), 10);
       const data = await dispatch(
         'report/executeReport',
@@ -472,7 +684,6 @@ export default ({
         let { chartOptions } = JSON.parse(data);
         if(Filtermachine !== undefined){
         chartOptions = filterChartOptionsByMachines(chartOptions, Filtermachine);
-        console.log("==chartOptions==============>",chartOptions)
         }
         commit('setDowntimeByMachine', chartOptions);
       } else {

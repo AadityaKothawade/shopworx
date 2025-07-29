@@ -1,7 +1,8 @@
+<!-- eslint-disable  -->
 <template>
   <v-card>
     <v-card-title primary-title>
-       Shift OPE
+       OPE
   <v-spacer></v-spacer>
   <div class="d-flex">
 <!-- Shift Production Button -->
@@ -61,7 +62,7 @@
         icons-and-text
       >
         <v-tab class="text-none">
-          {{ $t('availability') }}
+          Utilization
           <span class="headline font-weight-medium">
             {{ thisShiftAText }}
             <v-icon :color="getColor(aDiff)" class="mt-1">
@@ -76,7 +77,7 @@
           </span>
         </v-tab>
         <v-tab class="text-none">
-          {{ $t('performance') }}
+          Cycle Time Efficiency
           <span class="headline font-weight-medium">
             {{ thisShiftPText }}
             <v-icon :color="getColor(pDiff)" class="mt-1">
@@ -91,7 +92,7 @@
           </span>
         </v-tab>
         <v-tab class="text-none">
-          {{ $t('quality') }}
+          OPE
           <span class="headline font-weight-medium">
             {{ thisShiftQText }}
             <v-icon :color="getColor(qDiff)" class="mt-1">
@@ -109,8 +110,7 @@
       <v-row v-if="tab === 0">
         <v-col cols="12">
           <availability-comparision
-            :thisMachines="thisShiftSummary.machines"
-            :previousMachines="previousShiftSummary.machines"
+            :thisMachines="thisShiftSummarynew.result1"
           />
         </v-col>
         <v-col cols="12" xl="6" v-if="downtimeByMachine">
@@ -123,16 +123,15 @@
       <v-row v-else-if="tab === 1">
         <v-col cols="12">
           <performance-comparision
-            :thisMachines="thisShiftSummary.machines"
-            :previousMachines="previousShiftSummary.machines"
+            :thisMachines="thisTargetActual.result2"
           />
         </v-col>
-        <v-col cols="12" xl="6" v-if="productionByMachine">
+        <!-- <v-col cols="12" xl="6" v-if="productionByMachine">
           <highcharts class="mt-4" :options="productionByMachineOptions"></highcharts>
-        </v-col>
-        <v-col cols="12" xl="6" v-if="targetByMachine">
+        </v-col> -->
+        <!-- <v-col cols="12" xl="6" v-if="targetByMachine">
           <highcharts class="mt-4" :options="targetByMachineOptions"></highcharts>
-        </v-col>
+        </v-col> -->
       </v-row>
       <v-row v-if="tab === 2">
         <v-col cols="12">
@@ -194,7 +193,7 @@
     </v-card-text>
   </v-card>
 </template>
-
+<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 import AvailabilityComparision from './oee/AvailabilityComparision.vue';
@@ -224,6 +223,8 @@ export default {
     ...mapState('kpiDashboard', [
       'loading',
       'thisShiftSummary',
+      'thisShiftSummarynew',
+      'thisTargetActual',
       'previousShiftSummary',
       'downtimeByMachine',
       'downtimeByReason',

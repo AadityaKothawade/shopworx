@@ -152,6 +152,7 @@ export default {
     this.dateRange = [currentDate]; // Default to a single-date range
     this.setThisStart(currentDate);
     this.setThisEnd(currentDate);
+    this.setFilterMachine(this.machineNames);
     this.lineNames = [...this.availableLineNames];
     // this.updateMachineOptions();
     this.setFilters();
@@ -224,8 +225,16 @@ export default {
     machinerecords: {
       handler(newVal) {
         if (newVal && newVal.length > 0) {
-          this.lineNames = [...this.availableLineNames];
-          this.updateMachineOptions(); // will populate machineNames
+          // this.lineNames = [...this.availableLineNames];
+          // this.updateMachineOptions(); // will populate machineNames
+          if (!this.machineNames.length) {
+  this.lineNames = [...this.availableLineNames];
+  this.updateMachineOptions(); // only set default when nothing is selected
+}
+
+          this.$nextTick(() => {
+          this.setFilterMachine(this.machineNames); // ✅ Wait for machineNames to be updated
+        });
         }
       },
       immediate: true,
@@ -268,23 +277,31 @@ export default {
         this.shift = [...this.shifts];
       }
     },
-    toggleMachineNames() {
-      if (this.machineNames.length === this.availableMachineNames.length) {
-        this.machineNames = [];
-      } else {
-        this.machineNames = [...this.availableMachineNames];
-      }
-      this.onMachineChange();
-    },
+    // toggleMachineNames() {
+    //   if (this.machineNames.length === this.availableMachineNames.length) {
+    //     this.machineNames = [];
+    //   } else {
+    //     this.machineNames = [...this.availableMachineNames];
+    //   }
+    //   this.onMachineChange();
+    // },
+toggleMachineNames() {
+  if (this.machineNames.length === this.availableMachineNames.length) {
+    this.machineNames = [];
+  } else {
+    this.machineNames = [...this.availableMachineNames];
+  }
 
-    updateMachineOptions() {
-      const filteredMachines = this.machinerecords
-        .filter(m => this.lineNames.includes(m.machinecell))
-        .map(m => m.machinename);
-      this.machineNames = [];
-      this.machineNames = filteredMachines;
-      // this.setFilterMachine(this.machineNames); // ✅ Set in Vuex
-    },
+  this.setFilterMachine(this.machineNames); // ✅ always update store
+},
+   updateMachineOptions() {
+  const filteredMachines = this.machinerecords
+    .filter(m => this.lineNames.includes(m.machinecell))
+    .map(m => m.machinename);
+
+  this.machineNames = filteredMachines;
+  this.setFilterMachine(this.machineNames); // ✅ Update store after filtering
+},
     deselectAllShifts() {
       this.shift = [];
     },
@@ -353,6 +370,7 @@ export default {
       const shiftString = this.shift.join(','); // Convert array → comma-separated string
       this.setThisDate(this.date);
       this.setThisShift(shiftString); // 👈 send as string to Vuex
+      this.setFilterMachine(this.machineNames);
       const currentIndex = this.shiftList.findIndex((s) => s === this.shift[0]); // still get first shift for previous
       if (currentIndex === 0) {
         const newDate = new Date(this.date);

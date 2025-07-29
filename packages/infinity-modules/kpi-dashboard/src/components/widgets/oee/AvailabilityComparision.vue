@@ -1,3 +1,4 @@
+<!-- eslint-disable  -->
 <template>
   <highcharts
     class="mt-4"
@@ -5,7 +6,7 @@
     ref="aChart"
   ></highcharts>
 </template>
-
+<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -13,10 +14,6 @@ export default {
   name: 'AvailabilityComparision',
   props: {
     thisMachines: {
-      type: Array,
-      required: true,
-    },
-    previousMachines: {
       type: Array,
       required: true,
     },
@@ -33,14 +30,14 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'Machine-wise Utilization Percentage',
+          text: 'Machine-wise Utilization  (%)',
           style: {
             color: '',
           },
         },
         plotOptions: {
           series: {
-            grouping: false,
+            grouping: true,
             borderWidth: 0,
           },
         },
@@ -50,14 +47,15 @@ export default {
         tooltip: {
           shared: true,
         },
-        xAxis: {
-          type: 'category',
-          labels: {
-            style: {
-              color: '',
-            },
-          },
-        },
+       xAxis: {
+  categories: [], // gets filled by `createSeries()`
+  labels: {
+    rotation: -45,
+    style: {
+      color: '',
+    },
+  },
+},
         yAxis: [
           {
             title: {
@@ -70,50 +68,58 @@ export default {
             },
           },
         ],
-        series: [{}, {}],
+        series: [],
       },
     };
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', [
-      'thisDate',
-      'thisShift',
-      'previousDate',
-      'previousShift',
-    ]),
+    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
     roundOff(val) {
-      if (val) {
+      if (val || val === 0) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
       }
       return 0;
     },
-    createSeries() {
-      const prevData = this.previousMachines.map((m) => ({
-        name: m.machinename,
-        y: this.roundOff(m.a),
-      }));
-      const prevSeries = {
-        color: 'rgb(158, 159, 163)',
-        pointPlacement: -0.2,
-        linkedTo: 'main',
-        data: prevData,
-        name: `${this.previousDate} ${this.previousShift}`,
+createSeries() {
+  // Step 1: Get unique date+shift combinations
+  const dateShiftKeys = [
+    ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
+  ];
+
+  // Step 2: Get unique machine names
+  const machineNames = [
+    ...new Set(this.thisMachines.map(m => m.machinename)),
+  ];
+
+  // Step 3: Prepare one series per date+shift
+  const series = dateShiftKeys.map((key, idx) => {
+    const data = machineNames.map(machine => {
+      const entry = this.thisMachines.find(
+        m => m.machinename === machine && `${m.date} ${m.shift}` === key
+      );
+      return {
+        name: machine,
+        y: entry ? this.roundOff(entry.a) : 0,
       };
-      const data = this.thisMachines.map((m) => ({
-        name: m.machinename,
-        y: this.roundOff(m.a),
-      }));
-      const series = {
-        color: this.isDark ? '#21C77C' : '#354493',
-        id: 'main',
-        data,
-        name: `${this.thisDate} ${this.thisShift}`,
-      };
-      this.options.series = [prevSeries, series];
-    },
+    });
+
+    return {
+      name: key, // series name = date + shift
+      data,
+      // Distinct color for each bar group
+      color: ['#272757', '#4CAF50', '#2196F3', '#FFC107'][idx % 4],
+    };
+  });
+
+  // Step 4: Update chart
+  this.options.xAxis.categories = machineNames;
+  this.options.series = series;
+}
+
+,
   },
   watch: {
     thisMachines: {
@@ -129,12 +135,16 @@ export default {
           this.options.title.style.color = '#FFFFFF';
           this.options.yAxis[0].labels.style.color = '#FFFFFF';
           this.options.xAxis.labels.style.color = '#FFFFFF';
-          this.options.series[1].color = '#21C77C';
+          if (this.options.series[0]) {
+            this.options.series[0].color = '#21C77C';
+          }
         } else {
           this.options.title.style.color = '#333333';
           this.options.yAxis[0].labels.style.color = '#666666';
           this.options.xAxis.labels.style.color = '#666666';
-          this.options.series[1].color = '#354493';
+          if (this.options.series[0]) {
+            this.options.series[0].color = '#354493';
+          }
         }
       },
     },
