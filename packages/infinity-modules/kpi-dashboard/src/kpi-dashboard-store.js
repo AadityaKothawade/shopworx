@@ -524,11 +524,12 @@ console.log("=============result2 222=======",result2);
         let workingTime = 0;
         if (currentDate === date && currentShift === thisShift) {
           workingTime = await dispatch('getAvailableTime');
-        } else {
-          workingTime = shiftAvailabletime
-            .find((s) => s.displayshift === thisShift)
-            .availabletimeinms;
-        }
+        } 
+        // else {
+        //   workingTime = shiftAvailabletime
+        //     .find((s) => s.displayshift === thisShift)
+        //     .availabletimeinms;
+        // }
         machines = machines.map((m) => {
           const a = workingTime === 0 ? 0 : (m.runtime / workingTime) * 100;
           const p = m.target === 0 ? 0 : (m.produced / m.target) * 100;

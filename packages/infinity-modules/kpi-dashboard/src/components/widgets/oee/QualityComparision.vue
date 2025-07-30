@@ -16,10 +16,6 @@ export default {
       type: Array,
       required: true,
     },
-    previousMachines: {
-      type: Array,
-      required: true,
-    },
   },
   mounted() {
     this.chart = this.$refs.aChart.chart;
@@ -33,7 +29,7 @@ export default {
           type: 'column',
         },
         title: {
-          text: this.$t('qualityComparision'),
+          text: 'OPE (%)',
           style: {
             color: '',
           },
@@ -70,18 +66,13 @@ export default {
             },
           },
         ],
-        series: [{}, {}],
+        series: [{}],
       },
     };
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', [
-      'thisDate',
-      'thisShift',
-      'previousDate',
-      'previousShift',
-    ]),
+    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
     roundOff(val) {
@@ -91,28 +82,17 @@ export default {
       return 0;
     },
     createSeries() {
-      const prevData = this.previousMachines.map((m) => ({
-        name: m.machinename,
-        y: this.roundOff(m.q),
-      }));
-      const prevSeries = {
-        color: 'rgb(158, 159, 163)',
-        pointPlacement: -0.2,
-        linkedTo: 'main',
-        data: prevData,
-        name: `${this.previousDate} ${this.previousShift}`,
-      };
       const data = this.thisMachines.map((m) => ({
         name: m.machinename,
-        y: this.roundOff(m.q),
+        y: this.roundOff(m.a),
       }));
       const series = {
         color: this.isDark ? '#21C77C' : '#354493',
         id: 'main',
         data,
-        name: `${this.thisDate} ${this.thisShift}`,
+        name: `${this.thisDate}`,
       };
-      this.options.series = [prevSeries, series];
+      this.options.series = [series];
     },
   },
   watch: {
@@ -125,16 +105,15 @@ export default {
     isDark: {
       immediate: true,
       handler(val) {
-        if (val) {
-          this.options.title.style.color = '#FFFFFF';
-          this.options.yAxis[0].labels.style.color = '#FFFFFF';
-          this.options.xAxis.labels.style.color = '#FFFFFF';
-          this.options.series[1].color = '#21C77C';
-        } else {
-          this.options.title.style.color = '#333333';
-          this.options.yAxis[0].labels.style.color = '#666666';
-          this.options.xAxis.labels.style.color = '#666666';
-          this.options.series[1].color = '#354493';
+        const color = val ? '#FFFFFF' : '#333333';
+        const labelColor = val ? '#FFFFFF' : '#666666';
+        const seriesColor = val ? '#21C77C' : '#354493';
+
+        this.options.title.style.color = color;
+        this.options.yAxis[0].labels.style.color = labelColor;
+        this.options.xAxis.labels.style.color = labelColor;
+        if (this.options.series[0]) {
+          this.options.series[0].color = seriesColor;
         }
       },
     },

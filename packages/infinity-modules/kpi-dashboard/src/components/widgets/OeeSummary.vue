@@ -2,39 +2,32 @@
 <template>
   <v-card>
     <v-card-title primary-title>
-       OPE
-  <v-spacer></v-spacer>
-  <div class="d-flex">
-<!-- Shift Production Button -->
-<v-btn icon @click="$emit('open-dialog', 'production')">
-  <v-tooltip bottom>
-    <template #activator="{ on, attrs }">
-      <v-icon v-on="on" v-bind="attrs">mdi-factory</v-icon>
-    </template>
-    Show Shift Production
-  </v-tooltip>
-</v-btn>
-<!-- Shift Downtime Button -->
-<v-btn icon @click="$emit('open-dialog', 'downtime')">
-  <v-tooltip bottom>
-    <template #activator="{ on, attrs }">
-      <v-icon v-on="on" v-bind="attrs">mdi-clock-alert</v-icon>
-    </template>
-    Show Shift Downtime
-  </v-tooltip>
-</v-btn>
+      OPE
+      <v-spacer></v-spacer>
+      <div class="d-flex">
+        <!-- Shift Production Button -->
+        <v-btn icon @click="$emit('open-dialog', 'production')">
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-icon v-on="on" v-bind="attrs">mdi-factory</v-icon>
+            </template>
+            Show Shift Production
+          </v-tooltip>
+        </v-btn>
+        <!-- Shift Downtime Button -->
+        <v-btn icon @click="$emit('open-dialog', 'downtime')">
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-icon v-on="on" v-bind="attrs">mdi-clock-alert</v-icon>
+            </template>
+            Show Shift Downtime
+          </v-tooltip>
+        </v-btn>
 
-  </div>
+      </div>
     </v-card-title>
     <v-card-text class="text-center" v-if="thisShiftSummary && previousShiftSummary">
-      <v-progress-circular
-        size="180"
-        :value="thisShiftOee"
-        button
-        width="15"
-        color="primary"
-        rotate="-90"
-      >
+      <v-progress-circular size="180" :value="thisShiftOee" button width="15" color="primary" rotate="-90">
         <div class="display-1">
           {{ thisShiftOeeText }}
         </div>
@@ -42,10 +35,7 @@
           <v-icon :color="getColor(oeeDiff)">
             {{ getIcon(oeeDiff) }}
           </v-icon>
-          <span
-            :class="`caption ${getColor(oeeDiff)}--text`"
-            style="margin-left: -8px;"
-          >
+          <span :class="`caption ${getColor(oeeDiff)}--text`" style="margin-left: -8px;">
             {{ oeeDiffText }}
           </span>
         </div>
@@ -53,14 +43,7 @@
       <div class="headline mt-2">
         OPE
       </div>
-      <v-tabs
-        grow
-        center-active
-        show-arrows
-        class="mt-4"
-        v-model="tab"
-        icons-and-text
-      >
+      <v-tabs grow center-active show-arrows class="mt-4" v-model="tab" icons-and-text>
         <v-tab class="text-none">
           Utilization
           <span class="headline font-weight-medium">
@@ -68,10 +51,7 @@
             <v-icon :color="getColor(aDiff)" class="mt-1">
               {{ getIcon(aDiff) }}
             </v-icon>
-            <span
-              :class="`caption ${getColor(aDiff)}--text`"
-              style="margin-left: -8px;"
-            >
+            <span :class="`caption ${getColor(aDiff)}--text`" style="margin-left: -8px;">
               {{ aDiffText }}
             </span>
           </span>
@@ -83,10 +63,7 @@
             <v-icon :color="getColor(pDiff)" class="mt-1">
               {{ getIcon(pDiff) }}
             </v-icon>
-            <span
-              :class="`caption ${getColor(pDiff)}--text`"
-              style="margin-left: -8px;"
-            >
+            <span :class="`caption ${getColor(pDiff)}--text`" style="margin-left: -8px;">
               {{ pDiffText }}
             </span>
           </span>
@@ -98,10 +75,7 @@
             <v-icon :color="getColor(qDiff)" class="mt-1">
               {{ getIcon(qDiff) }}
             </v-icon>
-            <span
-              :class="`caption ${getColor(qDiff)}--text`"
-              style="margin-left: -8px;"
-            >
+            <span :class="`caption ${getColor(qDiff)}--text`" style="margin-left: -8px;">
               {{ qDiffText }}
             </span>
           </span>
@@ -109,11 +83,9 @@
       </v-tabs>
       <v-row v-if="tab === 0">
         <v-col cols="12">
-          <availability-comparision
-            :thisMachines="thisShiftSummarynew.result1"
-          />
+          <availability-comparision :thisMachines="thisShiftSummarynew.result1" />
         </v-col>
-        <v-col cols="12" xl="6" v-if="downtimeByMachine">
+        <v-col cols="12" v-if="downtimeByMachine">
           <highcharts class="mt-4" :options="downtimeByMachineOptions"></highcharts>
         </v-col>
         <!-- <v-col cols="12" xl="6" v-if="downtimeByReason">
@@ -122,9 +94,10 @@
       </v-row>
       <v-row v-else-if="tab === 1">
         <v-col cols="12">
-          <performance-comparision
-            :thisMachines="thisTargetActual.result2"
-          />
+          <performance-comparision :thisMachines="thisTargetActual.result2" />
+        </v-col>
+        <v-col cols="12">
+          <MachineCycleTable />
         </v-col>
         <!-- <v-col cols="12" xl="6" v-if="productionByMachine">
           <highcharts class="mt-4" :options="productionByMachineOptions"></highcharts>
@@ -135,32 +108,21 @@
       </v-row>
       <v-row v-if="tab === 2">
         <v-col cols="12">
-          <quality-comparision
-            :thisMachines="thisShiftSummary.machines"
-            :previousMachines="previousShiftSummary.machines"
-          />
+          <quality-comparision :thisMachines="thisTargetActual.result2" />
         </v-col>
-        <v-col cols="12" xl="6" v-if="rejectionByMachine">
-          <highcharts class="mt-4" :options="rejectionByMachineOptions"></highcharts>
+        <v-col cols="12">
+          <TaegerActual :thisMachines="thisTargetActual.result2" />
         </v-col>
-        <v-col cols="12" xl="6" v-if="rejectionByReason">
+        <!-- <v-col cols="12" xl="6" v-if="rejectionByReason">
           <highcharts class="mt-4" :options="rejectionByReasonOptions"></highcharts>
-        </v-col>
+        </v-col> -->
       </v-row>
     </v-card-text>
     <v-card-text v-else-if="loading">
       <v-container fill-height>
-        <v-row
-          align="center"
-          justify="center"
-          :no-gutters="$vuetify.breakpoint.smAndDown"
-        >
+        <v-row align="center" justify="center" :no-gutters="$vuetify.breakpoint.smAndDown">
           <v-col cols="12" align="center">
-            <v-progress-circular
-              indeterminate
-              color="primary"
-              size="72"
-            ></v-progress-circular>
+            <v-progress-circular indeterminate color="primary" size="72"></v-progress-circular>
           </v-col>
           <v-col cols="12" align="center">
             <span class="headline">
@@ -172,16 +134,9 @@
     </v-card-text>
     <v-card-text v-else>
       <v-container fill-height>
-        <v-row
-          align="center"
-          justify="center"
-          :no-gutters="$vuetify.breakpoint.smAndDown"
-        >
+        <v-row align="center" justify="center" :no-gutters="$vuetify.breakpoint.smAndDown">
           <v-col cols="5" align="center">
-            <v-img
-              :src="require(`@shopworx/assets/illustrations/${notFoundIllustration}.svg`)"
-              contain
-            />
+            <v-img :src="require(`@shopworx/assets/illustrations/${notFoundIllustration}.svg`)" contain />
           </v-col>
           <v-col cols="12" align="center">
             <span class="headline">
@@ -199,6 +154,9 @@ import { mapState } from 'vuex';
 import AvailabilityComparision from './oee/AvailabilityComparision.vue';
 import PerformanceComparision from './oee/PerformanceComparision.vue';
 import QualityComparision from './oee/QualityComparision.vue';
+import TaegerActual from './oee/TaegerActual.vue';
+import MachineCycleTable from './oee/MachineCycleTable.vue';
+
 
 export default {
   name: 'OeeSummary',
@@ -206,6 +164,8 @@ export default {
     AvailabilityComparision,
     PerformanceComparision,
     QualityComparision,
+    TaegerActual,
+    MachineCycleTable,
   },
   data() {
     return {
