@@ -29,7 +29,7 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'Target Actual',
+          text: 'CycleTime Analysis',
           style: {
             color: '',
           },

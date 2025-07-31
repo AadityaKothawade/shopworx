@@ -94,7 +94,7 @@
       </v-row>
       <v-row v-else-if="tab === 1">
         <v-col cols="12">
-          <performance-comparision :thisMachines="thisTargetActual.result2" />
+          <performance-comparision :thisMachines="thisCycleTimeAnalysis.convertedData" />
         </v-col>
         <v-col cols="12">
           <MachineCycleTable />
@@ -192,6 +192,7 @@ export default {
       'targetByMachine',
       'rejectionByMachine',
       'rejectionByReason',
+      'thisCycleTimeAnalysis'
     ]),
     notFoundIllustration() {
       return this.$vuetify.theme.dark

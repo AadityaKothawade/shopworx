@@ -185,6 +185,7 @@ export default ({
     shifts: [],
     machines: [],
     machinesrecord: [],
+    cycleTimeTabel:null,
     operators: [],
     rejectionReasons: [],
     downtimeReasons: [],
@@ -193,6 +194,7 @@ export default ({
     thisShiftSummary: null,
     thisShiftSummarynew: null,
     thisTargetActual:null,
+    thisCycleTimeAnalysis:null,
     previousShiftSummary: null,
     productionList: [],
     downtimeList: [],
@@ -205,6 +207,8 @@ export default ({
   },
   mutations: {
     setLoading: set('loading'),
+    setCycleTimeTabel:set('cycleTimeTabel'),
+    setthisCycleTimeAnalysis:set('thisCycleTimeAnalysis'),
     setProductionLoading: set('productionLoading'),
     setDrawer: set('drawer'),
     toggleDrawer: toggle('drawer'),
@@ -432,6 +436,9 @@ export default ({
       commit('setThisShiftSummary', null);
       commit('setThisShiftSummarynew', null);
       commit('setThisTargetActual', null);
+       commit('setCycleTimeTabel', null);
+       commit('setthisCycleTimeAnalysis',null)
+      
       const { activeSite } = rootState.user;
       const {
         thisDate,
@@ -490,6 +497,7 @@ export default ({
 // }
  let  rawJson= JSON.parse(data1);
   let  rawJson2= JSON.parse(data2);
+  // console.log("==data ==========>",data)
 //   const reportData = [
 //   {
 //     date: "14-7-2025",
@@ -518,7 +526,7 @@ const thisShift1 = thisShift;
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 
-console.log("=============result2 222=======",result2);
+// console.log("=============result2 222=======",result2);
 // console.log("=============result one 1111=======",result1);
         // console.log("=======filterdata=====d======>",filterdata);
         let workingTime = 0;
@@ -569,20 +577,104 @@ console.log("=============result2 222=======",result2);
           // console.log("=======q=====d=ss=====>",q);
           // console.log("=======oee=====d=ss=====>",oee);
           //    console.log("=======machines=====d=ss=====>",machines);
-        commit('setThisShiftSummary', {
+         commit('setThisShiftSummary', {
           a,
           p,
           q,
           oee,
           machines,
         });
-          // console.log("=======rawJson2=====d=ss=====>",rawJson2);
-        commit('setThisShiftSummarynew', {result1});
+          console.log("=======result2=====d=ss=====>",result2);
+          commit('setThisShiftSummarynew', {result1});
           commit('setThisTargetActual', {result2});
+          const dummuTabeldata={
+  "cycletimebymachines": [
+    {
+      "machinecode": "BM-1-JMV-10",
+      "machinename": "BM-1-JMV-10",
+      "machinecell": "PLC1",
+      "start": 1625000000,
+      "end": 1625000300,
+      "totalduration": 300
+    },
+    {
+      "machinecode": "BM-1-JMV-20",
+      "machinename": "BM-1-JMV-20",
+      "machinecell": "PLC1",
+      "start": 1625001000,
+      "end": 1625001300,
+      "totalduration": 300
+    },
+    {
+      "machinecode": "BM-1-JMV-30",
+      "machinename": "BM-1-JMV-30",
+      "machinecell": "PLC2",
+      "start": 1625002000,
+      "end": 1625002500,
+      "totalduration": 500
+    },
+    {
+      "machinecode": "BM-2-JMV-40",
+      "machinename": "BM-2-JMV-40",
+      "machinecell": "PLC2",
+      "start": 1625003000,
+      "end": 1625003600,
+      "totalduration": 600
+    },
+    {
+      "machinecode": "BM-2-JMV-50",
+      "machinename": "BM-2-JMV-50",
+      "machinecell": "PLC3",
+      "start": 1625004000,
+      "end": 1625004300,
+      "totalduration": 300
+    },
+    {
+      "machinecode": "BM-2-JMV-60",
+      "machinename": "BM-2-JMV-60",
+      "machinecell": "PLC3",
+      "start": 1625005000,
+      "end": 1625005300,
+      "totalduration": 300
+    },
+    {
+      "machinecode": "BM-3-JMV-70",
+      "machinename": "BM-3-JMV-70",
+      "machinecell": "PLC4",
+      "start": 1625006000,
+      "end": 1625006600,
+      "totalduration": 600
+    },
+    {
+      "machinecode": "BM-3-JMV-80",
+      "machinename": "BM-3-JMV-80",
+      "machinecell": "PLC4",
+      "start": 1625007000,
+      "end": 1625007500,
+      "totalduration": 500
+    },
+    {
+      "machinecode": "BM-3-JMV-90",
+      "machinename": "BM-3-JMV-90",
+      "machinecell": "PLC5",
+      "start": 1625008000,
+      "end": 1625008500,
+      "totalduration": 500
+    }
+  ]
+}
+const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
+  machinename: item.machinename,
+  a: item.totalduration
+}));
+          commit('setthisCycleTimeAnalysis',{convertedData})
+          commit('setCycleTimeTabel',dummuTabeldata );
       } else {
         commit('setThisShiftSummary', null);
          commit('setThisShiftSummarynew', null);
          commit('setThisTargetActual', null);
+          commit('setCycleTimeTabel', null);
+          commit('setthisCycleTimeAnalysis',null)
       }
     },
 
@@ -676,12 +768,13 @@ console.log("=============result2 222=======",result2);
           payload: {
             siteid: activeSite,
             dateVal: date,
-            shiftVal: thisShift,
+            shiftVal: "{Shift1,Shift2}",
           },
         },
         { root: true },
       );
       if (data) {
+        //  console.log("=shiftdowntimebymachine=data==== data ==========>",data)
         let { chartOptions } = JSON.parse(data);
         if(Filtermachine !== undefined){
         chartOptions = filterChartOptionsByMachines(chartOptions, Filtermachine);
