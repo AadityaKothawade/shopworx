@@ -204,6 +204,7 @@ export default ({
     targetByMachine: null,
     rejectionByMachine: null,
     rejectionByReason: null,
+    opePer: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -244,6 +245,8 @@ export default ({
     setTargetByMachine: set('targetByMachine'),
     setRejectionByMachine: set('rejectionByMachine'),
     setRejectionByReason: set('rejectionByReason'),
+    setOpePer: set('opePer'),
+    
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -438,7 +441,8 @@ export default ({
       commit('setThisTargetActual', null);
        commit('setCycleTimeTabel', null);
        commit('setthisCycleTimeAnalysis',null)
-      
+       commit('setOpePer',null)
+ 
       const { activeSite } = rootState.user;
       const {
         thisDate,
@@ -526,8 +530,11 @@ const thisShift1 = thisShift;
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 
-// console.log("=============result2 222=======",result2);
-// console.log("=============result one 1111=======",result1);
+const opePersetange = result2.find(machine => machine.machinename === "IM-12-CLF-285")?.a;
+
+
+console.log("=============opePersetange sult one 1111=======",opePersetange);
+commit('setOpePer', opePersetange);
         // console.log("=======filterdata=====d======>",filterdata);
         let workingTime = 0;
         if (currentDate === date && currentShift === thisShift) {
@@ -584,7 +591,7 @@ const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine,
           oee,
           machines,
         });
-          console.log("=======result2=====d=ss=====>",result2);
+          // console.log("=======result2=====d=ss=====>",result2);
           commit('setThisShiftSummarynew', {result1});
           commit('setThisTargetActual', {result2});
           const dummuTabeldata={
@@ -675,6 +682,7 @@ const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
          commit('setThisTargetActual', null);
           commit('setCycleTimeTabel', null);
           commit('setthisCycleTimeAnalysis',null)
+          commit('setOpePer', null);
       }
     },
 
@@ -768,7 +776,7 @@ const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
           payload: {
             siteid: activeSite,
             dateVal: date,
-            shiftVal: "{Shift1,Shift2}",
+            shiftVal: thisShift,
           },
         },
         { root: true },

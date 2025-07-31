@@ -29,14 +29,14 @@
     <v-card-text class="text-center" v-if="thisShiftSummary && previousShiftSummary">
       <v-progress-circular size="180" :value="thisShiftOee" button width="15" color="primary" rotate="-90">
         <div class="display-1">
-          {{ thisShiftOeeText }}
+          {{ opePer + '%' }}
         </div>
         <div>
-          <v-icon :color="getColor(oeeDiff)">
+          <v-icon :color="getColor(opePer)">
             {{ getIcon(oeeDiff) }}
           </v-icon>
-          <span :class="`caption ${getColor(oeeDiff)}--text`" style="margin-left: -8px;">
-            {{ oeeDiffText }}
+          <span :class="`caption ${getColor(opePer)}--text`" style="margin-left: -8px;">
+          100
           </span>
         </div>
       </v-progress-circular>
@@ -71,12 +71,12 @@
         <v-tab class="text-none">
           OPE
           <span class="headline font-weight-medium">
-            {{ thisShiftQText }}
+            {{ opePer }}
             <v-icon :color="getColor(qDiff)" class="mt-1">
-              {{ getIcon(qDiff) }}
+              {{ getIcon(opePer) }}
             </v-icon>
             <span :class="`caption ${getColor(qDiff)}--text`" style="margin-left: -8px;">
-              {{ qDiffText }}
+             100  
             </span>
           </span>
         </v-tab>
@@ -183,6 +183,7 @@ export default {
     ...mapState('kpiDashboard', [
       'loading',
       'thisShiftSummary',
+      'opePer',
       'thisShiftSummarynew',
       'thisTargetActual',
       'previousShiftSummary',
