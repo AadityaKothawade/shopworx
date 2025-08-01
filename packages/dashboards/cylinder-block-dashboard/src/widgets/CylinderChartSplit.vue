@@ -49,6 +49,7 @@ export default {
     chartData: {
       handler(newData) {
         if (newData) {
+          this.uuid = this.createUUID();
           this.updateChart(newData);
         }
       },
@@ -63,7 +64,6 @@ export default {
   },
   methods: {
     updateChart(newData) {
-      this.uuid = this.createUUID();
       if (this.$refs.chartComponent?.chart) {
         const { chart } = this.$refs.chartComponent;
         chart.series[0].setData(newData.actual.length ? newData.actual : [null], false);
@@ -81,7 +81,6 @@ export default {
       });
     },
     getChartOptions() {
-      this.uuid = this.createUUID();
       return {
         chart: {
           spacingTop: 50,
@@ -200,8 +199,7 @@ export default {
         }
         return ((r % 4) + 8).toString(16);
       };
-      const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
-      this.uuid = uuid;
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
     },
   },
 };

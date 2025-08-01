@@ -52,6 +52,7 @@ export default {
     chartData: {
       handler(newData) {
         if (newData) {
+          this.uuid = this.createUUID();
           this.updateChart(newData);
         }
       },
@@ -67,7 +68,6 @@ export default {
   /* eslint-disable */
   methods: {
     updateChart(newData) {
-      this.uuid = this.createUUID();
       if (this.$refs.chartComponent?.chart) {
         const { chart } = this.$refs.chartComponent;
         chart.series[0].setData(newData.actual.length ? newData.actual : [null], false);
@@ -86,7 +86,6 @@ export default {
     },
     getChartOptions() {
       const customLabels = this.chartData.stationLabels;
-      this.uuid = this.createUUID();
       return {
         chart: {
           type: 'column',
@@ -197,18 +196,17 @@ export default {
                 fontSize: '1.3vw',
                 textOutline: 'none',
               },
-  formatter: function () {
-    const index = this.point.index;
-    const label = this.series.chart.options.customLabels?.[index] || '';
+              formatter: function () {
+                const index = this.point.index;
+                const label = this.series.chart.options.customLabels?.[index] || '';
 
-    // ✅ Split the label into words and display one below another
-    return label
-      .split(' ') // split by space between words
-      .map(word => `<div style="margin-bottom:1px;">${word}</div>`)
-      .join('');
-  }
-}
-,
+                // ✅ Split the label into words and display one below another
+                return label
+                  .split(' ') // split by space between words
+                  .map(word => `<div style="margin-bottom:1px;">${word}</div>`)
+                  .join('');
+              }
+            },
             showInLegend: false,
           }
         ],
@@ -224,8 +222,7 @@ export default {
         }
         return ((r % 4) + 8).toString(16);
       };
-      const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
-      this.uuid = uuid;
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
     },
   },
 };
