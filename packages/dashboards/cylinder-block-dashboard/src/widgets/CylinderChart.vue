@@ -1,6 +1,8 @@
 <template>
   <div :class="['chart-container', themeClass]">
-    <highcharts ref="chartComponent" :options="getChartOptions()"></highcharts>
+    <highcharts ref="chartComponent" :options="getChartOptions()"
+      :key="uuid" style="height: 100%;">
+    </highcharts>
   </div>
 </template>
 
@@ -21,6 +23,7 @@ export default {
   data() {
     return {
       fontSizeMultiplier: Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2),
+      uuid: '',
     };
   },
   computed: {
@@ -60,6 +63,7 @@ export default {
   },
   methods: {
     updateChart(newData) {
+      this.uuid = this.createUUID();
       if (this.$refs.chartComponent?.chart) {
         const { chart } = this.$refs.chartComponent;
         chart.series[0].setData(newData.actual.length ? newData.actual : [null], false);
@@ -68,6 +72,7 @@ export default {
       }
     },
     resizeChart() {
+      this.uuid = this.createUUID();
       this.fontSizeMultiplier = Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2);
       this.$nextTick(() => {
         if (this.$refs.chartComponent?.chart) {
@@ -76,6 +81,7 @@ export default {
       });
     },
     getChartOptions() {
+      this.uuid = this.createUUID();
       return {
         chart: {
           spacingTop: 50,
@@ -197,6 +203,19 @@ export default {
           },
         ],
       };
+    },
+    createUUID() {
+      let dt = new Date().getTime();
+      const replacer = (c) => {
+        const r = Math.floor((dt + Math.random() * 16) % 16);
+        dt = Math.floor(dt / 16);
+        if (c === 'x') {
+          return r.toString(16);
+        }
+        return ((r % 4) + 8).toString(16);
+      };
+      const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
+      this.uuid = uuid;
     },
   },
 };
