@@ -1,6 +1,8 @@
 <template>
   <div :class="['chart-container', themeClass]">
-    <highcharts ref="chartComponent" :options="getChartOptions()"></highcharts>
+    <highcharts ref="chartComponent" :options="getChartOptions()"
+      :key="uuid" style="height: 100%;">
+    </highcharts>
   </div>
 </template>
 
@@ -21,6 +23,7 @@ export default {
   data() {
     return {
       fontSizeMultiplier: Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2),
+      uuid: '',
     };
   },
   computed: {
@@ -49,6 +52,7 @@ export default {
     chartData: {
       handler(newData) {
         if (newData) {
+          this.uuid = this.createUUID();
           this.updateChart(newData);
         }
       },
@@ -72,6 +76,7 @@ export default {
       }
     },
     resizeChart() {
+      this.uuid = this.createUUID();
       this.fontSizeMultiplier = Math.min(Math.max(window.innerWidth / 1920, 0.8), 1.2);
       this.$nextTick(() => {
         if (this.$refs.chartComponent?.chart) {
@@ -191,22 +196,33 @@ export default {
                 fontSize: '1.3vw',
                 textOutline: 'none',
               },
-  formatter: function () {
-    const index = this.point.index;
-    const label = this.series.chart.options.customLabels?.[index] || '';
+              formatter: function () {
+                const index = this.point.index;
+                const label = this.series.chart.options.customLabels?.[index] || '';
 
-    // ✅ Split the label into words and display one below another
-    return label
-      .split(' ') // split by space between words
-      .map(word => `<div style="margin-bottom:1px;">${word}</div>`)
-      .join('');
-  }
-}
-,
+                // ✅ Split the label into words and display one below another
+                return label
+                  .split(' ') // split by space between words
+                  .map(word => `<div style="margin-bottom:1px;">${word}</div>`)
+                  .join('');
+              }
+            },
             showInLegend: false,
           }
         ],
       };
+    },
+    createUUID() {
+      let dt = new Date().getTime();
+      const replacer = (c) => {
+        const r = Math.floor((dt + Math.random() * 16) % 16);
+        dt = Math.floor(dt / 16);
+        if (c === 'x') {
+          return r.toString(16);
+        }
+        return ((r % 4) + 8).toString(16);
+      };
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, replacer);
     },
   },
 };

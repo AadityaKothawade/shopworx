@@ -1,8 +1,8 @@
 const routes = [
   {
     path: 'kpi-dashboard',
-    name: 'home',
-    component: () => import(/* webpackChunkName: "user-dashboard" */ './views/kpiDashboard.vue'),
+    name: 'kpi-dashboard',
+    component: () => import(/* webpackChunkName: "kpi-dashboard" */ './views/kpiDashboard.vue'),
     meta: {
       permissionRequired: false,
     },
