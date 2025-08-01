@@ -32,12 +32,12 @@
           {{ opePer + '%' }}
         </div>
         <div>
-          <v-icon :color="getColor(opePer)">
+          <!-- <v-icon :color="getColor(opePer)">
             {{ getIcon(oeeDiff) }}
           </v-icon>
           <span :class="`caption ${getColor(opePer)}--text`" style="margin-left: -8px;">
           100
-          </span>
+          </span> -->
         </div>
       </v-progress-circular>
       <div class="headline mt-2">
@@ -47,37 +47,37 @@
         <v-tab class="text-none">
           Utilization
           <span class="headline font-weight-medium">
-            {{ thisShiftAText }}
-            <v-icon :color="getColor(aDiff)" class="mt-1">
+            {{ totalUtilizationCal + `%` }}
+            <!-- <v-icon :color="getColor(aDiff)" class="mt-1">
               {{ getIcon(aDiff) }}
             </v-icon>
             <span :class="`caption ${getColor(aDiff)}--text`" style="margin-left: -8px;">
-              {{ aDiffText }}
-            </span>
+              {{ totalUtilizationCal }}
+            </span> -->
           </span>
         </v-tab>
         <v-tab class="text-none">
           Cycle Time Efficiency
           <span class="headline font-weight-medium">
-            {{ thisShiftPText }}
-            <v-icon :color="getColor(pDiff)" class="mt-1">
+            {{50 + `%` }}
+            <!-- <v-icon :color="getColor(pDiff)" class="mt-1">
               {{ getIcon(pDiff) }}
             </v-icon>
             <span :class="`caption ${getColor(pDiff)}--text`" style="margin-left: -8px;">
               {{ pDiffText }}
-            </span>
+            </span> -->
           </span>
         </v-tab>
         <v-tab class="text-none">
           OPE
           <span class="headline font-weight-medium">
-            {{ opePer }}
-            <v-icon :color="getColor(qDiff)" class="mt-1">
+            {{ opePer + '%' }}
+            <!-- <v-icon :color="getColor(qDiff)" class="mt-1">
               {{ getIcon(opePer) }}
             </v-icon>
             <span :class="`caption ${getColor(qDiff)}--text`" style="margin-left: -8px;">
              100  
-            </span>
+            </span> -->
           </span>
         </v-tab>
       </v-tabs>
@@ -110,8 +110,14 @@
         <v-col cols="12">
           <quality-comparision :thisMachines="thisTargetActual.result2" />
         </v-col>
+         <v-col cols="12">
+          <shiftwise :thisMachines="thisTargetproduceShift.result3" />
+        </v-col>
         <v-col cols="12">
           <TaegerActual :thisMachines="thisTargetActual.result2" />
+        </v-col>
+          <v-col cols="12">
+          <cumulative :thisMachines="thisTargetproduceculu.result3" />
         </v-col>
         <!-- <v-col cols="12" xl="6" v-if="rejectionByReason">
           <highcharts class="mt-4" :options="rejectionByReasonOptions"></highcharts>
@@ -156,6 +162,8 @@ import PerformanceComparision from './oee/PerformanceComparision.vue';
 import QualityComparision from './oee/QualityComparision.vue';
 import TaegerActual from './oee/TaegerActual.vue';
 import MachineCycleTable from './oee/MachineCycleTable.vue';
+import shiftwise from './oee/shiftwise.vue';
+import cumulative from './oee/cumulative.vue';
 
 
 export default {
@@ -166,6 +174,8 @@ export default {
     QualityComparision,
     TaegerActual,
     MachineCycleTable,
+    shiftwise,
+    cumulative
   },
   data() {
     return {
@@ -193,7 +203,10 @@ export default {
       'targetByMachine',
       'rejectionByMachine',
       'rejectionByReason',
-      'thisCycleTimeAnalysis'
+      'thisCycleTimeAnalysis',
+      'thisTargetproduceShift',
+      'thisTargetproduceculu',
+      'totalUtilizationCal'
     ]),
     notFoundIllustration() {
       return this.$vuetify.theme.dark

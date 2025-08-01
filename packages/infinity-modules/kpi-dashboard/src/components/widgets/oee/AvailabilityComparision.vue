@@ -83,19 +83,63 @@ export default {
       }
       return 0;
     },
+// createSeries() {
+//   // Step 1: Get unique date+shift combinations
+//   const dateShiftKeys = [
+//     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
+//   ];
+
+//   // Step 2: Get unique machine names
+//   const machineNames = [
+//     ...new Set(this.thisMachines.map(m => m.machinename)),
+//   ];
+
+//   // Step 3: Prepare one series per date+shift
+//   const series = dateShiftKeys.map((key, idx) => {
+//     const data = machineNames.map(machine => {
+//       const entry = this.thisMachines.find(
+//         m => m.machinename === machine && `${m.date} ${m.shift}` === key
+//       );
+//       return {
+//         name: machine,
+//         y: entry ? this.roundOff(entry.a) : 0,
+//       };
+//     });
+
+//     return {
+//       name: key, // series name = date + shift
+//       data,
+//       // Distinct color for each bar group
+//       color: ['#272757', '#4CAF50', '#2196F3', '#FFC107'][idx % 4],
+//     };
+//   });
+
+//   // Step 4: Update chart
+//   this.options.xAxis.categories = machineNames;
+//   this.options.series = series;
+// },
+
 createSeries() {
-  // Step 1: Get unique date+shift combinations
+  const shiftColors = {
+    'Shift A': '#3D519D', // Dark Blue
+    'Shift B': '#1CA4D7', // Green
+    'Shift C': '#5F4E94', // Amber
+  };
+
+  // Unique keys: '1-8-2025 Shift A', etc.
   const dateShiftKeys = [
     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
   ];
 
-  // Step 2: Get unique machine names
   const machineNames = [
     ...new Set(this.thisMachines.map(m => m.machinename)),
   ];
 
-  // Step 3: Prepare one series per date+shift
-  const series = dateShiftKeys.map((key, idx) => {
+  const series = dateShiftKeys.map(key => {
+    // Separate shift from key
+    const [date, ...shiftParts] = key.split(' ');
+    const shift = shiftParts.join(' ');
+
     const data = machineNames.map(machine => {
       const entry = this.thisMachines.find(
         m => m.machinename === machine && `${m.date} ${m.shift}` === key
@@ -107,19 +151,31 @@ createSeries() {
     });
 
     return {
-      name: key, // series name = date + shift
+      name: key,
       data,
-      // Distinct color for each bar group
-      color: ['#272757', '#4CAF50', '#2196F3', '#FFC107'][idx % 4],
+      color: shiftColors[shift] || '#9E9E9E',
+      dataLabels: {
+        enabled: true,
+        style: {
+          color: '#000000',
+          fontWeight: 'bold',
+        },
+      },
     };
   });
 
-  // Step 4: Update chart
   this.options.xAxis.categories = machineNames;
   this.options.series = series;
-}
 
-,
+  // Optional: enable dataLabels globally (in case it's not working per-series)
+  this.options.plotOptions.series.dataLabels = {
+    enabled: true,
+    style: {
+      color: '#000000',
+      fontWeight: 'bold',
+    },
+  };
+},
   },
   watch: {
     thisMachines: {

@@ -30,7 +30,7 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'Actual vs Target',
+          text: 'Cumulative Target vs Actual',
           style: {
             color: '',
           },
@@ -89,20 +89,68 @@ export default {
 
       this.options.xAxis.categories = categories;
 
-      this.options.series = [
-        {
-          name: 'Target',
-          data: targetData,
-          color: '#272757', // blue
-          pointPlacement: -0.2,
+      // this.options.series = [
+      //   {
+      //     name: 'Target',
+      //       type: 'line',
+      //     data: targetData,
+      //     color: '#1CA4D7', // blue
+      //     // pointPlacement: -0.2,
+      //       marker: {
+      //   enabled: true,
+      //   radius: 3,
+      // },
+      //  zIndex: 5,
+      //   },
+        
+      //   {
+      //     name: 'Produced',
+      //       type: 'column',
+      //     data: producedData,
+      //     color: '#5F4E94', // gray
+      //     // pointPlacement: 0.2,
+      //   },
+      // ];
+       this.options.series = [
+    {
+      name: 'Target',
+      type: 'line',
+      data: targetData,
+      color: '#1CA4D7', // blue
+      marker: {
+        enabled: true,
+        radius: 3,
+      },
+      zIndex: 5,
+      dataLabels: {
+        enabled: true,
+        color: '#000',
+         zIndex: 5,
+        style: {
+          fontWeight: 'bold',
         },
-        {
-          name: 'Produced',
-          data: producedData,
-          color: '#6c757d', // gray
-          pointPlacement: 0.2,
+        formatter() {
+          return this.y; // or this.point.y
         },
-      ];
+      },
+    },
+    {
+      name: 'Produced',
+      type: 'column',
+      data: producedData,
+      color: '#5F4E94',
+      dataLabels: {
+        enabled: true,
+        color: '#000',
+        style: {
+          fontWeight: 'bold',
+        },
+        formatter() {
+          return this.y;
+        },
+      },
+    },
+  ];
     },
   },
   watch: {

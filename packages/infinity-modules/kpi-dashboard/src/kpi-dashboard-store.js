@@ -44,6 +44,82 @@ import HourService from '@shopworx/services/api/hour.service';
 //     a: Math.round((item.total / item.count) * 100) / 100,
 //   }));
 // }
+// shiftwise ope
+function calculateTotalUtilization(data) {
+  let totalRuntime = 0;
+  let totalShiftAvailableTime = 0;
+
+  data.forEach(entry => {
+    totalRuntime += entry.runtime || 0;
+    totalShiftAvailableTime += entry.shiftAvailableTime || 0;
+  });
+
+  const totalUtilization = totalShiftAvailableTime > 0
+    ? (totalRuntime / totalShiftAvailableTime) * 100
+    : 0;
+
+  return {
+    totalRuntime,
+    totalShiftAvailableTime,
+    totalUtilization: Math.round(totalUtilization * 100) / 100, // rounded to 2 decimals
+  };
+}
+function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], thisShift = []) {
+  // Normalize shift input to array
+  let shiftArray = [];
+
+  if (typeof thisShift === 'string') {
+    shiftArray = thisShift.split(',').map(s => s.trim());
+  } else if (Array.isArray(thisShift)) {
+    shiftArray = thisShift.map(s => s.trim());
+  } else {
+    console.warn('Invalid shift format in getFilteredMachines');
+    return [];
+  }
+
+  if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
+    console.warn('Invalid reportData or filterMachine in getFilteredMachines');
+    return [];
+  }
+
+  const grouped = {};
+
+  reportData.forEach(item => {
+    const { machinename, shift, date, produced, target } = item;
+
+    if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
+      const key = `${machinename}|${shift}|${date}`;
+
+      if (!grouped[key]) {
+        grouped[key] = {
+          machinename,
+          shift,
+          date,
+          totalProduced: 0,
+          totalTarget: 0,
+        };
+      }
+
+      grouped[key].totalProduced += produced;
+      grouped[key].totalTarget += target;
+    }
+  });
+
+  return Object.values(grouped).map(item => {
+    const availabilityPercent = item.totalTarget > 0
+      ? Math.round((item.totalProduced / item.totalTarget) * 10000) / 100 // rounded to 2 decimal places
+      : 0;
+
+    return {
+      machinename: item.machinename,
+      shift: item.shift,
+      date: item.date,
+      produced: item.totalProduced,
+      target: item.totalTarget,
+      a: availabilityPercent,
+    };
+  }).sort((a, b) => a.machinename.localeCompare(b.machinename));
+}
 
 // utilization
 function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []) {
@@ -194,6 +270,8 @@ export default ({
     thisShiftSummary: null,
     thisShiftSummarynew: null,
     thisTargetActual:null,
+    thisTargetproduceShift:null,
+    thisTargetproduceculu:null,
     thisCycleTimeAnalysis:null,
     previousShiftSummary: null,
     productionList: [],
@@ -205,6 +283,7 @@ export default ({
     rejectionByMachine: null,
     rejectionByReason: null,
     opePer: null,
+    totalUtilizationCal: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -236,6 +315,8 @@ export default ({
     setThisShiftSummary: set('thisShiftSummary'),
     setThisShiftSummarynew: set('thisShiftSummarynew'),
     setThisTargetActual: set('thisTargetActual'),
+    setThisTargetProduceShift: set('thisTargetproduceShift'),
+    setthisTargetproduceculu: set('thisTargetproduceculu'),
     setPreviousShiftSummary: set('previousShiftSummary'),
     setProductionList: set('productionList'),
     setDowntimeList: set('downtimeList'),
@@ -246,6 +327,7 @@ export default ({
     setRejectionByMachine: set('rejectionByMachine'),
     setRejectionByReason: set('rejectionByReason'),
     setOpePer: set('opePer'),
+    setTotalUtilizationCal:set('totalUtilizationCal')
     
   },
   actions: {
@@ -439,9 +521,12 @@ export default ({
       commit('setThisShiftSummary', null);
       commit('setThisShiftSummarynew', null);
       commit('setThisTargetActual', null);
-       commit('setCycleTimeTabel', null);
-       commit('setthisCycleTimeAnalysis',null)
+      commit('setThisTargetProduceShift', null);
+      commit('setthisTargetproduceculu', null);
+      commit('setCycleTimeTabel', null);
+      commit('setthisCycleTimeAnalysis',null)
        commit('setOpePer',null)
+       commit('setTotalUtilizationCal',null)
  
       const { activeSite } = rootState.user;
       const {
@@ -501,7 +586,8 @@ export default ({
 // }
  let  rawJson= JSON.parse(data1);
   let  rawJson2= JSON.parse(data2);
-  // console.log("==data ==========>",data)
+  // console.log("==data1 ==========>",rawJson)
+    // console.log("==data2   ==========>",rawJson2)
 //   const reportData = [
 //   {
 //     date: "14-7-2025",
@@ -527,13 +613,17 @@ const thisShift1 = thisShift;
 // console.log("=============result rawJson=======",rawJson);
 // console.log("============= Filtermachine=======",Filtermachine);
 // console.log("============= thisShift=======",thisShift);
+const utilization = calculateTotalUtilization(rawJson.reportData);
+// console.log("===========utilization========",utilization.totalUtilization); // % utilization
+  commit('setTotalUtilizationCal',utilization.totalUtilization)
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
+const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachine, thisShift1);
+console.log("===========result2========",result2); // % utilization
+const opePersetange = result2.find(machine => machine.machinename === "OP70E")?.a || 0;
 
-const opePersetange = result2.find(machine => machine.machinename === "IM-12-CLF-285")?.a;
 
-
-console.log("=============opePersetange sult one 1111=======",opePersetange);
+// console.log("=============opePersetange sult one 1111=======",opePersetange);
 commit('setOpePer', opePersetange);
         // console.log("=======filterdata=====d======>",filterdata);
         let workingTime = 0;
@@ -591,9 +681,14 @@ commit('setOpePer', opePersetange);
           oee,
           machines,
         });
-          // console.log("=======result2=====d=ss=====>",result2);
+          // console.log("=======result1=====d=ss=====>",result1);
           commit('setThisShiftSummarynew', {result1});
           commit('setThisTargetActual', {result2});
+          commit('setThisTargetProduceShift', {result3});
+          commit('setthisTargetproduceculu', {result3});
+          
+          
+          //  console.log("=======result3=====d=ss=====>",result3);
           const dummuTabeldata={
   "cycletimebymachines": [
     {
@@ -683,6 +778,11 @@ const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
           commit('setCycleTimeTabel', null);
           commit('setthisCycleTimeAnalysis',null)
           commit('setOpePer', null);
+          commit('setThisTargetProduceShift', null);
+commit('setthisTargetproduceculu', null);
+  commit('setTotalUtilizationCal',null)
+          
+          
       }
     },
 
@@ -772,7 +872,7 @@ const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
       const data = await dispatch(
         'report/executeReport',
         {
-          reportName: 'shiftdowntimebymachine',
+          reportName: 'downtimebyshift',
           payload: {
             siteid: activeSite,
             dateVal: date,

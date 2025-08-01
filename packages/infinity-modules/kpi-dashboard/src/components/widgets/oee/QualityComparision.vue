@@ -29,7 +29,7 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'OPE (%)',
+          text: 'Cumulative OPE (%)',
           style: {
             color: '',
           },
@@ -91,6 +91,13 @@ export default {
         id: 'main',
         data,
         name: `${this.thisDate}`,
+        dataLabels: {
+          enabled: true,
+          style: {
+            color: this.isDark ? '#FFFFFF' : '#000000',
+            fontWeight: 'bold',
+          },
+        },
       };
       this.options.series = [series];
     },
@@ -106,8 +113,8 @@ export default {
       immediate: true,
       handler(val) {
         const color = val ? '#FFFFFF' : '#333333';
-        const labelColor = val ? '#FFFFFF' : '#666666';
-        const seriesColor = val ? '#21C77C' : '#354493';
+        const labelColor = val ? '#1CA4D7' : '#666666';
+        const seriesColor = val ? '#5F4E94' : '#354493';
 
         this.options.title.style.color = color;
         this.options.yAxis[0].labels.style.color = labelColor;
