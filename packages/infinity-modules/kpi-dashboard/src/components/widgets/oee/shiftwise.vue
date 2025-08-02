@@ -57,8 +57,18 @@ export default {
           },
         },
 
-        legend: {
-          enabled: false,
+        // legend: {
+        //   enabled: false,
+        // },
+             legend: {
+          enabled: true,
+          align: 'center',
+          verticalAlign: 'bottom',
+          layout: 'horizontal',
+          itemStyle: {
+            color: '#333', // You can change this based on dark/light theme
+            fontWeight: 'bold',
+          },
         },
         tooltip: {
           shared: true,

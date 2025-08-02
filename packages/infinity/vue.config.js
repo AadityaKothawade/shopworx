@@ -5,15 +5,15 @@ module.exports = {
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://192.168.1.136/server',
-        // target: 'http://192.168.1.136/server',
+        target: 'http://app.shopworx.io/server',
+        // target: 'http://app.shopworx.io/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
       '/assets': {
-        target: 'http://192.168.1.136/assets',
+        target: 'http://app.shopworx.io/assets',
         changeOrigin: true,
         pathRewrite: {
           '^/assets': '',
@@ -27,7 +27,7 @@ module.exports = {
         },
       },
       '/sse': {
-        target: 'http://192.168.1.136/sse',
+        target: 'http://app.shopworx.io/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',
