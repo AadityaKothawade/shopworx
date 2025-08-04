@@ -80,7 +80,6 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 10px;
   width: 100%;
   height: 100%;
 }
@@ -139,24 +138,5 @@ h1 {
 .light-theme {
   background-color: #ffffff;
   color: black;
-}
-/* 📱 Mobile adjustments */
-@media (max-width: 768px) {
-  .first-row {
-    flex-direction: column;
-  }
-
-  .chart-20,
-  .chart-80,
-  .chart-full {
-    flex: 1 1 100%;
-    width: 100%;
-    min-width: unset;
-  }
-
-  .dashboard h1 {
-    font-size: 5vw;
-    text-align: center;
-  }
 }
 </style>

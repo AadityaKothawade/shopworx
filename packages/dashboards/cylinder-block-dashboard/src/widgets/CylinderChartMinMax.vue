@@ -1,9 +1,7 @@
 <template>
-  <div :class="['chart-container', themeClass]">
-    <highcharts ref="chartComponent" :options="getChartOptions()"
-      :key="uuid" style="height: 100%;">
-    </highcharts>
-  </div>
+  <highcharts ref="chartComponent" :options="getChartOptions()"
+    :key="uuid" style="height: 100%;">
+  </highcharts>
 </template>
 
 <script>
