@@ -247,10 +247,12 @@ export default ({
   state: {
     loading: false,
     drawer: false,
+    cycleTime:null,
     productionLoading: false,
     downtimeLoading: false,
     lastRefreshedAt: null,
     thisShift: null,
+    thisLine:null,
     thisDate: null,
     thisStart: null,
     thisEnd: null,
@@ -295,6 +297,7 @@ export default ({
     setDowntimeLoading: set('downtimeLoading'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setThisShift: set('thisShift'),
+    setThisLine: set('thisLine'),
     setThisDate: set('thisDate'),
     setThisStart: set('thisStart'),
     setThisEnd: set('thisEnd'),
@@ -327,7 +330,8 @@ export default ({
     setRejectionByMachine: set('rejectionByMachine'),
     setRejectionByReason: set('rejectionByReason'),
     setOpePer: set('opePer'),
-    setTotalUtilizationCal:set('totalUtilizationCal')
+    setTotalUtilizationCal:set('totalUtilizationCal'),
+    setCycleTime:set('cycleTime'),
     
   },
   actions: {
@@ -527,6 +531,7 @@ export default ({
       commit('setthisCycleTimeAnalysis',null)
        commit('setOpePer',null)
        commit('setTotalUtilizationCal',null)
+       commit('setCycleTime', null);
  
       const { activeSite } = rootState.user;
       const {
@@ -536,8 +541,10 @@ export default ({
         Filtermachine,
         thisShift,
         shiftAvailabletime,
+        thisLine,
         currentDate,
         currentShift,
+        machinesrecord
       } = state;
       const date = parseInt(thisDate.replace(/-/g, ''), 10);
       // console.log("========thisEnd==========>",Filtermachine);
@@ -577,6 +584,20 @@ export default ({
         },
         { root: true },
       );
+      // console.log("==============thisLine================>",thisLine)
+      const data3 = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'cycletimeanalysis', 
+          payload: {
+            siteid: activeSite,
+            dateVal: parseInt(thisStart.replace(/-/g, '')),
+           shiftVal: `{${thisShift}}`,
+            partFilter: `{${thisLine}}`
+          },
+        },
+        { root: true },
+      );
       if (data) {
         let { machines } = JSON.parse(data);
 //         if(Filtermachine !== undefined){
@@ -586,8 +607,9 @@ export default ({
 // }
  let  rawJson= JSON.parse(data1);
   let  rawJson2= JSON.parse(data2);
+  let  rawJson3= JSON.parse(data3);
   // console.log("==data1 ==========>",rawJson)
-    // console.log("==data2   ==========>",rawJson2)
+    // console.log("==rawJson3   ==========>",rawJson3)
 //   const reportData = [
 //   {
 //     date: "14-7-2025",
@@ -619,9 +641,12 @@ const utilization = calculateTotalUtilization(rawJson.reportData);
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachine, thisShift1);
-console.log("===========result2========",result2); // % utilization
-const opePersetange = result2.find(machine => machine.machinename === "OP70E")?.a || 0;
-
+// console.log("===========machinesrecord========",machinesrecord); // % utilization
+const filteredMachines = machinesrecord.filter(machine => machine.isope === true);
+const opePersetange = result2.find(machine => machine.machinename == filteredMachines[0].machinename)?.a || 0;
+// console.log("=========result2==========>",result2);
+// console.log("=========filteredMachines==========>",filteredMachines[0].machinename);
+// console.log("=========opePersetange==========>",opePersetange);
 
 // console.log("=============opePersetange sult one 1111=======",opePersetange);
 commit('setOpePer', opePersetange);
@@ -687,8 +712,8 @@ commit('setOpePer', opePersetange);
           commit('setThisTargetProduceShift', {result3});
           commit('setthisTargetproduceculu', {result3});
           
-          
-          //  console.log("=======result3=====d=ss=====>",result3);
+           commit('setCycleTime', rawJson3.cycletimeeff || 0);
+          //  console.log("=======rawJson3.cycletimeeff=====d=ss=====>",rawJson3.cycletimeeff);
           const dummuTabeldata={
   "cycletimebymachines": [
     {
@@ -765,12 +790,12 @@ commit('setOpePer', opePersetange);
     }
   ]
 }
-const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
+const convertedData = rawJson3.durationdata.map(item => ({
   machinename: item.machinename,
-  a: item.totalduration
+  a: item.duration
 }));
           commit('setthisCycleTimeAnalysis',{convertedData})
-          commit('setCycleTimeTabel',dummuTabeldata );
+          commit('setCycleTimeTabel',rawJson3);
       } else {
         commit('setThisShiftSummary', null);
          commit('setThisShiftSummarynew', null);
@@ -781,6 +806,7 @@ const convertedData = dummuTabeldata.cycletimebymachines.map(item => ({
           commit('setThisTargetProduceShift', null);
 commit('setthisTargetproduceculu', null);
   commit('setTotalUtilizationCal',null)
+  commit('setCycleTime', null);
           
           
       }
@@ -866,7 +892,7 @@ commit('setthisTargetproduceculu', null);
       rootState,
     }) => {
       const { activeSite } = rootState.user;
-      const { thisDate, thisShift , Filtermachine } = state;
+      const { thisDate,thisStart,thisEnd, thisShift , Filtermachine } = state;
       // console.log("==Filtermachine==== thisShift ==========>",thisShift)
       const date = parseInt(thisDate.replace(/-/g, ''), 10);
       const data = await dispatch(
@@ -875,8 +901,9 @@ commit('setthisTargetproduceculu', null);
           reportName: 'downtimebyshift',
           payload: {
             siteid: activeSite,
-            dateVal: date,
-            shiftVal: thisShift,
+            start: parseInt(thisStart.replace(/-/g, '')),
+            end: parseInt(thisEnd.replace(/-/g, '')),
+            shiftVal: `{${thisShift}}`
           },
         },
         { root: true },

@@ -1,9 +1,12 @@
 <template>
-  <highcharts
-    class="mt-4"
-    :options="options"
-    ref="aChart"
-  ></highcharts>
+  <div ref="chartContainer" style="width: 100%; height: 100%;">
+    <highcharts
+      class="mt-4"
+      :options="options"
+      ref="aChart"
+      style="width: 100%; height: 100%;"
+    ></highcharts>
+  </div>
 </template>
 
 <script>
@@ -20,9 +23,14 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
+    this.initResizeObserver();
+  },
+  beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 cleanup
   },
   data() {
     return {
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
@@ -110,6 +118,23 @@ export default {
         },
       };
       this.options.series = [series];
+      this.$nextTick(() => this.reflowChart()); // 👈 ensure reflow after update
+    },
+    initResizeObserver() {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.reflowChart();
+      });
+      if (this.$refs.chartContainer) {
+        this.resizeObserver.observe(this.$refs.chartContainer);
+      }
+    },
+    reflowChart() {
+      this.$nextTick(() => {
+        const chartInstance = this.$refs.aChart?.chart;
+        if (chartInstance && chartInstance.reflow) {
+          chartInstance.reflow();
+        }
+      });
     },
   },
   watch: {

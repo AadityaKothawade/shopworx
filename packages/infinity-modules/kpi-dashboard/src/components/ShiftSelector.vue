@@ -154,6 +154,7 @@ export default {
     this.setThisEnd(currentDate);
     this.setFilterMachine(this.machineNames);
     this.lineNames = [...this.availableLineNames];
+    this.setThisLine(this.lineNames.join(','));
     // this.updateMachineOptions();
     this.setFilters();
     this.getDashboardData();
@@ -234,15 +235,18 @@ export default {
 
           this.$nextTick(() => {
           this.setFilterMachine(this.machineNames); // ✅ Wait for machineNames to be updated
+           this.setThisLine(this.lineNames.join(',')); 
         });
         }
       },
       immediate: true,
-    }
+    },
+
   },
   methods: {
     ...mapMutations('kpiDashboard', [
       'setThisShift',
+      'setThisLine',
       'setThisDate',
       'setThisStart',
       'setThisEnd',
@@ -367,9 +371,14 @@ toggleMachineNames() {
         // console.log("==========start====================>",startDate);
         // console.log("==========end====================>",endDate);
       }
+      // const lineSting= this.lineNames.join(',')
+      // this.setThisLine(lineSting)
+      // console.log("==========lineSting====================>",lineSting);
       const shiftString = this.shift.join(','); // Convert array → comma-separated string
       this.setThisDate(this.date);
+       const lineString = this.lineNames.join(','); // ✅ ADD THIS
       this.setThisShift(shiftString); // 👈 send as string to Vuex
+      this.setThisLine(lineString); 
       this.setFilterMachine(this.machineNames);
       const currentIndex = this.shiftList.findIndex((s) => s === this.shift[0]); // still get first shift for previous
       if (currentIndex === 0) {

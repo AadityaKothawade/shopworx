@@ -1,11 +1,23 @@
 <!-- eslint-disable  -->
-<template>
+<!-- <template>
   <highcharts
     class="mt-4"
     :options="options"
     ref="aChart"
   ></highcharts>
+</template> -->
+
+<template>
+  <div ref="chartContainer" style="width: 100%; height: 100%;">
+    <highcharts
+      class="mt-4"
+      :options="options"
+      ref="aChart"
+      style="width: 100%; height: 100%;"
+    ></highcharts>
+  </div>
 </template>
+
 <!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
@@ -21,9 +33,14 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
+     this.initResizeObserver(); // 👈 call initResizeObserver
+  },
+   beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 cleanup
   },
   data() {
     return {
+      resizeObserver: null, // 👈 add resizeObserver
       chart: null,
       options: {
         chart: {
@@ -161,6 +178,23 @@ export default {
       },
     },
   ];
+     this.$nextTick(() => this.reflowChart()); 
+    },
+    initResizeObserver() {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.reflowChart();
+      });
+      if (this.$refs.chartContainer) {
+        this.resizeObserver.observe(this.$refs.chartContainer);
+      }
+    },
+    reflowChart() {
+      this.$nextTick(() => {
+        const chartInstance = this.$refs.aChart?.chart;
+        if (chartInstance && chartInstance.reflow) {
+          chartInstance.reflow();
+        }
+      });
     },
   },
   watch: {

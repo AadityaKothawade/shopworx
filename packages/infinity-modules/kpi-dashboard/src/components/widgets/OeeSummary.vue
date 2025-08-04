@@ -59,7 +59,7 @@
         <v-tab class="text-none">
           Cycle Time Efficiency
           <span class="headline font-weight-medium">
-            {{50 + `%` }}
+            {{cycleTime + `%` }}
             <!-- <v-icon :color="getColor(pDiff)" class="mt-1">
               {{ getIcon(pDiff) }}
             </v-icon>
@@ -82,23 +82,118 @@
         </v-tab>
       </v-tabs>
       <v-row v-if="tab === 0">
-        <v-col cols="12">
+        <!-- <v-col cols="12">
           <availability-comparision :thisMachines="thisShiftSummarynew.result1" />
-        </v-col>
-        <v-col cols="12" v-if="downtimeByMachine">
+        </v-col> -->
+                <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'availability-comparision' }"
+    :style="fullScreenCard === 'availability-comparision' ? {} : { height: '500px' }"
+    data-card-id="availability-comparision"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'availability-comparision'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('availability-comparision')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'availability-comparision' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <availability-comparision
+      :thisMachines="thisShiftSummarynew.result1"
+      ref="availability-comparisionChartRef"
+    />
+  </v-card>
+</v-col>
+        <!-- <v-col cols="12" v-if="downtimeByMachine">
           <highcharts class="mt-4" :options="downtimeByMachineOptions"></highcharts>
-        </v-col>
+        </v-col> -->
+        <v-col cols="12" v-if="downtimeByMachine">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'downtime' }"
+    :style="fullScreenCard === 'downtime' ? {} : { height: '500px' }"
+    data-card-id="downtime"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'downtime'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('downtime')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'downtime' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <div ref="downtimeChartContainer" style="width: 100%; height: 100%;">
+      <highcharts
+        class="mt-4"
+        ref="downtimeChartRef"
+        :options="downtimeByMachineOptions"
+        style="width: 100%; height: 100%;"
+      />
+    </div>
+  </v-card>
+</v-col>
+
         <!-- <v-col cols="12" xl="6" v-if="downtimeByReason">
           <highcharts class="mt-4" :options="downtimeByReasonOptions"></highcharts>
         </v-col> -->
       </v-row>
       <v-row v-else-if="tab === 1">
-        <v-col cols="12">
+        <!-- <v-col cols="12">
           <performance-comparision :thisMachines="thisCycleTimeAnalysis.convertedData" />
-        </v-col>
-        <v-col cols="12">
+        </v-col> -->
+                <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'performance-comparision' }"
+    :style="fullScreenCard === 'performance-comparision' ? {} : { height: '500px' }"
+    data-card-id="performance-comparision"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'performance-comparision'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('performance-comparision')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'performance-comparision' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <performance-comparision
+      :thisMachines="thisCycleTimeAnalysis.convertedData"
+      ref="performance-comparisionChartRef"
+    />
+  </v-card>
+</v-col>
+        <!-- <v-col cols="12">
           <MachineCycleTable />
-        </v-col>
+        </v-col> -->
+        <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'MachineCycleTable' }"
+    :style="fullScreenCard === 'MachineCycleTable' ? {} : { height: '500px' }"
+    data-card-id="MachineCycleTable"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'MachineCycleTable'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('MachineCycleTable')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'MachineCycleTable' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <MachineCycleTable ref="MachineCycleTableRef" />
+  </v-card>
+</v-col>
+
         <!-- <v-col cols="12" xl="6" v-if="productionByMachine">
           <highcharts class="mt-4" :options="productionByMachineOptions"></highcharts>
         </v-col> -->
@@ -107,18 +202,117 @@
         </v-col> -->
       </v-row>
       <v-row v-if="tab === 2">
-        <v-col cols="12">
+        <!-- <v-col cols="12">
           <quality-comparision :thisMachines="thisTargetActual.result2" />
-        </v-col>
-         <v-col cols="12">
-          <shiftwise :thisMachines="thisTargetproduceShift.result3" />
-        </v-col>
-        <v-col cols="12">
+        </v-col> -->
+           <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'quality-comparision' }"
+    :style="fullScreenCard === 'quality-comparision' ? {} : { height: '500px' }"
+    data-card-id="quality-comparision"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'quality-comparision'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('quality-comparision')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'quality-comparision' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <quality-comparision
+      :thisMachines="thisTargetActual.result2"
+      ref="quality-comparisionChartRef"
+    />
+  </v-card>
+</v-col>
+      <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'shiftwise' }"
+    :style="fullScreenCard === 'shiftwise' ? {} : { height: '500px' }"
+    data-card-id="shiftwise"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'shiftwise'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('shiftwise')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'shiftwise' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <shiftwise
+      :thisMachines="thisTargetproduceShift.result3"
+      ref="shiftwiseChartRef"
+    />
+  </v-card>
+</v-col>
+
+        <!-- <v-col cols="12">
           <TaegerActual :thisMachines="thisTargetActual.result2" />
-        </v-col>
-          <v-col cols="12">
+        </v-col> -->
+           
+   <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'TaegerActual' }"
+    :style="fullScreenCard === 'TaegerActual' ? {} : { height: '500px' }"
+    data-card-id="TaegerActual"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'TaegerActual'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('TaegerActual')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'TaegerActual' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <TaegerActual
+      :thisMachines="thisTargetActual.result2"
+      ref="TaegerActualChartRef"
+    />
+  </v-card>
+</v-col>
+  <!-- <v-col cols="12">
+          <TaegerActual :thisMachines="thisTargetActual.result2" />
+        </v-col> -->
+          <!-- <v-col cols="12">
           <cumulative :thisMachines="thisTargetproduceculu.result3" />
-        </v-col>
+        </v-col> -->
+           
+         <v-col cols="12">
+  <v-card
+    :class="{ 'fullscreen-card': fullScreenCard === 'cumulative' }"
+    :style="fullScreenCard === 'cumulative' ? {} : { height: '500px' }"
+    data-card-id="cumulative"
+  >
+    <v-btn
+      v-if="!fullScreenCard || fullScreenCard === 'cumulative'"
+      icon
+      class="fullscreen-toggle"
+      @click="toggleFullscreen('cumulative')"
+    >
+      <v-icon>
+        {{ fullScreenCard === 'cumulative' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+      </v-icon>
+    </v-btn>
+
+    <cumulative
+      :thisMachines="thisTargetproduceculu.result3"
+      ref="cumulativeChartRef"
+    />
+  </v-card>
+</v-col>
+
+  <!-- <v-col cols="12">
+          <cumulative :thisMachines="thisTargetproduceculu.result3" />
+        </v-col> -->
         <!-- <v-col cols="12" xl="6" v-if="rejectionByReason">
           <highcharts class="mt-4" :options="rejectionByReasonOptions"></highcharts>
         </v-col> -->
@@ -179,6 +373,7 @@ export default {
   },
   data() {
     return {
+      fullScreenCard: null,
       tab: 0,
       downtimeByMachineOptions: {},
       downtimeByReasonOptions: {},
@@ -192,6 +387,7 @@ export default {
     ...mapState('helper', ['isDark']),
     ...mapState('kpiDashboard', [
       'loading',
+      'cycleTime',
       'thisShiftSummary',
       'opePer',
       'thisShiftSummarynew',
@@ -281,24 +477,74 @@ export default {
       }
       return 0;
     },
-    getColor(number) {
-      let color = 'warning';
-      if (number > 0) {
-        color = 'success';
-      } else if (number < 0) {
-        color = 'error';
+//     toggleFullscreen(card) {
+//   if (this.fullScreenCard === card) {
+//     this.fullScreenCard = null;
+//   } else {
+//     this.fullScreenCard = card;
+//     this.$nextTick(() => {
+//       // Optional: If your <shiftwise> exposes a `reflowChart` method via `ref`
+//       this.$refs.shiftwiseChartRef?.reflowChart?.();
+//        this.$refs.quality-comparisionChartRef?.reflowChart?.();
+//     });
+//   }
+// },
+//     getColor(number) {
+//       let color = 'warning';
+//       if (number > 0) {
+//         color = 'success';
+//       } else if (number < 0) {
+//         color = 'error';
+//       }
+//       return color;
+//     },
+//     getIcon(number) {
+//       let icon = 'mdi-minus';
+//       if (number > 0) {
+//         icon = 'mdi-menu-up';
+//       } else if (number < 0) {
+//         icon = 'mdi-menu-down';
+//       }
+//       return icon;
+//     },
+// toggleFullscreen(card) {
+//   if (this.fullScreenCard === card) {
+//     this.fullScreenCard = null;
+//   } else {
+//     this.fullScreenCard = card;
+//     this.$nextTick(() => {
+//       this.$refs.shiftwiseChartRef?.reflowChart?.();
+//       this.$refs['quality-comparisionChartRef']?.reflowChart?.();
+
+//       // Reflow Highcharts on fullscreen toggle
+//       if (card === 'downtime') {
+//         const chart = this.$refs.downtimeChartRef?.chart;
+//         if (chart?.reflow) {
+//           chart.reflow();
+//         }
+//       }
+//     });
+//   }
+// },
+toggleFullscreen(card) {
+  if (this.fullScreenCard === card) {
+    this.fullScreenCard = null;
+  } else {
+    this.fullScreenCard = card;
+    this.$nextTick(() => {
+      // Resize Highcharts
+      this.$refs.shiftwiseChartRef?.reflowChart?.();
+      this.$refs['quality-comparisionChartRef']?.reflowChart?.();
+      this.$refs.downtimeChartRef?.chart?.reflow?.();
+
+      // Resize AG Grid
+      if (card === 'MachineCycleTable') {
+        const component = this.$refs.MachineCycleTableRef;
+        component?.gridApi?.doLayout?.();
       }
-      return color;
-    },
-    getIcon(number) {
-      let icon = 'mdi-minus';
-      if (number > 0) {
-        icon = 'mdi-menu-up';
-      } else if (number < 0) {
-        icon = 'mdi-menu-down';
-      }
-      return icon;
-    },
+    });
+  }
+},
     setOptions(options) {
       const opt = { ...options };
       opt.title.style = {};
@@ -357,4 +603,24 @@ export default {
 .v-progress-circular .v-progress-circular__info {
   display: block;
 }
+.fullscreen-card {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999;
+  background: white;
+  padding: 20px;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+  overflow: auto;
+}
+
+.fullscreen-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10000;
+}
+
 </style>

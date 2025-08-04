@@ -1,11 +1,15 @@
 <!-- eslint-disable  -->
 <template>
-  <highcharts
-    class="mt-4"
-    :options="options"
-    ref="aChart"
-  ></highcharts>
+  <div ref="chartContainer" style="width: 100%; height: 100%;">
+    <highcharts
+      class="mt-4"
+      :options="options"
+      ref="aChart"
+      style="width: 100%; height: 100%;"
+    ></highcharts>
+  </div>
 </template>
+
 <!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
@@ -21,16 +25,18 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
+      this.initResizeObserver();
   },
   data() {
     return {
+    resizeObserver: null,
       chart: null,
       options: {
         chart: {
           type: 'column',
         },
         title: {
-          text: 'shiftwise  (%)',
+          text: 'Shift Wise OPE (%)',
           style: {
             color: '',
           },
@@ -103,6 +109,24 @@ export default {
     ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
+    
+  initResizeObserver() {
+  this.resizeObserver = new ResizeObserver(() => {
+    this.reflowChart();
+  });
+  if (this.$refs.chartContainer) {
+    this.resizeObserver.observe(this.$refs.chartContainer);
+  }
+},
+reflowChart() {
+  this.$nextTick(() => {
+    const chartInstance = this.$refs.aChart?.chart;
+    if (chartInstance && chartInstance.reflow) {
+      chartInstance.reflow();
+    }
+  });
+},
+
     roundOff(val) {
       if (val || val === 0) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -152,8 +176,15 @@ const fullShift = `Shift ${shift}`; // rebuild full shift name like "Shift A"
   // Step 4: Update chart
   this.options.xAxis.categories = machineNames;
   this.options.series = series;
+   this.$nextTick(() => {
+    this.reflowChart();
+  });
 },
   },
+  beforeDestroy() {
+  if (this.resizeObserver) this.resizeObserver.disconnect();
+},
+
   watch: {
     thisMachines: {
       deep: true,

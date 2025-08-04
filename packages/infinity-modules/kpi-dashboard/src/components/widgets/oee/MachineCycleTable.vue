@@ -29,6 +29,14 @@ import 'ag-grid-community/dist/styles/ag-theme-balham.css';
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
 import { AgGridVue } from 'ag-grid-vue';
 import { mapState } from 'vuex';
+function formatDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+  const year = String(date.getFullYear()).slice(-2); // Get last 2 digits of year
+  return `${day}-${month}-${year}`;
+}
 
 export default {
   name: 'MachineCycleTable',
@@ -60,7 +68,8 @@ export default {
           filter: true,
           headerClass: 'ag-header-center',
           cellClass: 'ag-cell-center',
-          flex: 1
+          flex: 1,
+           valueFormatter: (params) => formatDate(params.value),
         },
         {
           headerName: 'Cycle End',
@@ -69,11 +78,12 @@ export default {
           filter: true,
           headerClass: 'ag-header-center',
           cellClass: 'ag-cell-center',
-          flex: 1
+          flex: 1,
+            valueFormatter: (params) => formatDate(params.value),
         },
         {
-          headerName: 'Duration (sec)',
-          field: 'totalduration',
+          headerName: 'Duration (min)',
+          field: 'duration',
           sortable: true,
           filter: true,
           headerClass: 'ag-header-center',
@@ -103,6 +113,14 @@ export default {
       this.columnApi = params.columnApi;
     },
   },
+  //   formatDate(value) {
+  //   if (!value) return '';
+  //   const date = new Date(value);
+  //   const day = String(date.getDate()).padStart(2, '0');
+  //   const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+  //   const year = String(date.getFullYear()).slice(-2); // Get last 2 digits of year
+  //   return `${day}-${month}-${year}`;
+  // },
 };
 </script>
 <!-- eslint-disable  -->
