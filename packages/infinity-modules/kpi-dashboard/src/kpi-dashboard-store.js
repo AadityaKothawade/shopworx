@@ -644,8 +644,8 @@ const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachi
 // console.log("===========machinesrecord========",machinesrecord); // % utilization
 const filteredMachines = machinesrecord.filter(machine => machine.isope === true);
 const opePersetange = result2.find(machine => machine.machinename == filteredMachines[0].machinename)?.a || 0;
-// console.log("=========result2==========>",result2);
-// console.log("=========filteredMachines==========>",filteredMachines[0].machinename);
+// console.log("=========Filtermachine==========>",Filtermachine);
+// console.log("=========thisShift1==========>",thisShift1);
 // console.log("=========opePersetange==========>",opePersetange);
 
 // console.log("=============opePersetange sult one 1111=======",opePersetange);
@@ -711,8 +711,8 @@ commit('setOpePer', opePersetange);
           commit('setThisTargetActual', {result2});
           commit('setThisTargetProduceShift', {result3});
           commit('setthisTargetproduceculu', {result3});
-          
-           commit('setCycleTime', rawJson3.cycletimeeff || 0);
+          commit('setCycleTime', parseFloat((rawJson3.cycletimeeff || 0).toFixed(2)));
+
           //  console.log("=======rawJson3.cycletimeeff=====d=ss=====>",rawJson3.cycletimeeff);
           const dummuTabeldata={
   "cycletimebymachines": [
@@ -790,10 +790,20 @@ commit('setOpePer', opePersetange);
     }
   ]
 }
-const convertedData = rawJson3.durationdata.map(item => ({
-  machinename: item.machinename,
-  a: item.duration
-}));
+// const convertedData = rawJson3.durationdata.map(item => ({
+//   machinename: item.machinename,
+//   a: item.duration
+// }));
+const shiftList = 'Shift A,Shift B,Shift C';
+const shiftArray = thisShift1.split(','); // Convert string to array
+const convertedData = rawJson3.durationdata
+  .filter(item =>
+    Filtermachine.includes(item.machinename)
+  )
+  .map(item => ({
+    machinename: item.machinename,
+    a: item.duration
+  }));
           commit('setthisCycleTimeAnalysis',{convertedData})
           commit('setCycleTimeTabel',rawJson3);
       } else {

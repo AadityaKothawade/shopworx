@@ -37,7 +37,7 @@ export default {
           type: 'column',
         },
         title: {
-          text: 'CycleTime Analysis',
+          text: 'CycleTime Duration (min)',
           style: {
             color: '',
           },
