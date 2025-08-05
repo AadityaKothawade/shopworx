@@ -43,10 +43,10 @@ export default ({
       return false;
     },
 
-    getBusinessTime: async ({ commit, dispatch }) => {
+    getBusinessTime: async ({ commit, dispatch, state }) => {
       const data = await dispatch(
         'calendar/getBusinessTime',
-        null,
+        state.currentTime,
         { root: true },
       );
       if (data) {
