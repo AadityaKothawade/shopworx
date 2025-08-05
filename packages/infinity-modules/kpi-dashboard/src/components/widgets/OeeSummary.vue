@@ -44,7 +44,7 @@
         OPE
       </div>
       <v-tabs grow center-active show-arrows class="mt-4" v-model="tab" icons-and-text>
-        <v-tab class="text-none">
+        <v-tab class="text-none custom-font" >
           Utilization
           <span class="headline font-weight-medium">
             {{ totalUtilizationCal + `%` }}
@@ -56,7 +56,7 @@
             </span> -->
           </span>
         </v-tab>
-        <v-tab class="text-none">
+        <v-tab class="text-none custom-font">
           Cycle Time Efficiency
           <span class="headline font-weight-medium">
             {{cycleTime + `%` }}
@@ -68,7 +68,7 @@
             </span> -->
           </span>
         </v-tab>
-        <v-tab class="text-none">
+        <v-tab class="text-none custom-font">
           OPE
           <span class="headline font-weight-medium">
             {{ opePer + '%' }}
@@ -622,5 +622,7 @@ toggleFullscreen(card) {
   right: 10px;
   z-index: 10000;
 }
-
+.custom-font {
+  font-family: 'Poppins', sans-serif;
+}
 </style>

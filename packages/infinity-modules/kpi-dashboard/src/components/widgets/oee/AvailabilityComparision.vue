@@ -37,6 +37,9 @@ export default {
       options: {
         chart: {
           type: 'column',
+          style: {
+          fontFamily: 'Poppins, sans-serif',
+         },
         },
         title: {
           text: 'Machine-wise Utilization  (%)',
