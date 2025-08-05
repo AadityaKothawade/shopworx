@@ -31,6 +31,7 @@ export default {
   },
   async created() {
     this.setLoading(true);
+    await this.getServerTime();
     await this.getMachines();
     await this.getShifts();
     await this.getBusinessTime();
@@ -50,6 +51,7 @@ export default {
   methods: {
     ...mapActions('bottleneckMachineTvDashboard', [
       'getShifts',
+      'getServerTime',
       'getBusinessTime',
       'getDashboardData',
       'getMachines',
