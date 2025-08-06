@@ -641,9 +641,12 @@ const utilization = calculateTotalUtilization(rawJson.reportData);
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachine, thisShift1);
-// console.log("===========machinesrecord========",machinesrecord); // % utilization
 const filteredMachines = machinesrecord.filter(machine => machine.isope === true);
-const opePersetange = result2.find(machine => machine.machinename == filteredMachines[0].machinename)?.a || 0;
+const match = result2.find(machine =>
+  filteredMachines.some(fm => fm.machinename === machine.machinename)
+);
+
+const opePersetange = match ? match.a : 0;
 // console.log("=========Filtermachine==========>",Filtermachine);
 // console.log("=========thisShift1==========>",thisShift1);
 // console.log("=========opePersetange==========>",opePersetange);
