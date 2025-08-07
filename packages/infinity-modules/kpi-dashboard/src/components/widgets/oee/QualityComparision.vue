@@ -103,26 +103,87 @@ export default {
       return 0;
     },
     createSeries() {
-      const data = this.thisMachines.map((m) => ({
+      // console.log('========this.thisMachines=12345===========', this.thisMachines);
+
+      // Actual values (same as before)
+      const actualData = this.thisMachines.map((m) => ({
         name: m.machinename,
         y: this.roundOff(m.a),
       }));
-      const series = {
-        color: this.isDark ? '#21C77C' : '#354493',
-        id: 'main',
-        data,
-        name: `${this.thisDate}`,
-        dataLabels: {
-          enabled: true,
-          style: {
-            color: this.isDark ? '#FFFFFF' : '#000000',
-            fontWeight: 'bold',
+
+      // Target values as a line chart
+      const targetData = this.thisMachines.map((m) => ({
+        name: m.machinename,
+        y: parseFloat(m.targetLine) || 0,
+      }));
+
+      // X-axis categories
+      this.options.xAxis.categories = this.thisMachines.map((m) => m.machinename);
+
+      // Add both series: Target line and Actual column
+      this.options.series = [
+        {
+          name: 'Target',
+          type: 'line',
+          data: targetData,
+          color: '#1CA4D7',
+          dashStyle: 'ShortDash',
+          zIndex: 5,
+          marker: {
+            enabled: true,
+            radius: 3,
+          },
+          dataLabels: {
+            enabled: true,
+            style: {
+              fontWeight: 'bold',
+              color: this.isDark ? '#FFFFFF' : '#000000',
+            },
+            formatter() {
+              return this.y;
+            },
           },
         },
-      };
-      this.options.series = [series];
-      this.$nextTick(() => this.reflowChart()); // 👈 ensure reflow after update
+        {
+          name: `${this.thisDate}`, // same as before
+          type: 'column',
+          id: 'main',
+          data: actualData,
+          color: this.isDark ? '#21C77C' : '#354493',
+          dataLabels: {
+            enabled: true,
+            style: {
+              color: this.isDark ? '#FFFFFF' : '#000000',
+              fontWeight: 'bold',
+            },
+          },
+        },
+      ];
+
+      this.$nextTick(() => this.reflowChart());
     },
+    // createSeries() {
+    //   console.log('========this.thisMachines=12345===========', this.thisMachines);
+    //   const data = this.thisMachines.map((m) => ({
+    //     name: m.machinename,
+    //     y: this.roundOff(m.a),
+    //   }));
+    //   const series = {
+    //     color: this.isDark ? '#21C77C' : '#354493',
+    //     id: 'main',
+    //     data,
+    //     name: `${this.thisDate}`,
+    //     dataLabels: {
+    //       enabled: true,
+    //       style: {
+    //         color: this.isDark ? '#FFFFFF' : '#000000',
+    //         fontWeight: 'bold',
+    //       },
+    //     },
+    //   };
+    //   this.options.series = [series];
+    //   this.$nextTick(() => this.reflowChart()); // 👈 ensure reflow after update
+    // },
     initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
         this.reflowChart();

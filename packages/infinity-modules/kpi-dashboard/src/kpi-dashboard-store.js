@@ -272,6 +272,7 @@ export default ({
     thisShiftSummary: null,
     thisShiftSummarynew: null,
     thisTargetActual:null,
+thisTargetActualc:null,
     thisTargetproduceShift:null,
     thisTargetproduceculu:null,
     thisCycleTimeAnalysis:null,
@@ -318,6 +319,7 @@ export default ({
     setThisShiftSummary: set('thisShiftSummary'),
     setThisShiftSummarynew: set('thisShiftSummarynew'),
     setThisTargetActual: set('thisTargetActual'),
+    setThisTargetActualc: set('thisTargetActualc'),
     setThisTargetProduceShift: set('thisTargetproduceShift'),
     setthisTargetproduceculu: set('thisTargetproduceculu'),
     setPreviousShiftSummary: set('previousShiftSummary'),
@@ -389,6 +391,7 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachinesRecord', records);
+        // console.log("=================?",records)
         return true;
       }
       return false;
@@ -525,6 +528,7 @@ export default ({
       commit('setThisShiftSummary', null);
       commit('setThisShiftSummarynew', null);
       commit('setThisTargetActual', null);
+        commit('setThisTargetActualc', null);
       commit('setThisTargetProduceShift', null);
       commit('setthisTargetproduceculu', null);
       commit('setCycleTimeTabel', null);
@@ -608,6 +612,45 @@ export default ({
  let  rawJson= JSON.parse(data1);
   let  rawJson2= JSON.parse(data2);
   let  rawJson3= JSON.parse(data3);
+    // console.log("=======rawJson3.convertedData=====d=ss=====>",typeof Filtermachine);
+    // console.log("=======rawJson3.convertedData=====d=ss=====>", Filtermachine);
+   
+//     // Step 1: Filter rawJson3 data by machines listed in Filtermachine array
+const PerCycleTime = (rawJson3.cycletimebymachines || []).filter(item =>
+  Filtermachine.includes(item.machinename)
+);
+
+// Step 2: Get machines where isope === true
+const filteredMachines1 = machinesrecord.filter(machine => machine.isope === true);
+
+// Step 3: Filter PerCycleTime to only include those isope machines
+const matchedCycleData = PerCycleTime.filter(item =>
+  filteredMachines1.some(machine => machine.machinename === item.machinename)
+);
+
+// Step 4: Sum stdcycletime and duration
+let totalStdCycleTime = 0;
+let totalDuration = 0;
+
+matchedCycleData.forEach(item => {
+  totalStdCycleTime += parseFloat(item.stdcycletime) || 0;
+  totalDuration += parseFloat(item.duration) || 0;
+});
+
+// Step 5: Calculate percentage
+const percentage = totalStdCycleTime === 0
+  ? 0
+  : (totalDuration / totalStdCycleTime) * 100;
+
+// Step 6: Format and commit
+const cycleTimePersetange = percentage.toFixed(0) || 0;
+// console.log('Matched Machines:', matchedCycleData);
+// console.log('Total Std Cycle Time:', totalStdCycleTime);
+// console.log('Total Duration:', totalDuration);
+// console.log('Cycle Efficiency %:', opePersetange);
+ commit('setCycleTime', cycleTimePersetange);
+
+
   // console.log("==data1 ==========>",rawJson)
     // console.log("==rawJson3   ==========>",rawJson3)
 //   const reportData = [
@@ -642,17 +685,19 @@ const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachine, thisShift1);
 const filteredMachines = machinesrecord.filter(machine => machine.isope === true);
-const match = result2.find(machine =>
-  filteredMachines.some(fm => fm.machinename === machine.machinename)
-);
 
-const opePersetange = match ? match.a : 0;
-// console.log("=========Filtermachine==========>",Filtermachine);
-// console.log("=========thisShift1==========>",thisShift1);
-// console.log("=========opePersetange==========>",opePersetange);
+const updatedResult2 = result2.map(item => {
+  const matchedMachine = machinesrecord.find(m => m.machinename === item.machinename);
+  return {
+    ...item,
+    targetLine: matchedMachine ? parseFloat(matchedMachine.machinetonnage) || 0 : 0,
+  };
+});
 
-// console.log("=============opePersetange sult one 1111=======",opePersetange);
-commit('setOpePer', opePersetange);
+// const match = result2.find(machine =>
+//   filteredMachines.some(fm => fm.machinename === machine.machinename)
+// );
+
         // console.log("=======filterdata=====d======>",filterdata);
         let workingTime = 0;
         if (currentDate === date && currentShift === thisShift) {
@@ -712,107 +757,97 @@ commit('setOpePer', opePersetange);
           // console.log("=======result1=====d=ss=====>",result1);
           commit('setThisShiftSummarynew', {result1});
           commit('setThisTargetActual', {result2});
+          commit('setThisTargetActualc', {updatedResult2});
           commit('setThisTargetProduceShift', {result3});
           commit('setthisTargetproduceculu', {result3});
-          commit('setCycleTime', parseFloat((rawJson3.cycletimeeff || 0).toFixed(2)));
 
           //  console.log("=======rawJson3.cycletimeeff=====d=ss=====>",rawJson3.cycletimeeff);
-          const dummuTabeldata={
-  "cycletimebymachines": [
-    {
-      "machinecode": "BM-1-JMV-10",
-      "machinename": "BM-1-JMV-10",
-      "machinecell": "PLC1",
-      "start": 1625000000,
-      "end": 1625000300,
-      "totalduration": 300
-    },
-    {
-      "machinecode": "BM-1-JMV-20",
-      "machinename": "BM-1-JMV-20",
-      "machinecell": "PLC1",
-      "start": 1625001000,
-      "end": 1625001300,
-      "totalduration": 300
-    },
-    {
-      "machinecode": "BM-1-JMV-30",
-      "machinename": "BM-1-JMV-30",
-      "machinecell": "PLC2",
-      "start": 1625002000,
-      "end": 1625002500,
-      "totalduration": 500
-    },
-    {
-      "machinecode": "BM-2-JMV-40",
-      "machinename": "BM-2-JMV-40",
-      "machinecell": "PLC2",
-      "start": 1625003000,
-      "end": 1625003600,
-      "totalduration": 600
-    },
-    {
-      "machinecode": "BM-2-JMV-50",
-      "machinename": "BM-2-JMV-50",
-      "machinecell": "PLC3",
-      "start": 1625004000,
-      "end": 1625004300,
-      "totalduration": 300
-    },
-    {
-      "machinecode": "BM-2-JMV-60",
-      "machinename": "BM-2-JMV-60",
-      "machinecell": "PLC3",
-      "start": 1625005000,
-      "end": 1625005300,
-      "totalduration": 300
-    },
-    {
-      "machinecode": "BM-3-JMV-70",
-      "machinename": "BM-3-JMV-70",
-      "machinecell": "PLC4",
-      "start": 1625006000,
-      "end": 1625006600,
-      "totalduration": 600
-    },
-    {
-      "machinecode": "BM-3-JMV-80",
-      "machinename": "BM-3-JMV-80",
-      "machinecell": "PLC4",
-      "start": 1625007000,
-      "end": 1625007500,
-      "totalduration": 500
-    },
-    {
-      "machinecode": "BM-3-JMV-90",
-      "machinename": "BM-3-JMV-90",
-      "machinecell": "PLC5",
-      "start": 1625008000,
-      "end": 1625008500,
-      "totalduration": 500
-    }
-  ]
-}
 // const convertedData = rawJson3.durationdata.map(item => ({
 //   machinename: item.machinename,
 //   a: item.duration
 // }));
 const shiftList = 'Shift A,Shift B,Shift C';
 const shiftArray = thisShift1.split(','); // Convert string to array
+
 const convertedData = rawJson3.durationdata
   .filter(item =>
     Filtermachine.includes(item.machinename)
   )
-  .map(item => ({
+  .sort((a, b) => b.machinename.localeCompare(a.machinename))
+ .map(item => {
+  const matchedMachine = machinesrecord.find(m => m.machinename === item.machinename);
+  return {
     machinename: item.machinename,
-    a: item.duration
-  }));
+    a: item.duration,
+    targetLine: matchedMachine ? parseFloat(matchedMachine.machinetonnage) || 0 : 0,
+  };
+});
+// console.log("=============result2 ope per sult one 1111=======",result2);
+// const match = result2.find(machine =>
+//   filteredMachines.some(fm => fm.machinename === machine.machinename)
+// );
+// const matchedMachines = result2.filter(machine =>
+//   filteredMachines.some(fm => fm.machinename === machine.machinename)
+// );
+
+// const totalTarget = matchedMachines.reduce((sum, m) => sum + (Number(m.target) || 0), 0);
+// const totalProduce = matchedMachines.reduce((sum, m) => sum + (Number(m.produced) || 0), 0);
+
+// const percentageope = totalTarget > 0
+//   ? Math.round((totalProduce / totalTarget) * 100)
+//   : 0;
+
+// console.log('Total Target:', totalTarget);
+// console.log('Total Produce:', totalProduce);
+// console.log('Efficiency %:', percentageope);
+
+// const opePersetange = percentageope;
+// commit('setOpePer', opePersetange);
+ // Step 1: Filter rawJson3 data by machines listed in Filtermachine array
+const PerCycleTime1 = (result2 || []).filter(item =>
+  Filtermachine.includes(item.machinename)
+);
+
+// Step 2: Get machines where isope === true
+const filteredMachines2 = machinesrecord.filter(machine => machine.isope === true);
+
+// Step 3: Filter PerCycleTime to only include those isope machines
+const matchedCycleData2 = PerCycleTime1.filter(item =>
+  filteredMachines2.some(machine => machine.machinename === item.machinename)
+);
+
+// Step 4: Sum stdcycletime and duration
+let totalProduce = 0;
+let totalTarget = 0;
+
+matchedCycleData2.forEach(item => {
+  totalProduce += parseFloat(item.produced) || 0;
+  totalTarget += parseFloat(item.target) || 0;
+});
+
+// Step 5: Calculate percentage
+const percentage2 = totalProduce === 0
+  ? 0
+  : (totalProduce / totalTarget) * 100;
+
+// Step 6: Format and commit
+const opePersetange = percentage2.toFixed(0) || 0;
+
+// console.log("=========totalProduce==========>",totalProduce);
+// console.log("=========totalTarget==========>",totalTarget);
+// console.log("=========matchedCycleData2==========>",matchedCycleData2);
+// console.log("=========opePersetange==========>",opePersetange);
+
+// console.log("=============opePersetange sult one 1111=======",opePersetange);
+commit('setOpePer', opePersetange);
+
           commit('setthisCycleTimeAnalysis',{convertedData})
           commit('setCycleTimeTabel',rawJson3);
       } else {
         commit('setThisShiftSummary', null);
          commit('setThisShiftSummarynew', null);
          commit('setThisTargetActual', null);
+          commit('setThisTargetActualc', null);
           commit('setCycleTimeTabel', null);
           commit('setthisCycleTimeAnalysis',null)
           commit('setOpePer', null);

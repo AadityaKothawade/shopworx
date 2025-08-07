@@ -50,7 +50,7 @@ export default {
          },
         },
         title: {
-          text: 'Cumulative Target vs Actual',
+          text: 'Cumulative Production Count',
           style: {
             color: '',
           },

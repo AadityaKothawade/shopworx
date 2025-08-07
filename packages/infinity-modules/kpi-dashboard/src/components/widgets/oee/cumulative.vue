@@ -42,7 +42,7 @@ export default {
          },
         },
         title: {
-          text: 'Shift Wise Target vs Actual',
+          text: 'Shift Wise Production Count',
           style: {
             color: '',
           },

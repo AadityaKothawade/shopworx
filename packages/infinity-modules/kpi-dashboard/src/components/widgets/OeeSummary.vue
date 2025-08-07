@@ -223,7 +223,7 @@
     </v-btn>
 
     <quality-comparision
-      :thisMachines="thisTargetActual.result2"
+      :thisMachines="thisTargetActualc.updatedResult2"
       ref="quality-comparisionChartRef"
     />
   </v-card>
@@ -374,7 +374,7 @@ export default {
   data() {
     return {
       fullScreenCard: null,
-      tab: 0,
+      tab: 2,
       downtimeByMachineOptions: {},
       downtimeByReasonOptions: {},
       productionByMachineOptions: {},
@@ -392,6 +392,7 @@ export default {
       'opePer',
       'thisShiftSummarynew',
       'thisTargetActual',
+      'thisTargetActualc',
       'previousShiftSummary',
       'downtimeByMachine',
       'downtimeByReason',
