@@ -842,7 +842,8 @@ const opePersetange = percentage2.toFixed(0) || 0;
 commit('setOpePer', opePersetange);
 
           commit('setthisCycleTimeAnalysis',{convertedData})
-          commit('setCycleTimeTabel',rawJson3);
+          // console.log("=============rawJson3=======",PerCycleTime);
+          commit('setCycleTimeTabel',PerCycleTime);
       } else {
         commit('setThisShiftSummary', null);
          commit('setThisShiftSummarynew', null);

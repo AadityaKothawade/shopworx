@@ -105,8 +105,8 @@ export default {
     cycleTimeTabel: {
       immediate: true,
       handler(newVal) {
-        if (newVal && newVal.cycletimebymachines) {
-          this.rowData = newVal.cycletimebymachines;
+        if (newVal && newVal) {
+          this.rowData = newVal;
         }
       }
     }
