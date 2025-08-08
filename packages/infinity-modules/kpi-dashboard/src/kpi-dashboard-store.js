@@ -773,7 +773,7 @@ const convertedData = rawJson3.durationdata
   .filter(item =>
     Filtermachine.includes(item.machinename)
   )
-  .sort((a, b) => b.machinename.localeCompare(a.machinename))
+  .sort((a, b) => a.machinename.localeCompare(b.machinename))
  .map(item => {
   const matchedMachine = machinesrecord.find(m => m.machinename === item.machinename);
   return {

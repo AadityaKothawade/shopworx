@@ -291,6 +291,7 @@ export default ({
         const machinename = [];
         const produced = [];
         const timeTarget = [];
+        const difference = [];
         let maxVal = -Infinity;
         let minVal = Infinity;
         let maxValMachis = [];
@@ -318,8 +319,10 @@ export default ({
           produced.push(totalProduced);
           if (selectedView == 'shift') {
             timeTarget.push(runningTarget);
+            difference.push(runningTarget - totalProduced);
           } else {
             timeTarget.push(totalTimeTarget);
+            difference.push(totalTimeTarget - totalProduced);
           }
           if (totalProduced > maxVal) {
             maxVal = totalProduced;
@@ -346,23 +349,29 @@ export default ({
           produced: produced.slice(12, 27),
           timeTarget: timeTarget.slice(12, 27)
         };
+        // Find the machine with the highest gap (difference) across all machines
+        const maxGap = Math.max(...difference);
+        const minGap = Math.min(...difference);
+
+        // Find all machines with maxGap and minGap
+        const maxMachines = machinename.filter((_, idx) => difference[idx] === maxGap);
+        const minMachines = machinename.filter((_, idx) => difference[idx] === minGap);
+
+        // Get produced value for those machines (all will have the same value)
+        const maxMachineValue = maxGap !== -Infinity ? produced[difference.indexOf(maxGap)] : null;
+        const minMachineValue = minGap !== Infinity ? produced[difference.indexOf(minGap)] : null;
+
+        // Last machine/group2 logic remains the same
         const lastIndex = group2.machinename.length - 1;
         const lastMachineName = group2.machinename[lastIndex];
         const lastProducedValue = group2.produced[lastIndex];
-        // console.log('Last Machine Name:', lastMachineName);
-        // console.log('Last Produced Value:', lastProducedValue);
-        // console.log('Max Produced:', maxVal);
-        // console.log('Machines with Max Produced:', maxValMachis);
-        // console.log('Min Produced:', minVal);
-        // console.log('Machines with Min Produced:', minValMachis);
-        // console.log("Group 1 (12 machines):", group1);
-        // console.log("Group 2 (15 machines):", group2);
+
         commit('setlastValue', lastProducedValue);
         commit('setlastMachineName', lastMachineName);
-        commit('setmaxMachine', maxValMachis);
-        commit('setminMachine', minValMachis);
-        commit('setmaxValue', maxVal);
-        commit('setminValue', minVal);
+        commit('setmaxMachine', minMachines);
+        commit('setminMachine', maxMachines);
+        commit('setmaxValue', minMachineValue);
+        commit('setminValue', maxMachineValue);
         commit('setmachineValues', group1.machinename);
         commit('setactualValues', group1.produced);
         commit('settargetsValues', group1.timeTarget);
