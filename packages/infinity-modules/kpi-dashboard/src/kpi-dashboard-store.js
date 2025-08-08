@@ -690,7 +690,7 @@ const updatedResult2 = result2.map(item => {
   const matchedMachine = machinesrecord.find(m => m.machinename === item.machinename);
   return {
     ...item,
-    targetLine: matchedMachine ? parseFloat(matchedMachine.machinetonnage) || 0 : 0,
+    targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 0 : 0,
   };
 });
 
@@ -779,7 +779,7 @@ const convertedData = rawJson3.durationdata
   return {
     machinename: item.machinename,
     a: item.duration,
-    targetLine: matchedMachine ? parseFloat(matchedMachine.machinetonnage) || 0 : 0,
+    targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 0 : 0,
   };
 });
 // console.log("=============result2 ope per sult one 1111=======",result2);
