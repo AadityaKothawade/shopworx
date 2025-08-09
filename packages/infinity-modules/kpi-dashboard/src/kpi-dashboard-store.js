@@ -684,6 +684,7 @@ const utilization = calculateTotalUtilization(rawJson.reportData);
 const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
 const result2 = getFilteredMachinescycletime(rawJson2.reportData, Filtermachine, thisShift1);
 const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData, Filtermachine, thisShift1);
+// console.log("===========result3 shiftwisw==========>",result3);
 const filteredMachines = machinesrecord.filter(machine => machine.isope === true);
 
 const updatedResult2 = result2.map(item => {
@@ -693,7 +694,15 @@ const updatedResult2 = result2.map(item => {
     targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 0 : 0,
   };
 });
+const updatedResultShiftwise = result3.map(item => {
+  const matchedMachine = machinesrecord.find(m => m.machinename === item.machinename);
+  return {
+    ...item,
+    targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 100 : 40,
+  };
+});
 
+// console.log("===========updatedResultShiftwise shiftwisw==========>",updatedResultShiftwise);
 // const match = result2.find(machine =>
 //   filteredMachines.some(fm => fm.machinename === machine.machinename)
 // );
@@ -758,7 +767,7 @@ const updatedResult2 = result2.map(item => {
           commit('setThisShiftSummarynew', {result1});
           commit('setThisTargetActual', {result2});
           commit('setThisTargetActualc', {updatedResult2});
-          commit('setThisTargetProduceShift', {result3});
+          commit('setThisTargetProduceShift', {updatedResultShiftwise});
           commit('setthisTargetproduceculu', {result3});
 
           //  console.log("=======rawJson3.cycletimeeff=====d=ss=====>",rawJson3.cycletimeeff);

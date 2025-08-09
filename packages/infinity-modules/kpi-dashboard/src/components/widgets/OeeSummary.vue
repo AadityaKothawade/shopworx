@@ -246,7 +246,7 @@
     </v-btn>
 
     <shiftwise
-      :thisMachines="thisTargetproduceShift.result3"
+      :thisMachines="thisTargetproduceShift.updatedResultShiftwise"
       ref="shiftwiseChartRef"
     />
   </v-card>

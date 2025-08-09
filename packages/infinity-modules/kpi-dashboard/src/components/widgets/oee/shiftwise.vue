@@ -136,13 +136,61 @@ reflowChart() {
       }
       return 0;
     },
-createSeries() {
+// createSeries() {
+// console.log("===========thisMachines shiftwisw==========>",this.thisMachines);
+//    const shiftColors = {
+//     "Shift A": '#3D519D',
+//     "Shift B": '#1CA4D7', 
+//     "Shift C": '#5F4E94', 
+//   };
+//   // Step 1: Get unique date+shift combinations
+//   const dateShiftKeys = [
+//     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
+//   ];
 
-   const shiftColors = {
+//   // Step 2: Get unique machine names
+//   const machineNames = [
+//     ...new Set(this.thisMachines.map(m => m.machinename)),
+//   ];
+
+//   // Step 3: Prepare one series per date+shift
+//   const series = dateShiftKeys.map((key, idx) => {
+//     //  const [date, shift] = key.split(' '); // Extract shift
+//     const shift = key.substring(key.lastIndexOf(' ') + 1); // gets "A", "B", "C"
+// const fullShift = `Shift ${shift}`; // rebuild full shift name like "Shift A"
+//     const data = machineNames.map(machine => {
+//       const entry = this.thisMachines.find(
+//         m => m.machinename === machine && `${m.date} ${m.shift}` === key
+//       );
+//       return {
+//         name: machine,
+//         y: entry ? this.roundOff(entry.a) : 0,
+//       };
+//     });
+
+//     return {
+//       name: key, // series name = date + shift
+//       data,
+//       // Distinct color for each bar group
+//       color: shiftColors[fullShift] || '#999999',
+//     };
+//   });
+
+//   // Step 4: Update chart
+//   this.options.xAxis.categories = machineNames;
+//   this.options.series = series;
+//    this.$nextTick(() => {
+//     this.reflowChart();
+//   });
+// },
+createSeries() {
+  // console.log("===========thisMachines shiftwisw==========>", this.thisMachines);
+  const shiftColors = {
     "Shift A": '#3D519D',
     "Shift B": '#1CA4D7', 
     "Shift C": '#5F4E94', 
   };
+
   // Step 1: Get unique date+shift combinations
   const dateShiftKeys = [
     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
@@ -154,10 +202,9 @@ createSeries() {
   ];
 
   // Step 3: Prepare one series per date+shift
-  const series = dateShiftKeys.map((key, idx) => {
-    //  const [date, shift] = key.split(' '); // Extract shift
-    const shift = key.substring(key.lastIndexOf(' ') + 1); // gets "A", "B", "C"
-const fullShift = `Shift ${shift}`; // rebuild full shift name like "Shift A"
+  const series = dateShiftKeys.map((key) => {
+    const shift = key.substring(key.lastIndexOf(' ') + 1);
+    const fullShift = `Shift ${shift}`;
     const data = machineNames.map(machine => {
       const entry = this.thisMachines.find(
         m => m.machinename === machine && `${m.date} ${m.shift}` === key
@@ -169,20 +216,53 @@ const fullShift = `Shift ${shift}`; // rebuild full shift name like "Shift A"
     });
 
     return {
-      name: key, // series name = date + shift
+      name: key,
       data,
-      // Distinct color for each bar group
       color: shiftColors[fullShift] || '#999999',
     };
   });
 
-  // Step 4: Update chart
+  // ✅ Step 4: Create target line data (same length as machineNames)
+  const targetData = machineNames.map(machine => {
+    const entry = this.thisMachines.find(m => m.machinename === machine && m.targetLine !== undefined);
+    return entry ? this.roundOff(entry.targetLine) : null;
+  });
+
+  // Step 5: Add target line series as first series
+  if (targetData.some(v => v !== null)) {
+    series.unshift({
+      name: 'Target',
+      type: 'line',
+      data: targetData,
+      color: '#1CA4D7',
+      dashStyle: 'ShortDash',
+      zIndex: 5,
+      marker: {
+        enabled: true,
+        radius: 3,
+      },
+      dataLabels: {
+        enabled: true,
+        style: {
+          fontWeight: 'bold',
+          color: this.isDark ? '#FFFFFF' : '#000000',
+        },
+        formatter() {
+          return this.y;
+        },
+      },
+    });
+  }
+
+  // Step 6: Update chart
   this.options.xAxis.categories = machineNames;
   this.options.series = series;
-   this.$nextTick(() => {
+
+  this.$nextTick(() => {
     this.reflowChart();
   });
-},
+}
+
   },
   beforeDestroy() {
   if (this.resizeObserver) this.resizeObserver.disconnect();
