@@ -438,7 +438,8 @@
     "assemblyPlanInput": "Assembly Plan",
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
     "bottleneckMachineDashboard": "Bottleneck Dashboard",
-    "bottleneckMachineTvDashboard": "Bottleneck Dashboard"
+    "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
+    "kpiDashboard": "Home"
   },
   "account": {
     "account": "Account",
