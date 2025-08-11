@@ -23,14 +23,14 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
-    this.initResizeObserver(); // 👈 Add this
+    this.initResizeObserver();
   },
   beforeDestroy() {
-    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 Cleanup
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   },
   data() {
     return {
-      resizeObserver: null, // 👈 Add resizeObserver
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
@@ -60,7 +60,7 @@ export default {
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
@@ -93,7 +93,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
+    ...mapState('kpiDashboard', ['thisDate']),
   },
   methods: {
     roundOff(val) {

@@ -1,16 +1,9 @@
-<!-- eslint-disable  -->
 <template>
   <div ref="chartContainer" style="width: 100%; height: 100%;">
-    <highcharts
-      class="mt-4"
-      :options="options"
-      ref="aChart"
-      style="width: 100%; height: 100%;"
-    ></highcharts>
+    <highcharts class="mt-4" :options="options"
+     ref="aChart" style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
-
-<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -25,21 +18,21 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
-     this.initResizeObserver(); // 👈 Add this
+    this.initResizeObserver();
   },
-   beforeDestroy() {
-    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 Cleanup
+  beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   },
   data() {
     return {
-         resizeObserver: null, // 👈 Add resizeObserver
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
           type: 'column',
           style: {
-          fontFamily: 'Poppins, sans-serif',
-         },
+            fontFamily: 'Poppins, sans-serif',
+          },
         },
         title: {
           text: 'Machine-wise Utilization  (%)',
@@ -56,28 +49,28 @@ export default {
         // legend: {
         //   enabled: false,
         // },
-             legend: {
+        legend: {
           enabled: true,
           align: 'center',
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
         tooltip: {
           shared: true,
         },
-       xAxis: {
-  categories: [], // gets filled by `createSeries()`
-  labels: {
-    rotation: -45,
-    style: {
-      color: '',
-    },
-  },
-},
+        xAxis: {
+          categories: [],
+          labels: {
+            rotation: -45,
+            style: {
+              color: '',
+            },
+          },
+        },
         yAxis: [
           {
             title: {
@@ -96,7 +89,6 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
     roundOff(val) {
@@ -105,101 +97,60 @@ export default {
       }
       return 0;
     },
-// createSeries() {
-//   // Step 1: Get unique date+shift combinations
-//   const dateShiftKeys = [
-//     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
-//   ];
-
-//   // Step 2: Get unique machine names
-//   const machineNames = [
-//     ...new Set(this.thisMachines.map(m => m.machinename)),
-//   ];
-
-//   // Step 3: Prepare one series per date+shift
-//   const series = dateShiftKeys.map((key, idx) => {
-//     const data = machineNames.map(machine => {
-//       const entry = this.thisMachines.find(
-//         m => m.machinename === machine && `${m.date} ${m.shift}` === key
-//       );
-//       return {
-//         name: machine,
-//         y: entry ? this.roundOff(entry.a) : 0,
-//       };
-//     });
-
-//     return {
-//       name: key, // series name = date + shift
-//       data,
-//       // Distinct color for each bar group
-//       color: ['#272757', '#4CAF50', '#2196F3', '#FFC107'][idx % 4],
-//     };
-//   });
-
-//   // Step 4: Update chart
-//   this.options.xAxis.categories = machineNames;
-//   this.options.series = series;
-// },
-
-createSeries() {
-  const shiftColors = {
-    'Shift A': '#3D519D', // Dark Blue
-    'Shift B': '#1CA4D7', // Green
-    'Shift C': '#5F4E94', // Amber
-  };
-
-  // Unique keys: '1-8-2025 Shift A', etc.
-  const dateShiftKeys = [
-    ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
-  ];
-
-  const machineNames = [
-    ...new Set(this.thisMachines.map(m => m.machinename)),
-  ];
-
-  const series = dateShiftKeys.map(key => {
-    // Separate shift from key
-    const [date, ...shiftParts] = key.split(' ');
-    const shift = shiftParts.join(' ');
-
-    const data = machineNames.map(machine => {
-      const entry = this.thisMachines.find(
-        m => m.machinename === machine && `${m.date} ${m.shift}` === key
-      );
-      return {
-        name: machine,
-        y: entry ? this.roundOff(entry.a) : 0,
+    createSeries() {
+      const shiftColors = {
+        'Shift A': '#3D519D', // Dark Blue
+        'Shift B': '#1CA4D7', // Green
+        'Shift C': '#5F4E94', // Amber
       };
-    });
 
-    return {
-      name: key,
-      data,
-      color: shiftColors[shift] || '#9E9E9E',
-      dataLabels: {
+      // Unique keys: '1-8-2025 Shift A', etc.
+      const dateShiftKeys = [
+        ...new Set(this.thisMachines.map((m) => `${m.date} ${m.shift}`)),
+      ];
+
+      const machineNames = [
+        ...new Set(this.thisMachines.map((m) => m.machinename)),
+      ];
+
+      const series = dateShiftKeys.map((key) => {
+        const shift = key.split(' ').slice(-2).join(' ');
+        const data = machineNames.map((machine) => {
+          const entry = this.thisMachines.find((m) => m.machinename === machine && `${m.date} ${m.shift}` === key);
+          return {
+            name: machine,
+            y: entry ? this.roundOff(entry.a) : 0,
+          };
+        });
+
+        return {
+          name: key,
+          data,
+          color: shiftColors[shift] || '#9E9E9E',
+          dataLabels: {
+            enabled: true,
+            style: {
+              color: '#000000',
+              fontWeight: 'bold',
+            },
+          },
+        };
+      });
+
+      this.options.xAxis.categories = machineNames;
+      this.options.series = series;
+      this.$nextTick(() => this.reflowChart());
+
+      // Optional: enable dataLabels globally (in case it's not working per-series)
+      this.options.plotOptions.series.dataLabels = {
         enabled: true,
         style: {
           color: '#000000',
           fontWeight: 'bold',
         },
-      },
-    };
-  });
-
-  this.options.xAxis.categories = machineNames;
-  this.options.series = series;
-   this.$nextTick(() => this.reflowChart());
-
-  // Optional: enable dataLabels globally (in case it's not working per-series)
-  this.options.plotOptions.series.dataLabels = {
-    enabled: true,
-    style: {
-      color: '#000000',
-      fontWeight: 'bold',
+      };
     },
-  };
-},
-initResizeObserver() {
+    initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
         this.reflowChart();
       });

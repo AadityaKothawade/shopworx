@@ -1,16 +1,10 @@
-<!-- eslint-disable  -->
 <template>
   <div ref="chartContainer" style="width: 100%; height: 100%;">
-    <highcharts
-      class="mt-4"
-      :options="options"
-      ref="aChart"
-      style="width: 100%; height: 100%;"
-    ></highcharts>
+    <highcharts class="mt-4"
+     :options="options" ref="aChart" style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
 
-<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -25,18 +19,18 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
-      this.initResizeObserver();
+    this.initResizeObserver();
   },
   data() {
     return {
-    resizeObserver: null,
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
           type: 'column',
-            style: {
-          fontFamily: 'Poppins, sans-serif',
-         },
+          style: {
+            fontFamily: 'Poppins, sans-serif',
+          },
         },
         title: {
           text: 'Shift Wise OPE (%)',
@@ -44,12 +38,6 @@ export default {
             color: '',
           },
         },
-        // plotOptions: {
-        //   series: {
-        //     grouping: true,
-        //     borderWidth: 0,
-        //   },
-        // },
         plotOptions: {
           series: {
             grouping: true,
@@ -69,7 +57,7 @@ export default {
         // legend: {
         //   enabled: false,
         // },
-             legend: {
+        legend: {
           enabled: true,
           align: 'center',
           verticalAlign: 'bottom',
@@ -82,15 +70,15 @@ export default {
         tooltip: {
           shared: true,
         },
-       xAxis: {
-  categories: [], // gets filled by `createSeries()`
-  labels: {
-    rotation: -45,
-    style: {
-      color: '',
-    },
-  },
-},
+        xAxis: {
+          categories: [], // gets filled by `createSeries()`
+          labels: {
+            rotation: -45,
+            style: {
+              color: '',
+            },
+          },
+        },
         yAxis: [
           {
             title: {
@@ -109,26 +97,26 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
+    ...mapState('kpiDashboard', ['thisDate']),
   },
   methods: {
-    
-  initResizeObserver() {
-  this.resizeObserver = new ResizeObserver(() => {
-    this.reflowChart();
-  });
-  if (this.$refs.chartContainer) {
-    this.resizeObserver.observe(this.$refs.chartContainer);
-  }
-},
-reflowChart() {
-  this.$nextTick(() => {
-    const chartInstance = this.$refs.aChart?.chart;
-    if (chartInstance && chartInstance.reflow) {
-      chartInstance.reflow();
-    }
-  });
-},
+
+    initResizeObserver() {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.reflowChart();
+      });
+      if (this.$refs.chartContainer) {
+        this.resizeObserver.observe(this.$refs.chartContainer);
+      }
+    },
+    reflowChart() {
+      this.$nextTick(() => {
+        const chartInstance = this.$refs.aChart?.chart;
+        if (chartInstance && chartInstance.reflow) {
+          chartInstance.reflow();
+        }
+      });
+    },
 
     roundOff(val) {
       if (val || val === 0) {
@@ -136,137 +124,87 @@ reflowChart() {
       }
       return 0;
     },
-// createSeries() {
-// console.log("===========thisMachines shiftwisw==========>",this.thisMachines);
-//    const shiftColors = {
-//     "Shift A": '#3D519D',
-//     "Shift B": '#1CA4D7', 
-//     "Shift C": '#5F4E94', 
-//   };
-//   // Step 1: Get unique date+shift combinations
-//   const dateShiftKeys = [
-//     ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
-//   ];
-
-//   // Step 2: Get unique machine names
-//   const machineNames = [
-//     ...new Set(this.thisMachines.map(m => m.machinename)),
-//   ];
-
-//   // Step 3: Prepare one series per date+shift
-//   const series = dateShiftKeys.map((key, idx) => {
-//     //  const [date, shift] = key.split(' '); // Extract shift
-//     const shift = key.substring(key.lastIndexOf(' ') + 1); // gets "A", "B", "C"
-// const fullShift = `Shift ${shift}`; // rebuild full shift name like "Shift A"
-//     const data = machineNames.map(machine => {
-//       const entry = this.thisMachines.find(
-//         m => m.machinename === machine && `${m.date} ${m.shift}` === key
-//       );
-//       return {
-//         name: machine,
-//         y: entry ? this.roundOff(entry.a) : 0,
-//       };
-//     });
-
-//     return {
-//       name: key, // series name = date + shift
-//       data,
-//       // Distinct color for each bar group
-//       color: shiftColors[fullShift] || '#999999',
-//     };
-//   });
-
-//   // Step 4: Update chart
-//   this.options.xAxis.categories = machineNames;
-//   this.options.series = series;
-//    this.$nextTick(() => {
-//     this.reflowChart();
-//   });
-// },
-createSeries() {
-  // console.log("===========thisMachines shiftwisw==========>", this.thisMachines);
-  const shiftColors = {
-    "Shift A": '#3D519D',
-    "Shift B": '#1CA4D7', 
-    "Shift C": '#5F4E94', 
-  };
-
-  // Step 1: Get unique date+shift combinations
-  const dateShiftKeys = [
-    ...new Set(this.thisMachines.map(m => `${m.date} ${m.shift}`)),
-  ];
-
-  // Step 2: Get unique machine names
-  const machineNames = [
-    ...new Set(this.thisMachines.map(m => m.machinename)),
-  ];
-
-  // Step 3: Prepare one series per date+shift
-  const series = dateShiftKeys.map((key) => {
-    const shift = key.substring(key.lastIndexOf(' ') + 1);
-    const fullShift = `Shift ${shift}`;
-    const data = machineNames.map(machine => {
-      const entry = this.thisMachines.find(
-        m => m.machinename === machine && `${m.date} ${m.shift}` === key
-      );
-      return {
-        name: machine,
-        y: entry ? this.roundOff(entry.a) : 0,
+    createSeries() {
+      const shiftColors = {
+        'Shift A': '#3D519D',
+        'Shift B': '#1CA4D7',
+        'Shift C': '#5F4E94',
       };
-    });
 
-    return {
-      name: key,
-      data,
-      color: shiftColors[fullShift] || '#999999',
-    };
-  });
+      const dateShiftKeys = [
+        ...new Set(this.thisMachines.map((m) => `${m.date} ${m.shift}`)),
+      ];
 
-  // ✅ Step 4: Create target line data (same length as machineNames)
-  const targetData = machineNames.map(machine => {
-    const entry = this.thisMachines.find(m => m.machinename === machine && m.targetLine !== undefined);
-    return entry ? this.roundOff(entry.targetLine) : null;
-  });
+      // Step 2: Get unique machine names
+      const machineNames = [
+        ...new Set(this.thisMachines.map((m) => m.machinename)),
+      ];
 
-  // Step 5: Add target line series as first series
-  if (targetData.some(v => v !== null)) {
-    series.unshift({
-      name: 'Target',
-      type: 'line',
-      data: targetData,
-      color: '#1CA4D7',
-      dashStyle: 'ShortDash',
-      zIndex: 5,
-      marker: {
-        enabled: true,
-        radius: 3,
-      },
-      dataLabels: {
-        enabled: true,
-        style: {
-          fontWeight: 'bold',
-          color: this.isDark ? '#FFFFFF' : '#000000',
-        },
-        formatter() {
-          return this.y;
-        },
-      },
-    });
-  }
+      // Step 3: Prepare one series per date+shift
+      const series = dateShiftKeys.map((key) => {
+        const shift = key.substring(key.lastIndexOf(' ') + 1);
+        const fullShift = `Shift ${shift}`;
+        const data = machineNames.map((machine) => {
+          const entry = this.thisMachines.find((m) => m.machinename === machine && `${m.date} ${m.shift}` === key);
+          return {
+            name: machine,
+            y: entry ? this.roundOff(entry.a) : 0,
+          };
+        });
 
-  // Step 6: Update chart
-  this.options.xAxis.categories = machineNames;
-  this.options.series = series;
+        return {
+          name: key,
+          data,
+          color: shiftColors[fullShift] || '#999999',
+        };
+      });
 
-  this.$nextTick(() => {
-    this.reflowChart();
-  });
-}
+      // ✅ Step 4: Create target line data (same length as machineNames)
+      const targetData = machineNames.map((machine) => {
+        const entry = this.thisMachines.find((m) => m.machinename === machine
+        && m.targetLine !== undefined);
+        return entry ? this.roundOff(entry.targetLine) : null;
+      });
+
+      // Step 5: Add target line series as first series
+      if (targetData.some((v) => v !== null)) {
+        series.unshift({
+          name: 'Target',
+          type: 'line',
+          data: targetData,
+          color: '#1CA4D7',
+          dashStyle: 'ShortDash',
+          zIndex: 5,
+          marker: {
+            enabled: true,
+            radius: 3,
+          },
+          dataLabels: {
+            enabled: true,
+            style: {
+              fontWeight: 'bold',
+              color: this.isDark ? '#FFFFFF' : '#000000',
+            },
+            formatter() {
+              return this.y;
+            },
+          },
+        });
+      }
+
+      // Step 6: Update chart
+      this.options.xAxis.categories = machineNames;
+      this.options.series = series;
+
+      this.$nextTick(() => {
+        this.reflowChart();
+      });
+    },
 
   },
   beforeDestroy() {
-  if (this.resizeObserver) this.resizeObserver.disconnect();
-},
+    if (this.resizeObserver) this.resizeObserver.disconnect();
+  },
 
   watch: {
     thisMachines: {

@@ -31,11 +31,6 @@
         <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <v-chip style="font-size:20px; color:black"
-      class="px-10 ml-2 py-6" color="warning" variant="flat">
-        <span class="blink">Under Validation</span>
-      </v-chip>
-      <v-spacer></v-spacer>
       <portal-target name="dashboard-footer"></portal-target>
     </v-app-bar>
   </div>

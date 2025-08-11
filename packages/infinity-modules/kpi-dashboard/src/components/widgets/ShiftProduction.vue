@@ -45,15 +45,6 @@
               {{ item.accepted }}
             </span>
           </template>
-          <!-- eslint-disable-next-line -->
-          <template #item.rejected="{ item }">
-            <div class="error--text d-inline-block mt-1">
-              {{ item.rejected }}
-            </div>
-            <span class="float-right">
-              <assign-rejections :production="item" />
-            </span>
-          </template>
         </v-data-table>
       </div>
     </v-card-text>
@@ -65,7 +56,6 @@ import { mapState, mapGetters } from 'vuex';
 import ProductionLoading from './production/ProductionLoading.vue';
 import ProductionNoRecords from './production/ProductionNoRecords.vue';
 import AssignOperator from './production/AssignOperator.vue';
-import AssignRejections from './production/AssignRejections.vue';
 
 export default {
   name: 'ShiftProduction',
@@ -73,7 +63,6 @@ export default {
     ProductionLoading,
     ProductionNoRecords,
     AssignOperator,
-    AssignRejections,
   },
   data() {
     return {

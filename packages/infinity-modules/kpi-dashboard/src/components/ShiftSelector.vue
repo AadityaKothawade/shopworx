@@ -1,4 +1,3 @@
-<!-- eslint-disable  -->
 <template>
   <v-dialog v-model="dialog" scrollable persistent max-width="500px" transition="dialog-transition">
     <template #activator="{ on, attrs }">
@@ -9,13 +8,16 @@
     <v-form v-model="isValid" @submit.prevent="apply">
       <v-card>
         <v-card-text>
-          <v-menu v-model="menu" :close-on-content-click="false" :nudge-right="40" transition="scale-transition"
+          <v-menu v-model="menu" :close-on-content-click="false"
+           :nudge-right="40" transition="scale-transition"
             offset-y min-width="auto">
             <template #activator="{ on, attrs }">
-              <v-text-field v-model="date" :label="$t('date')" outlined required prepend-icon="mdi-calendar" readonly
+              <v-text-field v-model="date" :label="$t('date')"
+               outlined required prepend-icon="mdi-calendar" readonly
                 v-bind="attrs" v-on="on"></v-text-field>
             </template>
-            <v-date-picker v-model="dateRange" :max="today" multiple no-title scrollable :locale="locale"
+            <v-date-picker v-model="dateRange" :max="today"
+             multiple no-title scrollable :locale="locale"
               @input="onDateRangeSelect" />
 
           </v-menu>
@@ -25,7 +27,8 @@
             <v-btn small text color="primary" @click="deselectAllShifts">
             </v-btn>
           </div>
-          <v-select :items="shifts" v-model="shift" multiple :label="$t('shift')" outlined class="ml-8 mt-2" chips>
+          <v-select :items="shifts" v-model="shift" multiple :label="$t('shift')"
+           outlined class="ml-8 mt-2" chips>
             <!-- ✅ Select All / Deselect All Icon Slot -->
             <template v-slot:prepend-item>
               <v-list-item ripple @mousedown.prevent @click="toggleShifts">
@@ -52,7 +55,8 @@
             </template>
           </v-select>
 
-          <v-select :items="availableLineNames" v-model="lineNames" multiple :label="$t('line name')" outlined
+          <v-select :items="availableLineNames" v-model="lineNames"
+           multiple :label="$t('line name')" outlined
             class="ml-8 mt-2" chips @change="onLineChange">
             <!-- ✅ Select All / Deselect All Icon Slot -->
             <template v-slot:prepend-item>
@@ -64,7 +68,8 @@
                 </v-list-item-action>
                 <v-list-item-content>
                   <v-list-item-title>
-                    {{ lineNames.length === availableLineNames.length ? 'Deselect All' : 'Select All' }}
+                    {{ lineNames.length === availableLineNames.length ? 'Deselect All' :
+                     'Select All' }}
                   </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
@@ -78,7 +83,8 @@
               </span>
             </template>
           </v-select>
-          <v-select :items="availableMachineNames" v-model="machineNames" multiple :label="$t('machine name')" outlined
+          <v-select :items="availableMachineNames" v-model="machineNames" multiple
+           :label="$t('machine name')" outlined
             class="ml-8 mt-2" chips @change="onMachineChange">
             <!-- ✅ Toggle Select/Deselect All Icon -->
             <template v-slot:prepend-item>
@@ -90,14 +96,13 @@
                 </v-list-item-action>
                 <v-list-item-content>
                   <v-list-item-title>
-                    {{ machineNames.length === availableMachineNames.length ? 'Deselect All' : 'Select All' }}
+                    {{ machineNames.length === availableMachineNames.length ? 'Deselect All' :
+                     'Select All' }}
                   </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               <v-divider class="mt-2"></v-divider>
             </template>
-
-            <!-- ✅ Custom summary for selection -->
             <template v-slot:selection="{ index }">
               <span v-if="index === 0">
                 {{ machineNames[0] }}
@@ -111,7 +116,8 @@
           <v-btn text color="primary" class="text-none" @click="dialog = false">
             {{ $t('cancel') }}
           </v-btn>
-          <v-btn type="submit" color="primary" :disabled="!isValid || disableApply" class="text-none">
+          <v-btn type="submit" color="primary" :disabled="!isValid
+           || disableApply" class="text-none">
             {{ $t('apply') }}
           </v-btn>
         </v-card-actions>
@@ -119,7 +125,6 @@
     </v-form>
   </v-dialog>
 </template>
-<!-- eslint-disable  -->
 <script>
 import {
   mapState,
@@ -164,7 +169,7 @@ export default {
       'machinerecords',
       'thisShift',
       'thisDate',
-      "thisStart",
+      'thisStart',
       'thisEnd',
       'previousShift',
       'previousDate',
@@ -189,7 +194,6 @@ export default {
         : 'mdi-checkbox-blank-outline';
     },
 
-
     icon() {
       return this.linename.length === this.lineNameOptions.length
         ? 'mdi-checkbox-marked'
@@ -210,15 +214,15 @@ export default {
       return !this.shift || this.shift.length === 0;
     },
     availableLineNames() {
-      const cells = this.machinerecords.map(m => m.machinecell);
+      const cells = this.machinerecords.map((m) => m.machinecell);
       return [...new Set(cells)].sort(); // Unique + sorted
     },
     availableMachineNames() {
       // Filter based on selected lineNames
       if (this.lineNames.length === 0) return [];
       return this.machinerecords
-        .filter(m => this.lineNames.includes(m.machinecell))
-        .map(m => m.machinename)
+        .filter((m) => this.lineNames.includes(m.machinecell))
+        .map((m) => m.machinename)
         .sort();
     },
   },
@@ -226,17 +230,15 @@ export default {
     machinerecords: {
       handler(newVal) {
         if (newVal && newVal.length > 0) {
-          // this.lineNames = [...this.availableLineNames];
-          // this.updateMachineOptions(); // will populate machineNames
           if (!this.machineNames.length) {
-  this.lineNames = [...this.availableLineNames];
-  this.updateMachineOptions(); // only set default when nothing is selected
-}
+            this.lineNames = [...this.availableLineNames];
+            this.updateMachineOptions();
+          }
 
           this.$nextTick(() => {
-          this.setFilterMachine(this.machineNames); // ✅ Wait for machineNames to be updated
-           this.setThisLine(this.lineNames.join(',')); 
-        });
+            this.setFilterMachine(this.machineNames);
+            this.setThisLine(this.lineNames.join(','));
+          });
         }
       },
       immediate: true,
@@ -252,7 +254,7 @@ export default {
       'setThisEnd',
       'setPreviousShift',
       'setPreviousDate',
-      'setFilterMachine'
+      'setFilterMachine',
     ]),
     ...mapActions('kpiDashboard', ['getDashboardData']),
     onLineChange() {
@@ -281,31 +283,23 @@ export default {
         this.shift = [...this.shifts];
       }
     },
-    // toggleMachineNames() {
-    //   if (this.machineNames.length === this.availableMachineNames.length) {
-    //     this.machineNames = [];
-    //   } else {
-    //     this.machineNames = [...this.availableMachineNames];
-    //   }
-    //   this.onMachineChange();
-    // },
-toggleMachineNames() {
-  if (this.machineNames.length === this.availableMachineNames.length) {
-    this.machineNames = [];
-  } else {
-    this.machineNames = [...this.availableMachineNames];
-  }
+    toggleMachineNames() {
+      if (this.machineNames.length === this.availableMachineNames.length) {
+        this.machineNames = [];
+      } else {
+        this.machineNames = [...this.availableMachineNames];
+      }
 
-  this.setFilterMachine(this.machineNames); // ✅ always update store
-},
-   updateMachineOptions() {
-  const filteredMachines = this.machinerecords
-    .filter(m => this.lineNames.includes(m.machinecell))
-    .map(m => m.machinename);
+      this.setFilterMachine(this.machineNames); // ✅ always update store
+    },
+    updateMachineOptions() {
+      const filteredMachines = this.machinerecords
+        .filter((m) => this.lineNames.includes(m.machinecell))
+        .map((m) => m.machinename);
 
-  this.machineNames = filteredMachines;
-  this.setFilterMachine(this.machineNames); // ✅ Update store after filtering
-},
+      this.machineNames = filteredMachines;
+      this.setFilterMachine(this.machineNames); // ✅ Update store after filtering
+    },
     deselectAllShifts() {
       this.shift = [];
     },
@@ -341,10 +335,10 @@ toggleMachineNames() {
         this.dateRange = fullRange;
         this.setThisStart(fullRange[0]);
         this.setThisEnd(fullRange[fullRange.length - 1]);
+        // eslint-disable-next-line
         this.date = fullRange[0];
-        this.menu = false; // ✅ Close menu only after full selection
+        this.menu = false;
       } else if (uniqueDates.length > 2) {
-        // More than 2 dates → reset selection with last clicked date
         const lastDate = uniqueDates[uniqueDates.length - 1];
         this.dateRange = [lastDate];
         this.setThisStart(lastDate);
@@ -367,20 +361,16 @@ toggleMachineNames() {
         const endDate = sortedDates[sortedDates.length - 1];
         this.setThisStart(startDate);
         this.setThisEnd(endDate);
-        this.setThisDate(startDate); // Optional — if you want to use the start date as `thisDate`
-        // console.log("==========start====================>",startDate);
-        // console.log("==========end====================>",endDate);
+        this.setThisDate(startDate);
       }
-      // const lineSting= this.lineNames.join(',')
-      // this.setThisLine(lineSting)
-      // console.log("==========lineSting====================>",lineSting);
-      const shiftString = this.shift.join(','); // Convert array → comma-separated string
+      const shiftString = this.shift.join(',');
       this.setThisDate(this.date);
-       const lineString = this.lineNames.join(','); // ✅ ADD THIS
-      this.setThisShift(shiftString); // 👈 send as string to Vuex
-      this.setThisLine(lineString); 
+      const lineString = this.lineNames.join(',');
+      this.setThisShift(shiftString);
+      this.setThisLine(lineString);
       this.setFilterMachine(this.machineNames);
-      const currentIndex = this.shiftList.findIndex((s) => s === this.shift[0]); // still get first shift for previous
+      const currentIndex = this.shiftList
+        .findIndex((s) => s === this.shift[0]);
       if (currentIndex === 0) {
         const newDate = new Date(this.date);
         newDate.setDate(newDate.getDate());

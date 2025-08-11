@@ -1,16 +1,10 @@
-<!-- eslint-disable  -->
 <template>
   <div ref="chartContainer" style="width: 100%; height: 100%;">
-    <highcharts
-      class="mt-4"
-      :options="options"
-      ref="aChart"
-      style="width: 100%; height: 100%;"
-    ></highcharts>
+    <highcharts class="mt-4" :options="options" ref="aChart"
+     style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
 
-<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -25,21 +19,21 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
-     this.initResizeObserver(); // 👈 Add this
+    this.initResizeObserver();
   },
   beforeDestroy() {
-    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 Cleanup
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   },
   data() {
     return {
-        resizeObserver: null, // 👈 Add resizeObserver
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
           type: 'column',
-            style: {
-          fontFamily: 'Poppins, sans-serif',
-         },
+          style: {
+            fontFamily: 'Poppins, sans-serif',
+          },
         },
         title: {
           text: 'Shift Wise Production Count',
@@ -62,7 +56,7 @@ export default {
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
@@ -95,20 +89,19 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
     getColor(key) {
-  const colors = {
-    'Shift A-target': '#3D519D',
-    'Shift A-produced': '#3D519D',
-    'Shift B-target': '#1CA4D7',
-    'Shift B-produced': '#1CA4D7',
-    'Shift C-target': '#5F4E94',
-    'Shift C-produced': '#5F4E94',
-  };
-  return colors[key] || '#888888'; // fallback color
-},
+      const colors = {
+        'Shift A-target': '#3D519D',
+        'Shift A-produced': '#3D519D',
+        'Shift B-target': '#1CA4D7',
+        'Shift B-produced': '#1CA4D7',
+        'Shift C-target': '#5F4E94',
+        'Shift C-produced': '#5F4E94',
+      };
+      return colors[key] || '#888888';
+    },
 
     roundOff(val) {
       if (val) {
@@ -116,140 +109,84 @@ export default {
       }
       return 0;
     },
-// createSeries() {
-//   const grouped = {};
-//   const shiftSet = new Set();
 
-//   // Step 1: Group data by machine name and shift
-//   this.thisMachines.forEach((entry) => {
-//     shiftSet.add(entry.shift);
-//     if (!grouped[entry.machinename]) {
-//       grouped[entry.machinename] = {};
-//     }
-//     grouped[entry.machinename][entry.shift] = {
-//       produced: entry.produced,
-//       target: entry.target,
-//     };
-//   });
+    createSeries() {
+      const grouped = {};
+      const shiftSet = new Set();
 
-//   const shifts = Array.from(shiftSet).sort(); // Ensure consistent order
-//   const categories = Object.keys(grouped); // Machines
-//   const series = [];
+      // Group data by machine and shift
+      this.thisMachines.forEach((entry) => {
+        shiftSet.add(entry.shift);
+        if (!grouped[entry.machinename]) {
+          grouped[entry.machinename] = {};
+        }
+        grouped[entry.machinename][entry.shift] = {
+          produced: entry.produced,
+          target: entry.target,
+        };
+      });
 
-//   // Step 2: For each shift, create Target (as line) and Produced (as column)
-//   shifts.forEach((shift) => {
-//     const producedData = [];
-//     const targetData = [];
+      const shifts = Array.from(shiftSet).sort();
+      const categories = Object.keys(grouped);
+      const series = [];
 
-//     categories.forEach((machine) => {
-//       const data = grouped[machine][shift] || { produced: 0, target: 0 };
-//       producedData.push(data.produced);
-//       targetData.push(data.target);
-//     });
+      // Create Target (line) and Produced (column) series for each shift
+      shifts.forEach((shift) => {
+        const producedData = [];
+        const targetData = [];
 
-//     // Target series (as line)
-//     series.push({
-//       name: `${shift} - Target`,
-//       data: targetData,
-//       type: 'line',
-//       color: this.getColor(`${shift}-target`),
-//       marker: {
-//         enabled: true,
-//         radius: 3,
-//       },
-//       zIndex: 5,
-//     });
+        categories.forEach((machine) => {
+          const data = grouped[machine][shift] || { produced: 0, target: 0 };
+          producedData.push(data.produced);
+          targetData.push(data.target);
+        });/* eslint-disable */  
+        // Target as line
+        series.push({
+          name: `${shift} - Target`,
+          data: targetData,
+          type: 'line',
+          color: this.getColor(`${shift}-target`),
+          marker: {
+            enabled: true,
+            radius: 3,
+          },
+          zIndex: 5,
+          dataLabels: {
+            enabled: true,
+            style: {
+              fontWeight: 'bold',
+              color: '#000',
+            },
+            formatter: function () {
+              return this.y;
+            },
+          },
+        });
 
-//     // Produced series (as column)
-//     series.push({
-//       name: `${shift} - Produced`,
-//       data: producedData,
-//       type: 'column',
-//       color: this.getColor(`${shift}-produced`),
-//     });
-//   });
+        // Produced as column
+        series.push({
+          name: `${shift} - Produced`,
+          data: producedData,
+          type: 'column',
+          color: this.getColor(`${shift}-produced`),
+          dataLabels: {
+            enabled: true,
+            style: {
+              fontWeight: 'bold',
+              color: '#000',
+            },
+            formatter: function () {
+              return this.y;
+            },
+          },
+        });
+      });
 
-//   this.options.xAxis.categories = categories;
-//   this.options.series = series;
-// },
-createSeries() {
-  const grouped = {};
-  const shiftSet = new Set();
-
-  // Group data by machine and shift
-  this.thisMachines.forEach((entry) => {
-    shiftSet.add(entry.shift);
-    if (!grouped[entry.machinename]) {
-      grouped[entry.machinename] = {};
-    }
-    grouped[entry.machinename][entry.shift] = {
-      produced: entry.produced,
-      target: entry.target,
-    };
-  });
-
-  const shifts = Array.from(shiftSet).sort();
-  const categories = Object.keys(grouped);
-  const series = [];
-
-  // Create Target (line) and Produced (column) series for each shift
-  shifts.forEach((shift) => {
-    const producedData = [];
-    const targetData = [];
-
-    categories.forEach((machine) => {
-      const data = grouped[machine][shift] || { produced: 0, target: 0 };
-      producedData.push(data.produced);
-      targetData.push(data.target);
-    });
-
-    // Target as line
-    series.push({
-      name: `${shift} - Target`,
-      data: targetData,
-      type: 'line',
-      color: this.getColor(`${shift}-target`),
-      marker: {
-        enabled: true,
-        radius: 3,
-      },
-      zIndex: 5,
-      dataLabels: {
-        enabled: true,
-        style: {
-          fontWeight: 'bold',
-          color: '#000',
-        },
-        formatter: function () {
-          return this.y;
-        },
-      },
-    });
-
-    // Produced as column
-    series.push({
-      name: `${shift} - Produced`,
-      data: producedData,
-      type: 'column',
-      color: this.getColor(`${shift}-produced`),
-      dataLabels: {
-        enabled: true,
-        style: {
-          fontWeight: 'bold',
-          color: '#000',
-        },
-        formatter: function () {
-          return this.y;
-        },
-      },
-    });
-  });
-
-  this.options.xAxis.categories = categories;
-  this.options.series = series;
-  this.$nextTick(() => this.reflowChart());
-},
- initResizeObserver() {
+      this.options.xAxis.categories = categories;
+      this.options.series = series;
+      this.$nextTick(() => this.reflowChart());
+    },
+    initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
         this.reflowChart();
       });

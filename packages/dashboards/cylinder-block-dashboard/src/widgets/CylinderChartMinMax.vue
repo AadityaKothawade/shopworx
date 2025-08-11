@@ -141,7 +141,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
-                fontSize: '2.3vw',
+                fontSize: '1.2vw',
               
               },
             },
@@ -171,7 +171,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
-                fontSize: '2.3vw', 
+                fontSize: '1.2vw', 
               },
             },
           },
@@ -180,18 +180,19 @@ export default {
             type: 'column',
             color: 'transparent',
             linkedTo: null,
-            data: this.chartData.actual.map((value, index) => ({ y: value })),
+            data: this.getMachines.map(() => ({ y: 0.1 })), // ✅ fixed low value
+            // data: this.chartData.actual.map((value, index) => ({ y: value })),
             dataLabels: {
               enabled: true,
               useHTML: true,          // ✅ Allows custom HTML
               inside: false,
               crop: false,            // ✅ Prevents cutting off
               overflow: 'allow',      // ✅ Ensures visibility
-              y: 20,                  // ✅ Position below the column
+              y: 0,                 // ✅ Position below the column
               style: {
                 color: '#F00',
                 fontWeight: 'bold',
-                fontSize: '1.3vw',
+                fontSize: '1.2vw',
                 textOutline: 'none',
               },
               formatter: function () {

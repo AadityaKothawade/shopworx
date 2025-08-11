@@ -10,8 +10,6 @@
 <script>
 import { mapState, mapGetters } from 'vuex';
 import AdminDashboard from '../components/AdminDashboard.vue';
-import PlanHeadDashboard from '../components/PlanHeadDashboard.vue';
-import ProductionPlannerDashboard from '../components/ProductionPlannerDashboard.vue';
 import ProductionSupervisorDashboard from '../components/ProductionSupervisorDashboard.vue';
 import MachineDashboard from '../components/MachineDashboard.vue';
 
@@ -19,8 +17,6 @@ export default {
   name: 'kpiDashboard',
   components: {
     AdminDashboard,
-    PlanHeadDashboard,
-    ProductionPlannerDashboard,
     MachineDashboard,
     ProductionSupervisorDashboard,
   },

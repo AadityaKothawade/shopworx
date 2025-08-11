@@ -60,7 +60,7 @@ export default {
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
@@ -93,7 +93,7 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
+    ...mapState('kpiDashboard', ['thisDate']),
   },
   methods: {
     roundOff(val) {
@@ -103,8 +103,6 @@ export default {
       return 0;
     },
     createSeries() {
-      // console.log('========this.thisMachines=12345===========', this.thisMachines);
-
       // Actual values (same as before)
       const actualData = this.thisMachines.map((m) => ({
         name: m.machinename,
@@ -162,28 +160,6 @@ export default {
 
       this.$nextTick(() => this.reflowChart());
     },
-    // createSeries() {
-    //   console.log('========this.thisMachines=12345===========', this.thisMachines);
-    //   const data = this.thisMachines.map((m) => ({
-    //     name: m.machinename,
-    //     y: this.roundOff(m.a),
-    //   }));
-    //   const series = {
-    //     color: this.isDark ? '#21C77C' : '#354493',
-    //     id: 'main',
-    //     data,
-    //     name: `${this.thisDate}`,
-    //     dataLabels: {
-    //       enabled: true,
-    //       style: {
-    //         color: this.isDark ? '#FFFFFF' : '#000000',
-    //         fontWeight: 'bold',
-    //       },
-    //     },
-    //   };
-    //   this.options.series = [series];
-    //   this.$nextTick(() => this.reflowChart()); // 👈 ensure reflow after update
-    // },
     initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
         this.reflowChart();

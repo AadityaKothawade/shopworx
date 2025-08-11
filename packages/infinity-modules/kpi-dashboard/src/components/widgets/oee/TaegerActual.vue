@@ -1,24 +1,10 @@
-<!-- eslint-disable  -->
-<!-- <template>
-  <highcharts
-    class="mt-4"
-    :options="options"
-    ref="aChart"
-  ></highcharts>
-</template> -->
-
 <template>
   <div ref="chartContainer" style="width: 100%; height: 100%;">
-    <highcharts
-      class="mt-4"
-      :options="options"
-      ref="aChart"
-      style="width: 100%; height: 100%;"
-    ></highcharts>
+    <highcharts class="mt-4" :options="options" ref="aChart"
+     style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
 
-<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -33,21 +19,21 @@ export default {
   mounted() {
     this.chart = this.$refs.aChart.chart;
     this.createSeries();
-     this.initResizeObserver(); // 👈 call initResizeObserver
+    this.initResizeObserver();
   },
-   beforeDestroy() {
-    if (this.resizeObserver) this.resizeObserver.disconnect(); // 👈 cleanup
+  beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   },
   data() {
     return {
-      resizeObserver: null, // 👈 add resizeObserver
+      resizeObserver: null,
       chart: null,
       options: {
         chart: {
           type: 'column',
-            style: {
-          fontFamily: 'Poppins, sans-serif',
-         },
+          style: {
+            fontFamily: 'Poppins, sans-serif',
+          },
         },
         title: {
           text: 'Cumulative Production Count',
@@ -64,13 +50,13 @@ export default {
         // legend: {
         //   enabled: false,
         // },
-             legend: {
+        legend: {
           enabled: true,
           align: 'center',
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
@@ -103,7 +89,6 @@ export default {
   },
   computed: {
     ...mapState('helper', ['isDark']),
-    ...mapState('kpiDashboard', ['thisDate', 'thisShift']),
   },
   methods: {
     roundOff(val) {
@@ -114,74 +99,50 @@ export default {
     },
     createSeries() {
       const categories = this.thisMachines.map((m) => m.machinename);
-      const targetData = this.thisMachines.map(m => m.target);
-      const producedData = this.thisMachines.map(m => m.produced);
-
+      const targetData = this.thisMachines.map((m) => m.target);
+      const producedData = this.thisMachines.map((m) => m.produced);
       this.options.xAxis.categories = categories;
-
-      // this.options.series = [
-      //   {
-      //     name: 'Target',
-      //       type: 'line',
-      //     data: targetData,
-      //     color: '#1CA4D7', // blue
-      //     // pointPlacement: -0.2,
-      //       marker: {
-      //   enabled: true,
-      //   radius: 3,
-      // },
-      //  zIndex: 5,
-      //   },
-        
-      //   {
-      //     name: 'Produced',
-      //       type: 'column',
-      //     data: producedData,
-      //     color: '#5F4E94', // gray
-      //     // pointPlacement: 0.2,
-      //   },
-      // ];
-       this.options.series = [
-    {
-      name: 'Target',
-      type: 'line',
-      data: targetData,
-      color: '#1CA4D7', // blue
-      marker: {
-        enabled: true,
-        radius: 3,
-      },
-      zIndex: 5,
-      dataLabels: {
-        enabled: true,
-        color: '#000',
-         zIndex: 5,
-        style: {
-          fontWeight: 'bold',
+      this.options.series = [
+        {
+          name: 'Target',
+          type: 'line',
+          data: targetData,
+          color: '#1CA4D7',
+          marker: {
+            enabled: true,
+            radius: 3,
+          },
+          zIndex: 5,
+          dataLabels: {
+            enabled: true,
+            color: '#000',
+            zIndex: 5,
+            style: {
+              fontWeight: 'bold',
+            },
+            formatter() {
+              return this.y;
+            },
+          },
         },
-        formatter() {
-          return this.y; // or this.point.y
+        {
+          name: 'Produced',
+          type: 'column',
+          data: producedData,
+          color: '#5F4E94',
+          dataLabels: {
+            enabled: true,
+            color: '#000',
+            style: {
+              fontWeight: 'bold',
+            },
+            formatter() {
+              return this.y;
+            },
+          },
         },
-      },
-    },
-    {
-      name: 'Produced',
-      type: 'column',
-      data: producedData,
-      color: '#5F4E94',
-      dataLabels: {
-        enabled: true,
-        color: '#000',
-        style: {
-          fontWeight: 'bold',
-        },
-        formatter() {
-          return this.y;
-        },
-      },
-    },
-  ];
-     this.$nextTick(() => this.reflowChart()); 
+      ];
+      this.$nextTick(() => this.reflowChart());
     },
     initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
