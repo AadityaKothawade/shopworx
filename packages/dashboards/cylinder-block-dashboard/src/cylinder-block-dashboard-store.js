@@ -349,17 +349,31 @@ export default ({
           produced: produced.slice(12, 27),
           timeTarget: timeTarget.slice(12, 27)
         };
-        // Find the machine with the highest gap (difference) across all machines
-        const maxGap = Math.max(...difference);
-        const minGap = Math.min(...difference);
+        // Only consider machines with non-zero produced for gap calculations
+        const nonZeroProducedIndexes = produced
+          .map((val, idx) => (val > 0 ? idx : -1))
+          .filter(idx => idx !== -1);
 
-        // Find all machines with maxGap and minGap
-        const maxMachines = machinename.filter((_, idx) => difference[idx] === maxGap);
-        const minMachines = machinename.filter((_, idx) => difference[idx] === minGap);
+        const nonZeroDifferences = nonZeroProducedIndexes.map(idx => difference[idx]);
+
+        const maxGap = nonZeroDifferences.length ? Math.max(...nonZeroDifferences) : null;
+        const minGap = nonZeroDifferences.length ? Math.min(...nonZeroDifferences) : null;
+
+        // Find all machines with maxGap and minGap (among non-zero produced)
+        const maxMachines = nonZeroProducedIndexes
+          .filter(idx => difference[idx] === maxGap)
+          .map(idx => machinename[idx]);
+        const minMachines = nonZeroProducedIndexes
+          .filter(idx => difference[idx] === minGap)
+          .map(idx => machinename[idx]);
 
         // Get produced value for those machines (all will have the same value)
-        const maxMachineValue = maxGap !== -Infinity ? produced[difference.indexOf(maxGap)] : null;
-        const minMachineValue = minGap !== Infinity ? produced[difference.indexOf(minGap)] : null;
+        const maxMachineValue = (maxGap !== null && maxGap !== -Infinity)
+          ? produced[nonZeroProducedIndexes[nonZeroDifferences.indexOf(maxGap)]]
+          : null;
+        const minMachineValue = (minGap !== null && minGap !== Infinity)
+          ? produced[nonZeroProducedIndexes[nonZeroDifferences.indexOf(minGap)]]
+          : null;
 
         // Last machine/group2 logic remains the same
         const lastIndex = group2.machinename.length - 1;
