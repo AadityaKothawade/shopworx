@@ -9,7 +9,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'Shift Wise OPE (%)',
+  name: 'shiftwise',
   props: {
     thisMachines: {
       type: Array,
