@@ -45,6 +45,10 @@ export default ({
     lastMachineName: '',
     currentHour: null,
     selectedView: null,
+    lastTargetValue: 0,
+    maxTargetValue: 0,
+    minTargetValue: 0,
+    bottleneckVal: 0,
     views: [
       'shift',
       'hour',
@@ -91,6 +95,11 @@ export default ({
     setMachineCell: set('cells'),
     setSelectedCell: set('selectedCell'),
     setAvailableTime: set('availableTime'),
+    setLastTargetValue: set('lastTargetValue'),
+    setMaxTargetValue: set('maxTargetValue'),
+    setMinTargetValue: set('minTargetValue'),
+    setBottleneckVal: set('bottleneckVal'),
+
   },
   actions: {
     async getServerTime({ commit }) {
@@ -367,6 +376,15 @@ export default ({
           .filter(idx => difference[idx] === minGap)
           .map(idx => machinename[idx]);
 
+        // ✅ Get target values separately
+        const maxTargetValue = (maxGap !== null && maxGap !== -Infinity)
+          ? timeTarget[nonZeroProducedIndexes[nonZeroDifferences.indexOf(maxGap)]]
+          : null;
+
+        const minTargetValue = (minGap !== null && minGap !== Infinity)
+          ? timeTarget[nonZeroProducedIndexes[nonZeroDifferences.indexOf(minGap)]]
+          : null;
+
         // Get produced value for those machines (all will have the same value)
         const maxMachineValue = (maxGap !== null && maxGap !== -Infinity)
           ? produced[nonZeroProducedIndexes[nonZeroDifferences.indexOf(maxGap)]]
@@ -379,7 +397,12 @@ export default ({
         const lastIndex = group2.machinename.length - 1;
         const lastMachineName = group2.machinename[lastIndex];
         const lastProducedValue = group2.produced[lastIndex];
-
+        const lastTargetValue = group2.timeTarget[lastIndex]; // ✅ added
+        let bottleNeckCol = maxTargetValue - maxMachineValue;
+        commit('setBottleneckVal', bottleNeckCol);
+        commit('setMinTargetValue', minTargetValue);
+        commit('setLastTargetValue', lastTargetValue);
+        commit('setMaxTargetValue', maxTargetValue);
         commit('setlastValue', lastProducedValue);
         commit('setlastMachineName', lastMachineName);
         commit('setmaxMachine', minMachines);

@@ -1,8 +1,51 @@
-<template>
+<!-- <template>
   <highcharts ref="chartComponent" :options="getChartOptions()"
     :key="uuid" style="height: 100%;">
   </highcharts>
+</template> -->
+<template>
+  <div class="chart-wrapper">
+    <!-- ✅ Labels in table format -->
+    <table class="chart-labels-table">
+      <tr>
+        <th>O/P</th>
+        <td>{{ chartData.stationLabels[0] }}</td>
+      </tr>
+      <tr>
+        <th>LEAD</th>
+        <td>{{ chartData.stationLabels[1] }}</td>
+      </tr>
+      <tr>
+        <th>BOTTNECK</th>
+        <td>{{ chartData.stationLabels[2] }}</td>
+      </tr>
+    </table>
+
+    <!-- ✅ Chart -->
+    <highcharts
+      ref="chartComponent"
+      :options="getChartOptions()"
+      :key="uuid"
+      style="height: 100%;"
+    />
+  </div>
 </template>
+
+<style scoped>
+.chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+.chart-label {
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.4vw;
+  margin-bottom: 5px;
+  color: red; /* change color if needed */
+}
+</style>
 
 <script>
 import { mapGetters, mapState } from 'vuex';
@@ -25,7 +68,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('cylinderblockdashboard', ['maxValue', 'minValue', 'maxMachine', 'minMachine', 'lastValue', 'lastMachineName']),
+    ...mapState('cylinderblockdashboard', ['maxValue', 'minValue', 'maxMachine', 'minMachine', 'lastValue', 'lastMachineName', 'lastTargetValue', 'maxTargetValue', 'minTargetValue', 'bottleneckVal']),
     ...mapGetters('cylinderblockdashboard', ['getJPHData', 'getShiftHours']),
     themeClass() {
       return this.theme === 'dark' ? 'dark-theme' : 'light-theme';
@@ -35,8 +78,8 @@ export default {
     },
     chartData() {
       return {
-        actual: [this.lastValue, this.maxValue, this.minValue],
-        target: [14, 14, 14],
+        actual: [this.lastValue, this.maxValue, this.bottleneckVal],
+        target: [this.lastTargetValue, this.minTargetValue, this.maxTargetValue],
         stationLabels: [this.lastMachineName, this.maxMachine.slice(0, 3).join(', '), this.minMachine.slice(0, 3).join(', ')],
       };
     },
@@ -83,7 +126,7 @@ export default {
       });
     },
     getChartOptions() {
-      const customLabels = this.chartData.stationLabels;
+      // const customLabels = this.chartData.stationLabels;
       return {
         chart: {
           type: 'column',
@@ -97,7 +140,7 @@ export default {
             },
           },
         },
-        customLabels,
+        // customLabels,
         title: {
           text: '',
           style: { color: this.textColor, fontSize: `${2.6 * this.fontSizeMultiplier}vw` },
@@ -111,9 +154,10 @@ export default {
           labels: { style: { color: this.textColor, fontSize: `${1.5 * this.fontSizeMultiplier}vw` } },
           gridLineColor: 'transparent',
           min: 0,
-          max: Math.max(...this.chartData.actual, ...this.chartData.target, 15),
+          // max: Math.max(...this.chartData.actual, ...this.chartData.target, 15),
+          max: Math.ceil((Math.max(...this.chartData.actual, ...this.chartData.target, 15) + 10) / 10) * 10,
           // tickInterval: 5,
-          endOnTick: true,
+          endOnTick: false,
           showLastLabel: true,
         },
         legend: {
@@ -141,7 +185,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
-                fontSize: '1.2vw',
+                fontSize: '1.8vw',
               
               },
             },
@@ -171,7 +215,7 @@ export default {
                 textOutline: 'none',
                 fontWeight: 'bold',
                 color: this.textColor,
-                fontSize: '1.2vw', 
+                fontSize: '1.8vw', 
               },
             },
           },
@@ -192,7 +236,7 @@ export default {
               style: {
                 color: '#F00',
                 fontWeight: 'bold',
-                fontSize: '1.2vw',
+                fontSize: '1.8vw',
                 textOutline: 'none',
               },
               formatter: function () {
@@ -233,4 +277,38 @@ export default {
   width: 100%;
   display: grid;
 }
+.chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+.chart-labels-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0px; /* reduced spacing */
+  font-size: 1vw;     /* smaller font size */
+}
+
+.chart-labels-table th,
+.chart-labels-table td {
+  border: 1px solid #ccc;
+  padding: 4px 0px;          /* reduced row height */
+  text-align: center;        /* ✅ center text */
+  vertical-align: middle;
+}
+
+.chart-labels-table th {
+  background: #f4f4f4;
+  font-weight: bold;
+  color: #333;
+  width: 40%;
+}
+
+.chart-labels-table td {
+  font-weight: bold;         /* ✅ bold */
+  color: black;
+  font-size: 18px                /* ✅ red text */
+}
+
 </style>
