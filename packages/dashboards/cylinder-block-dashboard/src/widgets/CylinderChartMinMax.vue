@@ -293,7 +293,7 @@ export default {
 .chart-labels-table th,
 .chart-labels-table td {
   border: 1px solid #ccc;
-  padding: 4px 0px;          /* reduced row height */
+  padding: 3px 0px;          /* reduced row height */
   text-align: center;        /* ✅ center text */
   vertical-align: middle;
 }
