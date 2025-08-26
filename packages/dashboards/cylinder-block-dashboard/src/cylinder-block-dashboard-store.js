@@ -394,18 +394,28 @@ export default ({
           : null;
 
         // Last machine/group2 logic remains the same
+        if (group2.machinename.length > 0) {
         const lastIndex = group2.machinename.length - 1;
         const lastMachineName = group2.machinename[lastIndex];
         const lastProducedValue = group2.produced[lastIndex];
         const lastTargetValue = group2.timeTarget[lastIndex]; // ✅ added
-        let bottleNeckCol = maxTargetValue - maxMachineValue;
-        commit('setBottleneckVal', bottleNeckCol);
-        commit('setMinTargetValue', minTargetValue);
-        commit('setLastTargetValue', lastTargetValue);
-        commit('setMaxTargetValue', maxTargetValue);
-        commit('setlastValue', lastProducedValue);
         commit('setlastMachineName', lastMachineName);
+        commit('setlastValue', lastProducedValue);
+        commit('setLastTargetValue', lastTargetValue);
+        }else{
+        const lastIndex = group1.machinename.length - 1;
+        const lastMachineName = group1.machinename[lastIndex];
+        const lastProducedValue = group1.produced[lastIndex];
+        const lastTargetValue = group1.timeTarget[lastIndex]; // ✅ added
+        commit('setlastMachineName', lastMachineName);
+        commit('setlastValue', lastProducedValue);
+        commit('setLastTargetValue', lastTargetValue);
+        }
+        let bottleNeckCol = maxTargetValue - maxMachineValue;
+        commit('setMinTargetValue', minTargetValue);
+        commit('setMaxTargetValue', maxTargetValue);
         commit('setmaxMachine', minMachines);
+        commit('setBottleneckVal', bottleNeckCol);
         commit('setminMachine', maxMachines);
         commit('setmaxValue', minMachineValue);
         commit('setminValue', maxMachineValue);
