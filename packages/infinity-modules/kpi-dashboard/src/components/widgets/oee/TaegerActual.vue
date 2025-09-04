@@ -4,7 +4,7 @@
      style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
-
+<!-- eslint-disable  -->
 <script>
 import { mapState } from 'vuex';
 
@@ -60,9 +60,22 @@ export default {
             fontWeight: 'bold',
           },
         },
+        // tooltip: {
+        //   shared: true,
+        // },
         tooltip: {
-          shared: true,
-        },
+  shared: true,
+  formatter: function () {
+    let s = `<b>${this.x}</b><br/>`;
+    this.points.forEach(point => {
+      if (point.y !== 0) { // 👈 hide zeros
+        s += `<span style="color:${point.series.color}">●</span> ${point.series.name}: <b>${point.y}</b><br/>`;
+      }
+    });
+    return s;
+  }
+},
+
         xAxis: {
           type: 'category',
           labels: {
@@ -97,51 +110,87 @@ export default {
       }
       return 0;
     },
+      getPartColor(part) {
+    if (part === '5001-GEN3') return 'rgba(3, 139, 190)';
+    if (part === '5002-GEN3') return 'rgba(95, 78, 148)';
+    if (part === 'EBNA') return 'rgba(95, 245, 242)';
+    if (part === 'NA') return 'rgba(146, 149, 158)';
+  
+    // random color for others
+    return `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`;
+  },
     createSeries() {
-      const categories = this.thisMachines.map((m) => m.machinename);
-      const targetData = this.thisMachines.map((m) => m.target);
-      const producedData = this.thisMachines.map((m) => m.produced);
+      console.log('==========this.thisMachines123 ========>', this.thisMachines);
+
+      // Unique machine names (x-axis categories)
+      const categories = [...new Set(this.thisMachines.map(m => m.machinename))];
       this.options.xAxis.categories = categories;
-      this.options.series = [
-        {
-          name: 'Target',
-          type: 'line',
-          data: targetData,
-          color: '#1CA4D7',
-          marker: {
-            enabled: true,
-            radius: 3,
-          },
-          zIndex: 5,
-          dataLabels: {
-            enabled: true,
-            color: '#000',
-            zIndex: 5,
-            style: {
-              fontWeight: 'bold',
-            },
-            formatter() {
-              return this.y;
-            },
+
+      // Unique part names (for stacked series)
+      const partNames = [...new Set(this.thisMachines.map(m => m.partname))];
+
+      // Stacked column series by partname
+      const producedSeries = partNames.map(part => ({
+        name: part,
+        type: 'column',
+        data: categories.map(machine => {
+          const item = this.thisMachines.find(
+            m => m.machinename === machine && m.partname === part
+          );
+          return item ? item.produced : '';
+        }),
+        stack: 'Produced',
+         color: this.getPartColor(part),
+      }));
+
+
+      // Target line (kept same)
+      const targetSeries = {
+        name: 'Target',
+        type: 'line',
+        data: categories.map(machine => {
+          const item = this.thisMachines.find(m => m.machinename === machine);
+          return item ? item.target : 0;
+        }),
+        color: '#1CA4D7',
+        marker: {
+          enabled: true,
+          radius: 3,
+        },
+        zIndex: 5,
+        // dataLabels: {
+        //   enabled: true,
+        //   color: '#000',
+        //   style: {
+        //     fontWeight: 'bold',
+        //   },
+        //   formatter() {
+        //     return this.y;
+        //   },
+        // },
+        dataLabels: {
+          enabled: true,
+          style: { fontWeight: 'bold', color: '#000' },
+          formatter: function () {
+             return this.y && this.y !== 0 ? this.y : null;
           },
         },
-        {
-          name: 'Produced',
-          type: 'column',
-          data: producedData,
-          color: '#5F4E94',
-          dataLabels: {
-            enabled: true,
-            color: '#000',
-            style: {
-              fontWeight: 'bold',
-            },
-            formatter() {
-              return this.y;
-            },
+      };
+
+      // Apply stacked series + target
+      this.options.series = [...producedSeries, targetSeries];
+
+      // Enable stacking only for columns
+      this.options.plotOptions.column = {
+        stacking: 'normal',
+        dataLabels: {
+          enabled: true,
+          formatter() {
+            return this.y;
           },
         },
-      ];
+      };
+
       this.$nextTick(() => this.reflowChart());
     },
     initResizeObserver() {
