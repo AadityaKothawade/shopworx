@@ -99,6 +99,7 @@ export default ({
     setMaxTargetValue: set('maxTargetValue'),
     setMinTargetValue: set('minTargetValue'),
     setBottleneckVal: set('bottleneckVal'),
+    setNotifications: set('notifications'),
 
   },
   actions: {
@@ -284,6 +285,7 @@ export default ({
         };
       }
       try {
+        /* eslint-disable */
         const data = await dispatch(
           'report/executeReport',
           {
@@ -292,11 +294,17 @@ export default ({
           },
           { root: true },
         );
+        
         const reportData = JSON.parse(data);
+          //  console.log('=========naNotifications=============',reportData);
+        const naNotifications = reportData.machines
+          .filter(item => item.partname === "NA")
+          .map(item => `${item.machinename}: ${item.programname}. Model Unavailable.`);
         /* eslint-disable */
         if (reportData && reportData.machines && reportData.machines.length) {
           rawData.machines = reportData.machines.filter((item) => item.machinecell === selectedCell);
         }
+           
         const machinename = [];
         const produced = [];
         const timeTarget = [];
@@ -346,6 +354,7 @@ export default ({
             minValMachis.push(machine.machinecode);
           }
         });
+        
         // Step 3: Split into two groups: 12 and 15
         const group1 = {
           machinename: machinename.slice(0, 12),
@@ -402,6 +411,7 @@ export default ({
         commit('setlastMachineName', lastMachineName);
         commit('setlastValue', lastProducedValue);
         commit('setLastTargetValue', lastTargetValue);
+        commit('setNotifications',naNotifications);
         }else{
         const lastIndex = group1.machinename.length - 1;
         const lastMachineName = group1.machinename[lastIndex];
@@ -410,6 +420,7 @@ export default ({
         commit('setlastMachineName', lastMachineName);
         commit('setlastValue', lastProducedValue);
         commit('setLastTargetValue', lastTargetValue);
+        commit('setNotifications',naNotifications);
         }
         let bottleNeckCol = maxTargetValue - maxMachineValue;
         commit('setMinTargetValue', minTargetValue);
@@ -429,6 +440,8 @@ export default ({
         commit('setDashboardData', response);
         const stations = response.stations.map((station) => station.name);
         commit('setStations', stations);
+         commit('setNotifications',naNotifications);
+         
         commit('setError', '');
       } catch (error) {
         commit('setError', error.message);
