@@ -298,6 +298,7 @@ export default ({
         const reportData = JSON.parse(data);
           //  console.log('=========naNotifications=============',reportData);
         const naNotifications = reportData.machines
+          .filter(item => item.machinecell === selectedCell)
           .filter(item => item.partname === "NA")
           .map(item => `${item.machinename}: ${item.programname}. Model Unassigned.`);
         /* eslint-disable */

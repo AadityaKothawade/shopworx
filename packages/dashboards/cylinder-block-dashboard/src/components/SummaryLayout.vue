@@ -12,7 +12,7 @@
         <CylinderChartSplit :theme="selectedTheme" class="chart-full" />
       </div>
     </div>
-    <div class="banner-wrapper" v-if="notifications">
+    <div class="banner-wrapper" v-if="doubledNotifications.length">
       <div class="banner" :style="{ animationDuration }">
         <span
           v-for="(msg, idx) in doubledNotifications"
@@ -86,6 +86,18 @@ export default {
     }
   },
   watch: {
+    notifications() {
+      this.$nextTick(() => {
+        const banner = this.$el.querySelector('.banner');
+        if (banner) {
+          banner.style.animation = 'none'; // stop
+          // eslint-disable-next-line
+          void banner.offsetWidth; // trigger reflow
+          banner.style.animation = ''; // restart
+        }
+        this.setAnimationSpeed();
+      });
+    },
   },
   methods: {
     ...mapActions('cylinderblockdashboard', ['fetchDashboardData']),
@@ -199,7 +211,7 @@ h1 {
 .banner {
   display: inline-block;
   animation: scroll-left linear infinite;
-  animation-duration: var(--duration, 20s);
+  animation-duration: var(--duration, 50s);
 }
 
 .banner-item {

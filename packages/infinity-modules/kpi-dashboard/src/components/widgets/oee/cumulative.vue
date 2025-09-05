@@ -103,7 +103,14 @@ export default {
         // Part-specific overrides
     if (key.includes('5001-GEN3')) return 'rgba(3, 139, 190)';
     if (key.includes('5002-GEN3')) return 'rgba(95,78,148)';
-    if (key.includes('EBNA')) return 'rgba(95, 245, 242)';
+    if (key.includes('5001-EBNA')) return 'rgba(95, 245, 242)';
+    if (key.includes('Cylinder Block')) return 'rgba(255, 140, 0)';
+    if (key.includes('Cylinder Head')) return 'rgba(153, 50, 204)';
+    if (key.includes('Crank Shaft')) return 'rgba(100, 149, 237)';
+    if (key.includes('6001')) return 'rgba(127, 255, 0)';
+    if (key.includes('6008')) return 'rgba(250, 235, 215)';
+    if (key.includes('3011')) return 'rgba(238, 130, 238)';
+    if (key.includes('3012')) return 'rgba(60, 179, 113)';
     if (key.includes('NA')) return 'rgba(146, 149, 158)';
 
     // Fallback to predefined or random color

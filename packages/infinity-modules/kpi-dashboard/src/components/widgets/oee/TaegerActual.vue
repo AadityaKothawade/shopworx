@@ -113,15 +113,19 @@ export default {
       getPartColor(part) {
     if (part === '5001-GEN3') return 'rgba(3, 139, 190)';
     if (part === '5002-GEN3') return 'rgba(95, 78, 148)';
-    if (part === 'EBNA') return 'rgba(95, 245, 242)';
-    if (part === 'NA') return 'rgba(146, 149, 158)';
-  
+    if (part === '5001-EBNA') return 'rgba(95, 245, 242)';
+    if (part === 'Cylinder Block') return 'rgba(255, 140, 0)';
+    if (part === 'Cylinder Head') return 'rgba(153, 50, 204)';
+    if (part === 'Crank Shaft') return 'rgba(100, 149, 237)';
+    if (part === '6001') return 'rgba(127, 255, 0)';
+    if (part === '6008') return 'rgba(250, 235, 215)';
+    if (part === '3011') return 'rgba(238, 130, 238)';
+    if (part === '3012') return 'rgba(60, 179, 113)';
+    if (part === 'NA') return 'rgba(146, 149, 158)';  
     // random color for others
     return `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`;
   },
     createSeries() {
-      console.log('==========this.thisMachines123 ========>', this.thisMachines);
-
       // Unique machine names (x-axis categories)
       const categories = [...new Set(this.thisMachines.map(m => m.machinename))];
       this.options.xAxis.categories = categories;
