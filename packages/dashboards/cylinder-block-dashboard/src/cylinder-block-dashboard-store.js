@@ -299,7 +299,7 @@ export default ({
           //  console.log('=========naNotifications=============',reportData);
         const naNotifications = reportData.machines
           .filter(item => item.partname === "NA")
-          .map(item => `${item.machinename}: ${item.programname}. Model Unavailable.`);
+          .map(item => `${item.machinename}: ${item.programname}. Model Unassigned.`);
         /* eslint-disable */
         if (reportData && reportData.machines && reportData.machines.length) {
           rawData.machines = reportData.machines.filter((item) => item.machinecell === selectedCell);
