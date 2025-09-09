@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
@@ -34,7 +33,6 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
     console.warn('Invalid shift format in getFilteredMachines');
     return [];
   }
-// console.log("==============chech part name ========>",reportData)
   if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
     console.warn('Invalid reportData or filterMachine in getFilteredMachines');
     return [];
@@ -49,7 +47,7 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
       date,
       produced,
       target,
-      partname
+      partname,
     } = item;
 
     if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
@@ -81,7 +79,7 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
       produced: item.totalProduced,
       target: item.totalTarget,
       a: availabilityPercent,
-      partname :item.partname
+      partname: item.partname,
     };
   }).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
@@ -139,63 +137,7 @@ function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []
     a: Math.round((item.total / item.count) * 100) / 100,
   })).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
-// cycletime
-// function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisShift = []) {
-//   // Normalize shift input to array
-//   let shiftArray = [];
 
-//   if (typeof thisShift === 'string') {
-//     shiftArray = thisShift.split(',').map((s) => s.trim());
-//   } else if (Array.isArray(thisShift)) {
-//     shiftArray = thisShift.map((s) => s.trim());
-//   } else {
-//     console.warn('Invalid shift format in getFilteredMachines');
-//     return [];
-//   }
-
-//   if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
-//     console.warn('Invalid reportData or filterMachine in getFilteredMachines');
-//     return [];
-//   }
-
-//   const groupedByMachine = {};
-
-//   reportData.forEach((item) => {
-//     const {
-//       machinename,
-//       shift,
-//       produced,
-//       target,
-//     } = item;
-
-//     if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
-//       if (!groupedByMachine[machinename]) {
-//         groupedByMachine[machinename] = {
-//           machinename,
-//           totalProduced: 0,
-//           totalTarget: 0,
-//         };
-//       }
-
-//       groupedByMachine[machinename].totalProduced += Number(produced) || 0;
-//       groupedByMachine[machinename].totalTarget += Number(target) || 0;
-//     }
-//   });
-
-//   return Object.values(groupedByMachine).map((item) => {
-//     const { machinename, totalProduced, totalTarget } = item;
-//     const percentage = totalTarget > 0
-//       ? Math.round((totalProduced / totalTarget) * 10000) / 100 // Rounded to 2 decimals
-//       : 0;
-
-//     return {
-//       machinename,
-//       produced: totalProduced,
-//       target: totalTarget,
-//       a: percentage,
-//     };
-//   }).sort((a, b) => a.machinename.localeCompare(b.machinename));
-// }
 function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisShift = []) {
   // Normalize shift input to array
   let shiftArray = [];
@@ -222,7 +164,7 @@ function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisS
       shift,
       produced,
       target,
-      partname
+      partname,
     } = item;
 
     if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
@@ -231,7 +173,7 @@ function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisS
           machinename,
           totalProduced: 0,
           totalTarget: 0,
-           partname,
+          partname,
         };
       }
 
@@ -241,7 +183,12 @@ function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisS
   });
 
   return Object.values(groupedByMachine).map((item) => {
-    const { machinename, totalProduced, totalTarget, partname } = item;
+    const {
+      machinename,
+      totalProduced,
+      totalTarget,
+      partname,
+    } = item;
     const percentage = totalTarget > 0
       ? Math.round((totalProduced / totalTarget) * 10000) / 100 // Rounded to 2 decimals
       : 0;
@@ -251,7 +198,7 @@ function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisS
       produced: totalProduced,
       target: totalTarget,
       a: percentage,
-      partname 
+      partname,
     };
   }).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
@@ -427,7 +374,6 @@ export default ({
       );
       if (records && records.length) {
         commit('setMachinesRecord', records);
-        // console.log("=================?",records)
         return true;
       }
       return false;
@@ -545,7 +491,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        // console.log("============my machine records",records);
         commit('setmachinerecords', records);
         return true;
       }
@@ -582,8 +527,7 @@ export default ({
         machinesrecord,
       } = state;
       const date = parseInt(thisDate.replace(/-/g, ''), 10);
-      // console.log("========thisEnd==========>",Filtermachine);
-      const data = await dispatch(
+      const shiftOeeData = await dispatch(
         'report/executeReport',
         {
           reportName: 'shiftoee',
@@ -595,55 +539,49 @@ export default ({
         },
         { root: true },
       );
-      const data1 = await dispatch(
+      const dataShiftWiseMachinePerformance = await dispatch(
         'report/executeReport',
         {
           reportName: 'shiftwisemachineperformance',
           payload: {
             siteid: activeSite,
-            // eslint-disable-next-line
-            start: parseInt(thisStart.replace(/-/g, '')),
-            // eslint-disable-next-line
-            end: parseInt(thisEnd.replace(/-/g, '')),
+            start: parseInt(thisStart.replace(/-/g, ''), 10),
+            end: parseInt(thisEnd.replace(/-/g, ''), 10),
           },
         },
         { root: true },
       );
-      const data2 = await dispatch(
+      const dataShiftanAlysis = await dispatch(
         'report/executeReport',
         {
           reportName: 'shiftanalysis',
           payload: {
             siteid: activeSite,
-            // eslint-disable-next-line
-            start: parseInt(thisStart.replace(/-/g, '')),
-            // eslint-disable-next-line
-            end: parseInt(thisEnd.replace(/-/g, '')),
+            start: parseInt(thisStart.replace(/-/g, ''), 10),
+            end: parseInt(thisEnd.replace(/-/g, ''), 10),
           },
         },
         { root: true },
       );
-      const data3 = await dispatch(
+      const dataCycleTimeAnalysis = await dispatch(
         'report/executeReport',
         {
           reportName: 'cycletimeanalysis',
           payload: {
             siteid: activeSite,
-            // eslint-disable-next-line
-            dateVal: parseInt(thisStart.replace(/-/g, '')),
+            dateVal: parseInt(thisStart.replace(/-/g, ''), 10),
             shiftVal: `{${thisShift}}`,
             partFilter: `{${thisLine}}`,
           },
         },
         { root: true },
       );
-      if (data) {
-        let { machines } = JSON.parse(data);
-        const rawJson = JSON.parse(data1);
-        const rawJson2 = JSON.parse(data2);
-        console.log('======rawJson2== add mode; cde =========>', rawJson2);
-        const rawJson3 = JSON.parse(data3);
-        const PerCycleTime = (rawJson3.cycletimebymachines
+      if (shiftOeeData) {
+        let { machines } = JSON.parse(shiftOeeData);
+        const rawJson = JSON.parse(dataShiftWiseMachinePerformance);
+        const rawJsonDataShiftanAlysis = JSON.parse(dataShiftanAlysis);
+        const rawJsonDataCycleTimeAnalysis = JSON.parse(dataCycleTimeAnalysis);
+        const PerCycleTime = (rawJsonDataCycleTimeAnalysis.cycletimebymachines
           || []).filter((item) => Filtermachine.includes(item.machinename));
         const filteredMachines1 = machinesrecord.filter((machine) => machine.isope === true);
         const matchedCycleData = PerCycleTime
@@ -663,22 +601,27 @@ export default ({
         const thisShift1 = thisShift;
         const utilization = calculateTotalUtilization(rawJson.reportData);
         commit('setTotalUtilizationCal', utilization.totalUtilization);
-        const result1 = getFilteredMachines(rawJson.reportData, Filtermachine, thisShift1);
-        const result2 = getFilteredMachinescycletime(rawJson2.reportData,
+        const resultgetFilteredMachines = getFilteredMachines(rawJson.reportData,
           Filtermachine, thisShift1);
-           console.log('==========result2========>', result2);
-        const result3 = getFilteredMachinesShiftwiseOpe(rawJson2.reportData,
-          Filtermachine, thisShift1);
+        const resultFilteredMachinescycletime = getFilteredMachinescycletime(
+          rawJsonDataShiftanAlysis.reportData,
+          Filtermachine, thisShift1,
+        );
+        const resultFilteredMachinesShiftwiseOpe = getFilteredMachinesShiftwiseOpe(
+          rawJsonDataShiftanAlysis.reportData,
+          Filtermachine, thisShift1,
+        );
         // eslint-disable-next-line
         const filteredMachines = machinesrecord.filter((machine) => machine.isope === true);
-        const updatedResult2 = result2.map((item) => {
+        // eslint-disable-next-line
+        const updatedResultFilteredMachinescycletime = resultFilteredMachinescycletime.map((item) => {
           const matchedMachine = machinesrecord.find((m) => m.machinename === item.machinename);
           return {
             ...item,
             targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 0 : 0,
           };
         });
-        const updatedResultShiftwise = result3.map((item) => {
+        const updatedResultShiftwise = resultFilteredMachinesShiftwiseOpe.map((item) => {
           const matchedMachine = machinesrecord.find((m) => m.machinename === item.machinename);
           return {
             ...item,
@@ -731,12 +674,12 @@ export default ({
           oee,
           machines,
         });
-        commit('setThisShiftSummarynew', { result1 });
-        commit('setThisTargetActual', { result2 });
-        commit('setThisTargetActualc', { updatedResult2 });
+        commit('setThisShiftSummarynew', { resultgetFilteredMachines });
+        commit('setThisTargetActual', { resultFilteredMachinescycletime });
+        commit('setThisTargetActualc', { updatedResultFilteredMachinescycletime });
         commit('setThisTargetProduceShift', { updatedResultShiftwise });
-        commit('setthisTargetproduceculu', { result3 });
-        const convertedData = rawJson3.durationdata
+        commit('setthisTargetproduceculu', { resultFilteredMachinesShiftwiseOpe });
+        const convertedData = rawJsonDataCycleTimeAnalysis.durationdata
           .filter((item) => Filtermachine.includes(item.machinename))
           // eslint-disable-next-line
           .sort((a, b) => a.machinename.localeCompare(b.machinename))
@@ -748,7 +691,7 @@ export default ({
               targetLine: matchedMachine ? parseFloat(matchedMachine.target) || 0 : 0,
             };
           });
-        const PerCycleTime1 = (result2 || [])
+        const PerCycleTime1 = (resultFilteredMachinescycletime || [])
           .filter((item) => Filtermachine.includes(item.machinename));
         const filteredMachines2 = machinesrecord.filter((machine) => machine.isope === true);
         const matchedCycleData2 = PerCycleTime1

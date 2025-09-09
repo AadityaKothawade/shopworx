@@ -4,7 +4,6 @@
      :options="options" ref="aChart" style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
-
 <script>
 import { mapState } from 'vuex';
 
@@ -44,26 +43,22 @@ export default {
             borderWidth: 0,
             dataLabels: {
               enabled: true,
-              format: '{y}', // Show value with % symbol
+              format: '{y}',
               style: {
-                color: '#000000', // Set to '#FFFFFF' for dark background
+                color: '#000000',
                 textOutline: 'none',
                 fontWeight: 'bold',
               },
             },
           },
         },
-
-        // legend: {
-        //   enabled: false,
-        // },
         legend: {
           enabled: true,
           align: 'center',
           verticalAlign: 'bottom',
           layout: 'horizontal',
           itemStyle: {
-            color: '#333', // You can change this based on dark/light theme
+            color: '#333',
             fontWeight: 'bold',
           },
         },
@@ -71,7 +66,7 @@ export default {
           shared: true,
         },
         xAxis: {
-          categories: [], // gets filled by `createSeries()`
+          categories: [],
           labels: {
             rotation: -45,
             style: {
@@ -135,12 +130,10 @@ export default {
         ...new Set(this.thisMachines.map((m) => `${m.date} ${m.shift}`)),
       ];
 
-      // Step 2: Get unique machine names
       const machineNames = [
         ...new Set(this.thisMachines.map((m) => m.machinename)),
       ];
 
-      // Step 3: Prepare one series per date+shift
       const series = dateShiftKeys.map((key) => {
         const shift = key.substring(key.lastIndexOf(' ') + 1);
         const fullShift = `Shift ${shift}`;
@@ -159,14 +152,12 @@ export default {
         };
       });
 
-      // ✅ Step 4: Create target line data (same length as machineNames)
       const targetData = machineNames.map((machine) => {
         const entry = this.thisMachines.find((m) => m.machinename === machine
         && m.targetLine !== undefined);
         return entry ? this.roundOff(entry.targetLine) : null;
       });
 
-      // Step 5: Add target line series as first series
       if (targetData.some((v) => v !== null)) {
         series.unshift({
           name: 'Target',
@@ -192,20 +183,16 @@ export default {
         });
       }
 
-      // Step 6: Update chart
       this.options.xAxis.categories = machineNames;
       this.options.series = series;
-
       this.$nextTick(() => {
         this.reflowChart();
       });
     },
-
   },
   beforeDestroy() {
     if (this.resizeObserver) this.resizeObserver.disconnect();
   },
-
   watch: {
     thisMachines: {
       deep: true,

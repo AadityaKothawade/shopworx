@@ -4,7 +4,6 @@
       OPE
       <v-spacer></v-spacer>
       <div class="d-flex">
-        <!-- Shift Production Button -->
         <v-btn icon @click="$emit('open-dialog', 'production')">
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
@@ -13,7 +12,6 @@
             Show Shift Production
           </v-tooltip>
         </v-btn>
-        <!-- Shift Downtime Button -->
         <v-btn icon @click="$emit('open-dialog', 'downtime')">
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
@@ -22,7 +20,6 @@
             Show Shift Downtime
           </v-tooltip>
         </v-btn>
-
       </div>
     </v-card-title>
     <v-card-text class="text-center" v-if="thisShiftSummary ">
@@ -58,22 +55,19 @@
         </v-tab>
       </v-tabs>
       <v-row v-if="tab === 0">
-        <!-- <v-col cols="12">
-          <availability-comparision :thisMachines="thisShiftSummarynew.result1" />
-        </v-col> -->
         <v-col cols="12">
-          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'availability-comparision' }"
-            :style="fullScreenCard === 'availability-comparision' ? {} : { height: '500px' }"
-            data-card-id="availability-comparision">
-            <v-btn v-if="!fullScreenCard || fullScreenCard === 'availability-comparision'" icon
-              class="fullscreen-toggle" @click="toggleFullscreen('availability-comparision')">
+          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'MachineWiseUtilization' }"
+            :style="fullScreenCard === 'MachineWiseUtilization' ? {} : { height: '500px' }"
+            data-card-id="MachineWiseUtilization">
+            <v-btn v-if="!fullScreenCard || fullScreenCard === 'MachineWiseUtilization'" icon
+              class="fullscreen-toggle" @click="toggleFullscreen('MachineWiseUtilization')">
               <v-icon>
-                {{ fullScreenCard === 'availability-comparision' ? 'mdi-arrow-collapse' :
+                {{ fullScreenCard === 'MachineWiseUtilization' ? 'mdi-arrow-collapse' :
                  'mdi-arrow-expand' }}
               </v-icon>
             </v-btn>
-            <availability-comparision :thisMachines="thisShiftSummarynew.result1"
-              ref="availability-comparisionChartRef" />
+            <MachineWiseUtilization :thisMachines="thisShiftSummarynew.resultgetFilteredMachines"
+              ref="MachineWiseUtilization" />
           </v-card>
         </v-col>
         <v-col cols="12" v-if="downtimeByMachine">
@@ -96,19 +90,19 @@
       </v-row>
       <v-row v-else-if="tab === 1">
         <v-col cols="12">
-          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'performance-comparision' }"
-            :style="fullScreenCard === 'performance-comparision' ? {} : { height: '500px' }"
-            data-card-id="performance-comparision">
+          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'CycleTimeDurationInMin' }"
+            :style="fullScreenCard === 'CycleTimeDurationInMin' ? {} : { height: '500px' }"
+            data-card-id="CycleTimeDurationInMin">
             <v-btn v-if="!fullScreenCard || fullScreenCard ===
-             'performance-comparision'" icon class="fullscreen-toggle"
-              @click="toggleFullscreen('performance-comparision')">
+             'CycleTimeDurationInMin'" icon class="fullscreen-toggle"
+              @click="toggleFullscreen('CycleTimeDurationInMin')">
               <v-icon>
-                {{ fullScreenCard === 'performance-comparision' ?
+                {{ fullScreenCard === 'CycleTimeDurationInMin' ?
                  'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
               </v-icon>
             </v-btn>
 
-            <performance-comparision :thisMachines="thisCycleTimeAnalysis.convertedData"
+            <CycleTimeDurationInMin :thisMachines="thisCycleTimeAnalysis.convertedData"
               ref="performance-comparisionChartRef" />
           </v-card>
         </v-col>
@@ -131,19 +125,20 @@
       </v-row>
       <v-row v-if="tab === 2">
         <v-col cols="12">
-          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'quality-comparision' }"
-            :style="fullScreenCard === 'quality-comparision' ? {} : { height: '500px' }"
-            data-card-id="quality-comparision">
+          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'CumulativeOpe' }"
+            :style="fullScreenCard === 'CumulativeOpe' ? {} : { height: '500px' }"
+            data-card-id="CumulativeOpe">
             <v-btn v-if="!fullScreenCard ||
-             fullScreenCard === 'quality-comparision'" icon class="fullscreen-toggle"
-              @click="toggleFullscreen('quality-comparision')">
+             fullScreenCard === 'CumulativeOpe'" icon class="fullscreen-toggle"
+              @click="toggleFullscreen('CumulativeOpe')">
               <v-icon>
-                {{ fullScreenCard === 'quality-comparision' ? 'mdi-arrow-collapse' :
+                {{ fullScreenCard === 'CumulativeOpe' ? 'mdi-arrow-collapse' :
                  'mdi-arrow-expand' }}
               </v-icon>
             </v-btn>
 
-            <quality-comparision :thisMachines="thisTargetActualc.updatedResult2"
+            <CumulativeOpe
+            :thisMachines="thisTargetActualc.updatedResultFilteredMachinescycletime"
              ref="quality-comparisionChartRef" />
           </v-card>
         </v-col>
@@ -165,32 +160,38 @@
         </v-col>
 
         <v-col cols="12">
-          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'TaegerActual' }"
-            :style="fullScreenCard === 'TaegerActual' ? {} :
-             { height: '500px' }" data-card-id="TaegerActual">
+          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'CumulativeProductionCount' }"
+            :style="fullScreenCard === 'CumulativeProductionCount' ? {} :
+             { height: '500px' }" data-card-id="CumulativeProductionCount">
             <v-btn v-if="!fullScreenCard || fullScreenCard ===
-             'TaegerActual'" icon class="fullscreen-toggle"
-              @click="toggleFullscreen('TaegerActual')">
+             'CumulativeProductionCount'" icon class="fullscreen-toggle"
+              @click="toggleFullscreen('CumulativeProductionCount')">
               <v-icon>
-                {{ fullScreenCard === 'TaegerActual' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+                {{ fullScreenCard === 'CumulativeProductionCount' ?
+                 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
               </v-icon>
             </v-btn>
 
-            <TaegerActual :thisMachines="thisTargetActual.result2" ref="TaegerActualChartRef" />
+            <CumulativeProductionCount
+             :thisMachines="thisTargetActual.resultFilteredMachinescycletime"
+             ref="TaegerActualChartRef" />
           </v-card>
         </v-col>
         <v-col cols="12">
-          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'cumulative' }"
-            :style="fullScreenCard === 'cumulative' ? {} :
-             { height: '500px' }" data-card-id="cumulative">
+          <v-card :class="{ 'fullscreen-card': fullScreenCard === 'ShiftWiseProductionCount' }"
+            :style="fullScreenCard === 'ShiftWiseProductionCount' ? {} :
+             { height: '500px' }" data-card-id="ShiftWiseProductionCount">
             <v-btn v-if="!fullScreenCard || fullScreenCard ===
-             'cumulative'" icon class="fullscreen-toggle"
-              @click="toggleFullscreen('cumulative')">
+             'ShiftWiseProductionCount'" icon class="fullscreen-toggle"
+              @click="toggleFullscreen('ShiftWiseProductionCount')">
               <v-icon>
-                {{ fullScreenCard === 'cumulative' ? 'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
+                {{ fullScreenCard === 'ShiftWiseProductionCount' ?
+                'mdi-arrow-collapse' : 'mdi-arrow-expand' }}
               </v-icon>
             </v-btn>
-            <cumulative :thisMachines="thisTargetproduceculu.result3" ref="cumulativeChartRef" />
+            <ShiftWiseProductionCount
+            :thisMachines="thisTargetproduceculu.resultFilteredMachinesShiftwiseOpe"
+             ref="cumulativeChartRef" />
           </v-card>
         </v-col>
       </v-row>
@@ -228,24 +229,24 @@
 </template>
 <script>
 import { mapState } from 'vuex';
-import AvailabilityComparision from './oee/AvailabilityComparision.vue';
-import PerformanceComparision from './oee/PerformanceComparision.vue';
-import QualityComparision from './oee/QualityComparision.vue';
-import TaegerActual from './oee/TaegerActual.vue';
+import MachineWiseUtilization from './oee/MachineWiseUtilization.vue';
+import CycleTimeDurationInMin from './oee/CycleTimeDurationInMin.vue';
+import CumulativeOpe from './oee/CumulativeOpe.vue';
+import CumulativeProductionCount from './oee/CumulativeProductionCount.vue';
 import MachineCycleTable from './oee/MachineCycleTable.vue';
 import shiftwise from './oee/shiftwise.vue';
-import cumulative from './oee/cumulative.vue';
+import ShiftWiseProductionCount from './oee/ShiftWiseProductionCount.vue';
 
 export default {
   name: 'OeeSummary',
   components: {
-    AvailabilityComparision,
-    PerformanceComparision,
-    QualityComparision,
-    TaegerActual,
+    MachineWiseUtilization,
+    CycleTimeDurationInMin,
+    CumulativeOpe,
+    CumulativeProductionCount,
     MachineCycleTable,
     shiftwise,
-    cumulative,
+    ShiftWiseProductionCount,
   },
   data() {
     return {
