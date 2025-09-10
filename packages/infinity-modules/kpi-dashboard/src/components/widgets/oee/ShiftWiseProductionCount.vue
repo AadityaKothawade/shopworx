@@ -8,7 +8,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'cumulative',
+  name: 'ShiftWiseProductionCount',
   props: {
     thisMachines: {
       type: Array,

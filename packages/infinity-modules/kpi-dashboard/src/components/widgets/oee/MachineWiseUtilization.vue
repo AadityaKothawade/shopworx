@@ -8,7 +8,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'AvailabilityComparision',
+  name: 'MachineWiseUtilization',
   props: {
     thisMachines: {
       type: Array,

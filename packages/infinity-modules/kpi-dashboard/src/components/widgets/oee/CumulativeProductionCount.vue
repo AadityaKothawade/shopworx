@@ -8,7 +8,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'TaegerActual',
+  name: 'CumulativeProductionCount',
   props: {
     thisMachines: {
       type: Array,

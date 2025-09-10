@@ -13,7 +13,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'QualityComparision',
+  name: 'CumulativeOpe',
   props: {
     thisMachines: {
       type: Array,

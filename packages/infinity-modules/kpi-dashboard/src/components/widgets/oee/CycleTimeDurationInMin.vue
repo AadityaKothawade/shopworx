@@ -8,7 +8,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'PerformanceComparision',
+  name: 'CycleTimeDurationInMin',
   props: {
     thisMachines: {
       type: Array,
