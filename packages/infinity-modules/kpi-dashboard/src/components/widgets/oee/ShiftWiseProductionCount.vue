@@ -4,6 +4,7 @@
      style="width: 100%; height: 100%;"></highcharts>
   </div>
 </template>
+<!-- eslint-disable -->
 <script>
 import { mapState } from 'vuex';
 
@@ -104,6 +105,7 @@ export default {
       if (key.includes('Cylinder Head')) return 'rgba(153, 50, 204)';
       if (key.includes('Crank Shaft')) return 'rgba(100, 149, 237)';
       if (key.includes('6001')) return 'rgba(127, 255, 0)';
+      if (key.includes('6002')) return 'rgba(255, 99, 71, 1)';
       if (key.includes('6008')) return 'rgba(250, 235, 215)';
       if (key.includes('3011')) return 'rgba(238, 130, 238)';
       if (key.includes('3012')) return 'rgba(60, 179, 113)';
@@ -123,91 +125,200 @@ export default {
       }
       return 0;
     },
-    createSeries() {
-      const grouped = {};
-      const shiftSet = new Set();
-      const partSet = new Set();
+createSeries() {
+  const grouped = {};
+  const shiftSet = new Set();
+  const partSet = new Set();
+  const dateSet = new Set();
 
-      // Group data by machine → shift → part
-      this.thisMachines.forEach((entry) => {
-        shiftSet.add(entry.shift);
-        partSet.add(entry.partname);
-        if (!grouped[entry.machinename]) {
-          grouped[entry.machinename] = {};
-        }
-        if (!grouped[entry.machinename][entry.shift]) {
-          grouped[entry.machinename][entry.shift] = {};
-        }
-        grouped[entry.machinename][entry.shift][entry.partname] = {
-          produced: entry.produced,
+  // Group data by machine → shift → date → part
+  this.thisMachines.forEach((entry) => {
+    shiftSet.add(entry.shift);
+    dateSet.add(entry.date);
+    Object.keys(entry.partnames).forEach((part) => partSet.add(part));
+
+    if (!grouped[entry.machinename]) {
+      grouped[entry.machinename] = {};
+    }
+    if (!grouped[entry.machinename][entry.shift]) {
+      grouped[entry.machinename][entry.shift] = {};
+    }
+    if (!grouped[entry.machinename][entry.shift][entry.date]) {
+      grouped[entry.machinename][entry.shift][entry.date] = {};
+    }
+
+    Object.entries(entry.partnames).forEach(([partname, produced]) => {
+      if (!grouped[entry.machinename][entry.shift][entry.date][partname]) {
+        grouped[entry.machinename][entry.shift][entry.date][partname] = {
+          produced: 0,
           target: entry.target,
         };
-      });
-      const shifts = Array.from(shiftSet).sort();
-      const partnames = Array.from(partSet).sort();
-      const categories = Object.keys(grouped);
-      const series = [];
+      }
 
-      shifts.forEach((shift) => {
-        const targetData = categories.map((machine) => {
-          const machineShift = grouped[machine][shift];
-          if (machineShift) {
-            const firstPart = Object.values(machineShift)[0];
-            return firstPart ? firstPart.target : 0;
-          }
-          return 0;
+      // Sum the produced quantities
+      grouped[entry.machinename][entry.shift][entry.date][partname].produced += produced;
+    });
+  });
+
+  const shifts = Array.from(shiftSet).sort();
+  const partnames = Array.from(partSet).sort();
+  const dates = Array.from(dateSet).sort((a, b) => new Date(a.split('-').reverse().join('-')) - new Date(b.split('-').reverse().join('-')));
+  const categories = Object.keys(grouped); // machines
+  const series = [];
+
+  shifts.forEach((shift) => {
+    dates.forEach((date) => {
+      // Target line per date
+      const targetData = categories.map((machine) => {
+        const machineShiftDate = grouped[machine][shift]?.[date];
+        if (machineShiftDate) {
+          const firstPart = Object.values(machineShiftDate)[0];
+          return firstPart ? firstPart.target : 0;
+        }
+        return 0;
+      });
+
+      series.push({
+        name: `${shift} - Target (${date})`,
+        data: targetData,
+        type: 'line',
+        color: this.getColor(`${shift}-target-${date}`),
+        marker: { enabled: true, radius: 3 },
+        zIndex: 5,
+        dataLabels: {
+          enabled: true,
+          style: { fontWeight: 'bold', color: '#000' },
+          formatter: function () {
+            return this.y;
+          },
+        },
+      });
+
+      // Produced columns per part
+      partnames.forEach((part) => {
+        const producedData = categories.map((machine) => {
+          const machineShiftDate = grouped[machine][shift]?.[date];
+          const partData = machineShiftDate ? machineShiftDate[part] : null;
+          return partData ? partData.produced : '';
         });
 
         series.push({
-          name: `${shift} - Target`,
-          data: targetData,
-          type: 'line',
-          color: this.getColor(`${shift}-target`),
-          marker: { enabled: true, radius: 3 },
-          zIndex: 5,
+          name: `${shift} - ${part} (${date})`,
+          data: producedData,
+          type: 'column',
+          stack: `${shift}-${date}`,
+          color: this.getColor(`${shift}-${part}-${date}`),
           dataLabels: {
             enabled: true,
             style: { fontWeight: 'bold', color: '#000' },
-            /* eslint-disable */
             formatter: function () {
-              return this.y;
+              return this.y && this.y !== 0 ? this.y : null;
             },
           },
-          /* eslint-enable */
-        });
-        partnames.forEach((part) => {
-          const producedData = categories.map((machine) => {
-            const machineShift = grouped[machine][shift];
-            const partData = machineShift ? machineShift[part] : null;
-            return partData ? partData.produced : '';
-          });
-
-          series.push({
-            name: `${shift} - ${part}`,
-            data: producedData,
-            type: 'column',
-            stack: shift, // stack by shift
-            color: this.getColor(`${shift}-${part}`),
-            dataLabels: {
-              enabled: true,
-              style: { fontWeight: 'bold', color: '#000' },
-              /* eslint-disable */
-              formatter: function () {
-                return this.y && this.y !== 0 ? this.y : null;
-              },
-              /* eslint-enable */
-            },
-          });
         });
       });
-      this.options.xAxis.categories = categories;
-      this.options.series = series;
-      this.options.plotOptions.column = {
-        stacking: 'normal',
-      };
+    });
+  });
 
-      this.$nextTick(() => this.reflowChart());
-    },
+  this.options.xAxis.categories = categories;
+  this.options.series = series;
+  this.options.plotOptions.column = {
+    stacking: 'normal',
+  };
+
+  this.$nextTick(() => this.reflowChart());
+},
+
+//   createSeries() {
+//   const grouped = {};
+//   const shiftSet = new Set();
+//   const partSet = new Set();
+
+//   // Group data by machine → shift → part
+//   this.thisMachines.forEach((entry) => {
+//     shiftSet.add(entry.shift);
+//     Object.keys(entry.partnames).forEach((part) => partSet.add(part));
+
+//     if (!grouped[entry.machinename]) {
+//       grouped[entry.machinename] = {};
+//     }
+//     if (!grouped[entry.machinename][entry.shift]) {
+//       grouped[entry.machinename][entry.shift] = {};
+//     }
+
+//     Object.entries(entry.partnames).forEach(([partname, produced]) => {
+//       // Assume target is the same for all partnames
+//       grouped[entry.machinename][entry.shift][partname] = {
+//         produced,
+//         target: entry.target,
+//       };
+//     });
+//   });
+
+//   const shifts = Array.from(shiftSet).sort();
+//   const partnames = Array.from(partSet).sort();
+//   const categories = Object.keys(grouped);
+//   const series = [];
+
+//   shifts.forEach((shift) => {
+//     const targetData = categories.map((machine) => {
+//       const machineShift = grouped[machine][shift];
+//       if (machineShift) {
+//         const firstPart = Object.values(machineShift)[0];
+//         return firstPart ? firstPart.target : 0;
+//       }
+//       return 0;
+//     });
+
+//     series.push({
+//       name: `${shift} - Target`,
+//       data: targetData,
+//       type: 'line',
+//       color: this.getColor(`${shift}-target`),
+//       marker: { enabled: true, radius: 3 },
+//       zIndex: 5,
+//       dataLabels: {
+//         enabled: true,
+//         style: { fontWeight: 'bold', color: '#000' },
+//         formatter: function () {
+//           return this.y;
+//         },
+//       },
+//     });
+
+//     partnames.forEach((part) => {
+//       const producedData = categories.map((machine) => {
+//         const machineShift = grouped[machine][shift];
+//         const partData = machineShift ? machineShift[part] : null;
+//         return partData ? partData.produced : '';
+//       });
+
+//       series.push({
+//         name: `${shift} - ${part}`,
+//         data: producedData,
+//         type: 'column',
+//         stack: shift,
+//         color: this.getColor(`${shift}-${part}`),
+//         dataLabels: {
+//           enabled: true,
+//           style: { fontWeight: 'bold', color: '#000' },
+//           formatter: function () {
+//             return this.y && this.y !== 0 ? this.y : null;
+//           },
+//         },
+//       });
+//     });
+//   });
+
+//   this.options.xAxis.categories = categories;
+//   this.options.series = series;
+//   this.options.plotOptions.column = {
+//     stacking: 'normal',
+//   };
+
+//   this.$nextTick(() => this.reflowChart());
+// },
+
 
     initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {

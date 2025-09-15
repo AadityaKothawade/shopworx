@@ -2,24 +2,68 @@ import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.hel
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
 
-function calculateTotalUtilization(data) {
-  let totalRuntime = 0;
-  let totalShiftAvailableTime = 0;
+function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisShift = []) {
+  // Normalize shift input to array
+  let shiftArray = [];
 
-  data.forEach((entry) => {
-    totalRuntime += entry.runtime || 0;
-    totalShiftAvailableTime += entry.shiftAvailableTime || 0;
+  if (typeof thisShift === 'string') {
+    shiftArray = thisShift.split(',').map((s) => s.trim());
+  } else if (Array.isArray(thisShift)) {
+    shiftArray = thisShift.map((s) => s.trim());
+  } else {
+    console.warn('Invalid shift format in getFilteredMachines');
+    return [];
+  }
+
+  if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
+    console.warn('Invalid reportData or filterMachine in getFilteredMachines');
+    return [];
+  }
+
+  const groupedByMachine = {};
+
+  reportData.forEach((item) => {
+    const {
+      machinename, shift, produced, target, partname,
+    } = item;
+
+    if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
+      if (!groupedByMachine[machinename]) {
+        groupedByMachine[machinename] = {
+          machinename,
+          totalProduced: 0,
+          totalTarget: 0,
+          partnames: {}, // Store partname counts
+        };
+      }
+
+      groupedByMachine[machinename].totalProduced += Number(produced) || 0;
+      groupedByMachine[machinename].totalTarget = Number(target) || 0;
+
+      // Aggregate partname counts
+      if (!groupedByMachine[machinename].partnames[partname]) {
+        groupedByMachine[machinename].partnames[partname] = 0;
+      }
+      groupedByMachine[machinename].partnames[partname] += Number(produced) || 0;
+    }
   });
 
-  const totalUtilization = totalShiftAvailableTime > 0
-    ? (totalRuntime / totalShiftAvailableTime) * 100
-    : 0;
+  return Object.values(groupedByMachine).map((item) => {
+    const {
+      machinename, totalProduced, totalTarget, partnames,
+    } = item;
+    const percentage = totalTarget > 0
+      ? Math.round((totalProduced / totalTarget) * 10000) / 100
+      : 0;
 
-  return {
-    totalRuntime,
-    totalShiftAvailableTime,
-    totalUtilization: Math.round(totalUtilization * 100) / 100, // rounded to 2 decimals
-  };
+    return {
+      machinename,
+      produced: totalProduced,
+      target: totalTarget,
+      a: percentage,
+      partnames, // Send as an object of partname → produced count
+    };
+  }).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
 function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], thisShift = []) {
   // Normalize shift input to array
@@ -42,12 +86,7 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
 
   reportData.forEach((item) => {
     const {
-      machinename,
-      shift,
-      date,
-      produced,
-      target,
-      partname,
+      machinename, shift, date, produced, target, partname,
     } = item;
 
     if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
@@ -60,18 +99,24 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
           date,
           totalProduced: 0,
           totalTarget: 0,
-          partname,
+          partnames: {},
         };
       }
 
-      grouped[key].totalProduced += produced;
-      grouped[key].totalTarget = target;
+      grouped[key].totalProduced += Number(produced) || 0;
+      grouped[key].totalTarget = Number(target) || 0;
+
+      if (!grouped[key].partnames[partname]) {
+        grouped[key].partnames[partname] = 0;
+      }
+      grouped[key].partnames[partname] += Number(produced) || 0;
     }
   });
 
   return Object.values(grouped).map((item) => {
     const availabilityPercent = item.totalTarget > 0
       ? Math.round((item.totalProduced / item.totalTarget) * 10000) / 100 : 0;
+
     return {
       machinename: item.machinename,
       shift: item.shift,
@@ -79,10 +124,30 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
       produced: item.totalProduced,
       target: item.totalTarget,
       a: availabilityPercent,
-      partname: item.partname,
+      partnames: item.partnames, // Provide aggregated partnames
     };
   }).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
+function calculateTotalUtilization(data) {
+  let totalRuntime = 0;
+  let totalShiftAvailableTime = 0;
+
+  data.forEach((entry) => {
+    totalRuntime += entry.runtime || 0;
+    totalShiftAvailableTime += entry.shiftAvailableTime || 0;
+  });
+
+  const totalUtilization = totalShiftAvailableTime > 0
+    ? (totalRuntime / totalShiftAvailableTime) * 100
+    : 0;
+
+  return {
+    totalRuntime,
+    totalShiftAvailableTime,
+    totalUtilization: Math.round(totalUtilization * 100) / 100, // rounded to 2 decimals
+  };
+}
+
 // utilization
 function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []) {
   // Normalize shift input to array
@@ -136,71 +201,6 @@ function getFilteredMachines(reportData = [], filterMachine = [], thisShift = []
     date: item.date,
     a: Math.round((item.total / item.count) * 100) / 100,
   })).sort((a, b) => a.machinename.localeCompare(b.machinename));
-}
-
-function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisShift = []) {
-  // Normalize shift input to array
-  let shiftArray = [];
-
-  if (typeof thisShift === 'string') {
-    shiftArray = thisShift.split(',').map((s) => s.trim());
-  } else if (Array.isArray(thisShift)) {
-    shiftArray = thisShift.map((s) => s.trim());
-  } else {
-    console.warn('Invalid shift format in getFilteredMachines');
-    return [];
-  }
-
-  if (!Array.isArray(reportData) || !Array.isArray(filterMachine)) {
-    console.warn('Invalid reportData or filterMachine in getFilteredMachines');
-    return [];
-  }
-
-  const groupedByMachine = {};
-
-  reportData.forEach((item) => {
-    const {
-      machinename,
-      shift,
-      produced,
-      target,
-      partname,
-    } = item;
-
-    if (filterMachine.includes(machinename) && shiftArray.includes(shift)) {
-      if (!groupedByMachine[machinename]) {
-        groupedByMachine[machinename] = {
-          machinename,
-          totalProduced: 0,
-          totalTarget: 0,
-          partname,
-        };
-      }
-
-      groupedByMachine[machinename].totalProduced += Number(produced) || 0;
-      groupedByMachine[machinename].totalTarget = Number(target) || 0;
-    }
-  });
-
-  return Object.values(groupedByMachine).map((item) => {
-    const {
-      machinename,
-      totalProduced,
-      totalTarget,
-      partname,
-    } = item;
-    const percentage = totalTarget > 0
-      ? Math.round((totalProduced / totalTarget) * 10000) / 100 // Rounded to 2 decimals
-      : 0;
-
-    return {
-      machinename,
-      produced: totalProduced,
-      target: totalTarget,
-      a: percentage,
-      partname,
-    };
-  }).sort((a, b) => a.machinename.localeCompare(b.machinename));
 }
 
 function filterChartOptionsByMachines(chartOptions, Filtermachine) {
