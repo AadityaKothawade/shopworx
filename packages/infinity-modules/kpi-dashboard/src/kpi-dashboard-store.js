@@ -38,7 +38,7 @@ function getFilteredMachinescycletime(reportData = [], filterMachine = [], thisS
       }
 
       groupedByMachine[machinename].totalProduced += Number(produced) || 0;
-      groupedByMachine[machinename].totalTarget = Number(target) || 0;
+      groupedByMachine[machinename].totalTarget += Number(target) || 0;
 
       // Aggregate partname counts
       if (!groupedByMachine[machinename].partnames[partname]) {
@@ -104,7 +104,7 @@ function getFilteredMachinesShiftwiseOpe(reportData = [], filterMachine = [], th
       }
 
       grouped[key].totalProduced += Number(produced) || 0;
-      grouped[key].totalTarget = Number(target) || 0;
+      grouped[key].totalTarget += Number(target) || 0;
 
       if (!grouped[key].partnames[partname]) {
         grouped[key].partnames[partname] = 0;
