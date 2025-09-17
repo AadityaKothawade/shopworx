@@ -106,12 +106,12 @@ export default {
       return 0;
     },
     getPartColor(part) {
-      if (key.includes('GEN3')) return 'rgba(3, 139, 190)';
-      if (key.includes('EBNA')) return 'rgba(95, 245, 242)';
-      if (key.includes('Cylinder Block')) return 'rgba(255, 140, 0)';
-      if (key.includes('Cylinder Head')) return 'rgba(153, 50, 204)';
-      if (key.includes('Crank Shaft')) return 'rgba(100, 149, 237)';
-      if (key.includes('NA')) return 'rgba(146, 149, 158)';
+      if (part.includes('GEN3')) return 'rgba(3, 139, 190)';
+      if (part.includes('EBNA')) return 'rgba(95, 245, 242)';
+      if (part.includes('Cylinder Block')) return 'rgba(255, 140, 0)';
+      if (part.includes('Cylinder Head')) return 'rgba(153, 50, 204)';
+      if (part.includes('Crank Shaft')) return 'rgba(100, 149, 237)';
+      if (part.includes('NA')) return 'rgba(146, 149, 158)';
       // random color for others
       return `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`;
     },
