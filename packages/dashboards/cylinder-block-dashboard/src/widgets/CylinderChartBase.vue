@@ -195,12 +195,17 @@ export default {
           },
         },
         yAxis: {
-          text: 'Prduction Count',
-          style: { color: this.textColor, fontSize: `${1.4 * this.fontSizeMultiplier}vw` },
+          title: { text: 'Production Count', style: { color: this.textColor, fontSize: `${1.4 * this.fontSizeMultiplier}vw` } },
           labels: { style: { color: this.textColor, fontSize: `${1.4 * this.fontSizeMultiplier}vw` } },
           gridLineColor: 'transparent',
           min: 0,
-          max: Math.max(...this.actual, ...this.target, 15),
+          max: Math.max(
+            ...this.actualAboveTarget.map((d) => d.y || 0),
+            ...this.actualBelowTarget.map((d) => d.y || 0),
+            ...this.actualOutlier.map((d) => d.y || 0),
+            ...(this.chartData.target && this.chartData.target.length ? this.chartData.target : [0]),
+            15
+          ),
           endOnTick: true,
           showLastLabel: true,
         },
