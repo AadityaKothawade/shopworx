@@ -21,28 +21,20 @@
       </v-tooltip>
     </portal>
     <v-row v-if="currentDate">
-    <v-col cols="12">
-      <oee-summary  @open-dialog="showDialog"/>
-    </v-col>
-    <!-- Fullscreen dialog for production or downtime -->
-    <v-dialog v-model="dialog" fullscreen hide-overlay transition="dialog-bottom-transition">
-  <v-card>
-    <v-toolbar dense dark color="primary">
-      <v-toolbar-title>
-        {{ selectedView === 'production' ? 'Shift Production' : 'Shift Downtime' }}
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
-      <v-btn icon dark @click="dialog = false">
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
-    </v-toolbar>
-    <v-card-text class="pa-4">
-      <component :is="selectedViewComponent" />
-    </v-card-text>
-  </v-card>
-</v-dialog>
-
-  </v-row>
+      <v-col cols="12" lg="6" xl="5">
+        <oee-summary />
+      </v-col>
+      <v-col cols="12" lg="6" xl="7" v-if="!isMobile">
+        <v-row>
+          <v-col cols="12">
+            <shift-production />
+          </v-col>
+          <v-col cols="12">
+            <shift-downtime />
+          </v-col>
+        </v-row>
+      </v-col>
+    </v-row>
   </div>
 </template>
 
@@ -64,8 +56,6 @@ export default {
   data() {
     return {
       fetching: false,
-      dialog: false,
-      selectedView: '',
     };
   },
   async created() {
@@ -87,11 +77,6 @@ export default {
       'lastRefreshedAt',
       'loading',
     ]),
-    selectedViewComponent() {
-      if (this.selectedView === 'production') return 'shift-production';
-      if (this.selectedView === 'downtime') return 'shift-downtime';
-      return null;
-    },
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
@@ -108,10 +93,6 @@ export default {
       'getDowntimeReasons',
       'getDashboardData',
     ]),
-    showDialog(view) {
-      this.selectedView = view;
-      this.dialog = true;
-    },
   },
 };
 </script>

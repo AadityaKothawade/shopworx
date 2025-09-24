@@ -1,29 +1,7 @@
 <template>
   <v-card>
     <v-card-title primary-title>
-       {{ $t('shiftOee') }}
-  <v-spacer></v-spacer>
-  <div class="d-flex">
-<!-- Shift Production Button -->
-<v-btn icon @click="$emit('open-dialog', 'production')">
-  <v-tooltip bottom>
-    <template #activator="{ on, attrs }">
-      <v-icon v-on="on" v-bind="attrs">mdi-factory</v-icon>
-    </template>
-    Show Shift Production
-  </v-tooltip>
-</v-btn>
-<!-- Shift Downtime Button -->
-<v-btn icon @click="$emit('open-dialog', 'downtime')">
-  <v-tooltip bottom>
-    <template #activator="{ on, attrs }">
-      <v-icon v-on="on" v-bind="attrs">mdi-clock-alert</v-icon>
-    </template>
-    Show Shift Downtime
-  </v-tooltip>
-</v-btn>
-
-  </div>
+      {{ $t('shiftOee') }}
     </v-card-title>
     <v-card-text class="text-center" v-if="thisShiftSummary && previousShiftSummary">
       <v-progress-circular

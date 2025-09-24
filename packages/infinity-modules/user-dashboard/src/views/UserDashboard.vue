@@ -28,8 +28,7 @@ export default {
     ...mapGetters('user', ['roleName']),
     ...mapState('user', ['licenses']),
     isCnc() {
-      // return this.licenses.length === 1 && this.licenses[0].assetId === 9;
-      return false;
+      return this.licenses.length === 1 && this.licenses[0].assetId === 9;
     },
     component() {
       if (this.isCnc) {
