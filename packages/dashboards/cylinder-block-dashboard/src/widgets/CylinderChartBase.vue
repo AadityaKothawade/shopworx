@@ -203,8 +203,12 @@ export default {
             ...this.actualAboveTarget.map((d) => d.y || 0),
             ...this.actualBelowTarget.map((d) => d.y || 0),
             ...this.actualOutlier.map((d) => d.y || 0),
-            ...(this.chartData.target && this.chartData.target.length ? this.chartData.target : [0]),
-            15
+            ...(
+              this.chartData.target && this.chartData.target.length
+                ? this.chartData.target
+                : [0]
+            ),
+            15,
           ),
           endOnTick: true,
           showLastLabel: true,
