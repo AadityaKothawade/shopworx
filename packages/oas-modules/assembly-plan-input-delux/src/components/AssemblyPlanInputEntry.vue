@@ -894,6 +894,7 @@ export default {
         }
       }
     });
+    await this.getMe();
   },
   beforeDestroy() {
     this.alert = {
@@ -943,6 +944,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
+    ...mapActions('user', ['getMe']),
     ...mapActions('assemblyplaninput', [
       'savePackagingRecord',
       'fetchRecordsByLineQuery',
@@ -1885,12 +1887,16 @@ export default {
       if (this.generatedRecords && this.generatedRecords.length) {
         await this.getServerTime();
         const currentyear = new Date(this.serverTime).getFullYear();
-        const currentmonth = new Date(this.serverTime).toLocaleString('en-US', { month: 'short' });
-        const yearDetails = await this.fetchYearDetails(currentyear);
-        const monthDetails = await this.fetchMonthDetails(currentmonth);
+        // const currentmonth = new Date(this.serverTime).toLocaleString('en-US',
+        // { month: 'short' });
+        const yearDetails = await this.fetchYearDetails({
+          currentYear: currentyear,
+          locationName: this.siteName,
+        });
+        // const monthDetails = await this.fetchMonthDetails(currentmonth);
         const latestBatchCode = await this.fetchLatestBarcode();
         let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
-        const barcodeLoc = await this.fetchBarcodeLocation();
+        // const barcodeLoc = await this.fetchBarcodeLocation();
         const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
         const currentMonth = new Date(this.serverTime).getMonth() + 1;
         if (modifiedMonth !== currentMonth) {
@@ -1933,9 +1939,9 @@ export default {
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
-            const location = barcodeLoc.code;
+            // const location = barcodeLoc.code;
             const generatedCode = generateNewBatchCode
-              ? `${yearDetails.code}${monthDetails.code}${location}${batchcode}` : `${batchcode}`;
+              ? `${yearDetails.code}${yearDetails.locationcode}${batchcode}` : `${batchcode}`;
             element1.batchcode = {
               barcode: generatedCode,
               batchcodeid: latestBatchCode._id,
@@ -2027,22 +2033,42 @@ export default {
       }
       return num;
     },
+    // getNextStringId(str) {
+    //   // Assuming 'str' is a string of uppercase letters
+    //   if ((str === 'ZZ') || (this.newMonthStarted)) {
+    //     return 'AA';
+    //   }
+    //   const baseCode = str.charCodeAt(str.length - 1);
+    //   let nextCode = baseCode + 1;
+    //   if (nextCode > 90) {
+    //     nextCode = 65;
+    //   }
+    //   const nextChar = String.fromCharCode(nextCode);
+    //   if (nextChar === 'A' && str.length > 1) {
+    //     const prefix = this.getNextStringId(str.slice(0, -1));
+    //     return `${prefix}A`;
+    //   }
+    //   return str.slice(0, -1) + nextChar;
+    // },
     getNextStringId(str) {
-      // Assuming 'str' is a string of uppercase letters
-      if ((str === 'ZZ') || (this.newMonthStarted)) {
-        return 'AA';
+      // Reset to 'AAAAA' if reached 'ZZZZZ'
+      if (str === 'ZZZZZ') {
+        return 'AAAAA';
       }
-      const baseCode = str.charCodeAt(str.length - 1);
-      let nextCode = baseCode + 1;
-      if (nextCode > 90) {
-        nextCode = 65;
+      const chars = str.split('');
+      let carry = true;
+      /* eslint-disable-next-line no-plusplus */
+      for (let i = chars.length - 1; i >= 0 && carry; i--) {
+        let code = chars[i].charCodeAt(0) + 1;
+        if (code > 90) { // 'Z'
+          code = 65; // reset to 'A'
+          carry = true;
+        } else {
+          carry = false;
+        }
+        chars[i] = String.fromCharCode(code);
       }
-      const nextChar = String.fromCharCode(nextCode);
-      if (nextChar === 'A' && str.length > 1) {
-        const prefix = this.getNextStringId(str.slice(0, -1));
-        return `${prefix}A`;
-      }
-      return str.slice(0, -1) + nextChar;
+      return chars.join('');
     },
     async assignScanCode() {
       const isValidQRCode = this.scanQrCode && this.scanQrCode.length >= 13;

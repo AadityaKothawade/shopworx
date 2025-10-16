@@ -4,7 +4,7 @@
       <div>
         <div v-for="(item, index) in allDisplayRecords" :key="index">
           <v-card-text class="text-center" >
-            <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
+            <!-- <v-row v-if="showMarketDrop" style="margin-bottom: -10%">
               <v-col cols="5">
                 <div class="title" align="center">
                   {{ $t('afterMarket') }}
@@ -27,7 +27,7 @@
                 >
                 </v-select>
               </v-col>
-            </v-row>
+            </v-row> -->
             <v-row class="mt-4">
                 <v-col cols="12">
                     <v-row>
@@ -304,16 +304,16 @@ export default {
             type: 'info',
           };
         }
-        const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
-          .fgcode);
-        if (materialResponse && materialResponse.length) {
-          this.showMarketDrop = true;
-          this.materialData = materialResponse;
-          const listOfData = materialResponse.map((obj) => obj.tofgcode);
-          this.listOfFGCodes = listOfData;
-        } else {
-          this.showMarketDrop = false;
-        }
+        // const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionData
+        //   .fgcode);
+        // if (materialResponse && materialResponse.length) {
+        //   this.showMarketDrop = true;
+        //   this.materialData = materialResponse;
+        //   const listOfData = materialResponse.map((obj) => obj.tofgcode);
+        //   this.listOfFGCodes = listOfData;
+        // } else {
+        //   this.showMarketDrop = false;
+        // }
       }
     },
     completeMarking() {

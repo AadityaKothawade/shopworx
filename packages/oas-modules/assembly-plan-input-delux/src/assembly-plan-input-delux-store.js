@@ -471,13 +471,13 @@ export default ({
       }
       return false;
     },
-    fetchYearDetails: async ({ dispatch, rootState }, currentyear) => {
+    fetchYearDetails: async ({ dispatch, rootState }, payload) => {
       const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'year',
-          query: `?query=assemblyyear==${currentyear}%26%26linename=="${selectedAsset}"`,
+          query: `?query=assemblyyear==${payload.currentYear}%26%26location=="${payload.locationName}"%26%26linename=="${selectedAsset}"`,
         },
         { root: true },
       );
