@@ -1895,7 +1895,8 @@ export default {
         });
         // const monthDetails = await this.fetchMonthDetails(currentmonth);
         const latestBatchCode = await this.fetchLatestBarcode();
-        let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
+        // console.log('latestBatchCode', latestBatchCode);
+        let currentCode = latestBatchCode.latestbatchcode.substring(2, 8);
         // const barcodeLoc = await this.fetchBarcodeLocation();
         const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
         const currentMonth = new Date(this.serverTime).getMonth() + 1;
@@ -2029,6 +2030,7 @@ export default {
       // Increment the number
       if (increment) {
         const incrementedText = this.getNextStringId(num);
+        // console.log('incrementedText', incrementedText);
         num = incrementedText;
       }
       return num;
@@ -2052,6 +2054,7 @@ export default {
     // },
     getNextStringId(str) {
       // Reset to 'AAAAA' if reached 'ZZZZZ'
+      // console.log('string', str);
       if (str === 'ZZZZZ') {
         return 'AAAAA';
       }
