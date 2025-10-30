@@ -500,13 +500,13 @@ export default ({
       }
       return [];
     },
-    fetchLatestBarcode: async ({ dispatch, rootState }) => {
-      const { selectedAsset } = rootState.helper;
+    fetchLatestBarcode: async ({ dispatch }) => {
+      // const { selectedAsset } = rootState.helper;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'latestbarcode',
-          query: `?query=linename=="${selectedAsset}"`,
+          query: '?query=linename=="All"',
         },
         { root: true },
       );
