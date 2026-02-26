@@ -64,6 +64,7 @@
 		"@shopworx/user-dashboard": "^4.6.17",
 		"@shopworx/kpi-dashboard": "^4.6.17",
     "@shopworx/bottleneck-machine-dashboard": "^4.6.17",
+    "@shopworx/partstatus-management": "^4.3.8-patch.1",
 		"ag-grid-community": "^25.0.1",
 		"ag-grid-enterprise": "^25.0.1",
 		"ag-grid-vue": "^25.0.0",

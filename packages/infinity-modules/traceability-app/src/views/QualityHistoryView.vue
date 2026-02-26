@@ -123,7 +123,8 @@ export default {
       'checkOutList',
       'partStatusList',
       'subStationInfo',
-      'trecibilityState']),
+      'trecibilityState',
+      'searchOkParts']),
   },
   async created() {
     await this.getSubStations();
@@ -257,15 +258,25 @@ export default {
       const toDate = new Date(this.trecibilityState.todate).getTime();
       let cFlag = 0;
       let param = '?query=';
+      let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubStation
          && (fromDate || toDate)) {
         cFlag = 4;
+        // param = '?';
         // param = '?';
       }
       // else {
       //   param = '?query=';
       // }
+      // else {
+      //   param = '?query=';
+      // }
       if (this.trecibilityState.searchMainID) {
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
         param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
         param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
         param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
@@ -280,7 +291,17 @@ export default {
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
       }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'substationresult==1';
+      }
       if (this.trecibilityState.selectedSubStation) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
         if (param !== '?query=') {
           param += '%26%26';
         }
@@ -294,8 +315,19 @@ export default {
           param += '&';
         }
         param += `datefrom=${fromDate}`;
+        if (param === '?query=') {
+          param = '';
+        } else {
+          param += '&';
+        }
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
         if (param === '?query=') {
           param = '?';
         } else {
@@ -318,6 +350,8 @@ export default {
           show: true,
           type: 'success',
           message: 'GET_RECORDS_BY_SUBLINEID',
+          type: 'success',
+          message: 'GET_RECORDS_BY_SUBLINEID',
         });
       } else if (cFlag === 3) {
         this.setAlert({
@@ -328,6 +362,8 @@ export default {
       } else if (cFlag === 4) {
         this.setAlert({
           show: true,
+          type: 'error',
+          message: 'NOT_VALID_INPUT',
           type: 'error',
           message: 'NOT_VALID_INPUT',
         });

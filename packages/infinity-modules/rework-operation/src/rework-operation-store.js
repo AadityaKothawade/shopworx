@@ -21,6 +21,7 @@ export default ({
     roadmapDetailsList: [],
     selectedReworkRoadmap: {},
     parameterList: [],
+    reworkRoadmapMapper: [],
     assetId: 0,
   },
   mutations: {
@@ -43,6 +44,7 @@ export default ({
     setRoadmapDetailsList: set('roadmapDetailsList'),
     setSelectedReworkRoadmap: set('selectedReworkRoadmap'),
     setParametersList: set('parameterList'),
+    setReworkRoadMapMapper: set('reworkRoadmapMapper'),
     setAssetId: set('assetId'),
   },
   actions: {
@@ -141,6 +143,18 @@ export default ({
         { root: true },
       );
       commit('setReworkRoadMapDetails', list);
+      return true;
+    },
+    getReworkRoadmapMapper: async ({ dispatch, commit }, query) => {
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'reasonroadmapmapper',
+          query,
+        },
+        { root: true },
+      );
+      commit('setReworkRoadMapMapper', list);
       return true;
     },
     updateOverAllResult: async ({ dispatch }, payload) => {

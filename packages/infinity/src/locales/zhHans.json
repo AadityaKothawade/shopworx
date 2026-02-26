@@ -309,6 +309,8 @@
     "ngCodeConfiguration": "不良代码",
     "reworkOperation": "返工",
     "packagingManagement": "包装",
+    "packagingManagementEb08": "包装",
+    "partstatusManagement": "产品状态",
     "formBuilder": "表单生成器",
     "eLogbook": "电子表单",
     "calibrationApp": "标定",

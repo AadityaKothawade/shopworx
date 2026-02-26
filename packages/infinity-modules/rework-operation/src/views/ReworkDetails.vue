@@ -149,8 +149,8 @@
             <span class="headline font-weight-regular success--text">
               {{ $t('Rework Description') }}
             </span>
-            <v-row no-gutters>
-            <v-col cols="12" md="4" class="py-2">
+            <!-- <v-row no-gutters>
+             <v-col cols="12" md="4" class="py-2">
               <div>
                 {{ $t('Target Substation') }}
               </div>
@@ -172,25 +172,25 @@
                 {{'-'}}
               </div>
             </v-col>
-            </v-row>
+            </v-row> -->
              <div>
                 {{ $t('Select Rework Roadmap') }}
-            </div>
-            <div class="title" v-if="singlengcodeconfig.length">
-                <v-select
-                  hide-details
-                  :label="$t('Select Rework Roadmap')"
-                  :items="roadmapList"
-                  return-object
-                  item-text="name"
-                  v-model="reworkRoadmap"
-                  ref="reworkRoadmap"
-                  @change="onReworkRoadmapSelected()"/>
-            </div>
-            <div class="title" v-else>
-              {{'-'}}
-            </div>
-            <div>
+              </div>
+              <div class="title" v-if="singlengcodeconfig.length">
+                  <v-select
+                    hide-details
+                    :label="$t('Select Rework Roadmap')"
+                    :items="reworkRoadmapMapper"
+                    return-object
+                    item-text="reason"
+                    v-model="reworkRoadmap"
+                    ref="reworkRoadmap"
+                    @change="onReworkRoadmapSelected()"/>
+              </div>
+              <div class="title" v-else>
+                {{'-'}}
+              </div>
+              <!-- <div>
                 {{ $t('Rework Description') }}
               </div>
               <div class="title" v-if="reworkRoadmap">
@@ -198,7 +198,7 @@
               </div>
               <div class="title" v-else>
                 {{'-'}}
-              </div>
+              </div> -->
           </v-col>
         </v-card-text>
     </v-card>
@@ -235,11 +235,9 @@
                     <v-divider></v-divider>
                   </v-col>
                     <v-data-table
-                      v-model="reworkdetails"
                       :headers="selectedHeader"
                       :items="componantList"
                       item-key="_id"
-                      :single-select="true"
                       >
                       <!-- eslint-disable -->
                       <template v-slot:item.rework="{ item }">
@@ -251,7 +249,7 @@
                             @change="checkBoxRework($event, item)"
                             ></v-checkbox>
                       </template>
-                      <template v-slot:item.quality="{ item }">
+                      <template v-slot:[`item.quality`]="{ item }">
                         <v-checkbox
                             v-if="item.boundstatus === 1 && item.reworkstatus !== 1"
                             primary
@@ -260,7 +258,7 @@
                             @change="checkBoxQuality($event, item)"
                             ></v-checkbox>
                       </template>
-                      <template v-slot:item.qualitystatus="{ item }">
+                      <template v-slot:[`item.qualitystatus`]="{ item }">
                         <v-select
                           hide-details
                           :items="setQualityStatusList"
@@ -268,7 +266,7 @@
                           item-text="name"
                           v-model="item.qualitystatus"/>
                       </template>
-                      <template v-slot:item.isbind="{ item }">
+                      <template v-slot:[`item.isbind`]="{ item }">
                         <v-select
                           hide-details
                           :items="bindStatus"
@@ -279,7 +277,7 @@
                       <template v-slot:item.bound>
                         <span>1</span>
                       </template>
-                      <template v-slot:item.checkquality="{ item }">
+                      <template v-slot:[`item.checkquality`]="{ item }">
                         <span v-if="item.checkquality">{{ qualityStatusList
                           .find((f) => f.value === item.checkquality).name }}</span>
                         <span v-else> Default </span>
@@ -318,6 +316,7 @@ export default {
         { id: 7, name: '完工' },
       ],
       selectedHeader: [],
+      title: null,
       bindStatus: [
         {
           name: this.$t('Bind'),
@@ -422,6 +421,7 @@ export default {
     // await this.getNgCodeRecords(`?query=ngcode==${this.reworkItem.checkoutngcode}`);
     await this.getNgCodeRecords('');
     await this.getRoadmapList('?query=roadmaptype=="Rework"');
+    await this.getReworkRoadmapMapper();
     await this.getReworkList('?query=overallresult!="1"');
     await this.getRunningOrder('?query=orderstatus=="Running"');
   },
@@ -443,7 +443,9 @@ export default {
       'roadmapList',
       'parameterList',
       'selectedReworkRoadmap',
-      'roadmapDetailsList']),
+      'roadmapDetailsList',
+      'reworkRoadmapMapper',
+    ]),
     currentLocale: {
       get() {
         return this.$i18n.locale;
@@ -469,10 +471,24 @@ export default {
       'getPartStatusLastEntry',
       'updateRecordById',
       'getParametersList',
-      'getRoadmapList']),
+      'getRoadmapList',
+      'getReworkRoadmapMapper',
+    ]),
     async onReworkRoadmapSelected() {
-      await this.getReworkRoadmapDetails(`?query=roadmapid=="${this.reworkRoadmap.id}"`);
+      await this.getReworkRoadmapDetails(`?query=roadmapid=="${this.reworkRoadmap.roadmap}"`);
       this.setSelectedReworkRoadmap(this.reworkRoadmap);
+      const tempComponantList = this.componantList;
+      tempComponantList.forEach((component) => {
+        component.isbind = 1; // SET as BIND
+        this.roadmapDetailsList.forEach((roadmap) => {
+          if (component.substationname === roadmap.substationname) {
+            component.isbind = 2; // SET as UNBIND
+          }
+        });
+      });
+      // this.setComponentList([]);
+      // this.setComponentList(tempComponantList);
+      // TODO - Get roadmapdetails, iterate component list mark bind/unbind.
       // await this.getReworkRoadMapDetails(`?query=roadmapid=="${this.reworkRoadmap.id}"`);
       // console.log(this.normalRoadMapDetails);
       // const item = this.normalRoadMapDetails.find((i) => i.substationid
