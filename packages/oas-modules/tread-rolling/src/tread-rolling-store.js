@@ -129,7 +129,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
+          query: `?query=scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
         },
         { root: true },
       );
@@ -205,7 +205,7 @@ export default ({
           'element/getRecordsWithCount',
           {
             elementName: 'cycletime',
-            query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+            query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
           },
           { root: true },
         );
@@ -236,7 +236,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'cycletime',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
         },
         { root: true },
       );
@@ -280,7 +280,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
         },
         { root: true },
       );
@@ -450,6 +450,22 @@ export default ({
       return null;
     },
 
+    updateGTInventory: async ({ dispatch }, { gtcode, payload }) => {
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'part',
+          queryParam: `?query=gtcode=="${gtcode}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        return true;
+      }
+      return false;
+    },
+
     updatePart: async ({ dispatch }, { id, payload }) => {
       const updated = await dispatch(
         'element/updateRecordById',
@@ -464,6 +480,20 @@ export default ({
         return true;
       }
       return false;
+    },
+    fetchFromMissingStripNumber: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'missingserialnumber',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
     },
   },
   getters: {

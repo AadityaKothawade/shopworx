@@ -62,10 +62,16 @@
           :label="$t('To date')"
         ></v-text-field>
         <v-btn small color="primary" class="text-none ml-2"
-           :loading="searchBtnLoading"
-           @click="btnSearch">
-            {{ $t('displayTags.buttons.btnSearch') }}
-          </v-btn>
+          :loading="searchBtnLoading"
+          @click="btnSearch(true)">
+          {{ $t('displayTags.buttons.btnSearch') }}
+        </v-btn>
+        <v-btn icon color="primary" class="ml-2"
+          :loading="searchLoadAll"
+          @click="btnSearch(false)">
+          <v-icon>mdi-information-outline</v-icon>
+          <!-- {{ $t('displayTags.buttons.btnSearch') }} -->
+        </v-btn>
         <!-- <v-btn small :loading="saving" color="primary"
            class="text-none ml-2" @click="btnExport">
             {{ $t('Export') }}
@@ -172,6 +178,7 @@ export default {
       const getList = data;
       if (getList) {
         this.searchBtnLoading = false;
+        this.searchLoadAll = false;
       } else {
         this.setAlert({
           show: true,
@@ -191,6 +198,7 @@ export default {
       saving: false,
       language: null,
       searchBtnLoading: false,
+      searchLoadAll: false,
     };
   },
   computed: {
@@ -232,7 +240,7 @@ export default {
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('helper', ['setExtendedHeader']),
-    ...mapMutations('traceabilityApp', ['setRecipeViewState', 'setTrecibilityState']),
+    ...mapMutations('traceabilityApp', ['setRecipeViewState', 'setTrecibilityState', 'setSearchOkParts']),
     ...mapActions('traceabilityApp', [
       'getSubStations',
       'getComponentList',
@@ -696,10 +704,15 @@ export default {
     addToZip(file) {
       this.zipService.addFile(file);
     },
-    async btnSearch() {
+    async btnSearch(searchOkParts) {
       // console.log('TC_ STATE', this.newTrecibility);
       this.setTrecibilityState(this.newTrecibility);
-      this.searchBtnLoading = true;
+      this.setSearchOkParts(searchOkParts);
+      if(searchOkParts) {
+        this.searchBtnLoading = true;
+      } else {
+        this.searchLoadAll = true;
+      }
       if (this.newTrecibility.fromdate && this.newTrecibility.todate
          && !this.newTrecibility.selectedSubLine) {
         this.setAlert({
@@ -745,6 +758,7 @@ export default {
         // }
       }
       this.searchBtnLoading = false;
+      this.searchLoadAll = false;
     },
     async nextSearch() {
       this.$refs.partstatus.nextSearch();

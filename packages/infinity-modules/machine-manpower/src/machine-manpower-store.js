@@ -1,10 +1,10 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
-import { sortArray } from '@shopworx/services/util/sort.service';
+// import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
   state: {
-    drawer: true,
+    drawer: false,
     machines: [],
     shifts: [],
     manpowerList: [],
@@ -33,7 +33,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'machine',
-          query: `?query=${assetKey}=="${selectedAsset}"&sortquery=sortindex==1`,
+          query: `?query=${assetKey}=="${selectedAsset}"&sortquery=sequence==1`,
         },
         { root: true },
       );
@@ -60,8 +60,14 @@ export default ({
       return false;
     },
 
-    fetchManpowerList: async ({ commit, dispatch, rootGetters }) => {
+    fetchManpowerList: async ({
+      commit,
+      dispatch,
+      rootGetters,
+      rootState,
+    }) => {
       const filters = rootGetters['webApp/filters'];
+      const { assetKey, selectedAsset } = rootState.helper;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       commit('setLoading', true);
       commit('setManpowerList', []);
@@ -70,7 +76,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'manpower',
-          query: `?query=date==${date}&sortquery=sortindex==1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26date==${date}&sortquery=sortindex==1`,
         },
         { root: true },
       );
@@ -146,7 +152,7 @@ export default ({
     machineList: ({ machines }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+        machineList = machines.map(({ machinename }) => ({
           text: machinename,
           value: machinename,
         }));
@@ -173,10 +179,12 @@ export default ({
       const shiftVal = shiftName?.value;
       const dateVal = date?.value;
       if (shiftVal && dateVal) {
-        const selectedShift = shiftList.find((s) => s.name === shiftVal);
-        if (selectedShift) {
+        // const selectedShift = shiftList.find((s) => s.name === shiftVal);
+        const selectedShift = shiftList.filter((s) => s.name === shiftVal);
+        if (selectedShift && selectedShift.length) {
           const [year, month, day] = dateVal.split('-');
-          const { starttime, endtime } = selectedShift;
+          const { starttime } = selectedShift[0];
+          const { endtime } = selectedShift[selectedShift.length - 1];
           let startHour = parseInt(starttime.split(':')[0], 10);
           let endHour = parseInt(endtime.split(':')[0], 10);
           let diff = endHour - startHour;

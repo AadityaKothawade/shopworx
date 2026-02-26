@@ -54,11 +54,13 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
+                  tabindex="1"
                 ></v-text-field>
               </v-col>
               <v-col cols="2">
@@ -84,6 +86,9 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
+                  ref="serialNumber"
+                  @keyup.enter="handleSubmit"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -351,7 +356,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan']),
+    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan', 'fetchFromMissingStripNumber']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -362,15 +367,38 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
+        const isNotTreadRecord = records.filter((r) => r.assetid === 7
+          && r.metalstrip === this.cycletime.metalstrip).length === 0;
         const isCarcassRecord = records
           .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
           .length === 1;
-        this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const missingStripData = metalStripRecords.find((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip);
+        const recordsIndex = records && records.length && missingStripData
+          ? records.findIndex((obj) => obj.metalstrip === missingStripData.metalstrip
+          && obj.assetid === 7) : -1;
+        let alreadyProcessed = false;
+        if (recordsIndex >= 0) {
+          alreadyProcessed = true;
+        }
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip).length === 1;
+        if (alreadyProcessed) {
+          this.isValidStrip = !alreadyProcessed;
+        } else if (isNotTreadRecord && isCarcassRecord) {
+          this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        } else if (isAlreadyAdded) {
+          this.isValidStrip = isAlreadyAdded;
+        } else {
+          this.isValidStrip = false;
+        }
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
-          const carcassCT = records.find((r) => r.assetid === 6);
-          this.cycletime.carcassweight = carcassCT.weight;
+          if (isCarcassRecord) {
+            const carcassCT = records.find((r) => r.assetid === 6);
+            this.cycletime.carcassweight = carcassCT.weight;
+          }
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
@@ -395,6 +423,7 @@ export default {
       this.serialNumber = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
+        this.$refs.serialNumber.focus();
       });
     },
     async startNewCycle() {
@@ -410,6 +439,12 @@ export default {
           icon: 'mdi-check-circle-outline',
         };
         this.clear();
+      }
+    },
+    handleSubmit() {
+      const cond = !this.isValid || this.submitted || !this.isValidStrip;
+      if (!cond) {
+        this.submit();
       }
     },
     async submit() {
@@ -474,6 +509,7 @@ export default {
         }
       }
       this.loading = false;
+      this.startNewCycle();
     },
   },
   watch: {

@@ -117,6 +117,8 @@ export default {
         compoundtype: this.plan.compoundtype,
         compoundcolor: this.plan.compoundcolor,
         moldname: this.plan.moldname,
+        curingtime: this.plan.curingtime,
+        handlingtime: this.plan.handlingtime,
         moldcategory: this.plan.moldcategory,
       };
       const query = `&query=curingplan=="${this.plan.planid}"`;

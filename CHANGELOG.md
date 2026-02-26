@@ -3,6 +3,167 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+
+### Bug Fixes
+
+* **TACO EV:** added not ok torque and voltage ir app fixes ([5455634](https://bitbucket.org/entrib/shopworx/commits/54556343f163d19d85d92eb278f5af01801c87dd))
+* valid strip in case missingserialno. ([194cabe](https://bitbucket.org/entrib/shopworx/commits/194cabe3ddd1959bfd6694a60f0e033d7a82baaa))
+
+
+
+
+
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package shopworx
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Bug Fixes
+
+* **ALT Station:** increase font size of print result ([012e211](https://bitbucket.org/entrib/shopworx/commits/012e21125fd00bf019e63ff4ce14e0c52bc7946a))
+* **VoltageIR:** fix for update UI after data save ([ca6ae15](https://bitbucket.org/entrib/shopworx/commits/ca6ae15f1f8ee731eb6578a5d8f34189e941d552))
+
+
+### Features
+
+* **data-analyzer:** SWX4-I1509 | TACO EV |  Data Analyzer App for display reports ([d2c12e1](https://bitbucket.org/entrib/shopworx/commits/d2c12e130b37eae3bb132b2fa9704e52b48759d8))
+* **traceability-taco:** SWX4-I1545 | TACO EV | Traceability App ([f2f6b8b](https://bitbucket.org/entrib/shopworx/commits/f2f6b8b484955f086c90350838723714f8552df6))
+
+
+
+
+
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+
+### Bug Fixes
+
+* **Cell Scanning:** fix for check single plant, single yearmonth and configurable no of batches ([1653516](https://bitbucket.org/entrib/shopworx/commits/1653516bef6db7ebf91180defc3c017a520a23e2))
+* **line-dashboard:** SWX4-I1457 | TACO EV Line Dashboard Improvements ([61f4f76](https://bitbucket.org/entrib/shopworx/commits/61f4f76f00c0de4a17fb5e5d0ed7e1ad6cbc31b0))
+* **sop-dashboard:** SWX4-I1477 | URL parameter reading issue in android app ([4b4b52d](https://bitbucket.org/entrib/shopworx/commits/4b4b52d0b7273106f2215d5885b94fc8aff40e73))
+* **sop-dashboard:** SWX4-I1484 | PPAP |  SOP Dashboard Continue Showing Loading Indicator on TV ([af52b12](https://bitbucket.org/entrib/shopworx/commits/af52b12283e6137782b36f215daa901d6f294bd2))
+* **sop-dashboard:** SWX4-I1485 | SOP Dashboard Issues on ShopWorx TV Application ([40e2701](https://bitbucket.org/entrib/shopworx/commits/40e27012675a88a7045f14300b484cb2c874f879))
+
+
+### Features
+
+* **cellscanning:** added support for batch and unique shop ([4ef8c00](https://bitbucket.org/entrib/shopworx/commits/4ef8c00d3732d010ecfc8c3c780eaa7fa4786a51))
+* **line-dashboard:** SWX4-I1457 | TACO EV Line Dashboard Improvements ([82c090e](https://bitbucket.org/entrib/shopworx/commits/82c090ec349a3f2504978cc640d0d8494e40fe86))
+* **line-dashboard:** SWX4-I1496 | TACO EV | Line Dashboard ([ec3347f](https://bitbucket.org/entrib/shopworx/commits/ec3347f1236892a1ad3dcffeedfddc31ea726925))
+
+
+
+
+
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+
+### Features
+
+* **sop-dashboard:** SWX4-I1458 | OPW | SOP Dashboard MP4 support ([009e573](https://bitbucket.org/entrib/shopworx/commits/009e57344f378d73fe436aa2531078b594ba6a21))
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+
+### Features
+
+* **line-dashboard:** SWX4-I1414 | TACO EV | Line Dashboard ([8e3c35d](https://bitbucket.org/entrib/shopworx/commits/8e3c35dbec0dae2f23a5c9bb014288d37a6f3e84))
+* **production-log:** SWX4-I1421 | Added component class in forms ([eb4ec43](https://bitbucket.org/entrib/shopworx/commits/eb4ec43167ce93ab596b330d08a6382c39f1083b))
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+### Features
+
+* **etching-machine:** SWX4-I1390 | TACO EV | Screen for Etching Machine ([e5600ca](https://bitbucket.org/entrib/shopworx/commits/e5600ca56cd08385c92c94fbee977f16374477d2))
+* **file-manager:** SWX4-I1400 | Added option to upload file for machines submachine ([2a34404](https://bitbucket.org/entrib/shopworx/commits/2a34404c767aa15ca58be30789be881e2e042ac4))
+* **production-planning:** SWX4-I1396 | SARK | Edit Plan Quantity for In Progress Plans ([848600a](https://bitbucket.org/entrib/shopworx/commits/848600af1b9c7af420dbb0c66f8eba75f660c723))
+* **sop:** SWX4-I1401 | Dover SOP View Filter for Sub-Machines ([c21ce6a](https://bitbucket.org/entrib/shopworx/commits/c21ce6a143cdf41193b20254d92ae2b276ac30d7))
+* **sop:** SWX4-I1407 | SOP view added last select as a default selection ([75f5481](https://bitbucket.org/entrib/shopworx/commits/75f548124860b0dd7ca252bf5f3e3395324fb138))
+
+
+
+
+
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+
+### Features
+
+* **file-manager:** SWX4-I1374 | SOP Upload ([def4659](https://bitbucket.org/entrib/shopworx/commits/def4659e24834cee69fc5b874f3ae2cd394921b6))
+* **sop:** SWX4-I1375 | SOP App ([cceeafd](https://bitbucket.org/entrib/shopworx/commits/cceeafd2695860063d115c13147224963adbd23e))
+
+
+
+
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+
+### Bug Fixes
+
+* **ALTTesting:** Fetch the image based on batterypackbarcode and display ([81f62f6](https://bitbucket.org/entrib/shopworx/commits/81f62f6bfe9c4e2acfe443808750d959386a94c8))
+* V/IR and OCV Manual Scanning station if tester device disconnected or not running log message and need to display it on UI ([fd0a3eb](https://bitbucket.org/entrib/shopworx/commits/fd0a3eb163804feaf47e6c09e6b7faed42e693b1))
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* added comments info for planning ([81963d3](https://bitbucket.org/entrib/shopworx/commits/81963d3734033dcc277b9068ea9cd82e88d9e7be))
+* curing filters diff for diff line ([52bc8cb](https://bitbucket.org/entrib/shopworx/commits/52bc8cbcdae64435e56172058721d84df5017709))
+* duration from local var and not state ([9dc5243](https://bitbucket.org/entrib/shopworx/commits/9dc5243832f52aab75dd1e068d942b577ef28e26))
+* removed debugger statement ([edb5e43](https://bitbucket.org/entrib/shopworx/commits/edb5e43202b915f82df85b5f9d1003d23624abea))
+* **EOL:** fix for display boolean values ([882a985](https://bitbucket.org/entrib/shopworx/commits/882a98583b670034433f85f0b9df9cf9138c77ed))
+
+
+### Features
+
+* added building filters and focus events ([3ca508f](https://bitbucket.org/entrib/shopworx/commits/3ca508ffac3b9d7495d8873bf452126ac7fca0d7))
+* **file-manager:** SWX4-I1246 | File Manager App: File Preview ([791c5d5](https://bitbucket.org/entrib/shopworx/commits/791c5d50b449ff824a74d2b24f215dc61372cb02))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+
+### Features
+
+* **production-planning-vista:** added create record form ([9b9a9e5](https://bitbucket.org/entrib/shopworx/commits/9b9a9e57ffd9813dd5f1bc4a2499fc1a6a0b4c87))
+* **production-planning-vista:** added eidt plan form ([5e2f1c0](https://bitbucket.org/entrib/shopworx/commits/5e2f1c02e451e177db46ab0e9f3434a5a4df89e1))
+* **production-planning-vista:** added new app for vista planning ([9010765](https://bitbucket.org/entrib/shopworx/commits/90107656c237b2f87775c51c9b90077e770faf18))
+
+
+
+
+
 ## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
 
 

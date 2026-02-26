@@ -33,7 +33,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #fff;`"
               class="font-weight-bold"
             >
-              1234
+              {{ throughput }}
             </div>
           </div>
           <div>
@@ -44,7 +44,7 @@
               :style="`font-size: calc(${scale} * 0.8rem); color: #fff;`"
               class="font-weight-bold"
             >
-              980
+              {{ birds }}
             </div>
           </div>
         </div>
@@ -57,13 +57,13 @@
           </div>
           <v-progress-circular
             :size="99 * scale"
-            :value="84.77"
+            :value="yieldPercent"
             rotate="-90"
             width="12"
             color="success lighten-2"
             :style="`margin-top: calc(${scale} * 0.1rem);`"
           >
-            <span class="font-weight-medium" style="color: #fff;">84.77%</span>
+            <span class="font-weight-medium" style="color: #fff;">{{yieldPercent}}%</span>
           </v-progress-circular>
         </div>
       </div>
@@ -72,6 +72,8 @@
 </template>
 
 <script>
+import { mapActions, mapState } from 'vuex';
+
 export default {
   name: 'ThroughPutYield',
   props: {
@@ -84,12 +86,60 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      throughput: null,
+      birds: null,
+      yieldPercent: null,
+      timeInterval: null,
+    };
   },
-  computed: {},
+  computed: {
+    ...mapState('realtimeStatusDashboard', ['shiftDurationSum', 'siteId']),
+  },
   watch: {},
-  mounted() {},
-  methods: {},
+  async mounted() {
+    await this.fetchThroughputReports();
+    this.timeInterval = setInterval(async () => {
+      await this.fetchThroughputReports();
+    }, 30000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
+  },
+  methods: {
+    ...mapActions('realtimeStatusDashboard', ['getThroughputData', 'getLastBatch', 'getBusinessHours']),
+    async fetchThroughputReports() {
+      const site = parseInt(localStorage.getItem('siteId'), 10);
+      const startDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      const endDate = parseInt((new Date().toISOString().split('T')[0]).replaceAll('-', ''), 10);
+      if (!this.shiftDurationSum) {
+        await this.getBusinessHours();
+      }
+      const batchInfo = await this.getLastBatch();
+      if (batchInfo && batchInfo.length) {
+        const singleBatchDetails = batchInfo && batchInfo.length && batchInfo[0] ? batchInfo[0] : '';
+        const batchNumber = `{${singleBatchDetails.batchnumber}}`;
+        const reportData = await this.getThroughputData({
+          siteid: site,
+          batchnumberVal: batchNumber,
+          start: startDate,
+          end: endDate,
+        });
+        if (reportData) {
+          const noofhours = this.shiftDurationSum / 3600000;
+          this.throughput = (reportData.reportData.producedweight / noofhours).toFixed(2);
+          this.birds = (reportData.reportData.birdcount / noofhours).toFixed(2);
+          const yeildPer = ((reportData.reportData.producedweightbatch
+          / singleBatchDetails.receivingweight) * 100).toFixed(2);
+          this.yieldPercent = yeildPer > 0 ? yeildPer : 0;
+        }
+      } else {
+        this.throughput = 0;
+        this.birds = 0;
+        this.yieldPercent = 0;
+      }
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>

@@ -22,7 +22,7 @@
         <v-window
           v-model="window"
           v-if="screens"
-          style="height: 100%"
+          style="height: 100%; margin-top: 1%;"
         >
           <v-window-item
             v-for="(screenData, screen) in screens"
@@ -35,7 +35,11 @@
                 :key="n"
                 v-for="(machine, n) in screenData.machines"
               >
-                <detailed-view :machine="machine" />
+                <detailed-view
+                  :machine="machine"
+                  :devices="devices"
+                  :machineStatus="machineStatus"
+                />
               </v-col>
             </v-row>
           </v-window-item>
@@ -47,6 +51,8 @@
           >
             <compact-view
               :machine="machine"
+              :devices="devices"
+              :machineStatus="machineStatus"
               v-for="(machine, i) in filteredMachines"
               :key="i" />
           </v-expansion-panels>
@@ -164,8 +170,24 @@ export default {
       'currentShift',
       'selectedView',
       'currentTime',
+      'devices',
+      'machineStatus',
     ]),
     totalScreens() {
+      Object.values(this.screens).forEach((screenSection) => {
+        if (Array.isArray(screenSection.machines)) {
+          screenSection.machines.forEach((machine) => {
+            this.machineStatus.forEach((item) => {
+              if (item.machinename === machine.machinename) {
+                if (item.status === 'noPlan') {
+                  // eslint-disable-next-line
+                  machine.machinestatus = 'NOPLAN';
+                }
+              }
+            });
+          });
+        }
+      });
       return this.screens ? Object.keys(this.screens).length : 0;
     },
     logoName() {

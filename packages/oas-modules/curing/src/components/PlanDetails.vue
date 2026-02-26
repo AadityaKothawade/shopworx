@@ -78,10 +78,12 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
+                  tabindex="1"
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
@@ -108,6 +110,7 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -381,9 +384,10 @@ export default {
       'fetchLastCycle',
       'updateCycle',
       'updategtscrap',
-      'updatePart',
+      'updateGTInventory',
       'fetchMachinePlans',
       'fetchMachineDowntime',
+      'fetchFromMissingStripNumber',
     ]),
     async init() {
       this.cycletime = {
@@ -473,14 +477,17 @@ export default {
         const defaltionRecord = records.find((r) => (
           r.assetid === 7
           && r.cyclestatus === 'complete'
-          && r.partnumber === this.cycletime.partnumber && r.gtscrap !== true));
+          && r.gtcode === this.cycletime.gtcode && r.gtscrap !== true));
         this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
         const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
         if (!this.isCurrentCycle) {
           this.isValidStrip = !!defaltionRecord && !curingRecord;
         } else {
           this.isValidStrip = true;
         }
+        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.alert = {
@@ -533,8 +540,8 @@ export default {
             cyclestatus: 'inProgress',
             validcycle: true,
           }),
-          this.updatePart({
-            partnumber: this.cycletime.partnumber,
+          this.updateGTInventory({
+            gtcode: this.cycletime.gtcode,
             payload: {
               gtinventory: this.cycletime.gtinventory - 1,
             },
@@ -596,8 +603,8 @@ export default {
         },
       });
       if (this.cycletime.gtinventory > 0) {
-        await this.updatePart({
-          partnumber: this.cycletime.partnumber,
+        await this.updateGTInventory({
+          gtcode: this.cycletime.gtcode,
           payload: {
             gtinventory: this.cycletime.gtinventory - 1,
           },

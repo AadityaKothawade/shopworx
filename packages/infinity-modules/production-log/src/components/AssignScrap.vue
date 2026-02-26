@@ -250,6 +250,7 @@ export default {
         linename,
         planid: this.production.planid,
         partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         scrapweight: parseFloat(weight, 10),
         remark,

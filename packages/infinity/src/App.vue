@@ -5,6 +5,7 @@
     <infinity-confirm ref="confirm" />
     <infinity-loading v-if="infinityLoading" />
     <router-view v-else />
+
   </v-app>
 </template>
 

@@ -41,6 +41,7 @@ export default {
   methods: {
     ...mapMutations('shopfloor', ['setSelectedView']),
     async setView(view) {
+      localStorage.setItem('live-shopfloor-view', view);
       const query = {
         ...this.queries,
         view,

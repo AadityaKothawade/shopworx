@@ -1,0 +1,21 @@
+{
+  "customerLogoUpload": {
+    "title": "Customer Logo Upload",
+    "preview": "Preview",
+    "noLogoFound": "No Logo Found.",
+    "labels": {
+      "selectModule": "Select Module"
+    },
+    "headerMsg": "Browse files to upload!",
+    "bodyMsg": "Accept Type = PNG - 7Mb",
+    "error": {
+      "ERROR_UPLOADING_FILE": "Error while uploading file.",
+      "ERROR_UPDATING_RECORD": "Error while adding additional information with uploaded file."
+    },
+    "machines": "Machines",
+    "machine-wise-parts": "Machine-wise Parts",
+    "parts": "Parts",
+    "general": "General",
+    "machines-sub-machines": "Machines-Sub-Machines"
+  }
+}

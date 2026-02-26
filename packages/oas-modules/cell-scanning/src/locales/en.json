@@ -1,0 +1,15 @@
+{
+  "cellScanning": "Cell Scanning",
+  "cellNumber": "Cell Number",
+  "barcode": "Bar Code",
+  "gear": "Gear",
+  "type": "Type",
+  "save": "Save",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
+  "ticm": "(completed/in-progress / Total Module)",
+  "tcom": "Total cell of ongoning module",
+  "tcam": "Total cell for all modules",
+  "lastbarcode": "Print Last Barcodes"
+}

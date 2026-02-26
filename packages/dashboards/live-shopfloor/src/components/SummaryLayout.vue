@@ -18,16 +18,20 @@
         >
           <div class="text-h5 text-sm-h4 mt-2 font-weight-medium">
             <span v-if="option.value === 'totalMachines'">
-              {{ totalMachines }}
+              <!-- {{ totalMachines }} -->
+                {{ machineTotal }}
             </span>
             <span v-if="option.value === 'operatingMachines'">
-              {{ operatingMachines }}
+              <!-- {{ operatingMachines }} -->
+                {{ machinesOperating }}
             </span>
             <span v-if="option.value === 'stoppedMachines'">
-              {{ stoppedMachines }}
+              <!-- {{ stoppedMachines }} -->
+                {{ machinesStopped }}
             </span>
             <span v-if="option.value === 'idleMachines'">
-              {{ idleMachines }}
+              <!-- {{ idleMachines }} -->
+                {{ machinesIdle }}
             </span>
           </div>
           <div class="text-sm-h6">
@@ -72,9 +76,22 @@ export default {
       'operatingMachines',
       'stoppedMachines',
       'idleMachines',
+      'filteredMachines',
     ]),
     colorHelper() {
       return this.theme.isDark ? 'darken' : 'lighten';
+    },
+    machineTotal() {
+      return this.filteredMachines.length;
+    },
+    machinesOperating() {
+      return this.filteredMachines.filter((m) => m.machinestatus === 'UP').length;
+    },
+    machinesStopped() {
+      return this.filteredMachines.filter((m) => m.machinestatus === 'DOWN').length;
+    },
+    machinesIdle() {
+      return this.filteredMachines.filter((m) => m.machinestatus === 'NOPLAN').length;
     },
   },
 };

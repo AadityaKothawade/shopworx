@@ -11,6 +11,7 @@ export default ({
   namespaced: true,
   state: {
     elements: [],
+    shifts: [],
     records: null,
     columns: [],
     totalCount: 0,
@@ -21,6 +22,7 @@ export default ({
   },
   mutations: {
     setElements: set('elements'),
+    setSift: set('shifts'),
     setRecords: set('records'),
     setColumns: set('columns'),
     setTotalCount: set('totalCount'),
@@ -41,6 +43,19 @@ export default ({
         const defaultElements = elements
           .filter((elem) => elem.element.elementType === 'DEFAULT');
         commit('setElements', defaultElements);
+      }
+    },
+    getShift: async ({ commit, rootState, dispatch }) => {
+      const { activeSite } = rootState.user;
+      const elements = await dispatch(
+        'element/getElementsBySite',
+        activeSite,
+        { root: true },
+      );
+      if (elements && elements.length) {
+        const defaultElements = elements
+          .filter((elem) => elem.element.elementType === 'DEFAULT');
+        commit('setSift', defaultElements);
       }
     },
 
@@ -89,6 +104,7 @@ export default ({
 
     getRecords: async ({ dispatch, commit, state }, {
       elementName,
+      shift,
       tags,
       columns,
       dateFrom,
@@ -101,7 +117,7 @@ export default ({
       commit('setTotalCount', 0);
       commit('setColumns', columns);
       const { elements } = state;
-      const queryParam = `?datefrom=${dateFrom}&dateto=${dateTo}&pagenumber=${pageNumber}&pagesize=${pageSize}`;
+      const queryParam = `?query=shiftName=="${shift}"&datefrom=${dateFrom}&dateto=${dateTo}&pagenumber=${pageNumber}&pagesize=${pageSize}`;
       const data = await dispatch(
         'element/getRecordsByTags',
         {

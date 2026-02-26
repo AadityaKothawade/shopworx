@@ -46,8 +46,8 @@ export default {
       search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -62,8 +62,8 @@ export default {
           align: 'right',
         },
         {
-          text: 'PID DESCRIPTION',
-          value: 'partnumber',
+          text: 'Description',
+          value: 'partname',
           sortable: false,
         },
         {
@@ -77,8 +77,13 @@ export default {
           sortable: false,
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'PID',
+          value: 'partnumber',
+          sortable: false,
+        },
+        {
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],

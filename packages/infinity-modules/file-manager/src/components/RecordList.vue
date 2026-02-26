@@ -1,32 +1,18 @@
 <template>
-  <div>
-    <!-- <v-expansion-panels>
-      <v-expansion-panel
-        ripple
-        class="elevation-0"
-        expand
-        v-for="(record, key) in masterList"
-        :key="key"
-      >
-      </v-expansion-panel>
-    </v-expansion-panels> -->
-    <v-expansion-panels>
-      <v-expansion-panel
-        ripple
-        class="elevation-0"
-        expand
-        v-for="(rec, key) in masterList"
-        :key="key"
-      >
-        <v-expansion-panel-header>
-          {{key}}
-        </v-expansion-panel-header>
-        <v-expansion-panel-content>
-          <record :rec="rec" :title="key"></record>
-        </v-expansion-panel-content>
-      </v-expansion-panel>
-    </v-expansion-panels>
-  </div>
+  <v-expansion-panels>
+    <v-expansion-panel
+      class="elevation-0"
+      v-for="(rec, key) in machinewiseParts"
+      :key="key"
+    >
+      <v-expansion-panel-header>
+        {{ key }}
+      </v-expansion-panel-header>
+      <v-expansion-panel-content>
+        <record :list="rec" :title="key"></record>
+      </v-expansion-panel-content>
+    </v-expansion-panel>
+  </v-expansion-panels>
 </template>
 
 <script>
@@ -39,7 +25,7 @@ export default {
     Record,
   },
   computed: {
-    ...mapGetters('fileManager', ['masterList']),
+    ...mapGetters('fileManager', ['masterList', 'machinewiseParts']),
   },
 };
 </script>

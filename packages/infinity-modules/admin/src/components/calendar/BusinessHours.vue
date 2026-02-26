@@ -2,26 +2,41 @@
   <div>
     <portal to="settings-header">
       <span>
-        <v-btn
-          small
-          color="primary"
-          class="text-none"
-          :loading="saving"
-          @click="save"
-          :class="$vuetify.breakpoint.smAndDown ? '' : 'ml-4'"
-        >
-          {{ $t('admin.save') }}
-        </v-btn>
-        <v-btn
-          small
-          outlined
-          color="primary"
-          class="text-none ml-2"
-          @click="fetchRecords"
-        >
-          <v-icon small v-text="'mdi-refresh'" left></v-icon>
-          {{ $t('admin.refresh') }}
-        </v-btn>
+        <v-row>
+          <v-col cols="6">
+            <v-autocomplete
+              dense
+              :label="$t('admin.selectTimezone')"
+              v-model="selectedTimezone"
+              :items="timezoneList"
+              @change="getTimezoneOffset"
+            ></v-autocomplete>
+          </v-col>
+          <v-col cols="2">
+            <v-btn
+            small
+            color="primary"
+            class="text-none"
+            :loading="saving"
+            @click="save"
+            :class="$vuetify.breakpoint.smAndDown ? '' : 'ml-4'"
+          >
+            {{ $t('admin.save') }}
+          </v-btn>
+          </v-col>
+          <v-col cols="2">
+            <v-btn
+            small
+            outlined
+            color="primary"
+            class="text-none ml-2"
+            @click="fetchRecords"
+          >
+            <v-icon small v-text="'mdi-refresh'" left></v-icon>
+            {{ $t('admin.refresh') }}
+          </v-btn>
+          </v-col>
+        </v-row>
       </span>
     </portal>
     <v-progress-circular
@@ -176,6 +191,9 @@ export default {
   name: 'BusinessHours',
   data() {
     return {
+      timezoneList: Intl.supportedValuesOf('timeZone'),
+      selectedTimezone: null,
+      timezoneOffset: null,
       loading: false,
       saving: false,
       items: [{
@@ -208,10 +226,23 @@ export default {
   },
   created() {
     this.fetchRecords();
+    if (!this.selectedTimezone) {
+      this.selectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      this.getTimezoneOffset(this.selectedTimezone);
+    }
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('element', ['getRecords', 'upsertBulkRecords']),
+    getTimezoneOffset(timeZone = 'UTC', date = new Date()) {
+      const utcDate = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+      const tzDate = new Date(date.toLocaleString('en-US', { timeZone }));
+      const tzMins = (tzDate.getTime() - utcDate.getTime()) / 6e4;
+      const hours = Math.abs(Math.floor(tzMins / 60));
+      const minutes = Math.abs(tzMins % 60);
+      const sign = (tzMins >= 0) ? '+' : '-';
+      this.timezoneOffset = `GMT${sign}${`${hours}`.padStart(2, '0')}:${`${minutes}`.padStart(2, '0')}`;
+    },
     async fetchRecords() {
       this.loading = true;
       const records = await this.getRecords({
@@ -278,6 +309,7 @@ export default {
           sortindex: i,
           start,
           end: start + 3600000,
+          tz: this.timezoneOffset,
         });
       }
       const shifts = [];
@@ -290,6 +322,7 @@ export default {
           duration: record.duration,
           start,
           end: start + record.duration,
+          tz: this.timezoneOffset,
         });
       });
       hours = hours.map((hour) => {
@@ -323,6 +356,7 @@ export default {
           availabletimeinms: availabletime,
           breaktimeinms: breaktime,
           totaltimeinms: 3600000,
+          tz: this.timezoneOffset,
         };
       });
       const payload = {
@@ -371,6 +405,7 @@ export default {
         availabletimeinms: s.availabletime,
         breaktimeinms: s.breaktime,
         totaltimeinms: s.availabletime + s.breaktime,
+        tz: this.timezoneOffset,
       }));
       const payload = {
         elementName: 'shiftwiseavailabletime',
@@ -390,6 +425,7 @@ export default {
         sortindex: index + 1,
         shift: hour.type === 'shift' ? hour.name : hour.shift,
         duration: getDurationBetweenTime(hour.endtime, hour.starttime),
+        tz: this.timezoneOffset,
       }));
       if (this.isHourMissing()) {
         this.setAlert({

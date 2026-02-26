@@ -83,6 +83,49 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
+                <v-row v-if="isInjectionMolding">
+                  <v-col cols="12" sm="4" v-if="isShowColor">
+                    <validation-provider
+                      name="color"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.color')"
+                        :items="colorList"
+                        :error-messages="errors"
+                        :disabled="saving"
+                        item-text="colorname"
+                        item-value="colorname"
+                        v-model="selectedColor"
+                        :title="selectedColor ? selectedColor.colorname : ''"
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-content>
+                            <v-list-item-title v-text="item.colorname"></v-list-item-title>
+                          </v-list-item-content>
+                        </template>
+                      </v-autocomplete>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="remark"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.remark')"
+                        type="text"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="plan.remark"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                </v-row>
                 <div class="title mb-2">
                   {{ $t('planning.operationalParams') }}
                   <v-btn
@@ -407,13 +450,17 @@ export default {
       partMatrixList: [],
       familyParts: [],
       selectedFamilyParts: [],
+      colorList: [],
       plan: null,
+      selectedColor: null,
       selectedMachine: null,
       selectedEquipment: null,
     };
   },
   computed: {
-    ...mapState('productionPlanning', ['parts', 'partMatrix']),
+    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines']),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -457,7 +504,8 @@ export default {
       return this.savingAndExit || this.savingAndNew;
     },
     partList() {
-      return sortArray(this.parts, 'partname');
+      const sortedData = sortArray(this.parts, 'partname');
+      return sortedData;
     },
     machineList() {
       let list = [...this.partMatrixList];
@@ -510,6 +558,14 @@ export default {
       }
       return 0;
     },
+    isShowColor() {
+      let isColor = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
+    },
   },
   created() {
     this.initPlan();
@@ -520,11 +576,12 @@ export default {
       'fetchPartMatrix',
       'isFamilyMold',
       'getFamilyParts',
+      'getColors',
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
     ]),
-    initPlan() {
+    async initPlan() {
       this.plan = {
         assetid: 0,
         partname: '',
@@ -541,7 +598,10 @@ export default {
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        remark: '',
       };
+      const colorData = await this.getColors();
+      this.colorList = colorData;
     },
     clear() {
       this.initPlan();
@@ -549,6 +609,7 @@ export default {
       this.partMatrixList = [];
       this.familyParts = [];
       this.selectedFamilyParts = [];
+      this.selectedColor = null;
       this.selectedMachine = null;
       this.selectedEquipment = null;
       this.$nextTick(() => {
@@ -560,6 +621,9 @@ export default {
       if (this.selectedPart) {
         this.fetchingMatrix = true;
         this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
+        if (!this.isShowColor) {
+          this.selectedColor = this.selectedPart.color;
+        }
         this.fetchingMatrix = false;
       }
     },
@@ -577,6 +641,7 @@ export default {
           machinename,
           partname,
         } = this.selectedMatrix;
+        this.plan.cell = this.machines.find((e) => e.machinename === machinename).machinecell;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
         this.plan.machinename = machinename;
@@ -648,7 +713,7 @@ export default {
     async setSortIndex() {
       const lastPlan = await this.fetchLastPlan();
       if (lastPlan) {
-        this.plan.sortindex = lastPlan.sortindex + 100;
+        this.plan.sortindex = lastPlan.sortindex ? lastPlan.sortindex + 100 : 100;
       } else {
         this.plan.sortindex = 100;
       }
@@ -665,11 +730,17 @@ export default {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
         return acc;
       }, {});
+      const selectedMachineDetails = this.machines.filter((item) => {
+        const mc = item.machinename === this.selectedMachine;
+        return mc;
+      });
       let payload = [{
         ...partMatrix,
         ...this.plan,
+        color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
+        eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
       // eslint-disable-next-line
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];

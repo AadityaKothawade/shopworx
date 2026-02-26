@@ -30,7 +30,7 @@ class AuthService {
     const id = setTimeout(() => {
       source.cancel('timeout');
     }, 3000);
-    return axios
+    return this.request
       .get('/server/servertime', {
         headers: {
           sessionId,

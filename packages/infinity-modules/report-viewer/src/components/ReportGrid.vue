@@ -42,7 +42,12 @@ import 'ag-grid-community/dist/styles/ag-theme-balham.css';
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
 // eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
-import { mapState, mapMutations, mapGetters } from 'vuex';
+import {
+  mapState,
+  mapMutations,
+  mapGetters,
+  mapActions,
+} from 'vuex';
 
 export default {
   name: 'ReportGrid',
@@ -61,6 +66,8 @@ export default {
       rowGroupPanelShow: null,
       chartThemes: null,
       customChartThemes: null,
+      timeout: null,
+      onThemeChangeColor: '#080707',
     };
   },
   created() {
@@ -78,36 +85,19 @@ export default {
     };
   },
   beforeMount() {
-    this.customChartThemes = {
-      shopworxTheme: {
-        baseTheme: 'ag-pastel',
-        palette: {
-          fills: [
-            '#354493',
-            '#21C77C',
-            '#2A2F36',
-            '#01C1E2',
-            '#0172CA',
-            '#5C68A8',
-            '#4CD195',
-            '#3E4249',
-          ],
-          strokes: ['black'],
-        },
-      },
-    };
-    this.chartThemes = [
-      'shopworxTheme',
-      'ag-default',
-      'ag-material',
-      'ag-pastel',
-      'ag-vivid',
-      'ag-solar',
-    ];
+    if (this.isDark) {
+      this.onThemeChangeColor = '#fff';
+    } else {
+      this.onThemeChangeColor = '#080707';
+    }
+    this.initChartThemes();
   },
   mounted() {
     this.gridApi = this.gridOptions.api;
     this.gridColumnApi = this.gridOptions.columnApi;
+  },
+  beforeDestroy() {
+    clearTimeout(this.timeout);
   },
   computed: {
     ...mapState('helper', ['isDark']),
@@ -134,11 +124,28 @@ export default {
       if (val && val.reportData) {
         this.rowData = val.reportData;
         this.visualizeData();
+        this.timeout = setTimeout(() => {
+          this.visualizeData();
+        }, 200);
       }
+    },
+    isDark: {
+      handler(val) {
+        if (val) {
+          this.onThemeChangeColor = '#fff';
+          this.initChartThemes();
+          this.executeReport();
+        } else {
+          this.onThemeChangeColor = '#080707';
+          this.initChartThemes();
+          this.executeReport();
+        }
+      },
     },
   },
   methods: {
     ...mapMutations('reports', ['setGridState', 'setIsPDFVisible']),
+    ...mapActions('reports', ['executeReport']),
     getHeaderName(col) {
       switch (this.$i18n.locale) {
         case 'zhHans':
@@ -237,9 +244,14 @@ export default {
     },
     onStateChange() {
       this.togglePDF();
+      const filterState = this.gridApi.getFilterModel();
+      if (Object.keys(filterState).length === 0) {
+        this.executeReport();
+      } else {
+        this.visualizeData();
+      }
       const colState = this.gridColumnApi.getColumnState();
       const groupState = this.gridColumnApi.getColumnGroupState();
-      const filterState = this.gridApi.getFilterModel();
       const isPivotMode = this.gridColumnApi.isPivotMode();
       const state = {
         colState,
@@ -284,6 +296,45 @@ export default {
         fileName: `${this.reportTitle}_${this.aggType}-${new Date().toLocaleString()}`,
       };
       this.gridApi.exportDataAsExcel(params);
+    },
+    initChartThemes() {
+      this.customChartThemes = {
+        shopworxTheme: {
+          baseTheme: 'ag-pastel',
+          palette: {
+            fills: [
+              '#354493',
+              '#21C77C',
+              '#2A2F36',
+              '#01C1E2',
+              '#0172CA',
+              '#5C68A8',
+              '#4CD195',
+              '#3E4249',
+            ],
+            strokes: ['black'],
+          },
+          overrides: {
+            common: {
+              legend: {
+                item: {
+                  label: {
+                    color: this.onThemeChangeColor,
+                  },
+                },
+              },
+            },
+          },
+        },
+      };
+      this.chartThemes = [
+        'shopworxTheme',
+        'ag-default',
+        'ag-material',
+        'ag-pastel',
+        'ag-vivid',
+        'ag-solar',
+      ];
     },
   },
 };

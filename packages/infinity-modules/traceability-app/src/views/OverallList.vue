@@ -143,7 +143,8 @@ export default {
       'partStatusList',
       'componentData',
       'trecibilityState',
-      'parametersList']),
+      'parametersList',
+      'searchOkParts']),
     currentLocale: {
       get() {
         return this.$i18n.locale;
@@ -224,6 +225,7 @@ export default {
       const now = day.setHours(splitTime);
       const toDate = new Date().getTime();
       await this.getComponentList(`?query=sublineid=="${firstSubline}"&datefrom=${now}&dateto=${toDate}&pagenumber=1&pagesize=20`);
+      await this.getComponentList(`?query=sublineid=="${firstSubline}"&datefrom=${now}&dateto=${toDate}&pagenumber=1&pagesize=20`);
       this.gridApi = this.gridOptions.api;
       this.gridApi.expandAll();
     },
@@ -279,6 +281,19 @@ export default {
         param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
         param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
         cFlag = 1;
+      }
+      if (this.trecibilityState.selectedSubLine) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
+        cFlag = 2;
+      }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'qualitystatus==1';
       }
       if (this.trecibilityState.selectedSubLine) {
         if (param !== '?query=') {

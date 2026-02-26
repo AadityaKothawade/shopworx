@@ -1,0 +1,14 @@
+{
+  "doverProductivityMetricsDashboard": {
+    "title": "Productivity Metrics Dashboard",
+    "manpowerMTD": "Manpower Trend -MTD",
+    "productPerPersonDispenser": "Product per Person (Dispenser) - MTD",
+    "productPerPersonMeter": "Product per Person (Meter) - MTD",
+    "shortageMTD": "Shortages Observations - MTD",
+    "shortageYTD": "Shortages Observations - YTD",
+    "availabilityMTD": "OEE ( Availability ) MTD",
+    "qualityMTD": "OEE ( Quality ) MTD",
+    "oeeMTD": "OEE - MTD",
+    "oeeYTD": "OEE - YTD"
+  }
+}

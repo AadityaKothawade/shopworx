@@ -26,6 +26,8 @@
                   :disabled="loading || submitted"
                   :rules="batchRules"
                   hide-details="auto"
+                  autofocus
+                  tabindex="1"
                 ></v-text-field>
               </v-col>
               <v-col cols="2" class="my-auto">
@@ -43,6 +45,7 @@
                   :disabled="loading || submitted"
                   :rules="lotRules"
                   hide-details="auto"
+                  tabindex="2"
                 ></v-text-field>
               </v-col>
               <v-col cols="2" class="my-auto">
@@ -60,6 +63,7 @@
                   single-line
                   :rules="selectedPlan.shoulderstriprequired ? stripRules: []"
                   hide-details="auto"
+                  tabindex="3"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -119,6 +123,8 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="4"
+                  ref="serialNumber"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -157,6 +163,8 @@
                   :disabled="loading || submitted"
                   :rules="weightRules"
                   hide-details="auto"
+                  tabindex="5"
+                  @keyup.enter="handleSubmit"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -398,12 +406,20 @@ export default {
     this.cycletime.batchnumber = lastCycle?.batchnumber || '';
     this.cycletime.lotnumber = lastCycle?.lotnumber || '';
     this.cycletime.shoulderstrip = lastCycle?.shoulderstrip || '';
-    const { date } = this.businessTime;
-    const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
-    this.yy = formatDate(new Date(today), 'yy');
-    this.ddd = dayOfYear(new Date(today));
-    this.ddd = this.ddd.toString().padStart(3, '0');
-    this.factoryCode = this.siteName;
+    if (this.serialNo) {
+      const metalstrip = this.serialNo;
+      this.yy = metalstrip.substring(0, 2);
+      this.ddd = metalstrip.substring(2, 5);
+      this.factoryCode = metalstrip.substring(5, 6);
+      this.serialNumber = metalstrip.substring(6, 10);
+    } else {
+      const { date } = this.businessTime;
+      const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+      this.yy = formatDate(new Date(today), 'yy');
+      this.ddd = dayOfYear(new Date(today));
+      this.ddd = this.ddd.toString().padStart(3, '0');
+      this.factoryCode = this.siteName;
+    }
   },
   beforeDestroy() {
     this.alert = {
@@ -420,6 +436,9 @@ export default {
     ...mapState('treadRolling', ['selectedPlan']),
     id() {
       return this.$route.params.id;
+    },
+    serialNo() {
+      return this.$route.params.serialno;
     },
     disableClearBtn() {
       return (!this.serialNumber
@@ -462,7 +481,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchPart', 'updatePart', 'fetchLastCycle']),
+    ...mapActions('treadRolling', ['updateCycle', 'fetchMetalStripRecords', 'fetchFromMissingStripNumber', 'fetchPart', 'updateGTInventory', 'fetchLastCycle', 'updatePlan']),
     roundOff(val) {
       if (val) {
         return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -482,13 +501,21 @@ export default {
         const inflationRecord = records.find((r) => r.assetid === 7 && r.cyclestatus === 'inProgress');
         const isInflationRecord = !!inflationRecord;
         const isCarcassRecord = records.filter((r) => r.assetid === 6).length === 1;
-        this.isValidStrip = isInflationRecord && isCarcassRecord;
+        if (isInflationRecord && isCarcassRecord) {
+          this.isValidStrip = isInflationRecord && isCarcassRecord;
+        } else if (isInflationRecord) {
+          this.isValidStrip = isInflationRecord;
+        } else {
+          this.isValidStrip = false;
+        }
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           // eslint-disable-next-line
-          this.cycletimeId = inflationRecord._id;
-          this.cycletime.carcassweight = inflationRecord.carcassweight;
-          this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
+          if (inflationRecord) {
+            this.cycletimeId = inflationRecord._id;
+            this.cycletime.carcassweight = inflationRecord.carcassweight;
+            this.cycletime.acttrweight = this.cycletime.actgtweight - this.cycletime.carcassweight;
+          }
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
@@ -550,6 +577,7 @@ export default {
       this.cycletime.shoulderstrip = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
+        this.$refs.serialNumber.focus();
       });
     },
     async startNewCycle() {
@@ -565,6 +593,12 @@ export default {
           icon: 'mdi-check-circle-outline',
         };
         this.clear();
+      }
+    },
+    handleSubmit() {
+      const cond = !this.isValid || this.submitted || !this.isValidStrip;
+      if (!cond) {
+        this.submit();
       }
     },
     async submit() {
@@ -586,12 +620,19 @@ export default {
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           // get part and update part
+          this.part = await this.fetchPart(this.cycletime.partnumber);
           const inventory = this.part.gtinventory || 0;
-          await this.updatePart({
+          await this.updateGTInventory({
             // eslint-disable-next-line no-underscore-dangle
-            id: this.part._id,
+            gtcode: this.part.gtcode,
             payload: {
               gtinventory: inventory + 1,
+            },
+          });
+          await this.updatePlan({
+            id: this.selectedPlan._id,
+            payload: {
+              requestedtime: 0,
             },
           });
           this.alert = {
@@ -612,6 +653,7 @@ export default {
         }
       }
       this.loading = false;
+      this.startNewCycle();
     },
   },
   watch: {

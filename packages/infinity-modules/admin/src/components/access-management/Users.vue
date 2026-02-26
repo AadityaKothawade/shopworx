@@ -2,6 +2,7 @@
   <div>
     <portal to="settings-header">
       <span class="d-flex align-center">
+        <add-users @added="onAdded" />
         <invite-users @invited="onInvited" />
         <v-btn
           small
@@ -113,12 +114,14 @@
 <script>
 import { mapMutations, mapActions, mapState } from 'vuex';
 import InviteUsers from './InviteUsers.vue';
+import AddUsers from './AddUsers.vue';
 import DeleteUser from './DeleteUser.vue';
 
 export default {
   name: 'Users',
   components: {
     InviteUsers,
+    AddUsers,
     DeleteUser,
   },
   data() {
@@ -231,6 +234,9 @@ export default {
       this.loading = false;
     },
     async onInvited() {
+      await this.fetchUsers();
+    },
+    async onAdded() {
       await this.fetchUsers();
     },
     async resendInvite(user, index) {

@@ -5,7 +5,7 @@
         <v-select
           :items="hourList"
           item-text="key"
-          label="Hour"
+          :label="$t('machineManpower.hour')"
           outlined
           dense
           return-object
@@ -21,7 +21,7 @@
           dense
           :disabled="loading || saving"
           v-model.number="count"
-          label="Manpower count"
+          :label="$t('machineManpower.manpowerCount')"
           autocomplete="off"
           hide-details="auto"
         ></v-text-field>
@@ -35,7 +35,7 @@
           class="text-none"
           @click="saveManpower"
         >
-          Submit
+          {{ $t('machineManpower.submit') }}
         </v-btn>
       </v-col>
     </v-row>
@@ -117,6 +117,7 @@ export default {
             sortindex: i,
             hourrange: h.key,
             machinename: this.machine,
+            linename: targetManpower.linename || '-',
             targetmanpower: targetManpower.targetmanpower,
             timestamp: h.timestamp,
             manpower: i < index ? 0 : this.count,

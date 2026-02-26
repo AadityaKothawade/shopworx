@@ -95,6 +95,10 @@ class ElementService {
     return this.request.put(`/server/elements/${elementName}/records${queryParam}`, payload);
   }
 
+  updateMultipleRecords(elementName, payload) {
+    return this.request.put(`/server/elements/${elementName}/updatemultiplerecords`, payload);
+  }
+
   updateElementStatusById(id, payload) {
     return this.request.put(`/server/elements/schema/${id}`, payload);
   }
@@ -109,6 +113,10 @@ class ElementService {
 
   postSocket(functionName, payload) {
     return this.request.post(`/socket.io/linemes/${functionName}`, payload);
+  }
+
+  postSAP(payload) {
+    return this.request.post(`/sappush`, payload);
   }
 
   upsertElementRecordsByQuery(elementName, data, query) {
