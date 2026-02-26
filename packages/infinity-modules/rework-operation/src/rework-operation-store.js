@@ -426,5 +426,49 @@ export default ({
       );
       return deleteBomdetail;
     },
+    getElement: async ({ dispatch }, { elementname, query }) => {
+      const list = await dispatch(
+        'element/getRecords',
+        { elementName: elementname, query },
+        { root: true },
+      );
+      if (list) {
+        return list;
+      }
+      return [];
+    },
+    postElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postRecord',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    postBulkElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postBulkRecords',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    deleteElement: async ({ dispatch }, { elementname, id }) => {
+      const result = await dispatch(
+        'element/deleteRecordById',
+        { elementName: elementname, id },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
   },
 });

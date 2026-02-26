@@ -34,7 +34,6 @@
     "SELECT_RECIPE_FIRST": "Please select the Recipe first.",
     "MAINID_EMPTY": "Please Enter MainId First.",
     "MAINID_NOT_PRESENT": "MainId doesn't Exists.",
-    "MAINID_NOT_PRESENT_IN_REWORK": "MainId doesn't exists in reworklist",
     "EITHER_DATE_EMPTY": "Either one of {from Date} OR {to Date} is empty!",
     "SELECT_DATE": "Please Select Date.",
     "NO_SUMMARY": "No NG-Code found for this Mainid!",
@@ -88,6 +87,7 @@
   "batchreowrk": {
     "batchreowrk": "批次返工",
     "roadmaplist": "路线列表",
+    "orderlist": "订单列表",
     "descriptions": "描述",
     "resetbtn": "重置",
     "confirmbtn": "确认",
@@ -108,9 +108,15 @@
     "norunningorderalert": "没有正在运行订单!",
     "table": {
       "roadmap": {
-        "id": "路线 Id",
         "name": "路线名称",
-        "roadmaptype": "路线类型"
+        "roadmaptype": "路线类型",
+        "reworkdescription": "返工描述"
+      },
+      "order": {
+        "ordername": "订单名称",
+        "customername": "客户名称",
+        "productname": "产品名称",
+        "orderstatus": "订单状态"
       },
       "ngcode": "NG 代码",
       "ngdescription": "NG 描述",
