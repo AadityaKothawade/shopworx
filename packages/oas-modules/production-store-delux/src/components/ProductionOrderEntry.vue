@@ -212,7 +212,10 @@
     <v-card class="mt-1">
       <v-card-text>
         <v-row>
-          <v-col cols="2">
+          <v-col cols="2" >
+            <status-filter @setPlanslist="getPlansList"/>
+          </v-col>
+          <v-col cols="2" style="margin-top: 1%;">
             <date-range-picker @setPlanslist="getPlansList"/>
           </v-col>
         </v-row>
@@ -230,11 +233,12 @@
           :item-class="itemRowBackground"
         >
           <!-- eslint-disable-next-line -->
-          <template #item.actions="{ index }">
+          <template #item.actions="{ item, index }">
             <v-btn
               small
               class="primary"
               @click="selectRow(index)"
+              :disabled="item.isDisabled"
             >
               <v-icon left small>mdi-plus</v-icon>
               {{ $t('productionstore.release') }}
@@ -435,6 +439,18 @@
               </div>
             </td>
           </tr>
+          <tr>
+            <td style="width: 300px;">
+              <div class="custom-font-size">
+                {{ $t('productionstore.nextStage') }}
+              </div>
+            </td>
+            <td style="width: 300px; margin-left: 20px;">
+              <div class="custom-font-size">
+                {{ item.nextstage }}
+              </div>
+            </td>
+          </tr>
         </table>
       </div>
       </div>
@@ -448,6 +464,7 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import ShowQuantityModal from '../components/ShowQuantityModal.vue';
 import DateRangePicker from '../components/DateRangePicker.vue';
+import StatusFilter from '../components/StatusFilter.vue';
 
 export default {
   name: 'ProductionOrderEntry',
@@ -495,6 +512,12 @@ export default {
           width: '15%',
         },
         {
+          text: 'Reservation Date',
+          value: 'reservationdate',
+          sortable: false,
+          width: '15%',
+        },
+        {
           text: 'Batch No',
           value: 'batchnumber',
           sortable: false,
@@ -514,7 +537,7 @@ export default {
         },
         {
           text: 'Material Description',
-          value: 'materialdescription',
+          value: 'standarddescription',
           sortable: false,
           width: '15%',
         },
@@ -605,6 +628,7 @@ export default {
   components: {
     ShowQuantityModal,
     DateRangePicker,
+    StatusFilter,
   },
   async created() {
     const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
@@ -615,7 +639,9 @@ export default {
       const machinData = await this.fetchNextMachine((sequence + 1));
       this.nextMachines = machinData;
       if (this.plans && this.plans.length) {
-        this.sapproductionorderdata = this.plans;
+        const getUpdatedData = this.getFilteredData(this.plans);
+        const getStatusData = this.getStatusFilteredRecords(getUpdatedData);
+        this.sapproductionorderdata = getStatusData;
       }
       this.fetching = false;
     }
@@ -634,7 +660,7 @@ export default {
     ...mapGetters('user', ['siteName']),
     ...mapState('helper', ['serverTime', 'selectedOperator']),
     ...mapState('calendar', ['businessTime']),
-    ...mapState('productionstore', ['plans', 'machineDetails']),
+    ...mapState('productionstore', ['plans', 'machineDetails', 'filters']),
     id() {
       return this.$route.params.id;
     },
@@ -646,21 +672,77 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine']),
+    ...mapActions('productionstore', ['createProductionOrder', 'updateSapRecord', 'fetchPlans', 'fetchMachine', 'fetchNextMachine', 'fetchLatestAssemblyRecord', 'fetchLastPlanByIndex', 'fetchAssemblyRecordbyPO']),
     getPlansList() {
       this.sapproductionorderdata = this.plans;
     },
+    getStatusFilteredRecords(records) {
+      const filteredRecords = [];
+      if (this.filters && Object.keys(this.filters).length) {
+        const { value } = this.filters;
+        records.forEach((ele) => {
+          value.forEach((element) => {
+            if (ele.planstatus === element) {
+              filteredRecords.push(ele);
+            }
+          });
+        });
+      }
+      return filteredRecords;
+    },
+    getFilteredData(arrayData) {
+      const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
+        const productionOrderNo = obj.productionorderno;
+        const materialNo = obj.materialnumber;
+        const key = `${productionOrderNo}_${materialNo}`;
+        if (!acc[key]) {
+          acc[key] = [];
+        }
+        acc[key].push(obj);
+        return acc;
+      }, {});
+      Object.values(groupedByProductionOrder).forEach((items) => {
+        const minReservationDate = Math.min(
+          ...items
+            .filter((item) => item.planstatus !== 'complete')
+            .map((item) => parseInt(item.reservationdate, 10)),
+        );
+        items.forEach((item) => {
+          const isComplete = item.planstatus === 'complete';
+          const isNotEarliest = parseInt(item.reservationdate, 10) !== minReservationDate;
+          item.isDisabled = isComplete || isNotEarliest;
+        });
+      });
+      return arrayData;
+    },
     async onQuantitySelected(binsValues) {
       this.loading = true;
+      await this.getServerTime();
       if (this.productionorder && this.noofbins) {
-        const formattedToday = new Date().getTime();
+        const formattedToday = new Date(this.serverTime).getTime();
         const listOfBarcodes = [];
         const payload = [];
         const listOfBarcodeData = [];
         let issueQuantity = 0;
-        let balancedQuantity = parseInt(this.selectedProductionOrder.balancequantity
-          !== undefined ? this.selectedProductionOrder.balancequantity
-          : this.selectedProductionOrder.requirementquantity, 10);
+        let sortIndex = 0;
+        let balancedQuantity = parseFloat(this.selectedProductionOrder.balancequantity
+          !== undefined ? parseFloat(this.selectedProductionOrder.balancequantity)
+          : parseFloat(this.selectedProductionOrder.requirementquantity), 10);
+        const findLastPlanIndex = await this.fetchLastPlanByIndex();
+        const findAssemblyRecords = await this.fetchAssemblyRecordbyPO(
+          this.selectedProductionOrder.productionorderno,
+        );
+        // console.log('findAssemblyRecords', findAssemblyRecords);
+        // console.log('findLastPlanIndex', findLastPlanIndex);
+        if (findAssemblyRecords && Object.keys(findAssemblyRecords).length) {
+          sortIndex = findAssemblyRecords.sortindex !== undefined || null
+            ? parseInt(findAssemblyRecords.sortindex, 10) : 1;
+        } else if (findLastPlanIndex && Object.keys(findLastPlanIndex).length) {
+          sortIndex = findLastPlanIndex.sortindex !== undefined || null
+            ? parseInt(findLastPlanIndex.sortindex, 10) + 1 : 1;
+        } else {
+          sortIndex = 1;
+        }
         // eslint-disable-next-line
         for (let i = 0; i <= binsValues.length; i++) {
           const element = binsValues[i];
@@ -668,8 +750,8 @@ export default {
             const startNumber = i === 0 ? i + 1 : i + 1;
             const threeDigitNumber = startNumber.toString().padStart(3, '0');
             const barcode = `${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
-            issueQuantity += parseInt(element.materialIssuedQuantity, 10);
-            balancedQuantity -= parseInt(element.materialIssuedQuantity, 10);
+            issueQuantity += parseFloat(element.materialIssuedQuantity, 10);
+            balancedQuantity -= parseFloat(element.materialIssuedQuantity, 10);
             if (this.selectedProductionOrder.assemblyfor) {
               const mateDesc = this.selectedProductionOrder.materialdescription;
               const uniqueCode = (mateDesc.substring(0, 2)).toUpperCase();
@@ -683,15 +765,16 @@ export default {
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                producedquantity: parseFloat(element.materialIssuedQuantity, 10),
                 stagename: this.machineDetails.machinename,
                 linename: this.machineDetails.linename,
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
-                materialdescription: this.selectedProductionOrder.materialdescription,
+                materialdescription: this.selectedProductionOrder.standarddescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
                 operatorname: this.selectedOperator.operatorname,
+                nextstage: 'Assembly',
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -704,16 +787,18 @@ export default {
                 batchnumber: this.selectedProductionOrder.batchnumber,
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
+                fgdescription: this.selectedProductionOrder.fgdescription,
                 fgquantity: this.selectedProductionOrder.fgquantity,
                 producedfgquantity: 0,
                 rejectedfgquantity: 0,
-                balancefgquantity: parseInt(this.selectedProductionOrder.fgquantity, 10),
+                balancefgquantity: parseFloat(this.selectedProductionOrder.fgquantity, 10),
                 batchtype: this.selectedProductionOrder.ordertype,
-                balancequantity: parseInt(element.materialIssuedQuantity, 10),
+                balancequantity: parseFloat(element.materialIssuedQuantity, 10),
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
                 materialdescription: this.selectedProductionOrder.materialdescription,
-                materialreceived: parseInt(element.materialIssuedQuantity, 10),
+                standarddescription: this.selectedProductionOrder.standarddescription,
+                materialreceived: parseFloat(element.materialIssuedQuantity, 10),
                 planstatus: 'notStarted',
                 startTime: 0,
                 endTime: 0,
@@ -729,6 +814,7 @@ export default {
                 counter: this.selectedProductionOrder.counter,
                 activitynumber: this.selectedProductionOrder.activitynumber,
                 uom: this.selectedProductionOrder.uom,
+                sortindex: sortIndex,
               });
             } else {
               listOfBarcodes.push(barcode);
@@ -741,14 +827,15 @@ export default {
                 requirementquantity: this.selectedProductionOrder.requirementquantity,
                 fgcode: this.selectedProductionOrder.fgcode,
                 fgquantity: this.selectedProductionOrder.fgquantity,
-                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                producedquantity: parseFloat(element.materialIssuedQuantity, 10),
                 stagename: this.machineDetails.machinename,
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
                 scheduleddate: this.selectedProductionOrder.scheduleddate,
-                materialdescription: this.selectedProductionOrder.materialdescription,
+                materialdescription: this.selectedProductionOrder.standarddescription,
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 binnumber: startNumber,
                 operatorname: this.selectedOperator.operatorname,
+                nextstage: this.nextMachines.machinename,
               });
               payload.push({
                 linename: this.machineDetails.linename,
@@ -756,6 +843,7 @@ export default {
                 sequence: this.nextMachines.sequence,
                 materialnumber: this.selectedProductionOrder.materialnumber,
                 materialdescription: this.selectedProductionOrder.materialdescription,
+                standarddescription: this.selectedProductionOrder.standarddescription,
                 plant: this.selectedProductionOrder.plant === null || undefined ? 0
                   : this.selectedProductionOrder.plant,
                 reservationnumber: this.selectedProductionOrder.reservationnumber,
@@ -765,20 +853,21 @@ export default {
                 storagelocation: this.selectedProductionOrder.storagelocation,
                 productionorderno: this.selectedProductionOrder.productionorderno,
                 fgcode: this.selectedProductionOrder.fgcode,
+                fgdescription: this.selectedProductionOrder.fgdescription,
                 fgquantity: this.selectedProductionOrder.fgquantity,
                 producedfgquantity: 0,
                 rejectedfgquantity: 0,
-                balancefgquantity: parseInt(this.selectedProductionOrder.fgquantity, 10),
+                balancefgquantity: parseFloat(this.selectedProductionOrder.fgquantity, 10),
                 batchtype: this.selectedProductionOrder.ordertype,
-                materialrecieved: parseInt(element.materialIssuedQuantity, 10),
-                producedquantity: parseInt(element.materialIssuedQuantity, 10),
+                materialrecieved: parseFloat(element.materialIssuedQuantity, 10),
+                producedquantity: parseFloat(element.materialIssuedQuantity, 10),
                 rejectedquantity: 0,
                 starttime: 0,
                 endtime: 0,
                 binbarcode: barcode,
                 semifinishedbarcode: barcode,
                 planstatus: 'notStarted',
-                balancequantity: parseInt(element.materialIssuedQuantity, 10),
+                balancequantity: parseFloat(element.materialIssuedQuantity, 10),
                 assetid: 10,
                 bomquantity: this.selectedProductionOrder.bomquantity,
                 operatorname: this.selectedOperator.operatorname,
@@ -786,6 +875,7 @@ export default {
                 counter: this.selectedProductionOrder.counter,
                 activitynumber: this.selectedProductionOrder.activitynumber,
                 uom: this.selectedProductionOrder.uom,
+                sortindex: sortIndex,
               });
             }
           }
@@ -804,8 +894,8 @@ export default {
         }
         const binquantity = parseInt(this.selectedProductionOrder.totalbins, 10)
           + binsValues.length;
-        const totalQuantity = parseInt(this.selectedProductionOrder.totaldispatchedquantity, 10)
-          + issueQuantity;
+        const totalQuantity = parseFloat(this.selectedProductionOrder.totaldispatchedquantity, 10)
+          + parseFloat(issueQuantity);
         const updatePayload = {
           id: this.selectedProductionOrder._id,
           payload: {
@@ -816,6 +906,10 @@ export default {
           },
         };
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
+        // console.log('payload', payload);
+        // console.log('time', time);
+        // console.log('updatePayload', updatePayload);
+        // console.log('listOfBarcodeData', listOfBarcodeData);
         if (payload && updatePayload && listOfBarcodeData) {
           const elementName = 'production';
           const result = await this.createProductionOrder({ payload, elementName });
@@ -825,7 +919,8 @@ export default {
             if (updateResult) {
               await this.fetchPlans();
               if (this.plans && this.plans.length) {
-                this.sapproductionorderdata = this.plans;
+                const getUpdatedData = this.getFilteredData(this.plans);
+                this.sapproductionorderdata = getUpdatedData;
               }
               this.alert = {
                 show: true,
@@ -901,10 +996,12 @@ export default {
     },
     validatePOno() {
       if (this.productionorder !== '') {
+        const getUpdatedData = this.getFilteredData(this.plans);
         // eslint-disable-next-line
-        this.sapproductionorderdata = this.plans.filter((obj) => obj.productionorderno.includes(this.productionorder));
+        this.sapproductionorderdata = getUpdatedData.filter((obj) => obj.productionorderno.includes(this.productionorder));
       } else {
-        this.sapproductionorderdata = this.plans;
+        const getUpdatedData = this.getFilteredData(this.plans);
+        this.sapproductionorderdata = getUpdatedData;
         this.selectedProductionOrder = {};
       }
     },

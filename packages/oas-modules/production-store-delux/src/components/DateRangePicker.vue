@@ -66,15 +66,40 @@ export default {
     this.dates = this.dateRange;
   },
   computed: {
-    ...mapState('productionstore', ['dateRange']),
+    ...mapState('productionstore', ['dateRange', 'plans', 'filters']),
     ...mapGetters('helper', ['locale']),
     dateRangeText() {
       return this.dates.join(` ${this.$t('to')} `);
     },
   },
   methods: {
-    ...mapMutations('productionstore', ['setDateRange']),
+    ...mapMutations('productionstore', ['setDateRange', 'setPlans']),
     ...mapActions('productionstore', ['fetchPlans']),
+    getFilteredData(arrayData) {
+      const groupedByProductionOrder = arrayData.reduce((acc, obj) => {
+        const productionOrderNo = obj.productionorderno;
+        const materialNo = obj.materialnumber;
+        const key = `${productionOrderNo}_${materialNo}`;
+        if (!acc[key]) {
+          acc[key] = [];
+        }
+        acc[key].push(obj);
+        return acc;
+      }, {});
+      Object.values(groupedByProductionOrder).forEach((items) => {
+        const minReservationDate = Math.min(
+          ...items
+            .filter((item) => item.planstatus !== 'complete')
+            .map((item) => parseInt(item.reservationdate, 10)),
+        );
+        items.forEach((item) => {
+          const isComplete = item.planstatus === 'complete';
+          const isNotEarliest = parseInt(item.reservationdate, 10) !== minReservationDate;
+          item.isDisabled = isComplete || isNotEarliest;
+        });
+      });
+      return arrayData;
+    },
     async saveDateRange() {
       if (this.dates && this.dates.length === 2) {
         let [start, end] = this.dates;
@@ -88,6 +113,21 @@ export default {
         const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
         if (machineDetails.machinename === 'Store') {
           await this.fetchPlans();
+          const filteredRecords = [];
+          if (this.plans && this.plans.length) {
+            const getUpdatedData = this.getFilteredData(this.plans);
+            if (this.filters && Object.keys(this.filters).length) {
+              const { value } = this.filters;
+              getUpdatedData.forEach((ele) => {
+                value.forEach((element) => {
+                  if (ele.planstatus === element) {
+                    filteredRecords.push(ele);
+                  }
+                });
+              });
+              this.setPlans(filteredRecords);
+            }
+          }
           this.$emit('setPlanslist');
         }
       }

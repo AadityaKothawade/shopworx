@@ -154,7 +154,9 @@
                         </v-col>
                         <v-col col="6">
                           <v-chip small label class="float-left transparent" style="font-size:18px">
-                            {{ selectedProductionOrder.materialdescription }}
+                            {{ selectedProductionOrder.standarddescription !== undefined || null
+                              || '' ? selectedProductionOrder.standarddescription
+                              : selectedProductionOrder.materialdescription}}
                           </v-chip>
                         </v-col>
                       </v-row>
@@ -405,6 +407,18 @@
             <tr>
               <td style="width: 300px;">
                 <div class="custom-font-size">
+                  {{ $t('nextStage') }}
+                </div>
+              </td>
+              <td style="width: 300px; margin-left: 20px;">
+                <div class="custom-font-size">
+                  {{ item.nextstage }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 300px;">
+                <div class="custom-font-size">
                   {{ $t('currentdate') }}
                 </div>
               </td>
@@ -586,10 +600,12 @@ export default {
     ) {
       if (this.previousGrindingRecord && Object.keys(this.previousGrindingRecord).length) {
         this.loading = true;
+        await this.getServerTime();
         const currentyear = new Date(this.serverTime).getFullYear();
         const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
           ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
         const currentdate = new Date(this.serverTime).getDate();
+        const formattedToday = new Date(this.serverTime).getTime();
         if (this.previousGrindingRecord.isrejectionentered === false) {
           let rejectionAdded = false;
           const findDataIndex = selectedRejectionList.findIndex((obj) => obj.rejectionQuantity === ''
@@ -620,7 +636,7 @@ export default {
                   fgcode: this.previousGrindingRecord.fgcode,
                   batchtype: this.previousGrindingRecord.batchtype,
                   fgquantity: this.previousGrindingRecord.fgquantity,
-                  rejectedquantity: parseInt(element.rejectionQuantity, 10),
+                  rejectedquantity: parseFloat(element.rejectionQuantity),
                   reasonname: element.selectedReason.reasonname,
                   reasoncode: element.selectedReason.reasoncode,
                   operatorname: this.selectedOperator.operatorname,
@@ -636,7 +652,7 @@ export default {
                   fromstoragelocation: this.previousGrindingRecord.storagelocation,
                   frombatch: this.previousGrindingRecord.batchnumber,
                   movementtype: '311',
-                  quantity: parseInt(element.rejectionQuantity, 10),
+                  quantity: parseFloat(element.rejectionQuantity),
                   tomaterial: this.previousGrindingRecord.materialnumber,
                   toplant: this.previousGrindingRecord.plant === null || undefined ? 0
                     : this.previousGrindingRecord.plant,
@@ -674,9 +690,9 @@ export default {
           const listOfBarcodeData = [];
           if (generatebarcode) {
             if (this.previousGrindingRecord.semifinishedbarcode.indexOf('2') === 0) {
-              semiFinishedBarcode = `${barcodeprefix}${this.previousGrindingRecord.semifinishedbarcode.split('_')[0]}_${producedQuantity}`;
+              semiFinishedBarcode = `${barcodeprefix}${formattedToday}_${producedQuantity}`;
             } else {
-              semiFinishedBarcode = `${barcodeprefix}${(this.previousGrindingRecord.semifinishedbarcode.substring(2)).split('_')[0]}_${producedQuantity}`;
+              semiFinishedBarcode = `${barcodeprefix}${formattedToday}_${producedQuantity}`;
             }
             listOfBarcodeData.push({
               linename: this.machineDetails.linename,
@@ -687,11 +703,11 @@ export default {
               requirementquantity: this.previousGrindingRecord.requirementquantity,
               fgcode: this.previousGrindingRecord.fgcode,
               fgquantity: this.previousGrindingRecord.fgquantity,
-              producedquantity: parseInt(producedQuantity, 10),
+              producedquantity: parseFloat(producedQuantity),
               stagename: this.machineDetails.machinename,
               reservationnumber: this.previousGrindingRecord.reservationnumber,
               scheduleddate: this.previousGrindingRecord.scheduleddate,
-              materialdescription: this.previousGrindingRecord.materialdescription,
+              materialdescription: this.previousGrindingRecord.standarddescription,
               storagelocation: this.previousGrindingRecord.storagelocation,
               operatorname: this.selectedOperator.operatorname,
               postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
@@ -706,11 +722,11 @@ export default {
                 requirementquantity: this.previousGrindingRecord.requirementquantity,
                 fgcode: this.previousGrindingRecord.fgcode,
                 fgquantity: this.previousGrindingRecord.fgquantity,
-                rejectedquantity: parseInt(rejectionQuantity, 10),
+                rejectedquantity: parseFloat(rejectionQuantity),
                 stagename: this.machineDetails.machinename,
                 reservationnumber: this.previousGrindingRecord.reservationnumber,
                 scheduleddate: this.previousGrindingRecord.scheduleddate,
-                materialdescription: this.previousGrindingRecord.materialdescription,
+                materialdescription: this.previousGrindingRecord.standarddescription,
                 storagelocation: this.previousGrindingRecord.storagelocation,
                 operatorname: this.selectedOperator.operatorname,
                 postingdate: `${currentdate}-${currentMonth}-${currentyear}`,
@@ -726,6 +742,7 @@ export default {
             linename: this.previousGrindingRecord.linename,
             materialnumber: this.previousGrindingRecord.materialnumber,
             materialdescription: this.previousGrindingRecord.materialdescription,
+            standarddescription: this.previousGrindingRecord.standarddescription,
             plant: this.previousGrindingRecord.plant === null || undefined ? 0
               : this.previousGrindingRecord.plant,
             reservationnumber: this.previousGrindingRecord.reservationnumber,
@@ -737,6 +754,7 @@ export default {
             batchtype: this.previousGrindingRecord.batchtype,
             fgcode: this.previousGrindingRecord.fgcode,
             fgquantity: this.previousGrindingRecord.fgquantity,
+            fgdescription: this.previousGrindingRecord.fgdescription,
             materialrecieved: producedQuantity,
             producedquantity: producedQuantity,
             bomquantity: this.previousGrindingRecord.bomquantity,
@@ -767,6 +785,11 @@ export default {
             }
             payload.stagename = machineData.machinename;
             payload.sequence = machineData.sequence;
+            if (listOfBarcodeData && listOfBarcodeData.length) {
+              listOfBarcodeData.forEach((ele) => {
+                ele.nextstage = machineData.machinename;
+              });
+            }
           } else {
             const machineInfo = Object.assign(...this.nextMachines, {});
             if (machineInfo.machinename === 'Assembly') {
@@ -782,6 +805,11 @@ export default {
             }
             payload.stagename = machineInfo.machinename;
             payload.sequence = machineInfo.sequence;
+            if (listOfBarcodeData && listOfBarcodeData.length) {
+              listOfBarcodeData.forEach((ele) => {
+                ele.nextstage = machineInfo.machinename;
+              });
+            }
           }
           if ((payload && updatePayload) || rejectionAdded) {
             const time = formatDate(new Date(this.serverTime), 'HH:mm');

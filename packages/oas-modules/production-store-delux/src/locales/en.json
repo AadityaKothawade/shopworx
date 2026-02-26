@@ -21,6 +21,7 @@
     "producedQuantity": "Produced Quantity",
     "binnumber": "Bin No",
     "binbarcode": "Bin Barcode",
-    "operatorName": "Operator Name"
+    "operatorName": "Operator Name",
+    "nextStage": "Next Stage"
   }
 }

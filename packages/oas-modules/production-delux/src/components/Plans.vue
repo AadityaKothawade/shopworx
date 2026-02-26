@@ -126,6 +126,13 @@
                 </v-col>
               </v-row>
             </template>
+            <template #item.standarddescription="{ item }">
+              <v-card-text>
+                <span>{{item.standarddescription !== undefined || null || '' ? item
+                  .standarddescription : item.materialdescription}}
+                </span>
+              </v-card-text>
+            </template>
         </v-data-table>
       </v-card-text>
     </v-card>
@@ -160,6 +167,11 @@ export default {
       sortable: true,
     },
     {
+      text: this.$t('binNo'),
+      value: 'binnumber',
+      sortable: true,
+    },
+    {
       text: this.$t('batchNo'),
       value: 'batchnumber',
       sortable: true,
@@ -176,7 +188,7 @@ export default {
     },
     {
       text: this.$t('materialDescri'),
-      value: 'materialdescription',
+      value: 'standarddescription',
       sortable: true,
     },
     {

@@ -6,6 +6,7 @@ export default ({
     defectReasons: [],
     plans: [],
     machineDetails: [],
+    filters: [],
     lastRefreshedAt: null,
     dateRange: [new Date(new Date().getTime() - (7 * 24 * 3600000)).toISOString().substr(0, 10),
       new Date().toISOString().substr(0, 10)],
@@ -16,6 +17,7 @@ export default ({
     setMachineDetails: set('machineDetails'),
     setPlans: set('plans'),
     setDateRange: set('dateRange'),
+    setFilters: set('filters'),
   },
   actions: {
     fetchMachine: async ({ dispatch, commit, rootState }) => {
@@ -65,15 +67,21 @@ export default ({
       return false;
     },
     // TODO - Remove below function (Single fetch plan function can be used with query)
-    fetchPlans: async ({ state, dispatch, commit }, query) => {
+    fetchPlans: async ({
+      state,
+      rootState,
+      dispatch,
+      commit,
+    }, query) => {
       commit('setPlans', []);
       // TODO - default date selection, date format, query
       // const { dateRange } = state;
+      const { assetKey, selectedAsset } = rootState.helper;
       let [start, end] = state.dateRange;
       start = +start.split('-').join('');
       end = +end.split('-').join('');
       if (!query) {
-        query = `?query=scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=productionorderno==1`;
+        query = `?query=${assetKey}=="${selectedAsset}"%26%26scheduleddate>=${start}%26%26scheduleddate<=${end}&sortquery=productionorderno==1`;
       }
       const records = await dispatch(
         'element/getRecords',
@@ -84,6 +92,11 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        records.forEach((element) => {
+          if (element.planstatus === '') {
+            element.planstatus = 'notStarted';
+          }
+        });
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
         commit('setPlans', records);
         return records;
@@ -114,6 +127,52 @@ export default ({
       );
       if (records && records.length) {
         return records;
+      }
+      return [];
+    },
+    fetchLatestAssemblyRecord: async ({ rootState, dispatch }, productionorderno) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'assemblyproduction',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Packaging"%26%26productionorderno=="${productionorderno}"%26%26storagelocation!="9999"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      console.log('records', records);
+      if (records && records.length) {
+        return records[0];
+      }
+      return false;
+    },
+    fetchLastPlanByIndex: async ({ dispatch, rootState }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%26%26planstatus=="notStarted"&sortquery=sortindex==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length === 1) {
+        return records[0];
+      }
+      return null;
+    },
+    fetchAssemblyRecordbyPO: async ({ dispatch, rootState }, productionorderno) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'production',
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26stagename=="Assembly"%7C%7Cstagename=="Grinding"%26%26productionorderno=="${productionorderno}"&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
       }
       return [];
     },

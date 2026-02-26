@@ -45,7 +45,7 @@
                   <v-row>
                     <v-col cols="2">
                     <v-chip small label class="float-left transparent" style="font-size:16px">
-                        {{ materialTypeQuantity.materialdescription }}
+                        {{ materialTypeQuantity.standarddescription }}
                     </v-chip>
                     </v-col>
                     <v-col cols="4">

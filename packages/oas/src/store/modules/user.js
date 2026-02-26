@@ -81,6 +81,11 @@ export default ({
       return true;
     },
 
+    getUserDetails: async () => {
+      const { data } = await UserService.getMe();
+      return data;
+    },
+
     getMySolutions: async ({ commit }) => {
       try {
         const { data } = await UserService.getSolution();

@@ -13,6 +13,7 @@
   "balanceQuantity": "Balance Quantity",
   "materialDescri": "Material Description",
   "batchNo": "Batch No",
+  "binNo": "Bin No",
   "submit": "Submit",
   "startPlan": "Start Plan",
   "stopPlan": "Stop Plan",
@@ -22,5 +23,6 @@
   "operatorName": "Operator Name",
   "rollBack": "Roll Back",
   "fgcode": "FG Code",
-  "currentdate": "Date"
+  "currentdate": "Date",
+  "nextStage": "Next Stage"
 }

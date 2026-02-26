@@ -142,16 +142,16 @@ export default {
         'Are you sure you want to rollback this material ?',
       )) {
         await this.getServerTime();
-        if (parseInt(selectedItem.quantity, 10) > 0
-          && parseInt(selectedItem.quantity, 10) <= parseInt(selectedItem.balancequantity, 10)) {
+        if (parseFloat(selectedItem.quantity) > 0
+          && parseFloat(selectedItem.quantity) <= parseFloat(selectedItem.balancequantity)) {
           const currentyear = new Date(this.serverTime).getFullYear();
           const currentMonth = new Date(this.serverTime).getMonth() + 1 < 10
             ? `0${new Date(this.serverTime).getMonth() + 1}` : new Date(this.serverTime).getMonth() + 1;
           const currentdate = new Date(this.serverTime).getDate();
           const postRecordsSAP = [];
           const updatedDataSub = [];
-          const updatebalancequantity = parseInt(selectedItem.balancequantity, 10)
-            - parseInt(selectedItem.quantity, 10);
+          const updatebalancequantity = parseFloat(selectedItem.balancequantity)
+            - parseFloat(selectedItem.quantity);
           const updatePayloadObject = {
             id: selectedItem._id,
             balancequantity: updatebalancequantity,
@@ -165,7 +165,7 @@ export default {
             fromstoragelocation: selectedItem.storagelocation,
             frombatch: selectedItem.batchnumber,
             movementtype: '311',
-            quantity: parseInt(selectedItem.quantity, 10),
+            quantity: parseFloat(selectedItem.quantity),
             tomaterial: selectedItem.materialnumber,
             toplant: selectedItem.plant === null || undefined ? 0
               : selectedItem.plant,
