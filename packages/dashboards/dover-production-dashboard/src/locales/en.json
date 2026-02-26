@@ -1,0 +1,15 @@
+{
+  "doverProductionDashboard": {
+    "title": "Production Dashboard",
+    "productionYTD": "Production Summary (YTD)",
+    "productionDay": "Production Summary (Daily)",
+    "stagewiseMTD": "Stagewise Summary (Monthly)",
+    "stagewiseDay": "Stagewise Summary (Daily)",
+    "wip": "Work In Process (Daily)",
+    "oeeMTD": "OEE (Monthly)",
+    "oeeYTD": "OEE (YTD)",
+    "oeeDay": "OEE (Daily)",
+    "rework": "Rework (Monthly)",
+    "shortage": "Shortages (Monthly)"
+  }
+}

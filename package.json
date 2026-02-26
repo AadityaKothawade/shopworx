@@ -12,9 +12,15 @@
     }
   },
   "scripts": {
+    "bootstrap:oas": "lerna bootstrap --scope @shopworx/oas --include-dependencies",
+    "serve:oas": "lerna exec --scope @shopworx/oas -- npm run serve",
+    "build:oas": "lerna exec --scope @shopworx/oas -- npm run build",
     "bootstrap:origin": "lerna bootstrap --scope @shopworx/origin --include-dependencies",
     "serve:origin": "lerna exec --scope @shopworx/origin -- npm run serve",
     "build:origin": "lerna exec --scope @shopworx/origin -- npm run build",
+    "bootstrap:origin-idap": "lerna bootstrap --scope @shopworx/origin-idap --include-dependencies",
+    "serve:origin-idap": "lerna exec --scope @shopworx/origin-idap -- npm run serve",
+    "build:origin-idap": "lerna exec --scope @shopworx/origin-idap -- npm run build",
     "bootstrap:infinity": "lerna bootstrap --scope @shopworx/infinity --include-dependencies",
     "serve:infinity": "lerna exec --scope @shopworx/infinity -- npm run serve",
     "build:infinity": "lerna exec --scope @shopworx/infinity -- npm run build",
@@ -33,5 +39,8 @@
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^5.0.1",
     "lerna": "^3.22.1"
+  },
+  "dependencies": {
+    "yorkie": "^2.0.0"
   }
 }

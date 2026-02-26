@@ -248,7 +248,7 @@ export default {
       await this.createBomDetailConfigList(list);
       await this.getBomDetailsConfigList(`?query=bomid==${this.query.id}`);
     }
-    const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+    const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     bomdetailList.forEach((element) => {
       if (!this.headers.find((f) => f.text === element.parametername)) {
         this.headers.push(
@@ -318,7 +318,7 @@ export default {
       await this.getSubStations(query);
     },
     async handleGetDetails() {
-      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       this.bomDetailList = bomdetailList;
       // const parametersList =
       // this.bomDetailList.forEach(async (bom) => {
@@ -386,7 +386,7 @@ export default {
       if (this.selectedSubStation) {
         param += `%26%26substationid=="${this.selectedSubStation.id}"`;
       }
-      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       bomdetailList.forEach((element) => {
         if (!this.headers.find((f) => f.text === element.parametername)) {
           this.headers.push(
@@ -449,7 +449,7 @@ export default {
         });
       }
       // this.bomDetailList = await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     async checkQualityStatus(event, item) {
       const payload = {

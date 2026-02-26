@@ -1,0 +1,16 @@
+{
+  "checklistReport": {
+    "title": "Checklist Report",
+    "productCode": "Product Code",
+    "search": "Search",
+    "reset": "Reset",
+    "model": "Model",
+    "stage": "Stage",
+    "productcreatedat": "Product Created At",
+    "lastUpdatedBy": "Last Updated By",
+    "customer": "Customer",
+    "download": "Generate PDF",
+    "part": "Part Name",
+    "noSavedChecklist": "No saved checklist found for the product code!"
+  }
+}

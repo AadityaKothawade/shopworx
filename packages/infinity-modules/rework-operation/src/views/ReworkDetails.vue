@@ -241,6 +241,7 @@
                       item-key="_id"
                       :single-select="true"
                       >
+                      <!-- eslint-disable -->
                       <template v-slot:item.rework="{ item }">
                         <v-checkbox
                             v-if="item.boundstatus === 1"
@@ -567,7 +568,7 @@ export default {
         .filter((i) => i.mainid === this.rework.enterManinId);
       if (this.checkMainId.length > 0) {
         // await this.getReworkList(`?query=mainid=="${this.rework.enterManinId}"`);
-        await this.getComponentRecords(`?query=mainid=="${this.rework.enterManinId}"%26%26isbind!=2`);
+        await this.getComponentRecords(`?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"%26%26isbind!=2`);
         const sublineid = this.componantList
           .map((sb) => sb.sublineid);
         const pList = await this.getParametersList(`?query=sublineid=="${sublineid[0]}"`);

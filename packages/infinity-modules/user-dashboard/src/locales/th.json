@@ -24,7 +24,7 @@
   "produced": "ผลิตแล้ว",
   "accepted": "ชิ้นดี",
   "rejected": "ของเสีย",
-  "machine": "เครื่องจักร",
+  "machinename": "เครื่องจักร",
   "downtimeStart": "เวลาเครื่องจักรหยุด เริ่ม",
   "downtimeEnd": "เวลาเครื่องจักรหยุด จบ",
   "reason": "เหตุผล",

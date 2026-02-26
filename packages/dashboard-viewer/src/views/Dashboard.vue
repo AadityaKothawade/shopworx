@@ -9,10 +9,10 @@
       style="z-index: 99"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        class="mb-3"
-        height="38"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         v-if="$vuetify.breakpoint.smAndUp"
@@ -55,16 +55,18 @@
         small
         :to="{ name: 'home' }"
         outlined
+        v-if="showHomeButton"
       >
         <v-icon left>mdi-home-outline</v-icon>
         Home
       </v-btn>
     </v-app-bar>
-    <v-main>
+    <v-main :style="isTV || isFullscreen ? 'height: calc(100% - 124px)' : ''">
       <v-fade-transition mode="out-in">
         <router-view />
       </v-fade-transition>
     </v-main>
+    <dashboard-footer :text="footer.text" v-if="false" />
   </v-app>
 </template>
 
@@ -72,20 +74,31 @@
 import { mapGetters, mapMutations, mapState } from 'vuex';
 import SendToTv from '../components/SendToTv.vue';
 import DashboardConnectionStatus from '../components/DashboardConnectionStatus.vue';
+import DashboardFooter from '../components/DashboardFooter.vue';
 
 export default {
   name: 'Dashboard',
   components: {
     SendToTv,
     DashboardConnectionStatus,
+    DashboardFooter,
   },
   computed: {
-    ...mapGetters('helper', ['isTV']),
-    ...mapState('helper', ['isFullscreen', 'showHeaderButtons']),
-    shopworxLogo() {
+    ...mapState('helper', ['isFullscreen', 'showHeaderButtons', 'showHomeButton']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;

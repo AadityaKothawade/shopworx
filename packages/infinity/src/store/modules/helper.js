@@ -7,6 +7,7 @@ import AG_GRID_LOCALE_CN from '../../plugins/ag-grid-locale/locale.cn';
 
 export default ({
   state: {
+    appConfig: null,
     version: process.env.VUE_APP_VERSION || '0',
     alert: {
       show: false,
@@ -50,8 +51,10 @@ export default ({
     extendedHeader: false,
     infinityLoading: false,
     isConnected: true,
+    termsService: false,
   },
   mutations: {
+    setAppConfig: set('appConfig'),
     setAlert: set('alert'),
     setIsSessionValid: set('isSessionValid'),
     setIsDark: set('isDark'),
@@ -63,10 +66,15 @@ export default ({
     setIsConnected: set('isConnected'),
     setCurrentLocale: set('currentLocale'),
     setCurrentAvatar: set('currentAvatar'),
+    setTermsServices: set('termsService'),
   },
   actions: {
     getServerTime: async ({ commit, rootState }) => {
       const { sessionId } = rootState.auth;
+      if(!sessionId) {
+        commit('setIsConnected', false);
+        return false;
+      }
       try {
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
@@ -79,8 +87,22 @@ export default ({
       commit('setIsConnected', false);
       return false;
     },
+    getSchemaAndLabel: async ({ dispatch, state, rootState }, appId) => {
+      const { currentLocale } = state;
+      await dispatch('webApp/getAppSchema', appId, { root: true });
+      const { overrideLabel } = rootState.webApp;
+      if (overrideLabel) {
+        i18n.mergeLocaleMessage(currentLocale, overrideLabel);
+      }
+    },
   },
   getters: {
+    primaryLogo: ({ appConfig }) => appConfig.primaryLogo,
+
+    footer: ({ appConfig }) => appConfig.footer,
+
+    primaryText: ({ appConfig }) => appConfig.primaryText,
+
     isWebView: ({ userAgent }) => userAgent.includes('wv'),
 
     isIos: ({ userAgent }) => {

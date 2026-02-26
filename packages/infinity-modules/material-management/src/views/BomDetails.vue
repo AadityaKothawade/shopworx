@@ -303,7 +303,7 @@ export default {
     //   await this.getSubStationList(`?query=sublineid=="${sub[0].sublineid}"`);
     // },
     async handleGetDetails() {
-      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       this.bomDetailList = bomdetailList;
       // const parametersList =
       this.bomDetailList.forEach(async (bom) => {
@@ -348,7 +348,7 @@ export default {
       item.componentStatusList = await this.getParameterList(`?query=substationid=="${item.substationid}"%26%26parametercategory=="46"`);
     },
     async handleGetData() {
-      const parameterList = (await this.getParameterList(`?query=lineid==${this.query.lineid || null}`))
+      const parameterList = (await this.getParameterList(`?query=lineid==${this.query.lineid}`))
         .filter((parameter) => Number(parameter.parametercategory) === 24
         || Number(parameter.parametercategory) === 26);
       if (this.bomDetailList.length) {
@@ -370,10 +370,10 @@ export default {
           materialname: '',
           materialtype: '',
           materialcategory: '',
-          assetid: 4,
+          assetid: this.assetId,
         }));
         await this.createBomdetailList(bomDetailList);
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       }
     },
     async chanageStation(item) {
@@ -418,7 +418,7 @@ export default {
         });
       }
       // this.bomDetailList = await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     async chanageComponentStatus(item) {
       const { componentStatusSelected } = item;
@@ -447,7 +447,7 @@ export default {
         });
       }
       // this.bomDetailList = await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     async handleChangeMaterial(item) {
       let { materialname } = item;
@@ -492,7 +492,7 @@ export default {
       }
       // this.bomDetailList =
       // await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     deleteItem(item) {
       this.confirmDialog = true;
@@ -503,7 +503,7 @@ export default {
       const deleteResult = await this.deleteBomDetail(this.bomdetailObjDefault._id);
       this.saving = false;
       if (deleteResult) {
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
         this.setAlert({
           show: true,
           type: 'success',
@@ -524,7 +524,7 @@ export default {
         (bomDetail) => this.deleteBomDetail(bomDetail._id),
       ));
       if (results.every((bool) => bool === true)) {
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
         this.bomDetailSelected = [];
         this.setAlert({
           show: true,
@@ -544,7 +544,7 @@ export default {
   },
   computed: {
     ...mapState('bomManagement', ['bomList', 'categoryList', 'lineList', 'sublineList', 'lineValue', 'sublineValue', 'parameterList', 'substationList']),
-    ...mapState('materialManagement', ['materialList', 'materialListChoice']),
+    ...mapState('materialManagement', ['materialList', 'materialListChoice', 'assetId']),
   },
   props: ['query'],
 };

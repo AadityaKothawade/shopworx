@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card-text class="py-0" v-if="loading">
+    <v-card-text v-if="loading">
       <v-row
         no-gutters
         align="center"

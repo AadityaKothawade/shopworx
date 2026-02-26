@@ -1,4 +1,4 @@
-import { set } from '@shopworx/services/util/store.helper';
+import { set, toggle, reactiveSetArray } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
 
@@ -6,6 +6,7 @@ export default ({
   namespaced: true,
   state: {
     loading: false,
+    drawer: false,
     productionLoading: false,
     downtimeLoading: false,
     lastRefreshedAt: null,
@@ -17,6 +18,7 @@ export default ({
     currentDate: null,
     shifts: [],
     machines: [],
+    machinesrecord: [],
     operators: [],
     rejectionReasons: [],
     downtimeReasons: [],
@@ -35,6 +37,8 @@ export default ({
   mutations: {
     setLoading: set('loading'),
     setProductionLoading: set('productionLoading'),
+    setDrawer: set('drawer'),
+    toggleDrawer: toggle('drawer'),
     setDowntimeLoading: set('downtimeLoading'),
     setLastRefreshedAt: set('lastRefreshedAt'),
     setThisShift: set('thisShift'),
@@ -45,6 +49,8 @@ export default ({
     setCurrentDate: set('currentDate'),
     setShifts: set('shifts'),
     setMachines: set('machines'),
+    setMachinesRecord: set('machinesrecord'),
+    setMachine: reactiveSetArray('machines'),
     setOperators: set('operators'),
     setRejectionReasons: set('rejectionReasons'),
     setDowntimeReasons: set('downtimeReasons'),
@@ -76,21 +82,49 @@ export default ({
       }
       return false;
     },
-
-    getMachines: async ({ commit, dispatch }) => {
+    getMachines: async ({
+      commit,
+      dispatch,
+      rootState,
+      state,
+    }) => {
+      const { activeSite } = rootState.user;
+      const { currentDate, currentShift } = state;
+      const payload = {
+        siteid: activeSite,
+        dateVal: currentDate,
+        shiftVal: currentShift,
+      };
       const records = await dispatch(
-        'element/getRecords',
-        { elementName: 'machine' },
+        'report/executeReport',
+        {
+          reportName: 'shiftliveshopfloor',
+          payload,
+        },
         { root: true },
       );
       if (records) {
-        const machines = sortArray(records, 'machinename');
-        commit('setMachines', machines);
+        const { machines } = JSON.parse(records);
+        const data = sortArray(machines, 'machinename');
+        commit('setMachines', data);
         return true;
       }
       return false;
     },
-
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachinesRecord', records);
+        return true;
+      }
+      return false;
+    },
     getOperators: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -239,9 +273,9 @@ export default ({
             .availabletimeinms;
         }
         machines = machines.map((m) => {
-          const a = (m.runtime / workingTime) * 100;
-          const p = (m.produced / m.target) * 100;
-          const q = ((m.produced - m.rejected) / m.produced) * 100;
+          const a = workingTime === 0 ? 0 : (m.runtime / workingTime) * 100;
+          const p = m.target === 0 ? 0 : (m.produced / m.target) * 100;
+          const q = m.produced === 0 ? 0 : ((m.produced - m.rejected) / m.produced) * 100;
           const oee = (a * p * q) / 10000;
           return {
             ...m,
@@ -267,9 +301,10 @@ export default ({
           runtime: 0,
           workingTime: 0,
         });
-        const a = (result.runtime / result.workingTime) * 100;
-        const p = (result.produced / result.target) * 100;
-        const q = ((result.produced - result.rejected) / result.produced) * 100;
+        const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
+        const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
+        const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setThisShiftSummary', {
           a,
@@ -311,9 +346,9 @@ export default ({
           .find((s) => s.displayshift === previousShift)
           .availabletimeinms;
         machines = machines.map((m) => {
-          const a = (m.runtime / workingTime) * 100;
-          const p = (m.produced / m.target) * 100;
-          const q = ((m.produced - m.rejected) / m.produced) * 100;
+          const a = workingTime === 0 ? 0 : (m.runtime / workingTime) * 100;
+          const p = m.target === 0 ? 0 : (m.produced / m.target) * 100;
+          const q = m.produced === 0 ? 0 : ((m.produced - m.rejected) / m.produced) * 100;
           const oee = (a * p * q) / 10000;
           return {
             ...m,
@@ -339,9 +374,10 @@ export default ({
           runtime: 0,
           workingTime: 0,
         });
-        const a = (result.runtime / result.workingTime) * 100;
-        const p = (result.produced / result.target) * 100;
-        const q = ((result.produced - result.rejected) / result.produced) * 100;
+        const a = result.workingTime === 0 ? 0 : (result.runtime / result.workingTime) * 100;
+        const p = result.target === 0 ? 0 : (result.produced / result.target) * 100;
+        // eslint-disable-next-line
+        const q = result.produced === 0 ? 0 : ((result.produced - result.rejected) / result.produced) * 100;
         const oee = (a * p * q) / 10000;
         commit('setPreviousShiftSummary', {
           a,
@@ -630,6 +666,7 @@ export default ({
       part,
       shift,
       planId,
+      machinename,
     }) => {
       const { activeSite } = rootState.user;
       const { thisDate } = state;
@@ -644,6 +681,7 @@ export default ({
             shiftVal: shift,
             planVal: planId,
             partVal: part,
+            machineVal: machinename,
           },
         },
         { root: true },
@@ -656,6 +694,7 @@ export default ({
             part,
             date,
             hour: prod.hour,
+            machinename,
           });
           rejections = rejections.map((rej) => ({
             ...rej,
@@ -684,12 +723,13 @@ export default ({
       part,
       date,
       hour,
+      machinename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'rejection',
-          query: `?query=planid=="${planId}"%26%26partname=="${part}"%26%26date==${date}%26%26hour==${hour}`,
+          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26machinename=="${encodeURIComponent(machinename)}"%26%26date==${date}%26%26hour==${hour}`,
         },
         { root: true },
       );
@@ -784,8 +824,9 @@ export default ({
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
 
-    production: ({ productionList }) => {
+    production: ({ productionList, machinesrecord }) => {
       let production = null;
+      let sequenceWiseProductionData = null;
       if (productionList && productionList.length) {
         production = productionList.reduce((result, currentValue) => {
           const {
@@ -812,11 +853,45 @@ export default ({
       if (!production || !Object.keys(production).length) {
         production = null;
       }
-      return production;
+      if (production !== null && machinesrecord && machinesrecord.length) {
+        const sequenceProduction = [];
+        // eslint-disable-next-line no-plusplus
+        for (let index = 0; index < Object.keys(production).length; index++) {
+          const obj = Object.keys(production)[index];
+          const findMachine = machinesrecord.find((ele) => ele.machinename === obj);
+          if (findMachine) {
+            const sequence = findMachine.sequence && findMachine.sequence > 0
+              ? findMachine.sequence - 1
+              : findMachine.sequence;
+            sequenceProduction.push({ [sequence]: obj });
+          }
+        }
+        if (sequenceProduction && sequenceProduction.length) {
+          sequenceProduction.sort((a, b) => {
+            const keyA = Object.keys(a)[0];
+            const keyB = Object.keys(b)[0];
+            return keyA - keyB;
+          });
+          const data = [];
+          // eslint-disable-next-line no-plusplus
+          for (let index = 0; index < sequenceProduction.length; index++) {
+            const obj = sequenceProduction[index];
+            const productionData = Object.keys(production).findIndex((ele) => ele
+            === Object.values(obj)[0]);
+            data.push({ [Object.values(obj)[0]]: Object.values(production)[productionData] });
+          }
+          sequenceWiseProductionData = Object.assign({}, ...data);
+        }
+      }
+      if (!sequenceWiseProductionData || !Object.keys(sequenceWiseProductionData).length) {
+        sequenceWiseProductionData = null;
+      }
+      return sequenceWiseProductionData;
     },
 
-    downtime: ({ downtimeList }) => {
+    downtime: ({ downtimeList, machinesrecord }) => {
       let downtime = null;
+      let sequenceWiseDowntimeData = null;
       if (downtimeList && downtimeList.length) {
         downtime = downtimeList
           .reduce((result, currentValue) => {
@@ -838,7 +913,64 @@ export default ({
       if (!downtime || !Object.keys(downtime).length) {
         downtime = null;
       }
-      return downtime;
+      if (downtime !== null && machinesrecord && machinesrecord.length) {
+        const sequenceDowntime = [];
+        // eslint-disable-next-line no-plusplus
+        for (let index = 0; index < Object.keys(downtime).length; index++) {
+          const obj = Object.keys(downtime)[index];
+          const findMachine = machinesrecord.find((ele) => ele.machinename === obj);
+          if (findMachine) {
+            const sequence = findMachine.sequence && findMachine.sequence > 0
+              ? findMachine.sequence - 1
+              : findMachine.sequence;
+            sequenceDowntime.push({ [sequence]: obj });
+          }
+        }
+        if (sequenceDowntime && sequenceDowntime.length) {
+          sequenceDowntime.sort((a, b) => {
+            const keyA = Object.keys(a)[0];
+            const keyB = Object.keys(b)[0];
+            return keyA - keyB;
+          });
+          const data = [];
+          // eslint-disable-next-line no-plusplus
+          for (let index = 0; index < sequenceDowntime.length; index++) {
+            const obj = sequenceDowntime[index];
+            const downtimeData = Object.keys(downtime).findIndex((ele) => ele
+            === Object.values(obj)[0]);
+            data.push({ [Object.values(obj)[0]]: Object.values(downtime)[downtimeData] });
+          }
+          sequenceWiseDowntimeData = Object.assign({}, ...data);
+        }
+      }
+      if (!sequenceWiseDowntimeData || !Object.keys(sequenceWiseDowntimeData).length) {
+        sequenceWiseDowntimeData = null;
+      }
+      return sequenceWiseDowntimeData;
     },
+
+    cellList: ({ machines }) => {
+      let cells = [];
+      if (machines) {
+        cells = machines.map(({ machinecell }) => ({
+          name: machinecell,
+          value: machinecell,
+        }));
+      }
+      return cells;
+    },
+
+    operationList: ({ machines }) => {
+      let operations = [];
+      if (machines) {
+        operations = machines.map(({ machineoperation }) => ({
+          name: machineoperation || '-',
+          value: machineoperation || '-',
+        }));
+      }
+      return operations;
+    },
+
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
   },
 });

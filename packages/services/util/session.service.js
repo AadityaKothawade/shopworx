@@ -1,16 +1,20 @@
 import Cookies from 'js-cookie';
 
 class SessionService {
+  getIdapToken() {
+    return Cookies.get('idap-at');
+  }
+
   getSession() {
     return Cookies.get('sessionId');
   }
 
   setSession(session) {
-    return Cookies.set('sessionId', session, { path: '/' });
+    Cookies.set('sessionId', session, { path: '/' });
   }
 
   removeSession() {
-    return Cookies.remove('sessionId');
+    Cookies.remove('sessionId');
   }
 }
 

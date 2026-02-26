@@ -95,6 +95,14 @@
                 v-if="data.rejections.length"
                 class="mb-2"
               >
+                <template #[`item.modifiedBy`]="{ item }">
+                  <span v-if="item.editedBy">
+                    {{ item.editedBy }}
+                  </span>
+                  <span v-else>
+                    {{ item.createdBy }}
+                  </span>
+                </template>
                 <!-- eslint-disable-next-line -->
                 <template #item.action="{ item, index }">
                   <edit-rejection
@@ -237,6 +245,7 @@ export default {
         { text: this.$t('reason'), value: 'reasonname' },
         { text: this.$t('remark'), value: 'remark' },
         { text: this.$t('modifiedAt'), value: 'modifiedtimestamp' },
+        { text: this.$t('modifiedBy'), value: 'modifiedBy' },
         { text: '', value: 'action', sortable: false },
       ],
       saving: false,
@@ -257,9 +266,11 @@ export default {
     ...mapState('userDashboard', [
       'rejectionReasons',
       'machines',
+      'machinesrecord',
       'productionList',
     ]),
     ...mapGetters('userDashboard', ['getHourStart']),
+    ...mapGetters('user', ['fullName']),
   },
   methods: {
     ...mapActions('userDashboard', [
@@ -285,13 +296,14 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
+        machinename: this.production.machinename,
       });
       this.loading = false;
     },
     async addNewRejection(data) {
       this.saving = true;
       const { qty, reason, remark } = data.newRejection;
-      const { assetid } = this.machines
+      const { assetid } = this.machinesrecord
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
@@ -303,6 +315,7 @@ export default {
         ...reason,
         timestamp: this.getHourStart(data.displayhour),
         timeType: 'BUSINESS_TIME',
+        createdBy: this.fullName,
       };
       const id = await this.addRejection(payload);
       if (id) {
@@ -363,7 +376,9 @@ export default {
       const { id, hour } = item;
       let { payload } = item;
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      payload = { ...payload, reason };
+      const { assetid } = this.machinesrecord
+        .find((mac) => mac.machinename === this.production.machinename);
+      payload = { ...payload, reason, assetid };
       const updated = await this.updateRecordById({
         elementName: 'rejection',
         id,

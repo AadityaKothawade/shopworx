@@ -23,6 +23,7 @@ export default function getDocDefinition(
     PDF_REPORT_SUBTITLE,
     CUSTOMER,
     SITE,
+    PRIMARY_TEXT
   } = printParams;
 
   return (function () {
@@ -117,7 +118,7 @@ export default function getDocDefinition(
         ]],
       },
       footer,
-      watermark: { text: 'ShopWorx', opacity: 0.1 },
+      watermark: { text: PRIMARY_TEXT, opacity: 0.1 },
       content: [
         title,
         subtitle,

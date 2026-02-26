@@ -43,7 +43,7 @@ export default {
   data() {
     return {
       newSubLine: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
       saving: false,

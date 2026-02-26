@@ -6,7 +6,7 @@
     rounded="lg"
   >
     <v-card-title primary-title>
-      {{ machine }}
+      {{ machine }} <span v-if="trial" class="ml-2">(Trial plan)</span>
       <v-spacer></v-spacer>
       <v-chip
         label
@@ -20,7 +20,7 @@
         {{ $t('planning.equipment') }}
       </div>
       <div class="title white--text">
-        {{ equipment }}
+        {{ equipment || '-' }}
       </div>
       <template v-if="status === 'notStarted'">
         <div class="mt-4">
@@ -91,15 +91,31 @@
         </v-col>
         <v-col cols="4">
           <div>
-        {{ $t('planning.runtime') }}
+            {{ $t('planning.runtime') }}
           </div>
           <div class="title white--text">
             {{ runtime }}
           </div>
         </v-col>
-        <v-col cols="4" v-if="isPress">
+        <v-col cols="4" v-if="purgedShots">
           <div>
-        {{ $t('planning.strokes') }}
+            {{ $t('planning.purgedShots') }}
+          </div>
+          <div class="title white--text">
+            {{ purgedShots }}
+          </div>
+        </v-col>
+        <v-col cols="4" v-if="purgedRuntime">
+          <div>
+            {{ $t('planning.purgedRuntime') }}
+          </div>
+          <div class="title white--text">
+            {{ purgedRuntimeText }}
+          </div>
+        </v-col>
+        <v-col cols="4" v-if="(isPress || isCnc)">
+          <div>
+            {{ $t('planning.strokes') }}
           </div>
           <div class="title white--text">
             {{ strokes }}
@@ -162,11 +178,21 @@ export default {
       }
       return result;
     },
+    isCnc() {
+      let result = false;
+      if (this.selectedPlan[0] && this.selectedPlan[0].assetid) {
+        result = this.selectedAsset(this.selectedPlan[0].assetid) === 'cnc';
+      }
+      return result;
+    },
     isDark() {
       return this.theme.isDark;
     },
     status() {
       return this.selectedPlan[0].status;
+    },
+    trial() {
+      return this.selectedPlan[0].trial;
     },
     part() {
       return this.selectedPlan[0].partname;
@@ -202,6 +228,22 @@ export default {
     },
     averageCt() {
       return this.selectedPlan[0].averagecycletime || 0;
+    },
+    purgedShots() {
+      return this.selectedPlan[0].purged;
+    },
+    purgedRuntime() {
+      return this.selectedPlan[0].purgedruntime;
+    },
+    purgedRuntimeText() {
+      if (this.purgedRuntime) {
+        const d = Number(this.purgedRuntime / 1000);
+        const h = Math.floor(d / 3600);
+        const m = Math.floor((d % 3600) / 60);
+        const s = Math.floor((d % 3600) % 60);
+        return `${h}:${m}:${s}`;
+      }
+      return '00:00:00';
     },
     runtime() {
       const { runtime } = this.selectedPlan[0];

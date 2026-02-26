@@ -231,8 +231,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapMutations('helper', ['setExtendedHeader', 'setTrecibilityState']),
-    ...mapMutations('traceabilityApp', ['setRecipeViewState']),
+    ...mapMutations('helper', ['setExtendedHeader']),
+    ...mapMutations('traceabilityApp', ['setRecipeViewState', 'setTrecibilityState']),
     ...mapActions('traceabilityApp', [
       'getSubStations',
       'getComponentList',
@@ -359,7 +359,7 @@ export default {
       if (this.currentLocale === 'zhHans') {
         column = this.$refs.process.headerForCSVChinese;
       }
-      console.log(column.length);
+      // console.log(column.length);
       csvContent = [];
       parameterSelected.forEach((parameter) => {
         const arr = [];
@@ -540,11 +540,11 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
@@ -564,7 +564,7 @@ export default {
       await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
-        console.log(data);
+        // console.log(data);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
           com.componentname = data[0].chinesedescription;
         }
@@ -586,11 +586,11 @@ export default {
         param = '?query=';
       }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"&`;
       }
       if (this.trecibilityState.selectedSubStation) {
         param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
@@ -602,14 +602,16 @@ export default {
         param += `dateto=${toDate}&`;
       }
       param += 'sortquery=modifiedtimestamp==-1';
-      console.log(param);
+      // console.log(param);
       // param += 'pagenumber=1&pagesize=20';
       // await this.getPartStatus(param);
       await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
       await Promise.all(this.subStationList.map(async (s) => {
         const elementDetails = await this.getProcessElement(s.id);
         if (elementDetails) {
-          elementDetails.tags.forEach((element) => {
+          let { tags } = elementDetails;
+          tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+          tags.forEach((element) => {
             if (element.tagName !== 'mainid') {
               const data = this.processParametersheader
                 .filter((p) => p === element.tagName);
@@ -618,7 +620,7 @@ export default {
               }
             }
           });
-          await this.getParametersList(`?query=substationid=="${s.id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")`);
+          await this.getParametersList(`?query=substationid=="${s.id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
           this.$refs.partstatus.partStatusList.forEach(async (f) => {
             const processData = await this.getProcessParameters({
               elementname: s.id,
@@ -695,6 +697,8 @@ export default {
       this.zipService.addFile(file);
     },
     async btnSearch() {
+      // console.log('TC_ STATE', this.newTrecibility);
+      this.setTrecibilityState(this.newTrecibility);
       this.searchBtnLoading = true;
       if (this.newTrecibility.fromdate && this.newTrecibility.todate
          && !this.newTrecibility.selectedSubLine) {

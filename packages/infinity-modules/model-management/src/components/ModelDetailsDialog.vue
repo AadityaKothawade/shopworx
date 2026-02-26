@@ -36,7 +36,7 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0" v-if="loading">
+      <v-card-text v-if="loading">
         <v-row
           no-gutters
           align="center"

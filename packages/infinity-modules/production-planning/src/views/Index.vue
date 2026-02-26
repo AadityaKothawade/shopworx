@@ -58,6 +58,8 @@ export default {
       await Promise.all([
         this.fetchShifts(),
         this.fetchParts(),
+        this.fetchMold(),
+        this.fetchMachines(),
         this.fetchAssets(),
       ]);
       this.sseInit();
@@ -80,6 +82,8 @@ export default {
       'getOnboardingState',
       'fetchShifts',
       'fetchParts',
+      'fetchMold',
+      'fetchMachines',
       'fetchAssets',
       'getScheduledEnd',
     ]),
@@ -160,6 +164,8 @@ export default {
               payload: {
                 ...this.selectedPlan[i],
                 ...payload,
+                purged: data.purge_qty || 0,
+                purgedruntime: data.purge_actm_sum || 0,
                 // eslint-disable-next-line
                 scheduledend: await this.getScheduledEnd({
                   start: new Date().getTime(),
@@ -184,6 +190,7 @@ export default {
         await Promise.all([
           this.fetchShifts(),
           this.fetchParts(),
+          this.fetchMachines(),
           this.fetchAssets(),
         ]);
         this.sseInit();

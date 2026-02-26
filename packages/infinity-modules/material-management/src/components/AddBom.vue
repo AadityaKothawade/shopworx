@@ -133,7 +133,8 @@ export default {
     };
   },
   computed: {
-    ...mapState('bomManagement', ['addBomDialog', 'bomList', 'lineList', 'sublineList', 'categoryList', 'lineValue', 'sublineValue']),
+    ...mapState('bomManagement', ['addBomDialog', 'bomList', 'lineList', 'sublineList', 'categoryList', 'lineValue', 'sublineValue', 'bomValue', 'bomNumValue']),
+    ...mapState('materialManagement', ['assetId']),
     dialog: {
       get() {
         return this.addBomDialog;
@@ -183,13 +184,32 @@ export default {
           ...bomObj,
           lineid: this.selectedLine.id,
           linename: this.selectedLine.name,
-          assetid: 4,
+          assetid: this.assetId,
         };
         this.saving = true;
         const bomList = await this.createBom(payload);
         this.saving = false;
         if (bomList) {
-          this.getBomListRecords('');
+          let query = '?query=';
+          if (this.lineValue) {
+            query += `lineid=="${this.lineValue}"`;
+          }
+          if (this.bomValue) {
+            if (query !== '?query=') {
+              query += '%26%26';
+            }
+            query += `name=="${this.bomValue}"`;
+          }
+          if (this.bomNumValue) {
+            if (query !== '?query=') {
+              query += '%26%26';
+            }
+            query += `id==${this.bomNumValue}`;
+          }
+          if (query === '?query=') {
+            query = '';
+          }
+          this.getBomListRecords(query);
           this.setAlert({
             show: true,
             type: 'success',

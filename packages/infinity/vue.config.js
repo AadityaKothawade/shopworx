@@ -5,14 +5,29 @@ module.exports = {
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://192.168.1.161/server',
+        target: 'http://192.168.1.130/server',
+        // target: 'http://192.168.1.130/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
+      '/assets': {
+        target: 'http://192.168.1.130/assets',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/assets': '',
+        },
+      },
+      '/api': {
+        target: 'https://sandbox-api-idap.infinite-uptime.com/api',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': '',
+        },
+      },
       '/sse': {
-        target: 'http://192.168.1.161/sse',
+        target: 'http://192.168.1.130/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',

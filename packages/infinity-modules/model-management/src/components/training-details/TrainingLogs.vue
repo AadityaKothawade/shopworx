@@ -34,7 +34,7 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0" v-if="loading">
+      <v-card-text v-if="loading">
         <v-row
           no-gutters
           align="center"
@@ -61,7 +61,7 @@
             class="mb-2"
           >
           </v-data-table>
-      <v-card-text class="py-0" v-else>
+      <v-card-text v-else>
         No logs available
       </v-card-text>
     </v-card>

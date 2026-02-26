@@ -200,7 +200,9 @@ export default {
     await this.getSubStations('');
   },
   computed: {
-    ...mapState('recipeManagement', ['recipeList', 'stationList',
+    ...mapState('recipeManagement', [
+      'recipeList',
+      'stationList',
       'lineList',
       'stationList',
       'subStationList',
@@ -211,7 +213,9 @@ export default {
       'sublineInState',
       'stationInState',
       'substationInState',
-      'stationNamebySubline']),
+      'stationNamebySubline',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -298,8 +302,7 @@ export default {
       this.creating = true;
       this.$refs.form.validate();
       const recipeNameFlag = this.recipeList
-        .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join('')
-          && rn.substationid === this.input.substationname.id);
+        .filter((rn) => rn.recipename.toLowerCase().split(' ').join('') === this.recipe.recipename.toLowerCase().split(' ').join(''));
       if (!this.recipe.recipename) {
         this.setAlert({
           show: true,
@@ -330,8 +333,7 @@ export default {
         });
         this.creating = false;
       } else {
-        const recipeFlag = this.recipeList.filter((o) => o.recipename === this.recipe.recipename
-        && o.substationid === this.input.substationid);
+        const recipeFlag = this.recipeList.filter((o) => o.recipename === this.recipe.recipename);
         //  && !this.flagNewUpdate
         if (recipeFlag.length > 0) {
           this.recipe.recipename = '';
@@ -397,7 +399,7 @@ export default {
             substationid: this.input.substationname.id,
             substationname: this.input.substationname.name,
             versionnumber: 1,
-            assetid: 4,
+            assetid: this.assetId,
             createdby: this.userName,
           };
           let created = false;

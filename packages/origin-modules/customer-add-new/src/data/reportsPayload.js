@@ -54,7 +54,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="firstcycle" Field="cyclestarttime" /><Key Name="lastcycle" Field="cycleendtime" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftproduction" Description="Shift production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shift" /><GroupField Name="firstcycle" Field="cyclestarttime" GroupFunction="First" /><GroupField Name="lastcycle" Field="cycleendtime" GroupFunction="Last" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal &amp;&amp; shiftName == shiftVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *#"production" : [#*
@@ -81,9 +81,9 @@ export default [
             *##set($shift = $cycle.get("_id").shift)#*
             *##set($planid = $cycle.get("_id").planid)#*
             *##set($partname = $cycle.get("_id").partname)#*
-            *##set($firstcycle = $cycle.get("_id").firstcycle)#*
+            *##set($firstcycle = $cycle.get("firstcycle"))#*
             *##set($firstcycle = $math.div($firstcycle, 1))#*
-            *##set($lastcycle = $cycle.get("_id").lastcycle)#*
+            *##set($lastcycle = $cycle.get("lastcycle"))#*
             *##set($lastcycle = $math.div($lastcycle, 1))#*
             *##set($produced = $cycle.get("actualquantity"))#*
             *##foreach($rj in $rejection)#*
@@ -1182,7 +1182,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="plansummary" Description="Plan Summary" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateplan"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; planid in planFilter"/></Pipeline><Pipeline><Group><Key Name="partname" Field="partname" /><Key Name="cavity" Field="cavity" /><GroupField Name="produced" Field="qty" GroupFunction="Sum" /><GroupField Name="cyclesum" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="cyclecount" Field="actm_count" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="updatedAt" Field="updatedAt" GroupFunction="First" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="plansummary" Description="Plan Summary" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateplan"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; planid in planFilter"/></Pipeline><Pipeline><Group><Key Name="partname" Field="partname" /><Key Name="cavity" Field="cavity" /><GroupField Name="produced" Field="qty" GroupFunction="Sum" /><GroupField Name="cyclesum" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="purged" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgedruntime" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="cyclecount" Field="actm_count" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="updatedAt" Field="updatedAt" GroupFunction="First" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `[#*
       *##set($count = 0)#*
       *##set($cycletime = $resultmap.cycletime)#*
@@ -1191,6 +1191,10 @@ export default [
           *#,#* 
         *##end#*
         *#{#*
+            *##set($purged = 0)#*
+            *##set($purgedruntime = 0)#*
+            *##set($purged = $$cycle.get("purged"))#*
+            *##set($purgedruntime = $$cycle.get("purgedruntime"))#*
             *##set($runtime = $$cycle.get("runtime"))#*
             *##set($updatedAt = $$cycle.get("updatedAt"))#*
             *##set($cyclesum = $cycle.get("cyclesum"))#*
@@ -1206,6 +1210,8 @@ export default [
             *#"averagecycletime": $average,#*
             *#"updatedAt": $updatedAt,#*
             *#"cavity": $cavity,#*
+            *#"purged": $purged,#*
+            *#"purgedruntime": $purgedruntime,#*
             *#"actualquantity": $produced#*
         *#}#*
         *##set($count=$count+1)#*
@@ -1309,7 +1315,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseproductionlog" Description="Shift wise production log" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="firstcycle" Field="cyclestarttime" /><Key Name="lastcycle" Field="cycleendtime" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseproductionlog" Description="Shift wise production log" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shift" /><GroupField Name="firstcycle" Field="cyclestarttime" GroupFunction="First" /><GroupField Name="lastcycle" Field="cycleendtime" GroupFunction="Last" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="operatorlog" Collection="operatorlog"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;operatorlog&quot; &amp;&amp; date == dateVal"/></Pipeline><Pipeline><Group><Key Name="operatorcode" Field="operatorcode" /><Key Name="operatorname" Field="operatorname" /><Key Name="machinename" Field="machinename" /><Key Name="shift" Field="shiftName" /></Group></Pipeline><Pipeline><Sort><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *#"production" : [#*
@@ -1336,9 +1342,9 @@ export default [
             *##set($shift = $cycle.get("_id").shift)#*
             *##set($planid = $cycle.get("_id").planid)#*
             *##set($partname = $cycle.get("_id").partname)#*
-            *##set($firstcycle = $cycle.get("_id").firstcycle)#*
+            *##set($firstcycle = $cycle.get("firstcycle"))#*
             *##set($firstcycle = $math.div($firstcycle, 1))#*
-            *##set($lastcycle = $cycle.get("_id").lastcycle)#*
+            *##set($lastcycle = $cycle.get("lastcycle"))#*
             *##set($lastcycle = $math.div($lastcycle, 1))#*
             *##set($produced = $cycle.get("actualquantity"))#*
             *##foreach($rj in $rejection)#*
@@ -1487,10 +1493,6 @@ export default [
                       *##set($stdcycletime = $prod.get("stdcycletime"))#*
                       *##set($activecavity = $prod.get("activecavity"))#*
                       *##set($hourlyAvailableTime = $prod.get("_id").hourlyAvailableTime)#*
-                      *##set($hourlyAvailableTime = "$hourlyAvailableTime")#*
-                      *##set($strlen = $hourlyAvailableTime.length())#*
-                      *##set($strlen = $math.sub($strlen,1))#*
-                      *##set($hourlyAvailableTime = $hourlyAvailableTime.substring(1,$strlen))#*
                       *##set($timeTarget = $math.div($hourlyAvailableTime, $stdcycletime))#*
                       *##set($timeTarget = $math.floor($timeTarget))#*
                       *##set($timeTarget = $math.mul($timeTarget, $activecavity))#*
@@ -1625,10 +1627,6 @@ export default [
                       *##set($stdcycletime = $prod.get("stdcycletime"))#*
                       *##set($activecavity = $prod.get("activecavity"))#*
                       *##set($shiftavailabletime = $prod.get("_id").shiftAvailableTime)#*
-                      *##set($shiftavailabletime = "$shiftavailabletime")#*
-                      *##set($strlen = $shiftavailabletime.length())#*
-                      *##set($strlen = $math.sub($strlen,1))#*
-                      *##set($shiftavailabletime = $shiftavailabletime.substring(1,$strlen))#*
                       *##set($timeTarget = $math.div($shiftavailabletime, $stdcycletime))#*
                       *##set($timeTarget = $math.floor($timeTarget))#*
                       *##set($timeTarget = $math.mul($timeTarget, $activecavity))#*
@@ -1689,7 +1687,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergydashboard" Description="Hourly Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; hour == hourVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergydashboard" Description="Hourly Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; hour == hourVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *##set($meters = $resultmap.meter)#*
@@ -1701,12 +1699,15 @@ export default [
             *#,#* 
           *##end#*
           *#{#*
+            *##set($meterdescription = null)#*
             *##set($metercode = $meter.get("_id").metercode)#*
             *##set($metername = $meter.get("_id").metername)#*
             *##set($metergroup = $meter.get("_id").metergroup)#*
+            *##set($meterdescription = $meter.get("_id").meterdescription)#*
             *#"metercode": $metercode,#*
             *#"metername": $metername,#*
             *#"metergroup": $metergroup,#*
+            *#"meterdescription": $meterdescription,#*
             *##set($meterstatus = 1)#*
             *##set($current = 0)#*
             *##set($vll = 0)#*
@@ -1778,7 +1779,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftenergydashboard" Description="Shift wise Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftenergydashboard" Description="Shift wise Energy Dashboard" Database="emgda" Host="localhost" Port="27017"><DataObject Name="meter" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;meter&quot;"/></Pipeline><Pipeline><Group><Key Name="metercode" Field="metercode" /><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /></Group></Pipeline></Aggregate></DataObject><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date == dateVal &amp;&amp; shift == shiftVal"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metercode" Field="metercode" /><Key Name="meterstatus" Field="meterstatus" /><Key Name="updatedAtTimestamp" Field="updatedAtTimestamp" /><GroupField Name="kwh" Field="kwh" GroupFunction="First" /><GroupField Name="kvah" Field="kvah" GroupFunction="First" /><GroupField Name="current" Field="current" GroupFunction="First" /><GroupField Name="vll" Field="vll" GroupFunction="First" /><GroupField Name="vln" Field="vln" GroupFunction="First" /><GroupField Name="pf" Field="pf" GroupFunction="First" /><GroupField Name="consumption" Field="kwh_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="updatedAtTimestamp" SortDirection="Desc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *##set($count = 0)#*
       *##set($meters = $resultmap.meter)#*
@@ -1790,12 +1791,15 @@ export default [
             *#,#* 
           *##end#*
           *#{#*
+            *##set($meterdescription = null)#*
             *##set($metercode = $meter.get("_id").metercode)#*
             *##set($metername = $meter.get("_id").metername)#*
             *##set($metergroup = $meter.get("_id").metergroup)#*
+            *##set($meterdescription = $meter.get("_id").meterdescription)#*
             *#"metercode": $metercode,#*
             *#"metername": $metername,#*
             *#"metergroup": $metergroup,#*
+            *#"meterdescription": $meterdescription,#*
             *##set($meterstatus = 1)#*
             *##set($current = 0)#*
             *##set($vll = 0)#*
@@ -1869,21 +1873,23 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproduction" Description="Hourly Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproduction" Description="Hourly Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="trial" Field="trial" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="activecavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Machine Production",#*
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
-        *#{"name": "rejected", "type": "Long", "description": "Rejected"}#*
+        *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"}#*
       *#],#*
       *#"reportData" : [#*
         *##set($cycletime = $resultmap.cycletime)#*
@@ -1902,6 +1908,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -1911,15 +1919,18 @@ export default [
         *##set($hour = $cycle.get("_id").hour)#*
         *##set($displayHour = $cycle.get("_id").displayHour)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
         *##set($target = $math.div($runtime, $stdcycletime))#*
         *##set($target = $math.floor($target))#*
-        *##set($target = $math.mul($targetquantity, $cavity))#*
+        *##set($target = $math.mul($target, $cavity))#*
         *##foreach($reject in $rejection)#*
           *##if($planid == $reject.get("_id").planid && $partname == $reject.get("_id").partname && $year == $reject.get("_id").year && $month == $reject.get("_id").month && $day == $reject.get("_id").day && $hour == $reject.get("_id").hour)#*
             *##set($rejected = $reject.get("rejectedquantity"))#*
@@ -1936,10 +1947,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
-          *#"rejected": $rejected#*
+          *#"rejected": $rejected,#*
+          *#"purged": $purged#*
         *#}#*
         *##set($count=$count+1)#*
         *##end#*
@@ -1993,7 +2006,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="trial" Field="trial" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="activecavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Machine Production",#*
       *#"aggFunc" : "sum",#*
@@ -2004,10 +2017,12 @@ export default [
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
         *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"},#*
         *#{"name": "rework", "type": "Long", "description": "Rework"},#*
         *#{"name": "scrap", "type": "Long", "description": "Scrap (kg)"}#*
       *#],#*
@@ -2030,6 +2045,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -2040,15 +2057,18 @@ export default [
         *##set($day = $cycle.get("_id").day)#*
         *##set($shift = $cycle.get("_id").shift)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
         *##set($target = $math.div($runtime, $stdcycletime))#*
         *##set($target = $math.floor($target))#*
-        *##set($target = $math.mul($targetquantity, $cavity))#*
+        *##set($target = $math.mul($target, $cavity))#*
         *##foreach($reject in $rejection)#*
           *##if($planid == $reject.get("_id").planid && $partname == $reject.get("_id").partname && $year == $reject.get("_id").year && $month == $reject.get("_id").month && $day == $reject.get("_id").day && $shift == $reject.get("_id").shift)#*
             *##set($rejected = $reject.get("rejectedquantity"))#*
@@ -2076,10 +2096,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
           *#"rejected": $rejected,#*
+          *#"purged": $purged,#*
           *#"rework": $reworkqty,#*
           *#"scrap": $scrapweight#*
         *#}#*
@@ -2135,7 +2157,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="cavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachineproduction" Description="Shift Wise Machine Production" Database="emgda" Host="localhost" Port="27017"><DataObject Name="cycletime" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="machinename" Field="machinename" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="trial" Field="trial" /><GroupField Name="purgequantity" Field="purge_qty" GroupFunction="Sum" /><GroupField Name="purgeduration" Field="purge_actm_sum" GroupFunction="Sum" /><GroupField Name="actualquantity" Field="qty" GroupFunction="Sum" /><GroupField Name="runtime" Field="actm_sum" GroupFunction="Sum" /><GroupField Name="stdcycletime" Field="sctm" GroupFunction="First" /><GroupField Name="cavity" Field="activecavity" GroupFunction="First" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="rejectedquantity" Field="quantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="reworkquantity" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp;  elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="planid" Field="planid" /><Key Name="partname" Field="partname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="scrapweight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline></Aggregate><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Machine Production",#*
       *#"aggFunc" : "sum",#*
@@ -2145,10 +2167,12 @@ export default [
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
+        *#{"name": "trial", "type": "Boolean", "description": "Is trial plan"},#*
         *#{"name": "target", "type": "Long", "description": "Target"},#*
         *#{"name": "produced", "type": "Long", "description": "Produced"},#*
         *#{"name": "accepted", "type": "Long", "description": "Accepted"},#*
         *#{"name": "rejected", "type": "Long", "description": "Rejected"},#*
+        *#{"name": "purged", "type": "Long", "description": "Purged"},#*
         *#{"name": "rework", "type": "Long", "description": "Rework"},#*
         *#{"name": "scrap", "type": "Long", "description": "Scrap (kg)"}#*
       *#],#*
@@ -2171,6 +2195,8 @@ export default [
         *##set($runtime = 0)#*
         *##set($stdcycletime = 0)#*
         *##set($target = 0)#*
+        *##set($purged = 0)#*
+        *##set($purgeduration = 0)#*
         *##set($produced = 0)#*
         *##set($accepted = 0)#*
         *##set($rejected = 0)#*
@@ -2180,15 +2206,18 @@ export default [
         *##set($month = $cycle.get("_id").month)#*
         *##set($day = $cycle.get("_id").day)#*
         *##set($planid = $cycle.get("_id").planid)#*
+        *##set($trial = $cycle.get("_id").trial)#*
         *##set($partname = $cycle.get("_id").partname)#*
         *##set($machinename = $cycle.get("_id").machinename)#*
         *##set($produced = $cycle.get("actualquantity"))#*
+        *##set($purged = $cycle.get("purgequantity"))#*
+        *##set($purgeduration = $cycle.get("purgeduration"))#*
         *##set($runtime = $cycle.get("runtime"))#*
         *##set($cavity = $cycle.get("cavity"))#*
         *##set($stdcycletime = $cycle.get("stdcycletime"))#*
         *##set($target = $math.div($runtime, $stdcycletime))#*
         *##set($target = $math.floor($target))#*
-        *##set($target = $math.mul($targetquantity, $cavity))#*
+        *##set($target = $math.mul($target, $cavity))#*
         *##foreach($reject in $rejection)#*
           *##if($planid == $reject.get("_id").planid && $partname == $reject.get("_id").partname && $year == $reject.get("_id").year && $month == $reject.get("_id").month && $day == $reject.get("_id").day)#*
             *##set($rejected = $reject.get("rejectedquantity"))#*
@@ -2215,10 +2244,12 @@ export default [
           *#"planid": $planid,#*
           *#"machinename": $machinename,#*
           *#"partname": $partname,#*
+          *#"trial": $trial,#*
           *#"target": $target,#*
           *#"produced": $produced,#*
           *#"accepted": $accepted,#*
           *#"rejected": $rejected,#*
+          *#"purged": $purged,#*
           *#"rework": $reworkqty,#*
           *#"scrap": $scrapweight#*
         *#}#*
@@ -2247,7 +2278,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachinedowntime" Description="Hourly Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachinedowntime" Description="Hourly Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="code" Field="reasoncode" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Machine Downtime",#*
       *#"aggFunc" : "sum",#*
@@ -2256,6 +2287,9 @@ export default [
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "department", "type": "String", "description": "Department"},#*
+        *#{"name": "category", "type": "String", "description": "Category"},#*
+        *#{"name": "code", "type": "String", "description": "Downtime reason code"},#*
         *#{"name": "downtimereason", "type": "String", "description": "Downtime reason"},#*
         *#{"name": "totaldowntime", "type": "String", "description": "Total downtime (hh:mm:ss)"},#*
         *#{"name": "totaldowntimeinmins", "type": "Integer", "description": "Total downtime (mins)"}#*
@@ -2268,6 +2302,9 @@ export default [
         *##foreach($down in $downtime)#*
         *##set($hour = '"-"')#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
@@ -2275,6 +2312,9 @@ export default [
         *##set($hour = $down.get("_id").displayHour)#*
         *##set($machinename = $down.get("_id").machinename)#*
         *##set($downtimereason = $down.get("_id").downtimereason)#*
+        *##set($code = $down.get("_id").code)#*
+        *##set($department = $down.get("_id").department)#*
+        *##set($category = $down.get("_id").category)#*
         *##set($totaldowntimeinms = $down.get("totaldowntime"))#*
         *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
         *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
@@ -2295,6 +2335,9 @@ export default [
           *#"date": $date,#*
           *#"hour": $hour,#*
           *#"machinename": $machinename,#*
+          *#"department": $department,#*
+          *#"category": $category,#*
+          *#"code": $code,#*
           *#"downtimereason": $downtimereason,#*
           *#"totaldowntime": $totaldowntime,#*
           *#"totaldowntimeinmins": $totaldowntimeinmins#*
@@ -2324,7 +2367,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachinedowntime" Description="Shift Wise Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachinedowntime" Description="Shift Wise Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="code" Field="reasoncode" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shiftName" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Machine Downtime",#*
       *#"aggFunc" : "sum",#*
@@ -2333,6 +2376,9 @@ export default [
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name":"shift","type":"String","description":"Shift"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "department", "type": "String", "description": "Department"},#*
+        *#{"name": "category", "type": "String", "description": "Category"},#*
+        *#{"name": "code", "type": "String", "description": "Downtime reason code"},#*
         *#{"name": "downtimereason", "type": "String", "description": "Downtime reason"},#*
         *#{"name": "totaldowntime", "type": "String", "description": "Total downtime (hh:mm:ss)"},#*
         *#{"name": "totaldowntimeinmins", "type": "Integer", "description": "Total downtime (mins)"}#*
@@ -2344,6 +2390,9 @@ export default [
         *##set($sep = ':')#*
         *##foreach($down in $downtime)#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
@@ -2351,6 +2400,9 @@ export default [
         *##set($shift = $down.get("_id").shift)#*
         *##set($machinename = $down.get("_id").machinename)#*
         *##set($downtimereason = $down.get("_id").downtimereason)#*
+        *##set($code = $down.get("_id").code)#*
+        *##set($department = $down.get("_id").department)#*
+        *##set($category = $down.get("_id").category)#*
         *##set($totaldowntimeinms = $down.get("totaldowntime"))#*
         *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
         *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
@@ -2371,6 +2423,9 @@ export default [
           *#"date": $date,#*
           *#"shift": $shift,#*
           *#"machinename": $machinename,#*
+          *#"department": $department,#*
+          *#"category": $category,#*
+          *#"code": $code,#*
           *#"downtimereason": $downtimereason,#*
           *#"totaldowntime": $totaldowntime,#*
           *#"totaldowntimeinmins": $totaldowntimeinmins#*
@@ -2400,7 +2455,7 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachinedowntime" Description="Daily Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="dailymachinedowntime" Description="Daily Machine Downtime" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><Key Name="downtimereason" Field="reasonname" /><Key Name="code" Field="reasoncode" /><Key Name="department" Field="department" /><Key Name="category" Field="category" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><GroupField Name="totaldowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="machinename" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Daily Machine Downtime",#*
       *#"aggFunc" : "sum",#*
@@ -2408,6 +2463,9 @@ export default [
       *#"cols": [#*
         *#{"name":"date","type":"String","description":"Date"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
+        *#{"name": "department", "type": "String", "description": "Department"},#*
+        *#{"name": "category", "type": "String", "description": "Category"},#*
+        *#{"name": "code", "type": "String", "description": "Downtime reason code"},#*
         *#{"name": "downtimereason", "type": "String", "description": "Downtime reason"},#*
         *#{"name": "totaldowntime", "type": "String", "description": "Total downtime (hh:mm:ss)"},#*
         *#{"name": "totaldowntimeinmins", "type": "Integer", "description": "Total downtime (mins)"}#*
@@ -2419,12 +2477,18 @@ export default [
         *##set($sep = ':')#*
         *##foreach($down in $downtime)#*
         *##set($downtimereason = '"No reason"')#*
+        *##set($department = '"-"')#*
+        *##set($category = '"-"')#*
+        *##set($code = '"-"')#*
         *##set($year = $down.get("_id").year)#*
         *##set($month = $down.get("_id").month)#*
         *##set($day = $down.get("_id").day)#*
         *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
         *##set($machinename = $down.get("_id").machinename)#*
         *##set($downtimereason = $down.get("_id").downtimereason)#*
+        *##set($code = $down.get("_id").code)#*
+        *##set($department = $down.get("_id").department)#*
+        *##set($category = $down.get("_id").category)#*
         *##set($totaldowntimeinms = $down.get("totaldowntime"))#*
         *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
         *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
@@ -2444,6 +2508,9 @@ export default [
         *#{#*
           *#"date": $date,#*
           *#"machinename": $machinename,#*
+          *#"department": $department,#*
+          *#"category": $category,#*
+          *#"code": $code,#*
           *#"downtimereason": $downtimereason,#*
           *#"totaldowntime": $totaldowntime,#*
           *#"totaldowntimeinmins": $totaldowntimeinmins#*
@@ -3079,7 +3146,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3229,7 +3296,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
@@ -3378,7 +3445,7 @@ export default [
       *#"aggFunc" : "sum",#*
       *##set($count = 0)#*
       *#"cols": [#*
-        *#{"name":"date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name":"date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "machinename", "type": "String", "description": "Machine"},#*
         *#{"name": "planid", "type": "String", "description": "Plan"},#*
         *#{"name": "partname", "type": "String", "description": "Part"},#*
@@ -3796,15 +3863,16 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlyenergyconsumption" Description="Hourly Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="hour" Field="hour" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Hourly Energy Consumption",#*
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "hour", "type": "String", "description": "Hour"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
+        *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*
         *#{"name": "metergroup", "type": "String", "description": "Meter group 1"},#*
         *#{"name": "metersubgroup", "type": "String", "description": "Meter group 2"},#*
         *#{"name": "metersubsubgroup", "type": "String", "description": "Meter group 3"},#*
@@ -3835,6 +3903,7 @@ export default [
         *##set($concat = '-')#*
         *##foreach($e in $energy)#*
           *##set($metername = '"-"')#*
+          *##set($meterdescription = '"-"')#*
           *##set($metergroup = '"-"')#*
           *##set($metersubgroup = '"-"')#*
           *##set($metersubsubgroup = '"-"')#*
@@ -3843,21 +3912,27 @@ export default [
           *##set($count = 0)#*
           *##set($currentmax = 0)#*
           *##set($currentmin = 0)#*
+          *##set($currentsum = 0)#*
           *##set($currentavg = 0)#*
           *##set($frequencymax = 0)#*
           *##set($frequencymin = 0)#*
+          *##set($frequencysum = 0)#*
           *##set($frequencyavg = 0)#*
           *##set($pfmax = 0)#*
           *##set($pfmin = 0)#*
+          *##set($pfsum = 0)#*
           *##set($pfavg = 0)#*
           *##set($wattmax = 0)#*
           *##set($wattmin = 0)#*
+          *##set($wattsum = 0)#*
           *##set($wattavg = 0)#*
           *##set($vllmax = 0)#*
           *##set($vllmin = 0)#*
+          *##set($vllsum = 0)#*
           *##set($vllavg = 0)#*
           *##set($vlnmax = 0)#*
           *##set($vlnmin = 0)#*
+          *##set($vlnsum = 0)#*
           *##set($vlnavg = 0)#*
           *##set($year = $e.get("_id").year)#*
           *##set($month = $e.get("_id").month)#*
@@ -3865,6 +3940,7 @@ export default [
           *##set($hour = $e.get("_id").hour)#*
           *##set($displayHour = $e.get("_id").displayHour)#*
           *##set($metername = $e.get("_id").metername)#*
+          *##set($meterdescription = $e.get("_id").meterdescription)#*
           *##set($metergroup = $e.get("_id").metergroup)#*
           *##set($metersubgroup = $e.get("_id").metersubgroup)#*
           *##set($metersubsubgroup = $e.get("_id").metersubsubgroup)#*
@@ -3875,33 +3951,33 @@ export default [
           *##set($count = $e.get("count"))#*
           *##set($currentmax = $e.get("currentmax"))#*
           *##set($currentmin = $e.get("currentmin"))#*
-          *##set($currentavg = $math.add($currentmax, $currentmin))#*
-          *##set($currentavg = $math.div($currentavg, $count))#*
+          *##set($currentsum = $e.get("currentsum"))#*
+          *##set($currentavg = $math.div($currentsum, $count))#*
           *##set($currentavg = $math.roundTo(2, $currentavg))#*
           *##set($frequencymax = $e.get("frequencymax"))#*
           *##set($frequencymin = $e.get("frequencymin"))#*
-          *##set($frequencyavg = $math.add($frequencymax, $frequencymin))#*
-          *##set($frequencyavg = $math.div($frequencyavg, $count))#*
+          *##set($frequencysum = $e.get("frequencysum"))#*
+          *##set($frequencyavg = $math.div($frequencysum, $count))#*
           *##set($frequencyavg = $math.roundTo(2, $frequencyavg))#*
           *##set($pfmax = $e.get("pfmax"))#*
           *##set($pfmin = $e.get("pfmin"))#*
-          *##set($pfavg = $math.add($pfmax, $pfmin))#*
-          *##set($pfavg = $math.div($pfavg, $count))#*
+          *##set($pfsum = $e.get("pfsum"))#*
+          *##set($pfavg = $math.div($pfsum, $count))#*
           *##set($pfavg = $math.roundTo(2, $pfavg))#*
           *##set($wattmax = $e.get("wattmax"))#*
           *##set($wattmin = $e.get("wattmin"))#*
-          *##set($wattavg = $math.add($wattmax, $wattmin))#*
-          *##set($wattavg = $math.div($wattavg, $count))#*
+          *##set($wattsum = $e.get("wattsum"))#*
+          *##set($wattavg = $math.div($wattsum, $count))#*
           *##set($wattavg = $math.roundTo(2, $wattavg))#*
           *##set($vllmax = $e.get("vllmax"))#*
           *##set($vllmin = $e.get("vllmin"))#*
-          *##set($vllavg = $math.add($vllmax, $vllmin))#*
-          *##set($vllavg = $math.div($vllavg, $count))#*
+          *##set($vllsum = $e.get("vllsum"))#*
+          *##set($vllavg = $math.div($vllsum, $count))#*
           *##set($vllavg = $math.roundTo(2, $vllavg))#*
           *##set($vlnmax = $e.get("vlnmax"))#*
           *##set($vlnmin = $e.get("vlnmin"))#*
-          *##set($vlnavg = $math.add($vlnmax, $vlnmin))#*
-          *##set($vlnavg = $math.div($vlnavg, $count))#*
+          *##set($vlnsum = $e.get("vlnsum"))#*
+          *##set($vlnavg = $math.div($vlnsum, $count))#*
           *##set($vlnavg = $math.roundTo(2, $vlnavg))#*
           *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
           *##if($records > 0)#* 
@@ -3911,6 +3987,7 @@ export default [
             *#"date": $date,#*
             *#"hour": $displayHour,#*
             *#"metername": $metername,#*
+            *#"meterdescription": $meterdescription,#*
             *#"metergroup": $metergroup,#*
             *#"metersubgroup": $metersubgroup,#*
             *#"metersubsubgroup": $metersubsubgroup,#*
@@ -3922,11 +3999,11 @@ export default [
             *#"frequencymax": $frequencymax,#*
             *#"frequencymin": $frequencymin,#*
             *#"frequencyavg": $frequencyavg,#*
-            *#"pfmax": $pfmax,#*
-            *#"pfmin": $pfmin,#*
+            *#"pfmax": $math.roundTo(2, $pfmax),#*
+            *#"pfmin": $math.roundTo(2, $pfmin),#*
             *#"pfavg": $pfavg,#*
-            *#"wattmax": $wattmax,#*
-            *#"wattmin": $wattmin,#*
+            *#"wattmax": $math.roundTo(2, $wattmax),#*
+            *#"wattmin": $math.roundTo(2, $wattmin),#*
             *#"wattavg": $wattavg,#*
             *#"vllmax": $vllmax,#*
             *#"vllmin": $vllmin,#*
@@ -3960,15 +4037,16 @@ export default [
         ],
       },
     ],
-    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwiseenergyconsumption" Description="Shiftwise Energy Consumption" Database="emgda" Host="localhost" Port="27017"><DataObject Name="energy" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;utility&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end"/></Pipeline><Pipeline><Group><Key Name="metername" Field="metername" /><Key Name="meterdescription" Field="meterdescription" /><Key Name="metergroup" Field="metergroup" /><Key Name="metersubgroup" Field="metersubgroup" /><Key Name="metersubsubgroup" Field="metersubsubgroup" /><Key Name="year" Field="year" /><Key Name="month" Field="month" /><Key Name="day" Field="day" /><Key Name="shift" Field="shift" /><Key Name="displayHour" Field="displayHour" /><GroupField Name="kvah" Field="kvah_sum" GroupFunction="Sum" /><GroupField Name="kwh" Field="kwh_sum" GroupFunction="Sum" /><GroupField Name="count" Field="count" GroupFunction="Sum" /><GroupField Name="currentmax" Field="current_max" GroupFunction="Sum" /><GroupField Name="currentmin" Field="current_min" GroupFunction="Sum" /><GroupField Name="currentsum" Field="current_sum" GroupFunction="Sum" /><GroupField Name="frequencymax" Field="frequency_max" GroupFunction="Sum" /><GroupField Name="frequencymin" Field="frequency_min" GroupFunction="Sum" /><GroupField Name="frequencysum" Field="frequency_sum" GroupFunction="Sum" /><GroupField Name="pfmax" Field="pf_max" GroupFunction="Sum" /><GroupField Name="pfmin" Field="pf_min" GroupFunction="Sum" /><GroupField Name="pfsum" Field="pf_sum" GroupFunction="Sum" /><GroupField Name="vllmax" Field="vll_max" GroupFunction="Sum" /><GroupField Name="vllmin" Field="vll_min" GroupFunction="Sum" /><GroupField Name="vllsum" Field="vll_sum" GroupFunction="Sum" /><GroupField Name="vlnmax" Field="vln_max" GroupFunction="Sum" /><GroupField Name="vlnmin" Field="vln_min" GroupFunction="Sum" /><GroupField Name="vlnsum" Field="vln_sum" GroupFunction="Sum" /><GroupField Name="wattmax" Field="watts_max" GroupFunction="Sum" /><GroupField Name="wattmin" Field="watts_min" GroupFunction="Sum" /><GroupField Name="wattsum" Field="watts_sum" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="year" SortDirection="Asc" SortGroupById="true" /><SortField Name="month" SortDirection="Asc" SortGroupById="true" /><SortField Name="day" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /><SortField Name="metername" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
     reportVm: `{#*
       *#"name" : "Shiftwise Energy Consumption",#*
       *#"aggFunc" : "sum",#*
       *##set($records = 0)#*
       *#"cols": [#*
-        *#{"name": "date","type":"String","description":"Date", "description_cn":"日期"},#*
+        *#{"name": "date","type":"String","description":"Date", "description_cn":"æ—¥æœŸ"},#*
         *#{"name": "shift", "type": "String", "description": "Shift"},#*
         *#{"name": "metername", "type": "String", "description": "Meter"},#*
+        *#{"name": "meterdescription", "type": "String", "description": "Meter description"},#*
         *#{"name": "metergroup", "type": "String", "description": "Meter group 1"},#*
         *#{"name": "metersubgroup", "type": "String", "description": "Meter group 2"},#*
         *#{"name": "metersubsubgroup", "type": "String", "description": "Meter group 3"},#*
@@ -3999,6 +4077,7 @@ export default [
         *##set($concat = '-')#*
         *##foreach($e in $energy)#*
           *##set($metername = '"-"')#*
+          *##set($meterdescription = '"-"')#*
           *##set($metergroup = '"-"')#*
           *##set($metersubgroup = '"-"')#*
           *##set($metersubsubgroup = '"-"')#*
@@ -4007,27 +4086,34 @@ export default [
           *##set($count = 0)#*
           *##set($currentmax = 0)#*
           *##set($currentmin = 0)#*
+          *##set($currentsum = 0)#*
           *##set($currentavg = 0)#*
           *##set($frequencymax = 0)#*
           *##set($frequencymin = 0)#*
+          *##set($frequencysum = 0)#*
           *##set($frequencyavg = 0)#*
           *##set($pfmax = 0)#*
           *##set($pfmin = 0)#*
+          *##set($pfsum = 0)#*
           *##set($pfavg = 0)#*
           *##set($wattmax = 0)#*
           *##set($wattmin = 0)#*
+          *##set($wattsum = 0)#*
           *##set($wattavg = 0)#*
           *##set($vllmax = 0)#*
           *##set($vllmin = 0)#*
+          *##set($vllsum = 0)#*
           *##set($vllavg = 0)#*
           *##set($vlnmax = 0)#*
           *##set($vlnmin = 0)#*
+          *##set($vlnsum = 0)#*
           *##set($vlnavg = 0)#*
           *##set($year = $e.get("_id").year)#*
           *##set($month = $e.get("_id").month)#*
           *##set($day = $e.get("_id").day)#*
           *##set($shift = $e.get("_id").shift)#*
           *##set($metername = $e.get("_id").metername)#*
+          *##set($meterdescription = $e.get("_id").meterdescription)#*
           *##set($metergroup = $e.get("_id").metergroup)#*
           *##set($metersubgroup = $e.get("_id").metersubgroup)#*
           *##set($metersubsubgroup = $e.get("_id").metersubsubgroup)#*
@@ -4038,33 +4124,33 @@ export default [
           *##set($count = $e.get("count"))#*
           *##set($currentmax = $e.get("currentmax"))#*
           *##set($currentmin = $e.get("currentmin"))#*
-          *##set($currentavg = $math.add($currentmax, $currentmin))#*
-          *##set($currentavg = $math.div($currentavg, $count))#*
+          *##set($currentsum = $e.get("currentsum"))#*
+          *##set($currentavg = $math.div($currentsum, $count))#*
           *##set($currentavg = $math.roundTo(2, $currentavg))#*
           *##set($frequencymax = $e.get("frequencymax"))#*
           *##set($frequencymin = $e.get("frequencymin"))#*
-          *##set($frequencyavg = $math.add($frequencymax, $frequencymin))#*
-          *##set($frequencyavg = $math.div($frequencyavg, $count))#*
+          *##set($frequencysum = $e.get("frequencysum"))#*
+          *##set($frequencyavg = $math.div($frequencysum, $count))#*
           *##set($frequencyavg = $math.roundTo(2, $frequencyavg))#*
           *##set($pfmax = $e.get("pfmax"))#*
           *##set($pfmin = $e.get("pfmin"))#*
-          *##set($pfavg = $math.add($pfmax, $pfmin))#*
-          *##set($pfavg = $math.div($pfavg, $count))#*
+          *##set($pfsum = $e.get("pfsum"))#*
+          *##set($pfavg = $math.div($pfsum, $count))#*
           *##set($pfavg = $math.roundTo(2, $pfavg))#*
           *##set($wattmax = $e.get("wattmax"))#*
           *##set($wattmin = $e.get("wattmin"))#*
-          *##set($wattavg = $math.add($wattmax, $wattmin))#*
-          *##set($wattavg = $math.div($wattavg, $count))#*
+          *##set($wattsum = $e.get("wattsum"))#*
+          *##set($wattavg = $math.div($wattsum, $count))#*
           *##set($wattavg = $math.roundTo(2, $wattavg))#*
           *##set($vllmax = $e.get("vllmax"))#*
           *##set($vllmin = $e.get("vllmin"))#*
-          *##set($vllavg = $math.add($vllmax, $vllmin))#*
-          *##set($vllavg = $math.div($vllavg, $count))#*
+          *##set($vllsum = $e.get("vllsum"))#*
+          *##set($vllavg = $math.div($vllsum, $count))#*
           *##set($vllavg = $math.roundTo(2, $vllavg))#*
           *##set($vlnmax = $e.get("vlnmax"))#*
           *##set($vlnmin = $e.get("vlnmin"))#*
-          *##set($vlnavg = $math.add($vlnmax, $vlnmin))#*
-          *##set($vlnavg = $math.div($vlnavg, $count))#*
+          *##set($vlnsum = $e.get("vlnsum"))#*
+          *##set($vlnavg = $math.div($vlnsum, $count))#*
           *##set($vlnavg = $math.roundTo(2, $vlnavg))#*
           *##set($date = $quot+$day+$concat+$month+$concat+$year+$quot)#*
           *##if($records > 0)#* 
@@ -4074,6 +4160,7 @@ export default [
             *#"date": $date,#*
             *#"shift": $shift,#*
             *#"metername": $metername,#*
+            *#"meterdescription": $meterdescription,#*
             *#"metergroup": $metergroup,#*
             *#"metersubgroup": $metersubgroup,#*
             *#"metersubsubgroup": $metersubsubgroup,#*
@@ -4085,11 +4172,11 @@ export default [
             *#"frequencymax": $frequencymax,#*
             *#"frequencymin": $frequencymin,#*
             *#"frequencyavg": $frequencyavg,#*
-            *#"pfmax": $pfmax,#*
-            *#"pfmin": $pfmin,#*
+            *#"pfmax": $math.roundTo(2, $pfmax),#*
+            *#"pfmin": $math.roundTo(2, $pfmin),#*
             *#"pfavg": $pfavg,#*
-            *#"wattmax": $wattmax,#*
-            *#"wattmin": $wattmin,#*
+            *#"wattmax": $math.roundTo(2, $wattmax),#*
+            *#"wattmin": $math.roundTo(2, $wattmin),#*
             *#"wattavg": $wattavg,#*
             *#"vllmax": $vllmax,#*
             *#"vllmin": $vllmin,#*
@@ -4516,5 +4603,2967 @@ export default [
          *#</table>#*
       *#"#*
     *#}}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard1',
+    reportDescription: 'maintenancedashboard1',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'machine',
+        reportObjectDesc: 'machine',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'machineavailability',
+        reportObjectDesc: 'machineavailability',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'solutiontype',
+        reportObjectDesc: 'solutiontype',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskprogress',
+        reportObjectDesc: 'taskprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboardtoday" Description="Maintenance Dashboard Today" Database="emgda" Host="localhost" Port="27017"><DataObject Name="machine" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="machineavailability" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline><Pipeline><Group><Key Name="status" Field="status"/><GroupField Name="count" Field="machinecode" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="solutiontype" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;solutiontype&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="taskprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="solutiontype" Field="solutiontype"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"status" : {#*
+          *##set($machineavailabilityMap = $resultmap.machineavailability)#*
+          *##foreach($machineavailabilityR in $machineavailabilityMap)#*
+              *##if($machineavailabilityR.get("_id").status && $machineavailabilityR.get("_id").status == '"enable"')#* 
+                  *##set($available=$machineavailabilityR.get("count"))#*
+              *##else#*
+                  *##set($available=0)#*
+              *##end#*
+              *##if($machineavailabilityR.get("_id").status && $machineavailabilityR.get("_id").status == '"unable"')#* 
+                  *##set($unavailable=$machineavailabilityR.get("count"))#*
+              *##else#*
+                  *##set($unavailable=0)#*
+              *##end#*
+          *##end#*
+          *#"available": $available,#*
+          *#"unavailable": $unavailable#*
+      *#},#*
+      *#"taskprogress" : [#*
+          *##set($count = 0)#*
+          *##set($solutiontypeMap = $resultmap.solutiontype)#*
+          *##set($taskprogressMap = $resultmap.taskprogress)#*
+          *##foreach($solutiontypeR in $solutiontypeMap)#*
+              *##set($plan=0)#*
+              *##set($complete=0)#*
+              *##foreach($taskprogressR in $taskprogressMap)#*
+                  *##if($taskprogressR.get("_id").solutiontype == $solutiontypeR.get("name"))#* 
+                      *##set($plan=$math.add($plan,$taskprogressR.get("count")))#*
+                      *##if($taskprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"type": $solutiontypeR.get("name"),#*
+                  *#"value": {#*
+                      *#"plan": $plan,#*
+                      *#"complete": $complete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard2',
+    reportDescription: 'maintenancedashboard2',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'machine',
+        reportObjectDesc: 'machine',
+        reportObjectParameters: [
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskstatus',
+        reportObjectDesc: 'taskstatus',
+        reportObjectParameters: [
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'delayedtask',
+        reportObjectDesc: 'delayedtask',
+        reportObjectParameters: [
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboardtoday" Description="Maintenance Dashboard Today" Database="emgda" Host="localhost" Port="27017"><DataObject Name="machine" Collection="provisioning"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;machine&quot;"/></Pipeline></Aggregate></DataObject><DataObject Name="taskstatus" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &lt;= end &amp;&amp; status != &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="machineid" Field="machineid"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="delayedtask" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &lt;= end &amp;&amp; status != &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskstatus" : {#*
+          *##set($machineMap = $resultmap.machine)#*
+          *##set($taskstatusMap = $resultmap.taskstatus)#*
+          *##set($machinequantity = 0)#*
+          *##set($delayedmachinequantity = 0)#*
+          *##foreach($machineR in $machineMap)#*
+              *##foreach($taskstatusR in $taskstatusMap)#*
+                  *##if($taskstatusR.get("_id").machineid == $machineR.get("id"))#* 
+                      *##set($delayedmachinequantity = $delayedmachinequantity+1)#*
+                  *##end#*
+              *##end#*
+              *##set($machinequantity = $machinequantity+1)#*
+          *##end#*
+          *##set($machinequantity = $math.sub($machinequantity,$delayedmachinequantity))#*
+          *#"machinequantity": $machinequantity,#*
+          *#"delayedmachinequantity": $delayedmachinequantity#*
+      *#},#*
+      *#"delayedtask" : [#*
+          *##set($count = 0)#*
+          *##set($delayedtaskMap = $resultmap.delayedtask)#*
+          *##foreach($delayedtaskR in $delayedtaskMap)#*
+              *##foreach($machineR in $machineMap)#*
+                  *##if($delayedtaskR.get("machineid") == $machineR.get("id"))#* 
+                      *##set($machine = $machineR.get("machinecode"))#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"machine": $machine,#*
+                  *#"task": $delayedtaskR.get("planname")#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard3',
+    reportDescription: 'maintenancedashboard3',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskdayprogress',
+        reportObjectDesc: 'taskdayprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard3" Description="Maintenance Dashboard 3" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="plandate" Field="plandate"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="taskdayprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="plandate" Field="plandate"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskdayprogress" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($taskdayprogressMap = $resultmap.taskdayprogress)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($complete=0)#*
+              *##set($incomplete=0)#*
+              *##foreach($taskdayprogressR in $taskdayprogressMap)#*
+                  *##if($taskdayprogressR.get("_id").plandate == $dateseriesR.get("_id").plandate)#* 
+                      *##if($taskdayprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskdayprogressR.get("count")))#*
+                      *##else#*
+                          *##set($incomplete=$math.add($incomplete,$taskdayprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"plandate": $dateseriesR.get("_id").plandate,#*
+                  *#"value": {#*
+                      *#"complete": $complete,#*
+                      *#"incomplete": $incomplete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard4',
+    reportDescription: 'maintenancedashboard4',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'taskmonthprogress',
+        reportObjectDesc: 'taskmonthprogress',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard3" Description="Maintenance Dashboard 4" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="taskmonthprogress" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;task&quot; &amp;&amp; plandate &gt;= start &amp;&amp; plandate &lt;= end"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/><Key Name="status" Field="status"/><GroupField Name="count" Field="id" GroupFunction="Count"/></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"taskmonthprogress" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($taskmonthprogressMap = $resultmap.taskmonthprogress)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($complete=0)#*
+              *##set($incomplete=0)#*
+              *##foreach($taskmonthprogressR in $taskmonthprogressMap)#*
+                  *##if($taskmonthprogressR.get("_id").month == $dateseriesR.get("_id").month)#* 
+                      *##if($taskmonthprogressR.get("_id").status == '"completed"')#* 
+                          *##set($complete=$math.add($complete,$taskmonthprogressR.get("count")))#*
+                      *##else#*
+                          *##set($incomplete=$math.add($incomplete,$taskmonthprogressR.get("count")))#*
+                      *##end#*
+                  *##end#*
+              *##end#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"month": $dateseriesR.get("_id").month,#*
+                  *#"value": {#*
+                      *#"complete": $complete,#*
+                      *#"incomplete": $incomplete#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard6',
+    reportDescription: 'maintenancedashboard6',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'repair',
+        reportObjectDesc: 'repair',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard5" Description="Maintenance Dashboard 5" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="date" Field="date"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="repair" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"repair" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($repairMap = $resultmap.repair)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($totaltime = 0)#*
+              *##set($totalcount = 0)#*
+              *##foreach($repairR in $repairMap)#*
+                  *##if($repairR.get("date") == $dateseriesR.get("_id").date)#* 
+                      *##set($time = $math.sub($repairR.get("endtime"),$repairR.get("starttime")))#*
+                      *##set($totaltime = $math.add($totaltime,$time))#*
+                      *##set($totalcount = $totalcount+1)#*
+                  *##end#*
+              *##end#*
+              *##set($totaltime = $math.div($totaltime,60000))#*
+              *##set($totaltime = $math.toInteger($totaltime))#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"date": $dateseriesR.get("_id").date,#*
+                  *#"value": {#*
+                      *#"totaltime": $totaltime,#*
+                      *#"totalcount": $totalcount#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'maintenancedashboard7',
+    reportDescription: 'maintenancedashboard7',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'dateseries',
+        reportObjectDesc: 'dateseries',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+      {
+        reportObjectname: 'repair',
+        reportObjectDesc: 'repair',
+        reportObjectParameters: [
+          'start',
+          'end',
+          'siteid',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="maintenancedashboard6" Description="Maintenance Dashboard 6" Database="emgda" Host="localhost" Port="27017"><DataObject Name="dateseries" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline><Pipeline><Group><Key Name="month" Field="month"/></Group></Pipeline></Aggregate></DataObject><DataObject Name="repair" Collection="maintenance"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;repair&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; status == &quot;completed&quot;"/></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"repair" : [#*
+          *##set($count = 0)#*
+          *##set($dateseriesMap = $resultmap.dateseries)#*
+          *##set($repairMap = $resultmap.repair)#*
+          *##foreach($dateseriesR in $dateseriesMap)#*
+              *##set($totaltime = 0)#*
+              *##set($totalcount = 0)#*
+              *##foreach($repairR in $repairMap)#*
+                  *##if($repairR.get("month") == $dateseriesR.get("_id").month)#* 
+                      *##set($time = $math.sub($repairR.get("endtime"),$repairR.get("starttime")))#*
+                      *##set($totaltime = $math.add($totaltime,$time))#*
+                      *##set($totalcount = $totalcount+1)#*
+                  *##end#*
+              *##end#*
+              *##set($totaltime = $math.div($totaltime,60000))#*
+              *##set($totaltime = $math.toInteger($totaltime))#*
+              *##if($count > 0)#* 
+                  *#,#* 
+              *##end#*
+              *#{#*
+                  *#"month": $dateseriesR.get("_id").month,#*
+                  *#"value": {#*
+                      *#"totaltime": $totaltime,#*
+                      *#"totalcount": $totalcount#*
+                  *#}#*
+              *#}#*
+              *##set($count=$count+1)#*
+          *##end#*
+      *#]#*
+  *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'DAILY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'daywisemachinedowntimewidget',
+    reportDescription: 'Daily machine downtime',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'downtime',
+        reportObjectDesc: 'downtime',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="daywisemachinedowntimewidget" Description="Daywise Machine Downtime Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalDowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Daywise machine downtime widget",#*
+      *#"type" : "CHART",#*
+      *##set($downtime = $resultmap.downtime)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($date = $down.get("_id").date)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$date#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Downtime (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($totaldowntimeinms = $down.get("totalDowntime"))#*
+          *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
+          *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
+          *##set($totaldowntimeinmins = $math.roundTo(2, $totaldowntimeinmins))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totaldowntimeinmins#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'hourlymachinedowntimewidget',
+    reportDescription: 'Hourly machine downtime',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'downtime',
+        reportObjectDesc: 'downtime',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachinedowntimewidget" Description="Hourly Machine Downtime Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalDowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Hourly machine downtime widget",#*
+      *#"type" : "CHART",#*
+      *##set($downtime = $resultmap.downtime)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($displayHour = $down.get("_id").displayHour)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$displayHour#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Downtime (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($totaldowntimeinms = $down.get("totalDowntime"))#*
+          *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
+          *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
+          *##set($totaldowntimeinmins = $math.roundTo(2, $totaldowntimeinmins))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totaldowntimeinmins#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'MONTHLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'monthwisemachinedowntimewidget',
+    reportDescription: 'Monthly machine downtime',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'downtime',
+        reportObjectDesc: 'downtime',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="monthwisemachinedowntimewidget" Description="Monthwise Machine Downtime Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalDowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Monthwise machine downtime widget",#*
+      *#"type" : "CHART",#*
+      *##set($months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])#*
+      *##set($downtime = $resultmap.downtime)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($month = $down.get("_id").month)#*
+          *##set($index = $math.sub($month, 1))#*
+          *##set($monthName = $months[$index])#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$monthName"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Downtime (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($totaldowntimeinms = $down.get("totalDowntime"))#*
+          *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
+          *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
+          *##set($totaldowntimeinmins = $math.roundTo(2, $totaldowntimeinmins))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totaldowntimeinmins#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'SHIFTWISE',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'shiftwisemachinedowntimewidget',
+    reportDescription: 'Shiftwise machine downtime',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'downtime',
+        reportObjectDesc: 'downtime',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachinedowntimewidget" Description="Shift Wise Machine Downtime Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="shift" Field="shiftName" /><Key Name="date" Field="date" /><GroupField Name="totalDowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Shiftwise machine downtime widget",#*
+      *#"type" : "CHART",#*
+      *##set($downtime = $resultmap.downtime)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($shift = "$down.get('_id').shift")#*
+          *##set($shiftLenght = $math.sub($shift.length(), 1))#*
+          *##set($shiftDate = $date.toDate('yyyyMMdd', $down.get("_id").date))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$date.format('dd/MM', $shiftDate) $shift.substring(1,$shiftLenght)"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Downtime (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($totaldowntimeinms = $down.get("totalDowntime"))#*
+          *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
+          *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
+          *##set($totaldowntimeinmins = $math.roundTo(2, $totaldowntimeinmins))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totaldowntimeinmins#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'WEEKLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'weekwisemachinedowntimewidget',
+    reportDescription: 'Weekly machine downtime',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'downtime',
+        reportObjectDesc: 'downtime',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="weekwisemachinedowntimewidget" Description="Weekwise Machine Downtime Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="downtime" Collection="downtime"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;downtime&quot; &amp;&amp; status == &quot;complete&quot; &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalDowntime" Field="downtimeinms" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Weekwise machine downtime widget",#*
+      *#"type" : "CHART",#*
+      *##set($downtime = $resultmap.downtime)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($week = $down.get("_id").week)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"week $week"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Downtime (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($down in $downtime)#*
+          *##set($totaldowntimeinms = $down.get("totalDowntime"))#*
+          *##set($totaldowntimeinsec = $math.div($totaldowntimeinms, 1000))#*
+          *##set($totaldowntimeinmins = $math.div($totaldowntimeinsec, 60))#*
+          *##set($totaldowntimeinmins = $math.roundTo(2, $totaldowntimeinmins))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totaldowntimeinmins#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'DAILY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'daywisemachineproductionwidget',
+    reportDescription: 'Daily machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="daywisemachineproductionwidget" Description="Daytwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Daywise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($date = $production.get("_id").date)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$date#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'hourlymachineproductionwidget',
+    reportDescription: 'Hourly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineproductionwidget" Description="Hourly Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregatehourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Hourly machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($displayHour = $production.get("_id").displayHour)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$displayHour#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "productions (in mins)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'MONTHLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'monthwisemachineproductionwidget',
+    reportDescription: 'Monthly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="monthwisemachineproductionwidget" Description="Monthwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Monthwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($month = $production.get("_id").month)#*
+          *##set($index = $math.sub($month, 1))#*
+          *##set($monthName = $months[$index])#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$monthName"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'SHIFTWISE',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'shiftwisemachineproductionwidget',
+    reportDescription: 'Shiftwise machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineproductionwidget" Description="Shiftwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><Key Name="shift" Field="shift" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Shiftwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($shift = "$production.get('_id').shift")#*
+          *##set($shiftLenght = $math.sub($shift.length(), 1))#*
+          *##set($shiftDate = $date.toDate('yyyyMMdd', $production.get("_id").date))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$date.format('dd/MM', $shiftDate) $shift.substring(1,$shiftLenght)"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'WEEKLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'weekwisemachineproductionwidget',
+    reportDescription: 'Weekly machine production',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'production',
+        reportObjectDesc: 'production',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="weekwisemachineproductionwidget" Description="Weekwise Machine Production Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="production" Collection="aggregateshift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;cycletime&quot; &amp;&amp;  date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalProduction" Field="qty" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Weekwise machine production widget",#*
+      *#"type" : "CHART",#*
+      *##set($productions = $resultmap.production)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($week = $production.get("_id").week)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"week $week"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name" : "Production (Qty)",#*
+          *#"type" : "column",#*
+          *#"showInLegend" : false,#*
+          *#"zIndex" : 2,#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($production in $productions)#*
+          *##set($totalProduction = $production.get("totalProduction"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$totalProduction#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'DAILY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'daywisemachinequalitywidget',
+    reportDescription: 'Daily machine quality',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'rejection',
+        reportObjectDesc: 'rejection',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'rework',
+        reportObjectDesc: 'rework',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'scrap',
+        reportObjectDesc: 'scrap',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="daywisemachinequalitywidget" Description="Daywise Machine Quality Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalRejection" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalRework" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalScrapWeight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Daywise machine quality widget",#*
+      *#"type" : "CHART",#*
+      *##set($rejections = $resultmap.rejection)#*
+      *##set($reworks = $resultmap.rework)#*
+      *##set($scraps = $resultmap.scrap)#*
+      *##set($newArray = [])#*
+      *##foreach($rejection in $rejections)#*
+        *##set($rejectionDate = $math.toInteger($rejection.get('_id').date))#*
+        *##set($temp = $newArray.add({"date" : $rejectionDate}))#*
+      *##end#*
+      *##foreach($rework in $reworks)#*
+        *##set($reworkDate = $math.toInteger($rework.get('_id').date))#*
+        *##set($temp = $newArray.add({"date" : $reworkDate}))#*
+      *##end#*
+      *##foreach($scrap in $scraps)#*
+        *##set($scrapDate = $math.toInteger($scrap.get('_id').date))#*
+        *##set($temp = $newArray.add({"date" : $scrapDate}))#*
+      *##end#*
+      *##set($sortedData = [])#*
+      *##foreach($obj in $sorter.sort($newArray, ["date:asc"]))#*
+        *##set($temp = $sortedData.add($obj))#*
+      *##end#*
+      ## Removing duplicate values
+      *##set($uniqueData = [])#*
+      *##foreach($obj in $sortedData)#*
+        *##if( ! $uniqueData.contains($obj))#*
+          *##set($temp = $uniqueData.add($obj) )#*
+        *##end#*
+      *##end#*
+      *##set($rejectionData = [])#*
+      *##set($reworkData = [])#*
+      *##set($scrapData = [])#*
+      *##set($categoriesData = [])#*
+      *##foreach($obj in $uniqueData)#*
+        *##set($temp = $categoriesData.add($obj.date))#*
+        ## Find total rejection and push in rejectionData other wise push 0
+        *##set($rejectionValue = 0)#*
+        *##foreach($reject in $rejections)#*
+          *##if($reject.get('_id').date == $obj.date)#*
+            *##set($rejectionValue = $reject.totalRejection)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $rejectionData.add($rejectionValue) )#*
+        ## Find total rework and push in reworkData other wise push 0
+        *##set($reworkValue = 0)#*
+        *##foreach($rework in $reworks)#*
+          *##if($rework.get('_id').date == $obj.date)#*
+            *##set($reworkValue = $rework.totalRework)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $reworkData.add($reworkValue) )#*
+        ## Find total scrap weight and push in scrapData other wise push 0
+        *##set($scrapValue = 0)#*
+        *##foreach($scrap in $scraps)#*
+          *##if($scrap.get('_id').date == $obj.date)#*
+            *##set($scrapValue = $scrap.totalScrapWeight)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $scrapData.add($scrapValue) )#*
+      *##end#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": $categoriesData,#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name": "Rejection (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $rejectionData#*
+        *#}, {#*
+          *#"name": "Rework (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $reworkData#*
+        *#}, {#*
+          *#"name": "Scrap (in weight)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $scrapData#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'hourlymachinequalitywidget',
+    reportDescription: 'Hourly machine quality',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'rejection',
+        reportObjectDesc: 'rejection',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'rework',
+        reportObjectDesc: 'rework',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'scrap',
+        reportObjectDesc: 'scrap',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachinequalitywidget" Description="Hourly Machine Quality Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalRejection" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalRework" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="displayHour" Field="displayHour" /><Key Name="hour" Field="hour" /><GroupField Name="totalScrapWeight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Hourly machine quality widget",#*
+      *#"type" : "CHART",#*
+      *##set($rejections = $resultmap.rejection)#*
+      *##set($reworks = $resultmap.rework)#*
+      *##set($scraps = $resultmap.scrap)#*
+      *##set($newArray = [])#*
+      *##foreach($rejection in $rejections)#*
+        *##set($rejectionHour = $math.toInteger($rejection.get('_id').hour))#*
+        *##set($temp = $newArray.add({
+          "hour" : $rejectionHour,
+          "displayHour" : "$rejection.get('_id').displayHour"
+        }))#*
+      *##end#*
+      *##foreach($rework in $reworks)#*
+        *##set($reworkHour = $math.toInteger($rework.get('_id').hour))#*
+        *##set($temp = $newArray.add({
+          "hour" : $reworkHour,
+          "displayHour" : "$rework.get('_id').displayHour"
+        }))#*
+      *##end#*
+      *##foreach($scrap in $scraps)#*
+        *##set($scrapHour = $math.toInteger($scrap.get('_id').hour))#*
+        *##set($temp = $newArray.add({
+          "hour" : $scrapHour,
+          "displayHour" : "$scrap.get('_id').displayHour"
+        }))#*
+      *##end#*
+      *##set($sortedData = [])#*
+      *##foreach($obj in $sorter.sort($newArray, ["hour:asc"]))#*
+        *##set($temp = $sortedData.add($obj))#*
+      *##end#*
+      ## Removing duplicate values
+      *##set($uniqueData = [])#*
+      *##foreach($obj in $sortedData)#*
+        *##if( ! $uniqueData.contains($obj))#*
+          *##set($temp = $uniqueData.add($obj) )#*
+        *##end#*
+      *##end#*
+      *##set($rejectionData = [])#*
+      *##set($reworkData = [])#*
+      *##set($scrapData = [])#*
+      *##set($displayHourData = [])#*
+      *##foreach($obj in $uniqueData)#*
+        *##set($temp = $displayHourData.add($obj.displayHour))#*
+        ## Find total rejection and push in rejectionData other wise push 0
+        *##set($rejectionValue = 0)#*
+        *##foreach($reject in $rejections)#*
+          *##if($reject.get('_id').hour == $obj.hour)#*
+            *##set($rejectionValue = $reject.totalRejection)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $rejectionData.add($rejectionValue) )#*
+        ## Find total rework and push in reworkData other wise push 0
+        *##set($reworkValue = 0)#*
+        *##foreach($rework in $reworks)#*
+          *##if($rework.get('_id').hour == $obj.hour)#*
+            *##set($reworkValue = $rework.totalRework)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $reworkData.add($reworkValue) )#*
+        ## Find total scrap weight and push in scrapData other wise push 0
+        *##set($scrapValue = 0)#*
+        *##foreach($scrap in $scraps)#*
+          *##if($scrap.get('_id').hour == $obj.hour)#*
+            *##set($scrapValue = $scrap.totalScrapWeight)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $scrapData.add($scrapValue) )#*
+      *##end#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": $displayHourData,#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name": "Rejection (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $rejectionData#*
+        *#}, {#*
+          *#"name": "Rework (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $reworkData#*
+        *#}, {#*
+          *#"name": "Scrap (in weight)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $scrapData#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'MONTHLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'monthwisemachinequalitywidget',
+    reportDescription: 'Monthly machine quality',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'rejection',
+        reportObjectDesc: 'rejection',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'rework',
+        reportObjectDesc: 'rework',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'scrap',
+        reportObjectDesc: 'scrap',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="monthwisemachinequalitywidget" Description="Monthwise Machine Quality Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalRejection" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalRework" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalScrapWeight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Monthwise machine quality widget",#*
+      *#"type" : "CHART",#*
+      *##set($months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])#*
+      *##set($rejections = $resultmap.rejection)#*
+      *##set($reworks = $resultmap.rework)#*
+      *##set($scraps = $resultmap.scrap)#*
+      *##set($newArray = [])#*
+      *##foreach($rejection in $rejections)#*
+        *##set($rejectionMonth = $math.toInteger($rejection.get('_id').month))#*
+        *##set($temp = $newArray.add({"month" : $rejectionMonth}))#*
+      *##end#*
+      *##foreach($rework in $reworks)#*
+        *##set($reworkMonth = $math.toInteger($rework.get('_id').month))#*
+        *##set($temp = $newArray.add({"month" : $reworkMonth}))#*
+      *##end#*
+      *##foreach($scrap in $scraps)#*
+        *##set($scrapMonth = $math.toInteger($scrap.get('_id').month))#*
+        *##set($temp = $newArray.add({"month" : $scrapMonth}))#*
+      *##end#*
+      *##set($sortedData = [])#*
+      *##foreach($obj in $sorter.sort($newArray, ["month:asc"]))#*
+        *##set($temp = $sortedData.add($obj))#*
+      *##end#*
+      ## Removing duplicate values
+      *##set($uniqueData = [])#*
+      *##foreach($obj in $sortedData)#*
+        *##if( ! $uniqueData.contains($obj))#*
+          *##set($temp = $uniqueData.add($obj) )#*
+        *##end#*
+      *##end#*
+      *##set($rejectionData = [])#*
+      *##set($reworkData = [])#*
+      *##set($scrapData = [])#*
+      *##foreach($obj in $uniqueData)#*
+        ## Find total rejection and push in rejectionData other wise push 0
+        *##set($rejectionValue = 0)#*
+        *##foreach($reject in $rejections)#*
+          *##if($reject.get('_id').month == $obj.month)#*
+            *##set($rejectionValue = $reject.totalRejection)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $rejectionData.add($rejectionValue) )#*
+        ## Find total rework and push in reworkData other wise push 0
+        *##set($reworkValue = 0)#*
+        *##foreach($rework in $reworks)#*
+          *##if($rework.get('_id').month == $obj.month)#*
+            *##set($reworkValue = $rework.totalRework)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $reworkData.add($reworkValue) )#*
+        ## Find total scrap weight and push in scrapData other wise push 0
+        *##set($scrapValue = 0)#*
+        *##foreach($scrap in $scraps)#*
+          *##if($scrap.get('_id').month == $obj.month)#*
+            *##set($scrapValue = $scrap.totalScrapWeight)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $scrapData.add($scrapValue) )#*
+      *##end#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+            *##set($count = 0)#*
+            *##foreach($obj in $uniqueData)#*
+            *##set($month = $obj.month)#*
+            *##set($index = $math.sub($month, 1))#*
+            *##set($monthName = $months[$index])#*
+              *##if($count > 0)#* 
+                *#,#* 
+              *##end#*
+              *#"$monthName"#*
+              *##set($count=$count+1)#*
+            *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name": "Rejection (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $rejectionData#*
+        *#}, {#*
+          *#"name": "Rework (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $reworkData#*
+        *#}, {#*
+          *#"name": "Scrap (in weight)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $scrapData#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'SHIFTWISE',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'shiftwisemachinequalitywidget',
+    reportDescription: 'Shiftwise machine quality',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'rejection',
+        reportObjectDesc: 'rejection',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'rework',
+        reportObjectDesc: 'rework',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'scrap',
+        reportObjectDesc: 'scrap',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachinequalitywidget" Description="Shiftwise Machine Quality Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="shift" Field="shiftName" /><Key Name="date" Field="date" /><GroupField Name="totalRejection" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="shift" Field="shiftName" /><Key Name="date" Field="date" /><GroupField Name="totalRework" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="shift" Field="shiftName" /><Key Name="date" Field="date" /><GroupField Name="totalScrapWeight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Shiftwise machine quality widget",#*
+      *#"type" : "CHART",#*
+      *##set($rejections = $resultmap.rejection)#*
+      *##set($reworks = $resultmap.rework)#*
+      *##set($scraps = $resultmap.scrap)#*
+      *##set($newArray = [])#*
+      *##foreach($rejection in $rejections)#*
+        *##set($rejectionDate = $math.toInteger($rejection.get('_id').date))#*
+        *##set($temp = $newArray.add({
+          "date" : $rejectionDate,
+          "shift" : $escape.sql($rejection.get('_id').shift)
+        }))#*
+      *##end#*
+      *##foreach($rework in $reworks)#*
+        *##set($reworkDate = $math.toInteger($rework.get('_id').date))#*
+        *##set($temp = $newArray.add({
+          "date" : $reworkDate,
+          "shift" : "$rework.get('_id').shift"
+        }))#*
+      *##end#*
+      *##foreach($scrap in $scraps)#*
+        *##set($scrapDate = $math.toInteger($scrap.get('_id').date))#*
+        *##set($temp = $newArray.add({
+          "date" : $scrapDate,
+          "shift" : "$scrap.get('_id').shift"
+        }))#*
+      *##end#*
+      *##set($sortedData = [])#*
+      *##foreach($obj in $sorter.sort($newArray, ["date:asc", "shift:asc"]))#*
+        *##set($temp = $sortedData.add($obj))#*
+      *##end#*
+      ## Removing duplicate values
+      *##set($uniqueData = [])#*
+      *##foreach($obj in $sortedData)#*
+        *##if( ! $uniqueData.contains($obj))#*
+          *##set($temp = $uniqueData.add($obj))#*
+        *##end#*
+      *##end#*
+      *##set($rejectionData = [])#*
+      *##set($reworkData = [])#*
+      *##set($scrapData = [])#*
+      *##foreach($obj in $uniqueData)#*
+        ## Find total rejection and push in rejectionData other wise push 0
+        *##set($rejectionValue = 0)#*
+        *##foreach($reject in $rejections)#*
+          *##if($reject.get('_id').date == $obj.date && $reject.get('_id').shift == $obj.shift)#*
+            *##set($rejectionValue = $reject.totalRejection)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $rejectionData.add($rejectionValue) )#*
+        ## Find total rework and push in reworkData other wise push 0
+        *##set($reworkValue = 0)#*
+        *##foreach($rework in $reworks)#*
+          *##if($rework.get('_id').date == $obj.date && $rework.get('_id').shift == $obj.shift)#*
+            *##set($reworkValue = $rework.totalRework)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $reworkData.add($reworkValue) )#*
+        ## Find total scrap weight and push in scrapData other wise push 0
+        *##set($scrapValue = 0)#*
+        *##foreach($scrap in $scraps)#*
+          *##if($scrap.get('_id').date == $obj.date && $scrap.get('_id').shift == $obj.shift)#*
+            *##set($scrapValue = $scrap.totalScrapWeight)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $scrapData.add($scrapValue) )#*
+      *##end#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+            *##set($count = 0)#*
+            *##foreach($obj in $uniqueData)#*
+              *##set($shift = $obj.shift)#*
+              *##set($shiftLenght = $math.sub($shift.length(), 1))#*
+              *##set($shiftDate = $date.toDate('yyyyMMdd', "$obj.date"))#*
+              *##if($count > 0)#* 
+                *#,#* 
+              *##end#*
+              *#"$date.format('dd/MM', $shiftDate) $shift.substring(1,$shiftLenght)"#*
+              *##set($count=$count+1)#*
+            *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name": "Rejection (pcs)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $rejectionData#*
+        *#}, {#*
+          *#"name": "Rework (pcs)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $reworkData#*
+        *#}, {#*
+          *#"name": "Scrap (kg)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $scrapData#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'WEEKLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'weekwisemachinequalitywidget',
+    reportDescription: 'Weekly machine quality',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'rejection',
+        reportObjectDesc: 'rejection',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'rework',
+        reportObjectDesc: 'rework',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'scrap',
+        reportObjectDesc: 'scrap',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="weekwisemachinequalitywidget" Description="Weekwise Machine Quality Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="rejection" Collection="rejection"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rejection&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalRejection" Field="quantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="rework" Collection="rework"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;rework&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalRework" Field="reworkquantity" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="scrap" Collection="scrap"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; elementName == &quot;scrap&quot; &amp;&amp; date &gt;= start  &amp;&amp;  date &lt;= end &amp;&amp;  machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalScrapWeight" Field="scrapweight" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Weekwise machine quality widget",#*
+      *#"type" : "CHART",#*
+      *##set($rejections = $resultmap.rejection)#*
+      *##set($reworks = $resultmap.rework)#*
+      *##set($scraps = $resultmap.scrap)#*
+      *##set($newArray = [])#*
+      *##foreach($rejection in $rejections)#*
+        *##set($rejectionWeek = $math.toInteger($rejection.get('_id').week))#*
+        *##set($temp = $newArray.add({"week" : $rejectionWeek}))#*
+      *##end#*
+      *##foreach($rework in $reworks)#*
+        *##set($reworkWeek = $math.toInteger($rework.get('_id').week))#*
+        *##set($temp = $newArray.add({"week" : $reworkWeek}))#*
+      *##end#*
+      *##foreach($scrap in $scraps)#*
+        *##set($scrapWeek = $math.toInteger($scrap.get('_id').week))#*
+        *##set($temp = $newArray.add({"week" : $scrapWeek}))#*
+      *##end#*
+      *##set($sortedData = [])#*
+      *##foreach($obj in $sorter.sort($newArray, ["week:asc"]))#*
+        *##set($temp = $sortedData.add($obj))#*
+      *##end#*
+      ## Removing duplicate values
+      *##set($uniqueData = [])#*
+      *##foreach($obj in $sortedData)#*
+        *##if( ! $uniqueData.contains($obj))#*
+          *##set($temp = $uniqueData.add($obj) )#*
+        *##end#*
+      *##end#*
+      *##set($rejectionData = [])#*
+      *##set($reworkData = [])#*
+      *##set($scrapData = [])#*
+      *##set($categoriesData = [])#*
+      *##foreach($obj in $uniqueData)#*
+        *##set($weekName = "week $obj.week")#*
+        *##set($temp = $categoriesData.add($weekName))#*
+        ## Find total rejection and push in rejectionData other wise push 0
+        *##set($rejectionValue = 0)#*
+        *##foreach($reject in $rejections)#*
+          *##if($reject.get('_id').week == $obj.week)#*
+            *##set($rejectionValue = $reject.totalRejection)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $rejectionData.add($rejectionValue) )#*
+        ## Find total rework and push in reworkData other wise push 0
+        *##set($reworkValue = 0)#*
+        *##foreach($rework in $reworks)#*
+          *##if($rework.get('_id').week == $obj.week)#*
+            *##set($reworkValue = $rework.totalRework)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $reworkData.add($reworkValue) )#*
+        ## Find total scrap weight and push in scrapData other wise push 0
+        *##set($scrapValue = 0)#*
+        *##foreach($scrap in $scraps)#*
+          *##if($scrap.get('_id').week == $obj.week)#*
+            *##set($scrapValue = $scrap.totalScrapWeight)#*
+          *##end#*
+        *##end#*
+        *##set($temp = $scrapData.add($scrapValue) )#*
+      *##end#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "column"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0,#*
+          *#"max": 100,#*
+          *#"min": 0,#*
+          *#"opposite": true,#*
+          *#"labels": {#*
+            *#"format": "{value}%",#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+            *##set($count = 0)#*
+            *##foreach($obj in $uniqueData)#*
+              *##set($week = $obj.week)#*
+              *##if($count > 0)#* 
+                *#,#* 
+              *##end#*
+              *#"week $week"#*
+              *##set($count=$count+1)#*
+            *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"type": "pareto",#*
+          *#"showInLegend" : false,#*
+          *#"name": "Pareto",#*
+          *#"yAxis": 1,#*
+          *#"zIndex": 10,#*
+          *#"baseSeries": 1,#*
+          *#"tooltip": {#*
+            *#"valueDecimals": 2,#*
+            *#"valueSuffix": "%"#*
+          *#}#*
+        *#}, {#*
+          *#"name": "Rejection (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $rejectionData#*
+        *#}, {#*
+          *#"name": "Rework (in quntity)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $reworkData#*
+        *#}, {#*
+          *#"name": "Scrap (in weight)",#*
+          *#"type" : "column",#*
+          *#"showInLegend": false,#*
+          *#"data": $scrapData#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'DAILY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'daywisemachineoeewidget',
+    reportDescription: 'Daily machine oee',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'performance',
+        reportObjectDesc: 'performance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'totalperformance',
+        reportObjectDesc: 'totalperformance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="daywisemachineoeewidget" Description="Daywise Machine OEE Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="performance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="totalperformance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Daywise machine OEE widget",#*
+      *#"type" : "CHART",#*
+      *##if($resultmap.totalperformance.size() > 0)#* 
+        *##set($totalPerformance = $resultmap.totalperformance[0])#*
+        *##set($totlaRuntime = $totalPerformance.totalRuntime)#*
+        *##set($totalAvailbaleTime = $totalPerformance.totalAvailabletime)#*
+        *##set($totalProduced = $totalPerformance.totalProduced)#*
+        *##set($totalTarget = $totalPerformance.totalTarget)#*
+        *##set($totalRejected = $totalPerformance.totalRejected)#*
+        *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+        *##set($p = $math.div($totalProduced, $totalTarget))#*
+        *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+        *##set($q = $math.div($accepted, $totalProduced))#*
+        *##set($oee = $math.mul($a, $p, $q))#*
+        *#"oee" : $math.roundTo(2, $math.mul($oee, 100)),#*
+        *#"availability" : $math.roundTo(2, $math.mul($a, 100)),#*
+        *#"performance" : $math.roundTo(2, $math.mul($p, 100)),#*
+        *#"quality" : $math.roundTo(2, $math.mul($q, 100)),#*
+      *##end#*
+      *##set($performance = $resultmap.performance)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "spline"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis":  [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($date = $perform.get("_id").date)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$date#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"name" : "OEE",#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+            *##set($totlaRuntime = $perform.get("totalRuntime"))#*
+            *##set($totalAvailbaleTime = $perform.get("totalAvailabletime"))#*
+            *##set($totalProduced = $perform.get("totalProduced"))#*
+            *##set($totalTarget = $perform.get("totalTarget"))#*
+            *##set($totalRejected = $perform.get("totalRejected"))#*
+            *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+            *##set($p = $math.div($totalProduced, $totalTarget))#*
+            *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+            *##set($q = $math.div($accepted, $totalProduced))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *##set($oee = $math.mul($a, $p, $q))#*
+          *#$math.roundTo(2, $math.mul($oee, 100))#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'HOURLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'hourlymachineoeewidget',
+    reportDescription: 'Hourly machine oee',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'performance',
+        reportObjectDesc: 'performance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'totalperformance',
+        reportObjectDesc: 'totalperformance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="hourlymachineoeewidget" Description="Hourly Machine OEE Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="performance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Sort><SortField Name="hour" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="totalperformance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Hourly machine OEE widget",#*
+      *#"type" : "CHART",#*
+      *##if($resultmap.totalperformance.size() > 0)#* 
+        *##set($totalPerformance = $resultmap.totalperformance[0])#*
+        *##set($totlaRuntime = $totalPerformance.totalRuntime)#*
+        *##set($totalAvailbaleTime = $totalPerformance.totalAvailabletime)#*
+        *##set($totalProduced = $totalPerformance.totalProduced)#*
+        *##set($totalTarget = $totalPerformance.totalTarget)#*
+        *##set($totalRejected = $totalPerformance.totalRejected)#*
+        *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+        *##set($p = $math.div($totalProduced, $totalTarget))#*
+        *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+        *##set($q = $math.div($accepted, $totalProduced))#*
+        *##set($oee = $math.mul($a, $p, $q))#*
+        *#"oee" : $math.roundTo(2, $math.mul($oee, 100)),#*
+        *#"availability" : $math.roundTo(2, $math.mul($a, 100)),#*
+        *#"performance" : $math.roundTo(2, $math.mul($p, 100)),#*
+        *#"quality" : $math.roundTo(2, $math.mul($q, 100)),#*
+      *##end#*
+      *##set($performance = $resultmap.performance)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "spline"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($displayHour = $perform.displayHour)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#$displayHour#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"name" : "OEE",#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($oee = $perform.get("oee"))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *#$math.roundTo(2, $oee)#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'MONTHLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'monthwisemachineoeewidget',
+    reportDescription: 'Monthly machine oee',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'performance',
+        reportObjectDesc: 'performance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'totalperformance',
+        reportObjectDesc: 'totalperformance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="monthwisemachineoeewidget" Description="Monthwise Machine OEE Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="performance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="month" Field="month" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="month" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="totalperformance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Monthwise machine oee widget",#*
+      *#"type" : "CHART",#*
+      *##if($resultmap.totalperformance.size() > 0)#* 
+        *##set($totalPerformance = $resultmap.totalperformance[0])#*
+        *##set($totlaRuntime = $totalPerformance.totalRuntime)#*
+        *##set($totalAvailbaleTime = $totalPerformance.totalAvailabletime)#*
+        *##set($totalProduced = $totalPerformance.totalProduced)#*
+        *##set($totalTarget = $totalPerformance.totalTarget)#*
+        *##set($totalRejected = $totalPerformance.totalRejected)#*
+        *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+        *##set($p = $math.div($totalProduced, $totalTarget))#*
+        *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+        *##set($q = $math.div($accepted, $totalProduced))#*
+        *##set($oee = $math.mul($a, $p, $q))#*
+        *#"oee" : $math.roundTo(2, $math.mul($oee, 100)),#*
+        *#"availability" : $math.roundTo(2, $math.mul($a, 100)),#*
+        *#"performance" : $math.roundTo(2, $math.mul($p, 100)),#*
+        *#"quality" : $math.roundTo(2, $math.mul($q, 100)),#*
+      *##end#*
+      *##set($months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])#*
+      *##set($performance = $resultmap.performance)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "spline"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($month = $perform.get("_id").month)#*
+          *##set($index = $math.sub($month, 1))#*
+          *##set($monthName = $months[$index])#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$monthName"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"name" : "OEE",#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+         *##foreach($perform in $performance)#*
+            *##set($totlaRuntime = $perform.get("totalRuntime"))#*
+            *##set($totalAvailbaleTime = $perform.get("totalAvailabletime"))#*
+            *##set($totalProduced = $perform.get("totalProduced"))#*
+            *##set($totalTarget = $perform.get("totalTarget"))#*
+            *##set($totalRejected = $perform.get("totalRejected"))#*
+            *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+            *##set($p = $math.div($totalProduced, $totalTarget))#*
+            *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+            *##set($q = $math.div($accepted, $totalProduced))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *##set($oee = $math.mul($a, $p, $q))#*
+          *#$math.roundTo(2, $math.mul($oee, 100))#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'SHIFTWISE',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'shiftwisemachineoeewidget',
+    reportDescription: 'Shiftwise machine oee',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'performance',
+        reportObjectDesc: 'performance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'totalperformance',
+        reportObjectDesc: 'totalperformance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="shiftwisemachineoeewidget" Description="Shiftwise Machine OEE Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="performance" Collection="machinewise-oee-shift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="date" Field="date" /><Key Name="shift" Field="shift" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="shiftAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="date" SortDirection="Asc" SortGroupById="true" /><SortField Name="shift" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="totalperformance" Collection="machinewise-oee-shift"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="shiftAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Shiftwise machine OEE widget",#*
+      *#"type" : "CHART",#*
+      *##if($resultmap.totalperformance.size() > 0)#* 
+        *##set($totalPerformance = $resultmap.totalperformance[0])#*
+        *##set($totlaRuntime = $totalPerformance.totalRuntime)#*
+        *##set($totalAvailbaleTime = $totalPerformance.totalAvailabletime)#*
+        *##set($totalProduced = $totalPerformance.totalProduced)#*
+        *##set($totalTarget = $totalPerformance.totalTarget)#*
+        *##set($totalRejected = $totalPerformance.totalRejected)#*
+        *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+        *##set($p = $math.div($totalProduced, $totalTarget))#*
+        *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+        *##set($q = $math.div($accepted, $totalProduced))#*
+        *##set($oee = $math.mul($a, $p, $q))#*
+        *#"oee" : $math.roundTo(2, $math.mul($oee, 100)),#*
+        *#"availability" : $math.roundTo(2, $math.mul($a, 100)),#*
+        *#"performance" : $math.roundTo(2, $math.mul($p, 100)),#*
+        *#"quality" : $math.roundTo(2, $math.mul($q, 100)),#*
+      *##end#*
+      *##set($performance = $resultmap.performance)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "spline"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($shift = "$perform.get('_id').shift")#*
+          *##set($shiftLenght = $math.sub($shift.length(), 1))#*
+          *##set($shiftDate = $date.toDate('yyyyMMdd', $perform.get("_id").date))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"$date.format('dd/MM', $shiftDate) $shift.substring(1,$shiftLenght)"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"name" : "OEE",#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+            *##set($totlaRuntime = $perform.get("totalRuntime"))#*
+            *##set($totalAvailbaleTime = $perform.get("totalAvailabletime"))#*
+            *##set($totalProduced = $perform.get("totalProduced"))#*
+            *##set($totalTarget = $perform.get("totalTarget"))#*
+            *##set($totalRejected = $perform.get("totalRejected"))#*
+            *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+            *##set($p = $math.div($totalProduced, $totalTarget))#*
+            *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+            *##set($q = $math.div($accepted, $totalProduced))#*
+            *##if($count > 0)#* 
+                *#,#* 
+            *##end#*
+            *##set($oee = $math.mul($a, $p, $q))#*
+            *#$math.roundTo(2, $math.mul($oee, 100))#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
+  },
+  {
+    category: 'standard',
+    aggregationType: 'WEEKLY',
+    reportRenderType: 'JSON',
+    reportType: 'multiple element based',
+    reportName: 'weekwisemachineoeewidget',
+    reportDescription: 'Weekly machine oee',
+    reportaccess: [],
+    reportObjects: [
+      {
+        reportObjectname: 'performance',
+        reportObjectDesc: 'performance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+      {
+        reportObjectname: 'totalperformance',
+        reportObjectDesc: 'totalperformance',
+        reportObjectParameters: [
+          'siteid',
+          'start',
+          'end',
+          'machineVal',
+        ],
+      },
+    ],
+    reportXml: '<mon:Mongobot xmlns:mon="http://mongobot.entrib.com" Name="weekwisemachineoeewidget" Description="Weekwise Machine OEE Widget" Database="emgda" Host="localhost" Port="27017"><DataObject Name="performance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="week" Field="week" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /></Group></Pipeline><Pipeline><Sort><SortField Name="week" SortDirection="Asc" SortGroupById="true" /></Sort></Pipeline></Aggregate></DataObject><DataObject Name="totalperformance" Collection="machinewise-oee-hourly"><Aggregate><Pipeline><Match Condition="siteId == siteid &amp;&amp; date &gt;= start &amp;&amp; date &lt;= end &amp;&amp; machinename == machineVal"/></Pipeline><Pipeline><Group><Key Name="machinename" Field="machinename" /><GroupField Name="totalRuntime" Field="runtime" GroupFunction="Sum" /><GroupField Name="totalAvailabletime" Field="hourlyAvailableTime" GroupFunction="Sum" /><GroupField Name="totalProduced" Field="produced" GroupFunction="Sum" /><GroupField Name="totalTarget" Field="target" GroupFunction="Sum" /><GroupField Name="totalRejected" Field="rejected" GroupFunction="Sum" /></Group></Pipeline></Aggregate></DataObject></mon:Mongobot>',
+    reportVm: `{#*
+      *#"name" : "Weekwise Machine OEE Widget",#*
+      *#"type" : "CHART",#*
+      *##if($resultmap.totalperformance.size() > 0)#*
+        *##set($totalPerformance = $resultmap.totalperformance[0])#*
+        *##set($totlaRuntime = $totalPerformance.totalRuntime)#*
+        *##set($totalAvailbaleTime = $totalPerformance.totalAvailabletime)#*
+        *##set($totalProduced = $totalPerformance.totalProduced)#*
+        *##set($totalTarget = $totalPerformance.totalTarget)#*
+        *##set($totalRejected = $totalPerformance.totalRejected)#*
+        *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+        *##set($p = $math.div($totalProduced, $totalTarget))#*
+        *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+        *##set($q = $math.div($accepted, $totalProduced))#*
+        *##set($oee = $math.mul($a, $p, $q))#*
+        *#"oee" : $math.roundTo(2, $math.mul($oee, 100)),#*
+        *#"availability" : $math.roundTo(2, $math.mul($a, 100)),#*
+        *#"performance" : $math.roundTo(2, $math.mul($p, 100)),#*
+        *#"quality" : $math.roundTo(2, $math.mul($q, 100)),#*
+      *##end#*
+      *##set($performance = $resultmap.performance)#*
+      *#"chartOptions": {#*
+        *#"title": {#*
+         *#"text": ""#*
+        *#},#*
+        *#"chart": {#*
+          *#"type": "spline"#*
+        *#},#*
+        *#"tooltip": {#*
+          *#"shared": true#*
+        *#},#*
+        *#"yAxis": [{#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#}, {#*
+          *#"title": {#*
+            *#"text": ""#*
+          *#},#*
+          *#"minPadding": 0,#*
+          *#"maxPadding": 0#*
+        *#}],#*
+        *#"xAxis": {#*
+          *#"categories": [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+          *##set($week = $perform.get("_id").week)#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+            *#"week $week"#*
+            *##set($count=$count+1)#*
+          *##end#*
+          *#],#*
+          *#"crosshair": true,#*
+          *#"labels": {#*
+            *#"style": "{}"#*
+          *#}#*
+        *#},#*
+        *#"series" : [{#*
+          *#"name" : "OEE",#*
+          *#"data" : [#*
+          *##set($count = 0)#*
+          *##foreach($perform in $performance)#*
+            *##set($totlaRuntime = $perform.get("totalRuntime"))#*
+            *##set($totalAvailbaleTime = $perform.get("totalAvailabletime"))#*
+            *##set($totalProduced = $perform.get("totalProduced"))#*
+            *##set($totalTarget = $perform.get("totalTarget"))#*
+            *##set($totalRejected = $perform.get("totalRejected"))#*
+            *##set($a = $math.div($totlaRuntime, $totalAvailbaleTime))#*
+            *##set($p = $math.div($totalProduced, $totalTarget))#*
+            *##set($accepted = $math.sub($totalProduced, $totalRejected))#*
+            *##set($q = $math.div($accepted, $totalProduced))#*
+          *##if($count > 0)#* 
+            *#,#* 
+          *##end#*
+          *##set($oee = $math.mul($a, $p, $q))#*
+          *#$math.roundTo(2, $math.mul($oee, 100))#*
+          *##set($count=$count+1)#*
+          *##end#*
+          *#]#*
+        *#}]#*
+      *#}#*
+    *#}`,
   },
 ];

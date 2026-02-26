@@ -47,12 +47,12 @@
                 v-model="sublineNew.description"
               ></v-text-field>
               <v-text-field
-                label="Expected OEE"
+                label="Expected OEE (%)"
                 type="number"
                 v-model="sublineNew.expectedoee"
               ></v-text-field>
               <v-text-field
-                label="Expected Cycletime"
+                label="Expected Cycletime (sec)"
                 type="number"
                 v-model="sublineNew.expectedcycletime"
               ></v-text-field>

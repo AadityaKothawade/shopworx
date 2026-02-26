@@ -49,6 +49,8 @@ export default {
       this.$router.push({ name: '500' });
       return Promise.reject(error);
     });
+    const linkElement = document.querySelector('link[rel=icon]');
+    linkElement.href = `/assets/favicon.ico?t=${new Date().getTime()}`;
   },
   watch: {
     isDark() {

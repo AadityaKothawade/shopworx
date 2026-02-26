@@ -410,7 +410,7 @@
           <v-progress-linear indeterminate color="white" class="mb-0"></v-progress-linear>
         </v-card-text>
       </v-card>
-      <v-card height="800px" v-else>
+      <v-card v-else>
         <v-card-text>
           <pdf v-for="i in numPages" :src="pdf2prev" :key="i" :page="i" />
         </v-card-text>
@@ -678,7 +678,6 @@ export default {
       const reader = new FileReader();
       reader.readAsDataURL(response.data);
       reader.onload = async (event) => {
-        console.log(event);
         this.pdf2prev = event.target.result;
 
         const loadingTask = await pdf.createLoadingTask(this.pdf2prev).promise;

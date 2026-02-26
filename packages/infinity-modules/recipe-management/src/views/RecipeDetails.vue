@@ -481,7 +481,7 @@ export default {
   },
   computed: {
     ...mapState('recipeManagement', [
-      'recipeListDetails', 'parametersList', 'datatypeList', 'recipeList',
+      'recipeListDetails', 'parametersList', 'datatypeList', 'recipeList', 'assetId',
     ]),
     ...mapState('user', ['me']),
     currentLocale: {
@@ -936,7 +936,7 @@ export default {
         const payload = [];
         list.forEach((ls) => {
           const updatedlist = {
-            assetid: 4,
+            assetid: this.assetId,
             versionnumber: currentVersion + 1,
             tagname: ls.tagname,
             chinesedescription: ls.chinesedescription,
@@ -1070,7 +1070,7 @@ export default {
         }
       }
       const payload = {
-        assetid: 4,
+        assetid: this.assetId,
         lower: item.lower,
         upper: item.upper,
       };

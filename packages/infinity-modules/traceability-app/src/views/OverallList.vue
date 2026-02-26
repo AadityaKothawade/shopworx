@@ -43,9 +43,13 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+// eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
 
 export default {
@@ -219,7 +223,7 @@ export default {
       const day = new Date();
       const now = day.setHours(splitTime);
       const toDate = new Date().getTime();
-      await this.getComponentList(`?datefrom=${now}&dateto=${toDate}&sublineid="${firstSubline}"&pagenumber=1&pagesize=20`);
+      await this.getComponentList(`?query=sublineid=="${firstSubline}"&datefrom=${now}&dateto=${toDate}&pagenumber=1&pagesize=20`);
       this.gridApi = this.gridOptions.api;
       this.gridApi.expandAll();
     },
@@ -259,43 +263,61 @@ export default {
       let cFlag = 0;
       const fromDate = new Date(this.trecibilityState.fromdate).getTime();
       const toDate = new Date(this.trecibilityState.todate).getTime();
-      let param = '';
+      let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubLine
          && (fromDate || toDate)) {
-        cFlag = 3;
-        param = '?';
-      } else {
-        param = '?query=';
+        cFlag = 4;
+        // param = '?';
       }
+      // else {
+      //   param = '?query=';
+      // }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
         cFlag = 1;
       }
-      if (this.trecibilityState.selectedSubStation) {
-        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
-        cFlag = 4;
-      }
-      // console.log(this.selectedSubLine);
       if (this.trecibilityState.selectedSubLine) {
-        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"&`;
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
       }
+      if (this.trecibilityState.selectedSubStation) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
+        cFlag = 3;
+      }
+      // console.log(this.selectedSubLine);
       if (fromDate) {
-        param += `datefrom=${fromDate}&`;
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
+        if (param === '?query=') {
+          param = '';
+        } else {
+          param += '&';
+        }
         param += `dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       await this.getComponentList(param);
-      await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
+      await this.getParametersList(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"&sortquery=sequence==1`);
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
+          // eslint-disable-next-line
           com.componentname = data[0].chinesedescription;
         }
         return com;
@@ -318,7 +340,7 @@ export default {
         this.setAlert({
           show: true,
           type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          message: 'GET_RECORDS_BY_SUBSTATION',
         });
       } else if (cFlag === 4) {
         this.setAlert({

@@ -112,8 +112,6 @@ export default ({
       if (lineList.length > 0) {
         bomlist = bomlist.map((bom) => ({
           ...bom,
-          line: lineList.filter((line) => line.id === bom.lineid)[0]
-          && lineList.filter((line) => line.id === bom.lineid)[0].name,
         }));
       }
       commit('setBomList', bomlist);

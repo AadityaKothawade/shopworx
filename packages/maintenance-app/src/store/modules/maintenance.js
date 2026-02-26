@@ -1,5 +1,10 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
+const formatDate = (timestamp) => {
+  const a = new Date(timestamp);
+  return `${a.getFullYear()}-${a.getMonth() + 1}-${a.getDate()} ${a.getHours()}:${a.getMinutes()}`;
+};
+
 export default {
   namespaced: true,
   state: {
@@ -25,6 +30,7 @@ export default {
     repairList: [],
     repairimageList: [],
     faultList: [],
+    documentList: [],
     listfilter: false,
     listlineValue: '',
     listsublineValue: '',
@@ -77,6 +83,7 @@ export default {
     setRepairList: set('repairList'),
     setRepairImageList: set('repairimageList'),
     setFaultList: set('faultList'),
+    setDocumentList: set('documentList'),
     // listfilter
     toggleListFilter: toggle('listfilter'),
     setListFilter: set('listfilter'),
@@ -171,6 +178,28 @@ export default {
       );
       return created;
     },
+    getDocumentRecords: async ({ dispatch, commit }, query) => {
+      commit('setDocumentList', []);
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinedocument',
+          query,
+        },
+        { root: true },
+      );
+      let machinedocument = [];
+      if (list && list.length) {
+        machinedocument = list.map((l, index) => ({
+          ...l,
+          selected: false,
+          actions: '',
+          numberIndex: index + 1,
+        }));
+      }
+      commit('setDocumentList', machinedocument);
+      return machinedocument;
+    },
     getRecords: async ({ dispatch, commit }, query) => {
       const list = await dispatch(
         'element/getRecords',
@@ -223,7 +252,7 @@ export default {
       return repair;
     },
     getCalendarRecords: async ({ dispatch, commit }, query) => {
-      const list = await dispatch(
+      const tasks = await dispatch(
         'element/getRecords',
         {
           elementName: 'task',
@@ -231,17 +260,32 @@ export default {
         },
         { root: true },
       );
-      let plan = [];
-      if (list && list.length) {
-        plan = list.map((l, index) => ({
-          ...l,
-          selected: false,
-          actions: '',
-          numberIndex: index + 1,
-        }));
+      let events = [];
+      if (tasks && tasks.length) {
+        events = tasks.map((task) => {
+          let s = 0;
+          let e = 0;
+          const name = task.id;
+          if (task.status === 'new' || task.status === 'assigned') {
+            s = formatDate(task.planstarttime);
+            e = formatDate(task.planendtime);
+          } else if (task.status === 'in progress') {
+            s = formatDate(task.acturalstarttime);
+            e = formatDate(task.planendtime);
+          } else if (task.status === 'complete') {
+            s = formatDate(task.acturalstarttime);
+            e = formatDate(task.acturalendtime);
+          }
+          return {
+            ...task,
+            name,
+            start: s,
+            end: e,
+          };
+        });
       }
-      commit('setCalendarTaskList', plan);
-      return plan;
+      commit('setCalendarTaskList', events);
+      return events;
     },
     deleteRecordById: async ({ dispatch }, { id, name }) => {
       const deleterecord = await dispatch(
@@ -562,6 +606,19 @@ export default {
       }
       commit('setRepairImageList', repair);
       return repair;
+    },
+  },
+  getters: {
+    taskStatus: () => (status) => {
+      let result = { text: 'notStarted', color: 'info' };
+      if (status === 'in progress') {
+        result = { text: 'inProgress', color: 'success' };
+      } else if (status === 'completed') {
+        result = { text: 'complete', color: 'accent' };
+      } else if (status === 'assigned') {
+        result = { text: 'assigned', color: 'warning' };
+      }
+      return result;
     },
   },
 };

@@ -106,10 +106,10 @@ export default {
     this.items = this.assets.map((a) => {
       let element = null;
       let tags = [];
-      if (a.assetName === 'press' || a.assetName === 'injectionmolding') {
-        ({ element, tags } = this.machineElement(a.id));
-      } else if (a.assetName.includes('meter')) {
+      if (a.assetName.includes('meter')) {
         ({ element, tags } = this.meterElement(a.id));
+      } else {
+        ({ element, tags } = this.machineElement(a.id));
       }
       return {
         id: a.id,

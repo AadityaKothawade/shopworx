@@ -1,7 +1,7 @@
 <template>
   <v-card flat class="transparent">
     <div class="display-1 mb-4 font-weight-medium text-center primary--text">
-      {{ $t('register.account.title') }}
+      {{ $t('register.account.title', { text: primaryText }) }}
     </div>
     <validation-observer #default="{ handleSubmit }">
       <v-form @submit.prevent="handleSubmit(onUpdateAccount)" v-model="isValid">
@@ -105,7 +105,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapState, mapGetters } from 'vuex';
 import CountrySelection from '@/components/auth/CountrySelection.vue';
 /* eslint-disable */
 export default {
@@ -135,6 +135,7 @@ export default {
     },
   },
   computed: {
+    ...mapGetters('helper', ['primaryText']),
     ...mapState('user', ['me']),
     showEmail() {
       let show = false;

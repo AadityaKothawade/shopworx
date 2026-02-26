@@ -104,7 +104,7 @@ export default {
     setRowData(payload) {
       this.pageNumber = 0;
       this.payload = payload;
-      const datasource = new window.ServerSideDatasource(this.fetchRecords);
+      const datasource = window.ServerSideDatasource(this.fetchRecords);
       this.gridApi.setServerSideDatasource(datasource);
     },
     setColumnDefs() {

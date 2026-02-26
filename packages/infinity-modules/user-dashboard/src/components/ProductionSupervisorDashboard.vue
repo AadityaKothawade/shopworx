@@ -2,7 +2,7 @@
   <div style="height:100%">
     <portal to="app-header">
       {{ $t('shiftSummary') }}
-      <shift-selector v-if="currentDate" />
+      <shift-selector v-if="currentDate && shiftList.length" />
       <v-tooltip bottom v-if="!isMobile">
         <template #activator="{ on, attrs }">
           <v-btn
@@ -39,7 +39,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapState, mapGetters } from 'vuex';
 import ShiftSelector from './ShiftSelector.vue';
 import OeeSummary from './widgets/OeeSummary.vue';
 import ShiftProduction from './widgets/ShiftProduction.vue';
@@ -60,14 +60,15 @@ export default {
   },
   async created() {
     this.fetching = true;
+    await this.getBusinessTime();
     await Promise.all([
       this.getShifts(),
       this.getMachines(),
+      this.fetchMachines(),
       this.getOperators(),
       this.getRejectionReasons(),
       this.getDowntimeReasons(),
     ]);
-    await this.getBusinessTime();
     this.fetching = false;
   },
   computed: {
@@ -79,15 +80,17 @@ export default {
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
+    ...mapGetters('userDashboard', ['shiftList']),
   },
   methods: {
     ...mapActions('userDashboard', [
+      'getBusinessTime',
       'getShifts',
       'getMachines',
+      'fetchMachines',
       'getOperators',
       'getRejectionReasons',
       'getDowntimeReasons',
-      'getBusinessTime',
       'getDashboardData',
     ]),
   },

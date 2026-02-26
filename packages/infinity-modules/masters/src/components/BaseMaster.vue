@@ -83,11 +83,6 @@ export default {
     },
   },
   watch: {
-    fetchData(value) {
-      if (value) {
-        this.fetchRecords();
-      }
-    },
     records() {
       this.setRowData();
       this.setColumnDefs();
@@ -137,14 +132,15 @@ export default {
     ...mapMutations("helper", ["setAlert"]),
     async fetchRecords() {
       this.loading = true;
+      this.$emit("loading", this.loading);
       this.$emit("savebtnshow", false);
       this.$emit("deletebtnshow", false);
       await this.getRecords({
         elementName: this.id,
         assetId: this.assetId,
       });
-      this.$emit("on-fetch");
       this.loading = false;
+      this.$emit("loading", this.loading);
     },
     setRowData() {
       this.rowData = this.records;
@@ -224,6 +220,7 @@ export default {
       }
     },
     async saveModifiedRecords() {
+      this.$emit('saving', true);
       if (this.newData.length && this.updateData.length) {
         const name = this.id;
         this.newData.forEach((data) => {
@@ -258,7 +255,7 @@ export default {
             type: "success",
             message: "CREATED_RECORD",
           });
-          this.fetchRecords();
+          await this.fetchRecords();
           this.$emit("savebtnshow", false);
         } else {
           this.setAlert({
@@ -268,10 +265,11 @@ export default {
           });
         }
       } else if (this.newData.length) {
-        this.saveNewRecord();
+        await this.saveNewRecord();
       } else {
-        this.updateValue();
+        await this.updateValue();
       }
+      this.$emit('saving', false);
     },
     async saveNewRecord() {
       const name = this.id;

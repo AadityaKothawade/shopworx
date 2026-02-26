@@ -12,6 +12,7 @@ import {
   isFirstDayOfMonth,
   isLastDayOfMonth,
   isBefore,
+  getDayOfYear
 } from 'date-fns';
 
 import {
@@ -81,6 +82,12 @@ export const formatDate = (date, form, options = {}) => {
   const opt = Object.assign(options, { locale });
   return format(date, form, opt);
 };
+
+/**
+ * 
+ * @param {Date} date
+ */
+export const dayOfYear = (date) => getDayOfYear(date);
 
 /**
  * 
@@ -180,4 +187,25 @@ export const getDurationBetweenTime = (endTime, startTime) => {
     );
   }
   return differenceInMilliseconds(endDate, startDate);
+};
+
+export const getStartDate = (endDate, threshold) => {
+  let date = new Date(endDate);
+  date.setDate(date.getDate() - threshold);
+  const year = date.getFullYear();
+  let month = date.getMonth()+1;
+  month = month < 10 ? `0${month}` : month
+  let day = date.getDate();
+  day = day < 10 ? `0${day}` : day;
+  return ''+year+''+month+''+day;
+};
+
+export const getEndDate = (endDate) => {
+  let date = new Date(endDate);
+  const year = date.getFullYear();
+  let month = date.getMonth()+1;
+  month = month < 10 ? `0${month}` : month
+  let day = date.getDate();
+  day = day < 10 ? `0${day}` : day;
+  return ''+year+''+month+''+day;
 };

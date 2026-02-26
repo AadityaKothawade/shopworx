@@ -36,7 +36,10 @@ const isAppProvisioned = async (appName) => {
 router.beforeEach(async (to, from, next) => {
   NProgress.start();
   if (!store.state.auth.sessionId) {
-    store.dispatch('auth/initAuth');
+    const success = await store.dispatch('auth/initAuth', to);
+    if (success) {
+      await store.dispatch('user/getMySolutions');
+    }
   }
   const isPublic = to.matched.some((record) => record.meta.public);
   const onlyWhenLoggedOut = to.matched.some((record) => record.meta.onlyWhenLoggedOut);
