@@ -28,6 +28,7 @@ export default ({
     bomDetailsList: [],
     subStationListData: [],
     elements: [],
+    searchOkParts: false,
   },
   mutations: {
     setLineList: set('lineList'),
@@ -48,6 +49,7 @@ export default ({
     setBOMDetailsList: set('bomDetailsList'),
     setSubStationListData: set('subStationListData'),
     setElements: set('elements'),
+    setSearchOkParts: set('searchOkParts'),
   },
   actions: {
     getElements: async ({ commit, rootState, dispatch }) => {
@@ -283,6 +285,7 @@ export default ({
             element.id,
             { root: true },
           );
+          // eslint-disable-next-line
           element[`headers_${element.id}`] = elementHeaders;
           const paramters = await dispatch(
             'element/getRecords',
@@ -292,6 +295,7 @@ export default ({
             },
             { root: true },
           );
+          // eslint-disable-next-line
           element[`data_${element.id}`] = paramters;
         }));
       }

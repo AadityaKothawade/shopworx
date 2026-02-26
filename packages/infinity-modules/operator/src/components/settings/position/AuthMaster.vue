@@ -108,6 +108,7 @@
 
 <script>
 import { mapActions, mapState, mapMutations } from 'vuex';
+// eslint-disable-next-line
 import _ from 'lodash';
 
 export default {

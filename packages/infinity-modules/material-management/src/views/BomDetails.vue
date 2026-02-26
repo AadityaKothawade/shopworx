@@ -370,7 +370,7 @@ export default {
           materialname: '',
           materialtype: '',
           materialcategory: '',
-          assetid: 4,
+          assetid: this.assetId,
         }));
         await this.createBomdetailList(bomDetailList);
         this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
@@ -544,7 +544,7 @@ export default {
   },
   computed: {
     ...mapState('bomManagement', ['bomList', 'categoryList', 'lineList', 'sublineList', 'lineValue', 'sublineValue', 'parameterList', 'substationList']),
-    ...mapState('materialManagement', ['materialList', 'materialListChoice']),
+    ...mapState('materialManagement', ['materialList', 'materialListChoice', 'assetId']),
   },
   props: ['query'],
 };

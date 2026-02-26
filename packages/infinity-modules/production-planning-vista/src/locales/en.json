@@ -1,0 +1,23 @@
+{
+  "productionplanningvista": "Production Planning",
+  "newplan": "New Plan",
+  "editplan": "Edit Plan",
+  "plans": "Plans",
+  "lastRefreshed": "Last refreshed at:",
+  "labels": {
+    "saveAddNew": "Save & Add New",
+    "saveExit": "Save & Exit",
+    "exit": "Exit",
+    "update": "Update"
+  },
+  "save": "Save",
+  "cancel": "Cancel",
+  "headerMsg": "Browse files to upload!",
+  "bodyMsg": "Accept Type = PDF,PNG,MP4 Limit - 7Mb",
+  "confirmplan": "Confirm Production Plan",
+  "confirmplanmessage": "Are you sure to save this production plan ?",
+  "error": {
+    "ERROR_UPLOADING_FILE": "Error while uploading file.",
+    "ERROR_UPDATING_RECORD": "Error while adding additional information with uploaded file."
+  }
+}

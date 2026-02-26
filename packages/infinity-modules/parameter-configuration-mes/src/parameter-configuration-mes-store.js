@@ -19,10 +19,6 @@ function checkName(value) {
   const re = /^[a-zA-Z0-9-_]+$/;
   return (!value || String(value).length > 50 || !re.test(String(value)));
 }
-function checkNodeId(value) {
-  const re = /^ns=([0-9]+);(i=([0-9]+)|(s=([a-zA-Z0-9-._]+))|(b=([a-zA-Z0-9-._]+))|(g=([a-zA-Z0-9-._]+)))/;
-  return !value || !re.test(String(value));
-}
 function checkPlcParam(value) {
   const re = /^(?!\.)(?!.*\.$)(?!.*?\.\.)([a-zA-Z]+)([a-zA-Z0-9_.]+$)/;
   return !value || !re.test(String(value));
@@ -88,6 +84,7 @@ export default {
     duplicateCombinationinList: [],
     parametersToUpload: [],
     protocolTags: [],
+    assetId: 0,
     // reqProtocolTags: [],
   },
   mutations: {
@@ -141,9 +138,18 @@ export default {
     setDuplicateCombinationinList: set('duplicateCombinationinList'),
     setParametersToUpload: set('parametersToUpload'),
     setProtocolTags: set('protocolTags'),
+    setAssetId: set('assetId'),
     // setReqProtocolTags: set('reqProtocolTags'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     createElement: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/createElement',
@@ -534,6 +540,7 @@ export default {
         stationList,
         parameterList,
         protocolTags,
+        assetId,
         // reqProtocolTags,
       } = state;
       // const missingInformation = [];
@@ -574,7 +581,7 @@ export default {
         item.substationid = substationValue;
         item.protocol = item.protocol.toUpperCase();
         item.name = item.name.toLowerCase();
-        item.assetid = 4;
+        item.assetid = assetId;
         /* Check and add: Endpoint URL & PLC-IP Address */
         const selectedStationDetails = stationList
           .filter((station) => stationValue === station.id)[0];
@@ -742,14 +749,14 @@ export default {
           }
         }
         /* Check: Node ID */
-        if ('nodeid' in item) {
-          if (checkNodeId(item.nodeid)) {
-            invalidNodeId.push({
-              row: index + 2,
-              nodeid: item.nodeid,
-            });
-          }
-        }
+        // if ('nodeid' in item) {
+        //   if (checkNodeId(item.nodeid)) {
+        //     invalidNodeId.push({
+        //       row: index + 2,
+        //       nodeid: item.nodeid,
+        //     });
+        //   }
+        // }
         /* Check: Startaddress */
         if ('startaddress' in item) {
           if (checkPos(item.startaddress) || checkInt(item.startaddress)) {

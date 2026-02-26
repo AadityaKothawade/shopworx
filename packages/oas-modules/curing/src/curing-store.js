@@ -1,5 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
+import HourService from '@shopworx/services/api/hour.service';
 
 export default ({
   namespaced: true,
@@ -22,7 +23,6 @@ export default ({
     setShifts: set('shifts'),
     setLines: set('lines'),
     setMolds: set('molds'),
-    setDuration: set('duration'),
     setLine: set('line'),
     setPlanCount: set('planCount'),
     setCuringPlans: set('curingPlans'),
@@ -93,6 +93,50 @@ export default ({
       }
       return [];
     },
+    fetchFromMissingStripNumber: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'missingserialnumber',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchCuringSummary: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'curingsummary',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return true;
+      }
+      return false;
+    },
+
+    updategtscrap: async ({ dispatch }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'cycletime',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        return true;
+      }
+      return false;
+    },
 
     fetchCuringPlans: async ({
       commit, dispatch, getters, rootState, state,
@@ -109,7 +153,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
@@ -121,6 +165,8 @@ export default ({
             const { status } = p;
             let curingremainingtime = 0;
             let handlingremainingtime = 0;
+            let actualend = null;
+            let lastcycleend = null;
             if (status === 'notStarted') {
               curingremainingtime = p.curingtime;
               handlingremainingtime = p.handlingtime;
@@ -129,23 +175,49 @@ export default ({
               curingremainingtime = p.curingtime - Math.ceil(elapsedTime / 60000);
               handlingremainingtime = (p.curingtime + p.handlingtime)
                 - Math.ceil(elapsedTime / 60000);
+              lastcycleend = p.lastcyclestart + p.curingtime * 60000;
             }
             const gtinventory = await dispatch(
               'getPartInventory',
-              p.partnumber,
+              p.gtcode,
             );
+            if (p.actualquantity && p.actualstart) {
+              const duration = (p.plannedquantity - p.actualquantity)
+              * (p.curingtime + p.handlingtime) * 60000;
+              const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
+              actualend = actendtime.data.results;
+            }
             return {
               ...p,
               gtReady: gtinventory && gtinventory > 0 ? 'YES' : 'NO',
               remainingquantity: p.plannedquantity - (p.actualquantity || 0),
               curingremainingtime,
               handlingremainingtime,
+              actualend,
+              lastcycleend,
             };
           });
         plans = await Promise.all(plans);
         plans = plans
-          .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
-          .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
+          .sort((a, b) => {
+            const aParts = a.machinename.split('-');
+            const bParts = b.machinename.split('-');
+            const aNum = parseInt(aParts[aParts.length - 1], 10);
+            const bNum = parseInt(bParts[bParts.length - 1], 10);
+            return aNum - bNum;
+          })
+          .sort((a, b) => {
+            if (a.machinename === b.machinename) {
+              return a.curingremainingtime - b.curingremainingtime;
+            }
+            return a.handlingremainingtime - b.handlingremainingtime;
+          });
+        if (plans.actualquantity && plans.actualstart) {
+          const duration = (plans.plannedquantity - plans.actualquantity)
+          * plans.stdcycletime * 60000;
+          const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
+          plans.actualend = actendtime.data.results;
+        }
         commit('setCuringPlans', plans);
         commit('setPlanCount', data.totalCount);
         commit('setError', false);
@@ -158,13 +230,13 @@ export default ({
       commit('setLoading', false);
     },
 
-    getPartInventory: async ({ dispatch }, partnumber) => {
+    getPartInventory: async ({ dispatch }, gtcode) => {
       let qty = 0;
       const parts = await dispatch(
         'element/getRecords',
         {
           elementName: 'part',
-          query: `?query=partnumber=="${partnumber}"`,
+          query: `?query=gtcode=="${gtcode}"`,
         },
         { root: true },
       );
@@ -176,12 +248,13 @@ export default ({
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
+      // commit('setSelectedPlan', null);
+      const assetid = 8;
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=planid=="${planId}"%26%26assetid==${assetid}`,
         },
         { root: true },
       );
@@ -198,10 +271,18 @@ export default ({
           curingremainingtime = plan.curingtime - Math.ceil(elapsedTime / 60000);
           handlingremainingtime = (plan.curingtime + plan.handlingtime)
             - Math.ceil(elapsedTime / 60000);
+          let actualQuantity = 0;
+          const calculatedActual = elapsedTime / ((plan.curingtime + plan.handlingtime) * 60000);
+          actualQuantity = plan.actualquantity - 1 + calculatedActual;
+          if (actualQuantity >= plan.actualquantity) {
+            plan.actualquantity = Math.round((plan.actualquantity + Number.EPSILON) * 100) / 100;
+          } else {
+            plan.actualquantity = Math.round((actualQuantity + Number.EPSILON) * 100) / 100;
+          }
         }
         const gtinventory = await dispatch(
           'getPartInventory',
-          plan.partnumber,
+          plan.gtcode,
         );
         plan.gtinventory = gtinventory;
         plan.remainingquantity = plan.plannedquantity - (plan.actualquantity || 0);
@@ -235,6 +316,26 @@ export default ({
       return false;
     },
 
+    updateTreadPlan: async ({ dispatch }, { query, payload }) => {
+      const created = await dispatch(
+        'element/upsertElementRecordsByQuery',
+        {
+          elementName: 'planning',
+          payload,
+          query,
+        },
+        { root: true },
+      );
+      if (created && created.id) {
+        const plan = await dispatch(
+          'fetchPlanById',
+          created.id,
+        );
+        return plan;
+      }
+      return false;
+    },
+
     fetchPart: async ({ dispatch }, partnumber) => {
       const records = await dispatch(
         'element/getRecords',
@@ -248,6 +349,22 @@ export default ({
         return records[0];
       }
       return null;
+    },
+
+    updateGTInventory: async ({ dispatch }, { gtcode, payload }) => {
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'part',
+          queryParam: `?query=gtcode=="${gtcode}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        return true;
+      }
+      return false;
     },
 
     updatePart: async ({ dispatch }, { partnumber, payload }) => {
@@ -317,9 +434,9 @@ export default ({
       return null;
     },
 
-    fetchPartPlans: async ({
+    fetchPendingMachinePlans: async ({
       dispatch, state, rootState, getters,
-    }, { pid, planid }) => {
+    }, { machinename, planid }) => {
       const { line } = state;
       const { calendar: { businessTime: { date } } } = rootState;
       const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
@@ -330,7 +447,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26partnumber=="${pid}"%26%26status=="notStarted"`,
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26machinename=="${machinename}"%26%26status=="notStarted"`,
         },
         { root: true },
       );
@@ -420,7 +537,7 @@ export default ({
           return true;
         }
       }
-      return false;
+      return true;
     },
 
     fetchMachineDowntime: async ({ dispatch, state }, { machinename }) => {
@@ -446,7 +563,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'pidparameters',
-          query: `?query=partnumber=="${pid}`,
+          query: `?query=partnumber=="${pid}"`,
         },
         { root: true },
       );

@@ -21,7 +21,8 @@
       "btnSearch" : "搜索",
       "confirmrework" : "确认返工",
       "confirmok": "确认OK",
-      "confirmng": "条码报废",
+      "confirmng": "确认NG",
+      "barcodescrap": "条码报废",
       "cancel": "Cancel",
       "save": "Save"
     }
@@ -33,6 +34,7 @@
     "SELECT_RECIPE_FIRST": "Please select the Recipe first.",
     "MAINID_EMPTY": "Please Enter MainId First.",
     "MAINID_NOT_PRESENT": "MainId doesn't Exists.",
+    "MAINID_NOT_PRESENT_IN_REWORK": "MainId doesn't exists in reworklist",
     "EITHER_DATE_EMPTY": "Either one of {from Date} OR {to Date} is empty!",
     "SELECT_DATE": "Please Select Date.",
     "NO_SUMMARY": "No NG-Code found for this Mainid!",
@@ -75,7 +77,8 @@
   "Set Quality":	"设置状态",
   "Comfirm Rework":	"确认返工",
   "Comfirm OK":	"确认OK",
-  "Comfirm NG":	"条码报废",
+  "Comfirm NG":	"确认NG",
+  "Comfirm Scrap":	"条码报废",
   "Rework Roadmap": "返工路线图",
   "Scraped": "已报废",
   "Reworked": "再使用",

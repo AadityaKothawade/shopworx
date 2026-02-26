@@ -88,7 +88,7 @@
             id="saveHolidays"
             class="text-none mb-2 mr-3"
             :loading="loading"
-            :disabled="!isValid"
+            :disabled="!isValid || loading"
           >
             {{ $t('admin.save') }}
           </v-btn>
@@ -97,7 +97,6 @@
     </v-form>
   </v-dialog>
 </template>
-
 <script>
 import { mapActions } from 'vuex';
 

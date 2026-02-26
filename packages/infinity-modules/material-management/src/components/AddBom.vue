@@ -134,6 +134,7 @@ export default {
   },
   computed: {
     ...mapState('bomManagement', ['addBomDialog', 'bomList', 'lineList', 'sublineList', 'categoryList', 'lineValue', 'sublineValue', 'bomValue', 'bomNumValue']),
+    ...mapState('materialManagement', ['assetId']),
     dialog: {
       get() {
         return this.addBomDialog;
@@ -183,7 +184,7 @@ export default {
           ...bomObj,
           lineid: this.selectedLine.id,
           linename: this.selectedLine.name,
-          assetid: 4,
+          assetid: this.assetId,
         };
         this.saving = true;
         const bomList = await this.createBom(payload);

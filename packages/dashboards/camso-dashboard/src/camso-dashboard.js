@@ -1,0 +1,223 @@
+import { set } from '@shopworx/services/util/store.helper';
+import { sortArray } from '@shopworx/services/util/sort.service';
+// import HourService from '@shopworx/services/api/hour.service';
+
+export default ({
+  namespaced: true,
+  state: {
+    loading: false,
+    error: false,
+    lines: [],
+    line: '',
+    curingPlans: [],
+    machines: [],
+    planCount: 0,
+    selectedPlan: null,
+    lastRefreshedAt: null,
+    selectedTheme: null,
+    themes: [
+      'light',
+      'dark',
+    ],
+  },
+  mutations: {
+    setLoading: set('loading'),
+    setError: set('error'),
+    setLines: set('lines'),
+    setLine: set('line'),
+    setMachine: set('machine'),
+    setMachines: set('machines'),
+    setCuringPlans: set('curingPlans'),
+    setPlanCount: set('planCount'),
+    setSelectedLine: set('SelectedLine'),
+    setSelectedPlan: set('selectedPlan'),
+    setSelectedTheme: set('selectedTheme'),
+  },
+  actions: {
+    fetchLines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'line',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const lines = sortArray(records, 'linename')
+          .map((r) => r.linename);
+        commit('setLines', lines);
+        return true;
+      }
+      return false;
+    },
+    fetchCuringPlans: async ({
+      commit, dispatch, getters, rootState, state,
+    }) => {
+      commit('setLoading', true);
+      commit('setError', false);
+      const { line } = state;
+      const { calendar: { businessTime: { date } } } = rootState;
+      const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+      const [min, max] = getters.getDateRange([today, today]);
+      // TODO: Auto populate asset id
+      const assetid = 8;
+      const data = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'planning',
+          query: `?query=linename=="${line}"%26%26scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")`,
+        },
+        { root: true },
+      );
+      if (data && data.results) {
+        let plans = data.results
+          .sort((a, b) => a.sortindex - b.sortindex);
+        plans = plans
+          .map(async (p) => {
+            const { status } = p;
+            let curingremainingtime = 0;
+            let handlingremainingtime = 0;
+            if (status === 'notStarted') {
+              curingremainingtime = p.curingtime;
+              handlingremainingtime = p.handlingtime;
+            } else if (status === 'inProgress') {
+              const elapsedTime = new Date().getTime() - p.lastcyclestart;
+              curingremainingtime = p.curingtime - Math.ceil(elapsedTime / 60000);
+              handlingremainingtime = (p.curingtime + p.handlingtime)
+                - Math.ceil(elapsedTime / 60000);
+            }
+            const gtinventory = await dispatch(
+              'getPartInventory',
+              p.partnumber,
+            );
+            return {
+              ...p,
+              gtReady: gtinventory && gtinventory > 0 ? 'YES' : 'NO',
+              remainingquantity: p.plannedquantity - (p.actualquantity || 0),
+              curingremainingtime,
+              handlingremainingtime,
+            };
+          });
+        plans = await Promise.all(plans);
+        plans = plans
+          .sort((a, b) => a.curingremainingtime - b.curingremainingtime)
+          .sort((a, b) => a.handlingremainingtime - b.handlingremainingtime);
+        commit('setCuringPlans', plans);
+        commit('setPlanCount', data.totalCount);
+        commit('setError', false);
+        commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));
+      } else {
+        commit('setCuringPlans', []);
+        commit('setPlanCount', 0);
+        commit('setError', true);
+      }
+      commit('setLoading', false);
+    },
+    fetchLastCycle: async ({ dispatch }, { planid, metalstrip }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=planid=="${planid}"%26%26metalstrip=="${metalstrip}"%26%26cyclestatus=="inProgress"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length === 1) {
+        return records[0];
+      }
+      return null;
+    },
+
+    fetchMachinePlans: async ({ dispatch }, { machinename, status = 'inProgress' }) => {
+      const year = new Date().getFullYear();
+      const month = new Date().getMonth();
+      const day = new Date().getDate();
+      const today = new Date(year, month, day).getTime();
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=machinename=="${machinename}"%26%26status=="${status}"%26%26actualstart>${today}`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+    fetchMachines: async ({ dispatch }, { linename }) => {
+      const assetid = 8;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: `?query=assetid==${assetid}%26%26linename=="${linename}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+    fetchPlan: async ({ commit, dispatch }, planId) => {
+      commit('setSelectedPlan', null);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=planid=="${planId}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const [plan] = records;
+        const { status } = plan;
+        let curingremainingtime = 0;
+        let handlingremainingtime = 0;
+        if (status === 'notStarted') {
+          curingremainingtime = plan.curingtime;
+          handlingremainingtime = plan.handlingtime;
+        } else if (status === 'inProgress') {
+          const elapsedTime = new Date().getTime() - plan.lastcyclestart;
+          curingremainingtime = plan.curingtime - Math.ceil(elapsedTime / 60000);
+          handlingremainingtime = (plan.curingtime + plan.handlingtime)
+            - Math.ceil(elapsedTime / 60000);
+        }
+        const gtinventory = await dispatch(
+          'getPartInventory',
+          plan.partnumber,
+        );
+        plan.gtinventory = gtinventory;
+        plan.remainingquantity = plan.plannedquantity - (plan.actualquantity || 0);
+        plan.curingremainingtime = curingremainingtime;
+        plan.handlingremainingtime = handlingremainingtime;
+        commit('setSelectedPlan', plan);
+        return true;
+      }
+      commit('setSelectedPlan', null);
+      return false;
+    },
+    updatePlan: async ({ dispatch, state, commit }, { id, payload }) => {
+      const updated = await dispatch(
+        'element/updateRecordById',
+        {
+          elementName: 'planning',
+          id,
+          payload,
+        },
+        { root: true },
+      );
+      if (updated) {
+        const { selectedPlan } = state;
+        commit('setSelectedPlan', {
+          ...selectedPlan,
+          ...payload,
+        });
+        return true;
+      }
+      return false;
+    },
+  },
+});

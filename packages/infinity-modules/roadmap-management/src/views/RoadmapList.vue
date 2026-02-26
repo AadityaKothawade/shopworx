@@ -390,6 +390,7 @@ export default {
   },
   async created() {
     this.setExtendedHeader(true);
+    // await this.getAssets();
     await this.getRecords('');
     await this.getRoadmapTypeList('');
   },
@@ -399,6 +400,7 @@ export default {
       'roadmapTypeList',
       'createdRoadmap',
       'setFilteredroadmapType',
+      'assetId',
     ]),
     ...mapState('user', ['me']),
     userName: {
@@ -416,6 +418,7 @@ export default {
       'updateRoadmap',
       'getDetailsRecords',
       'createBulkRoadmapDetails',
+      // 'getAssets',
     ]),
     ...mapMutations('helper', ['setAlert', 'setExtendedHeader']),
     ...mapMutations('roadmapManagement', ['toggleFilter', 'setSelectedRoadmapType']),
@@ -526,7 +529,7 @@ export default {
             roadmaptype: this.roadmaps[0].roadmaptype,
             reworkdescription: this.roadmaps[0].reworkdescription,
             versionnumber: 1,
-            assetid: 4,
+            assetid: this.assetId,
             createdby: this.userName,
           };
           let created = false;
@@ -564,7 +567,7 @@ export default {
                 prestationid: roadmapDetail.prestationid,
                 presubstationname: roadmapDetail.presubstationname,
                 presubstationid: roadmapDetail.presubstationid,
-                assetid: 4,
+                assetid: this.assetId,
                 roadmapid: this.roadmapList[0].id,
                 familyName: roadmapDetail.machinename,
               });

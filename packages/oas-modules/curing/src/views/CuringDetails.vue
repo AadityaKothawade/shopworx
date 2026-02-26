@@ -51,17 +51,31 @@ export default {
       return this.$route.params.id;
     },
   },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
+  },
   async created() {
     this.loading = true;
     this.error = false;
     const plan = await this.fetchPlan(this.id);
     this.error = !plan;
     this.loading = false;
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   methods: {
     ...mapActions('curing', ['fetchPlan']),
     init() {
       this.$refs.planDetails.init();
+    },
+    async refreshPlan() {
+      await this.fetchPlan(this.id);
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };

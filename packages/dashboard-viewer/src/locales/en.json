@@ -2,16 +2,13 @@
   "$vuetify": {
     "badge": "Badge",
     "close": "Close",
-    "dataIterator": 
-    {
+    "dataIterator": {
       "noResultsText": "No matching records found",
       "loadingText": "Loading items..."
     },
-    "dataTable": 
-    {
+    "dataTable": {
       "itemsPerPageText": "Rows per page:",
-      "ariaLabel": 
-      {
+      "ariaLabel": {
         "sortDescending": "Sorted descending.",
         "sortAscending": "Sorted ascending.",
         "sortNone": "Not sorted.",
@@ -21,8 +18,7 @@
       },
       "sortBy": "Sort by"
     },
-    "dataFooter": 
-    {
+    "dataFooter": {
       "itemsPerPageText": "Items per page:",
       "itemsPerPageAll": "All",
       "nextPage": "Next page",
@@ -31,8 +27,7 @@
       "lastPage": "Last page",
       "pageText": "{0}-{1} of {2}"
     },
-    "datePicker": 
-    {
+    "datePicker": {
       "itemsSelected": "{0} selected",
       "nextMonthAriaLabel": "Next month",
       "nextYearAriaLabel": "Next year",
@@ -40,33 +35,26 @@
       "prevYearAriaLabel": "Previous year"
     },
     "noDataText": "No data available",
-    "carousel": 
-    {
+    "carousel": {
       "prev": "Previous visual",
       "next": "Next visual",
-      "ariaLabel": 
-      {
+      "ariaLabel": {
         "delimiter": "Carousel slide {0} of {1}"
       }
     },
-    "calendar": 
-    {
+    "calendar": {
       "moreEvents": "{0} more"
     },
-    "fileInput": 
-    {
+    "fileInput": {
       "counter": "{0} files",
       "counterSize": "{0} files ({1} in total)"
     },
-    "timePicker": 
-    {
+    "timePicker": {
       "am": "AM",
       "pm": "PM"
     },
-    "pagination": 
-    {
-      "ariaLabel": 
-      {
+    "pagination": {
+      "ariaLabel": {
         "wrapper": "Pagination Navigation",
         "next": "Next page",
         "previous": "Previous page",
@@ -77,13 +65,33 @@
   },
   "dashboards": {
     "liveShopfloor": "Live Shopfloor",
+    "lineDashboard": "Production Status",
+    "camsoDashboard": "Curing Dashboard",
+    "carcassDashboard": "Carcass Dashboard",
+    "carcassWeightVariationDashboard": "Carcass Weight Variation Dashboard",
     "maintenanceDashboard": "Maintenance Dashboard",
     "utilityDashboard": "Utility",
     "energyDashboard": "Energy Consumption",
     "processDashboard": "Live Process",
+    "machineStatusDashboard": "Machine Status Dashboard",
+    "multisiteDashboard": "Multisite Dashboard",
     "poProductionDashboard": "Overall Production Information",
     "rstProcessDashboard": "Process Dashboard",
-    "poPredictionDashboard": "Overall Prediction Information"
+    "poPredictionDashboard": "Overall Prediction Information",
+    "sopDashboard": "SOP Dashboard",
+    "assemblyDashboard": "Assembly Dashboard",
+    "vistaUtilityDashboard": "Utility Dashboard",
+    "vistaProductionDashboard": "Production Dashboard",
+    "doverProductionDashboard": "Production Dashboard",
+    "assemblyHourlyDashboard": "Production Hourly Dashboard",
+    "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
+    "tacoQualityDashboard": "Quality Dashboard",
+    "tacoOfficeTvDashboard": "Office TV Dashboard",
+    "flowDashboard": "Flow Dashboard",
+    "tacoProductionDashboard": "Production Dashboard",
+    "cylinderBlockDashboard": "Cylinder Block Dashboard",
+    "bottleneckMachineTvDashboard": "Bottleneck Dashboard"
   },
   "snackbar": {
     "close": "Close",

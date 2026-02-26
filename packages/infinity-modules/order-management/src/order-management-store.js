@@ -34,6 +34,7 @@ export default ({
     roadMapDetailsRecord: [],
     runningOrderList: [],
     subStationWiseOrderCount: [],
+    assetId: 0,
   },
   mutations: {
     setArchive: set('archiveValue'),
@@ -67,8 +68,17 @@ export default ({
     setRoadMapDetailsRecord: set('roadMapDetailsRecord'),
     setrunningOrderList: set('runningOrderList'),
     setSubStationWiseOrderCounts: set('subStationWiseOrderCount'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getSubStationWiseOrderCounts: async ({ dispatch, commit }, payload) => {
       let list = [];
       if (payload.substationlist && payload.substationlist.length) {
@@ -159,7 +169,7 @@ export default ({
             // item.actualcount = actualUpdatecount[0].ordercount;
             // console.log(substationInfo);
             const stresult = substationInfo
-              .filter((sr) => sr.substationresult === 7 || sr.substationresult === 1);
+              .filter((sr) => sr.substationresult === 7);
             const stationInfo = stations
               .filter((s) => s.id === substationInfo[0].stationid);
             // console.log(stationInfo);
@@ -227,18 +237,18 @@ export default ({
       commit('setLineList', line);
       return line;
     },
-    getAssets: async ({ commit, dispatch }) => {
-      const assets = await dispatch(
-        'industry/getAssets',
-        null,
-        { root: true },
-      );
-      if (assets && assets.length) {
-        commit('setAssets', assets);
-        return true;
-      }
-      return false;
-    },
+    // getAssets: async ({ commit, dispatch }) => {
+    //   const assets = await dispatch(
+    //     'industry/getAssets',
+    //     null,
+    //     { root: true },
+    //   );
+    //   if (assets && assets.length) {
+    //     commit('setAssets', assets);
+    //     return true;
+    //   }
+    //   return false;
+    // },
 
     getPorducts: async ({ commit, dispatch }) => {
       const parts = await dispatch(
@@ -525,14 +535,14 @@ export default ({
           const okUpdatecount = partStatus
             .filter((mc) => mc.ordernumber === item.ordernumber);
           const over = okUpdatecount
-            .filter((ov) => ov.overallresult === 1 || ov.overallresult === 7);
-          const modes = over
-            .filter((ms) => ms.modestatus === 0);
+            .filter((ov) => ov.overallresult === 7);
+          // const modes = over
+          //   .filter((ms) => ms.modestatus === 0);
           const ngOverall = okUpdatecount
             .filter((ms) => ms.overallresult !== 1);
           const modesNg = ngOverall
             .filter((ms) => ms.modestatus === 0);
-          item.okcount = modes.length;
+          item.okcount = over.length;
           item.ngcount = modesNg.length;
         }
       });
@@ -588,14 +598,14 @@ export default ({
           const okUpdatecount = partStatus
             .filter((mc) => mc.ordernumber === item.ordernumber);
           const over = okUpdatecount
-            .filter((ov) => ov.overallresult === 1 || ov.overallresult === 7);
-          const modes = over
-            .filter((ms) => ms.modestatus === 0);
+            .filter((ov) => ov.overallresult === 7);
+          // const modes = over
+          //   .filter((ms) => ms.modestatus === 0);
           const ngOverall = okUpdatecount
             .filter((ms) => ms.overallresult !== 1 && ms.overallresult !== 7);
           const modesNg = ngOverall
             .filter((ms) => ms.modestatus === 0);
-          item.okcount = modes.length;
+          item.okcount = over.length;
           item.ngcount = modesNg.length;
         }
       });

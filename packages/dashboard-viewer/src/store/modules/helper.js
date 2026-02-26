@@ -1,4 +1,5 @@
 import AuthService from '@shopworx/services/api/auth.service';
+import HourService from '@shopworx/services/api/hour.service';
 import { set, toggle } from '@shopworx/services/util/store.helper';
 
 export default ({
@@ -39,6 +40,8 @@ export default ({
     dashboardLoading: false,
     configDrawer: false,
     showHeaderButtons: true,
+    showHomeButton: true,
+    showBackButton: false,
     isConnected: true,
     serverTime: new Date().getTime(),
     currentShift: null,
@@ -54,6 +57,8 @@ export default ({
     toggleConfigDrawer: toggle('configDrawer'),
     setDashboardLoading: toggle('dashboardLoading'),
     setShowHeaderButtons: set('showHeaderButtons'),
+    setShowHomeButton: set('showHomeButton'),
+    setShowBackButton: set('showBackButton'),
     setIsConnected: set('isConnected'),
     setServerTime: set('serverTime'),
     setCurrentShift: set('currentShift'),
@@ -62,6 +67,10 @@ export default ({
     getServerTime: async ({ commit, rootState, dispatch }) => {
       const { sessionId } = rootState.auth;
       try {
+        if(!sessionId) {
+          commit('setIsConnected', false);
+          return false;
+        }
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
           await dispatch('getBusinessTime');
@@ -91,6 +100,14 @@ export default ({
         }
       }
       return false;
+    },
+
+    getScheduledEnd: async (_, { start, duration }) => {
+      const { data } = await HourService.getPlanEndTime(start, duration);
+      if (data && data.results) {
+        return data.results;
+      }
+      return start + duration;
     },
   },
   getters: {

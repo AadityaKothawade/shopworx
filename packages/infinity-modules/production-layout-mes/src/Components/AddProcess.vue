@@ -77,8 +77,6 @@ export default {
   data() {
     return {
       newProcess: {},
-      assetId: null,
-      getAssetId: '',
       dialog: false,
       selectedSubstationLine: null,
       valid: true,
@@ -100,7 +98,6 @@ export default {
   },
   props: {},
   created() {
-    this.getAssets();
   },
   computed: {
     ...mapState('productionLayoutMes', [
@@ -109,7 +106,7 @@ export default {
       'processes',
       'addProcessDialog',
       'subStations',
-      'assets',
+      'assetId',
     ]),
   },
   methods: {
@@ -119,7 +116,6 @@ export default {
       'getAllSublines',
       'createProcess',
       'getSubStationbyline',
-      'getAssets',
     ]),
     async getfilteredSubStations() {
       this.getSubStationbyline(`?query=lineid==${this.selectedLine.id}`);
@@ -148,11 +144,8 @@ export default {
         });
       } else {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.newProcess = {
           ...this.newProcess,
-          // lineid: this.lineid,
           substationid: this.selectedSubstationLine.id,
           sublineid: this.selectedSubstationLine.sublineid,
           lineid: this.selectedSubstationLine.lineid,
@@ -172,7 +165,6 @@ export default {
             message: 'PROCESS_CREATED',
           });
           this.dialog = false;
-          this.assetId = this.getAssetId;
           this.newProcess = {};
           this.$refs.form.reset();
         } else {

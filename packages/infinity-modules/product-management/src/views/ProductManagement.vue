@@ -16,13 +16,20 @@ export default {
   },
   async created() {
     this.setExtendedHeader(false);
+    await this.getAssets();
     await this.getLines('');
     await this.getRoadmaps('');
     await this.getBOM('');
     await this.getProductTypeCategory('');
   },
   methods: {
-    ...mapActions('productManagement', ['getLines', 'getRoadmaps', 'getBOM', 'getProductTypeCategory']),
+    ...mapActions('productManagement', [
+      'getLines',
+      'getRoadmaps',
+      'getBOM',
+      'getProductTypeCategory',
+      'getAssets',
+    ]),
     ...mapMutations('helper', ['setExtendedHeader']),
   },
 };

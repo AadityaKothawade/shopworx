@@ -381,7 +381,9 @@ export default {
       'lineList',
       'stationNamebySubline',
       'roadmapList',
-      'subStationNamebyStation']),
+      'subStationNamebyStation',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -532,7 +534,7 @@ export default {
               prestationid: this.roadmapDetail.prestationname.id,
               presubstationname: this.roadmapDetail.presubstationname.name,
               presubstationid: this.roadmapDetail.presubstationname.id,
-              assetid: 4,
+              assetid: this.assetId,
               roadmapid: this.$route.params.id,
             };
           } else {
@@ -552,7 +554,7 @@ export default {
               prestationid: '',
               presubstationname: '',
               presubstationid: '',
-              assetid: 4,
+              assetid: this.assetId,
               roadmapid: this.$route.params.id,
             };
           }
@@ -585,7 +587,7 @@ export default {
                     substationid: this.roadmapDetail.substationid,
                     roadmapname: this.$route.params.id.name,
                     roadmapid: this.$route.params.id.id,
-                    assetid: 4,
+                    assetid: this.assetId,
                   };
                   if (this.roadmapDetail && this.roadmapDetail.presubline) {
                     object.presublineid = this.roadmapDetail.presubline.id;

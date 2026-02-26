@@ -53,48 +53,55 @@
         </perfect-scrollbar>
       </v-responsive>
       <summary-layout v-if="isTV || isFullscreen" />
-      <v-footer padless fixed v-if="!isTV && !isFullscreen && screens">
+      <v-footer padless fixed v-if="!isTV && !isFullscreen">
+        <v-col cols="4" class="text-left py-1">
+        </v-col>
         <v-col
           class="text-center py-1"
-          cols="12"
+          cols="4"
         >
-          <v-btn
-            icon
-            small
-            class="d-inline-block mr-4"
-            @click="prev"
-          >
-            <v-icon>mdi-chevron-left</v-icon>
-          </v-btn>
-          <v-item-group
-            v-model="window"
-            class="text-center d-inline-block"
-            mandatory
-            v-if="$vuetify.breakpoint.smAndUp"
-          >
-            <v-item
-              v-for="n in totalScreens"
-              :key="`btn-${n}`"
-              #default="{ active }"
+          <div v-if="screens">
+            <v-btn
+              icon
+              small
+              class="d-inline-block mr-4"
+              @click="prev"
             >
-              <v-btn
-                :input-value="active"
-                icon
-                small
-                @click="toggle(n)"
+              <v-icon>mdi-chevron-left</v-icon>
+            </v-btn>
+            <v-item-group
+              v-model="window"
+              class="text-center d-inline-block"
+              mandatory
+              v-if="$vuetify.breakpoint.smAndUp"
+            >
+              <v-item
+                v-for="n in totalScreens"
+                :key="`btn-${n}`"
+                #default="{ active }"
               >
-                <v-icon small>mdi-record</v-icon>
-              </v-btn>
-            </v-item>
-          </v-item-group>
-          <v-btn
-            icon
-            small
-            class="d-inline-block ml-4"
-            @click="next"
-          >
-            <v-icon>mdi-chevron-right</v-icon>
-          </v-btn>
+                <v-btn
+                  :input-value="active"
+                  icon
+                  small
+                  @click="toggle(n)"
+                >
+                  <v-icon small>mdi-record</v-icon>
+                </v-btn>
+              </v-item>
+            </v-item-group>
+            <v-btn
+              icon
+              small
+              class="d-inline-block ml-4"
+              @click="next"
+            >
+              <v-icon>mdi-chevron-right</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+        <v-col cols="4" class="text-right py-1">
+          <span v-if="showFooter" v-html="footer.text"></span>
         </v-col>
       </v-footer>
     </v-container>
@@ -151,7 +158,7 @@ export default {
   },
   computed: {
     ...mapGetters('energyDashboard', ['screens']),
-    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('energyDashboard', [
       'currentShift',
@@ -172,6 +179,9 @@ export default {
     },
     altText() {
       return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
   },
   methods: {

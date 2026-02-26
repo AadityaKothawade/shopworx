@@ -25,6 +25,21 @@
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn
+        class="text-none mr-2"
+        color="primary"
+        exact
+        small
+        :to="{
+          name: 'machineStatusDashboard',
+          query: siteId
+        }"
+        outlined
+        v-if="showBackButton"
+      >
+        <v-icon left>mdi-arrow-left</v-icon>
+        Back
+      </v-btn>
+      <v-btn
         small
         outlined
         color="primary"
@@ -53,6 +68,7 @@
         color="primary"
         class="text-none mr-2"
         :to="{ name: 'home' }"
+        v-if="showHomeButton"
       >
         <v-icon left>mdi-home-outline</v-icon>
         Home
@@ -121,7 +137,7 @@ export default {
   },
 
   computed: {
-    ...mapState('helper', ['isDark', 'isFullscreen']),
+    ...mapState('helper', ['isDark', 'isFullscreen', 'showHomeButton', 'showBackButton']),
     ...mapState('user', ['mySolutions', 'roles']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
     logoSize() {
@@ -137,6 +153,14 @@ export default {
     },
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
+    },
+    siteId() {
+      if (this.$route.query.site) {
+        return {
+          site: parseInt(this.$route.query.site, 10),
+        };
+      }
+      return '';
     },
   },
   async created() {
@@ -161,8 +185,12 @@ export default {
 
     async getDashboardHandle() {
       let details = [];
+
       this.mySolutions.forEach((sol) => {
-        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+        const found = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (found) {
+          details = found.details;
+        }
       });
 
       const dash = details.find(

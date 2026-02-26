@@ -5,6 +5,7 @@
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
       {{ selectedPlan.partname }}
+      <!-- {{ cycletime.partname }} -->
       <add-building-material
         :disabled="loading || submitted"
         :part="cycletime.partnumber"
@@ -83,12 +84,15 @@
                   dense
                   outlined
                   v-model="serialNumber"
+                  autofocus
                   type="number"
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="1"
+                  ref="serialNumber"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -127,6 +131,9 @@
                   :disabled="loading || submitted"
                   :rules="weightRules"
                   hide-details="auto"
+                  tabindex="2"
+                  ref="weight"
+                  @keyup.enter="handleSubmit"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -278,11 +285,12 @@ export default {
       ],
       weightRules: [
         (v) => !!v || 'Required',
-        (v) => (v && v <= this.selectedPlan.netweight * 2) || 'Weight is invalid',
+        (v) => (!!v && v <= this.selectedPlan.netweight * 2 && v >= 1) || 'Weight is invalid',
       ],
     };
   },
   async created() {
+    const carcassDate = localStorage.getItem('carcassdate');
     this.fetching = true;
     this.cycletime = {
       ...this.cycletime,
@@ -297,15 +305,16 @@ export default {
     const lastCycle = await this.fetchLastCycle(this.id);
     this.buildingMaterial = {
       sapno: lastCycle?.sapno || '',
-      drumwidth: lastCycle?.sapno || '',
-      drumdia: lastCycle?.sapno || '',
-      drumcircum: lastCycle?.sapno || '',
+      drumwidth: lastCycle?.drumwidth || '',
+      drumdia: lastCycle?.drumdia || '',
+      drumcircum: lastCycle?.drumcircum || '',
       rawmaterials: lastCycle?.rawmaterials || [],
     };
     const { date } = this.businessTime;
     const today = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
     this.yy = formatDate(new Date(today), 'yy');
-    this.ddd = dayOfYear(new Date(today));
+    // add a check to get it from previous cycle or localstorage
+    this.ddd = carcassDate || dayOfYear(new Date(today));
     this.ddd = this.ddd.toString().padStart(3, '0');
     this.factoryCode = this.siteName;
     this.fetching = false;
@@ -386,6 +395,7 @@ export default {
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
             type: 'success',
           };
+          this.$refs.weight.focus();
         } else {
           this.alert = {
             show: true,
@@ -403,6 +413,7 @@ export default {
       this.cycletime.weight = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
+        this.$refs.serialNumber.focus();
       });
     },
     async startNewCycle() {
@@ -419,9 +430,17 @@ export default {
         this.clear();
       }
     },
+    handleSubmit() {
+      const cond = !this.isValid || this.submitted || !this.isValidStrip;
+      if (!cond) {
+        this.submit();
+      }
+    },
     async submit() {
       this.loading = true;
       const success = await this.getServerTime();
+      localStorage.setItem('carcassdate', this.ddd);
+
       if (success) {
         const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
         const result = await Promise.all([
@@ -462,6 +481,7 @@ export default {
         }
       }
       this.loading = false;
+      this.startNewCycle();
     },
   },
   watch: {

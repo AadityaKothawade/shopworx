@@ -236,7 +236,6 @@
               label="Node ID *"
               prepend-icon="mdi-magnify"
               v-model="parameterObj.nodeid"
-              :rules="rules.nodeid"
               type="string"
               required
             ></v-text-field>
@@ -280,6 +279,32 @@
               v-model="parameterObj.isconversion"
               required
             ></v-checkbox>
+            <v-checkbox
+              v-if="protocol === item.name && item.isformula"
+              prepend-icon="mdi-ab-testing"
+              :disabled="saving"
+              label="Is Formula"
+              v-model="parameterObj.isformula"
+              required
+            ></v-checkbox>
+            <v-text-field
+              v-if="protocol === item.name && item.hasFormula"
+              :disabled="saving"
+              label="Formula"
+              prepend-icon="mdi-calculator-variant"
+              v-model="parameterObj.formula"
+              type="string"
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasDevicetagname"
+              :disabled="saving"
+              label="Device Tagname *"
+              prepend-icon="mdi-devices"
+              v-model="parameterObj.devicetagname"
+              :rules="rules.required"
+              type="string"
+              required
+            ></v-text-field>
           </div>
         </v-card-text>
         <v-card-actions>
@@ -327,13 +352,6 @@ export default {
         bit: [(v) => !v || v <= 7 || 'Must be smaller or equal 7'],
         unit: [
           (v) => !v || v.length <= 5 || 'Must be smaller or equal 5 characters',
-        ],
-        nodeid: [
-          (v) => !v
-            || /^ns=([0-9]+);(i=([0-9]+)|(s=([a-zA-Z0-9-._]+))|(b=([a-zA-Z0-9-._]+))|(g=([a-zA-Z0-9-._]+)))/.test(
-              v,
-            )
-            || 'Invalid Node ID',
         ],
         plcParam: [
           (v) => !v

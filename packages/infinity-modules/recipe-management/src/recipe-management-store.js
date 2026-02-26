@@ -22,6 +22,7 @@ export default ({
     stationInState: [],
     substationInState: [],
     recipeNames: [],
+    assetId: 0,
   },
   mutations: {
     toggleFilter: toggle('filter'),
@@ -43,8 +44,17 @@ export default ({
     setInStateStation: set('stationInState'),
     setInStateSubStation: set('substationInState'),
     setRecipeName: set('recipeNames'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getMonitorValues: async ({ dispatch }, payload) => {
       const orders = await dispatch(
         'element/postSocket', {
@@ -239,6 +249,7 @@ export default ({
     },
     // getProductDetails
     getProductDetails: async ({ dispatch }, query) => {
+    getProductDetails: async ({ dispatch }, query) => {
       const orders = await dispatch(
         'element/getRecords',
         {
@@ -258,6 +269,7 @@ export default ({
           notmatchversion: 1,
         }));
       }
+      // commit('setRecipeList', recipe);
       return recipe;
     },
     getLines: async ({ dispatch, commit }, query) => {

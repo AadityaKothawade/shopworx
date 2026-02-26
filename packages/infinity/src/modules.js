@@ -16,6 +16,7 @@ import ProductionLayoutMes from '@shopworx/production-layout-mes';
 import ProductManagement from '@shopworx/product-management';
 import ReworkOperation from '@shopworx/rework-operation';
 import DataVisualizer from '@shopworx/data-visualizer';
+import DataAnalyzer from '@shopworx/data-analyzer';
 import TraceabilityApp from '@shopworx/traceability-app';
 import NgCodeConfiguration from '@shopworx/ng-code-configuration';
 import ProductionImage from '@shopworx/production-image';
@@ -23,6 +24,8 @@ import ReportViewer from '@shopworx/report-viewer';
 import Setup from '@shopworx/setup';
 import Spc from '@shopworx/spc';
 import UserDashboard from '@shopworx/user-dashboard';
+import KpiDashboard from '@shopworx/kpi-dashboard';
+import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import OrderManagement from '@shopworx/order-management';
 import ModelManagement from '@shopworx/model-management';
 import ManualInbound from '@shopworx/manual-inbound';
@@ -34,10 +37,20 @@ import MaintenancePlan from '@shopworx/maintenance-plan';
 import MaintenanceTask from '@shopworx/maintenance-task';
 import ProductionLayoutSF from '@shopworx/production-layout-sf';
 import ProductionPlanningCamso from '@shopworx/production-planning-camso';
+import AssemblyPlanning from '@shopworx/assembly-planning';
+import AssemblyPlanningTaco from '@shopworx/assembly-planning-taco';
+import AssemblyPlanningDover from '@shopworx/assembly-planning-dover';
+import FileManager from '@shopworx/file-manager';
+import ProductionPlanningVista from '@shopworx/production-planning-vista';
+import ReceivingProductionVista from '@shopworx/receiving-production-vista';
 import ManpowerLog from '@shopworx/manpower-log';
 import PartstatusManagement from '@shopworx/partstatus-management';
 import ReportExport from '@shopworx/report-export';
-import Machine from '../../infinity-modules/machine';
+import ChecklistReport from '@shopworx/checklist-report';
+import TraceabilityReport from '@shopworx/traceability-report';
+import TraceabilityTaco from '@shopworx/traceability-taco';
+import Alerts from '@shopworx/alerts';
+import Machine from '@shopworx/machine';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -48,6 +61,11 @@ Vue.use(ParameterConfigurationMes, {
   i18n,
 });
 Vue.use(DataVisualizer, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(DataAnalyzer, {
   router,
   store,
   i18n,
@@ -138,6 +156,16 @@ Vue.use(Spc, {
   i18n,
 });
 Vue.use(UserDashboard, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(KpiDashboard, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(BottleneckMachineDashboard, {
   router,
   store,
   i18n,
@@ -239,6 +267,12 @@ Vue.use(calibrationApp, {
   i18n,
 });
 
+Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(ProductionPlanningCamso, {
   router,
   store,
@@ -246,6 +280,66 @@ Vue.use(ProductionPlanningCamso, {
 });
 
 Vue.use(ManpowerLog, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanning, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanningDover, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanningTaco, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(FileManager, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionPlanningVista, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReceivingProductionVista, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ChecklistReport, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TraceabilityReport, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Alerts, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TraceabilityTaco, {
   router,
   store,
   i18n,

@@ -7,7 +7,7 @@
     <v-icon v-on="on" v-text="'$delete'"
     class="float-right" color="error"></v-icon> -->
     <template v-slot:activator="{ on }">
-    <v-btn v-on="on"
+    <v-btn v-on="on" :loading="saving"
     small color="primary"
           class="text-none" @click="checkMainId(true)">
             {{ $t('displayTags.buttons.confirmrework') }}
@@ -28,6 +28,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
+            :loading="saving"
             color="primary"
             class="text-none"
             @click="btnConfirmRework"
@@ -45,9 +46,10 @@ export default {
   data() {
     return {
       newSubLine: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
+      saving: false,
     };
   },
   props: {
@@ -57,7 +59,12 @@ export default {
     },
   },
   computed: {
-    ...mapState('reworkOperation', ['runningOrderList', 'selectedReworkRoadmap', 'componantList']),
+    ...mapState('reworkOperation', [
+      'runningOrderList',
+      'selectedReworkRoadmap',
+      'componantList',
+      'assetId',
+    ]),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -88,6 +95,7 @@ export default {
       }
     },
     async btnConfirmRework() {
+      this.saving = true;
       // await this.getRunningOrder('?orderstatus="Running"');
       if (this.runningOrderList[0].productname === this.rework.reworkinfo[0].productname) {
         // let substationidValue = '';
@@ -104,7 +112,7 @@ export default {
           // substationname: substationidName,
           linename: this.rework.ngcodedata[0].linename,
           mainid: this.rework.enterManinId,
-          roadmapid: this.selectedReworkRoadmap.id,
+          roadmapid: this.selectedReworkRoadmap.id || this.selectedReworkRoadmap.roadmap,
           ordername: this.rework.reworkinfo[0].ordername,
           ordernumber: this.rework.reworkinfo[0].ordernumber,
           ordertype: this.rework.reworkinfo[0].ordertype,
@@ -113,7 +121,7 @@ export default {
           productid: this.rework.reworkinfo[0].productid,
           overallresult: 1,
           modestatus: 1,
-          assetid: 4,
+          assetid: this.assetId,
         };
         await this.addPartStatusRecord(object);
         const payload = {
@@ -170,6 +178,7 @@ export default {
         });
         await this.getReworkList('?query=overallresult!="1"');
         this.dialog = false;
+        this.$emit('callback');
         this.rework = [];
         this.setDisableSave(false);
         this.setSingleNgCodeConfig([]);
@@ -184,6 +193,7 @@ export default {
           message: 'NO_PRODUCT_TYPE',
         });
       }
+      this.saving = false;
     },
   },
 };

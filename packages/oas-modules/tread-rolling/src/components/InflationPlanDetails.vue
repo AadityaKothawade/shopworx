@@ -4,7 +4,8 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
-      {{ selectedPlan.partname }}
+      <!-- {{ selectedPlan.partname }} -->
+      {{ cycletime.partname }}
     </v-card-title>
     <v-card-text class="px-0 mt-2" :style="`height: calc(100% - ${cardHeight});`">
       <v-form ref="form" v-model="isValid">
@@ -53,11 +54,13 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
                   hide-details="auto"
+                  tabindex="1"
                 ></v-text-field>
               </v-col>
               <v-col cols="2">
@@ -83,6 +86,9 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
+                  ref="serialNumber"
+                  @keyup.enter="handleSubmit"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -219,15 +225,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+      <v-snackbar
+        right
+        absolute
+        top
         text
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        width="40%"
+        :color="alert.color"
+        :timeout="10000"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+          <v-btn
+            text
+            :color="alert.color"
+            v-bind="attrs"
+            @click="alert.show = false"
+          >
+          <v-icon>
+            mdi-close
+          </v-icon>
+          </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -249,7 +273,8 @@ export default {
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       submitted: false,
       yy: '',
@@ -285,9 +310,11 @@ export default {
     this.cycletime = {
       ...this.cycletime,
       ...this.selectedPlan,
+      ...this.item,
     };
     // eslint-disable-next-line
     delete this.cycletime._id;
+    this.newQuantity = this.selectedPlan.actualquantity ? this.selectedPlan.actualquantity + 1 : 1;
     if (!this.businessTime) {
       await this.getBusinessTime();
     }
@@ -302,7 +329,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -318,9 +346,9 @@ export default {
         || this.submitted;
     },
     disableCycleBtn() {
-      const { status } = this.selectedPlan;
-      return status === 'complete'
-        || status === 'abort'
+      const { status, actualquantity } = this.selectedPlan;
+      return status !== 'inProgress'
+        || this.newQuantity === actualquantity
         || this.newCycleStarted
         || !this.submitted;
     },
@@ -328,7 +356,7 @@ export default {
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('treadRolling', ['createNewCycle', 'fetchMetalStripRecords']),
+    ...mapActions('treadRolling', ['createNewCycle', 'createPlan', 'fetchMetalStripRecords', 'fetchPlan', 'fetchFromMissingStripNumber']),
     async assignMetalStrip() {
       const isValidYy = this.yy && this.yy.length === 2;
       const isValidDdd = this.ddd && this.ddd.length === 3;
@@ -339,26 +367,51 @@ export default {
         this.fetching = true;
         this.cycletime.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.cycletime.metalstrip);
-        const isNotTreadRecord = records.filter((r) => r.assetid === 7).length === 0;
+        const isNotTreadRecord = records.filter((r) => r.assetid === 7
+          && r.metalstrip === this.cycletime.metalstrip).length === 0;
         const isCarcassRecord = records
           .filter((r) => r.assetid === 6 && r.partnumber === this.cycletime.carcasscode)
           .length === 1;
-        this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const missingStripData = metalStripRecords.find((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip);
+        const recordsIndex = records && records.length && missingStripData
+          ? records.findIndex((obj) => obj.metalstrip === missingStripData.metalstrip
+          && obj.assetid === 7) : -1;
+        let alreadyProcessed = false;
+        if (recordsIndex >= 0) {
+          alreadyProcessed = true;
+        }
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0
+          && r.metalstrip === this.cycletime.metalstrip).length === 1;
+        if (alreadyProcessed) {
+          this.isValidStrip = !alreadyProcessed;
+        } else if (isNotTreadRecord && isCarcassRecord) {
+          this.isValidStrip = isNotTreadRecord && isCarcassRecord;
+        } else if (isAlreadyAdded) {
+          this.isValidStrip = isAlreadyAdded;
+        } else {
+          this.isValidStrip = false;
+        }
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
-          const carcassCT = records.find((r) => r.assetid === 6);
-          this.cycletime.carcassweight = carcassCT.weight;
+          if (isCarcassRecord) {
+            const carcassCT = records.find((r) => r.assetid === 6);
+            this.cycletime.carcassweight = carcassCT.weight;
+          }
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
         } else {
           this.cycletime.carcassweight = '';
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
@@ -370,6 +423,7 @@ export default {
       this.serialNumber = '';
       this.$nextTick(() => {
         this.$refs.form.resetValidation();
+        this.$refs.serialNumber.focus();
       });
     },
     async startNewCycle() {
@@ -380,42 +434,82 @@ export default {
         this.newCycleStarted = true;
         this.alert = {
           show: true,
-          text: `${time}: New cycle initialized!`,
-          type: 'success',
+          text: `${time}: New cycle initialized! Actual quantity = ${this.newQuantity - 1}`,
+          color: 'success',
+          icon: 'mdi-check-circle-outline',
         };
         this.clear();
+      }
+    },
+    handleSubmit() {
+      const cond = !this.isValid || this.submitted || !this.isValidStrip;
+      if (!cond) {
+        this.submit();
       }
     },
     async submit() {
       this.loading = true;
       const success = await this.getServerTime();
+      const currentPlan = this.selectedPlan;
+      const curingplan = currentPlan.curingplan ? currentPlan.curingplan : currentPlan.planid;
       if (success) {
-        const result = this.createNewCycle({
+        const status = this.newQuantity === +this.selectedPlan.plannedquantity ? 'complete' : 'inProgress';
+        const result = await this.createNewCycle({
           ...this.cycletime,
+          curingplan,
+          status,
+          actualquantity: this.newQuantity,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
           timestamp: this.serverTime,
           cyclestart: this.serverTime,
           cyclestatus: 'inProgress',
+          lastmetalstrip: this.cycletime.metalstrip,
+          lastcyclestart: this.serverTime,
           assetid: 7,
+        });
+        delete currentPlan._id;
+        const actualstart = currentPlan.status === 'notStarted' ? this.serverTime : currentPlan.actualstart;
+        delete currentPlan.status;
+        delete currentPlan.actualquantity;
+        const payload = {
+          actualquantity: this.newQuantity,
+          status,
+          lastmetalstrip: this.cycletime.metalstrip,
+          lastcyclestart: this.serverTime,
+          actualstart,
+          actualend: status === 'complete' ? this.serverTime : '',
+          ...currentPlan,
+          curingplan,
+          assetid: 7,
+        };
+        const query = `&query=curingplan=="${curingplan}"`;
+        await this.createPlan({
+          query,
+          payload,
         });
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (result) {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.newCycleStarted = false;
           this.submitted = true;
+          this.newQuantity += 1;
+          await this.fetchPlan(curingplan);
         } else {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }
       this.loading = false;
+      this.startNewCycle();
     },
   },
   watch: {
@@ -423,7 +517,7 @@ export default {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '40px';
         } else {
           this.cardHeight = '52x';
         }

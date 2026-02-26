@@ -66,7 +66,7 @@
                 <v-col cols="12" sm="4">
                   <validation-provider
                     name="scrapWeight"
-                    rules="required|min_value:0"
+                    :rules="validateScrapWeigth"
                     #default="{ errors }"
                   >
                     <v-text-field
@@ -179,6 +179,7 @@ export default {
       dialog: false,
       updating: false,
       updated: false,
+      partInfo: null,
       scraps: [],
       newScrap: {
         weight: '',
@@ -201,6 +202,14 @@ export default {
       'productionList',
     ]),
     ...mapGetters('productionLog', ['getShiftStart']),
+    validateScrapWeigth() {
+      if (this.partInfo) {
+        const netWeight = this.partInfo.netweight / 1000;
+        const maxVal = (netWeight * this.production.accepted);
+        return `required|min_value:0.0001|max_value:${maxVal}`;
+      }
+      return 'required|min_value:0.0001';
+    },
   },
   watch: {
     dialog(val) {
@@ -214,6 +223,7 @@ export default {
       'fetchScrap',
       'reFetchProductionList',
       'addScrap',
+      'fetchPartInfo',
     ]),
     ...mapActions('element', ['updateRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
@@ -225,17 +235,22 @@ export default {
         part: this.production.partname,
         planId: this.production.planid,
       });
+      this.partInfo = await this.fetchPartInfo({
+        partname: this.production.partname,
+      });
       this.loading = false;
     },
     async addNewScrap() {
       this.saving = true;
       const { weight, reason, remark } = this.newScrap;
-      const { assetid } = this.machines
+      const { assetid, linename } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
+        linename,
         planid: this.production.planid,
         partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         scrapweight: parseFloat(weight, 10),
         remark,

@@ -150,7 +150,7 @@ export default {
   data() {
     return {
       plan: {},
-      assetId: null,
+      // assetId: null,
       filters: {},
       isFamily: false,
       saving: false,
@@ -187,7 +187,9 @@ export default {
       'productDetailsList',
       'productDetails',
       'roadmapDetailsList',
-      'lineList']),
+      'lineList',
+      'assetId',
+    ]),
     ...mapState('orderManagement', [
       'productDetailsRecord',
       'roadMapDetailsRecord',
@@ -261,11 +263,11 @@ export default {
       this.showFamilyParts = false;
       this.displayPlanningFields = false;
       if (this.selectedPart) {
-        const { assetid } = this.selectedPart;
+        // const { assetid } = this.selectedPart;
         const { productname } = this.selectedPart;
         const { productnumber } = this.selectedPart;
         const { description } = this.selectedPart;
-        this.assetId = assetid;
+        // this.assetId = assetid;
         this.fetchingPartMatrix = true;
         await this.getPorductRecords(this.selectedPart);
         this.partMatrixRecords = this.filteredPartMatrixRecords();
@@ -360,7 +362,7 @@ export default {
           if (created) {
             errorMessage.push('ORDER_CREATED');
             this.selectedPart = null;
-            this.assetId = null;
+            // this.assetId = null;
             this.partMatrix = {};
             this.plan = {};
             this.showFamilyParts = false;
@@ -381,7 +383,7 @@ export default {
                   substationid: product.substationid,
                   lineid: this.orderList[0].lineid,
                   sublineid: product.sublineid,
-                  assetid: 4,
+                  assetid: this.assetId,
                 });
               });
               const orderProduct = await this.createBulkOrderProduct(payloadDetails);
@@ -421,7 +423,7 @@ export default {
                   presubstationname: roadmap.presubstationname,
                   presubstationid: roadmap.presubstationid,
                   lineid: this.orderList[0].lineid,
-                  assetid: 4,
+                  assetid: this.assetId,
                 });
               });
               const orderRoadmap = await this.createBulkOrderRoadmap(payloadRoadDetails);

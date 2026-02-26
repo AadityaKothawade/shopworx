@@ -5,6 +5,7 @@
     <infinity-confirm ref="confirm" />
     <infinity-loading v-if="infinityLoading" />
     <router-view v-else />
+
   </v-app>
 </template>
 
@@ -48,6 +49,8 @@ export default {
       this.$router.push({ name: '500' });
       return Promise.reject(error);
     });
+    const linkElement = document.querySelector('link[rel=icon]');
+    linkElement.href = `/assets/favicon.ico?t=${new Date().getTime()}`;
   },
   watch: {
     isDark() {

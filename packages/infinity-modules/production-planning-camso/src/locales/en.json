@@ -1,5 +1,5 @@
 {
-  "planning": {
+  "planningCamso": {
     "setup": {
       "counter": "Step {current} of {total}",
       "importMaster": {
@@ -135,6 +135,7 @@
     "runtime": "Runtime",
     "cavity": "CAVITY:",
     "secs": "secs",
+    "mins": "mins",
     "pieces": "pcs",
     "totalRejections": "Total rejections: {qty} pcs",
     "totalDowntime": "Total downtime: {qty}",

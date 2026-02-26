@@ -458,7 +458,10 @@ export default {
     async getDashboardHandle() {
       let details = [];
       this.mySolutions.forEach((sol) => {
-        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+        const found = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (found) {
+          details = found.details;
+        }
       });
 
       const dash = details.find(
@@ -491,7 +494,10 @@ export default {
       let roleIds = this.roles.map((role) => role.roleId);
 
       this.mySolutions.forEach((sol) => {
-        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
+        const dash = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (dash) {
+          moduleId = dash.id;
+        }
       });
 
       if (this.saveFor === 'specific') {
@@ -528,7 +534,10 @@ export default {
       // let roleIds = this.roles.map((role) => role.roleId);
 
       this.mySolutions.forEach((sol) => {
-        moduleId = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').id;
+        const dash = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (dash) {
+          moduleId = dash.id;
+        }
       });
 
       // if (this.saveFor === 'specific') {
@@ -650,6 +659,9 @@ export default {
       const widget = this.widgets[indexOfEditing];
       widget.config.time = value.config.time;
       widget.config.selected = value.config.selected;
+      if (value.config.reportType) {
+        widget.config.reportType = value.config.reportType;
+      }
       this.$set(this.widgets, indexOfEditing, widget);
     },
 
@@ -712,7 +724,10 @@ export default {
       let details = [];
 
       this.mySolutions.forEach((sol) => {
-        details = sol.modules.find(({ moduleName }) => moduleName === 'dashboards').details;
+        const found = sol.modules.find(({ moduleName }) => moduleName === 'dashboards');
+        if (found) {
+          details = found.details;
+        }
       });
 
       // eslint-disable-next-line
