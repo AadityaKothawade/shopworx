@@ -35,7 +35,11 @@
     "users": {
       "title": "Users",
       "invite": "Invite",
+      "add": "Add",
       "inviteUsers": "Invite users",
+      "addUsers": "Add users",
+      "saveandexit": "Save & Exit",
+      "saveandadd": "Save & Add new",
       "pendingInvites": "Pending invitations",
       "filterTitle": "Filter users by name",
       "emailPhone": "Email or phone",

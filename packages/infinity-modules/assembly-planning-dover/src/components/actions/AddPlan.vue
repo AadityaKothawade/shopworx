@@ -289,8 +289,15 @@
                   outlined
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndNew || !selectedPart || !plan.plannedquantity
-                    || !plan.tendernumber"
+                  :disabled="savingAndNew
+                  || !selectedPart
+                  || !selectedModel
+                  || !selectedVariant
+                  || !selectedCustomer
+                  || !selectedLine
+                  || !selectedDispatchLocation
+                  || !plan.plannedquantity
+                  || !plan.tendernumber"
                   :loading="savingAndExit"
                   @click="onSaveAndExit"
                 >
@@ -299,8 +306,15 @@
                 <v-btn
                   color="primary"
                   class="text-none"
-                  :disabled="savingAndExit || !selectedPart || !plan.plannedquantity
-                    || !plan.tendernumber"
+                  :disabled="savingAndExit
+                  || !selectedPart
+                  || !selectedModel
+                  || !selectedVariant
+                  || !selectedCustomer
+                  || !selectedLine
+                  || !selectedDispatchLocation
+                  || !plan.plannedquantity
+                  || !plan.tendernumber"
                   :loading="savingAndNew"
                   type="submit"
                 >

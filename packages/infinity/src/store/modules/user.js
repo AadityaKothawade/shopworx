@@ -210,6 +210,15 @@ export default ({
       }
     },
 
+    addUser: async (_, payload) => {
+      try {
+        const { data } = await UserService.addUser(payload);
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
+
     resendInvitation: async (_, payload) => {
       const { data } = await UserService.resendInvitation(payload);
       return data;

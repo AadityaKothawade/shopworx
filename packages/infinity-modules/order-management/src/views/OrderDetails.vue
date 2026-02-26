@@ -254,7 +254,7 @@ export default {
           value: 'substationname',
         },
         { text: this.$t('OK Count'), value: 'okcount' },
-        { text: this.$t('NG Count'), value: 'ngcount' },
+        // { text: this.$t('NG Count'), value: 'ngcount' },
       ],
       runningOrders: [
         {

@@ -67,6 +67,10 @@ export default ({
     getServerTime: async ({ commit, rootState, dispatch }) => {
       const { sessionId } = rootState.auth;
       try {
+        if(!sessionId) {
+          commit('setIsConnected', false);
+          return false;
+        }
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
           await dispatch('getBusinessTime');

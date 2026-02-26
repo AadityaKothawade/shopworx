@@ -668,7 +668,6 @@ export default {
             const startNumber = i === 0 ? i + 1 : i + 1;
             const threeDigitNumber = startNumber.toString().padStart(3, '0');
             const barcode = `${formattedToday}${threeDigitNumber}_${element.materialIssuedQuantity}`;
-            const machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
             issueQuantity += parseInt(element.materialIssuedQuantity, 10);
             balancedQuantity -= parseInt(element.materialIssuedQuantity, 10);
             if (this.selectedProductionOrder.assemblyfor) {
@@ -752,7 +751,7 @@ export default {
                 operatorname: this.selectedOperator.operatorname,
               });
               payload.push({
-                linename: machineDetails.linename,
+                linename: this.machineDetails.linename,
                 stagename: this.nextMachines.machinename,
                 sequence: this.nextMachines.sequence,
                 materialnumber: this.selectedProductionOrder.materialnumber,

@@ -746,7 +746,6 @@ export default {
       'postSAPRecords',
       'fetchStorageLocation',
       'fetchBarcodeLocation',
-      'fetchMaterialtoMaterial',
     ]),
     async printDataOnSaveModule(showMarketDrop, afterMarket,
       selectedFGData, barcodeArr, index = 0) {
@@ -1050,12 +1049,6 @@ export default {
         const latestBatchCode = await this.fetchLatestBarcode();
         let currentCode = latestBatchCode.latestbatchcode.substring(3, 5);
         const barcodeLoc = await this.fetchBarcodeLocation();
-        let afterMarketValue = false;
-        const materialResponse = await this.fetchMaterialtoMaterial(this.selectedProductionOrder
-          .fgcode);
-        if (materialResponse && materialResponse.length) {
-          afterMarketValue = true;
-        }
         const modifiedMonth = parseInt(latestBatchCode.modifiedtimestamp.split('-')[1], 10);
         const currentMonth = new Date(this.serverTime).getMonth() + 1;
         if (modifiedMonth !== currentMonth) {
@@ -1099,12 +1092,7 @@ export default {
           }
           for (let k = 0; k < element.length; k += 1) {
             const element1 = element[k];
-            let location = null;
-            if (afterMarketValue) {
-              location = barcodeLoc.aftermarket;
-            } else {
-              location = barcodeLoc.code;
-            }
+            const location = barcodeLoc.code;
             const generatedCode = generateNewBatchCode
               ? `${yearDetails.code}${monthDetails.code}${location}${batchcode}` : `${batchcode}`;
             element1.batchcode = {
@@ -1736,6 +1724,7 @@ export default {
         if (packagingRecords && packagingRecords.length && updatebarcodepayload
           && updateDataPayload && updatedDataSub && updateLatestBarcode
           && sapProductionRecords) {
+          const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
           const createSAPRecords = await this.postSAPRecords({
             data: sapProductionRecords,
             filetype: 'production',
@@ -1748,7 +1737,6 @@ export default {
           }
           const updateScannedAsemblyRecords = await this.updateRecord(updatedDataSub);
           const createPackageRecord = await this.createBulkRecords(packagingRecords);
-          const updateAsemblyRecords = await this.updateRecord(updateDataPayload);
           const time = formatDate(new Date(this.serverTime), 'HH:mm');
           if (updateScannedAsemblyRecords
             && createPackageRecord
