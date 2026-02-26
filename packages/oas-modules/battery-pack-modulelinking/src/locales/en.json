@@ -1,8 +1,7 @@
 {
-  "batteryPackAssemblyStn1": "Battery Pack Assembly Stn-1",
   "packBarcode": "Pack Barcode",
   "batteryPack": "Battery Pack",
-  "batteryPackModulelinking": "Battery Pack Modulelinking",
+  "batteryPackAssemblyModuleLinking": "Battery Pack Module Linking Station",
   "modulebarcode": "Module Barcode",
   "type": "type",
   "save": "Save",

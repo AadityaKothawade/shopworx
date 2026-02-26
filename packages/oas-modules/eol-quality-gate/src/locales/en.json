@@ -6,9 +6,11 @@
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
   "submit": "Submit",
+  "okng": "NG/OK",
   "checkPointMethod": "Check Point Method",
   "barcode": "Barcode",
   "yes": "Yes",
   "no": "No",
-  "checkListAlertMessage": "Inspection complete and Ready for next Stage?"
+  "checkListAlertMessage": "Inspection complete and Ready for next Stage?",
+  "ngreason": "NG Reason"
 }

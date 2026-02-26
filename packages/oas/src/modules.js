@@ -23,8 +23,10 @@ import VoltageIRTesting from '@shopworx/voltage-ir-testing';
 import PlanExecutionTaco from '@shopworx/plan-execution-taco';
 import ocvManualCellSorting from '@shopworx/ocv-manual-cell-sorting';
 import ALTTesting from '@shopworx/alt-testing';
+import ConcernList from '@shopworx/concern-list';
 import UTMTesting from '@shopworx/utm-testing';
 import ALTPhotoApp from '@shopworx/alt-photo-app';
+import ALTImagePreviewApp from '@shopworx/alt-image-preview-app';
 import BatteryPackAssembly from '@shopworx/battery-pack-assembly';
 import BatteryModuleAssembly from '@shopworx/battery-module-assembly';
 import BatteryPackAssemblyQualityGate from '@shopworx/battery-pack-assembly-quality-gate';
@@ -36,9 +38,15 @@ import BatteryPackModulelinking from '@shopworx/battery-pack-modulelinking';
 import QualityGate from '@shopworx/quality-gate';
 import EOLQualityGate from '@shopworx/eol-quality-gate';
 import MissingSerialNumber from '@shopworx/missing-serial-number';
+import ProductionStoreDelux from '@shopworx/production-store-delux';
+import ProductionDelux from '@shopworx/production-delux';
+import AssemblyPlanInputDelux from '@shopworx/assembly-plan-input-delux';
+import RejectionDelux from '@shopworx/rejection-delux';
+import ReprintingDelux from '@shopworx/reprinting-delux';
 import EtchingMachine from '@shopworx/etching-machine';
 import sop from '@shopworx/sop';
 import TrayAssembly from '@shopworx/tray-assembly';
+import BatteryPackDispatch from '../../oas-modules/battery-pack-dispatch';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -74,6 +82,36 @@ Vue.use(TireBuilding, {
 });
 
 Vue.use(MissingSerialNumber, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionStoreDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ProductionDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(AssemblyPlanInputDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(RejectionDelux, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReprintingDelux, {
   router,
   store,
   i18n,
@@ -169,6 +207,12 @@ Vue.use(ALTTesting, {
   i18n,
 });
 
+Vue.use(ConcernList, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(UTMTesting, {
   router,
   store,
@@ -181,7 +225,19 @@ Vue.use(ALTPhotoApp, {
   i18n,
 });
 
+Vue.use(ALTImagePreviewApp, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(BatteryPackAssembly, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BatteryPackDispatch, {
   router,
   store,
   i18n,

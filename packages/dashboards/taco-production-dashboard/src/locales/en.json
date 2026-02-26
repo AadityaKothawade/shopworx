@@ -1,0 +1,15 @@
+{
+  "tacoProductionDashboard": {
+    "title": "Production Dashboard",
+    "lines": "Lines",
+    "theme": "Theme",
+    "details": "Details",
+    "station": "Station",
+    "shift": "Shift",
+    "ftc": "FTC",
+    "target": "Target",
+    "actual": "Actual",
+    "gap": "Gap",
+    "producedPer": "Prod %"
+  }
+}

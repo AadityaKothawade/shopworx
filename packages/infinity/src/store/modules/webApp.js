@@ -4,7 +4,7 @@ import { set } from '@shopworx/services/util/store.helper';
 
 export default ({
   state: {
-    appSchema: null,
+    appSchema: [],
     overrideLabel: null,
     activeAppId: null,
     config: {
@@ -80,11 +80,9 @@ export default ({
       }
       return true;
     },
-    updateAppSchema: async ({ commit, state }, { appSchema, saveForAll, appId = null }) => {
-      let activeAppId = appId;
-      if (!appId) {
-        ({ activeAppId } = state);
-      }
+    updateAppSchema: async ({ commit, state }, { appSchema, saveForAll }) => {
+      let activeAppId = null;
+      ({ activeAppId } = state);
       const payload = {
         webAppId: activeAppId,
         schema: JSON.stringify(appSchema),

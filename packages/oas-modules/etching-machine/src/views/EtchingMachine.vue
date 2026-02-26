@@ -43,6 +43,18 @@
             </v-row>
             <v-row>
               <v-col cols="12">
+                <v-autocomplete
+                  label="Line Name"
+                  v-model="selectedLine"
+                  item-text="linename"
+                  item-value="linename"
+                  :items="lineList"
+                  multiple
+                ></v-autocomplete>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12">
                 <v-btn block class="text-none" color="secondary" @click="fetchData">
                   {{ $t('applyFilter') }}
                 </v-btn>
@@ -71,7 +83,7 @@
               <template #item.actions="{ item }">
                 <v-btn
                   small
-                  color="secondary"
+                  :color="item.etchingsend ? 'secondary' : 'primary'"
                   @click="sendtoetching(item)"
                   :disabled="loading"
                 >
@@ -100,6 +112,8 @@ export default {
   data() {
     return {
       search: '',
+      lineList: [],
+      selectedLine: [],
       linename: null,
       assetid: null,
       endDate: (new Date(Date.now() - (new Date())
@@ -111,7 +125,12 @@ export default {
       startDateMenu: false,
       endDateMenu: false,
       headers: [{
-        text: 'Business Date',
+        text: 'Line Name',
+        value: 'linename',
+        sortable: true,
+        filterable: false,
+      }, {
+        text: 'Date',
         value: 'date',
         sortable: true,
         filterable: false,
@@ -121,12 +140,12 @@ export default {
         sortable: true,
       }, {
         text: 'Type',
-        value: 'batterytypedescription',
+        value: 'moduledescription',
         sortable: true,
         filterable: false,
       }, {
         text: 'Pack No',
-        value: 'packno',
+        value: 'packbarcode',
         sortable: true,
         filterable: false,
       }, {
@@ -148,7 +167,17 @@ export default {
     this.linename = localStorage.getItem('linename');
     this.assetid = localStorage.getItem('selectedAssetId');
     this.machinename = localStorage.getItem('selectedSubAsset');
+    this.selectedLine = JSON.parse(localStorage.getItem('selectedLines')) || [];
+    await this.fetchUniqueLines();
+    this.fetchBarcodeInterval = setInterval(() => {
+      this.fetchData();
+    }, 30 * 1000);
     this.fetchData();
+  },
+  beforeDestroy() {
+    if (this.fetchBarcodeInterval) {
+      clearInterval(this.fetchBarcodeInterval);
+    }
   },
   computed: {
     ...mapState('etchingMachine', ['loading']),
@@ -162,24 +191,66 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('etchingMachine', ['fetchBatteryPackBarcodeData', 'sendToEtching', 'updateBatteryPackBarcode']),
+    ...mapActions('etchingMachine', ['fetchBatteryPackBarcodeData', 'sendToEtching', 'updateBatteryPackBarcode',
+      'fetchLines']),
     async fetchData() {
       const startDate = this.startDate.replaceAll('-', '');
       const endDate = this.endDate.replaceAll('-', '');
-      const query = `?query=linename=="${this.linename}"%26%26date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`;
+      let query = '';
+      if (this.selectedLine.length) {
+        localStorage.setItem('selectedLines', JSON.stringify(this.selectedLine));
+        let linequery = '';
+        for (let i = 0; i < this.selectedLine.length; i += 1) {
+          if (i === 0 && i === this.selectedLine.length - 1) {
+            linequery += `%26%26linename=="${this.selectedLine[i]}"`;
+            break;
+          }
+          if (i === 0) {
+            linequery += `%26%26(linename=="${this.selectedLine[i]}"`;
+          } else if (i === this.selectedLine.length - 1) {
+            linequery += `%7C%7Clinename=="${this.selectedLine[i]}")`;
+          } else {
+            linequery += `%7C%7linename=="${this.selectedLine[i]}"`;
+          }
+        }
+        query = `?query=date>=${startDate}%26%26date<=${endDate}${linequery}&sortquery=createdTimestamp==1`;
+      } else {
+        localStorage.setItem('selectedLines', JSON.stringify(this.selectedLine));
+        query = `?query=date>=${startDate}%26%26date<=${endDate}&sortquery=createdTimestamp==1`;
+      }
       const batterypackdata = await this.fetchBatteryPackBarcodeData({ query });
       if (batterypackdata) {
+        for (let i = 0; i < batterypackdata.length; i += 1) {
+          const dt = batterypackdata[i].date.toString();
+          batterypackdata[i].date = `${dt.slice(6, 8)}-${dt.slice(4, 6)}-${dt.slice(0, 4)}`;
+        }
         this.batterypackdata = batterypackdata;
       } else {
         this.batterypackdata = [];
       }
     },
+    async fetchUniqueLines() {
+      const lineData = await this.fetchLines();
+      const lineList = [];
+      const tempLineObj = {};
+      lineData.forEach((element) => {
+        if (!tempLineObj[element.linename] && element.linenumber != null) {
+          tempLineObj[element.linename] = {};
+          lineList.push({ linename: element.linename, linenumber: element.linenumber });
+        }
+      });
+      this.lineList = lineList.sort((a, b) => a.linenumber - b.linenumber);
+    },
     async sendtoetching(item) {
       const payload = {
-        assetid: this.assetid,
+        assetid: item.assetid,
         linename: this.linename,
         batterypackbarcode: item.batterypackbarcode,
-        packno: item.packno,
+        packbarcode: item.packbarcode,
+        model: item.moduledescription,
+        customer: item.customer,
+        vendorname: item.vendorname,
+        customercode: item.customercode,
         operatorname: this.selectedOperator.operatorname,
         operatorcode: this.selectedOperator.operatorcode,
       };

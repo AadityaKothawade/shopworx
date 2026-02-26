@@ -17,8 +17,8 @@ export default ({
     machines: [],
     submachines: [],
     parts: [],
-    currentModule: null,
     assetId: null,
+    currentModule: null,
     selectedTab: null,
   },
   mutations: {

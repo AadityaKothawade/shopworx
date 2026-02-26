@@ -39,5 +39,8 @@
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^5.0.1",
     "lerna": "^3.22.1"
+  },
+  "dependencies": {
+    "yorkie": "^2.0.0"
   }
 }

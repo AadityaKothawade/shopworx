@@ -1,0 +1,69 @@
+{
+  "partstatusmanagement": {
+    "title": "产品状态",
+    "edititem": "更新产品状态",
+    "additem": "新增产品状态",
+    "table": {
+      "mainid": "主条码",
+      "substationid": "工站号",
+      "substationname": "工站名",
+      "overallresult": "Overall Result",
+      "producttypename": "产品类型名称",
+      "sublineid": "Subline Id",
+      "roadmapid": "Roadmap Id",
+      "createdTimestamp": "创建时间",
+      "linename": "Line Name",
+      "lineid": "Line Id",
+      "carrierid": "Carrier Id",
+      "producttypename": "Product Type Name",
+      "recipename": "Recipe Name",
+      "productid": "Product Id",
+      "packagebatchid": "Package Batch Id",
+      "ordername": "Order Name",
+      "ordernumber": "Order Number",
+      "ordertype": "Order Type",
+      "sublineid": "Subline Id",
+      "customername": "Customer Name",
+      "checkoutngcode": "Checkout NG Code",
+      "completedproductid": "Completed Product Id",
+      "nexttargetstation": "Next Target Station",
+      "modestatus": "Mode Status"
+    },
+    "label": {
+      "substationname": "工站名",
+      "substationid": "工站号",
+      "overallresult": "Overall Result",
+      "linename": "Line Name",
+      "lineid": "Line Id",
+      "carrierid": "Carrier Id",
+      "producttypename": "Product Type Name",
+      "recipename": "Recipe Name",
+      "productid": "Product Id",
+      "packagebatchid": "Package Batch Id",
+      "ordername": "Order Name",
+      "ordernumber": "Order Number",
+      "ordertype": "Order Type",
+      "sublineid": "Subline Id",
+      "customername": "Customer Name",
+      "checkoutngcode": "Checkout NG Code",
+      "completedproductid": "Completed Product Id",
+      "nexttargetstation": "Next Target Station",
+      "modestatus": "Mode Status",
+      "roadmapid": "Roadmap Id",
+      "maindid": "Maind Id"
+    },
+    "btn": {
+      "search": "搜索",
+      "edit": "编辑",
+      "delete": "删除",
+      "add": "新增",
+      "duplicateadd": "复制并新增",
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "alert": {
+      "deletetitle": "删除记录",
+      "deletecontent": "你确定要删除此记录吗?"
+    }
+  }
+}

@@ -111,6 +111,16 @@ export default {
         required: true,
         emgTagType: 'string',
       }, {
+        tagName: 'tendernumber',
+        tagDescription: 'PO/Tender Number',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'dispatchlocation',
+        tagDescription: 'Dispatch Location',
+        required: true,
+        emgTagType: 'string',
+      }, {
         tagName: 'partname',
         tagDescription: 'Part name',
         required: true,
@@ -164,11 +174,13 @@ export default {
       };
       const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }, i) => {
         const scheduledstart = dateTime(rec.scheduledstart);
+        const { smh, end } = await this.fetchEstimatedEnd(scheduledstart, rec);
         return {
           ...rec,
           sortindex: this.records[0].sortindex + (i * 100),
           scheduledstart,
-          scheduledend: await this.fetchEstimatedEnd(scheduledstart, rec),
+          smh,
+          scheduledend: end,
         };
       }));
       const created = await this.createPlans(payload);
@@ -200,6 +212,8 @@ export default {
           acc += (+cur.stdcycletime * 1000);
           return acc;
         }, 0);
+        let smh = 0;
+        smh = +((totalStdCycletime / 3600000) * plannedquantity).toFixed(2);
         let ctAvg = 0;
         if (machineCount !== 0) {
           ctAvg = Math.floor(totalStdCycletime / machineCount);
@@ -210,7 +224,10 @@ export default {
           start,
           duration: runTime,
         });
-        return end;
+        return {
+          smh,
+          end,
+        };
       }
       return '';
     },

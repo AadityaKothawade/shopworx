@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+
+### Bug Fixes
+
+* **TACO EV:** added not ok torque and voltage ir app fixes ([5455634](https://bitbucket.org/entrib/shopworx/commits/54556343f163d19d85d92eb278f5af01801c87dd))
+* valid strip in case missingserialno. ([194cabe](https://bitbucket.org/entrib/shopworx/commits/194cabe3ddd1959bfd6694a60f0e033d7a82baaa))
+
+
+
+
+
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package shopworx
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Bug Fixes
+
+* **ALT Station:** increase font size of print result ([012e211](https://bitbucket.org/entrib/shopworx/commits/012e21125fd00bf019e63ff4ce14e0c52bc7946a))
+* **VoltageIR:** fix for update UI after data save ([ca6ae15](https://bitbucket.org/entrib/shopworx/commits/ca6ae15f1f8ee731eb6578a5d8f34189e941d552))
+
+
+### Features
+
+* **data-analyzer:** SWX4-I1509 | TACO EV |  Data Analyzer App for display reports ([d2c12e1](https://bitbucket.org/entrib/shopworx/commits/d2c12e130b37eae3bb132b2fa9704e52b48759d8))
+* **traceability-taco:** SWX4-I1545 | TACO EV | Traceability App ([f2f6b8b](https://bitbucket.org/entrib/shopworx/commits/f2f6b8b484955f086c90350838723714f8552df6))
+
+
+
+
+
 ## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
 
 

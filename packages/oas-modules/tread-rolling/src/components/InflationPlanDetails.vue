@@ -375,7 +375,7 @@ export default {
         const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
         const missingStripData = metalStripRecords.find((r) => r.assetid === 0
           && r.metalstrip === this.cycletime.metalstrip);
-        const recordsIndex = records && records.length > 0
+        const recordsIndex = records && records.length && missingStripData
           ? records.findIndex((obj) => obj.metalstrip === missingStripData.metalstrip
           && obj.assetid === 7) : -1;
         let alreadyProcessed = false;

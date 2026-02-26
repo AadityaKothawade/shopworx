@@ -1,93 +1,65 @@
+<!-- eslint-disable no-underscore-dangle -->
+<!-- eslint-disable no-param-reassign -->
 <template>
   <v-flex>
   <template v-if="loading">
     <v-progress-linear indeterminate></v-progress-linear>
   </template>
-  <div v-if="!dialog">
-    <v-dialog
-      v-model="isSaveDialog"
-      width="500">
-      <template v-slot:activator="{ on, attrs }">
-        <v-card>
-          <v-card-text>
+  <div>
+    <v-card>
+      <v-card-text>
+        <v-row>
+          <v-col cols="3" md="2" sm="4">
             <v-row>
-              <v-col cols="3" md="2" sm="4">
-                <v-row>
-                  <v-col>
-                    <span><strong>{{ $t('model') }}</strong></span>
-                    <pre><strong>{{ plan.moduledescription }}</strong></pre>
-                  </v-col>
-                </v-row>
-                <v-col cols="12" >
-                  <span><strong></strong></span>
-                  <span><strong></strong></span>
-                </v-col>
-                <v-divider></v-divider>
-                <v-col cols="12">
-                  <div><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong> / {{ moduleList.length }}  </strong> <strong>{{ $t('ticm') }}</strong></div>
-                </v-col>
-                <v-divider></v-divider>
-                <v-col cols="12" >
-                  <div><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong> / {{ cellCountPerModule }} </strong> <strong>{{ $t('tcom') }}</strong></div>
-                </v-col>
-                <v-divider></v-divider>
-                <v-col cols="12" >
-                  <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
-                </v-col>
-                <v-divider></v-divider>
-                <v-col cols="12" >
-                  <v-btn class="text-none mt-2" color="secondary" @click="printData">
-                      {{ $t('lastbarcode') }}
-                    </v-btn>
-                </v-col>
-              </v-col>
-              <v-col cols="12" md="10" sm="8">
-                <v-row class="ml-4 mr-4 mt-4">
-                  <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
-                </v-row>
-                <v-row class="ml-4 mr-4 mt-8">
-                  <CellScanningTable v-if="cellScaningList.length !== 0"
-                  :selectedModule="selectedItem" :cellScaningList="cellScaningList"
-                  :onValueChange="handleCellScanning">
-                  </CellScanningTable>
-                </v-row>
-                <v-row>
-                  <v-divider></v-divider>
-                </v-row>
-                <v-row class="ml-2 mt-5 mb-0 mr-2">
-                  <v-btn v-bind="attrs" v-on="on"
-                  color="secondary" :disabled="!isSaveEnable">{{ $t('save') }}</v-btn>
-                </v-row>
+              <v-col>
+                <span><strong>{{ $t('model') }}</strong></span>
+                <pre><strong>{{ plan.moduledescription }}</strong></pre>
               </v-col>
             </v-row>
-          </v-card-text>
-        </v-card>
-      </template>
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          {{ $t('alert') }}
-        </v-card-title>
-        <v-card-text>
-          {{ $t('checkListAlertMessage') }}
-        </v-card-text>
-        <v-divider></v-divider>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="secondary"
-            class="text-none"
-            @click="onPositiveResponse">
-            {{ $t('yes') }}
-          </v-btn>
-          <v-btn
-            color="secondary"
-            class="text-none"
-            @click="onNegativeResponse">
-            {{ $t('no') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+            <v-col cols="12" >
+              <span><strong></strong></span>
+              <span><strong></strong></span>
+            </v-col>
+            <v-divider></v-divider>
+            <v-col cols="12">
+              <div><strong class="text-green-span">{{ inprogressCompleteModule }} </strong><strong> / {{ moduleList.length }}  </strong> <strong>{{ $t('ticm') }}</strong></div>
+            </v-col>
+            <v-divider></v-divider>
+            <v-col cols="12" >
+              <div><strong class="text-green-span">{{ cellFilledInCurrentModule }} </strong><strong> / {{ cellCountPerModule }} </strong> <strong>{{ $t('tcom') }}</strong></div>
+            </v-col>
+            <v-divider></v-divider>
+            <v-col cols="12" >
+              <div><strong class="text-green-span">{{ filledCellAlleModule }} </strong><strong>/ {{ totalCellAlleModule }} </strong> <strong>{{ $t('tcam') }}</strong></div>
+            </v-col>
+            <v-divider></v-divider>
+            <v-col cols="12" >
+              <v-btn class="text-none mt-2" color="secondary" @click="printData">
+                  {{ $t('lastbarcode') }}
+                </v-btn>
+            </v-col>
+          </v-col>
+          <v-col cols="12" md="10" sm="8">
+            <v-row class="ml-4 mr-4 mt-4">
+              <menu-button :items="moduleList" :selectedItem="selectedItem"></menu-button>
+            </v-row>
+            <v-row class="ml-4 mr-4 mt-8">
+              <CellScanningTable v-if="cellScaningList.length !== 0"
+              :selectedModule="selectedItem" :cellScaningList="cellScaningList"
+              :onValueChange="handleCellScanning">
+              </CellScanningTable>
+            </v-row>
+            <v-row>
+              <v-divider></v-divider>
+            </v-row>
+            <v-row class="ml-2 mt-5 mb-0 mr-2">
+              <v-btn
+              color="secondary" :disabled="!isSaveEnable" @click="onPositiveResponse">{{ $t('save') }}</v-btn>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
     <div id="print" class="d-none d-print-block" v-for="(item, index) in latestBarcodeData" :key="`m-${index}`">
       <div class="qr">
         <qr-code :text="item.modulebarcode"
@@ -127,11 +99,6 @@
       </div>
     </div>
   </div>
-  <Dialog v-else
-    :title="$t('alert')"
-    :message="$t('inProgrssPlanningErrorMessage')"
-    :btnText="$t('okay')"
-    :dialog="dialog"></Dialog>
   </v-flex>
 </template>
 
@@ -143,17 +110,16 @@ import {
 } from 'vuex';
 import Printd from 'printd';
 import Barcode from 'vue-barcode';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import MenuButton from '../../../../ui-components/widgets/menu/MenuButton.vue';
 import CellScanningTable from './CellScanningTable.vue';
 import Constants from '../constant/ConstantString';
-import Dialog from '../../../../ui-components/widgets/dialog/Dialog.vue';
 
 export default {
   name: 'ocvCellScanning',
   components: {
     MenuButton,
     CellScanningTable,
-    Dialog,
     Barcode,
   },
   data() {
@@ -225,8 +191,11 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.linecode = localStorage.getItem('selectedLineCode');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    this.linecode = this.helperMachine.linecode;
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     this.setLoading(true);
     await this.fetchExtensionMaster();
     await this.fetchProductType();
@@ -242,15 +211,17 @@ export default {
     this.reset(true);
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('calendar', ['businessTime']),
     ...mapState('cellScanning', ['loading', 'latestBarcode', 'barcodedata',
       'planning', 'modulecellmaster', 'yearMaster', 'monthMaster', 'dayMaster',
       'productTypeMaster', 'modulecodeMaster', 'extensionMaster',
       'moduleDefination', 'printModuleBarcodeList', 'latestPackBarcode', 'lastScannedCell',
       'batteryPackMaster', 'batchMaster']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapMutations('cellScanning', ['setLoading']),
     ...mapActions('calendar', ['getBusinessTime']),
@@ -299,7 +270,7 @@ export default {
       this.gearForPack = '';
       this.machinename = localStorage.getItem('selectedSubAsset');
       this.linename = localStorage.getItem('linename');
-      this.linecode = localStorage.getItem('selectedLineCode');
+      this.linecode = this.helperMachine.linecode;
       const response = await this.fetchInProgressPlanList({
         machinename: this.machinename, linename: this.linename,
       });
@@ -422,6 +393,7 @@ export default {
             variant: this.plan.variant,
             assetid: this.plan.assetid,
             packbarcode,
+            cellscantime: cell.cellscantime,
             modulebarcode: this.moduleBarcodeList.modulebarcode,
             status: cell.judgementresult,
             datetime: dateStr + timeStr,
@@ -441,7 +413,6 @@ export default {
         });
         const response = await this.saveAllCellBarcodeData(cellPayload);
         if (response) {
-          this.isSaveEnable = false;
           this.setAlert({
             show: true,
             type: 'success',
@@ -570,20 +541,13 @@ export default {
         modulebarcode: finalModulebarcode,
         packbarcode: packbarcodestring,
       };
-      const {
-        drawingno, drawingversionno, companycode, model, varient, customer,
-      } = this.plan;
+      const planData = this.deleteRawFields(this.plan, true);
       /* eslint max-len: off */
       saveBarcodeArr.push({
+        ...planData,
         linename: this.linename,
         machinename: this.machinename,
         gear: this.gearForPack,
-        model,
-        varient,
-        customer,
-        drawingno,
-        drawingversionno,
-        companycode,
         noofbatches: this.totalBatchUsedInPack,
         modulename: module.modulename,
         linecode: obj.linecode,
@@ -682,6 +646,9 @@ export default {
         }
       });
       this.isSaveEnable = isSaveBtn;
+      if (isSaveBtn) {
+        this.onPositiveResponse();
+      }
     },
     countTotalFiledCell() {
       let count = 0;
@@ -728,7 +695,11 @@ export default {
     },
     async handleCellScanning(value, index) {
       if (value !== '') {
-        const records = await this.fetchCellDetails({ cellBarcode: value, index, dayThreshold: this.dayThreshold });
+        const now = new Date().valueOf();
+        const startdate = getStartDate(now, this.dayThreshold);
+        const records = await this.fetchCellDetails({
+          cellBarcode: value, index, startdate,
+        });
         const record = records && records.length ? records[0] : {};
         const cellScaningListCopy = this.getCellScanningCopyList(
           index,
@@ -852,15 +823,15 @@ export default {
       if (isPlan) {
         delete data.scheduledstart;
         delete data.scheduledend;
+        delete data.actualstart;
         delete data.starred;
-        delete data.trial;
         delete data.sortindex;
         delete data.status;
         delete data.delaytime;
         delete data.activecavity;
         delete data.plannedquantity;
         delete data.stdcycletime;
-        delete data.remark;
+        delete data.familyName;
         delete data.linestdcycletime;
       }
       delete data._id;
@@ -1050,7 +1021,6 @@ export default {
       }
     },
     onPositiveResponse() {
-      this.isSaveDialog = false;
       const cells = this.moduleWiseCellScaningList[this.selectedItem.index];
       let isInValid = false;
       cells.forEach((cell) => {
@@ -1065,6 +1035,7 @@ export default {
           message: 'Please correct Invalid Cell',
         });
       } else {
+        this.isSaveEnable = false;
         this.saveModule();
       }
     },

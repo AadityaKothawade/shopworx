@@ -60,8 +60,14 @@ export default ({
       return false;
     },
 
-    fetchManpowerList: async ({ commit, dispatch, rootGetters }) => {
+    fetchManpowerList: async ({
+      commit,
+      dispatch,
+      rootGetters,
+      rootState,
+    }) => {
       const filters = rootGetters['webApp/filters'];
+      const { assetKey, selectedAsset } = rootState.helper;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       commit('setLoading', true);
       commit('setManpowerList', []);
@@ -70,7 +76,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'manpower',
-          query: `?query=date==${date}&sortquery=sortindex==1`,
+          query: `?query=${assetKey}=="${selectedAsset}"%26%26date==${date}&sortquery=sortindex==1`,
         },
         { root: true },
       );

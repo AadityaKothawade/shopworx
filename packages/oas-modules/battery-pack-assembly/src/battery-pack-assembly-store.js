@@ -14,6 +14,10 @@ export default ({
     batteryPackMaster: [],
     latestBatteryPackBarcode: {},
     barcodeDefination: [],
+    yearMaster: {},
+    monthMaster: {},
+    dayMaster: {},
+    trayDetails: {},
   },
   mutations: {
     setLoading: set('loading'),
@@ -26,6 +30,10 @@ export default ({
     setLatestBatteryPackBarcode: set('latestBatteryPackBarcode'),
     setNewBatteryPackBarcode: set('newBatteryPackBarcode'),
     setBarcodeDefination: set('barcodeDefination'),
+    setYearMaster: set('yearMaster'),
+    setMonthMaster: set('monthMaster'),
+    setDayMaster: set('dayMaster'),
+    setTrayDetails: set('trayDetails'),
   },
   actions: {
     fetchChildPartData: async ({ dispatch, commit }, payload) => {
@@ -126,7 +134,7 @@ export default ({
       return created;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', {});
@@ -134,7 +142,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -175,7 +183,6 @@ export default ({
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
     },
-
     fetchBarcodeDefination: async ({ dispatch, commit }, customer) => {
       commit('setLoading', true);
       const records = await dispatch(
@@ -255,6 +262,130 @@ export default ({
       );
       if (records) {
         commit('setNewBatteryPackBarcode', records);
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    getCellScanningBarcodeData: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'barcodedata',
+          query:
+          `?query=${payload.key}=="${payload.packbarcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setLoading', false);
+        return records[0];
+      }
+      commit('setLoading', false);
+      return false;
+    },
+    updateBarcodeData: async ({ dispatch, commit }, { payload, packbarcodestring }) => {
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'barcodedata',
+          queryParam: `?query=packbarcodestring=="${packbarcodestring}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
+    },
+
+    fetchYearmaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'yearcode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.year] = item.yearcode;
+        });
+        commit('setYearMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchMonthMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'monthcode',
+          query: '',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.month] = item.monthcode;
+        });
+        commit('setMonthMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchDayMaster: async ({ dispatch, commit }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'daycode',
+          query: '',
+
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const list = {};
+        records.forEach((item) => {
+          list[item.day] = item.daycode;
+        });
+        commit('setDayMaster', list);
+        return records;
+      }
+      return [];
+    },
+    fetchTrayDetails: async ({ dispatch, commit }, payload) => {
+      commit('setLoading', true);
+      commit('setTrayDetails', {});
+      const today = new Date();
+      let dateFrom = today.setDate(today.getDate() - payload.dayThreshold);
+      dateFrom = new Date(dateFrom);
+      let month = dateFrom.getMonth() + 1;
+      month = month < 10 ? `0${month}` : month;
+      let date = dateFrom.getDate();
+      date = date < 10 ? `0${date}` : date;
+      const fullDate = +`${today.getFullYear()}${month}${date}`;
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'batterypackassembly',
+          query:
+          `?query=traybarcode=="${payload.traybarcode}"%26%26date>=${fullDate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setTrayDetails', records[0]);
         commit('setLoading', false);
         return true;
       }

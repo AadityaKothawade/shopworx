@@ -22,6 +22,7 @@ export default ({
     reworkReasons: [],
     scrapReasons: [],
     lastRefreshedAt: null,
+    assetId: 0,
   },
   mutations: {
     setMasterData: set('masterData'),
@@ -43,6 +44,7 @@ export default ({
     setUnavailableDataElements: set('unavailableDataElements'),
     setUnavailableElements: set('unavailableElements'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setAssetId: set('assetId'),
   },
   actions: {
     getDataOnboardingState: async ({ commit, dispatch }) => {
@@ -301,6 +303,20 @@ export default ({
       return false;
     },
 
+    fetchSingleMachine: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setAssetId', records[0].assetid);
+      }
+    },
+
     fetchShifts: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -510,6 +526,7 @@ export default ({
             part,
             date,
             hour: prod.hour,
+            machinename: machineName,
           });
           rejections = rejections.map((rej) => ({
             ...rej,
@@ -525,6 +542,7 @@ export default ({
               qty: '',
               reason: '',
               remark: '',
+              weight: 0,
             },
           };
         }));
@@ -538,12 +556,13 @@ export default ({
       part,
       date,
       hour,
+      machinename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'rejection',
-          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26date==${date}%26%26hour==${hour}`,
+          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26machinename=="${encodeURIComponent(machinename)}"%26%26date==${date}%26%26hour==${hour}`,
         },
         { root: true },
       );

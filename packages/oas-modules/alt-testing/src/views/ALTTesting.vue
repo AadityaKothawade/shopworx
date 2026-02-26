@@ -12,10 +12,10 @@
               <v-col cols="12">
                 <span><strong>{{ $t('batteryPackBarcode') }}</strong></span>
                 <v-text-field class="v-text-width mr-3"
-                outlined dense @change="verifyBarcode" v-model="batteryPackBarCode">
+                outlined dense @change="verifyBarcode" v-model.trim="batteryPackBarCode">
                 </v-text-field>
                 <span><strong>{{ $t('type') }}</strong></span>
-                <pre><strong>{{ plan.moduledescription }}</strong></pre>
+                <pre><strong>{{ model }}</strong></pre>
                 <div class="mt-4"><span><strong>{{ $t('altLabel') }}</strong></span></div>
                 <v-btn class="text-none mt-2" color="secondary" @click="printData">
                   {{ $t('print') }}
@@ -118,7 +118,7 @@
               <td colspan = "2"  style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
               >
-                <b>{{ plan.moduledescription }}</b>
+                <b>{{ model }}</b>
               </td>
             </tr>
             <tr>
@@ -129,7 +129,7 @@
               </td>
               <td style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
-              v-if="plan.customer!='MG'"
+              v-if="customer!='MG'"
               >
                 COOLANT
               </td>
@@ -147,7 +147,7 @@
               </td>
               <td style="
               text-align: start;font-size:12px !important; font-weight: bold; color: #000;"
-              v-if="plan.customer!='MG'"
+              v-if="customer!='MG'"
               >
                 <b>{{ coolantTestValue }}</b>
               </td>
@@ -177,6 +177,7 @@ import {
   mapMutations,
 } from 'vuex';
 import Printd from 'printd';
+import { getStartDate } from '@shopworx/services/util/date.service';
 import socketioclient from 'socket.io-client';
 import ALTTestResult from './ALTTestResult.vue';
 import ALTTestPhotos from './ALTTestPhotos.vue';
@@ -194,6 +195,8 @@ export default {
   data() {
     return {
       linename: null,
+      model: '',
+      customer: '',
       batteryPackBarCode: '',
       isTestPassed: null,
       altmasters: [],
@@ -204,6 +207,7 @@ export default {
       dialog: false,
       isLoad: false,
       torqueMasterData: [],
+      torqueNotOKAllData: [],
       torqueMasterDataArr: {},
       torqueAllData: [],
       noOfScrew: 0,
@@ -226,14 +230,15 @@ export default {
   async created() {
     this.machinename = localStorage.getItem('selectedSubAsset');
     this.linename = localStorage.getItem('linename');
-    this.machineDetails = JSON.parse(localStorage.getItem('selectedMachineDetails'));
+    await this.getHelperMachine({ elementName: 'machine', machinename: this.machinename, linename: this.linename });
+    const dayThreshold = await this.getBarcodeVerificationDayThreshold({ elementName: 'barcodeverificationdaythreshold' });
+    this.dayThreshold = dayThreshold.day || 10;
+    this.loggedInUserDetails = await this.getLoginUserNameID(this.me.user);
     const response = await this.fetchInProgressPlanList({
       machinename: this.machinename, linename: this.linename,
     });
     if (response) {
       this.plan = this.planning;
-      await this.fetchTorqueData(this.plan);
-      this.torqueMasterData = this.torque;
       this.socket = socketioclient.connect('http://');
       this.socket.on('connect', () => {
         console.log('Connect');
@@ -251,7 +256,7 @@ export default {
             return;
           }
           if (this.batteryPackBarCode !== ''
-            && this.plan.moduledescription.toLowerCase().includes(data.modelname.toLowerCase())) {
+            && this.model.toLowerCase().includes(data.modelname.toLowerCase())) {
             this.socketDataCounter += 1;
             const objIndex = this.altmasters.findIndex(
               ((obj) => (obj.parametername === data.testtype)),
@@ -297,49 +302,50 @@ export default {
                 maxtorque, mintorque, parametername,
               } = this.torqueMasterDataArr[data.gunname].torque;
               const torqueKey = parametername.concat('', noOfScrew);
+              const obj = {
+                ...this.cellScanningPlanDetails,
+                linename: this.linename,
+                machinename: this.machinename,
+                lineplanid: this.plan.lineplanid,
+                planid: this.plan.planid,
+                parametername: torqueKey,
+                mintorque: +mintorque,
+                maxtorque: +maxtorque,
+                value: data.peaktorque,
+                peakangle: data.peakangle,
+                cycleresult: data.cycleresult,
+                peaktorque: data.peaktorque,
+                torqueresult: data.torqueresult,
+                angleresult: data.angleresult,
+                cycletime: data.cycletime,
+                torquehighlimit: data.torquehighlimit,
+                torquelowlimit: data.torquelowlimit,
+                gunname: data.gunname,
+                barcode: this.batteryPackBarCode,
+                packbarcode: this.packbarcode,
+                assetid: this.plan.assetid,
+                timestamp: new Date().getTime(),
+                operatorname: this.selectedOperator.operatorname,
+                operatorcode: this.selectedOperator.operatorcode,
+                nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
+                torqueingtime: data.timestamp || new Date().valueOf(),
+              };
+              if (data.anglelowlimit) {
+                obj.anglelowlimit = data.anglelowlimit;
+              }
+              if (data.anglehighlimit) {
+                obj.anglehighlimit = data.anglehighlimit;
+              }
+              obj[torqueKey] = data.peaktorque;
               // TODO Add logic based in cycleresult, torqueresult, angleresult
               if (data.cycleresult === 'P' && data.torqueresult === 'P' && data.angleresult === 'P') {
                 this.torqueMasterDataArr[data.gunname].successTorque += 1;
                 this.torqueMasterDataArr[data.gunname].noOfScrew += 1;
-                const obj = {
-                  linename: this.linename,
-                  machinename: this.machinename,
-                  customer: this.plan.customer,
-                  model: this.plan.model,
-                  variant: this.plan.variant,
-                  lineplanid: this.plan.lineplanid,
-                  planid: this.plan.planid,
-                  parametername: torqueKey,
-                  mintorque: +mintorque,
-                  maxtorque: +maxtorque,
-                  value: data.peaktorque,
-                  peakangle: data.peakangle,
-                  cycleresult: data.cycleresult,
-                  peaktorque: data.peaktorque,
-                  torqueresult: data.torqueresult,
-                  angleresult: data.angleresult,
-                  cycletime: data.cycletime,
-                  torquehighlimit: data.torquehighlimit,
-                  torquelowlimit: data.torquelowlimit,
-                  gunname: data.gunname,
-                  barcode: this.batteryPackBarCode,
-                  assetid: this.plan.assetid,
-                  timestamp: new Date().getTime(),
-                  torquestatus: 'OK',
-                  operatorname: this.selectedOperator.operatorname,
-                  operatorcode: this.selectedOperator.operatorcode,
-                  nominaltorque: this.torqueMasterDataArr[data.gunname].nominaltorque,
-                  torqueingtime: data.timestamp || new Date().valueOf(),
-                };
-                if (data.anglelowlimit) {
-                  obj.anglelowlimit = data.anglelowlimit;
-                }
-                if (data.anglehighlimit) {
-                  obj.anglehighlimit = data.anglehighlimit;
-                }
-                obj[torqueKey] = data.peaktorque;
+                obj.torquestatus = 'OK';
                 this.torqueAllData.push(obj);
               } else {
+                obj.torquestatus = 'NOTOK';
+                this.torqueNotOKAllData.push(obj);
                 this.torqueMasterDataArr[data.gunname].errorTorque += 1;
               }
             }
@@ -351,31 +357,58 @@ export default {
     }
   },
   computed: {
+    ...mapState('user', ['me']),
     ...mapState('altTesting', ['loading', 'altMasters', 'planning', 'altImages', 'torque',
       'previousMachineStatus']),
-    ...mapState('helper', ['selectedSubAsset', 'selectedOperator']),
+    ...mapState('helper', ['selectedSubAsset', 'selectedOperator', 'helperMachine']),
   },
   methods: {
+    ...mapActions('helper', ['getHelperMachine', 'getBarcodeVerificationDayThreshold', 'getCellScanningBarcodeData', 'sendBarcodeScanEvent', 'getLoginUserNameID']),
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('altTesting', ['fetchALTMasters', 'saveALTTestingRecordsData',
       'fetchInProgressPlanList',
       'fetchALTImagesLink', 'getImage', 'fetchTorqueData',
-      'saveBulkRecords', 'checkPreviousMachineStatus']),
+      'saveBulkRecords', 'checkPreviousMachineStatus', 'fetchBarcodeDefination']),
     async verifyBarcode() {
+      if (!this.batteryPackBarCode) {
+        return;
+      }
+      this.startTime = new Date().valueOf();
+      this.model = '';
+      this.customer = '';
+      this.packbarcode = '';
+      const startdate = getStartDate(new Date().valueOf(), this.dayThreshold || 10);
       const {
         previousmachinename, barcodekey, elementname,
-      } = this.machineDetails;
+      } = this.helperMachine;
       this.imageList = [];
       if (previousmachinename && barcodekey && elementname) {
         await this.checkPreviousMachineStatus({
           elementName: elementname,
           machinename: previousmachinename,
           key: barcodekey,
-          barcode: this.barcode,
+          barcode: this.batteryPackBarCode,
+          startdate,
         });
         if (this.previousMachineStatus && this.previousMachineStatus.qualityresult) {
-          // TODO on barcode scan logic
-          this.getALTMaster();
+          // OK or BYPASS
+          const customer = this.previousMachineStatus.customer || this.plan.customer;
+          this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
+          const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
+          const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
+          if (!result) {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'Pack is not processed on cell scanning',
+            });
+          } else {
+            this.cellScanningPlanDetails = result;
+            this.model = this.cellScanningPlanDetails.model;
+            this.packbarcode = this.cellScanningPlanDetails.packbarcodestring;
+            this.customer = this.cellScanningPlanDetails.customername;
+            this.getALTMaster(this.model);
+          }
         } else {
           this.isPreviousMachineOk = '';
           this.setAlert({
@@ -385,11 +418,32 @@ export default {
           });
         }
       } else {
-        this.getALTMaster();
+        const customer = this.plan.customer || '';
+        this.packbarcodeSize = await this.fetchBarcodeDefination(customer);
+        const packbarcode = this.getPackBarcode(this.batteryPackBarCode);
+        const result = await this.getCellScanningBarcodeData({ elementName: 'barcodedata', key: 'packbarcode', barcode: +packbarcode });
+        if (!result) {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'Pack is not processed on cell scanning',
+          });
+        } else {
+          this.cellScanningPlanDetails = result;
+          this.model = this.cellScanningPlanDetails.model;
+          this.customer = this.cellScanningPlanDetails.customername;
+          this.cellScanningPlanDetails.machinename = this.machinename;
+          this.getALTMaster(this.model);
+        }
       }
     },
     async saveAllTorqueData() {
-      await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      if (this.torqueAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueAllData, elementName: 'torquedata' });
+      }
+      if (this.torqueNotOKAllData.length) {
+        await this.saveBulkRecords({ payload: this.torqueNotOKAllData, elementName: 'torquedata' });
+      }
     },
     validateAllTorque() {
       const result = this.torqueAllData.length >= this.totalScrews;
@@ -402,8 +456,14 @@ export default {
       }
       return result;
     },
+    getPackBarcode(batteryPackBarCode = '') {
+      const size = -this.packbarcodeSize || -6;
+      return batteryPackBarCode.slice(size);
+    },
     async saveData(isPassed) {
       if (this.validateAllTorque()) {
+        this.endTime = new Date().valueOf();
+        const duration = this.endTime - this.startTime;
         // Print ALT result
         this.printData();
         await this.saveAllTorqueData();
@@ -411,15 +471,17 @@ export default {
         this.altmasters.forEach((item) => {
           if (item.isValid !== undefined) {
             payloadList.push({
+              ...this.cellScanningPlanDetails,
+              starttime: this.startTime,
+              endtime: this.endTime,
+              duration,
               planid: this.plan.planid,
               lineplanid: this.plan.lineplanid,
-              customer: this.plan.customer,
-              model: this.plan.model,
-              variant: this.plan.variant,
               machinename: this.plan.machinename,
               assetid: this.plan.assetid,
               linename: this.plan.linename,
               batterypackbarcode: this.batteryPackBarCode,
+              packbarcode: this.packbarcode,
               parametername: item.parametername,
               parametervalue: item.physicalValue,
               expectedvaluerange: item.expectedvaluerange,
@@ -427,7 +489,7 @@ export default {
               maxvalue: item.maxvalue,
               unit: item.unit,
               status: item.isValid ? 'OK' : 'NG',
-              qualityresult: isPassed ? 'OK' : 'NG',
+              qualityresult: isPassed ? 'OK' : 'NOTOK',
               alttestresult: isPassed ? 'ALT Test Passed' : 'ALT Test Failed',
               timestamp: new Date().getTime(),
               parameterdescription: item.parameterdescription,
@@ -459,14 +521,15 @@ export default {
         }
       }
     },
-    async getALTMaster() {
-      await this.fetchALTMasters(this.plan);
+    async getALTMaster(model) {
+      await this.fetchALTMasters({ model });
       this.altmasters = [];
       this.torqueAllData = [];
+      this.torqueNotOKAllData = [];
       this.torqueMasterDataArr = {};
       this.noOfScrew = 0;
       this.altmasters = await this.setALTMaster(this.altMasters);
-      this.getModuleTorque();
+      this.getModuleTorque(model);
     },
     printData() {
       this.altmasters.forEach((obj) => {
@@ -511,8 +574,8 @@ export default {
       });
       return altMasterData;
     },
-    async getModuleTorque() {
-      await this.fetchTorqueData(this.plan);
+    async getModuleTorque(model) {
+      await this.fetchTorqueData({ machinename: this.machinename, model });
       const torqueList = {};
       this.totalScrews = 0;
       for (let i = 0; i < this.torque.length; i += 1) {
@@ -529,6 +592,12 @@ export default {
         }
       }
       this.torqueMasterDataArr = torqueList;
+      const payload = {
+        linename: this.linename,
+        machinename: this.machinename,
+        model: this.model,
+      };
+      await this.sendBarcodeScanEvent({ socketEventName: 'scannedbarcode', payload });
     },
     getStatus(status) {
       if (status === 'connected') {

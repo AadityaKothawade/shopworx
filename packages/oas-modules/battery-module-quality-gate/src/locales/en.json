@@ -1,10 +1,12 @@
 {
   "batteryModuleQualityGate": "Battery Module Quality Gate",
-  "batteryPackBarcode": "Battery Pack Barcode",
+  "moduleBarcode": "Module Barcode",
   "batteryPack": "Battery Pack",
   "type": "type",
   "save": "Save",
   "batteryPackNumber": "Battery Pack Number",
   "submit": "Submit",
-  "checkPointMethod": "Check Point Method"
+  "okng": "NG/OK",
+  "checkPointMethod": "Check Point Method",
+  "ngreason": "NG Reason"
 }

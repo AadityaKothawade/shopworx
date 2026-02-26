@@ -241,7 +241,6 @@ export default {
     async checks() {
       const isProduced = await this.fetchChildPart({
         productCode: this.productCode,
-        planId: this.selectedPlan.planid,
       });
       if (isProduced && isProduced.length) {
         this.setAlert({

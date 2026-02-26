@@ -170,6 +170,7 @@
                     :hour="data.hour"
                     :productioninkgs="((data.netweight / 1000) / data.produced)"
                     :assetType="assetType"
+                    :rejectionUnitWeight="partRejectionUnitWeight"
                     :rejection="item"
                     :updating="updating"
                     :updated="updated"
@@ -207,6 +208,7 @@
                           hide-details="auto"
                           v-model="data.newRejection.qty"
                           :error-messages="errors"
+                          @input="handleRejectionQty"
                         ></v-text-field>
                       </validation-provider>
                     </v-col>
@@ -251,6 +253,32 @@
                         </v-autocomplete>
                       </validation-provider>
                     </v-col>
+                    <v-col cols="12" sm="4" v-if="assetType === 'pieces'">
+                      <validation-provider
+                        name="rejectedWeight"
+                        :rules="`required|min_value:1`"
+                        #default="{ errors }"
+                      >
+                        <v-text-field
+                          dense
+                          outlined
+                          type="number"
+                          :label="$t('production.weight')"
+                          :disabled="saving"
+                          hide-details="auto"
+                          v-model="newRejectionWeight"
+                          @input="handleWeightEdit"
+                          :error-messages="errors"
+                        ></v-text-field>
+                      </validation-provider>
+                    </v-col>
+                    <v-col class="text-center" cols="12" sm="8" v-if="assetType === 'pieces'">
+                      <div v-if="assetType === 'pieces'" class="title
+                        font-weight-regular mb-2 info--text">
+                        <!-- {{ `${data.newRejection.weight} g/piece` }} -->
+                        {{ `${partRejectionUnitWeight} gm/piece` }}
+                      </div>
+                    </v-col>
                     <v-col cols="12">
                       <v-textarea
                         dense
@@ -259,7 +287,7 @@
                         hide-details
                         :disabled="saving"
                         :label="$t('production.remarksOptional')"
-                        v-model="data.newRejection.remark"
+                        v-model="newWeightRemark"
                       ></v-textarea>
                     </v-col>
                   </v-row>
@@ -323,6 +351,9 @@ export default {
       updating: false,
       updated: false,
       assetType: '',
+      newRejectionWeight: 0,
+      partRejectionUnitWeight: 1,
+      newWeightRemark: '',
     };
   },
   watch: {
@@ -344,6 +375,7 @@ export default {
   methods: {
     ...mapActions('productionLog', [
       'fetchHourlyProduction',
+      'fetchPartInfo',
       'reFetchProductionList',
       'addRejection',
       'fetchAssets',
@@ -359,8 +391,18 @@ export default {
           return result;
         }, 0);
     },
+    handleRejectionQty(qty) {
+      if (this.assetType === 'pieces') {
+        this.newRejectionWeight = qty * this.partRejectionUnitWeight;
+      }
+    },
+    handleWeightEdit() {
+      this.newWeightRemark = `Weight edited by ${this.fullName}`;
+    },
     async getHourlyData() {
       this.loading = true;
+      const partInfo = await this.fetchPartInfo({ partname: this.production.partname });
+      this.partRejectionUnitWeight = partInfo.netweight ? partInfo.netweight : 1;
       this.hourlyData = await this.fetchHourlyProduction({
         part: this.production.partname,
         shift: this.production.shift,
@@ -373,7 +415,7 @@ export default {
     },
     async addNewRejection(data) {
       this.saving = true;
-      const { qty, reason, remark } = data.newRejection;
+      const { qty, reason } = data.newRejection;
       let newqty = 0;
       if (this.assetType === 'kgs') {
         const newqtyinkgs = data.netweight / 1000;
@@ -393,7 +435,8 @@ export default {
         componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         quantity: parseInt(newqty, 10),
-        remark,
+        remark: this.newWeightRemark,
+        rejectionWeight: parseInt(this.newRejectionWeight, 10),
         ...reason,
         timestamp: this.getHourStart(data.displayhour),
         timeType: 'BUSINESS_TIME',
@@ -409,6 +452,8 @@ export default {
           });
         });
       }
+      this.newRejectionWeight = 0;
+      this.newWeightRemark = '';
       this.saving = false;
     },
     updateHourlyStats(payload, qty, data, id) {

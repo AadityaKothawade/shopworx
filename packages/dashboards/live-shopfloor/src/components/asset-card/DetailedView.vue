@@ -29,7 +29,7 @@
               pt-2 title font-weight-regular ${color}--text text--lighten-4`"
             style="max-width: 65%"
           >
-            {{ prod.partname }}
+            {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
           </div>
           <span class="float-right">
             <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
@@ -70,6 +70,16 @@
                 {{ performanceText }}
               </div>
             </v-col>
+            <v-col v-if="showAcceptedWeightInKgs && (qualityText || showPlannedQuantity) &&
+              (!availabilityText || !performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Accepted Weight (in Kgs)
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showAcceptedWeightInKgs }}
+              </div>
+            </v-col>
           </v-row>
           <v-row no-gutters>
             <v-col v-if="qualityText" cols="6" class="py-0">
@@ -96,6 +106,26 @@
               </div>
               <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
                 {{ showWeightPerHour }}
+              </div>
+            </v-col>
+            <v-col v-if="showWeightInKgs && (!qualityText || !showPlannedQuantity) &&
+              (availabilityText || performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Weight (in Kgs)
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showWeightInKgs }}
+              </div>
+            </v-col>
+            <v-col v-if="showAcceptedWeightInKgs && (!qualityText || !showPlannedQuantity) &&
+              (availabilityText && performanceText)"
+              cols="6" class="py-0">
+              <div :class="`${color}--text text--lighten-4 mt-1`">
+                Accepted Weight (in Kgs)
+              </div>
+              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
+                {{ showAcceptedWeightInKgs }}
               </div>
             </v-col>
           </v-row>
@@ -202,6 +232,36 @@ export default {
           if (index >= 0) {
             const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
             return weightHour;
+          }
+        }
+      }
+      return '';
+    },
+    showWeightInKgs() {
+      if (this.machine) {
+        const fields = this.getSelectedFields();
+        const { weightinkgs } = this.machine;
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'weightinkgs');
+          if (index >= 0) {
+            const weightKg = weightinkgs !== undefined || '' || Infinity ? weightinkgs.toFixed(2) : '';
+            return weightKg;
+          }
+        }
+      }
+      return '';
+    },
+    showAcceptedWeightInKgs() {
+      if (this.machine) {
+        const fields = this.getSelectedFields();
+        const { acceptedweightinkgs } = this.machine;
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'acceptedweightinkgs');
+          if (index >= 0) {
+            const weightKg = acceptedweightinkgs !== undefined || '' || Infinity ? acceptedweightinkgs.toFixed(2) : '';
+            return weightKg;
           }
         }
       }

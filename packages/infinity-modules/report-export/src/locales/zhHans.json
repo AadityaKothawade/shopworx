@@ -1,0 +1,49 @@
+{
+  "reportexport": {
+    "title": "报表导出管理",
+    "reportname": "报表名称",
+    "startdate": "开始日期",
+    "enddate": "结束日期",
+    "searchbtn": "搜索",
+    "createbtn": "创建",
+    "editbtn": "编辑",
+    "deletebtn": "删除",
+    "cancelbtn": "取消",
+    "savebtn": "保存",
+    "createdsuccesstext": "创建成功",
+    "createderrortext": "创建失败",
+    "updatedsuccesstext": "更新成功",
+    "updatederrortext": "更新失败",
+    "deletedsuccesstext": "删除成功",
+    "deletederrortext": "删除失败",
+    "currenttimeerrortext": "开始时间或结束时间不可以早于当前时间！",
+    "endtimeerrortext": "结束时间不可以早于开始时间！",
+    "alertconfirmtitle": "请确认",
+    "alertconfirmtext": "确认删除选中记录吗?",
+    "booltrue": "是",
+    "boolfalse": "否",
+    "inprogress": "处理中",
+    "nodata": "无数据",
+    "completed": "已完成",
+    "error": "错误",
+    "table": {
+      "reportname": "报表名称",
+      "startdate": "开始日期",
+      "enddate": "结束日期",
+      "statusformat": "状态",
+      "path": "下载链接",
+      "hasRecord": "表中是否存在数据",
+      "user": "创建人",
+      "createdTimestamp": "创建时间"
+    },
+    "dialog": {
+      "title": "创建内容",
+      "reportname": "报表名称",
+      "startdate": "开始日期",
+      "enddate": "结束日期",
+      "reportnamerequired": "报表名称不能为空！",
+      "startdateerequired": "开始日期不能为空！",
+      "endtimerequired": "结束日期不能为空！"
+    }
+  }
+}

@@ -64,6 +64,8 @@
     }
   },
   "success": {
+    "STATUS_UPDATE": "Status udpated successfully!",
+    "CREATE_CONCERN": "Concern created successfully!",
     "OTP_SENT": "One time password sent on registered email/phone.",
     "PASSWORD_RESET": "New password sent on registered email/phone.",
     "UPDATED": "Updated!",
@@ -101,9 +103,12 @@
     "PLAN_COMPLETE": "Plan completed successfully.",
     "recordCreated": "Records created successfully.",
     "recordUpdated": "Records updated successfully.",
-    "recordDeleted": "Record deleted."
+    "recordDeleted": "Record deleted.",
+    "DATA_ROLLBACK": "Data rollback successfully."
   },
   "error": {
+    "ERROR_UPDATE": "Error while updating status, please retry.",
+    "ERROR_CONCERN": "Error while creating concern, please retry.",
     "ERROR_CREATING_RECORD": "Error in adding record.",
     "ERROR_DELETE_RECORD": "Error in deleting record.",
     "NOT_VALID": "{_field_} is not valid.",
@@ -159,7 +164,8 @@
     "alreadyProduced": "Data already entered.",
     "recordDeletionError": "Error while deleting record.",
     "timeError": "Total loss time should not be greater than 24 hours.",
-    "productNotFound": "Product not found."
+    "productNotFound": "Product not found.",
+    "ROLLBACK_QUANTITY_ERROR": "Please enter valid rollback quantity."
   },
   "fields": {
     "email": "Email",
@@ -300,8 +306,10 @@
     "eolTesting": "EOL Testing",
     "pdiTesting": "PDI Testing",
     "altTesting": "ALT Testing",
+    "concernList": "Concern List",
     "utmTesting": "UTM Testing",
     "altPhotoApp": "ALT Photo App",
+    "altImagePreviewApp": "ALT Image Preview App",
     "batteryPackModulelinking": "Battery Pack ModuleLinking",
     "batteryPackAssembly": "Battery Pack Assembly",
     "batteryPackAssemblyStn2": "Battery Pack Assembly Stn-2",
@@ -314,8 +322,17 @@
     "treadRolling": "Tread Rolling",
     "curing": "Curing",
     "bomDisplay": "BOM",
-    "delayObservation": "Delay Observation",
+    "delayObservation": "SQDIP Observation",
     "missingSerialNumber": "Missing Serial Number",
+    "productionStore": "Production Store",
+    "productionDelux": "Production",
+    "innerLineInput": "Inner Line Input",
+    "innerLineOutput": "Inner Line Output",
+    "outerLineInput": "Outer Line Input",
+    "outerLineOutput": "Outer Line Output",
+    "assemblyPlanInput": "Assembly Plan",
+    "rejectionReasons": "Rejection",
+    "reprintingDelux": "Re-Printing",
     "voltageIRTesting": "Voltage I/R Testing",
     "rework": "Rework",
     "scrap": "Scrap",
@@ -324,7 +341,7 @@
     "downtimeLog": "Downtime Log",
     "productionLog": "Production Log",
     "machineManpower": "Manpower Log",
-    "assemblyProduction": "Assembly Production",
+    "assemblyProduction": "Production Plan",
     "checklist": "Checklist",
     "ocvCellSorting": "OCV Cell sorting",
     "planExecutionVista": "Plan Execution",
@@ -335,7 +352,8 @@
     "eolQualityGate": "EOL Quality Gate",
     "sop": "SOP View",
     "trayAssembly": "Tray Assembly",
-    "etchingMachine": "Etching Machine"
+    "etchingMachine": "Etching Machine",
+    "batteryPackDispatch": "Battery Pack Dispatch"
   },
   "account": {
     "account": "Account",

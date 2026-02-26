@@ -149,7 +149,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -157,7 +157,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -196,6 +196,27 @@ export default ({
     getImage: async (a, downloadLink) => {
       const { data } = await FileService.getInlineImage(downloadLink);
       return window.URL.createObjectURL(data);
+    },
+    updatedRecordsByQuery: async ({ dispatch, commit }, data) => {
+      const {
+        elementName, traybarcode, payload, startdate,
+      } = data;
+      commit('setLoading', true);
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName,
+          queryParam: `?query=traybarcode=="${traybarcode}"%26%26date>=${startdate}`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        commit('setLoading', false);
+        return true;
+      }
+      commit('setLoading', false);
+      return false;
     },
   },
 });

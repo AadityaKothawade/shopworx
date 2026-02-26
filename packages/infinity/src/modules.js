@@ -24,6 +24,8 @@ import ReportViewer from '@shopworx/report-viewer';
 import Setup from '@shopworx/setup';
 import Spc from '@shopworx/spc';
 import UserDashboard from '@shopworx/user-dashboard';
+import KpiDashboard from '@shopworx/kpi-dashboard';
+import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import OrderManagement from '@shopworx/order-management';
 import ModelManagement from '@shopworx/model-management';
 import ManualInbound from '@shopworx/manual-inbound';
@@ -42,10 +44,15 @@ import FileManager from '@shopworx/file-manager';
 import ProductionPlanningVista from '@shopworx/production-planning-vista';
 import ReceivingProductionVista from '@shopworx/receiving-production-vista';
 import ManpowerLog from '@shopworx/manpower-log';
+import PartstatusManagement from '@shopworx/partstatus-management';
+import ReportExport from '@shopworx/report-export';
 import ChecklistReport from '@shopworx/checklist-report';
 import TraceabilityReport from '@shopworx/traceability-report';
+import TraceabilityTaco from '@shopworx/traceability-taco';
 import Alerts from '@shopworx/alerts';
 import Machine from '@shopworx/machine';
+import Sales from '@shopworx/sales';
+import Planning from '@shopworx/planning';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -155,6 +162,16 @@ Vue.use(UserDashboard, {
   store,
   i18n,
 });
+Vue.use(KpiDashboard, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(BottleneckMachineDashboard, {
+  router,
+  store,
+  i18n,
+});
 
 Vue.use(NgCodeConfiguration, {
   router,
@@ -252,6 +269,12 @@ Vue.use(calibrationApp, {
   i18n,
 });
 
+Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(ProductionPlanningCamso, {
   router,
   store,
@@ -288,6 +311,18 @@ Vue.use(FileManager, {
   i18n,
 });
 
+Vue.use(Sales, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Planning, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(ProductionPlanningVista, {
   router,
   store,
@@ -313,6 +348,24 @@ Vue.use(TraceabilityReport, {
 });
 
 Vue.use(Alerts, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TraceabilityTaco, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReportExport, {
   router,
   store,
   i18n,

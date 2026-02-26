@@ -46,7 +46,7 @@ export default ({
       return false;
     },
     checkPreviousMachineStatus: async ({ dispatch, commit }, {
-      elementName, machinename, key, barcode,
+      elementName, machinename, key, barcode, startdate,
     }) => {
       commit('setLoading', true);
       commit('setPreviousMachineStatus', []);
@@ -54,7 +54,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -71,7 +71,9 @@ export default ({
       commit('setLoading', false);
       return false;
     },
-    async fetchQualityGateResult({ dispatch, commit }, { machinename, key, barcode }) {
+    async fetchQualityGateResult({ dispatch, commit }, {
+      machinename, key, barcode, startdate,
+    }) {
       commit('setLoading', true);
       commit('setSubmitedResult', []);
       const elementName = 'qualitygate';
@@ -79,7 +81,7 @@ export default ({
         'element/getRecords',
         {
           elementName,
-          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"&sortquery=createdTimestamp==-1`,
+          query: `?query=machinename=="${machinename}"%26%26${key}=="${barcode}"%26%26date>=${startdate}&sortquery=createdTimestamp==-1`,
         },
         { root: true },
       );
@@ -121,7 +123,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('update');
         commit('setLoading', false);
         return true;
       }
@@ -137,8 +138,6 @@ export default ({
         { root: true },
       );
       if (records) {
-        console.log('save');
-        console.log(records);
         commit('setCheckListData', records);
         commit('setLoading', false);
         return true;

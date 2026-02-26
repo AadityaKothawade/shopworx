@@ -5,6 +5,8 @@
     "childPartName": "Child Part Name",
     "childPartNumber": "Child Part Number",
     "sequence": "Sequence",
+    "quantity": "Quantity",
+    "unit": "Unit",
     "bom": "BOM",
     "fetching": "Fetching..."
   }

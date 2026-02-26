@@ -4,6 +4,7 @@ import CamsoDashboard from '@shopworx/camso-dashboard';
 import CarcassDashboard from '@shopworx/carcass-dashboard';
 import CarcassWeightVariationDashboard from '@shopworx/carcass-weight-variation-dashboard';
 import EnergyDashboard from '@shopworx/energy-dashboard';
+import FlowDashboard from '@shopworx/flow-dashboard';
 import MaintenanceDashboard from '@shopworx/maintenance-dashboard';
 import PoProductionDashboard from '@shopworx/po-production-dashboard';
 import ProcessDashboard from '@shopworx/process-dashboard';
@@ -11,7 +12,15 @@ import RealtimeStatusDashboard from '@shopworx/realtime-status-dashboard';
 import AssemblyDashboard from '@shopworx/assembly-dashboard';
 import VistaProductionDashboard from '@shopworx/vista-production-dashboard';
 import DoverProductionDashboard from '@shopworx/dover-production-dashboard';
+import DoverPlantMetricsDashboard from '@shopworx/dover-plant-metrics-dashboard';
+import CylinderBlockDashboard from '@shopworx/cylinder-block-dashboard';
+import DoverProductivityMetricsDashboard from '@shopworx/dover-productivity-metrics-dashboard';
+import BottleneckMachineTvDashboard from '@shopworx/bottleneck-machine-tv-dashboard';
+import TacoQualityDashboard from '@shopworx/taco-quality-dashboard';
+import TacoOfficeTvDashboard from '@shopworx/taco-office-tv-dashboard';
+import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
+import DljmUtilityDashboard from '@shopworx/dljm-utility-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
@@ -40,6 +49,12 @@ Vue.use(CarcassDashboard, {
 });
 
 Vue.use(EnergyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(FlowDashboard, {
   router,
   store,
   i18n,
@@ -124,6 +139,54 @@ Vue.use(DoverProductionDashboard, {
 });
 
 Vue.use(AssemblyHourlyDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DoverPlantMetricsDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DoverProductivityMetricsDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoQualityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoProductionDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DljmUtilityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(TacoOfficeTvDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CylinderBlockDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(BottleneckMachineTvDashboard, {
   router,
   store,
   i18n,

@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+
+### Bug Fixes
+
+* **TACO EV:** added not ok torque and voltage ir app fixes ([5455634](https://bitbucket.org/entrib/shopworx/commits/54556343f163d19d85d92eb278f5af01801c87dd))
+
+
+
+
+
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package @shopworx/voltage-ir-testing
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Bug Fixes
+
+* **VoltageIR:** fix for update UI after data save ([ca6ae15](https://bitbucket.org/entrib/shopworx/commits/ca6ae15f1f8ee731eb6578a5d8f34189e941d552))
+
+
+
+
+
 ## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
 
 **Note:** Version bump only for package @shopworx/voltage-ir-testing

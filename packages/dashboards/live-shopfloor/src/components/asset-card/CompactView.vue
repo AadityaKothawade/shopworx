@@ -28,7 +28,7 @@
                     font-weight-regular ${color}--text text--lighten-4`"
                     style="max-width: 56vw"
                   >
-                    {{ prod.partname }}
+                    {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
                   </div>
                   <div>
                     <span
@@ -80,6 +80,22 @@
         >
           <span>Weight KG/Hr</span>
           {{ showWeightPerHour }}
+        </div>
+        <div
+          v-if="showWeightInKgs"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Weight (in Kgs)</span>
+          {{ showWeightInKgs }}
+        </div>
+        <div
+          v-if="showAcceptedWeightInKgs"
+          class="d-flex justify-space-between mt-1"
+          :class="`${color}--text text--lighten-4`"
+        >
+          <span>Accepted Weight (in Kgs)</span>
+          {{ showAcceptedWeightInKgs }}
         </div>
         <div
           v-if="showPlannedQuantity"
@@ -177,6 +193,34 @@ export default {
         if (index >= 0) {
           const weightHour = weightperhour !== undefined || '' || Infinity ? weightperhour.toFixed(2) : '';
           return weightHour;
+        }
+      }
+      return '';
+    },
+    showWeightInKgs() {
+      const { weightinkgs } = this.machine;
+      const fields = this.getSelectedFields();
+      const allFields = Array.isArray(fields) ? fields : [fields];
+      if (allFields && allFields.length > 0) {
+        const index = allFields.findIndex((obj) => obj === 'weightinkgs');
+        if (index >= 0) {
+          const weightKg = weightinkgs !== undefined || '' || Infinity ? weightinkgs.toFixed(2) : '';
+          return weightKg;
+        }
+      }
+      return '';
+    },
+    showAcceptedWeightInKgs() {
+      if (this.machine) {
+        const fields = this.getSelectedFields();
+        const { acceptedweightinkgs } = this.machine;
+        const allFields = Array.isArray(fields) ? fields : [fields];
+        if (allFields && allFields.length > 0) {
+          const index = allFields.findIndex((obj) => obj === 'acceptedweightinkgs');
+          if (index >= 0) {
+            const weightKg = acceptedweightinkgs !== undefined || '' || Infinity ? acceptedweightinkgs.toFixed(2) : '';
+            return weightKg;
+          }
         }
       }
       return '';

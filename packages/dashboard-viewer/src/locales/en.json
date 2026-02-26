@@ -83,7 +83,15 @@
     "vistaUtilityDashboard": "Utility Dashboard",
     "vistaProductionDashboard": "Production Dashboard",
     "doverProductionDashboard": "Production Dashboard",
-    "assemblyHourlyDashboard": "Production Hourly Dashboard"
+    "assemblyHourlyDashboard": "Production Hourly Dashboard",
+    "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
+    "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
+    "tacoQualityDashboard": "Quality Dashboard",
+    "tacoOfficeTvDashboard": "Office TV Dashboard",
+    "flowDashboard": "Flow Dashboard",
+    "tacoProductionDashboard": "Production Dashboard",
+    "cylinderBlockDashboard": "Cylinder Block Dashboard",
+    "bottleneckMachineTvDashboard": "Bottleneck Dashboard"
   },
   "snackbar": {
     "close": "Close",

@@ -13,5 +13,16 @@ export default ({
       }
       return false;
     },
+    getLicense: async (_, { customerId, siteId }) => {
+      try {
+        const { data } = await SiteService.getLicense(customerId, siteId);
+        if (data) {
+          return data;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
   },
 });

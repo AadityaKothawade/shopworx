@@ -67,7 +67,7 @@ export default ({
         'element/getRecords',
         {
           elementName: 'checklistmaster',
-          query: `?query=machinename=="${machinename}"%26%26(checklisttype!='production'%26%26checklisttype!='Production'%26%26checklisttype!='PRODUCTION')`,
+          query: `?query=machinename=="${machinename}"%26%26(checklisttype!='production'%26%26checklisttype!='Production'%26%26checklisttype!='PRODUCTION')&sortquery=sequence==1`,
         },
         { root: true },
       );

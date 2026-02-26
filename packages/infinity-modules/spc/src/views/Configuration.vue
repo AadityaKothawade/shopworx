@@ -54,7 +54,7 @@
                 mdi-pencil
               </v-icon>
               <template v-slot:input>
-                <v-text-field  v-model="props.item.ucl" label="Edit" single-line type="number"></v-text-field>
+                <v-text-field  v-model="props.item.ucl" label="Edit" single-line></v-text-field>
               </template>
             </v-edit-dialog>
           </template>
@@ -66,7 +66,7 @@
                 mdi-pencil
               </v-icon>
               <template v-slot:input>
-                <v-text-field  v-model="props.item.lcl" label="Edit" single-line type="number"></v-text-field>
+                <v-text-field  v-model="props.item.lcl" label="Edit" single-line ></v-text-field>
               </template>
             </v-edit-dialog>
           </template>
@@ -172,62 +172,61 @@ export default {
         await this.getSpcconfigurationListRecords(this.getQuery());
         return;
       }
-      if (type === 'usl') {
-        if (value < 0) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'USL is is greater than zero',
-          });
-          await this.getSpcconfigurationListRecords(this.getQuery());
-          return;
-        }
-      }
-      if (type === 'lsl') {
-        if (value < 0) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'LSL is is greater than zero',
-          });
-          await this.getSpcconfigurationListRecords(this.getQuery());
-          return;
-        }
-      }
-      if (type === 'target') {
-        if (value < 0) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Target is is greater than zero',
-          });
-          await this.getSpcconfigurationListRecords(this.getQuery());
-          return;
-        }
-      }
-      if (type === 'max') {
-        if (value < 0) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Max is is greater than zero',
-          });
-          await this.getSpcconfigurationListRecords(this.getQuery());
-          return;
-        }
-      }
-      if (type === 'min') {
-        if (value < 0) {
-          this.setAlert({
-            show: true,
-            type: 'error',
-            message: 'Min is is greater than zero',
-          });
-          await this.getSpcconfigurationListRecords(this.getQuery());
-          return;
-        }
-      }
-      // eslint-disable-next-line
+      // if (type === 'usl') {
+      //   if (value < 0) {
+      //     this.setAlert({
+      //       show: true,
+      //       type: 'error',
+      //       message: 'USL is is greater than zero',
+      //     });
+      //     await this.getSpcconfigurationListRecords(this.getQuery());
+      //     return;
+      //   }
+      // }
+      // if (type === 'lsl') {
+      //   if (value < 0) {
+      //     this.setAlert({
+      //       show: true,
+      //       type: 'error',
+      //       message: 'LSL is is greater than zero',
+      //     });
+      //     await this.getSpcconfigurationListRecords(this.getQuery());
+      //     return;
+      //   }
+      // }
+      // if (type === 'target') {
+      //   if (value < 0) {
+      //     this.setAlert({
+      //       show: true,
+      //       type: 'error',
+      //       message: 'Target is is greater than zero',
+      //     });
+      //     await this.getSpcconfigurationListRecords(this.getQuery());
+      //     return;
+      //   }
+      // }
+      // if (type === 'max') {
+      //   if (value < 0) {
+      //     this.setAlert({
+      //       show: true,
+      //       type: 'error',
+      //       message: 'Max is is greater than zero',
+      //     });
+      //     await this.getSpcconfigurationListRecords(this.getQuery());
+      //     return;
+      //   }
+      // }
+      // if (type === 'min') {
+      //   if (value < 0) {
+      //     this.setAlert({
+      //       show: true,
+      //       type: 'error',
+      //       message: 'Min is is greater than zero',
+      //     });
+      //     await this.getSpcconfigurationListRecords(this.getQuery());
+      //     return;
+      //   }
+      // }
       const parameterItem = parameterListSave.filter((parameter) => item._id === parameter._id)[0];
       // let query = `?query=id=="${parameterItem.id}"`;
       const payload = {};
@@ -342,19 +341,19 @@ export default {
       const files = e && e !== undefined ? e.target.files : null;
       const csvParser = new CSVParser();
       const { data } = await csvParser.parse(files[0]);
-      let bypass = true;
-      let msg = '';
-      data.forEach((item, index) => {
+      const bypass = true;
+      const msg = '';
+      data.forEach((item) => {
         item.key = item.elementname.toLowerCase().trim() + item.tagname.toLowerCase().trim();
         item.assetid = 4;
-        if (Number.isNaN(Number(item.ucl))) {
-          bypass = false;
-          msg = `wrong_usl_value in Line ${index + 2}`;
-        }
-        if (Number.isNaN(Number(item.lcl))) {
-          bypass = false;
-          msg = `wrong_lsl_value in Line ${index + 2}`;
-        }
+        // if (Number.isNaN(Number(item.ucl))) {
+        //   bypass = false;
+        //   msg = `wrong_usl_value in Line ${index + 2}`;
+        // }
+        // if (Number.isNaN(Number(item.lcl))) {
+        //   bypass = false;
+        //   msg = `wrong_lsl_value in Line ${index + 2}`;
+        // }
       });
       if (!bypass) {
         this.setAlert({

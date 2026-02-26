@@ -107,7 +107,7 @@
                   </v-btn>
                 </div>
                 <v-row v-for="macdetails in plan.machinedetails" :key="macdetails.machinename">
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="3">
                     <validation-provider
                       name="machinename"
                       rules="required"
@@ -125,7 +125,7 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="3">
                     <validation-provider
                       name="cycletime"
                       rules="required|min_value:1"
@@ -144,7 +144,7 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="3">
                     <validation-provider
                       name="delaytime"
                       rules="required|min_value:0"
@@ -163,6 +163,24 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
+                  <v-col cols="12" sm="3">
+                      <validation-provider
+                        name="activecavity"
+                        rules="required|min_value:1"
+                        #default="{ errors }"
+                      >
+                        <v-text-field
+                          :label="$t('assemblyPlanning.activeCavity')"
+                          type="number"
+                          :disabled="!editParams || saving"
+                          :error-messages="errors"
+                          prepend-inner-icon="mdi-clock-fast"
+                          outlined
+                          v-model="macdetails.activecavity"
+                          hide-details="auto"
+                        ></v-text-field>
+                      </validation-provider>
+                    </v-col>
                 </v-row>
                 <div class="title mt-4 mb-2">
                   {{ $t('assemblyPlanning.planDetails') }}
@@ -527,12 +545,14 @@ export default {
             stdcycletime,
             linename,
             delaytime,
+            cavity,
           } = part;
           this.plan.machinedetails.push({
             machinename,
             stdcycletime,
             linename,
             delaytime,
+            activecavity: cavity,
           });
         });
       }
@@ -542,6 +562,8 @@ export default {
         const machineCount = this.plan.machinedetails.length;
         const totalStdCycletime = this.plan.machinedetails.reduce((acc, cur) => {
           acc += (+cur.stdcycletime * 1000);
+          cur.activecavity = +cur.activecavity;
+          cur.delaytime = +cur.delaytime;
           return acc;
         }, 0);
         let ctAvg = 0;
@@ -599,6 +621,7 @@ export default {
     },
     async save() {
       await this.setSortIndex();
+      await this.fetchEstimatedEnd();
       // const matrixTags = this.partMatrixTags(this.plan.assetid);
       // const partMatrix = matrixTags.reduce((acc, cur) => {
       //   acc[cur.tagName] = this.selectedMatrix[cur.tagName];
