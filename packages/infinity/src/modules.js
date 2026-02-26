@@ -44,12 +44,13 @@ import FileManager from '@shopworx/file-manager';
 import ProductionPlanningVista from '@shopworx/production-planning-vista';
 import ReceivingProductionVista from '@shopworx/receiving-production-vista';
 import ManpowerLog from '@shopworx/manpower-log';
+import PartstatusManagement from '@shopworx/partstatus-management';
+import ReportExport from '@shopworx/report-export';
 import ChecklistReport from '@shopworx/checklist-report';
 import TraceabilityReport from '@shopworx/traceability-report';
 import TraceabilityTaco from '@shopworx/traceability-taco';
 import Alerts from '@shopworx/alerts';
 import Machine from '@shopworx/machine';
-import PartstatusManagement from '../../infinity-modules/partstatus-management';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -339,6 +340,18 @@ Vue.use(Alerts, {
 });
 
 Vue.use(TraceabilityTaco, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(PartstatusManagement, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReportExport, {
   router,
   store,
   i18n,

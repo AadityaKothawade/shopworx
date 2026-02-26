@@ -22,17 +22,21 @@
         v-model="reworkView"
       >
         <v-tab class="text-none">
-          {{ $t('displayTags.reworkList') }}
+          {{ $t('displayTags.batchreowrk') }}
         </v-tab>
         <v-tab class="text-none">
           {{ $t('displayTags.reworkDetails') }}
+        </v-tab>
+        <v-tab class="text-none">
+          {{ $t('displayTags.reworkList') }}
         </v-tab>
       </v-tabs>
     </portal>
     <template>
       <v-fade-transition mode="out-in">
-        <rework-screen v-if="reworkView === 0" />
+        <batch-rework v-if="reworkView === 0" />
         <rework-details v-else-if="reworkView === 1" />
+        <rework-screen v-else/>
       </v-fade-transition>
     </template>
   </div>
@@ -42,12 +46,14 @@
 import { mapMutations, mapActions, mapState } from 'vuex';
 import ReworkScreen from './ReworkScreen.vue';
 import ReworkDetails from './ReworkDetails.vue';
+import BatchRework from './BatchRework.vue';
 
 export default {
   name: 'ProductionLog',
   components: {
     ReworkScreen,
     ReworkDetails,
+    BatchRework,
   },
   data() {
     return {

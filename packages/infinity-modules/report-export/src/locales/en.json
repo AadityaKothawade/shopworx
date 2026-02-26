@@ -1,0 +1,48 @@
+{
+  "reportexport": {
+    "title": "Report Export",
+    "reportname": "Report Name",
+    "startdate": "Start Date",
+    "enddate": "End Date",
+    "searchbtn": "Search",
+    "createbtn": "Create",
+    "editbtn": "Edit",
+    "deletebtn": "Delete",
+    "cancelbtn": "Cancel",
+    "savebtn": "Save",
+    "createdsuccesstext": "Create Successfully",
+    "createderrortext": "Create Failed",
+    "updatedsuccesstext": "Update Successfully",
+    "updatederrortext": "Update Failed",
+    "deletedsuccesstext": "Delete Successfully",
+    "deletederrortext": "Delete Failed",
+    "endtimeerrortext": "End Date Can not be earily than Start Date!",
+    "alertconfirmtitle": "Please Confirm",
+    "alertconfirmtext": "Do you confirm to Delete the record?",
+    "booltrue": "Yes",
+    "boolfalse": "No",
+    "inprogress": "In Progress",
+    "nodata": "No Data",
+    "completed": "Completed",
+    "error": "Error",
+    "table": {
+      "reportname": "Report Name",
+      "startdate": "Start Date",
+      "enddate": "End Date",
+      "statusformat": "Status",
+      "path": "Path",
+      "hasRecord": "Has record?",
+      "user": "Created By",
+      "createdTimestamp": "Created At"
+    },
+    "dialog": {
+      "title": "Create Content",
+      "reportname": "Report Name",
+      "startdate": "Start Date",
+      "enddate": "End Date",
+      "reportnamerequired": "Report Name can not be empty！",
+      "startdateerequired": "Start Date can not be empty！",
+      "endtimerequired": "End Date can not be empty！"
+    }
+  }
+}

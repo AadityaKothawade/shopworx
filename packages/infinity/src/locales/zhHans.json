@@ -330,7 +330,8 @@
     "andon": "安多恩",
     "poProductionDashboard": "整体生产信息",
     "poPredictionDashboard": "整体预测信息",
-    "rstProcessDashboard": "处理仪表板"
+    "rstProcessDashboard": "处理仪表板",
+    "partstatusManagement": "产品状态"
   },
   "account": {
     "account": "账户",

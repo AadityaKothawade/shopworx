@@ -33,6 +33,13 @@ module.exports = {
           '^/sse': '',
         },
       },
+      '/executereport': {
+        target: 'http://121.196.182.101/executereport',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/executereport': '',
+        },
+      },
     },
   },
   pluginOptions: {
