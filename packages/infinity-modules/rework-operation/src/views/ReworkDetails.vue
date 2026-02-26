@@ -16,9 +16,11 @@
     <v-container fluid class="py-0">
       <v-row justify="center">
         <v-col cols="12" md="7" justify="start">
-            <div style="float:left;width: 246px;">
+            <div style="float:left;width: 500px;">
               <v-text-field class="text-none ml-2"
                 :label="$t('Main ID')"
+                clearable
+                autofocus
                 v-on:keyup.enter="submitMainid"
                 v-model="rework.enterManinId"
               ></v-text-field>
@@ -26,9 +28,14 @@
         </v-col>
         <v-col cols="12" md="5" justify="end">
          <div style="float:right;" class="mt-5">
-          <ConfirmRework :rework="rework" v-if="disableSave"/>
-          <ConfirmOk :rework="rework" v-if="disableSave"/>
-          <ConfirmNG :rework="rework" v-if="disableSave"/>
+          <ConfirmRework :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
+          <ConfirmOk :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
+          <ConfirmScrap :rework="rework" @callback="rework.enterManinId = ''" v-if="disableSave"/>
+          <ConfirmNg
+          :runningOrderList="runningOrderList || []"
+          :rework="rework"
+          @callback="rework.enterManinId = '', showScrapBtn = false"
+          v-if="showScrapBtn"/>
          </div>
         </v-col>
       </v-row>
@@ -43,6 +50,19 @@
             </span>
             <v-row no-gutters>
             <v-col cols="12" md="4" class="py-2">
+              <div>
+                {{ $t('Part Status') }}
+              </div>
+              <div class="title" v-if="partStatusList.length">
+                {{partstatusConfig.find(i => i.id === Number(partStatusList[0].overallresult))
+                  ? partstatusConfig.find(i => i.id === Number(partStatusList[0].overallresult))
+                    .name
+                  : '-'
+                }}
+              </div>
+              <div class="title" v-else>
+                {{'-'}}
+              </div>
               <div>
                 {{ $t('Created Time') }}
               </div>
@@ -66,7 +86,11 @@
               </div>
               <div class="title" v-if="partStatusList.length">
                 {{ngCodeDetails.filter((f) => f.ngcode ===
-                partStatusList[0].checkoutngcode)[0].ngdescription}}
+                partStatusList[0].checkoutngcode).length > 0
+                ? ngCodeDetails.filter((f) => f.ngcode ===
+                partStatusList[0].checkoutngcode)[0].ngdescription
+                : '-'
+                }}
               </div>
               <div class="title" v-else>
                 {{'-'}}
@@ -98,7 +122,10 @@
               </div>
               <div class="title" v-if="partStatusList.length">
                 {{ngCodeDetails.filter((f) => f.ngcode ===
-                partStatusList[0].checkoutngcode)[0].reworkable}}
+                partStatusList[0].checkoutngcode).length > 0
+                ? ngCodeDetails.filter((f) => f.ngcode ===
+                partStatusList[0].checkoutngcode)[0].reworkable
+                : '-'}}
               </div>
               <div class="title" v-else>
                 {{'-'}}
@@ -272,17 +299,24 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 
 import ConfirmRework from '../Components/ConfirmReworkDialog.vue';
 import ConfirmOk from '../Components/ConfirmOkDialog.vue';
-import ConfirmNG from '../Components/ConfirmNgDialog.vue';
+import ConfirmScrap from '../Components/ConfirmScrapDialog.vue';
+import ConfirmNg from '../Components/ConfirmNgDialog.vue';
 
 export default {
   name: 'ReworkDetails',
   components: {
     ConfirmRework,
     ConfirmOk,
-    ConfirmNG,
+    ConfirmScrap,
+    ConfirmNg,
   },
   data() {
     return {
+      partstatusConfig: [
+        { id: 1, name: '合格' },
+        { id: 2, name: 'NG' },
+        { id: 7, name: '完工' },
+      ],
       selectedHeader: [],
       bindStatus: [
         {
@@ -374,6 +408,7 @@ export default {
       rework: {},
       checkMainId: null,
       reworkRoadmap: null,
+      showScrapBtn: false,
     };
   },
   async created() {
@@ -514,7 +549,20 @@ export default {
       }
     },
     async submitMainid() {
-      await this.getPartStatusLastEntry(`?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"&pagesize=1`);
+      await this.getPartStatusLastEntry(`?query=mainid=="${this.rework.enterManinId}"&pagesize=1`);
+      console.log(this.partStatusList, 'partstatuslist');
+      if (this.partStatusList.length === 0) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'MAINID_NOT_PRESENT',
+        });
+        this.showScrapBtn = false;
+        this.setDisableSave(false);
+        this.setSingleNgCodeConfig([]);
+        this.setComponentList([]);
+        return;
+      }
       await this.getNormalRoadMapDetails(`?query=roadmapid=="${this.runningOrderList[0].roadmapid}"`);
       this.checkMainId = this.reworkList
         .filter((i) => i.mainid === this.rework.enterManinId);
@@ -533,7 +581,7 @@ export default {
         }));
         const ngCode = this.checkMainId[0].checkoutngcode;
         const singlengcodeconfig = await this.getSingleNgCodeDetail(`?query=ngcode==${ngCode}`);
-        // console.log(singlengcodeconfig);
+        console.log(singlengcodeconfig, 'singlengcodeconfig');
         if (singlengcodeconfig.length === 0) {
           this.setAlert({
             show: true,
@@ -549,12 +597,14 @@ export default {
           this.rework.reworkinfo = this.checkMainId;
           this.setDisableSave(true);
         }
+        this.showScrapBtn = false;
       } else {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'MAINID_NOT_PRESENT',
+          message: 'MAINID_NOT_PRESENT_IN_REWORK',
         });
+        this.showScrapBtn = true;
         this.setDisableSave(false);
         this.setSingleNgCodeConfig([]);
         this.setComponentList([]);

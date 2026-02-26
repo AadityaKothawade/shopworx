@@ -214,6 +214,20 @@ export default ({
       }
       return false;
     },
+    addRework: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'rework',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
     getComponentRecords: async ({ dispatch, commit }, query) => {
       let component = await dispatch(
         'element/getRecords',

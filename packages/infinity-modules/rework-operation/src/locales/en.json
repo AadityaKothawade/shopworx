@@ -21,6 +21,7 @@
       "confirmrework" : "Confirm Rework",
       "confirmok": "Confirm Ok",
       "confirmng": "Confirm Ng",
+      "barcodescrap": "Barcode Scrap",
       "cancel": "Cancel",
       "save": "Save"
     }
@@ -32,6 +33,7 @@
     "SELECT_RECIPE_FIRST": "Please select the Recipe first.",
     "MAINID_EMPTY": "Please Enter MainId First.",
     "MAINID_NOT_PRESENT": "MainId doesn't Exists.",
+    "MAINID_NOT_PRESENT_IN_REWORK": "MainId doesn't exists in reworklist",
     "EITHER_DATE_EMPTY": "Either one of {from Date} OR {to Date} is empty!",
     "SELECT_DATE": "Please Select Date.",
     "NO_SUMMARY": "No NG-Code found for this Mainid!",
@@ -75,6 +77,7 @@
   "Comfirm Rework":	"Comfirm Rework",
   "Comfirm OK":	"Comfirm OK",
   "Comfirm NG":	"Comfirm NG",
+  "Comfirm Scrap":	"Comfirm Scrap",
   "Rework Roadmap": "Rework Roadmap",
   "Scraped": "Scraped",
   "Reworked": "Reworked",
