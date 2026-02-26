@@ -1,6 +1,6 @@
 {
 	"name": "@shopworx/partstatus-management",
-	"version": "4.4.1-patch.1",
+	"version": "4.6.17",
 	"private": true,
 	"dependencies": {
 		"vuex": "^3.5.1"
