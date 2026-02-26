@@ -65,7 +65,7 @@
             ></v-text-field>
           </v-col>
           <v-spacer></v-spacer>
-          <v-col cols="1">
+          <!-- <v-col cols="1">
             <v-btn
               class="text-none"
               color="success"
@@ -74,12 +74,12 @@
             >
               {{$t('assemblyProduction.save')}}
             </v-btn>
-          </v-col>
+          </v-col> -->
         </v-row>
       </v-card-text>
     </v-card>
     <v-card v-if="productCode && productCode.length >= 8
-      && !disableSave && checklistToFill" class="mt-1"
+     && showList && checklistToFill" class="mt-1"
       style="height:55vh; overflow-y:auto; overflow-x:hidden;">
       <v-form ref="form" v-model="isValid">
         <v-card-text>
@@ -106,7 +106,7 @@
                         required
                         :label="$t('value')"
                         class="inputClass"
-                        :rules="textRules"
+                        @keyup="validateList"
                       ></v-text-field>
                     </div>
                     <div v-else>
@@ -123,6 +123,21 @@
           </v-row>
         </v-card-text>
       </v-form>
+    </v-card>
+    <v-card class="mt-1" v-if="productCode && productCode.length >= 8">
+        <v-row class="mt-1">
+          <v-col cols="12">
+            <v-btn
+              class="text-none mx-4"
+              style="float: right;"
+              color="success"
+              @click="save"
+              :disabled="!productCode || disableSave || !isValid"
+            >
+              {{$t('assemblyProduction.save')}}
+            </v-btn>
+          </v-col>
+        </v-row>
     </v-card>
   </v-flex>
 </template>
@@ -145,16 +160,17 @@ export default {
       previousMachine: null,
       disableSave: true,
       cycleStart: null,
-      textRules: [
-        (v) => /^[a-zA-Z0-9,. '":;/-_&%]*$/.test(v)
-          || 'Special characters not allowed.',
-      ],
+      showList: false,
+      // textRules: [
+      //   (v) => /^[a-zA-Z0-9,. '":;/-_&%]*$/.test(v)
+      //     || 'Special characters not allowed.',
+      // ],
     };
   },
   watch: {
-    productCode() {
-      this.disableSave = true;
-    },
+  //   productCode() {
+  //     this.disableSave = true;
+  //   },
   },
   async created() {
     this.selectedPlan = await this.fetchPlanById(this.id);
@@ -182,6 +198,9 @@ export default {
         ? 'not-found-dark'
         : 'not-found-light';
     },
+    checkListData() {
+      return this.checklistToFill.GENERAL;
+    },
   },
   methods: {
     ...mapActions('assembly-production', [
@@ -194,11 +213,12 @@ export default {
       'fetchChecklist',
       'createBulkRecords',
       'agigingAndLeadTime',
+      'fetchOnHoldData',
     ]),
     ...mapActions('helper', ['getServerTime']),
     ...mapMutations('helper', ['setAlert']),
     async checks() {
-      this.disableSave = true;
+      // this.disableSave = true;
       if (this.previousMachine && this.previousMachine.checklistrequired) {
         const checklistFilled = await this.fetchChecklist({
           mac: this.previousMachine.machinename,
@@ -230,13 +250,29 @@ export default {
         this.reset();
         return false;
       }
-      this.disableSave = false;
+      const isOnHold = await this.fetchOnHoldData({
+        machineName: this.selectedSubAsset,
+        productCode: this.productCode,
+        planId: this.selectedPlan.planid,
+      });
+      if (isOnHold) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'observationError',
+        });
+        this.reset();
+        return false;
+      }
+      // this.disableSave = false;
+      this.showList = true;
       await this.getServerTime();
       this.cycleStart = new Date(this.serverTime).getTime();
       return true;
     },
     async save() {
       await this.getServerTime();
+      let pCode = this.productCode;
       const cyclestarttime = this.cycleStart;
       const cycleendtime = new Date(this.serverTime).getTime();
       const cycletimeinms = cycleendtime - cyclestarttime;
@@ -251,7 +287,8 @@ export default {
       } = this.machineDetails;
       const clRecord = await this.saveData({
         plan: this.selectedPlan,
-        code: this.productCode,
+        // code: this.productCode,
+        code: pCode,
       });
       let ctRecord = true;
       if (this.productionTrigger === 'CHECKLIST') {
@@ -266,7 +303,8 @@ export default {
           activecavity: 1,
           purge: false,
           timestamp: new Date(this.serverTime).getTime(),
-          productcode: this.productCode,
+          // productcode: this.productCode,
+          productcode: pCode,
           machinename: this.selectedSubAsset,
           stdcycletime: stdCT.stdcycletime || 1,
           isproduction,
@@ -289,7 +327,8 @@ export default {
           payload: [cycletimeData],
         });
         this.agigingAndLeadTime({
-          productCode: this.productCode,
+          // productCode: this.productCode,
+          productcode: pCode,
           plan: this.selectedPlan,
           machineDetails: this.machineDetails,
           timestamp: new Date(this.serverTime).getTime(),
@@ -302,6 +341,7 @@ export default {
           message: 'recordCreated',
         });
         this.reset();
+        pCode = null;
       } else {
         this.setAlert({
           show: true,
@@ -312,6 +352,25 @@ export default {
     },
     reset() {
       this.productCode = null;
+    },
+    validateList() {
+      // eslint-disable-next-line no-plusplus
+      for (let index = 0; index < this.checkListData.length; index++) {
+        const element = this.checkListData[index];
+        if (!element.value) {
+          this.disableSave = true;
+          break;
+        } else {
+          this.disableSave = false;
+        }
+      }
+      // this.checkListData.forEach((element) => {
+      //   if (!element.value) {
+      //     this.disableSave = true;
+      //   } else {
+      //     this.disableSave = false;
+      //   }
+      // });
     },
   },
 };

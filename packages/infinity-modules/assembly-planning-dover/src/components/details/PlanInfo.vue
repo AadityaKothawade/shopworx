@@ -129,7 +129,7 @@
       <v-row class="mt-4">
         <v-col cols="4" class="py-0">
           <div>
-            {{ $t('assemblyPlanningDover.planCt') }}
+            {{ $t('assemblyPlanningDover.planManHours') }}
           </div>
           <div class="title white--text">
             {{ planCt }} {{ $t('assemblyPlanningDover.hrs') }}
@@ -137,7 +137,7 @@
         </v-col>
         <v-col cols="4" class="py-0">
           <div>
-            {{ $t('assemblyPlanningDover.standardCt') }}
+            {{ $t('assemblyPlanningDover.standardManHours') }}
           </div>
           <div class="title white--text">
             {{ standardCt }} {{ $t('assemblyPlanningDover.hrs') }}

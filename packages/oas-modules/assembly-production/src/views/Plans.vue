@@ -65,6 +65,7 @@
                 v-on="{ ...stop }"
                 class="ma-2 pl-3 white--text"
                 v-if="item.status === 'inProgress'"
+                :disabled="checkIsEnable(item.plannedQuantity,item.produced)"
                 @click="stopPlan(item.planid)">
                 <v-icon left small>mdi-stop</v-icon>
               </v-btn>
@@ -131,6 +132,7 @@ export default {
   data() {
     return {
       headers: [],
+      isPlanCompleted: true,
     };
   },
   async created() {
@@ -187,6 +189,7 @@ export default {
         ? 'not-found-dark'
         : 'not-found-light';
     },
+
   },
   methods: {
     ...mapActions('assembly-production', ['fetchPlans', 'startPlan', 'completePlan', 'fetchMachine']),
@@ -203,6 +206,12 @@ export default {
       )) {
         await this.completePlan(planId);
       }
+    },
+    checkIsEnable(planned, produced) {
+      if (planned === produced && this.selectedAsset === 'Quality Assurance') {
+        return false;
+      }
+      return true;
     },
   },
 };
