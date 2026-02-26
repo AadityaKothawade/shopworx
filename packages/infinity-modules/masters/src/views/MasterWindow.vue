@@ -176,7 +176,6 @@ export default {
   },
   watch: {
     id(val) {
-      console.log('hi');
       if (val) {
         this.tab = 0;
         setTimeout(() => {

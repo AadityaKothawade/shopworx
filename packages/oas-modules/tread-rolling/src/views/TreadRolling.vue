@@ -31,7 +31,7 @@ import DeflationQueue from '../components/DeflationQueue.vue';
 import PendingQueue from '../components/PendingQueue.vue';
 
 export default {
-  name: 'TireBuilding',
+  name: 'TreadRolling',
   components: {
     InflationQueue,
     DeflationQueue,
@@ -40,11 +40,18 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchQueueData();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
   },
   computed: {
     notFoundIllustration() {
       return this.$vuetify.theme.dark ? 'not-found-dark' : 'not-found-light';
     },
+  },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
   },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
@@ -54,6 +61,13 @@ export default {
         return formatDate(new Date(datetime), 'MMM d, HH:mm');
       }
       return '-';
+    },
+    async refreshPlan() {
+      await this.fetchQueueData();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };

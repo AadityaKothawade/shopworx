@@ -13,17 +13,32 @@ const computeMachineStats = (machine) => {
     workingTime,
     performance: p,
     quality: q,
+    anetwt_sum: netWeight,
+    producedqty,
+    rejectedqty,
   } = machine;
-  const availability = (runtime / workingTime) * 100 || 0;
+  const availability = ((runtime / workingTime) * 100 >= 100 ? 100
+    : (runtime / workingTime) * 100) || 0;
   const performance = p || 0;
   const quality = q || 0;
   const oee = (availability * performance * quality) / 10000 || 0;
+  const runtimeperhour = runtime === 0 ? 1 : runtime / 3600000;
+  const weightperhour = ((netWeight / runtimeperhour) / 1000) > 0
+    ? ((netWeight / runtimeperhour) / 1000) : 0 || 0;
+  const weightinkgs = ((netWeight) / 1000) > 0
+    ? ((netWeight) / 1000) : 0 || 0;
+  const acceptqty = producedqty - rejectedqty;
+  const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
+    ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
   return {
     ...machine,
     availability,
     performance,
     quality,
     oee,
+    weightperhour,
+    weightinkgs,
+    acceptedweightinkgs,
   };
 };
 
@@ -33,13 +48,19 @@ export default ({
     loading: false,
     currentTime: null,
     currentShift: null,
+    selectedCell: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
     selectedView: null,
     selectedDisplay: null,
     selectedTheme: null,
+    selectedFields: [],
+    allFields: null,
+    machineStatus: null,
     machines: [],
+    cells: [],
+    devices: [],
     shifts: [],
     themes: [
       'light',
@@ -60,14 +81,20 @@ export default ({
     setDisplayHour: set('displayHour'),
     setCurrentDate: set('currentDate'),
     setSelectedView: set('selectedView'),
+    setSelectedCell: set('selectedCell'),
     setSelectedDisplay: set('selectedDisplay'),
     setSelectedTheme: set('selectedTheme'),
+    setAllFields: set('allFields'),
+    setSelectedFields: set('selectedFields'),
     setDashboardType: set('dashboardType'),
     setMachines: set('machines'),
+    setMachineCell: set('cells'),
     setShifts: set('shifts'),
     setMachine: reactiveSetArray('machines'),
     setRows: set('rows'),
     setCols: set('cols'),
+    setDevices: set('devices'),
+    setMachineStatus: set('machineStatus'),
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -132,6 +159,34 @@ export default ({
       }
       return now - hourStartTime;
     },
+    getMachineStatus: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinestatus',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachineStatus', records);
+        return records;
+      }
+      return false;
+    },
+    getDevices: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'devices',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setDevices', records);
+        return true;
+      }
+      return false;
+    },
 
     getMachines: async ({
       state, commit, dispatch, rootState,
@@ -142,6 +197,7 @@ export default ({
         currentShift,
         currentHour,
         currentTime,
+        selectedCell,
       } = state;
       const { activeSite } = rootState.user;
       let payload = {};
@@ -150,6 +206,7 @@ export default ({
           siteid: activeSite,
           dateVal: currentDate,
           shiftVal: currentShift,
+          machinecell: selectedCell,
         };
       } else if (selectedView === 'hour') {
         payload = {
@@ -175,19 +232,105 @@ export default ({
             updatedAt: m.updatedAt || currentTime,
           };
           if (m.production.length) {
-            const { planid } = m.production[0];
+            // eslint-disable-next-line camelcase
+            const {
+              planid,
+              operatorname,
+              // eslint-disable-next-line camelcase
+              anetwt_sum,
+              produced,
+              rejected,
+            } = m.production[0];
+            const { plannedquantity } = m.production[0];
             machinePayload.planid = planid;
+            machinePayload.operatorname = operatorname;
+            // eslint-disable-next-line camelcase
+            machinePayload.anetwt_sum = anetwt_sum;
+            machinePayload.plannedquantity = plannedquantity;
+            machinePayload.producedqty = produced;
+            machinePayload.rejectedqty = rejected !== undefined || null ? rejected : 0;
           }
           const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
           return machineStats;
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
+        const cells = [];
+        mappedMachines.forEach((ele) => {
+          const isThere = cells.includes(ele.machinecell);
+          if (!isThere) {
+            cells.push(ele.machinecell);
+          }
+        });
+        commit('setMachineCell', cells);
+        const allMachines = sortArray(mappedMachines, 'machinename');
+        if (allMachines && allMachines.length > 0) {
+          const customFields = [];
+          const findAvailability = allMachines.findIndex((obj) => Object.keys(obj).includes('availability'));
+          if (findAvailability >= 0) {
+            customFields.push({
+              label: 'Availability',
+              value: 'availability',
+            });
+          }
+          const findPerformance = allMachines.findIndex((obj) => Object.keys(obj).includes('performance'));
+          if (findPerformance >= 0) {
+            customFields.push({
+              label: 'Performance',
+              value: 'performance',
+            });
+          }
+          const findQuality = allMachines.findIndex((obj) => Object.keys(obj).includes('quality'));
+          if (findQuality >= 0) {
+            customFields.push({
+              label: 'Quality',
+              value: 'quality',
+            });
+          }
+          const findWeightPerHour = allMachines.findIndex((obj) => Object.keys(obj).includes('weightperhour'));
+          if (findWeightPerHour >= 0) {
+            customFields.push({
+              label: 'Weight KG/Hr',
+              value: 'weightperhour',
+            });
+          }
+          const findWeightInKgs = allMachines.findIndex((obj) => Object.keys(obj).includes('weightinkgs'));
+          if (findWeightInKgs >= 0) {
+            customFields.push({
+              label: 'Weight (in Kgs)',
+              value: 'weightinkgs',
+            });
+          }
+          const findWeightInAcceptedKgs = allMachines.findIndex((obj) => Object.keys(obj).includes('acceptedweightinkgs'));
+          if (findWeightInAcceptedKgs >= 0) {
+            customFields.push({
+              label: 'Accepted Weight (in Kgs)',
+              value: 'acceptedweightinkgs',
+            });
+          }
+          const findPlannedQuantity = allMachines.findIndex((obj) => Object.keys(obj).includes('plannedquantity'));
+          if (findPlannedQuantity >= 0) {
+            customFields.push({
+              label: 'Plan Quantity',
+              value: 'plannedquantity',
+            });
+          }
+          const findOperatorName = allMachines.findIndex((obj) => Object.keys(obj).includes('operatorname'));
+          if (findOperatorName >= 0) {
+            customFields.push({
+              label: 'Operatorname',
+              value: 'operatorname',
+            });
+          }
+          commit('setAllFields', customFields);
+        }
       } else {
         commit('setMachines', []);
       }
     },
   },
   getters: {
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
+
     totalMachines: ({ machines }) => machines.length,
 
     operatingMachines: ({ machines }) => machines
@@ -218,8 +361,6 @@ export default ({
       const day = date.substring(8, 6);
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
-
-    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
 
     screens: (
       { rows, cols },

@@ -106,58 +106,113 @@ export default ({
       commit('setLoading', false);
     },
 
-    fetchInflationQueue: async ({ commit, dispatch, state }, {
-      machine,
-      min,
-      max,
+    fetchInflationQueue: async ({ commit, dispatch }, {
+      machine, min, max,
     }) => {
       commit('setInflationLoading', true);
       commit('setInflationError', false);
       // TODO: Auto populate asset id
       const assetid = 7;
-      const { time } = state;
+      // const { time } = state;
+      let partMaster;
+      const deletedPlans = [];
+
+      const part = await dispatch(
+        'element/getRecordsWithCount',
+        {
+          elementName: 'part',
+          query: '?query=assetid==8%26%26gtinventory>0',
+        },
+        { root: true },
+      );
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26machinename=="${machine}"%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="inProgress"`,
         },
         { root: true },
       );
+      if (part && part.results) {
+        partMaster = part.results;
+      }
       if (data && data.results) {
         let plans = data.results
-          .sort((a, b) => a.scheduledstart - b.scheduledstart)
-          .map(async (p) => {
-            const result = await dispatch(
-              'element/getRecords',
-              {
-                elementName: 'planning',
-                query: `?query=planid=="${p.curingplan}"`,
-              },
-              { root: true },
-            );
-            let cp = {};
-            if (result && result.length) {
-              [cp] = result;
+          .sort((a, b) => a.scheduledstart - b.scheduledstart);
+        const tempPlan = [];
+        plans = plans.map(async (p) => {
+          const result = await dispatch(
+            'element/getRecords',
+            {
+              elementName: 'planning',
+              query: `?query=planid=="${p.curingplan}"`,
+            },
+            { root: true },
+          );
+          let cp = {};
+          let remainingtime;
+          const currentTime = new Date().getTime();
+          if (result && result.length) {
+            [cp] = result;
+            delete cp.planid;
+            if (result[0].lastmetalstrip || result[0].requestedtime) {
+              remainingtime = cp.lastcyclestart
+                ? Math.ceil(((cp.lastcyclestart - currentTime) / 60000) + cp.curingtime)
+                : Math.ceil((cp.scheduledstart - currentTime) / 60000);
             }
-            let remainingtime = cp.lastcyclestart
-              ? Math.ceil(((cp.lastcyclestart - new Date().getTime()) / 60000) + cp.curingtime)
-              : Math.ceil((cp.scheduledstart - new Date().getTime()) / 60000);
-            if (p.requestedtime) {
-              remainingtime = Math.ceil((p.scheduledstart - new Date().getTime()) / 60000);
-            }
-            return {
+          }
+          if (p.requestedtime) {
+            remainingtime = Math.ceil((p.scheduledstart - currentTime) / 60000);
+          }
+
+          if (cp.status === 'inProgress' || cp.status === 'notStarted') {
+            tempPlan.push({
               ...p,
               ...cp,
               remainingtime,
               remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
-            };
-          });
+            });
+          }
+          return {
+            ...p,
+            ...cp,
+            remainingtime,
+            remainingquantity: cp.plannedquantity - (cp.actualquantity || 0),
+          };
+        });
         plans = await Promise.all(plans);
-        plans = plans.filter((p) => (
-          p.remainingtime <= time
-          && (p.status !== 'complete'
-            || p.status !== 'abort')));
+        plans = tempPlan.filter((p) => (
+          p.remainingquantity !== 0
+          && p.plannedquantity >= p.remainingquantity && (p.status === 'inProgress'
+          || p.status === 'notStarted')));
+        plans = plans.sort((a, b) => a.remainingtime - b.remainingtime);
+
+        for (let i = 0; i < plans.length; i += 1) {
+          for (let j = 0; j < partMaster.length; j += 1) {
+            if (plans[i].partnumber === partMaster[j].partnumber && partMaster[j].gtinventory > 0) {
+              partMaster[j].gtinventory -= 1;
+              // delete plans
+              deletedPlans.push(i);
+              break;
+            }
+          }
+        }
+        for (let i = deletedPlans.length - 1; i >= 0; i -= 1) {
+          plans.splice(deletedPlans[i], 1);
+        }
+
+        const cycleData = await dispatch(
+          'element/getRecordsWithCount',
+          {
+            elementName: 'cycletime',
+            query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+          },
+          { root: true },
+        );
+        if (cycleData && cycleData.results) {
+          const cycles = cycleData.results;
+          plans = plans.filter((i) => !cycles.filter((y) => y.planid === i.planid).length);
+        }
         commit('setInflationQueue', plans);
         commit('setInflationError', false);
       } else {
@@ -167,7 +222,7 @@ export default ({
       commit('setInflationLoading', false);
     },
 
-    fetchDeflationQueue: async ({ commit, dispatch, state }, {
+    fetchDeflationQueue: async ({ commit, dispatch }, {
       machine,
       min,
       max,
@@ -176,12 +231,12 @@ export default ({
       commit('setDeflationError', false);
       // TODO: Auto populate asset id
       const assetid = 7;
-      const { time } = state;
+      // const { time } = state;
       const data = await dispatch(
         'element/getRecordsWithCount',
         {
           elementName: 'cycletime',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26cyclestatus=="inProgress"`,
         },
         { root: true },
       );
@@ -201,8 +256,8 @@ export default ({
               cycletime: parseFloat(p.curingtime, 10) + parseFloat(p.handlingtime, 10),
               remainingquantity: p.plannedquantity - p.actualquantity,
             };
-          })
-          .filter((p) => p.remainingtime <= time);
+          });
+          // .filter((p) => p.remainingtime <= time);
         commit('setDeflationQueue', plans);
         commit('setDeflationError', false);
       } else {
@@ -225,7 +280,7 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26treadmachine=="${machine}"%26%26assetid==${assetid}%26%26status=="notStarted"`,
         },
         { root: true },
       );
@@ -255,16 +310,49 @@ export default ({
     },
 
     fetchPlan: async ({ commit, dispatch }, planId) => {
-      commit('setSelectedPlan', null);
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid=="${planId}"`,
+          query: `?query=curingplan=="${planId}"%26%26assetid==7`,
         },
         { root: true },
       );
       if (records && records.length) {
+        // records[0].stdcycletime = records[0].curingtime + records[0].handlingtime;
+        commit('setSelectedPlan', records[0]);
+        return true;
+      }
+      commit('setSelectedPlan', null);
+      return false;
+    },
+
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=curingplan=="${planid}"%26%26cyclestatus=="complete"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
+    fetchCuringPlan: async ({ commit, dispatch }, planId) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=planid=="${planId}"%26%26assetid==8`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        records[0].status = 'inProgress';
         commit('setSelectedPlan', records[0]);
         return true;
       }
@@ -292,13 +380,13 @@ export default ({
       }
       return false;
     },
-
-    createPlan: async ({ dispatch }, payload) => {
+    createPlan: async ({ dispatch }, { query, payload }) => {
       const created = await dispatch(
-        'element/postRecord',
+        'element/upsertElementRecordsByQuery',
         {
           elementName: 'planning',
           payload,
+          query,
         },
         { root: true },
       );
@@ -362,6 +450,22 @@ export default ({
       return null;
     },
 
+    updateGTInventory: async ({ dispatch }, { gtcode, payload }) => {
+      const records = await dispatch(
+        'element/updateRecordByQuery',
+        {
+          elementName: 'part',
+          queryParam: `?query=gtcode=="${gtcode}"`,
+          payload,
+        },
+        { root: true },
+      );
+      if (records) {
+        return true;
+      }
+      return false;
+    },
+
     updatePart: async ({ dispatch }, { id, payload }) => {
       const updated = await dispatch(
         'element/updateRecordById',
@@ -376,6 +480,20 @@ export default ({
         return true;
       }
       return false;
+    },
+    fetchFromMissingStripNumber: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'missingserialnumber',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
     },
   },
   getters: {

@@ -43,9 +43,13 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+// eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
 
 export default {
@@ -139,7 +143,8 @@ export default {
       'partStatusList',
       'componentData',
       'trecibilityState',
-      'parametersList']),
+      'parametersList',
+      'searchOkParts']),
     currentLocale: {
       get() {
         return this.$i18n.locale;
@@ -220,6 +225,7 @@ export default {
       const now = day.setHours(splitTime);
       const toDate = new Date().getTime();
       await this.getComponentList(`?query=sublineid=="${firstSubline}"&datefrom=${now}&dateto=${toDate}&pagenumber=1&pagesize=20`);
+      await this.getComponentList(`?query=sublineid=="${firstSubline}"&datefrom=${now}&dateto=${toDate}&pagenumber=1&pagesize=20`);
       this.gridApi = this.gridOptions.api;
       this.gridApi.expandAll();
     },
@@ -283,6 +289,19 @@ export default {
         param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 2;
       }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'qualitystatus==1';
+      }
+      if (this.trecibilityState.selectedSubLine) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
+        cFlag = 2;
+      }
       if (this.trecibilityState.selectedSubStation) {
         if (param !== '?query=') {
           param += '%26%26';
@@ -313,6 +332,7 @@ export default {
       await Promise.all(this.componentList.map((com) => {
         const data = this.parametersList.filter((f) => f.name === `q_${com.componentname}`);
         if (data.length > 0 && this.currentLocale === 'zhHans') {
+          // eslint-disable-next-line
           com.componentname = data[0].chinesedescription;
         }
         return com;

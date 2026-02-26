@@ -1,0 +1,14 @@
+{
+  "productCode": "Product Code",
+  "search": "Search",
+  "reset": "Reset",
+  "applyFilter": "Apply Filter",
+  "model": "Model",
+  "import": "Import",
+  "export": "Export",
+  "createdAt": "Created At",
+  "machineName": "OCV Cell Sorting",
+  "error": {
+    "productNotFound": "Product not found."
+  }
+}

@@ -37,10 +37,10 @@ export default {
       loading: false,
       options: null,
       reports: [{
-        text: this.$t('planning.HOURLY'),
+        text: this.$t('planningCamso.HOURLY'),
         value: 'hourlyplancycletimetrend',
       }, {
-        text: this.$t('planning.SHIFTWISE'),
+        text: this.$t('planningCamso.SHIFTWISE'),
         value: 'shiftplancycletimetrend',
       }],
       reportName: null,
@@ -57,8 +57,8 @@ export default {
   computed: {
     title() {
       return this.reportName === 'shiftplancycletimetrend'
-        ? this.$t('planning.shiftwiseCtTrend')
-        : this.$t('planning.hourlyCtTrend');
+        ? this.$t('planningCamso.shiftwiseCtTrend')
+        : this.$t('planningCamso.hourlyCtTrend');
     },
   },
   watch: {

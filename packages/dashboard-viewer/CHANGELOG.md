@@ -3,6 +3,363 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+
+### Features
+
+* **data-analyzer:** SWX4-I1509 | TACO EV |  Data Analyzer App for display reports ([d2c12e1](https://bitbucket.org/entrib/shopworx/commits/d2c12e130b37eae3bb132b2fa9704e52b48759d8))
+
+
+
+
+
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+
+### Features
+
+* **sop-dashboard:** SWX4-I1458 | OPW | SOP Dashboard MP4 support ([009e573](https://bitbucket.org/entrib/shopworx/commits/009e57344f378d73fe436aa2531078b594ba6a21))
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+
+### Features
+
+* **line-dashboard:** SWX4-I1414 | TACO EV | Line Dashboard ([8e3c35d](https://bitbucket.org/entrib/shopworx/commits/8e3c35dbec0dae2f23a5c9bb014288d37a6f3e84))
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+
+
+
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Features
+
+* **file-manager:** SWX4-I1246 | File Manager App: File Preview ([791c5d5](https://bitbucket.org/entrib/shopworx/commits/791c5d50b449ff824a74d2b24f215dc61372cb02))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I893 | added dynamic sub-station name for process parameter widget ([79eb526](https://bitbucket.org/entrib/shopworx/commits/79eb526b3c69772c3e7734544cb13bfc1fe3f60c))
+
+
+### Features
+
+* **custom-dashboard:** SWX4-I1120 | Added new design for process parameter widget. ([d23e1a5](https://bitbucket.org/entrib/shopworx/commits/d23e1a50174c6f2d1f6dbf166bb16064b0b7d7dc))
+
+
+
+
+
+## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+
+### Features
+
+* **dashboards:** added management trend dashboard UI first screen ([4e7d8be](https://bitbucket.org/entrib/shopworx/commits/4e7d8be117eb3d79ad4fefe25c90365868dea6a6))
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I1069 | Castrol | Csv download features issues ([0e6478f](https://bitbucket.org/entrib/shopworx/commits/0e6478facd318e021fe53ba865766c531cdb3df5))
+* **custom-dashboard:** SWX4-I1070 | Castrol | Added error message when data not recieved ([5887fda](https://bitbucket.org/entrib/shopworx/commits/5887fda3657e3373f2fe3a762c7652bca812ff68))
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I1069 | Castrol | Csv download features issues ([0e6478f](https://bitbucket.org/entrib/shopworx/commits/0e6478facd318e021fe53ba865766c531cdb3df5))
+* **custom-dashboard:** SWX4-I1070 | Castrol | Added error message when data not recieved ([5887fda](https://bitbucket.org/entrib/shopworx/commits/5887fda3657e3373f2fe3a762c7652bca812ff68))
+
+
+### Features
+
+* **dashboards:** added UI for Vista OSI: real time status dashboard ([8344e07](https://bitbucket.org/entrib/shopworx/commits/8344e0754b80d4de7355731601d3265d7e3aa6f1))
+
+
+
+
+
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I903 | Dashboard should display generated alerts properly ([f6d69e6](https://bitbucket.org/entrib/shopworx/commits/f6d69e63580c50644ba4855e6dd7f0db0ec9d437))
+* **dashboard-viewer:** SWX4-I1016 | added back button go to the previous dashboard. ([fa64571](https://bitbucket.org/entrib/shopworx/commits/fa64571b705f90abc8dd4235bf535e4a93848385))
+
+
+### Features
+
+* **sop-dashboard:** added new module for SOP dashboard ([2e55161](https://bitbucket.org/entrib/shopworx/commits/2e55161a9c88f01f14ffaaea9a10da489a1ae773))
+
+
+
+
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/dashboard-viewer
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+
+### Bug Fixes
+
+* **custom-dashboard:** SWX4-I981 | fixed machine parameter widget issues ([d97d777](https://bitbucket.org/entrib/shopworx/commits/d97d77791e6a3cd9c8d897509a70a4ff6df86a9f))
+
+
+### Features
+
+* **dashboard-viewer:** added gauge chart support for process parameter widget in custom-dashboard ([1d00311](https://bitbucket.org/entrib/shopworx/commits/1d00311f789c1559c4029f92a0e8b6004847f9cf))
+* **machine-status-dashboard:** Added Machine Status Dashboard ([90747a0](https://bitbucket.org/entrib/shopworx/commits/90747a0256113893cd537a9153c97d55bb2d5cac))
+* **multisite-dashboard:** SWX4-I982 | Added multisite dashbaord ([322d678](https://bitbucket.org/entrib/shopworx/commits/322d678d0a4999e2c8a7161bffa4b1d00c6b5e36))
+
+
+
+
+
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* **Camso-dashboard:** Changing the title from Camso Dashboard to Curing Dashboard ([6f7d14a](https://bitbucket.org/entrib/shopworx/commits/6f7d14a615ee365dbd56ddaa0f7ab0ecf285c60c))
+* **dashboard-viewer:** fixed sessoin expiry ([a42f68b](https://bitbucket.org/entrib/shopworx/commits/a42f68bf7042f8963698be6a37da1d03a0f4f7b8))
+* **ProcessDashboard:** query to report based on selected report name ([69306cf](https://bitbucket.org/entrib/shopworx/commits/69306cf02d037942111a5e0a11e4d35657e208fa))
+
+
+
+
+
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Features
+
+* **custom-dashboard:** added machine process parameter widget. ([e7eab4b](https://bitbucket.org/entrib/shopworx/commits/e7eab4b2c6dc232dcdfc6483d2a45523f4eff373))
+* **custom-dashboard:** added parameter alert widget ([3af3b91](https://bitbucket.org/entrib/shopworx/commits/3af3b917cb0df947ab5fd6c29cc3a65b8400424b))
+* **custom-dashboard:** added parameter alerts widget ([cb7b81d](https://bitbucket.org/entrib/shopworx/commits/cb7b81d3bc1c1bd82facab381ef8f0c2f69c4f80))
+
+
+
+
+
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Bug Fixes
+
+* **tv dashboard:** removed session id dependency from webapp ([957dc55](https://bitbucket.org/entrib/shopworx/commits/957dc55c3e7c54520008bf53313c2b6b47f42b82))
+
+
+### Features
+
+* **idap:** added idap SSO ([d64e7df](https://bitbucket.org/entrib/shopworx/commits/d64e7df95b64b1ba0573c415de8a2806394b2a7f))
+
+
+
+
+
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **custom-dashboard:**  actual start is different than planning details page ([41fd9d3](https://bitbucket.org/entrib/shopworx/commits/41fd9d3165cfe0b85b7caf319f56048b7126217f))
+* **custom-dashboard:** QA0-I802 | Down machine status is not displaying for machine ([98c44ac](https://bitbucket.org/entrib/shopworx/commits/98c44ac63c6dda1b4c38e9548cab414d52f7f57f))
+* **custom-dashboard:** QA0-I803 | widget not showing correct data for purge shots ([48c7559](https://bitbucket.org/entrib/shopworx/commits/48c75592ea6321b177f5f160875ecea78210866d))
+* **dashboards:** fixed footer overlap in browser mode ([142c0b5](https://bitbucket.org/entrib/shopworx/commits/142c0b5537617ee764cd68b4ff5c511c8547613e))
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/dashboard-viewer

@@ -1,0 +1,10 @@
+{
+  "cylinderblockdashboard": {
+    "title": "Cylinder Block Production",
+    "titlehour": "Cylinder Block Production",
+    "light": "Light",
+    "dark": "Dark",
+    "hour": "Hourly",
+    "shift": "Shift-wise"
+  }
+}

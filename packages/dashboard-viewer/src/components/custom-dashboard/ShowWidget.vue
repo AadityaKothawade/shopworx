@@ -4,7 +4,7 @@
     :data="widget"
     :scale="scale"
     class="show-widget"
-    :style="`padding: calc(${scale} * 0.56rem);`"
+    :style="`padding: calc(${scale} * 0.4rem);`"
     :class="theme.isDark ? 'background-dark' : 'background-light'"
   />
 </template>
@@ -13,6 +13,7 @@
 export default {
   name: 'show-widget',
   props: ['widget', 'scale', 'theme'],
+  inject: ['theme'],
 
   computed: {
     component() {

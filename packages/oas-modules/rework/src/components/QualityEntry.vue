@@ -276,6 +276,7 @@ export default {
       metalstrip: '',
       pid: '',
       pidDescription: '',
+      machine: '',
       newCycleStarted: false,
       operation: null,
       operations: [],
@@ -382,12 +383,13 @@ export default {
         this.fetching = true;
         this.metalstrip = `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`;
         const records = await this.fetchMetalStripRecords(this.metalstrip);
-        const curingRecord = records.find((r) => r.assetid === 8);
+        const curingRecord = records.find((r) => r.assetid === 7);
         this.isValidStrip = !!curingRecord;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.pid = curingRecord.partnumber;
           this.pidDescription = curingRecord.partname;
+          this.machine = curingRecord.machinename;
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.metalstrip} is valid.`,
@@ -396,6 +398,7 @@ export default {
         } else {
           this.pid = '';
           this.pidDescription = '';
+          this.machine = '';
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.metalstrip} is invalid.`,
@@ -410,6 +413,7 @@ export default {
     clear() {
       this.pid = '';
       this.pidDescription = '';
+      this.machine = '';
       this.serialNumber = '';
       this.setDefects();
       this.$nextTick(() => {
@@ -443,9 +447,10 @@ export default {
           operation: this.operation,
           partnumber: this.pid,
           partname: this.pidDescription,
+          machinename: this.machine,
           timestamp: this.serverTime,
           metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
-          assetid: 8,
+          assetid: 0,
         }));
         const result = await this.createDefects(payload);
         const time = formatDate(new Date(this.serverTime), 'HH:mm');

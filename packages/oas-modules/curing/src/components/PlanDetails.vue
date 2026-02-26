@@ -9,6 +9,7 @@
       class="justify-space-between white--text"
       :class="theme.isDark ? 'secondary' : 'primary'"
     >
+      {{ this.cycletime.moldcategory }}
       {{ selectedPlan.partname }}
       <view-parameters :plan="selectedPlan" />
     </v-card-title>
@@ -77,10 +78,12 @@
                   outlined
                   v-model="ddd"
                   type="number"
+                  autofocus
                   single-line
                   :disabled="loading || submitted"
                   :loading="fetching"
                   :rules="dddRules"
+                  tabindex="1"
                   hide-details="auto"
                 ></v-text-field>
               </v-col>
@@ -107,6 +110,7 @@
                   :loading="fetching"
                   :rules="snoRules"
                   hide-details="auto"
+                  tabindex="2"
                 ></v-text-field>
               </v-col>
             </v-row>
@@ -118,7 +122,7 @@
                 </div>
               </v-col>
               <v-col cols="8">
-                <v-select
+                <!-- <v-select
                   dense
                   outlined
                   :items="molds"
@@ -129,7 +133,17 @@
                   single-line
                   hide-details="auto"
                   @change="onMoldChange"
-                ></v-select>
+                ></v-select> -->
+                <v-text-field
+                dense
+                outlined
+                v-model="cycletime.moldnumber"
+                disabled
+                single-line
+                hide-details="auto"
+                item-text="moldnumber"
+                item-value="moldnumber">
+                </v-text-field>
               </v-col>
             </v-row>
             <v-divider class="my-2"></v-divider>
@@ -178,7 +192,7 @@
             <cavity-card :plan="selectedPlan" :theme="theme" />
             <curing-status :plan="selectedPlan" :theme="theme" />
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
             <v-btn
               block
               depressed
@@ -188,19 +202,31 @@
               Clear
             </v-btn>
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
             <v-btn
               block
               depressed
               class="primary"
               @click="submit"
               :loading="loading"
-              :disabled="!isValid || submitted || runningPlans || !isValidStrip"
+              :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
+              || !isValidStrip"
             >
               Submit
             </v-btn>
           </v-col>
-          <v-col cols="4">
+          <v-col cols="3">
+            <v-btn
+              block
+              depressed
+              @click="gtscrapbutton"
+              :disabled="!isValid || submitted || disableSubmitBtn|| !runningPlans
+              || !isValidStrip"
+            >
+              GT Scrap
+            </v-btn>
+          </v-col>
+          <v-col cols="3">
             <v-btn
               block
               depressed
@@ -214,15 +240,33 @@
       </v-form>
     </v-card-text>
     <v-card-actions v-if="alert.show">
-      <v-alert
+      <v-snackbar
         text
+        absolute
+        top
+        right
+        v-model="alert.show"
         border="left"
         outlined
-        width="100%"
-        :type="alert.type"
+        :timeout="10000"
+        width="40%"
+        :color="alert.color"
       >
+        <v-icon :color="alert.color">{{ alert.icon }}</v-icon>
         {{ alert.text }}
-      </v-alert>
+        <template #action="{ attrs }">
+        <v-btn
+        text
+        v-bind="attrs"
+        :color="alert.color"
+        @click="alert.show = false"
+        >
+        <v-icon>
+            mdi-close
+          </v-icon>
+        </v-btn>
+        </template>
+      </v-snackbar>
     </v-card-actions>
   </v-card>
 </template>
@@ -251,14 +295,18 @@ export default {
   data() {
     return {
       isValid: false,
+      gtscrap: false,
+      cycleid: null,
       isValidStrip: false,
       fetching: false,
+      isCurrentCycle: false,
       loading: false,
       cardHeight: '52px',
       alert: {
         show: false,
         text: '',
-        type: '',
+        color: '',
+        icon: '',
       },
       submitted: false,
       yy: '',
@@ -303,7 +351,8 @@ export default {
     this.alert = {
       show: false,
       text: '',
-      type: '',
+      color: '',
+      icon: '',
     };
   },
   computed: {
@@ -318,25 +367,34 @@ export default {
       return !this.serialNumber
         || this.submitted;
     },
+    disableSubmitBtn() {
+      return this.gtscrap
+        || this.submitted;
+    },
   },
   methods: {
     ...mapActions('helper', ['getServerTime']),
     ...mapActions('calendar', ['getBusinessTime']),
     ...mapActions('curing', [
+      'fetchPlan',
       'updatePlan',
       'createNewCycle',
       'fetchMetalStripRecords',
+      'fetchCuringSummary',
       'fetchLastCycle',
       'updateCycle',
-      'updatePart',
+      'updategtscrap',
+      'updateGTInventory',
       'fetchMachinePlans',
       'fetchMachineDowntime',
+      'fetchFromMissingStripNumber',
     ]),
     async init() {
       this.cycletime = {
         ...this.cycletime,
         ...this.selectedPlan,
       };
+      this.getMoldNumber(this.cycletime.moldnumber);
       await this.setInProgressCycle();
       await this.fetchDowntimes();
       // eslint-disable-next-line
@@ -360,10 +418,14 @@ export default {
       });
       this.downtime = !!this.downtimeRecord;
     },
-    onMoldChange(e) {
+    getMoldNumber(e) {
       this.mold = this.molds.find((m) => m.moldnumber === e);
       this.cycletime.moldcategory = this.mold?.moldcategory;
     },
+    // onMoldChange(e) {
+    //   this.mold = this.molds.find((m) => m.moldnumber === e);
+    //   this.cycletime.moldcategory = this.mold?.moldcategory;
+    // },
     async setInProgressCycle() {
       this.submitted = false;
       this.runningPlans = false;
@@ -371,9 +433,13 @@ export default {
         planid: this.selectedPlan.planid,
         metalstrip: this.selectedPlan?.lastmetalstrip,
       });
+      if (lastCycle && !lastCycle.curingendtime) {
+        this.isCurrentCycle = true;
+      }
       const runningPlans = await this.fetchMachinePlans({
         planid: this.selectedPlan.planid,
         machinename: this.selectedPlan.machinename,
+        moldnumber: this.selectedPlan.moldnumber,
         status: 'inProgress',
       });
       if (lastCycle) {
@@ -382,9 +448,6 @@ export default {
           ...this.cycletime,
           metalstrip: lastCycle.metalstrip,
         };
-        if (this.cycletime.curingremainingtime < 0) {
-          this.submitted = false;
-        }
         // parse metal strip
         this.yy = lastCycle.metalstrip.substring(0, 2);
         this.ddd = lastCycle.metalstrip.substring(2, 5);
@@ -392,6 +455,10 @@ export default {
         this.serialNumber = lastCycle.metalstrip.substring(6, 10);
         // eslint-disable-next-line
         this.cycletimeId = lastCycle._id;
+        if (this.cycletime.curingremainingtime < 0) {
+          this.submitted = false;
+          this.serialNumber = '';
+        }
       }
       if (runningPlans) {
         this.runningPlans = true;
@@ -410,26 +477,36 @@ export default {
         const defaltionRecord = records.find((r) => (
           r.assetid === 7
           && r.cyclestatus === 'complete'
-          && r.partnumber === this.cycletime.partnumber));
-        const curingRecord = records.filter((r) => r.assetid === 8).length > 0;
-        this.isValidStrip = !!defaltionRecord && !curingRecord;
+          && r.gtcode === this.cycletime.gtcode && r.gtscrap !== true));
+        this.cycleid = defaltionRecord ? defaltionRecord._id : '-';
+        const curingRecord = await this.fetchCuringSummary(this.cycletime.metalstrip);
+        const metalStripRecords = await this.fetchFromMissingStripNumber(this.cycletime.metalstrip);
+        const isAlreadyAdded = metalStripRecords.filter((r) => r.assetid === 0).length === 1;
+        if (!this.isCurrentCycle) {
+          this.isValidStrip = !!defaltionRecord && !curingRecord;
+        } else {
+          this.isValidStrip = true;
+        }
+        this.isValidStrip = !this.isValidStrip ? isAlreadyAdded : this.isValidStrip;
         const time = formatDate(new Date(this.serverTime), 'HH:mm');
         if (this.isValidStrip) {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is valid.`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
         } else {
           this.alert = {
             show: true,
             text: `${time}: Tire Serial no ${this.cycletime.metalstrip} is invalid.`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
         this.fetching = false;
       } else {
-        this.cycletime.metalstrip = '';
+        // this.cycletime.metalstrip = '';
       }
     },
     clear() {
@@ -448,6 +525,7 @@ export default {
             id: this.selectedPlan._id,
             payload: {
               status: 'inProgress',
+              actualquantity: this.newQuantity,
               lastmetalstrip: this.cycletime.metalstrip,
               lastcyclestart: this.serverTime,
               actualstart: this.selectedPlan.status === 'notStarted' ? this.serverTime : this.selectedPlan.actualstart,
@@ -457,12 +535,13 @@ export default {
             ...this.cycletime,
             metalstrip: `${this.yy}${this.ddd}${this.factoryCode}${this.serialNumber}`,
             timestamp: this.serverTime,
+            stdcycletime: (this.cycletime.curingtime + this.cycletime.handlingtime) * 60,
             lastupdatedtime: this.serverTime,
             cyclestatus: 'inProgress',
             validcycle: true,
           }),
-          this.updatePart({
-            partnumber: this.cycletime.partnumber,
+          this.updateGTInventory({
+            gtcode: this.cycletime.gtcode,
             payload: {
               gtinventory: this.cycletime.gtinventory - 1,
             },
@@ -474,14 +553,16 @@ export default {
           this.alert = {
             show: true,
             text: `${time}: Data saved successfully!`,
-            type: 'success',
+            color: 'success',
+            icon: 'mdi-check-circle-outline',
           };
           this.submitted = true;
         } else {
           this.alert = {
             show: true,
             text: `${time}: Data submission failed`,
-            type: 'error',
+            color: 'error',
+            icon: 'mdi-alert-circle-outline',
           };
         }
       }
@@ -514,13 +595,30 @@ export default {
         this.$router.replace({ name: 'curing' });
       }
     },
+    async gtscrapbutton() {
+      await this.updategtscrap({
+        id: this.cycleid,
+        payload: {
+          gtscrap: true,
+        },
+      });
+      if (this.cycletime.gtinventory > 0) {
+        await this.updateGTInventory({
+          gtcode: this.cycletime.gtcode,
+          payload: {
+            gtinventory: this.cycletime.gtinventory - 1,
+          },
+        });
+      }
+      this.assignMetalStrip();
+    },
   },
   watch: {
     alert: {
       immediate: true,
       handler() {
         if (this.alert.show) {
-          this.cardHeight = '142px';
+          this.cardHeight = '42px';
         } else {
           this.cardHeight = '52x';
         }

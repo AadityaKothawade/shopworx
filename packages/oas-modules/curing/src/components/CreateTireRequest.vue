@@ -37,6 +37,7 @@
           suffix="mins"
           :disabled="loading"
           v-model.number="readyTime"
+          :rules="gtreadytimeRules"
           autocomplete="off"
           label="GT Ready Time"
         ></v-text-field>
@@ -70,30 +71,61 @@ export default {
       readyTime: 0,
     };
   },
+  computed: {
+    gtreadytimeRules() {
+      return [
+        (v) => !!v || 'Required',
+        (v) => (v && v <= 1000) || 'Add number less than 1000',
+        (v) => (v && this.countdecimal <= 2) || 'Enter number less then 2 decimal places',
+      ];
+    },
+    countdecimal() {
+      if (Math.floor(this.readyTime) === this.readyTime) {
+        return 0;
+      }
+      return this.readyTime.toString().split('.')[1].length || 0;
+    },
+  },
   methods: {
-    ...mapActions('curing', ['createPlan', 'updatePlan']),
+    ...mapActions('curing', ['updateTreadPlan']),
     async createRequest() {
       this.loading = false;
       const readyTimeInMs = this.readyTime * 60000;
+      // get current tread plan and update it with requested time
       const payload = {
-        curingplan: this.plan.planid,
-        machinename: this.plan.treadmachine,
+        treadmachine: this.plan.treadmachine,
         requestedtime: new Date().getTime(),
-        scheduledstart: new Date().getTime() + readyTimeInMs,
+        treadscheduledstart: new Date().getTime() + readyTimeInMs,
+        curingplan: this.plan.planid,
         assetid: 7,
+        status: 'inProgress',
+        machinename: this.plan.machinename,
+        partnumber: this.plan.partnumber,
+        moldnumber: this.plan.moldnumber,
+        plannedquantity: this.plan.plannedquantity,
+        scheduledstart: new Date().getTime() + readyTimeInMs,
+        partname: this.plan.partname,
+        color: this.plan.color,
+        carcasscode: this.plan.carcasscode,
+        carcassminweight: this.plan.carcassminweight,
+        carcassmaxweight: this.plan.carcassmaxweight,
+        gtcode: this.plan.gtcode,
+        gtminweight: this.plan.gtminweight,
+        gtmaxweight: this.plan.gtmaxweight,
+        gtavgweight: this.plan.gtavgweight,
+        trweight: this.plan.trweight,
+        compoundtype: this.plan.compoundtype,
+        compoundcolor: this.plan.compoundcolor,
+        moldname: this.plan.moldname,
+        curingtime: this.plan.curingtime,
+        handlingtime: this.plan.handlingtime,
+        moldcategory: this.plan.moldcategory,
       };
-      const plan = await Promise.all([
-        this.createPlan(payload),
-        this.updatePlan({
-          // eslint-disable-next-line no-underscore-dangle
-          id: this.plan._id,
-          payload: {
-            requestedtime: new Date().getTime(),
-            treadscheduledstart: new Date().getTime() + readyTimeInMs,
-          },
-        }),
-      ]);
-      this.$emit('on-create', plan[0]);
+      const query = `&query=curingplan=="${this.plan.planid}"`;
+
+      const plan = await this.updateTreadPlan({ query, payload });
+
+      this.$emit('on-create', plan);
       this.dialog = false;
       this.loading = true;
     },

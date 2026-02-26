@@ -180,6 +180,7 @@
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
+// eslint-disable-next-line
 import _ from 'lodash';
 import FileService from '@shopworx/services/api/file.service';
 import AddSolutionDetail from '../components/AddSolutionDetail.vue';

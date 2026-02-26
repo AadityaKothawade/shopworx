@@ -57,7 +57,9 @@ class ElementService {
   }
 
   uploadFiles(elementName, payload) {
-    return this.request.post(`/server/uploadfile/${payload.filecontent}/${payload.filename}?elementName=${elementName}&extension=${payload.fileextension}&assetId=${payload.assetid}`, '');
+    return this.request.post(`/server/uploadfile/${payload.filecontent}/${payload.filename}?elementName=${elementName}&extension=${payload.fileextension}&assetId=${payload.assetid}`, payload.formData, {
+      'Content-Type': 'multipart/form-data',
+    });
   }
 
   downloadData(queryParam, payload) {
@@ -104,6 +106,10 @@ class ElementService {
     return this.request.put(`/server/elements/${elementName}/records${queryParam}`, payload);
   }
 
+  updateMultipleRecords(elementName, payload) {
+    return this.request.put(`/server/elements/${elementName}/updatemultiplerecords`, payload);
+  }
+
   updateElementStatusById(id, payload) {
     return this.request.put(`/server/elements/schema/${id}`, payload);
   }
@@ -118,6 +124,18 @@ class ElementService {
 
   postSocket(functionName, payload) {
     return this.request.post(`/socket.io/linemes/${functionName}`, payload);
+  }
+
+  postSAP(payload) {
+    return this.request.post(`/sappush`, payload);
+  }
+
+  upsertElementRecordsByQuery(elementName, data, query) {
+    let url = `/server/elements/${elementName}/records/createorupdate`;
+    if(query){
+      url += `?${query}`;
+    }
+    return this.request.put(url, data);
   }
 }
 

@@ -1,0 +1,259 @@
+{
+  "safeToStart": [
+    {
+      "machinename": "Hydraulics",
+      "value": true
+    }, {
+      "machinename": "Wiring",
+      "value": true
+    },
+    {
+      "machinename": "Functional Test",
+      "value": false
+    },
+    {
+      "machinename": "Final Assembly",
+      "value": true
+    },
+    {
+      "machinename": "Quality Assurance",
+      "value": true
+    },
+    {
+      "machinename": "Packing",
+      "value": true
+    }
+  ],
+  "inProcess": [
+    {
+      "day": 1,
+      "count": 3
+    },
+    {
+      "day": 2,
+      "count": 7
+    },
+    {
+      "day": 3,
+      "count": 5
+    },
+    {
+      "day": 4,
+      "count": 8
+    },
+    {
+      "day": 5,
+      "count": 10
+    }
+  ],
+  "supplier": [
+    {
+      "day": 1,
+      "count": 3
+    },
+    {
+      "day": 2,
+      "count": 7
+    },
+    {
+      "day": 3,
+      "count": 5
+    },
+    {
+      "day": 4,
+      "count": 8
+    },
+    {
+      "day": 5,
+      "count": 10
+    }
+  ],
+  "stagewiseDay": [
+    {
+      "name": "Hydraulics",
+      "produced": 8
+    },
+    {
+      "name": "Wiring",
+      "produced": 7
+    },
+    {
+      "name": "Functional Test",
+      "produced": 6
+    },
+    {
+      "name": "Final Assembly",
+      "produced": 5
+    },
+    {
+      "name": "Quality Assurance",
+      "produced": 5
+    },
+    {
+      "name": "Packing",
+      "produced": 5
+    }
+  ],
+  "finalProdMTD": [
+    {
+      "day": 1,
+      "produced": 10
+    },
+    {
+      "day": 2,
+      "produced": 8
+    },
+    {
+      "day": 3,
+      "produced": 12
+    },
+    {
+      "day": 4,
+      "produced": 15
+    },
+    {
+      "day": 5,
+      "produced": 13
+    },
+    {
+      "day": 6,
+      "produced": 9
+    },
+    {
+      "day": 7,
+      "produced": 11
+    },
+    {
+      "day": 8,
+      "produced": 12
+    }
+  ],
+  "finalProdYTD": [
+    {
+      "name": 1,
+      "produced": 100
+    },
+    {
+      "name": 2,
+      "produced": 120
+    },
+    {
+      "name": 3,
+      "produced": 150
+    },
+    {
+      "name": 4,
+      "produced": 60
+    },
+    {
+      "name": 5,
+      "produced": 110
+    },
+    {
+      "name": 6,
+      "produced": 40
+    },
+    {
+      "name": 7,
+      "produced": 130
+    },
+    {
+      "name": 8,
+      "produced": 70
+    }
+  ],
+  "wip": [
+    {
+      "name": "Hydraulics",
+      "produced": 0
+    },
+    {
+      "name": "Wiring",
+      "produced": 2
+    },
+    {
+      "name": "Functional Test",
+      "produced": 1
+    },
+    {
+      "name": "Final Assembly",
+      "produced": 1
+    },
+    {
+      "name": "Quality Assurance",
+      "produced": 1
+    },
+    {
+      "name": "Packing",
+      "produced": 1
+    }
+  ],
+  "meterMTD": [
+    {
+      "day": 1,
+      "produced": 10
+    },
+    {
+      "day": 2,
+      "produced": 8
+    },
+    {
+      "day": 3,
+      "produced": 12
+    },
+    {
+      "day": 4,
+      "produced": 15
+    },
+    {
+      "day": 5,
+      "produced": 13
+    },
+    {
+      "day": 6,
+      "produced": 9
+    },
+    {
+      "day": 7,
+      "produced": 11
+    },
+    {
+      "day": 8,
+      "produced": 12
+    }
+  ],
+  "meterYTD": [
+    {
+      "name": 1,
+      "produced": 100
+    },
+    {
+      "name": 2,
+      "produced": 120
+    },
+    {
+      "name": 3,
+      "produced": 150
+    },
+    {
+      "name": 4,
+      "produced": 60
+    },
+    {
+      "name": 5,
+      "produced": 110
+    },
+    {
+      "name": 6,
+      "produced": 40
+    },
+    {
+      "name": 7,
+      "produced": 130
+    },
+    {
+      "name": 8,
+      "produced": 70
+    }
+  ]
+}

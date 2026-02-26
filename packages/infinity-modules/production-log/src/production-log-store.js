@@ -22,6 +22,7 @@ export default ({
     reworkReasons: [],
     scrapReasons: [],
     lastRefreshedAt: null,
+    assetId: 0,
   },
   mutations: {
     setMasterData: set('masterData'),
@@ -43,6 +44,7 @@ export default ({
     setUnavailableDataElements: set('unavailableDataElements'),
     setUnavailableElements: set('unavailableElements'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setAssetId: set('assetId'),
   },
   actions: {
     getDataOnboardingState: async ({ commit, dispatch }) => {
@@ -279,8 +281,9 @@ export default ({
       return element;
     },
 
-    fetchMachines: async ({ commit, dispatch }) => {
-      const records = await dispatch(
+    fetchMachines: async ({ commit, rootState, dispatch }) => {
+      const { assetKey, selectedAsset } = rootState.helper;
+      let records = await dispatch(
         'element/getRecords',
         {
           elementName: 'machine',
@@ -288,10 +291,30 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
+        if (assetKey && assetKey === 'linename') {
+          records = records.filter((rec) => rec.linename === selectedAsset
+          && rec.isrejection === true);
+        } else if (assetKey && assetKey === 'machinename') {
+          records = records.filter((rec) => rec.machinename === selectedAsset);
+        }
         commit('setMachines', records);
         return true;
       }
       return false;
+    },
+
+    fetchSingleMachine: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setAssetId', records[0].assetid);
+      }
     },
 
     fetchShifts: async ({ commit, dispatch }) => {
@@ -395,10 +418,12 @@ export default ({
       commit,
       dispatch,
       rootGetters,
+      state,
       rootState,
     }) => {
       const filters = rootGetters['webApp/filters'];
       const { activeSite } = rootState.user;
+      const { assetKey } = rootState.helper;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       commit('setLoading', true);
       commit('setProductionList', []);
@@ -415,9 +440,14 @@ export default ({
         { root: true },
       );
       if (data) {
-        const { production, records } = JSON.parse(data);
+        let { production } = JSON.parse(data);
+        if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
+          let { machines } = state;
+          machines = machines.map((mac) => mac.machinename);
+          production = production.filter((rec) => machines.includes(rec.machinename));
+        }
         commit('setProductionList', production);
-        commit('setProductionCount', records);
+        commit('setProductionCount', production.length);
         commit('setError', false);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB'));
       } else {
@@ -432,10 +462,12 @@ export default ({
       commit,
       dispatch,
       rootGetters,
+      state,
       rootState,
     }) => {
       const filters = rootGetters['webApp/filters'];
       const { activeSite } = rootState.user;
+      const { assetKey } = rootState.helper;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       const data = await dispatch(
         'report/executeReport',
@@ -449,9 +481,14 @@ export default ({
         { root: true },
       );
       if (data) {
-        const { production, records } = JSON.parse(data);
+        let { production } = JSON.parse(data);
+        if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
+          let { machines } = state;
+          machines = machines.map((mac) => mac.machinename);
+          production = production.filter((rec) => machines.includes(rec.machinename));
+        }
         commit('setProductionList', production);
-        commit('setProductionCount', records);
+        commit('setProductionCount', production.length);
         commit('setError', false);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB'));
       }
@@ -461,6 +498,7 @@ export default ({
       part,
       shift,
       planId,
+      machineName,
     }) => {
       const filters = rootGetters['webApp/filters'];
       const { activeSite } = rootState.user;
@@ -475,6 +513,7 @@ export default ({
             shiftVal: shift,
             planVal: planId,
             partVal: part,
+            machineVal: machineName,
           },
         },
         { root: true },
@@ -487,6 +526,7 @@ export default ({
             part,
             date,
             hour: prod.hour,
+            machinename: machineName,
           });
           rejections = rejections.map((rej) => ({
             ...rej,
@@ -502,6 +542,7 @@ export default ({
               qty: '',
               reason: '',
               remark: '',
+              weight: 0,
             },
           };
         }));
@@ -515,12 +556,13 @@ export default ({
       part,
       date,
       hour,
+      machinename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'rejection',
-          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26date==${date}%26%26hour==${hour}`,
+          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26machinename=="${encodeURIComponent(machinename)}"%26%26date==${date}%26%26hour==${hour}`,
         },
         { root: true },
       );
@@ -654,6 +696,25 @@ export default ({
           root: true,
         });
       }
+    },
+    fetchAssets: async ({
+      rootState,
+      rootGetters,
+    }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      const { appSchema } = rootState.webApp;
+      let assetType = 'pieces';
+      if (appSchema) {
+        const schemaDetails = appSchema.filter((schema) => licensedAssets.includes(schema.assetId));
+        if (schemaDetails && schemaDetails.length > 0) {
+          if (schemaDetails[0].inKg) {
+            assetType = 'kgs';
+          } else {
+            assetType = 'pieces';
+          }
+        }
+      }
+      return assetType;
     },
   },
   getters: {

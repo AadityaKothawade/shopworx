@@ -1,7 +1,18 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="inflationQueue"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="inflationLoading"
     disable-pagination
@@ -28,12 +39,14 @@
             params: { id: item.curingplan },
           })
         "
+        :disabled="item.remainingtime > time"
       >
         <v-icon left small>mdi-open-in-new</v-icon>
         Open
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -43,10 +56,11 @@ export default {
   name: 'InflationQueue',
   data() {
     return {
+      search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -88,8 +102,8 @@ export default {
           sortable: false,
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],
@@ -99,6 +113,7 @@ export default {
     ...mapState('treadRolling', [
       'inflationLoading',
       'inflationQueue',
+      'time',
     ]),
   },
 };

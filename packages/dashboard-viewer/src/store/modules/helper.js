@@ -40,6 +40,8 @@ export default ({
     dashboardLoading: false,
     configDrawer: false,
     showHeaderButtons: true,
+    showHomeButton: true,
+    showBackButton: false,
     isConnected: true,
     serverTime: new Date().getTime(),
     currentShift: null,
@@ -55,6 +57,8 @@ export default ({
     toggleConfigDrawer: toggle('configDrawer'),
     setDashboardLoading: toggle('dashboardLoading'),
     setShowHeaderButtons: set('showHeaderButtons'),
+    setShowHomeButton: set('showHomeButton'),
+    setShowBackButton: set('showBackButton'),
     setIsConnected: set('isConnected'),
     setServerTime: set('serverTime'),
     setCurrentShift: set('currentShift'),
@@ -63,6 +67,10 @@ export default ({
     getServerTime: async ({ commit, rootState, dispatch }) => {
       const { sessionId } = rootState.auth;
       try {
+        if(!sessionId) {
+          commit('setIsConnected', false);
+          return false;
+        }
         const { data } = await AuthService.getServerTime(sessionId);
         if (data && data.results) {
           await dispatch('getBusinessTime');

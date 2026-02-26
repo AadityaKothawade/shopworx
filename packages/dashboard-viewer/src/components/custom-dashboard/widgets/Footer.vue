@@ -5,7 +5,7 @@
     class="d-flex justify-space-between align-center px-3"
   >
     <div
-      style="height: 100%;"
+      style="height: 100%; font-weight: 600;"
       class="d-flex align-center"
     >
        <img
@@ -13,6 +13,7 @@
           style="height: 80%;"
           class="mr-2 ml-0"
           :src="`/assets/logo/${logoName}.png`"
+          v-if="!isMobile"
         />
       {{ data.title }}
     </div>
@@ -62,6 +63,9 @@ export default {
     },
     altText() {
       return `${this.primaryLogo.name} logo`;
+    },
+    isMobile() {
+      return this.$vuetify.breakpoint.smAndDown;
     },
   },
 

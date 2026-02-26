@@ -18,7 +18,7 @@
                     >
                       <v-select
                         filled
-                        :label="$t('planning.asset')"
+                        :label="$t('planningCamso.asset')"
                         :items="assetList"
                         :error-messages="errors"
                         :disabled="saving"
@@ -36,7 +36,7 @@
                       <v-autocomplete
                         clearable
                         filled
-                        :label="$t('planning.part')"
+                        :label="$t('planningCamso.part')"
                         :items="partList"
                         return-object
                         :error-messages="errors"
@@ -65,7 +65,7 @@
                       <v-autocomplete
                         clearable
                         filled
-                        :label="$t('planning.machine')"
+                        :label="$t('planningCamso.machine')"
                         :items="machineList"
                         :error-messages="errors"
                         :disabled="saving || !selectedPart"
@@ -87,7 +87,7 @@
                       <v-autocomplete
                         clearable
                         filled
-                        :label="$t('planning.equipment')"
+                        :label="$t('planningCamso.equipment')"
                         :items="equipmentList"
                         :error-messages="errors"
                         :disabled="saving || !selectedPart"
@@ -132,7 +132,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
-                  {{ $t('planning.operationalParams') }}
+                  {{ $t('planningCamso.operationalParams') }}
                   <v-btn
                     small
                     outlined
@@ -143,11 +143,11 @@
                   >
                     <template v-if="!editParams">
                       <v-icon left small>mdi-pencil-outline</v-icon>
-                      {{ $t('planning.editButton') }}
+                      {{ $t('planningCamso.editButton') }}
                     </template>
                     <template v-else>
                       <v-icon left small>mdi-check</v-icon>
-                      {{ $t('planning.doneButton') }}
+                      {{ $t('planningCamso.doneButton') }}
                     </template>
                   </v-btn>
                 </div>
@@ -161,14 +161,14 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.cycletime')"
+                        :label="$t('planningCamso.cycletime')"
                         type="number"
                         v-if="isCarcass"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
-                        :suffix="$t('planning.secs')"
+                        :suffix="$t('planningCamso.mins')"
                         v-model.number="plan.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
@@ -232,7 +232,7 @@
                   </v-col>
                 </v-row>
                 <div class="title mt-4 mb-2">
-                  {{ $t('planning.planDetails') }}
+                  {{ $t('planningCamso.planDetails') }}
                 </div>
                 <v-row>
                   <v-col cols="12" sm="4">
@@ -242,13 +242,13 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.quantity')"
+                        :label="$t('planningCamso.quantity')"
                         type="number"
                         :disabled="saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-package-variant-closed"
                         outlined
-                        :suffix="$t('planning.pieces')"
+                        :suffix="$t('planningCamso.pieces')"
                         v-model="plan.plannedquantity"
                         hide-details="auto"
                         @change="onQuantityChange"
@@ -262,7 +262,7 @@
                       #default="{ errors }"
                     >
                       <v-text-field
-                        :label="$t('planning.scheduledStartTime')"
+                        :label="$t('planningCamso.scheduledStartTime')"
                         type="datetime-local"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-calendar-check-outline"
@@ -306,7 +306,7 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('planning.markAsStar')"
+                      :label="$t('planningCamso.markAsStar')"
                       :disabled="saving"
                       v-model="plan.starred"
                     ></v-checkbox>
@@ -314,14 +314,14 @@
                   <v-col cols="6" sm="2">
                     <v-checkbox
                       hide-details
-                      :label="$t('planning.markAsTrial')"
+                      :label="$t('planningCamso.markAsTrial')"
                       :disabled="saving"
                       v-model="plan.trial"
                     ></v-checkbox>
                   </v-col>
                 </v-row>
                 <div>
-                  {{ $t('planning.estimatedEnd') }}
+                  {{ $t('planningCamso.estimatedEnd') }}
                   <strong>{{ estimatedEndDisplay }}</strong>
                 </div>
               </v-card-text>
@@ -333,7 +333,7 @@
                   :disabled="saving"
                   @click="exit"
                 >
-                  {{ $t('planning.exit') }}
+                  {{ $t('planningCamso.exit') }}
                 </v-btn>
                 <v-spacer></v-spacer>
                 <v-btn
@@ -344,7 +344,7 @@
                   :loading="savingAndExit"
                   @click="onSaveAndExit"
                 >
-                  {{ $t('planning.saveExit') }}
+                  {{ $t('planningCamso.saveExit') }}
                 </v-btn>
                 <v-btn
                   color="primary"
@@ -353,7 +353,7 @@
                   :loading="savingAndNew"
                   type="submit"
                 >
-                  {{ $t('planning.saveAddNew') }}
+                  {{ $t('planningCamso.saveAddNew') }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -559,7 +559,7 @@ export default {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
         let runTime = 0;
         if (this.isCarcass) {
-          runTime = +this.plan.plannedquantity * (+this.plan.stdcycletime * 1000);
+          runTime = +this.plan.plannedquantity * (+this.plan.stdcycletime * 60 * 1000);
         } else if (this.isCuring) {
           runTime = +this.plan.plannedquantity
           * ((+this.plan.curingtime * 60 * 1000) + (+this.plan.handlingtime * 60 * 1000));
@@ -591,7 +591,7 @@ export default {
       delete payload.customerId;
       delete payload.siteId;
       delete payload.userId;
-      delete payload.modifiedTimestamp;
+      delete payload.modifiedtimestamp;
       delete payload.createdTimestamp;
       return payload;
     },
@@ -606,6 +606,7 @@ export default {
       let payload = {
         ...this.plan,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+        plandate: formatDate(new Date(this.plan.scheduledstart).getTime(), 'yyyyMMdd'),
         ...this.selectedPart,
         ...machine,
       };

@@ -41,6 +41,11 @@ export default {
   methods: {
     ...mapMutations('maintenanceDashboard', ['setSelectedTheme']),
     setTheme(theme) {
+      if (theme === 'dark') {
+        localStorage.setItem('dark', true);
+      } else {
+        localStorage.setItem('dark', false);
+      }
       const query = {
         ...this.queries,
         theme,

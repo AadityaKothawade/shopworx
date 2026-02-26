@@ -28,8 +28,10 @@ export default {
   },
   data() {
     return {
+      loading: false,
       sseClient: null,
       timeout: null,
+      deviceInterval: null,
       timeInterval: null,
       readyState: 0,
       serverTime: null,
@@ -64,8 +66,14 @@ export default {
     this.timeInterval = setInterval(async () => {
       await self.getBusinessTime();
     }, 60000);
+    this.deviceInterval = setInterval(async () => {
+      await self.getDevices();
+      await self.getMachineStatus();
+    }, 30000);
     this.workingTime = await this.getAvailableTime();
     this.setQueryParams();
+    const dark = localStorage.getItem('dark');
+    this.$vuetify.theme.dark = (dark === 'true');
   },
   beforeMount() {
     this.sseInit();
@@ -77,6 +85,7 @@ export default {
     }
     clearTimeout(this.timeout);
     clearInterval(this.timeInterval);
+    clearTimeout(this.deviceInterval);
   },
   watch: {
     config: {
@@ -99,6 +108,8 @@ export default {
       this.setLoading(true);
       await this.getBusinessTime();
       await this.getMachines();
+      await this.getDevices();
+      await this.getMachineStatus();
       if (this.sseClient) {
         this.sseClient.close();
       }
@@ -122,6 +133,8 @@ export default {
       'currentTime',
       'themes',
       'views',
+      'selectedFields',
+      'machineStatus',
     ]),
   },
   methods: {
@@ -140,10 +153,16 @@ export default {
       'getMachines',
       'getShifts',
       'getAvailableTime',
+      'getDevices',
+      'getMachineStatus',
     ]),
     setQueryParams() {
       const { query } = this.$route;
-      let { theme, view, config } = query;
+      let {
+        theme,
+        view,
+        config,
+      } = query;
       const isValidTheme = theme && this.themes.includes(theme);
       const isValidView = view && this.views.includes(view);
       if (!isValidTheme) {
@@ -155,6 +174,8 @@ export default {
       if (!config) {
         config = JSON.stringify(this.config);
       }
+      theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
+      view = localStorage.getItem('live-shopfloor-view') !== null || '' ? localStorage.getItem('live-shopfloor-view') : view;
       const payload = {
         ...query,
         config,
@@ -236,17 +257,32 @@ export default {
         workingTime,
         performance: p,
         quality: q,
+        netWeight,
+        qty: producedqty,
+        rqty: rejectedqty,
       } = machine;
-      const availability = (runtime / workingTime) * 100 || 0;
+      const availability = ((runtime / workingTime) * 100 >= 100 ? 100
+        : (runtime / workingTime) * 100) || 0;
       const performance = p || 0;
       const quality = q || 0;
       const oee = (availability * performance * quality) / 10000 || 0;
+      const runtimeHour = runtime === 0 ? 1 : runtime / 3600000;
+      const weightperhour = ((netWeight / runtimeHour) / 1000) > 0
+        ? ((netWeight / runtimeHour) / 1000) : 0 || 0;
+      const weightinkgs = ((netWeight) / 1000) > 0
+        ? ((netWeight) / 1000) : 0 || 0;
+      const acceptqty = producedqty - rejectedqty;
+      const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
+        ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
       return {
         ...machine,
         availability,
         performance,
         quality,
         oee,
+        weightperhour,
+        weightinkgs,
+        acceptedweightinkgs,
       };
     },
     setProduction(data) {
@@ -255,6 +291,7 @@ export default {
         planid,
         partname,
         qty,
+        rqty,
         activecavity,
         updatedAtTimestamp: updatedAt,
         runtime,
@@ -264,6 +301,7 @@ export default {
         sctm,
         performance,
         quality,
+        anetwt_sum: netWeight,
       } = data;
       this.machines.forEach((m, index) => {
         if (m.machinename === machinename) {
@@ -272,13 +310,44 @@ export default {
             workingTime,
             performance,
             quality,
+            netWeight,
+            qty,
+            rqty,
           });
-          const payload = {
-            ...m,
-            machinestatus: 'UP',
-            updatedAt,
-            ...stats,
-          };
+          let payload;
+          if (this.machineStatus && this.machineStatus.length) {
+            const findMachine = this.machineStatus.find((obj) => obj.machinename === m.machinename);
+            if (findMachine) {
+              if (findMachine.status === 'noPlan') {
+                payload = {
+                  ...m,
+                  machinestatus: 'NOPLAN',
+                  updatedAt,
+                };
+              } else {
+                payload = {
+                  ...m,
+                  machinestatus: 'UP',
+                  updatedAt,
+                  ...stats,
+                };
+              }
+            } else {
+              payload = {
+                ...m,
+                machinestatus: 'UP',
+                updatedAt,
+                ...stats,
+              };
+            }
+          } else {
+            payload = {
+              ...m,
+              machinestatus: 'UP',
+              updatedAt,
+              ...stats,
+            };
+          }
           let timeTarget = 0;
           if (this.selectedView === 'shift') {
             timeTarget = Math.floor((shiftAvailableTime / sctm) * activecavity);

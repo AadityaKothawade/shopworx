@@ -1,7 +1,18 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="deflationQueue"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="deflationLoading"
     disable-pagination
@@ -29,7 +40,7 @@
         @click="
           $router.push({
             name: 'deflation',
-            params: { id: item.planid },
+            params: { id: item.curingplan, serialno: item.metalstrip },
           })
         "
       >
@@ -38,6 +49,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -48,10 +60,11 @@ export default {
   name: 'DeflationQueue',
   data() {
     return {
+      search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -65,18 +78,8 @@ export default {
           sortable: false,
         },
         {
-          text: 'PID',
-          value: 'partnumber',
-          sortable: false,
-        },
-        {
           text: 'PID DESCRIPTION',
           value: 'partname',
-          sortable: false,
-        },
-        {
-          text: 'COMPOUND TYPE',
-          value: 'compoundtype',
           sortable: false,
         },
         {
@@ -97,8 +100,18 @@ export default {
           align: 'right',
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'PID',
+          value: 'partnumber',
+          sortable: false,
+        },
+        {
+          text: 'COMPOUND TYPE',
+          value: 'compoundtype',
+          sortable: false,
+        },
+        {
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],

@@ -29,8 +29,8 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
-          <v-text-field class="mt-5" :disabled="saving" :rules="rules.ucl" outlined hide-details label="UCL*" type="number" v-model="parameterConfigObj.ucl"></v-text-field>
-          <v-text-field class="mt-5" :disabled="saving" :rules="rules.lcl" outlined hide-details label="LCL*" type="number" v-model="parameterConfigObj.lcl"></v-text-field>
+          <v-text-field class="mt-5" :disabled="saving" :rules="rules.ucl" outlined hide-details label="UCL*"  v-model="parameterConfigObj.ucl"></v-text-field>
+          <v-text-field class="mt-5" :disabled="saving" :rules="rules.lcl" outlined hide-details label="LCL*"  v-model="parameterConfigObj.lcl"></v-text-field>
         </v-form>
       </v-card-text>
       <v-card-actions>

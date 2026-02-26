@@ -4,7 +4,8 @@ import { set } from '@shopworx/services/util/store.helper';
 
 export default ({
   state: {
-    appSchema: null,
+    appSchema: [],
+    overrideLabel: null,
     activeAppId: null,
     config: {
       filters: {},
@@ -18,10 +19,13 @@ export default ({
       manpower: 'manpowerConfig',
       maintenancePlan: 'maintenancePlanConfig',
       maintenanceTask: 'maintenanceTaskConfig',
+      machineDashboard: 'machineDashboardConfig',
+      fileManager: 'fileManagerConfig',
     },
   },
   mutations: {
     setAppSchema: set('appSchema'),
+    setOverrideLabel: set('overrideLabel'),
     setActiveAppId: set('activeAppId'),
     setConfig: set('config'),
     resetConfig: (state) => {
@@ -55,7 +59,12 @@ export default ({
         const { data } = await SiteService.getApp(roleId, activeAppId);
         if (data && data.results) {
           try {
-            commit('setAppSchema', JSON.parse(data.results.schema));
+            if (data.results.schema && data.results.schema !== '' && data.results.schema !== null) {
+              commit('setAppSchema', JSON.parse(data.results.schema));
+            }
+            if (data.results.label && data.results.label !== '' && data.results.label !== null) {
+              commit('setOverrideLabel', JSON.parse(data.results.label));
+            }
           } catch (e) {
             /* commit('helper/setAlert', {
               show: true,
@@ -70,6 +79,33 @@ export default ({
         return false;
       }
       return true;
+    },
+    updateAppSchema: async ({ commit, state }, { appSchema, saveForAll }) => {
+      let activeAppId = null;
+      ({ activeAppId } = state);
+      const payload = {
+        webAppId: activeAppId,
+        schema: JSON.stringify(appSchema),
+        saveForAll,
+      };
+      const { data } = await SiteService.updateWebappSchema(payload);
+      if (data && data.updated) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'APP_SCHEMA_UPDATED',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'APP_SCHEMA_UPDATED_ERROR',
+        }, {
+          root: true,
+        });
+      }
     },
   },
   getters: {

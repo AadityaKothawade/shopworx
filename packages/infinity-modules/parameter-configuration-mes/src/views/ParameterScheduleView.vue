@@ -599,6 +599,18 @@ export default {
           hasSize: true,
         },
         {
+          name: 'MQTT',
+          id: 'MQTT',
+          tagNames: [
+            'devicetagname',
+            'isformula',
+            'formula',
+          ],
+          isformula: true,
+          hasFormula: true,
+          hasDevicetagname: true,
+        },
+        {
           name: 'OPCUA',
           id: 'OPCUA',
           tagNames: ['nodeid', 'endpointurl'],
@@ -832,6 +844,23 @@ export default {
           text: 'PLC Parameter',
           value: 'plc_parameter',
           width: 140,
+          csv: true,
+        },
+      ],
+      headersMQTT: [
+        {
+          text: 'Device Tagname',
+          value: 'devicetagname',
+          csv: true,
+        },
+        {
+          text: 'Is Formula',
+          value: 'isformula',
+          csv: true,
+        },
+        {
+          text: 'Formula',
+          value: 'formula',
           csv: true,
         },
       ],
@@ -1074,6 +1103,8 @@ export default {
           this.headers.push(...this.headersModbus);
         } else if (value === 'SQL') {
           this.headers.push(...this.headersSQL);
+        } else if (value === 'MQTT') {
+          this.headers.push(...this.headersMQTT);
         }
         this.headers.push(...this.dataMonitorHeaders);
 
@@ -1540,6 +1571,11 @@ export default {
         csvContent.push(2); /* SIZE */
         csvContent.push(1); /* DIVISION FACTOR */
         csvContent.push(true); /* IS CONVERSION */
+      } else if (this.selectedProtocol === 'MQTT') {
+        csvContent.splice(3, 0, 'MQTT');
+        csvContent.push('ai1'); /* DEVICE TAGNAME */
+        csvContent.push(false); /* IS FORMULA */
+        csvContent.push('((14 - 0)/(20 - 4))*(val - 4) + 0'); /* FORMULA */
       }
       const csvParser = new CSVParser();
       const content = csvParser.unparse({
@@ -1603,16 +1639,16 @@ export default {
       await this.getParameterListRecords(this.parameterListQuery());
       if (uploadedParameter && uploadedParameter.length) {
         this.savingImport = true;
-        const processTagCategory = this.categoryList
+        const processCategory = this.categoryList
           .filter((category) => category.createprocesstags)
           .map((cat) => +cat.id);
-        const productionTagCategory = this.categoryList
+        const productionCategory = this.categoryList
           .filter((category) => category.createproductiontags)
           .map((cat) => +cat.id);
-        // const processTagCategory = [15, 17, 18];
+        // const tagCreationCategory = [15, 17, 18];
         const responseMessages = [];
         let isError = false;
-        if (processTagCategory.length) {
+        if (processCategory.length) {
           const processSubstationDetails = await this.getElementDetails(
             `process_${this.substationValue}`,
           );
@@ -1621,7 +1657,7 @@ export default {
           const processParameterTags = this.generateTagsData(
             uploadedParameter,
             processElementId,
-            processTagCategory,
+            processCategory,
             null,
           );
           if (processParameterTags && processParameterTags.length) {
@@ -1688,7 +1724,7 @@ export default {
             const traceabilityParameterTags = this.generateTagsData(
               uploadedParameter,
               elementId,
-              productionTagCategory,
+              processCategory,
               this.substationValue,
             );
             if (traceabilityParameterTags && traceabilityParameterTags.length) {
@@ -1699,7 +1735,7 @@ export default {
             const traceabilityParameterTags = this.generateTagsData(
               uploadedParameter,
               elementId,
-              productionTagCategory,
+              processCategory,
               this.substationValue,
             );
             if (traceabilityParameterTags && traceabilityParameterTags.length) {
@@ -1719,6 +1755,35 @@ export default {
           }
         } else {
           responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
+          responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
+        }
+        if (productionCategory.length) {
+          const productionSubstationDetails = await this.getElementDetails(
+            `production_${this.substationValue}`,
+          );
+          const productionElementId = productionSubstationDetails.element.id;
+          const productionTags = [];
+          const productionParameterTags = this.generateTagsData(
+            uploadedParameter,
+            productionElementId,
+            productionCategory,
+            null,
+          );
+          if (productionParameterTags && productionParameterTags.length) {
+            productionTags.push(...productionParameterTags);
+          }
+          if (productionTags.length) {
+            const response = await this.createTags(productionTags);
+            if (response) {
+              responseMessages.push('PRODUCTION_TAGS_CREATED');
+            } else {
+              isError = true;
+              responseMessages.push('PRODUCTION_TAGS_CREATION_ERROR');
+            }
+          } else {
+            responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
+          }
+        } else {
           responseMessages.push('PRODUCTION_TAGS_NOT_REQUIRED');
         }
         let messageType = 'success';

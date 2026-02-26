@@ -1,0 +1,30 @@
+{
+  "reprinting": {
+    "deployment": "Deployment",
+    "productionorder": "Production Order",
+    "noofbins": "No Of Bins",
+    "assembly": "Assembly",
+    "release": "Release",
+    "submit": "Submit",
+    "productionorderno": "Production Order No",
+    "reservationno": "Reservation No",
+    "batchnumber": "Batch No",
+    "dispatchedquantity": "Dispatched Quantity",
+    "fgcode": "FG Code",
+    "fgquantity": "FG Quantity",
+    "materialdescription": "Material Description",
+    "materialno": "Material No",
+    "storagelocation": "Storage Location",
+    "scheduleddate": "Scheduled Date",
+    "linename": "Line",
+    "stagename": "Stage",
+    "producedQuantity": "Produced Quantity",
+    "binnumber": "Bin No",
+    "binbarcode": "Bin Barcode",
+    "operatorName": "Operator Name",
+    "print": "Print",
+    "searchbyproductionorder": "By Production Order No ",
+    "currentdate": "Date",
+    "nextStage": "Next Stage"
+  }
+}

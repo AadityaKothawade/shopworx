@@ -177,7 +177,6 @@ export default {
           id: fileId,
         });
         if (file) {
-          console.log(file);
           const schema = {
             downloadLink: file.downloadlink,
             fileName: `${file.filename}.${file.extension}`,

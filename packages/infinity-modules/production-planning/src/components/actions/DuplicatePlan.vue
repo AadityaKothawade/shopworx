@@ -83,6 +83,50 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
+                <v-row v-if="isInjectionMolding">
+                  <v-col cols="12" sm="4" v-if="isShowColor">
+                    <validation-provider
+                      name="color"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.color')"
+                        :items="colorList"
+                        :error-messages="errors"
+                        :disabled="saving"
+                        item-text="colorname"
+                        item-value="colorname"
+                        v-model="selectedColor"
+                        :title="selectedColor ? selectedColor.colorname : ''"
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-content>
+                            <v-list-item-title v-text="item.colorname"></v-list-item-title>
+                          </v-list-item-content>
+                        </template>
+                      </v-autocomplete>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" sm="4">
+                    <validation-provider
+                      name="remark"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.remark')"
+                        type="text"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="plan.remark"
+                        hide-details="auto"
+                      ></v-text-field>
+                    </validation-provider>
+                  </v-col>
+                </v-row>
                 <div class="title mb-2">
                   {{ $t('planning.operationalParams') }}
                   <v-btn
@@ -104,7 +148,7 @@
                   </v-btn>
                 </div>
                 <v-row>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="cycletime"
                       rules="required|min_value:1"
@@ -123,7 +167,7 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="delaytime"
                       rules="required|min_value:0"
@@ -142,10 +186,10 @@
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isPress ? 3 : 4">
+                  <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
                     <validation-provider
                       name="activecavity"
-                      :rules="`required|numeric|max_value:${plan.cavity}|min_value:1`"
+                      :rules="`required|max_value:${plan.cavity}|min_value:0.1`"
                       #default="{ errors }"
                     >
                       <v-text-field
@@ -164,7 +208,7 @@
                   <v-col cols="12" sm="3">
                     <validation-provider
                       name="strokes"
-                      :rules="`${isPress
+                      :rules="`${(isPress || isCnc)
                         ? 'required|numeric|min_value:1'
                         : ''}`"
                       #default="{ errors }"
@@ -172,7 +216,7 @@
                       <v-text-field
                         :label="$t('planning.strokes')"
                         type="number"
-                        v-if="isPress"
+                        v-if="(isPress || isCnc)"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-arrow-collapse-vertical"
@@ -199,7 +243,7 @@
                     {{ $t('planning.standardCavity') }}
                     <strong>{{ selectedMatrix.cavity }}</strong>
                   </div>
-                  <div v-if="isPress">
+                  <div v-if="(isPress || isCnc)">
                     {{ $t('planning.standardStrokes') }}
                     <strong>{{ selectedMatrix.strokes }}</strong>
                   </div>
@@ -318,7 +362,7 @@
                           <validation-provider
                             name="familyactivecavity"
                             :vid="`cavity-${item._id}`"
-                            :rules="`required|numeric|max_value:${item.cavity}|min_value:1`"
+                            :rules="`required|max_value:${item.cavity}|min_value:0.1`"
                             #default="{ errors }"
                           >
                             <v-text-field
@@ -395,7 +439,9 @@ export default {
       partMatrixList: [],
       familyParts: [],
       selectedFamilyParts: [],
+      colorList: [],
       plan: null,
+      selectedColor: null,
       selectedMachine: null,
       selectedEquipment: null,
     };
@@ -405,7 +451,10 @@ export default {
       'parts',
       'partMatrix',
       'selectedPlan',
+      'machines',
     ]),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -440,7 +489,8 @@ export default {
         return +this.plan.stdcycletime !== stdcycletime
           || +this.plan.delaytime !== delaytime
           || +this.plan.activecavity !== cavity
-          || (this.isPress && +this.plan.strokes !== strokes);
+          || (this.isPress && +this.plan.strokes !== strokes)
+          || (this.isCnc && +this.plan.strokes !== strokes);
       }
       return false;
     },
@@ -498,9 +548,19 @@ export default {
       }
       return 0;
     },
+    isShowColor() {
+      let isColor = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
+    },
   },
-  created() {
+  async created() {
     this.clear();
+    const colorData = await this.getColors();
+    this.colorList = colorData;
     this.setPlan();
   },
   methods: {
@@ -512,6 +572,7 @@ export default {
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
+      'getColors',
     ]),
     initPlan() {
       this.plan = {
@@ -530,12 +591,16 @@ export default {
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        remark: '',
       };
     },
     async setPlan() {
       const [plan, ...family] = this.selectedPlan;
       this.selectedPart = this.partList
         .find((p) => p.partname === plan.partname);
+      // this.selectedColor = this.partList
+      //   .find((p) => p.color === plan.color);
+      this.selectedColor = plan.color;
       this.fetchingMatrix = true;
       this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
       this.fetchingMatrix = false;
@@ -569,8 +634,12 @@ export default {
         scheduledend: '',
         sortindex: 0,
         status: 'notStarted',
+        remark: plan.remark,
       };
       if (this.isPress) {
+        this.plan.strokes = plan.strokes || 1;
+      }
+      if (this.isCnc) {
         this.plan.strokes = plan.strokes || 1;
       }
       await this.fetchEstimatedEnd();
@@ -600,6 +669,7 @@ export default {
       this.familyParts = [];
       this.selectedFamilyParts = [];
       this.selectedMachine = null;
+      this.selectedColor = null;
       this.selectedEquipment = null;
       this.$nextTick(() => {
         this.$refs.form.reset();
@@ -635,6 +705,9 @@ export default {
         this.plan.cavity = +cavity;
         this.plan.activecavity = +cavity;
         if (this.isPress) {
+          this.plan.strokes = +strokes || 1;
+        }
+        if (this.isCnc) {
           this.plan.strokes = +strokes || 1;
         }
         if (this.isInjectionMolding) {
@@ -695,7 +768,7 @@ export default {
     async setSortIndex() {
       const lastPlan = await this.fetchLastPlan();
       if (lastPlan) {
-        this.plan.sortindex = lastPlan.sortindex + 100;
+        this.plan.sortindex = lastPlan.sortindex ? lastPlan.sortindex + 100 : 100;
       } else {
         this.plan.sortindex = 100;
       }
@@ -712,11 +785,17 @@ export default {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
         return acc;
       }, {});
+      const selectedMachineDetails = this.machines.filter((item) => {
+        const mc = item.machinename === this.selectedMachine;
+        return mc;
+      });
       let payload = [{
         ...partMatrix,
         ...this.plan,
+        color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         familyName: 'family',
+        eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
       // eslint-disable-next-line
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];

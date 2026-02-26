@@ -1,11 +1,23 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="pendingQueue"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="pendingLoading"
     disable-pagination
     hide-default-footer
+    style="margin-bottom: 50px;"
   >
     <template #loading> Fetching plans... </template>
     <template #no-data> Nothing in the queue for today! </template>
@@ -21,6 +33,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -30,10 +43,11 @@ export default {
   name: 'PendingQueue',
   data() {
     return {
+      search: '',
       headers: [
         {
-          text: 'LINE',
-          value: 'linename',
+          text: '',
+          value: 'actions',
           sortable: false,
         },
         {
@@ -48,7 +62,7 @@ export default {
           align: 'right',
         },
         {
-          text: 'PID DESCRIPTION',
+          text: 'Description',
           value: 'partname',
           sortable: false,
         },
@@ -58,13 +72,18 @@ export default {
           sortable: false,
         },
         {
-          text: 'SPECIAL COMMETNS',
+          text: 'SPECIAL COMMENTS',
           value: 'comments',
           sortable: false,
         },
         {
-          text: '',
-          value: 'actions',
+          text: 'PID',
+          value: 'partnumber',
+          sortable: false,
+        },
+        {
+          text: 'LINE',
+          value: 'linename',
           sortable: false,
         },
       ],
@@ -74,24 +93,16 @@ export default {
     ...mapState('treadRolling', [
       'pendingLoading',
       'pendingQueue',
+      'selectedPlan',
     ]),
   },
   methods: {
     ...mapActions('treadRolling', ['createPlan']),
-    async createTreadPlan(item) {
-      const payload = {
-        curingplan: item.planid,
-        machinename: item.treadmachine,
-        scheduledstart: item.scheduledstart,
-        assetid: 7,
-      };
-      const plan = await this.createPlan(payload);
-      if (plan && plan.planid) {
-        this.$router.push({
-          name: 'inflation',
-          params: { id: item.planid },
-        });
-      }
+    async createTreadPlan({ _id, ...item }) {
+      this.$router.push({
+        name: 'inflation',
+        params: { id: item.planid },
+      });
     },
   },
 };

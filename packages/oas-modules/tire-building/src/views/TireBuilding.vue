@@ -1,17 +1,33 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="carcassPlans"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="loading"
     disable-pagination
     hide-default-footer
     fixed-header
+    v-model="selected"
+    show-select
+    :item-class= "row_classes"
     height="calc(100vh - 112px)"
   >
+    <!-- eslint-disable-next-line -->
     <template #loading>
       Fetching Carcass plans...
     </template>
+    <!-- eslint-disable-next-line -->
     <template #no-data>
       <v-container fill-height>
         <v-row
@@ -41,6 +57,14 @@
       {{ getFormattedDate(item.actualend) }}
     </template>
     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
           name: 'tirebuildingDetails',
@@ -51,6 +75,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -61,6 +86,8 @@ export default {
   name: 'TireBuilding',
   data() {
     return {
+      search: '',
+      selected: [],
       headers: [{
         text: 'BUILDING MACHINE',
         value: 'machinename',
@@ -87,12 +114,20 @@ export default {
         align: 'right',
         width: '5%',
       }, {
-        text: 'PLAN START TIME',
+        text: 'ACTUAL START TIME',
         value: 'actualstart',
         sortable: false,
       }, {
-        text: 'PLAN END TIME',
+        text: 'ACTUAL END TIME',
         value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
         sortable: false,
       }, {
         text: '',
@@ -102,8 +137,16 @@ export default {
     };
   },
   async created() {
+    await this.fetchShifts();
     await this.getBusinessTime();
     this.fetchCarcassPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
+  },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
   },
   computed: {
     ...mapState('tireBuilding', [
@@ -118,7 +161,7 @@ export default {
   },
   methods: {
     ...mapActions('calendar', ['getBusinessTime']),
-    ...mapActions('tireBuilding', ['fetchCarcassPlans']),
+    ...mapActions('tireBuilding', ['fetchCarcassPlans', 'fetchShifts']),
     getFormattedDate(datetime) {
       if (datetime) {
         return formatDate(
@@ -127,6 +170,19 @@ export default {
         );
       }
       return '-';
+    },
+    async refreshPlan() {
+      await this.fetchCarcassPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
+    },
+    row_classes(item) {
+      if (item.background) {
+        return 'grey lighten-2';
+      }
+      return 'white';
     },
   },
 };

@@ -113,7 +113,7 @@
             {{ purgedRuntimeText }}
           </div>
         </v-col>
-        <v-col cols="4" v-if="isPress">
+        <v-col cols="4" v-if="(isPress || isCnc)">
           <div>
             {{ $t('planning.strokes') }}
           </div>
@@ -175,6 +175,13 @@ export default {
       let result = false;
       if (this.selectedPlan[0] && this.selectedPlan[0].assetid) {
         result = this.selectedAsset(this.selectedPlan[0].assetid) === 'press';
+      }
+      return result;
+    },
+    isCnc() {
+      let result = false;
+      if (this.selectedPlan[0] && this.selectedPlan[0].assetid) {
+        result = this.selectedAsset(this.selectedPlan[0].assetid) === 'cnc';
       }
       return result;
     },

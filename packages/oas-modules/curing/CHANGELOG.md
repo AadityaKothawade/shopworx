@@ -3,6 +3,241 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* curing filters diff for diff line ([52bc8cb](https://bitbucket.org/entrib/shopworx/commits/52bc8cbcdae64435e56172058721d84df5017709))
+* duration from local var and not state ([9dc5243](https://bitbucket.org/entrib/shopworx/commits/9dc5243832f52aab75dd1e068d942b577ef28e26))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+
+### Features
+
+* (Oas, Curing): 1083, 1084,1085,1084 bugs ([b88df46](https://bitbucket.org/entrib/shopworx/commits/b88df4660e81fb6fb776d82fa04ade64023b553f))
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+
+### Features
+
+* (Oas, Curing): 1083, 1084,1085,1084 bugs ([b88df46](https://bitbucket.org/entrib/shopworx/commits/b88df4660e81fb6fb776d82fa04ade64023b553f))
+
+
+
+
+
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* **Camso-dashboard:** Fixed mold number issue ([5d6b2ce](https://bitbucket.org/entrib/shopworx/commits/5d6b2ce6d1c7799bd547863e66ba6f9596795997))
+* **Curing:** Tires to be produced will get displayed on selection of the same machine ([4c18bbc](https://bitbucket.org/entrib/shopworx/commits/4c18bbc4fe2c94a0fc9679dede04b1096aa837b5))
+
+
+### Reverts
+
+* Revert "Fix(Cavity-card): Fixed the % issue in the cavity card" ([c81ae9e](https://bitbucket.org/entrib/shopworx/commits/c81ae9e5ae0bcc6382d2005a8c3d8b9aec39e120))
+
+
+
+
+
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+**Note:** Version bump only for package @shopworx/curing
+
+
+
+
+
 ## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
 
 **Note:** Version bump only for package @shopworx/curing

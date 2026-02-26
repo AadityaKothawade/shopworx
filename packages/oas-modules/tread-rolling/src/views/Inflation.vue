@@ -54,12 +54,15 @@ export default {
   async created() {
     this.loading = true;
     this.error = false;
-    const plan = await this.fetchPlan(this.id);
+    let plan = await this.fetchPlan(this.id);
+    if (!plan) {
+      plan = await this.fetchCuringPlan(this.id);
+    }
     this.error = !plan;
     this.loading = false;
   },
   methods: {
-    ...mapActions('treadRolling', ['fetchPlan']),
+    ...mapActions('treadRolling', ['fetchPlan', 'fetchCuringPlan']),
   },
 };
 </script>

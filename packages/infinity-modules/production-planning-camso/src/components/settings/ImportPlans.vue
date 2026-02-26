@@ -1,9 +1,20 @@
 <template>
   <div>
     <portal to="settings-header">
-      <span>
+      <div class="d-flex align-center">
+        <v-select
+        hide-details
+        small
+        dense
+        outlined
+        color="primary"
+        class="mt-1"
+        :items="items"
+        v-model="selectedPlan"
+        :loading="loading"
+    ></v-select>
         <v-btn
-          small
+          large
           outlined
           color="primary"
           class="text-none"
@@ -15,9 +26,9 @@
             small
             v-text="'mdi-download-outline'"
           ></v-icon>
-        {{ $t('planning.downloadCsvTemplate') }}
+        {{ $t('planningCamso.downloadCsvTemplate') }}
         </v-btn>
-      </span>
+      </div>
     </portal>
     <v-responsive :max-width="400">
       <v-file-input
@@ -25,14 +36,14 @@
         hide-details
         single-line
         ref="fileupload"
-        :label="$t('planning.selectFile')"
+        :label="$t('planningCamso.selectFile')"
         prepend-inner-icon="mdi-upload-outline"
         prepend-icon=""
         @change="onFileChanged"
       ></v-file-input>
     </v-responsive>
     <div class="caption">
-      {{ $t('planning.importHint') }}
+      {{ $t('planningCamso.importHint') }}
     </div>
     <div v-if="fileImported" class="mt-4">
       <div class="mb-2">
@@ -59,14 +70,17 @@
       :disabled="loading || error || !file"
       @click="importRecords"
     >
-      {{ $t('planning.import') }}
+      {{ $t('planningCamso.import') }}
     </v-btn>
   </div>
 </template>
 
 <script>
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import {
+  mapState, mapActions, mapGetters, mapMutations,
+} from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
+import { formatDate } from '@shopworx/services/util/date.service';
 import ReviewPlans from './validate-import/ReviewPlans.vue';
 
 export default {
@@ -76,6 +90,8 @@ export default {
   },
   data() {
     return {
+      items: ['Carcass Plan', 'Curing Plan'],
+      selectedPlan: 'Carcass Plan',
       fileImported: false,
       tags: null,
       file: null,
@@ -93,7 +109,7 @@ export default {
       importedColumns: null,
       invalidDataTypes: null,
       invalidPartMatrix: null,
-      masterTags: [{
+      carcassTags: [{
         tagName: 'partnumber',
         tagDescription: 'Part number',
         required: true,
@@ -110,18 +126,66 @@ export default {
         emgTagType: 'int',
       }, {
         tagName: 'scheduledstart',
-        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        tagDescription: 'Scheduled start (DD-MM-YY HH:mm)',
         required: true,
         emgTagType: 'date',
+      }],
+      curingTags: [{
+        tagName: 'partnumber',
+        tagDescription: 'Part number',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'machinename',
+        tagDescription: 'Machine name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'moldnumber',
+        tagDescription: 'Mould',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'treadmachine',
+        tagDescription: 'Phase',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'plannedquantity',
+        tagDescription: 'Quantity',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'scheduledstart',
+        tagDescription: 'Scheduled start (DD-MM-YY HH:mm)',
+        required: true,
+        emgTagType: 'date',
+      }, {
+        tagName: 'comments',
+        tagDescription: 'Comments',
+        required: false,
+        emgTagType: 'string',
       }],
     };
   },
   computed: {
     ...mapGetters('planningCamso', ['partMatrixTags']),
+    ...mapState('planningCamso', [
+      'machines',
+      'molds',
+    ]),
+    masterTags() {
+      if (this.selectedPlan === 'Carcass Plan') {
+        return this.carcassTags;
+      }
+      return this.curingTags;
+    },
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('planningCamso', [
+      'fetchMachines',
+      'fetchMolds',
       'fetchPartMatrix',
       'fetchLastPlan',
       'getScheduledEnd',
@@ -134,13 +198,17 @@ export default {
         const [date, time] = rec.toString().split(' ');
         const [day, month, year] = date.split('-');
         const [hr, min] = time.split(':');
-        return new Date(year, month - 1, day, hr, min, 0).getTime();
+        const currentYear = new Date().getFullYear();
+        const currentYearInitial = currentYear.toString().substring(0, 2);
+        return new Date(currentYearInitial + year, month - 1, day, hr, min, 0).getTime();
       };
       const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => {
         const scheduledstart = dateTime(rec.scheduledstart);
+        const record = this.sanatizePayload(rec);
         return {
-          ...rec,
+          ...record,
           scheduledstart,
+          plandate: formatDate(scheduledstart, 'yyyyMMdd'),
           scheduledend: await this.fetchEstimatedEnd(rec, scheduledstart),
         };
       }));
@@ -165,10 +233,15 @@ export default {
     },
     async fetchEstimatedEnd(plan, scheduledstart) {
       const {
-        plannedquantity, stdcycletime,
+        plannedquantity, stdcycletime, curingtime, handlingtime,
       } = plan;
+      let runTime = 0;
+      if (this.selectedPlan === 'Carcass Plan') {
+        runTime = +plannedquantity * (+stdcycletime * 60 * 1000);
+      } else {
+        runTime = +plannedquantity * ((curingtime * 60 * 1000) + (handlingtime * 60 * 1000));
+      }
       if (plannedquantity && scheduledstart) {
-        const runTime = +plannedquantity * (+stdcycletime * 1000);
         return this.getScheduledEnd({
           start: scheduledstart,
           duration: runTime,
@@ -220,7 +293,7 @@ export default {
       this.loading = false;
     },
     async mapFile() {
-      this.message = this.$i18n.t('planning.setup.importMaster.parsing');
+      this.message = this.$i18n.t('planningCamso.setup.importMaster.parsing');
       if (this.file) {
         const csvParser = new CSVParser();
         try {
@@ -231,24 +304,24 @@ export default {
           if (this.importedColumns && this.importedColumns.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('planning.setup.importMaster.missingHeaders');
+            this.message = this.$i18n.t('planningCamso.setup.importMaster.missingHeaders');
           } else if (this.importedRows && this.importedRows.length === 0) {
             this.error = true;
             this.file = null;
-            this.message = this.$i18n.t('planning.setup.importMaster.missingData');
+            this.message = this.$i18n.t('planningCamso.setup.importMaster.missingData');
           }
         } catch (e) {
           this.error = true;
-          this.message = this.$i18n.t('planning.setup.importMaster.fileUnparsable');
+          this.message = this.$i18n.t('planningCamso.setup.importMaster.fileUnparsable');
         }
       } else {
         this.error = true;
-        this.message = this.$i18n.t('planning.setup.importMaster.fileNotFound', { file: this.expectedFileName });
+        this.message = this.$i18n.t('planningCamso.setup.importMaster.fileNotFound', { file: this.expectedFileName });
         this.message = `File ${this.expectedFileName} not found!`;
       }
     },
     mapColumns() {
-      this.message = this.$i18n.t('planning.setup.importMaster.mapping');
+      this.message = this.$i18n.t('planningCamso.setup.importMaster.mapping');
       this.matchedColumns = this.importedColumns.map((column) => {
         const matchedTag = this.masterTags.find((tag) => tag.tagDescription === column);
         let tagName = null;
@@ -358,6 +431,8 @@ export default {
     async validatePartMatrix() {
       const res = [];
       const parts = await this.fetchParts();
+      await this.fetchMachines();
+      await this.fetchMolds();
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partnumber: rec.partnumber });
         if (partMatrixList && partMatrixList.length) {
@@ -366,30 +441,48 @@ export default {
             && m.machinename === rec.machinename
           ));
           if (selectedMatrix) {
-            /* const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
-            const partMatrix = matrixTags.reduce((acc, cur) => {
-              acc[cur.tagName] = selectedMatrix[cur.tagName];
-              return acc;
-            }, {}); */
             const part = parts.find((p) => p.partnumber === rec.partnumber);
+            const machine = this.machines.find((m) => m.machinename === rec.machinename);
+            const mold = this.molds.find((m) => m.moldnumber === rec.moldnumber);
+            if (mold) {
+              delete mold._id;
+            }
             // eslint-disable-next-line
             delete part._id;
+            delete machine._id;
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
             } else {
               ({ sortindex } = this.records[index - 1]);
             }
-            this.records[index] = {
-              ...rec,
-              ...part,
-              sortindex,
-              assetid: selectedMatrix.assetid,
-              stdcycletime: selectedMatrix.stdcycletime,
-              starred: false,
-              trial: false,
-              status: 'notStarted',
-            };
+            if (this.selectedPlan === 'Carcass Plan') {
+              this.records[index] = {
+                ...rec,
+                ...part,
+                ...machine,
+                sortindex,
+                assetid: selectedMatrix.assetid,
+                stdcycletime: +selectedMatrix.stdcycletime,
+                starred: false,
+                trial: false,
+                status: 'notStarted',
+              };
+            } else {
+              this.records[index] = {
+                ...rec,
+                ...part,
+                ...machine,
+                ...mold,
+                sortindex,
+                assetid: selectedMatrix.assetid,
+                curingtime: +selectedMatrix.curingtime,
+                handlingtime: +selectedMatrix.handlingtime,
+                starred: false,
+                trial: false,
+                status: 'notStarted',
+              };
+            }
           } else {
             res.push({ row: index + 1 });
           }
@@ -448,6 +541,18 @@ export default {
         }
       });
       return res;
+    },
+    sanatizePayload(payload) {
+      // eslint-disable-next-line
+      delete payload._id;
+      delete payload.questions;
+      delete payload.elementId;
+      delete payload.customerId;
+      delete payload.siteId;
+      delete payload.userId;
+      delete payload.modifiedtimestamp;
+      delete payload.createdTimestamp;
+      return payload;
     },
     async processColumnReview(matchedColumns) {
       this.loading = true;

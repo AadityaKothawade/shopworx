@@ -1,0 +1,17 @@
+{
+  "packAssemblyQualityGate": "Pack Assembly - Quality Date",
+  "batteryPackAssemblyQualityGate": "Battery Pack Assembly Quality Gate",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "submit": "Submit",
+  "okay": "Okay",
+  "alert": "Alert",
+  "okng": "NG/OK",
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine",
+  "checkPointMethod": "Check Point Method",
+  "sendtoplateeatching": "Send to Plate Eatching",
+  "ngreason": "NG Reason"
+}

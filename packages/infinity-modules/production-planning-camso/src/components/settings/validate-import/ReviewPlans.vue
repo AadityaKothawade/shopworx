@@ -15,12 +15,12 @@
         color="primary"
         class="text-none"
       >
-        {{ $t('planning.setup.importMaster.review') }}
+        {{ $t('planningCamso.setup.importMaster.review') }}
       </v-btn>
     </template>
     <v-card>
       <v-card-title primary-title>
-        {{ $t('planning.setup.importMaster.reviewTitle', { title }) }}
+        {{ $t('planningCamso.setup.importMaster.reviewTitle', { title }) }}
         <v-spacer></v-spacer>
         <v-btn icon @click="dialog = false">
           <v-icon>mdi-close</v-icon>
@@ -55,7 +55,7 @@
           @click="showColumnMappings = true"
           v-if="reviewType === 'data' && !showColumnMappings"
         >
-          {{ $t('planning.setup.importMaster.updateColumns') }}
+          {{ $t('planningCamso.setup.importMaster.updateColumns') }}
         </v-btn>
         <v-spacer></v-spacer>
         <v-btn
@@ -65,7 +65,7 @@
           @click="onDelete"
           v-if="rowsSelected && reviewType === 'data' && !showColumnMappings"
         >
-          {{ $t('planning.setup.importMaster.delete') }}
+          {{ $t('planningCamso.setup.importMaster.delete') }}
         </v-btn>
         <v-btn
           @click="onSave"
@@ -73,7 +73,7 @@
           class="text-none"
           :class="$vuetify.theme.dark ? 'black--text' : 'white--text'"
         >
-          {{ $t('planning.setup.importMaster.save') }}
+          {{ $t('planningCamso.setup.importMaster.save') }}
         </v-btn>
       </v-card-actions>
     </v-card>

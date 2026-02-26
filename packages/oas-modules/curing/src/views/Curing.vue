@@ -1,7 +1,18 @@
 <template>
+  <v-card>
+    <v-card-title>
+      <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+      ></v-text-field>
+    </v-card-title>
   <v-data-table
     :items="curingPlans"
     :headers="headers"
+    :search="search"
     item-key="_id"
     :loading="loading"
     disable-pagination
@@ -48,6 +59,25 @@
     <template #item.lastcyclestart="{ item }">
       {{ getFormattedDate(item.lastcyclestart) }}
     </template>
+    <template #item.lastcycleend="{ item }">
+      {{ getFormattedDate(item.lastcycleend) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.actualstart="{ item }">
+      {{ getFormattedDate(item.actualstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.actualend="{ item }">
+      {{ getFormattedDate(item.actualend) }}
+    </template>
+     <!-- eslint-disable-next-line -->
+    <template #item.scheduledstart="{ item }">
+      {{ getFormattedDate(item.scheduledstart) }}
+    </template>
+    <!-- eslint-disable-next-line -->
+    <template #item.scheduledend="{ item }">
+      {{ getFormattedDate(item.scheduledend) }}
+    </template>
     <!-- eslint-disable-next-line -->
     <template #item.actions="{ item }">
       <v-btn small color="secondary" @click="$router.push({
@@ -59,6 +89,7 @@
       </v-btn>
     </template>
   </v-data-table>
+  </v-card>
 </template>
 
 <script>
@@ -69,6 +100,7 @@ export default {
   name: 'Curing',
   data() {
     return {
+      search: '',
       headers: [{
         text: 'OVENS',
         value: 'machinename',
@@ -78,6 +110,11 @@ export default {
         value: 'lastmetalstrip',
         sortable: false,
       }, {
+        text: 'TIRE DESCRIPTION',
+        value: 'partname',
+        sortable: false,
+      },
+      {
         text: 'PLANNED QTY',
         value: 'plannedquantity',
         sortable: false,
@@ -90,21 +127,42 @@ export default {
         align: 'right',
         width: '5%',
       }, {
-        text: 'CURING START TIME',
+        text: 'CURRENT TIRE CURING START TIME',
         value: 'lastcyclestart',
         sortable: false,
       }, {
-        text: 'CURING TIME',
+        text: 'CURRENT TIRE CURING END TIME',
+        value: 'lastcycleend',
+        sortable: false,
+      },
+      {
+        text: 'ACTUAL START',
+        value: 'actualstart',
+        sortable: false,
+      }, {
+        text: 'ACTUAL END',
+        value: 'actualend',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE START',
+        value: 'scheduledstart',
+        sortable: false,
+      }, {
+        text: 'SCHEDULE END',
+        value: 'scheduledend',
+        sortable: false,
+      }, {
+        text: 'STD. CURING TIME',
         value: 'curingtime',
         sortable: false,
         align: 'right',
       }, {
         text: 'REMAINING CURING TIME',
         value: 'curingremainingtime',
-        sortable: false,
+        sortable: true,
         align: 'right',
       }, {
-        text: 'HANDLING TIME',
+        text: 'STD HT',
         value: 'handlingtime',
         sortable: false,
         align: 'right',
@@ -131,6 +189,13 @@ export default {
   async created() {
     await this.getBusinessTime();
     this.fetchCuringPlans();
+    if (!this.startUp) {
+      this.startUp = true;
+      this.refreshPlan();
+    }
+  },
+  beforeDestroy() {
+    clearTimeout(this.timeoutInterval);
   },
   computed: {
     ...mapState('curing', [
@@ -165,6 +230,13 @@ export default {
         color = 'error';
       }
       return color;
+    },
+    async refreshPlan() {
+      await this.fetchCuringPlans();
+      clearTimeout(this.timeoutInterval);
+      this.timeoutInterval = setTimeout(() => {
+        this.refreshPlan();
+      }, 30 * 1000);
     },
   },
 };
