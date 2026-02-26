@@ -40,6 +40,17 @@ class ElementService {
   createWebhook(payload) {
     return this.request.post(`/server/webhook`, payload);
   }
+  
+  getWebHook() {
+    return this.request.get('/server/webhook');
+  }
+  updatewebhook(id, payload) {
+    return this.request.put(`/server/webhook/${webhookid}`, payload);
+  }
+  
+  deletewebhook(id) {
+    return this.request.delete(`/server/webhook/${webhookid}`);
+  }
 
   sendTestModel(payload) {
     return this.request.post(payload.url, payload.payload);
