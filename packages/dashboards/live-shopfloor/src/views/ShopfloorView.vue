@@ -3,6 +3,11 @@
     <portal to="dashboard-title">
       {{ $t(`shopfloorDashboard.title${selectedView}`) }}
     </portal>
+    <portal to="dashboard-footer">
+      <span class="headline font-weight-medium">
+        {{ now }} | {{ currentShift }}
+      </span>
+    </portal>
     <v-container
       grid-list-lg
       fluid
@@ -17,7 +22,7 @@
         <v-window
           v-model="window"
           v-if="screens"
-          style="height: 100%"
+          style="height: 100%; margin-top: 1%;"
         >
           <v-window-item
             v-for="(screenData, screen) in screens"
@@ -30,7 +35,11 @@
                 :key="n"
                 v-for="(machine, n) in screenData.machines"
               >
-                <detailed-view :machine="machine" />
+                <detailed-view
+                  :machine="machine"
+                  :devices="devices"
+                  :machineStatus="machineStatus"
+                />
               </v-col>
             </v-row>
           </v-window-item>
@@ -42,78 +51,86 @@
           >
             <compact-view
               :machine="machine"
-              v-for="(machine, i) in machines"
+              :devices="devices"
+              :machineStatus="machineStatus"
+              v-for="(machine, i) in filteredMachines"
               :key="i" />
           </v-expansion-panels>
         </perfect-scrollbar>
       </v-responsive>
       <summary-layout v-if="isTV || isFullscreen" />
-      <v-footer padless fixed v-if="!isTV && !isFullscreen && screens">
+      <v-footer padless fixed v-if="!isTV && !isFullscreen">
+        <v-col cols="4" class="text-left py-1">
+        </v-col>
         <v-col
           class="text-center py-1"
-          cols="12"
+          cols="4"
         >
-          <v-btn
-            icon
-            small
-            class="d-inline-block mr-4"
-            @click="prev"
-          >
-            <v-icon>mdi-chevron-left</v-icon>
-          </v-btn>
-          <v-item-group
-            v-model="window"
-            class="text-center d-inline-block"
-            mandatory
-            v-if="$vuetify.breakpoint.smAndUp"
-          >
-            <v-item
-              v-for="n in totalScreens"
-              :key="`btn-${n}`"
-              #default="{ active }"
+          <div v-if="screens">
+            <v-btn
+              icon
+              small
+              class="d-inline-block mr-4"
+              @click="prev"
             >
-              <v-btn
-                :input-value="active"
-                icon
-                small
-                @click="toggle(n)"
+              <v-icon>mdi-chevron-left</v-icon>
+            </v-btn>
+            <v-item-group
+              v-model="window"
+              class="text-center d-inline-block"
+              mandatory
+              v-if="$vuetify.breakpoint.smAndUp"
+            >
+              <v-item
+                v-for="n in totalScreens"
+                :key="`btn-${n}`"
+                #default="{ active }"
               >
-                <v-icon small>mdi-record</v-icon>
-              </v-btn>
-            </v-item>
-          </v-item-group>
-          <v-btn
-            icon
-            small
-            class="d-inline-block ml-4"
-            @click="next"
-          >
-            <v-icon>mdi-chevron-right</v-icon>
-          </v-btn>
+                <v-btn
+                  :input-value="active"
+                  icon
+                  small
+                  @click="toggle(n)"
+                >
+                  <v-icon small>mdi-record</v-icon>
+                </v-btn>
+              </v-item>
+            </v-item-group>
+            <v-btn
+              icon
+              small
+              class="d-inline-block ml-4"
+              @click="next"
+            >
+              <v-icon>mdi-chevron-right</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+        <v-col cols="4" class="text-right py-1">
+          <span v-if="showFooter" v-html="footer.text"></span>
         </v-col>
       </v-footer>
     </v-container>
     <v-app-bar
       flat
       v-if="isTV || isFullscreen"
-      :color="theme.isDark ? '#121212' : 'grey lighten-5'"
+      :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp
           ? 'headline font-weight-medium ml-4'
           : 'title pl-0'"
       >
-        {{ $t(`shopfloorDashboard.title${selectedView}`) }}
+        <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <span class="headline font-weight-medium">
-        {{ now }} | {{ currentShift }}
-      </span>
+        <portal-target name="dashboard-footer"></portal-target>
     </v-app-bar>
   </div>
 </template>
@@ -146,22 +163,46 @@ export default {
     this.onResize();
   },
   computed: {
-    ...mapGetters('shopfloor', ['screens']),
-    ...mapGetters('helper', ['isTV']),
+    ...mapGetters('shopfloor', ['screens', 'filteredMachines']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV', 'footer']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('shopfloor', [
       'currentShift',
       'selectedView',
-      'machines',
       'currentTime',
+      'devices',
+      'machineStatus',
     ]),
-    shopworxLogo() {
-      return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
-    },
     totalScreens() {
+      Object.values(this.screens).forEach((screenSection) => {
+        if (Array.isArray(screenSection.machines)) {
+          screenSection.machines.forEach((machine) => {
+            this.machineStatus.forEach((item) => {
+              if (item.machinename === machine.machinename) {
+                if (item.status === 'noPlan') {
+                  // eslint-disable-next-line
+                  machine.machinestatus = 'NOPLAN';
+                }
+              }
+            });
+          });
+        }
+      });
       return this.screens ? Object.keys(this.screens).length : 0;
+    },
+    logoName() {
+      return this.$vuetify.theme.dark
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
+    },
+    showFooter() {
+      return this.footer?.display;
     },
   },
   methods: {

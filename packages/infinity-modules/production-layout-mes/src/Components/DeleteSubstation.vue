@@ -37,7 +37,6 @@ export default {
   data() {
     return {
       newSubstation: {},
-      assetId: 4,
       default: false,
       dialog: false,
       deleting: false,
@@ -54,9 +53,7 @@ export default {
     ...mapState('productionLayoutMes', ['parametersList']),
     ...mapState('user', ['activeSite']),
   },
-  async created() {
-    await this.getParameterList('');
-    this.invoke();
+  created() {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -65,12 +62,6 @@ export default {
       'getParameterList',
       'getSubStationIdElement',
     ]),
-    async invoke() {
-      const parameterInfo = this.parametersList.filter(
-        (p) => p.substationid === this.substation.id,
-      );
-      this.parameter = parameterInfo;
-    },
     async btnDeleteSubstation() {
       const elementsToDelete = await this.getSubStationIdElement({
         siteId: this.activeSite,

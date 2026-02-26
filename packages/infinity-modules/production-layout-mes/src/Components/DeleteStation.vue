@@ -33,7 +33,7 @@ export default {
   data() {
     return {
       plan: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
       deleting: false,
@@ -50,9 +50,6 @@ export default {
     },
   },
   created() {
-    this.getRoadMapDetailsRecord();
-    this.getRunningOrder();
-    this.getSubStations();
   },
   computed: {
     ...mapState('productionLayoutMes', ['runningOrderList', 'roadMapDetailsRecord', 'subStations']),
@@ -69,6 +66,7 @@ export default {
     ]),
     async btnDeleteStation() {
       let compareStation = [];
+      await this.getRoadMapDetailsRecord();
       await this.getRunningOrder();
       if (this.runningOrderList) {
         const getroadMapId = this.runningOrderList.map((rmi) => rmi.roadmapid);
@@ -106,26 +104,15 @@ export default {
         // });
         // await Promise.all([matchSubStation]);
         const gotRoadmap = this.roadMapDetailsRecord.filter((s) => s.stationid === this.station.id);
-        let stationObject;
+        const stationObject = {
+          id: this.station.id,
+          lineid: this.station.lineid,
+          sublineid: this.station.sublineid,
+          roadmapid: null,
+        };
         if (gotRoadmap.length > 0) {
           const deleteRoadmapId = gotRoadmap[0].roadmapid;
-          stationObject = {
-            id: this.station.id,
-            lineid: this.station.lineid,
-            sublineid: this.station.sublineid,
-            roadmapid: deleteRoadmapId,
-          };
-        } else {
-          const defaultRoadmId = 'roadmap-00';
-          // const deleteRoadmapId;
-          // deleteRoadmapId = deleteRoadmapId || defaultRoadmId;
-          // deleteRoadmapId = defaultRoadmId;
-          stationObject = {
-            id: this.station.id,
-            lineid: this.station.lineid,
-            sublineid: this.station.sublineid,
-            roadmapid: defaultRoadmId,
-          };
+          stationObject.roadmapid = deleteRoadmapId;
         }
         let deleted = false;
         this.deleting = true;

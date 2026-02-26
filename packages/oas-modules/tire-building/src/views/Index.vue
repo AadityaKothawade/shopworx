@@ -24,6 +24,7 @@
         >
           Last refreshed at: {{ lastRefreshedAt }}
         </v-btn>
+        <building-filters v-on:line-change="onMachineChange"/>
       </template>
       <v-btn
         v-else
@@ -32,7 +33,7 @@
         @click="$router.push({ name: 'tireBuilding' })"
       >
         <v-icon left>mdi-arrow-left</v-icon>
-        Back to carcass queue
+        Home
       </v-btn>
     </portal>
     <v-fade-transition mode="out-in">
@@ -42,24 +43,48 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex';
+import { mapState, mapMutations, mapActions } from 'vuex';
+import BuildingFilters from '../components/BuildingFilters.vue';
 
 export default {
   name: 'Index',
+  components: {
+    BuildingFilters,
+  },
   async created() {
-    await this.fetchShifts();
+    await this.fetchMachines();
+    // parse
+    if (localStorage.getItem('buildingMachines')) {
+      const machine = JSON.parse(localStorage.getItem('buildingMachines'));
+      if (machine && machine.length > 0) {
+        this.setSelectedMachine(machine);
+      } else {
+        this.setSelectedMachine(this.machines);
+      }
+    }
   },
   computed: {
     ...mapState('tireBuilding', [
       'loading',
       'lastRefreshedAt',
+      'machines',
+      'selectedMachine',
     ]),
     id() {
       return this.$route.params.id;
     },
   },
   methods: {
-    ...mapActions('tireBuilding', ['fetchShifts', 'fetchCarcassPlans']),
+    ...mapActions('tireBuilding', ['fetchShifts', 'fetchCarcassPlans', 'fetchMachines']),
+    ...mapMutations('tireBuilding', ['setSelectedMachine']),
+    onMachineChange(machine) {
+      this.setSelectedMachine(machine);
+    },
+  },
+  watch: {
+    selectedMachine() {
+      localStorage.setItem('buildingMachines', JSON.stringify(this.selectedMachine));
+    },
   },
 };
 </script>

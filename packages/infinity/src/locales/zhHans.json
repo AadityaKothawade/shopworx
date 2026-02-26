@@ -101,7 +101,7 @@
     "ERROR_CREATING_RECORD": "添加记录错误。",
     "ERROR_DELETE_RECORD": "删除记录时出错。",
     "NOT_VALID": "{_field_} 是无效的。",
-    "NO_LICENSE": "你没有有效权限，请联系ShopWorx获取支持。",
+    "NO_LICENSE": "你没有有效权限，请联系 获取支持。",
     "CANNOT_FETCH_LICENSE": "我们无法取得您的有效权限，请再试一次。",
     "INVALID_SESSION": "会话已过期，请重新登录。",
     "USER_ALREADY_EXIST": "用户已经存在。",
@@ -219,7 +219,7 @@
   },
   "login": {
     "title": "登陆进入Infinity",
-    "subTitle": "使用你的ShopWorx账号",
+    "subTitle": "使用你的{text}账号",
     "identifier": "邮件或者手机号",
     "password": "密码",
     "otp": "一次性密码",
@@ -245,7 +245,7 @@
   },
   "register": {
     "account": {
-      "title": "更新您的ShopWorx帐户",
+      "title": "更新您的{text}帐户",
       "update": "更新帐户",
       "firstName": "姓氏",
       "lastName": "名字",
@@ -253,15 +253,16 @@
       "phone": "手机 (可选)"
     },
     "password": {
-      "title": "更新您的ShopWorx密码",
+      "title": "更新您的{text}密码",
       "newPassword": "新密码",
       "confirmPassword": "确认密码",
       "update": "更新密码"
     },
-    "updated": "您的ShopWorx帐户已更新!"
+    "updated": "您的{text}帐户已更新!"
   },
   "modules": {
     "rawdata": "数据可视化工具",
+    "processdata": "过程可视化工具",
     "apps": "应用程序",
     "operation": "操作",
     "dashboards": "看板",

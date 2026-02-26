@@ -52,6 +52,8 @@ export default {
       await self.getBusinessTime();
     }, 60000);
     this.setQueryParams();
+    const dark = localStorage.getItem('dark');
+    this.$vuetify.theme.dark = (dark === 'true');
   },
   beforeMount() {
     this.sseInit();
@@ -123,6 +125,7 @@ export default {
       if (!isValidView) {
         [view] = this.views;
       }
+      theme = localStorage.getItem('dark') === 'true' ? 'dark' : 'light';
       const payload = {
         theme,
         view,

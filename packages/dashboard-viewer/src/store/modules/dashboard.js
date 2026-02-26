@@ -1,4 +1,7 @@
 import { set } from '@shopworx/services/util/store.helper';
+import SiteService from '@shopworx/services/api/site.service';
+import UserService from '@shopworx/services/api/user.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 const ELEMENTS = {
   DEVICES: 'devices',
@@ -6,13 +9,21 @@ const ELEMENTS = {
 
 export default ({
   state: {
-    readyState: 0,
     deviceId: '',
+    machines: [],
+    elements: [],
+    readyState: 0,
+    parameters: [],
+    substations: [],
     isDeviceElemAvailable: false,
   },
   mutations: {
-    setReadyState: set('readyState'),
     setDeviceId: set('deviceId'),
+    setElements: set('elements'),
+    setMachines: set('machines'),
+    setParameter: set('parameters'),
+    setSubstation: set('substations'),
+    setReadyState: set('readyState'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
   },
   actions: {
@@ -102,6 +113,176 @@ export default ({
         { root: true },
       );
       return updated;
+    },
+
+    createNewDashboard: async ({ dispatch }, { dashboardPayload, roleIds }) => {
+      try {
+        const { data } = await SiteService.addWebapp(dashboardPayload);
+        if (data && data.created) {
+          return dispatch('createDashboardAccess', { dashboardId: data.webAppId, roleIds });
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    createDashboardAccess: async (_, { dashboardId, roleIds }) => {
+      const createAccess = roleIds.map(async (roleId) => {
+        const { data } = await UserService.createWebAppAccess({
+          roleId,
+          webAppIds: [dashboardId],
+        });
+        if (data && data.created) {
+          return true;
+        }
+        return false;
+      });
+      const results = await Promise.all(createAccess);
+      return results.every((res) => res === true);
+    },
+
+    getDashboard: async (_, webAppId) => {
+      try {
+        const { data } = await SiteService.getWebAppById(webAppId);
+        if (data && data.results) {
+          return data.results;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    updateDashboard: async (_, { dashboardPayload, webAppId }) => {
+      try {
+        const { data } = await SiteService.updateWebapp(dashboardPayload, webAppId);
+        if (data) {
+          return data;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    deleteDashboard: async (_, webAppId) => {
+      try {
+        const { data } = await SiteService.deleteWebApp(webAppId);
+        if (data && data.deleted) {
+          return data.deleted; // remove this line after server fix.
+          // TODO: delete webapp access requires server fix.
+          // return dispatch('deleteWebAppAccess', webAppId);
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    deleteWebAppAccess: async (_, webAppId) => {
+      try {
+        const { data } = await SiteService.deleteWebAppAccess(webAppId);
+        if (data && data.deleted) {
+          return data.deleted;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    },
+
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMachines', records);
+        return true;
+      }
+      return false;
+    },
+
+    getElements: async ({ commit, rootState, dispatch }) => {
+      const { activeSite } = rootState.user;
+      const elements = await dispatch(
+        'element/getElementsBySite',
+        activeSite,
+        { root: true },
+      );
+      if (elements && elements.length) {
+        const defaultElements = elements
+          .filter((elem) => (elem.element.elementType === 'DEFAULT'
+          && elem.element.elementName.includes('process')));
+        commit('setElements', defaultElements);
+      }
+    },
+
+    getSubstation: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'substation',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setSubstation', records);
+        return true;
+      }
+      return false;
+    },
+
+    getParameter: async ({ commit, dispatch }, { query }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'parameters',
+          query,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setParameter', records);
+        return true;
+      }
+      return false;
+    },
+  },
+  getters: {
+    machineList: ({ machines }) => {
+      let machineList = [];
+      if (machines && machines.length) {
+        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+          name: machinename,
+        }));
+      }
+      return machineList;
+    },
+    substationList: ({ substations }) => {
+      let substationList = [];
+      if (substations && substations.length) {
+        substationList = substations.map((e) => ({
+          name: e.description ? e.description : e.id,
+          id: e.id,
+        })).sort();
+      }
+      return substationList;
+    },
+    parameterList: ({ parameters }) => {
+      let parameterList = [];
+      if (parameters && parameters.length) {
+        parameterList = parameters.map((e) => ({
+          name: e.name,
+          description: e.description ? e.description : e.name,
+          unit: e.unit,
+        })).sort();
+      }
+      return parameterList;
     },
   },
 });

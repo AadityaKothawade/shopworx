@@ -76,6 +76,7 @@
             :items="datatypeList"
             item-value="id"
             item-text="name"
+            return-object
           >
             <template v-slot:item="{ item }">
               <v-list-item-content>
@@ -125,6 +126,42 @@
             min="0"
             required
           ></v-text-field>
+          <v-text-field
+            prepend-icon="mdi-arrow-expand-down"
+            :disabled="saving"
+            label="Min *"
+            v-model="parameterObj.min"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-collapse-down"
+            :disabled="saving"
+            label="Critical Min *"
+            v-model="parameterObj.criticalmin"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-expand-up"
+            :disabled="saving"
+            label="Critical Max *"
+            v-model="parameterObj.criticalmax"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
+           <v-text-field
+            prepend-icon="mdi-arrow-collapse-up"
+            :disabled="saving"
+            label="Max *"
+            v-model="parameterObj.max"
+            :rules="[...rules.required]"
+            type="number"
+            required
+          ></v-text-field>
           <v-subheader>Protocol Specific</v-subheader>
           <div v-for="(item, index) in this.protocolList" :key="index">
             <v-text-field
@@ -138,7 +175,18 @@
               :disabled="saving"
               label="Size *"
               v-model="parameterObj.size"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === 'SQL' && protocol === item.name && item.hasSize"
+              prepend-icon="mdi-ruler"
+              :disabled="saving"
+              label="Size *"
+              v-model="parameterObj.size"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -149,7 +197,7 @@
               :disabled="saving"
               label="DB Address *"
               v-model="parameterObj.dbaddress"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -160,7 +208,7 @@
               :disabled="saving"
               label="Start Address *"
               v-model="parameterObj.startaddress"
-              :rules="[...rules.required, ...rules.pos, ...rules.integer]"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
               type="number"
               min="0"
               required
@@ -173,7 +221,7 @@
               v-model="parameterObj.booleanbit"
               :rules="[
                 ...rules.required,
-                ...rules.pos,
+                ...rules.positive,
                 ...rules.integer,
                 ...rules.bit,
               ]"
@@ -197,7 +245,63 @@
               label="PLC Parameter Name *"
               prepend-icon="mdi-magnify"
               v-model="parameterObj.plc_parameter"
-              :rules="rules.nodeid"
+              :rules="rules.plcParam"
+              type="string"
+              required
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasStartOffset"
+              prepend-icon="mdi-map-marker"
+              :disabled="saving"
+              label="Start Offset *"
+              v-model="parameterObj.startoffset"
+              :rules="[...rules.required, ...rules.positive, ...rules.integer]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasDivisionFactor"
+              prepend-icon="mdi-division"
+              :disabled="saving"
+              label="Division Factor *"
+              v-model="parameterObj.divisionfactor"
+              :rules="[...rules.required, ...rules.positive]"
+              type="number"
+              min="0"
+              required
+            ></v-text-field>
+            <v-checkbox
+              v-if="protocol === item.name && item.hasIsConversion"
+              prepend-icon="mdi-sync"
+              :disabled="saving"
+              label="Is Conversion *"
+              v-model="parameterObj.isconversion"
+              required
+            ></v-checkbox>
+            <v-checkbox
+              v-if="protocol === item.name && item.isformula"
+              prepend-icon="mdi-ab-testing"
+              :disabled="saving"
+              label="Is Formula"
+              v-model="parameterObj.isformula"
+              required
+            ></v-checkbox>
+            <v-text-field
+              v-if="protocol === item.name && item.hasFormula"
+              :disabled="saving"
+              label="Formula"
+              prepend-icon="mdi-calculator-variant"
+              v-model="parameterObj.formula"
+              type="string"
+            ></v-text-field>
+            <v-text-field
+              v-if="protocol === item.name && item.hasDevicetagname"
+              :disabled="saving"
+              label="Device Tagname *"
+              prepend-icon="mdi-devices"
+              v-model="parameterObj.devicetagname"
+              :rules="rules.required"
               type="string"
               required
             ></v-text-field>
@@ -248,13 +352,6 @@ export default {
         bit: [(v) => !v || v <= 7 || 'Must be smaller or equal 7'],
         unit: [
           (v) => !v || v.length <= 5 || 'Must be smaller or equal 5 characters',
-        ],
-        nodeid: [
-          (v) => !v
-            || /^ns=([0-9]+);(i=([0-9]+)|(s=([a-zA-Z0-9-._]+))|(b=([a-zA-Z0-9-._]+))|(g=([a-zA-Z0-9-._]+)))/.test(
-              v,
-            )
-            || 'Invalid Node ID',
         ],
         plcParam: [
           (v) => !v
@@ -333,6 +430,8 @@ export default {
       this.$refs.form.validate();
       this.resetUploadData();
       this.parameterObj.protocol = this.protocol;
+      this.parameterObj.datatype = this.datatypeList
+        .filter((dt) => dt.name === this.parameterObj.datatype.name)[0].id;
       this.validateParameter([this.parameterObj]);
       this.$root.$emit('parameterCreation', true);
       this.$root.$on('passedFlagOfValidations', (data) => {

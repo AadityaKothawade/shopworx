@@ -2,6 +2,16 @@ import UserService from '@shopworx/services/api/user.service';
 import SiteService from '@shopworx/services/api/site.service';
 import { set } from '@shopworx/services/util/store.helper';
 
+const isValidHttpUrl = (string) => {
+  let url;
+  try {
+    url = new URL(string);
+  } catch (_) {
+    return false;
+  }
+  return url.protocol === 'http:' || url.protocol === 'https:';
+};
+
 export default ({
   state: {
     me: null,
@@ -200,6 +210,15 @@ export default ({
       }
     },
 
+    addUser: async (_, payload) => {
+      try {
+        const { data } = await UserService.addUser(payload);
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
+
     resendInvitation: async (_, payload) => {
       const { data } = await UserService.resendInvitation(payload);
       return data;
@@ -306,6 +325,14 @@ export default ({
       );
       return updated;
     },
+    createkafkaBinding: async (_, payload) => {
+      try {
+        const { data } = await UserService.createkafkaBinding(payload);
+        return data;
+      } catch (e) {
+        return false;
+      }
+    },
   },
   getters: {
     isAccountUpdated: ({ userState }) => {
@@ -406,13 +433,16 @@ export default ({
               module.details.forEach((detail) => {
                 const isExternal = detail.webAppLink.includes('/#');
                 const isOasApp = detail.webAppLink.includes('/oas/#/');
+                const isHttpLink = isValidHttpUrl(detail.webAppLink);
                 if (!isOasApp) {
                   modules.items.push({
                     id: detail.id,
                     icon: detail.iconURL,
                     to: detail.webAppLink,
                     title: detail.webAppName,
+                    description: detail.webAppDescription,
                     external: isExternal,
+                    http: isHttpLink,
                   });
                 }
               });
@@ -437,12 +467,15 @@ export default ({
               modules.items.push({ header: module.moduleName });
               module.details.forEach((detail) => {
                 const isExternal = detail.webAppLink.includes('/#');
+                const isHttpLink = isValidHttpUrl(detail.webAppLink);
                 modules.items.push({
                   id: detail.id,
                   icon: detail.iconURL,
                   to: detail.webAppLink,
                   title: detail.webAppName,
+                  description: detail.webAppDescription,
                   external: isExternal,
+                  http: isHttpLink,
                 });
               });
             }

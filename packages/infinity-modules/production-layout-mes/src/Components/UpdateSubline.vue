@@ -108,7 +108,6 @@ export default {
       dialog: false,
       sublineNew: {},
       btnDisable: false,
-      assetId: null,
       valid: true,
       name: '',
       numbers: '',
@@ -128,10 +127,10 @@ export default {
   created() {
     this.sublineNew = {};
     this.sublineNew = { ...this.subline };
-    this.getAssets();
+    // this.getAssets();
   },
   computed: {
-    ...mapState('productionLayoutMes', ['sublines', 'selectedLine', 'assets']),
+    ...mapState('productionLayoutMes', ['sublines', 'selectedLine']),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -140,7 +139,10 @@ export default {
       'updateSubline',
       'getSublines',
       'updateMainLineFlagToSubStations',
-      'getAssets',
+      // 'getAssets',
+      'updateStation',
+      'updateSubstation',
+      'updateProcess',
     ]),
     // close() {
     //   this.$emit('update:dialog', false);
@@ -192,8 +194,8 @@ export default {
     },
     async saveSubline() {
       this.saving = true;
-      const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-      this.assetId = getAssetId;
+      // const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
+      // this.assetId = getAssetId;
       this.newSubLine = {
         name: this.sublineNew.name,
         numbers: this.sublineNew.numbers,
@@ -202,7 +204,7 @@ export default {
         expectedcycletime: this.sublineNew.expectedcycletime,
         ismainline: this.sublineNew.ismainline,
         ipaddress: this.sublineNew.ipaddress,
-        assetid: this.assetId,
+        // assetid: this.assetId,
       };
       let created = false;
       const payload = {
@@ -210,15 +212,22 @@ export default {
         payload: this.newSubLine,
         lineid: this.subline.lineid,
       };
-      created = this.updateSubline(payload);
+      created = await this.updateSubline(payload);
       if (created) {
+        payload.query = `?query=sublinename=="${this.subline.name}"`;
+        payload.payload = {
+          sublinename: this.newSubLine.name,
+        };
+        await this.updateStation(payload);
+        await this.updateSubstation(payload);
+        await this.updateProcess(payload);
         this.setAlert({
           show: true,
           type: 'success',
           message: 'SUBLINE_UPDATED',
         });
         this.dialog = false;
-        this.assetId = this.getAssetId;
+        // this.assetId = this.getAssetId;
         const object = {
           query: `?query=sublineid=="${this.subline.id}"`,
           payload: {

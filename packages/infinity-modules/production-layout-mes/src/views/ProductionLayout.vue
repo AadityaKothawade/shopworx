@@ -70,7 +70,7 @@
                   tile
                   outlined>
                   Subline
-                  <AddSubline :lineid="selectedLine.id"/>
+                  <AddSubline :lineid="selectedLine.id" :linename="selectedLine.name"/>
                   </v-card>
                 </v-col>
                 <v-col>
@@ -267,6 +267,7 @@ export default {
   },
   async created() {
     const success = await this.getLines();
+    await this.getAssets();
     if (success) {
       [this.selectedLine] = this.lines;
       this.oldVal = { ...this.selectedLine };
@@ -295,7 +296,9 @@ export default {
       'getStations',
       'getSublines',
       'getProcesses',
-      'downloadToPLC']),
+      'downloadToPLC',
+      'getAssets',
+      ]),
     ...mapMutations('productionLayoutMes', [
       'setSublines',
       'setStations',
@@ -341,9 +344,9 @@ export default {
       this.setSubStations([]);
       if (this.selectedLine && this.selectedLine.id) {
         await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
-        await this.getStations('');
-        await this.getSubStations('');
-        await this.getProcesses('');
+        await this.getStations(`?query=lineid==${this.selectedLine.id}`);
+        await this.getSubStations(`?query=lineid==${this.selectedLine.id}`);
+        await this.getProcesses(`?query=lineid==${this.selectedLine.id}`);
         this.setSelectedLine(this.selectedLine);
       }
       this.productionProgressVariable = false;

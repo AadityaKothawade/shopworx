@@ -3,31 +3,387 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
 
-
-### Bug Fixes
-
-* **auth:** fixed logout context for iOS ([c879049](https://bitbucket.org/entrib/shopworx/commits/c8790490db51142dbc7f8757581f1e21ee8813da))
+**Note:** Version bump only for package @shopworx/infinity
 
 
 
 
 
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
 
 
 ### Features
 
-* **auth:** added IDAP and iOS login context ([3ec71d7](https://bitbucket.org/entrib/shopworx/commits/3ec71d798925de15d2222eade806641952a61110))
+* **data-analyzer:** SWX4-I1509 | TACO EV |  Data Analyzer App for display reports ([d2c12e1](https://bitbucket.org/entrib/shopworx/commits/d2c12e130b37eae3bb132b2fa9704e52b48759d8))
+* **traceability-taco:** SWX4-I1545 | TACO EV | Traceability App ([f2f6b8b](https://bitbucket.org/entrib/shopworx/commits/f2f6b8b484955f086c90350838723714f8552df6))
 
 
 
 
 
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
 
 **Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+
+### Features
+
+* **sop-dashboard:** SWX4-I1458 | OPW | SOP Dashboard MP4 support ([009e573](https://bitbucket.org/entrib/shopworx/commits/009e57344f378d73fe436aa2531078b594ba6a21))
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Bug Fixes
+
+* **dashboards:** SWX4-I1398 | VISTA | Management Trend Dashboard Not showing on TV ([a260074](https://bitbucket.org/entrib/shopworx/commits/a2600749e654d8768376b745b29e431467058cf9))
+
+
+
+
+
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Features
+
+* **file-manager:** SWX4-I1246 | File Manager App: File Preview ([791c5d5](https://bitbucket.org/entrib/shopworx/commits/791c5d50b449ff824a74d2b24f215dc61372cb02))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+
+### Features
+
+* **production-planning-vista:** added new app for vista planning ([9010765](https://bitbucket.org/entrib/shopworx/commits/90107656c237b2f87775c51c9b90077e770faf18))
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+
+### Bug Fixes
+
+* **infinity:** SWX4-I1065 | SWX-4.4.12 | Castrol | Report module name should be proper ([e682326](https://bitbucket.org/entrib/shopworx/commits/e68232696c364cd64817d414f85d14dd8323a4e4))
+
+
+
+
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+
+### Bug Fixes
+
+* **Camso-dashboard:** Changing the title from Camso Dashboard to Curing Dashboard ([6f7d14a](https://bitbucket.org/entrib/shopworx/commits/6f7d14a615ee365dbd56ddaa0f7ab0ecf285c60c))
+
+
+
+
+
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Features
+
+* **infinity:** RSB Dashboard ([3687f6b](https://bitbucket.org/entrib/shopworx/commits/3687f6b0077fd2446a6c2ce8f4e6d32d280dff45))
+
+
+
+
+
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+
+### Features
+
+* **cycletime-analysis:** added cycletime module ([59d703d](https://bitbucket.org/entrib/shopworx/commits/59d703dbf88591a35989b37403c7e3d2ac6e9e06))
+* **infinity:** added new module equipment stop breakdown ([2aa2688](https://bitbucket.org/entrib/shopworx/commits/2aa2688699d03addb18516e6f37f53a0eba1640b))
+* **material-fault-analysis:** added material fault analysis UI ([eece794](https://bitbucket.org/entrib/shopworx/commits/eece794f5912c2c97bdd5b90006e8979b3468287))
+* **toolchange-app:** added toolchange app ui ([f3de00c](https://bitbucket.org/entrib/shopworx/commits/f3de00cccea967243f8c23bff60f1115cfb8efb4))
+
+
+
+
+
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Features
+
+* **gantt-analysis:** added new module in infinity-modules and register ([793942b](https://bitbucket.org/entrib/shopworx/commits/793942bf5407a45fb75568d17a1cb53975cd3798))
+
+
+
+
+
+## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+
+### Features
+
+* **favicon:** added favicon to config ([c7b6f41](https://bitbucket.org/entrib/shopworx/commits/c7b6f41a693f70dd1ce1c292c7a7b2256704200b))
+* **favicon:** added favicon to white labelling config ([8669d13](https://bitbucket.org/entrib/shopworx/commits/8669d13f26fe51c7652870585cc984d4b115f836))
+* **idap:** added redirection to idap on logout ([41a3f50](https://bitbucket.org/entrib/shopworx/commits/41a3f5082fd199225d4e9f7c1418333906b2bb18))
+
+
+
+
+
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
+
+**Note:** Version bump only for package @shopworx/infinity
+
+
+
+
+
+## [4.4.1-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.1...v4.4.1-patch.1) (2021-10-29)
+
+
+### Bug Fixes
+
+* **shopfloor dashboard:** fixed produced qty display ([818fe3a](https://bitbucket.org/entrib/shopworx/commits/818fe3a41391c6dcb15abd3a4bdb077fcd5205a3))
+
+
+
+
+
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+
+### Bug Fixes
+
+* **shopfloor dashboard:** add fallback as 0 for APQ text ([02af225](https://bitbucket.org/entrib/shopworx/commits/02af225d63df8403c7bde8ec2b48c68c597fb5cc))
+
+
+
+
+
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+### Bug Fixes
+
+* **auth:** added ios native context for login ([fddce62](https://bitbucket.org/entrib/shopworx/commits/fddce62e021f14b6cf2f6914f325374e0b1c4187))
+* **auth:** fixed logout context for iOS ([d0b25b0](https://bitbucket.org/entrib/shopworx/commits/d0b25b00748d2ce2e647bdaddc2edc5fd6e0666d))
+* **ktd:** fixed logo + curing pending queue ([b3edfc6](https://bitbucket.org/entrib/shopworx/commits/b3edfc6d0d38e612851a6d140cfb67b28444e638))
+* **ktd:** fixed planning, manpower and oas ([d949801](https://bitbucket.org/entrib/shopworx/commits/d9498015b44c8e4056ba830d282ae084418000c3))
+
+
+### Features
+
+* **auth:** enabled login API for iOS ([ff0821e](https://bitbucket.org/entrib/shopworx/commits/ff0821e8cb077b19373935b6d10a44c6de24e54c))
+* **dashboard-viewer:** updated to work off white labeling config ([3829737](https://bitbucket.org/entrib/shopworx/commits/3829737bf3888e974cf408aa97d8c920923d09a8))
+* **infinity:** added dynamic white labeling support ([5fbee45](https://bitbucket.org/entrib/shopworx/commits/5fbee4558d2e87566a72051f176352f6de073869))
+* **infinity:** added KTD planning and manpower app ([c08e83d](https://bitbucket.org/entrib/shopworx/commits/c08e83ddb7ab45a54eb3a521f0b738ac56306a37))
+* **infinity:** added support for apps with absolute href ([3ff6e5c](https://bitbucket.org/entrib/shopworx/commits/3ff6e5ce87fcaf5efe575ce5b5cb7e1f43755640))
+* **oas:** added white label support ([c5ca66a](https://bitbucket.org/entrib/shopworx/commits/c5ca66a8940a5c2a423835f434e7216768e4b07a))
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+
+### Features
+
+* **idap-auth:** added IDAP sandbox base URL ([a243149](https://bitbucket.org/entrib/shopworx/commits/a24314958d04225af02d2713ff1bff7ad9d7b277))
+* **logo:** updated ShopWorx logo ([398f301](https://bitbucket.org/entrib/shopworx/commits/398f3010a8e78bdadaae7b419bd848158e4708e4))
+
+
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+
+### Features
+
+* **IDAP-login:** added IDAP login SSO login functionality ([9249cd7](https://bitbucket.org/entrib/shopworx/commits/9249cd709f08fa059599cd10d11ba6efa328ac24))
 
 
 

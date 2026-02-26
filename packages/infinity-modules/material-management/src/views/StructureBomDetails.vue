@@ -442,7 +442,7 @@ export default {
           materialname: '',
           materialtype: '',
           materialcategory: '',
-          assetid: 4,
+          assetid: this.assetId,
         }));
         await this.createBomdetailList(bomDetailList);
         this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
@@ -721,7 +721,7 @@ export default {
       'stationList',
       'subStations',
     ]),
-    ...mapState('materialManagement', ['materialList', 'materialListChoice']),
+    ...mapState('materialManagement', ['materialList', 'materialListChoice', 'assetId']),
     sublineOptions: {
       get() {
         const options = [{

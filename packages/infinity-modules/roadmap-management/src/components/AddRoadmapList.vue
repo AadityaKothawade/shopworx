@@ -109,7 +109,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('roadmapManagement', ['roadmapList', 'roadmapTypeList', 'createdRoadmap']),
+    ...mapState('roadmapManagement', ['roadmapList', 'roadmapTypeList', 'createdRoadmap', 'assetId']),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -157,7 +157,7 @@ export default {
           ...this.roadmap,
           reworkdescription: this.roadmap.reworkdescription,
           versionnumber: 1,
-          assetid: 4,
+          assetid: this.assetId,
           createdby: this.userName,
         };
         let created = false;

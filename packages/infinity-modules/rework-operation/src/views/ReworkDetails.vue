@@ -214,6 +214,7 @@
                       item-key="_id"
                       :single-select="true"
                       >
+                      <!-- eslint-disable -->
                       <template v-slot:item.rework="{ item }">
                         <v-checkbox
                             v-if="item.boundstatus === 1"

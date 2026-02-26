@@ -12,6 +12,7 @@ export default ({
     myDevices: [],
     licenses: [],
     isDeviceElemAvailable: false,
+    customerLogoURL: null,
   },
   mutations: {
     setMe: set('me'),
@@ -22,6 +23,7 @@ export default ({
     setMyDevices: set('myDevices'),
     setLicenses: set('licenses'),
     setIsDeviceElemAvailable: set('isDeviceElemAvailable'),
+    setCustomerLogoURL: set('customerLogoURL'),
   },
   actions: {
     getMe: async ({ commit }) => {
@@ -31,6 +33,10 @@ export default ({
           commit('setMe', data.results);
           const customerId = data.results.customer.id;
           const siteId = data.results.activeSiteId;
+          const customerLogoURL = data.results.site.find((s) => s.id === siteId).siteIconUrl;
+          if (customerLogoURL && customerLogoURL !== '') {
+            commit('setCustomerLogoURL', customerLogoURL);
+          }
           const userState = data.results.user.userState.toUpperCase().trim();
           commit('setActiveSite', siteId);
           commit('setUserState', userState);
@@ -369,7 +375,7 @@ export default ({
       if (me && me.site && me.site.length) {
         return me.site.map((s) => ({
           id: s.id,
-          name: s.name,
+          name: s.siteName,
           description: s.siteDescription,
         }));
       }
@@ -381,6 +387,16 @@ export default ({
         const site = sites.find((s) => s.id === activeSite);
         if (site) {
           return site.description;
+        }
+      }
+      return '';
+    },
+
+    siteName: ({ activeSite }, { sites }) => {
+      if (sites && sites.length && activeSite) {
+        const site = sites.find((s) => s.id === activeSite);
+        if (site) {
+          return site.name;
         }
       }
       return '';

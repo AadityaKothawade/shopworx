@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [4.3.14](https://bitbucket.org/entrib/shopworx/compare/v4.3.13...v4.3.14) (2021-09-14)
+## [4.6.17](https://bitbucket.org/entrib/shopworx/compare/v4.6.13...v4.6.17) (2024-01-31)
 
 **Note:** Version bump only for package @shopworx/production-planning
 
@@ -11,7 +11,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [4.3.13](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.3.13) (2021-09-03)
+## [4.6.13](https://bitbucket.org/entrib/shopworx/compare/v4.6.12...v4.6.13) (2023-11-23)
 
 **Note:** Version bump only for package @shopworx/production-planning
 
@@ -19,7 +19,301 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [4.3.12](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.3.12) (2021-08-17)
+## [4.6.12](https://bitbucket.org/entrib/shopworx/compare/v4.6.10...v4.6.12) (2023-11-09)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.10](https://bitbucket.org/entrib/shopworx/compare/v4.6.8...v4.6.10) (2023-09-29)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.8](https://bitbucket.org/entrib/shopworx/compare/v4.6.7...v4.6.8) (2023-08-22)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.7](https://bitbucket.org/entrib/shopworx/compare/v4.6.6...v4.6.7) (2023-08-03)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.6](https://bitbucket.org/entrib/shopworx/compare/v4.6.4...v4.6.6) (2023-07-20)
+
+
+### Features
+
+* **production-planning:** SWX4-I1396 | SARK | Edit Plan Quantity for In Progress Plans ([848600a](https://bitbucket.org/entrib/shopworx/commits/848600af1b9c7af420dbb0c66f8eba75f660c723))
+
+
+
+
+
+## [4.6.4](https://bitbucket.org/entrib/shopworx/compare/v4.6.2...v4.6.4) (2023-06-23)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.2](https://bitbucket.org/entrib/shopworx/compare/v4.6.1...v4.6.2) (2023-05-18)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.6.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.8...v4.6.1) (2023-05-04)
+
+
+### Bug Fixes
+
+* added comments info for planning ([81963d3](https://bitbucket.org/entrib/shopworx/commits/81963d3734033dcc277b9068ea9cd82e88d9e7be))
+
+
+
+
+
+## [4.5.8](https://bitbucket.org/entrib/shopworx/compare/v4.5.6...v4.5.8) (2023-03-23)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.5.6](https://bitbucket.org/entrib/shopworx/compare/v4.5.4...v4.5.6) (2023-02-15)
+
+
+### Bug Fixes
+
+* **production-planning:** added decimal support for activecavity, familyactivecavity ([77bda8c](https://bitbucket.org/entrib/shopworx/commits/77bda8cd496d1adf3f5d7172dba0b137f2ce39ca))
+
+
+
+
+
+## [4.5.4](https://bitbucket.org/entrib/shopworx/compare/v4.5.3...v4.5.4) (2023-01-12)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.5.3](https://bitbucket.org/entrib/shopworx/compare/v4.5.1...v4.5.3) (2022-12-28)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.5.1](https://bitbucket.org/entrib/shopworx/compare/v4.5.0...v4.5.1) (2022-12-01)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-16)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+# [4.5.0](https://bitbucket.org/entrib/shopworx/compare/v4.4.13...v4.5.0) (2022-11-15)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.13](https://bitbucket.org/entrib/shopworx/compare/v4.4.12...v4.4.13) (2022-11-01)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.12](https://bitbucket.org/entrib/shopworx/compare/v4.4.11...v4.4.12) (2022-10-08)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.11](https://bitbucket.org/entrib/shopworx/compare/v4.4.10...v4.4.11) (2022-09-20)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.10](https://bitbucket.org/entrib/shopworx/compare/v4.4.8...v4.4.10) (2022-07-28)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.8](https://bitbucket.org/entrib/shopworx/compare/v4.4.7...v4.4.8) (2022-02-23)
+
+
+### Bug Fixes
+
+* **production planning:** fixed import plans for CNC assets ([8508982](https://bitbucket.org/entrib/shopworx/commits/8508982dd089e12b63c089fa3d897d8bc4106979))
+* **production planning:** fixed sortindex while importing plans through CSV ([16756cd](https://bitbucket.org/entrib/shopworx/commits/16756cd2e07abb760c13caede3a6381dc8d57a5d))
+
+
+
+
+
+## [4.4.7](https://bitbucket.org/entrib/shopworx/compare/v4.4.6...v4.4.7) (2022-01-27)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.6](https://bitbucket.org/entrib/shopworx/compare/v4.4.5...v4.4.6) (2021-12-08)
+
+
+### Bug Fixes
+
+* **infinity:** fixed I634 and I804 ([84b8dbc](https://bitbucket.org/entrib/shopworx/commits/84b8dbcbcf7b981f7cc5aa69dbae5c2e79f17cde))
+
+
+
+
+
+## [4.4.5](https://bitbucket.org/entrib/shopworx/compare/v4.4.4...v4.4.5) (2021-12-01)
+
+
+### Features
+
+* **production planning:** added purged shots and runtime to plan info widget ([97ce84e](https://bitbucket.org/entrib/shopworx/commits/97ce84e329f085164349a758c5786b2508071a42))
+
+
+
+
+
+## [4.4.4](https://bitbucket.org/entrib/shopworx/compare/v4.4.3...v4.4.4) (2021-11-24)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.3](https://bitbucket.org/entrib/shopworx/compare/v4.4.2...v4.4.3) (2021-11-16)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.1-patch.1...v4.4.2) (2021-11-03)
+
+
+### Features
+
+* **production planning:** updated app for CNC assets ([11029ae](https://bitbucket.org/entrib/shopworx/commits/11029ae2751bb4cc8c37e3a7cf3219c495b4d503))
+
+
+
+
+
+## [4.4.1-patch.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.1...v4.4.1-patch.1) (2021-10-29)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+## [4.4.1](https://bitbucket.org/entrib/shopworx/compare/v4.4.0...v4.4.1) (2021-10-20)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+# [4.4.0](https://bitbucket.org/entrib/shopworx/compare/v4.3.14...v4.4.0) (2021-10-05)
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.3.12...v4.4.0-alpha.2) (2021-08-24)
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+# [4.4.0-alpha.2](https://bitbucket.org/entrib/shopworx/compare/v4.4.0-alpha.1...v4.4.0-alpha.2) (2021-08-24)
+
+**Note:** Version bump only for package @shopworx/production-planning
+
+
+
+
+
+# [4.4.0-alpha.1](https://bitbucket.org/entrib/shopworx/compare/v4.3.11...v4.4.0-alpha.1) (2021-08-13)
 
 **Note:** Version bump only for package @shopworx/production-planning
 

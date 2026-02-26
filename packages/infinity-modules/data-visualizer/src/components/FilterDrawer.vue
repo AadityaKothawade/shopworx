@@ -36,6 +36,17 @@
             outlined
             :rules="dateToRules"
           ></v-text-field>
+          <v-select
+            dense
+            outlined
+            class="mt-1"
+            label="Shift"
+            v-model="selectedShift"
+            :items="shifts"
+            item-value="shift"
+            item-text="shift"
+            :loading="loading"
+          ></v-select>
           <div class="font-weight-medium">
             Parameters
           </div>
@@ -117,6 +128,7 @@ export default {
       search: '',
       dateFrom: null,
       dateTo: null,
+      selectedShift: '',
       selectedParameters: [],
       parameters: [],
       requiredParameters: [],
@@ -128,17 +140,26 @@ export default {
       selectAllParameters: false,
     };
   },
+  created() {
+    const newSelectedElement = localStorage.getItem('newSelectedElement');
+    if (newSelectedElement) {
+      this.selectedElement = JSON.parse(newSelectedElement);
+    }
+    return this.selectedElement;
+  },
   computed: {
     ...mapState('dataVisualizer', [
       'elements',
       'fetching',
+      'shifts',
     ]),
     detaultElements() {
       return this.elements
         .map((e) => ({
           name: e.element.elementName,
           description: e.element.elementDescription,
-        }))
+          visualizer: e.element.visualizer,
+        })).filter((elements) => elements.visualizer === true)
         .sort();
     },
     disableApply() {
@@ -187,7 +208,8 @@ export default {
           .map((t) => ({
             name: t.tagName,
             description: t.tagDescription,
-          }));
+            hide: t.hide,
+          })).filter((tag) => tag.hide === false);
         const tags = mappedTags.map((tag) => tag.name);
         this.requiredParameters = [...REQUIRED_TAGS, ...tags];
         this.requiredColumns = [...REQUIRED_COLUMNS];
@@ -197,8 +219,15 @@ export default {
     fetchData() {
       const columns = this.parameters
         .filter((p) => this.selectedParameters.includes(p.name));
+      localStorage.setItem('selectedElement', this.selectedElement);
+      localStorage.setItem(this.selectedElement, JSON.stringify(
+        this.parameters
+          .filter((p) => this.selectedParameters.includes(p.name))
+          .map((column) => column.name),
+      ));
       const payload = {
         elementName: this.selectedElement,
+        shift: this.selectedShift,
         tags: [
           ...this.requiredParameters,
           ...this.selectedParameters,
@@ -210,6 +239,8 @@ export default {
         dateFrom: new Date(this.dateFrom).getTime(),
         dateTo: new Date(this.dateTo).getTime(),
       };
+      // if (this.selectedShift) {
+      // }
       this.$emit('on-fetch', payload);
     },
     exportData() {
@@ -233,6 +264,19 @@ export default {
         this.requiredColumns = [];
         this.parameters = [];
         this.parameters = this.getTags(val);
+        let selectedFromLocalStoreage = localStorage.getItem(this.selectedElement);
+        if (selectedFromLocalStoreage) {
+          try {
+            selectedFromLocalStoreage = JSON.parse(selectedFromLocalStoreage);
+            if (selectedFromLocalStoreage.length) {
+              const localStorageParameters = this.parameters
+                .filter((param) => selectedFromLocalStoreage.includes(param.name));
+              this.selectedParameters = localStorageParameters.map((param) => param.name);
+            }
+          } catch (e) {
+            console.log('Error while parsing local storage data.');
+          }
+        }
       }
     },
     selectAllParameters(val) {

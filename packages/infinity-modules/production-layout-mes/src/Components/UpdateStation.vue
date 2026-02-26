@@ -246,7 +246,12 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapActions('productionLayoutMes', ['updateStation', 'updateIpAddressForParameters']),
+    ...mapActions('productionLayoutMes', [
+      'updateStation',
+      'updateIpAddressForParameters',
+      'updateSubstation',
+      'updateProcess',
+    ]),
     async comapareDates() {
       const fromdate = this.newStation.manufacturingdate;
       const todate = this.newStation.usagestartdate;
@@ -326,6 +331,12 @@ export default {
         };
         created = this.updateStation(payload);
         if (created) {
+          payload.query = `?query=stationname=="${this.station.name}"`;
+          payload.payload = {
+            stationname: this.newStation.name,
+          };
+          await this.updateSubstation(payload);
+          await this.updateProcess(payload);
           this.setAlert({
             show: true,
             type: 'success',

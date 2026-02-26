@@ -1,0 +1,13 @@
+{
+  "clwQualityGate": "CLW Quality Gate",
+  "batteryPackBarcode": "Battery Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "submit": "Submit",
+  "okng": "NG/OK",
+  "checkPointMethod": "Check Point Method",
+  "moduleBarcode": "Module Barcode",
+  "ngreason": "NG Reason"
+}

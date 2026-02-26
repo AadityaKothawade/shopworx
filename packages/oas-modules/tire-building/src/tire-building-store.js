@@ -1,4 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
+import HourService from '@shopworx/services/api/hour.service';
+import { sortArray } from '@shopworx/services/util/sort.service';
 
 export default ({
   namespaced: true,
@@ -10,6 +12,8 @@ export default ({
     carcassPlans: [],
     selectedPlan: null,
     lastRefreshedAt: null,
+    machines: [],
+    selectedMachine: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -19,6 +23,8 @@ export default ({
     setCarcassPlans: set('carcassPlans'),
     setSelectedPlan: set('selectedPlan'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setMachines: set('machines'),
+    setSelectedMachine: set('selectedMachine'),
   },
   actions: {
     fetchShifts: async ({ commit, dispatch }) => {
@@ -37,8 +43,70 @@ export default ({
       return false;
     },
 
+    fetchMachines: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        const machines = sortArray(records, 'machinename').filter((a) => a.assetid === 6)
+          .map((r) => r.machinename);
+        commit('setMachines', machines);
+        return true;
+      }
+      return false;
+    },
+
+    fetchMetalStripRecords: async ({ dispatch }, metalstrip) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=metalstrip=="${metalstrip}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchRawMaterials: async ({ dispatch }, partnumber) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'rawmaterial',
+          query: `?query=partnumber=="${partnumber}"`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
+    fetchLastCycle: async ({ dispatch }, planid) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'cycletime',
+          query: `?query=planid=="${planid}"&pagenumber=1&pagesize=1&sortquery=createdTimestamp==-1`,
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records[0];
+      }
+      return null;
+    },
+
     fetchCarcassPlans: async ({
-      commit, dispatch, getters, rootState,
+      commit, dispatch, getters, rootState, state,
     }) => {
       commit('setLoading', true);
       commit('setError', false);
@@ -51,12 +119,30 @@ export default ({
         'element/getRecordsWithCount',
         {
           elementName: 'planning',
-          query: `?query=scheduledstart<${max}%26%26scheduledstart>${min}%26%26assetid==${assetid}`,
+          query: `?query=scheduledstart<${max}%26%26scheduledstart>=${min}%26%26assetid==${assetid}%26%26(status=="notStarted"%7C%7Cstatus=="inProgress")%26sortquery=scheduledstart==1`,
         },
         { root: true },
       );
       if (data && data.results) {
-        commit('setCarcassPlans', data.results.sort((a, b) => a.sortindex - b.sortindex));
+        data.results.map(async (plan) => {
+          // get shift based on scheduled start
+          if (plan.scheduledstart >= min && plan.scheduledstart < min + state.shifts[0].duration) {
+            plan.background = false;
+          } else {
+            plan.background = true;
+          }
+          if (plan.actualquantity && plan.actualstart) {
+            const duration = (plan.plannedquantity - plan.actualquantity)
+            * plan.stdcycletime * 60000;
+            const actendtime = await HourService.getPlanEndTime(new Date().getTime(), duration);
+            plan.actualend = actendtime.data.results;
+          }
+        });
+        let carcassPlans = data.results.sort((a, b) => a.scheduledstart - b.scheduledstart);
+        if (state.selectedMachine) {
+          carcassPlans = carcassPlans.filter((m) => state.selectedMachine.includes(m.machinename));
+        }
+        commit('setCarcassPlans', carcassPlans);
         commit('setPlanCount', data.totalCount);
         commit('setError', false);
         commit('setLastRefreshedAt', new Date().toLocaleTimeString('en-GB', { hour12: true }));

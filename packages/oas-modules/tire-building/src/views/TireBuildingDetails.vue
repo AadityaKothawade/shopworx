@@ -18,7 +18,7 @@
             Plan your work and work your plan.
           </div>
           <div class="title">
-            Fetching production plans...
+            Fetching plan details...
           </div>
         </v-col>
       </v-row>

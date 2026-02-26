@@ -210,6 +210,15 @@ export default {
       'deleteReportsCategoryAccess',
       'createModuleAccess',
     ]),
+    isValidHttpUrl(string) {
+      let url;
+      try {
+        url = new URL(string);
+      } catch (_) {
+        return false;
+      }
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    },
     async refresh() {
       this.loading = true;
       await this.fetchRoles();
@@ -252,12 +261,18 @@ export default {
             modules.push({
               id: module.id,
               name: this.$i18n.t(`modules.${module.moduleName}`),
-              children: module.details.map((detail) => ({
-                moduleId: module.id,
-                moduleName: module.moduleName,
-                id: detail.id,
-                name: this.$i18n.t(`modules.${detail.webAppName}`),
-              })),
+              children: module.details.map((detail) => {
+                const isCustomApp = detail.webAppLink.includes('custom');
+                const isHttpLink = this.isValidHttpUrl(detail.webAppLink);
+                return {
+                  moduleId: module.id,
+                  moduleName: module.moduleName,
+                  id: detail.id,
+                  name: isCustomApp || isHttpLink
+                    ? detail.webAppDescription
+                    : this.$i18n.t(`modules.${detail.webAppName}`),
+                };
+              }),
             });
           } else if (module.moduleName.toUpperCase().trim() === 'REPORTS') {
             modules.push({

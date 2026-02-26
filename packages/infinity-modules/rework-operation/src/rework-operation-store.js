@@ -21,6 +21,7 @@ export default ({
     roadmapDetailsList: [],
     selectedReworkRoadmap: {},
     parameterList: [],
+    assetId: 0,
   },
   mutations: {
     toggleFilter: toggle('filter'),
@@ -42,8 +43,17 @@ export default ({
     setRoadmapDetailsList: set('roadmapDetailsList'),
     setSelectedReworkRoadmap: set('selectedReworkRoadmap'),
     setParametersList: set('parameterList'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getParametersList: async ({ dispatch, commit }, query) => {
       const part = await dispatch(
         'element/getRecords',

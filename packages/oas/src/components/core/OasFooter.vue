@@ -12,14 +12,24 @@
         class="d-inline-block"
       >
         <v-chip
+          label
+          v-if="footer.display"
+          class="transparent mr-2"
+          style="font-size:18px"
+          v-html="footer.text"
+        ></v-chip>
+        <v-chip
           :color="color"
           label
           class="font-weight-medium"
         >
-          <v-icon left small style="margin-bottom:2px;">
-            {{ icon }}
-          </v-icon>
-          {{ text }}
+          <img v-if="customerLogo !== null"
+            :src="require(`@shopworx/assets/logo/${logoName}.png`)"
+            contain
+            class="mr-4"
+            height="38"
+          />
+          <span v-else> {{ text }}</span>
         </v-chip>
         <v-chip
           label
@@ -27,7 +37,7 @@
           style="font-size:18px"
         >
           {{ date }}
-          <span class="warning--text mx-4">{{ shiftName }}</span>
+          <span class="warning--text ml-4">{{ shiftName }}</span>
         </v-chip>
       </div>
       <div>
@@ -66,9 +76,12 @@ export default {
   },
   computed: {
     ...mapState('calendar', ['businessTime']),
-    ...mapState('helper', ['isConnected', 'isSessionValid']),
-    ...mapGetters('helper', ['locale']),
+    ...mapState('helper', ['isConnected', 'isSessionValid', 'customerLogo']),
+    ...mapGetters('helper', ['locale', 'footer', 'primaryLogo']),
     ...mapGetters('user', ['fullName', 'sites', 'currentSite', 'customer', 'role']),
+    logoName() {
+      return `${this.primaryLogo.name}-dark`;
+    },
   },
   watch: {
     isSessionValid(val) {

@@ -241,7 +241,13 @@ export default {
     this.productId = this.$route.params.id;
   },
   computed: {
-    ...mapState('productManagement', ['productList', 'productDetails', 'roadmapForProduct', 'recipeList']),
+    ...mapState('productManagement', [
+      'productList',
+      'productDetails',
+      'roadmapForProduct',
+      'recipeList',
+      'assetId',
+    ]),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -360,7 +366,7 @@ export default {
           roadmapid: this.productInfo.roadmapid,
           editedby: this.userName,
           editedtime: new Date().getTime(),
-          assetid: 4,
+          assetid: this.assetId,
         });
       });
       await this.createProductDetails(payload);

@@ -19,5 +19,7 @@ module.exports = {
     'no-param-reassign': 'off',
     'vue/valid-v-slot': 'off',
     'vue/no-mutating-props': 'off',
+    'import/no-extraneous-dependencies': ['error', {'devDependencies': false, 'optionalDependencies': false, 'peerDependencies': false}]
+
   },
 };

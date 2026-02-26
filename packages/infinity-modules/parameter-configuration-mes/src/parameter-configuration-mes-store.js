@@ -84,6 +84,7 @@ export default {
     duplicateCombinationinList: [],
     parametersToUpload: [],
     protocolTags: [],
+    assetId: 0,
     // reqProtocolTags: [],
   },
   mutations: {
@@ -137,9 +138,18 @@ export default {
     setDuplicateCombinationinList: set('duplicateCombinationinList'),
     setParametersToUpload: set('parametersToUpload'),
     setProtocolTags: set('protocolTags'),
+    setAssetId: set('assetId'),
     // setReqProtocolTags: set('reqProtocolTags'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     createElement: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/createElement',
@@ -530,6 +540,7 @@ export default {
         stationList,
         parameterList,
         protocolTags,
+        assetId,
         // reqProtocolTags,
       } = state;
       // const missingInformation = [];
@@ -570,7 +581,7 @@ export default {
         item.substationid = substationValue;
         item.protocol = item.protocol.toUpperCase();
         item.name = item.name.toLowerCase();
-        item.assetid = 4;
+        item.assetid = assetId;
         /* Check and add: Endpoint URL & PLC-IP Address */
         const selectedStationDetails = stationList
           .filter((station) => stationValue === station.id)[0];
@@ -647,13 +658,13 @@ export default {
             row: index + 2,
             datatype: item.datatype,
           });
-        } else if (item.protocol === 'SNAP7') {
+        } else if (item.protocol === 'SNAP7' || item.protocol === 'MODBUS') {
           const dataTypeDetails = datatypeList
             .filter((datatype) => Number(datatype.id) === Number(item.datatype));
           item.isbigendian = Boolean(dataTypeDetails[0].isbigendian);
           item.isswapped = Boolean(dataTypeDetails[0].isswapped);
         }
-        /* Check: PAID */
+        /* Check: PA-ID */
         if (checkPos(item.paid) || checkInt(item.paid)) {
           invalidPaid.push({
             row: index + 2,
@@ -707,8 +718,8 @@ export default {
         const dataTypeDetails = datatypeList
           .filter((datatype) => Number(datatype.id) === Number(item.datatype))[0];
         if (('size' in item) && item.size) {
-          if (Number(item.datatype) !== 11) {
-            if (dataTypeDetails.size !== Number(item.size)) {
+          if (protocol !== 'SQL' && Number(item.datatype) !== 11) {
+            if (dataTypeDetails && dataTypeDetails.size !== Number(item.size)) {
               invalidSize.push({
                 row: index + 2,
                 size: item.size,

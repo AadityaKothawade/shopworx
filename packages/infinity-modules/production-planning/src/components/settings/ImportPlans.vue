@@ -65,7 +65,9 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapMutations } from 'vuex';
+import {
+  mapState, mapActions, mapGetters, mapMutations,
+} from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import ReviewPlans from './validate-import/ReviewPlans.vue';
 
@@ -93,7 +95,7 @@ export default {
       importedColumns: null,
       invalidDataTypes: null,
       invalidPartMatrix: null,
-      masterTags: [{
+      allMasterTags: [{
         tagName: 'partname',
         tagDescription: 'Part name',
         required: true,
@@ -108,7 +110,14 @@ export default {
         tagDescription: 'Equipment name',
         required: true,
         emgTagType: 'string',
-      }, {
+      },
+      // {
+      //   tagName: 'colorname',
+      //   tagDescription: 'Color Name',
+      //   required: true,
+      //   emgTagType: 'string',
+      // },
+      {
         tagName: 'plannedquantity',
         tagDescription: 'Quantity',
         required: true,
@@ -122,7 +131,36 @@ export default {
     };
   },
   computed: {
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['partMatrixTags']),
+    isCnc() {
+      return this.licenses.length === 1 && this.licenses[0].assetId === 9;
+    },
+    masterTags() {
+      if (this.isCnc) {
+        return this.allMasterTags.filter((f) => f.tagName !== 'equipmentname');
+      }
+      return this.allMasterTags;
+    },
+    isShowColor() {
+      let isColor = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
+    },
+  },
+  created() {
+    if (this.isShowColor) {
+      this.allMasterTags.push({
+        tagName: 'color',
+        tagDescription: 'Color Name',
+        required: true,
+        emgTagType: 'string',
+      });
+    }
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -140,11 +178,15 @@ export default {
         const [hr, min] = time.split(':');
         return new Date(year, month - 1, day, hr, min, 0).getTime();
       };
-      const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }) => ({
-        ...rec,
-        scheduledstart: dateTime(rec.scheduledstart),
-        scheduledend: await this.fetchEstimatedEnd(rec),
-      })));
+      const payload = await Promise.all(this.records.map(async ({ equipmentname, ...rec }, i) => {
+        const scheduledstart = dateTime(rec.scheduledstart);
+        return {
+          ...rec,
+          sortindex: this.records[0].sortindex + (i * 100),
+          scheduledstart,
+          scheduledend: await this.fetchEstimatedEnd(scheduledstart, rec),
+        };
+      }));
       const created = await this.createPlans(payload);
       if (created) {
         this.setAlert({
@@ -164,17 +206,18 @@ export default {
       }
       this.saving = false;
     },
-    async fetchEstimatedEnd(plan) {
+    async fetchEstimatedEnd(start, plan) {
       const {
-        plannedquantity, scheduledstart, activecavity, stdcycletime,
+        plannedquantity, activecavity, stdcycletime,
       } = plan;
-      if (plannedquantity && scheduledstart) {
+      if (plannedquantity && start) {
         const runTime = (+plannedquantity / +activecavity)
           * (+stdcycletime * 1000);
-        return this.getScheduledEnd({
-          start: new Date(scheduledstart).getTime(),
+        const end = await this.getScheduledEnd({
+          start,
           duration: runTime,
         });
+        return end;
       }
       return '';
     },
@@ -362,11 +405,17 @@ export default {
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
         if (partMatrixList && partMatrixList.length) {
-          const selectedMatrix = partMatrixList.find((m) => (
+          let selectedMatrix = partMatrixList.find((m) => (
             m.partname === rec.partname
             && m.machinename === rec.machinename
-            && (m.equipmentname === rec.equipmentname)
+            && m.equipmentname === rec.equipmentname
           ));
+          if (this.isCnc) {
+            selectedMatrix = partMatrixList.find((m) => (
+              m.partname === rec.partname
+              && m.machinename === rec.machinename
+            ));
+          }
           if (selectedMatrix) {
             const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
             const partMatrix = matrixTags.reduce((acc, cur) => {

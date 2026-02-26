@@ -3,6 +3,11 @@
     <portal to="dashboard-title">
       Maintenance dashboard
     </portal>
+    <portal to="dashboard-footer">
+      <span class="headline font-weight-medium">
+        {{ now }} | {{ currentShift }}
+      </span>
+    </portal>
     <v-container
       grid-list-lg
       fluid
@@ -44,24 +49,23 @@
     <v-app-bar
       flat
       v-if="isTV || isFullscreen"
-      :color="theme.isDark ? '#121212' : 'grey lighten-5'"
+      :color="$vuetify.theme.dark ? '#121212' : 'grey lighten-5'"
     >
       <img
-        :src="require(`@shopworx/assets/logo/${shopworxLogo}.png`)"
+        :src="`/assets/logo/${logoName}.png`"
         contain
-        height="52"
+        :alt="altText"
+        :height="logoSize"
       />
       <v-toolbar-title
         :class="$vuetify.breakpoint.mdAndUp
           ? 'headline font-weight-medium ml-4'
           : 'title pl-0'"
       >
-        Maintenance dashboard
+        <portal-target name="dashboard-title"></portal-target>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <span class="headline font-weight-medium">
-        {{ now }} | {{ currentShift }}
-      </span>
+        <portal-target name="dashboard-footer"></portal-target>
     </v-app-bar>
   </div>
 </template>
@@ -98,7 +102,7 @@ export default {
     this.onResize();
   },
   computed: {
-    ...mapGetters('helper', ['isTV']),
+    ...mapGetters('helper', ['primaryLogo', 'primaryText', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapState('maintenanceDashboard', [
       'currentShift',
@@ -113,10 +117,16 @@ export default {
       'reportData6',
       'reportData7',
     ]),
-    shopworxLogo() {
+    logoName() {
       return this.$vuetify.theme.dark
-        ? 'shopworx-dark'
-        : 'shopworx-light';
+        ? `${this.primaryLogo.name}-dark`
+        : `${this.primaryLogo.name}-light`;
+    },
+    logoSize() {
+      return this.primaryLogo.size;
+    },
+    altText() {
+      return `${this.primaryLogo.name} logo`;
     },
   },
   methods: {
