@@ -526,6 +526,7 @@ export default ({
             part,
             date,
             hour: prod.hour,
+            machinename: machineName,
           });
           rejections = rejections.map((rej) => ({
             ...rej,
@@ -555,12 +556,13 @@ export default ({
       part,
       date,
       hour,
+      machinename,
     }) => {
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'rejection',
-          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26date==${date}%26%26hour==${hour}`,
+          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26machinename=="${encodeURIComponent(machinename)}"%26%26date==${date}%26%26hour==${hour}`,
         },
         { root: true },
       );

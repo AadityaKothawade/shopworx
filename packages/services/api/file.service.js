@@ -5,8 +5,8 @@ class FileService {
     this.request = ApiService;
   }
 
-  getFile(url) {
-    return this.request.get(`${url}`);
+  getFile(url, config) {
+    return this.request.get(`${url}`, config);
   }
 
   uploadFile(fileParam, formData) {

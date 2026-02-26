@@ -48,6 +48,7 @@ export default ({
     loading: false,
     currentTime: null,
     currentShift: null,
+    selectedCell: null,
     currentHour: null,
     displayHour: null,
     currentDate: null,
@@ -58,6 +59,7 @@ export default ({
     allFields: null,
     machineStatus: null,
     machines: [],
+    cells: [],
     devices: [],
     shifts: [],
     themes: [
@@ -79,12 +81,14 @@ export default ({
     setDisplayHour: set('displayHour'),
     setCurrentDate: set('currentDate'),
     setSelectedView: set('selectedView'),
+    setSelectedCell: set('selectedCell'),
     setSelectedDisplay: set('selectedDisplay'),
     setSelectedTheme: set('selectedTheme'),
     setAllFields: set('allFields'),
     setSelectedFields: set('selectedFields'),
     setDashboardType: set('dashboardType'),
     setMachines: set('machines'),
+    setMachineCell: set('cells'),
     setShifts: set('shifts'),
     setMachine: reactiveSetArray('machines'),
     setRows: set('rows'),
@@ -193,6 +197,7 @@ export default ({
         currentShift,
         currentHour,
         currentTime,
+        selectedCell,
       } = state;
       const { activeSite } = rootState.user;
       let payload = {};
@@ -201,6 +206,7 @@ export default ({
           siteid: activeSite,
           dateVal: currentDate,
           shiftVal: currentShift,
+          machinecell: selectedCell,
         };
       } else if (selectedView === 'hour') {
         payload = {
@@ -248,6 +254,14 @@ export default ({
           return machineStats;
         });
         commit('setMachines', sortArray(mappedMachines, 'machinename'));
+        const cells = [];
+        mappedMachines.forEach((ele) => {
+          const isThere = cells.includes(ele.machinecell);
+          if (!isThere) {
+            cells.push(ele.machinecell);
+          }
+        });
+        commit('setMachineCell', cells);
         const allMachines = sortArray(mappedMachines, 'machinename');
         if (allMachines && allMachines.length > 0) {
           const customFields = [];
@@ -315,6 +329,8 @@ export default ({
     },
   },
   getters: {
+    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
+
     totalMachines: ({ machines }) => machines.length,
 
     operatingMachines: ({ machines }) => machines
@@ -345,8 +361,6 @@ export default ({
       const day = date.substring(8, 6);
       return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
-
-    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
 
     screens: (
       { rows, cols },

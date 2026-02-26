@@ -21,6 +21,7 @@ export default ({
     roadmapDetailsList: [],
     selectedReworkRoadmap: {},
     parameterList: [],
+    reworkRoadmapMapper: [],
     assetId: 0,
   },
   mutations: {
@@ -43,6 +44,7 @@ export default ({
     setRoadmapDetailsList: set('roadmapDetailsList'),
     setSelectedReworkRoadmap: set('selectedReworkRoadmap'),
     setParametersList: set('parameterList'),
+    setReworkRoadMapMapper: set('reworkRoadmapMapper'),
     setAssetId: set('assetId'),
   },
   actions: {
@@ -143,6 +145,18 @@ export default ({
       commit('setReworkRoadMapDetails', list);
       return true;
     },
+    getReworkRoadmapMapper: async ({ dispatch, commit }, query) => {
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'reasonroadmapmapper',
+          query,
+        },
+        { root: true },
+      );
+      commit('setReworkRoadMapMapper', list);
+      return true;
+    },
     updateOverAllResult: async ({ dispatch }, payload) => {
       const created = await dispatch(
         'element/updateRecordById',
@@ -205,6 +219,20 @@ export default ({
         'element/postRecord',
         {
           elementName: 'partstatus',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    addRework: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'rework',
           payload,
         },
         { root: true },
@@ -397,6 +425,50 @@ export default ({
         { root: true },
       );
       return deleteBomdetail;
+    },
+    getElement: async ({ dispatch }, { elementname, query }) => {
+      const list = await dispatch(
+        'element/getRecords',
+        { elementName: elementname, query },
+        { root: true },
+      );
+      if (list) {
+        return list;
+      }
+      return [];
+    },
+    postElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postRecord',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    postBulkElement: async ({ dispatch }, { elementname, payload }) => {
+      const result = await dispatch(
+        'element/postBulkRecords',
+        { elementName: elementname, payload },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
+    },
+    deleteElement: async ({ dispatch }, { elementname, id }) => {
+      const result = await dispatch(
+        'element/deleteRecordById',
+        { elementName: elementname, id },
+        { root: true },
+      );
+      if (result) {
+        return true;
+      }
+      return false;
     },
   },
 });

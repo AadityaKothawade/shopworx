@@ -426,8 +426,8 @@ export default {
             linename: this.$route.params.linename,
             sublineid: this.$route.params.sublineid,
             sublinename: this.$route.params.sublinename,
-            assetid: this.assetId,
-            versionnumber: selectedRecipe[0].versionnumber,
+            assetid: 4,
+            versionnumber: selectedRecipe[0].versionnumber || 1,
           });
         } else {
           payload.push({
@@ -442,15 +442,15 @@ export default {
             linename: this.$route.params.linename,
             sublineid: this.$route.params.sublineid,
             sublinename: this.$route.params.sublinename,
-            assetid: this.assetId,
-            versionnumber: selectedRecipe[0].versionnumber,
+            assetid: 4,
+            versionnumber: selectedRecipe[0].versionnumber || 1,
           });
         }
       });
       const object = {
         list: payload,
         recipeid: this.$route.params.id,
-        versionnumber: selectedRecipe[0].versionnumber,
+        versionnumber: selectedRecipe[0].versionnumber || 1,
       };
       if (object && object.list && object.list.length) {
         const recipeDetailsCreated = await this.createRecipeDetails(object);

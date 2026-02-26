@@ -84,27 +84,26 @@
                   </v-col>
                 </v-row>
                 <v-row v-if="isInjectionMolding">
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="4" v-if="isShowColor">
                     <validation-provider
                       name="color"
-                      rules="required"
                       #default="{ errors }"
                     >
                       <v-autocomplete
                         clearable
                         filled
                         :label="$t('planning.color')"
-                        :items="partList"
+                        :items="colorList"
                         :error-messages="errors"
                         :disabled="saving"
-                        item-text="color"
-                        item-value="color"
+                        item-text="colorname"
+                        item-value="colorname"
                         v-model="selectedColor"
-                        :title="selectedColor ? selectedColor.color : ''"
+                        :title="selectedColor ? selectedColor.colorname : ''"
                       >
                         <template #item="{ item }">
                           <v-list-item-content>
-                            <v-list-item-title v-text="item.color"></v-list-item-title>
+                            <v-list-item-title v-text="item.colorname"></v-list-item-title>
                           </v-list-item-content>
                         </template>
                       </v-autocomplete>
@@ -451,6 +450,7 @@ export default {
       partMatrixList: [],
       familyParts: [],
       selectedFamilyParts: [],
+      colorList: [],
       plan: null,
       selectedColor: null,
       selectedMachine: null,
@@ -459,6 +459,8 @@ export default {
   },
   computed: {
     ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines']),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -502,7 +504,8 @@ export default {
       return this.savingAndExit || this.savingAndNew;
     },
     partList() {
-      return sortArray(this.parts, 'partname');
+      const sortedData = sortArray(this.parts, 'partname');
+      return sortedData;
     },
     machineList() {
       let list = [...this.partMatrixList];
@@ -555,6 +558,14 @@ export default {
       }
       return 0;
     },
+    isShowColor() {
+      let isColor = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
+    },
   },
   created() {
     this.initPlan();
@@ -565,11 +576,12 @@ export default {
       'fetchPartMatrix',
       'isFamilyMold',
       'getFamilyParts',
+      'getColors',
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
     ]),
-    initPlan() {
+    async initPlan() {
       this.plan = {
         assetid: 0,
         partname: '',
@@ -588,6 +600,8 @@ export default {
         status: 'notStarted',
         remark: '',
       };
+      const colorData = await this.getColors();
+      this.colorList = colorData;
     },
     clear() {
       this.initPlan();
@@ -607,6 +621,9 @@ export default {
       if (this.selectedPart) {
         this.fetchingMatrix = true;
         this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
+        if (!this.isShowColor) {
+          this.selectedColor = this.selectedPart.color;
+        }
         this.fetchingMatrix = false;
       }
     },
@@ -624,6 +641,7 @@ export default {
           machinename,
           partname,
         } = this.selectedMatrix;
+        this.plan.cell = this.machines.find((e) => e.machinename === machinename).machinecell;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
         this.plan.machinename = machinename;
