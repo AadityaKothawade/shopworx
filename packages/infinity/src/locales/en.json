@@ -196,7 +196,15 @@
     "solutionname": "Checklist name",
     "maintenancecount": "Production count",
     "maintenancecron": "Repeat rule",
-    "taskname": "Task name"
+    "taskname": "Task name",
+    "netweight": "Net Weight",
+    "manpowercost": "Man Power Cost",
+    "manufacturingcost": "Manufacturing Cost",
+    "standardinjectiontime": "Standard Injection Time",
+    "standardcycletime": "Standard Cycle Time",
+    "cycletimetoleranceplus": "Cycletime Tolerance Plus",
+    "cycletimetoleranceminus": "Cycletime Tolerance Minus",
+    "cavity": "Cavity"
   },
   "snackbar": {
     "close": "Close",
@@ -355,6 +363,8 @@
     "ngCodeConfiguration": "NG-Codes",
     "reworkOperation": "Rework",
     "packagingManagement": "Packaging",
+    "packagingManagementEb08": "Packaging",
+    "partstatusManagement": "Part Status",
     "productionProcess": "Production Process",
     "formBuilder": "Form Builder",
     "eLogbook": "e-logbook",
@@ -383,6 +393,7 @@
     "rework": "Rework",
     "productionPlanningCamso": "Production Planning",
     "manpowerLog": "Manpower Log",
+    "partstatusManagement": "Part Status",
     "assemblyPlanning": "Assembly Planning",
     "assemblyPlanningDover": "Planning Module",
     "assemblyPlanningTaco": "Assembly Planning Taco",
@@ -392,6 +403,8 @@
     "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
     "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
+    "sales": "Sales",
+    "planning": "Planning",
     "productionPlanningVista": "Production Planning",
     "tacoQualityDashboard": "Quality Dashboard",
     "tacoProductionDashboard": "Production Dashboard",
@@ -427,7 +440,11 @@
     "etchingMachine": "Etching Machine",
     "productionStore": "Production Store",
     "productionDelux": "Production",
-    "assemblyPlanInput": "Assembly Plan"
+    "assemblyPlanInput": "Assembly Plan",
+    "cylinderBlockDashboard": "Cylinder Block Dashboard",
+    "bottleneckMachineDashboard": "Bottleneck Dashboard",
+    "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
+    "kpiDashboard": "Home"
   },
   "account": {
     "account": "Account",

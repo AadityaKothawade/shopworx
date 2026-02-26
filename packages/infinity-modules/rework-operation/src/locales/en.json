@@ -6,6 +6,7 @@
     "changeover": "Changeover"
   },
   "displayTags": {
+    "batchreowrk": "Batch Rework",
     "reworkList": "Rework List",
     "reworkDetails": "Rework Details",
       "mainid": "Main Id",
@@ -21,6 +22,7 @@
       "confirmrework" : "Confirm Rework",
       "confirmok": "Confirm Ok",
       "confirmng": "Confirm Ng",
+      "barcodescrap": "Barcode Scrap",
       "cancel": "Cancel",
       "save": "Save"
     }
@@ -32,6 +34,7 @@
     "SELECT_RECIPE_FIRST": "Please select the Recipe first.",
     "MAINID_EMPTY": "Please Enter MainId First.",
     "MAINID_NOT_PRESENT": "MainId doesn't Exists.",
+    "MAINID_NOT_PRESENT_IN_REWORK": "MainId doesn't exists in reworklist",
     "EITHER_DATE_EMPTY": "Either one of {from Date} OR {to Date} is empty!",
     "SELECT_DATE": "Please Select Date.",
     "NO_SUMMARY": "No NG-Code found for this Mainid!",
@@ -75,10 +78,50 @@
   "Comfirm Rework":	"Comfirm Rework",
   "Comfirm OK":	"Comfirm OK",
   "Comfirm NG":	"Comfirm NG",
+  "Comfirm Scrap":	"Comfirm Scrap",
   "Rework Roadmap": "Rework Roadmap",
   "Scraped": "Scraped",
   "Reworked": "Reworked",
   "Set Bind":	"Set Bind",
   "Bind": "Bind",
-  "Unbind": "Unbind"
+  "Unbind": "Unbind",
+  "batchreowrk": {
+    "batchreowrk": "Batch Rework",
+    "roadmaplist": "Roadmap List",
+    "orderplist": "Order List",
+    "descriptions": "Descriptions",
+    "resetbtn": "Reset",
+    "confirmbtn": "Confirm",
+    "importbtn": "Import",
+    "deletebtn": "Delete",
+    "exportsamplebtn": "Export Sample File",
+    "confirmreworkbtn": "Confirm Rework",
+    "confirmalert": "Do you confirm to rework?",
+    "deletealert": "Do you confirm to delete record(s)?",
+    "successalert": "Action Successfully!",
+    "failedalert": "Action Failed!",
+    "mainidemptyalert": "Main Id is not exist!",
+    "mainidrepeatalert": "Main Id is already exist!",
+    "importemptyalert": "Data imported can not be empty!",
+    "importformatalert": "Error in data imported!",
+    "importrepeatalert": "There are repeated records in data imported!",
+    "importsuccessalert": "Imported Successfully",
+    "norunningorderalert": "No Running Order!",
+    "table": {
+      "roadmap": {
+        "name": "Roadmap Name",
+        "roadmaptype": "Roadmap Type",
+        "reworkdescription": "Rework Description"
+      },
+      "order": {
+        "ordername": "Order Name",
+        "customername": "Customer Name",
+        "productname": "Product Name",
+        "orderstatus": "Order Status"
+      },
+      "ngcode": "NG Code",
+      "ngdescription": "NG Description",
+      "action": "Action"
+    }
+  }
 }

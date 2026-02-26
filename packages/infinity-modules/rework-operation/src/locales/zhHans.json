@@ -6,6 +6,7 @@
     "changeover": "Changeover"
   },
   "displayTags": {
+    "batchreowrk": "批次返工",
     "reworkList": "返工列表",
     "reworkDetails": "返工详情",
       "mainid": "Main Id",
@@ -20,7 +21,8 @@
       "btnSearch" : "搜索",
       "confirmrework" : "确认返工",
       "confirmok": "确认OK",
-      "confirmng": "条码报废",
+      "confirmng": "确认NG",
+      "barcodescrap": "条码报废",
       "cancel": "Cancel",
       "save": "Save"
     }
@@ -74,11 +76,51 @@
   "Set Quality":	"设置状态",
   "Comfirm Rework":	"确认返工",
   "Comfirm OK":	"确认OK",
-  "Comfirm NG":	"条码报废",
+  "Comfirm NG":	"确认NG",
+  "Comfirm Scrap":	"条码报废",
   "Rework Roadmap": "返工路线图",
   "Scraped": "已报废",
   "Reworked": "再使用",
   "Set Bind":	"设置绑定",
   "Bind": "绑定",
-  "Unbind": "解绑"
+  "Unbind": "解绑",
+  "batchreowrk": {
+    "batchreowrk": "批次返工",
+    "roadmaplist": "路线列表",
+    "orderlist": "订单列表",
+    "descriptions": "描述",
+    "resetbtn": "重置",
+    "confirmbtn": "确认",
+    "importbtn": "导入",
+    "deletebtn": "删除",
+    "exportsamplebtn": "导出参照文件",
+    "confirmreworkbtn": "确认返工",
+    "confirmalert": "是否确认返工?",
+    "deletealert": "是否确认删除?",
+    "successalert": "操作成功!",
+    "failedalert": "操作失败!",
+    "mainidemptyalert": "Main Id不存在!",
+    "mainidrepeatalert": "Main Id记录已经存在!",
+    "importemptyalert": "上传记录不可以为空!",
+    "importformatalert": "上传内容格式不正确!",
+    "importrepeatalert": "上传内容不可以存在重复记录!",
+    "importsuccessalert": "上传成功!",
+    "norunningorderalert": "没有正在运行订单!",
+    "table": {
+      "roadmap": {
+        "name": "路线名称",
+        "roadmaptype": "路线类型",
+        "reworkdescription": "返工描述"
+      },
+      "order": {
+        "ordername": "订单名称",
+        "customername": "客户名称",
+        "productname": "产品名称",
+        "orderstatus": "订单状态"
+      },
+      "ngcode": "NG 代码",
+      "ngdescription": "NG 描述",
+      "action": "操作"
+    }
+  }
 }

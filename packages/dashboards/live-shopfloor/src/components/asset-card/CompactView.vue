@@ -28,7 +28,7 @@
                     font-weight-regular ${color}--text text--lighten-4`"
                     style="max-width: 56vw"
                   >
-                    {{ prod.partname }}
+                    {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
                   </div>
                   <div>
                     <span

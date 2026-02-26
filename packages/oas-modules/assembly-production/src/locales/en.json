@@ -23,6 +23,7 @@
     "stopPlan": "Stop Plan",
     "produced": "Produced",
     "noBom": "No BOM found for selected station and part!",
+    "test": "Data is in observation.Resolve and then proceed",
     "success": {
       "recordCreated": "Records created successfully.",
       "recordUpdated": "Records updated successfully.",
@@ -32,6 +33,7 @@
       "recordCreationError": "Error while creating records.",
       "recordUpdationError": "Error while updating records.",
       "alreadyProduced": "Data already entered.",
+      "observationError": "Data is in observation.Resolve and then proceed",
       "recordDeletionError": "Error while deleting record.",
       "timeError": "Total loss time should not be greater than 24 hours."
     }

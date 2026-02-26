@@ -84,7 +84,7 @@
                   </v-col>
                 </v-row>
                 <v-row v-if="isInjectionMolding">
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" sm="4" v-if="isShowColor">
                     <validation-provider
                       name="color"
                       rules="required"
@@ -94,17 +94,17 @@
                         clearable
                         filled
                         :label="$t('planning.color')"
-                        :items="partList"
+                        :items="colorList"
                         :error-messages="errors"
                         :disabled="saving"
-                        item-text="color"
-                        item-value="color"
+                        item-text="colorname"
+                        item-value="colorname"
                         v-model="selectedColor"
-                        :title="selectedColor ? selectedColor.color : ''"
+                        :title="selectedColor ? selectedColor.colorname : ''"
                       >
                         <template #item="{ item }">
                           <v-list-item-content>
-                            <v-list-item-title v-text="item.color"></v-list-item-title>
+                            <v-list-item-title v-text="item.colorname"></v-list-item-title>
                           </v-list-item-content>
                         </template>
                       </v-autocomplete>
@@ -439,6 +439,7 @@ export default {
       partMatrixList: [],
       familyParts: [],
       selectedFamilyParts: [],
+      colorList: [],
       plan: null,
       selectedColor: null,
       selectedMachine: null,
@@ -452,6 +453,8 @@ export default {
       'selectedPlan',
       'machines',
     ]),
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     isInjectionMolding() {
@@ -545,9 +548,19 @@ export default {
       }
       return 0;
     },
+    isShowColor() {
+      let isColor = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found && found.isShowColor) {
+        isColor = true;
+      }
+      return isColor;
+    },
   },
-  created() {
+  async created() {
     this.clear();
+    const colorData = await this.getColors();
+    this.colorList = colorData;
     this.setPlan();
   },
   methods: {
@@ -559,6 +572,7 @@ export default {
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
+      'getColors',
     ]),
     initPlan() {
       this.plan = {
@@ -584,9 +598,9 @@ export default {
       const [plan, ...family] = this.selectedPlan;
       this.selectedPart = this.partList
         .find((p) => p.partname === plan.partname);
-      this.selectedColor = this.partList
-        .find((p) => p.color === plan.color);
-      this.selectedColor = this.selectedColor.color;
+      // this.selectedColor = this.partList
+      //   .find((p) => p.color === plan.color);
+      this.selectedColor = plan.color;
       this.fetchingMatrix = true;
       this.partMatrixList = await this.fetchPartMatrix(this.selectedPart);
       this.fetchingMatrix = false;
