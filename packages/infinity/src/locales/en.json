@@ -403,6 +403,8 @@
     "doverPlantMetricsDashboard": "Plant Metrics Dashboard",
     "doverProductivityMetricsDashboard": "Productivity Metrics Dashboard",
     "assemblyDashboard": "Assembly Dashboard",
+    "sales": "Sales",
+    "planning": "Planning",
     "productionPlanningVista": "Production Planning",
     "tacoQualityDashboard": "Quality Dashboard",
     "tacoProductionDashboard": "Production Dashboard",

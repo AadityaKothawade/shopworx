@@ -1,0 +1,95 @@
+{
+	"sales": {
+		"elementName": "sales",
+		"fields": [
+			{
+				"lable": "PO No.",
+				"key": "ponumber",
+				"inputtype": "text",
+				"required": true,
+				"cols": 4
+			}, {
+				"lable": "PO Date",
+				"key": "podate",
+				"inputtype": "date",
+				"required": true,
+				"cols": 4
+			}, {
+			"lable": "FG Code",
+			"key": "fgcode",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Contract No.",
+			"key": "contractno",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Contract Date",
+			"key": "contractdate",
+			"inputtype": "date",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Business Category",
+			"key": "businesscategory",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Customer Name",
+			"key": "customername",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Location",
+			"key": "location",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Product",
+			"key": "product",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Model",
+			"key": "model",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Operation",
+			"key": "operation",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Call Up No.",
+			"key": "callupno",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Invoice No.",
+			"key": "invoiceno",
+			"inputtype": "text",
+			"required": true,
+			"cols": 4
+		}, {
+			"lable": "Invoice Date",
+			"key": "invoicedate",
+			"inputtype": "date",
+			"required": true,
+			"cols": 4
+		}]
+	},
+	"planning": {
+		"elementName": "sales",
+		"fields": [{}]
+	}
+}

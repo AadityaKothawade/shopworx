@@ -1,0 +1,38 @@
+{
+  "$vuetify": {
+    "dataIterator": {
+      "rowsPerPageText": "每页记录数：",
+      "rowsPerPageAll": "全部",
+      "pageText": "{0}-{1} 共 {2} 条",
+      "noResultsText": "没有找到匹配记录",
+      "nextPage": "下一页",
+      "prevPage": "上一页"
+    },
+    "dataTable": {
+      "rowsPerPageText": "每页行数："
+    },
+    "noDataText": "无可用数据",
+    "carousel": {
+      "prev": "以前的视觉",
+      "next": "下一个视觉"
+    }
+  },
+  "labels": {
+    "selectLang": "选择语言",
+    "english": "英语",
+    "chinese": "中文"
+  },
+  "home": {
+    "title": "家",
+    "msg": "欢迎来到ShopWorx"
+  },
+  "about": {
+    "title": "关于",
+    "msg": "这是一个关于页面"
+  },
+  "successText": "成功更新",
+  "invalidText": "文件名无效 - 检查文件名不应包含特殊字符",
+  "invalidSize": "无效大小 - 最大限制为7Mb",
+  "headerMsg": "在这里浏览或删除文件！",
+  "bodyMsg": "接受Type = PDF，PNG，MP4 Limit  -  7Mb"
+}

@@ -51,6 +51,8 @@ import TraceabilityReport from '@shopworx/traceability-report';
 import TraceabilityTaco from '@shopworx/traceability-taco';
 import Alerts from '@shopworx/alerts';
 import Machine from '@shopworx/machine';
+import Sales from '@shopworx/sales';
+import Planning from '@shopworx/planning';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -304,6 +306,18 @@ Vue.use(AssemblyPlanningTaco, {
 });
 
 Vue.use(FileManager, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Sales, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Planning, {
   router,
   store,
   i18n,
