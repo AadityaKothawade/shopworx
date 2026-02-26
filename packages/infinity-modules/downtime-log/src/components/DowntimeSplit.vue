@@ -318,15 +318,46 @@ export default {
           message: 'INVALID_DOWNTIME_SPLIT',
         });
       } else {
-        const { year, month, day } = this.downtime;
+        const { downtimestart } = this.downtime;
+        const day = new Date(downtimestart).getDate();
+        const month = new Date(downtimestart).getMonth();
+        const year = new Date(downtimestart).getFullYear();
         const downtimeCopy = { ...this.downtime };
         // eslint-disable-next-line
         delete downtimeCopy._id;
+        delete downtimeCopy.elementName;
+        delete downtimeCopy.siteId;
+        delete downtimeCopy.year;
+        delete downtimeCopy.month;
+        delete downtimeCopy.week;
+        delete downtimeCopy.day;
+        delete downtimeCopy.hour;
+        delete downtimeCopy.shiftName;
+        delete downtimeCopy.isBreak;
+        delete downtimeCopy.breakName;
+        delete downtimeCopy.isHoliday;
+        delete downtimeCopy.holidayName;
+        delete downtimeCopy.shiftHour;
+        delete downtimeCopy.date;
+        delete downtimeCopy.displayHour;
+        delete downtimeCopy.hourlyBreakTime;
+        delete downtimeCopy.hourlyAvailableTime;
+        delete downtimeCopy.shiftBreakTime;
+        delete downtimeCopy.shiftAvailableTime;
+        delete downtimeCopy.elementId;
+        delete downtimeCopy.customerId;
+        delete downtimeCopy.userId;
+        delete downtimeCopy.createdTimestamp;
+        delete downtimeCopy.modifiedtimestamp;
         await Promise.all([this.downtimes.forEach((dt) => {
           const [sHrs, sMins, sSecs] = dt.downtimestart.split(':');
           const [eHrs, eMins, eSecs] = dt.downtimeend.split(':');
-          const start = new Date(year, (month - 1), day, sHrs || 24, sMins, sSecs || 0).getTime();
-          const end = new Date(year, (month - 1), day, eHrs || 24, eMins, eSecs || 0).getTime();
+          let start = new Date(year, month, day, sHrs || 24, sMins, sSecs || 0).getTime();
+          let end = new Date(year, month, day, eHrs || 24, eMins, eSecs || 0).getTime();
+          if (start < (downtimestart - 1000)) {
+            start += 86400000;
+            end += 86400000;
+          }
           const {
             reasonname,
             reasoncode,
@@ -345,7 +376,7 @@ export default {
             downtimeinms: durationinms,
             downtimeduration: (durationinms) / 1000,
             timestamp: start,
-            timeType: 'BUSINESS_TIME',
+            // timeType: 'BUSINESS_TIME',
           };
           this.postRecord({
             elementName: 'downtime',

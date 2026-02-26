@@ -87,15 +87,15 @@
         <template v-slot:item.targetcount="{ item }">
           <span :class="orderC(item.orderstatus)">{{ item.targetcount }}</span>
         </template>
-        <template v-slot:item.actualcount="{ item }">
+        <!-- <template v-slot:item.actualcount="{ item }">
           <span :class="orderC(item.orderstatus)">{{ item.actualcount }}</span>
-        </template>
+        </template> -->
         <template v-slot:item.okcount="{ item }">
           <span :class="orderC(item.orderstatus)">{{ item.okcount }}</span>
         </template>
-        <template v-slot:item.ngcount="{ item }">
+        <!-- <template v-slot:item.ngcount="{ item }">
           <span :class="orderC(item.orderstatus)">{{ item.ngcount }}</span>
-        </template>
+        </template> -->
         <template v-slot:item.customername="{ item }">
           <span :class="orderC(item.orderstatus)">{{ item.customername }}</span>
         </template>
@@ -213,9 +213,9 @@ export default {
         { text: this.$t('Order Start Time'), value: 'scheduledstart' },
         { text: this.$t('Order Exp End Time'), value: 'orderexpendtime' },
         { text: this.$t('Target Count'), value: 'targetcount' },
-        { text: this.$t('Actual Count'), value: 'actualcount' },
+        // { text: this.$t('Actual Count'), value: 'actualcount' },
         { text: this.$t('OK Count'), value: 'okcount' },
-        { text: this.$t('NG Count'), value: 'ngcount' },
+        // { text: this.$t('NG Count'), value: 'ngcount' },
       ],
     };
   },

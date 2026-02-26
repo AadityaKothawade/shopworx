@@ -36,7 +36,7 @@
 </template>
 
 <script>
-import { mapMutations } from 'vuex';
+import { mapMutations, mapActions } from 'vuex';
 import RoadmapList from './RoadmapList.vue';
 import RoadmapFilter from '../components/RoadmapFilter.vue';
 
@@ -49,6 +49,7 @@ export default {
   async created() {
     const view = localStorage.getItem('planView');
     this.roapmapView = view ? JSON.parse(view) : 0;
+    await this.getAssets();
     this.setExtendedHeader(true);
   },
   data() {
@@ -58,6 +59,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setExtendedHeader']),
+    ...mapActions('roadmapManagement', ['getAssets']),
   },
 };
 </script>

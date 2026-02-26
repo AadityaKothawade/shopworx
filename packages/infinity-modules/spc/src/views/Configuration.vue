@@ -46,6 +46,7 @@
           </div>
         </div>
         <v-data-table v-model="parameterSelected" :headers="headers" item-key="_id" :items="spcconfigurationList" :options="{ itemsPerPage: 10 }" show-select>
+          <!-- eslint-disable-next-line -->
           <template v-slot:item.ucl="props">
             <v-edit-dialog :return-value.sync="props.item.ucl" @save="saveTableParameter(props.item, 'ucl')">
               {{ props.item.ucl }}
@@ -57,6 +58,7 @@
               </template>
             </v-edit-dialog>
           </template>
+          <!-- eslint-disable-next-line -->
           <template v-slot:item.lcl="props">
             <v-edit-dialog :return-value.sync="props.item.lcl" @save="saveTableParameter(props.item, 'lcl')">
               {{ props.item.lcl }}
@@ -230,6 +232,7 @@ export default {
       const payload = {};
       payload[type] = value;
       this.saving = true;
+      // eslint-disable-next-line
       const updateResult = await this.updateSpcconfiguration({ id: parameterItem._id, payload });
       this.saving = false;
       if (updateResult) {
@@ -242,7 +245,7 @@ export default {
       await this.getSpcconfigurationListRecords(this.getQuery());
     },
     async handleDeleteParameter() {
-      // eslint-disable-next-line max-len
+      // eslint-disable-next-line
       const results = await Promise.all(this.parameterSelected.map((parameter) => this.deleteSpcconfiguration(parameter._id)));
       if (results.every((bool) => bool === true)) {
         this.saving = true;

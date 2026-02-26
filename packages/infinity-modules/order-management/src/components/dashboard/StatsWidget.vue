@@ -2,7 +2,7 @@
   <v-card outlined>
     <v-card-text class="pa-0">
       <v-row no-gutters>
-        <v-col cols="6" class="my-auto text-center">
+        <v-col cols="4" class="my-auto text-center">
           <v-icon
             x-large
             v-text="icon"
@@ -10,11 +10,11 @@
           ></v-icon>
         </v-col>
         <v-col
-          cols="6"
+          cols="8"
           :class="`text-right ${color} pr-2`"
         >
           <div
-            class="title font-weight-medium"
+            class="subtitle-1 font-weight-bold"
             v-text="title"
           ></div>
           <div

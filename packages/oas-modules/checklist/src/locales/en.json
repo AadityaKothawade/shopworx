@@ -1,0 +1,21 @@
+{
+  "checklist": {
+    "productCode": "Product Code",
+    "search": "Search",
+    "reset": "Reset",
+    "model": "Model",
+    "createdAt": "Created At",
+    "saveChecklist": "Save Checklist",
+    "value": "Value",
+    "parameter": "Parameter",
+    "standards": "Standards",
+    "acceptanceCriteria": "Acceptance Criteria",
+    "noChecklist": "No Checklist found for selected station!",
+    "machine": "Machine Name",
+    "shift": "Shift",
+    "type": "Type",
+    "error": {
+      "productNotFound": "Product not found."
+    }
+  }
+}

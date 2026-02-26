@@ -165,6 +165,11 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('maintenanceTask', [
       'createTask',
+      'fetchNewlyAddedTask',
+      'fetchMachineOperators',
+      'fetchSolutionDetails',
+      'createTaskDetails',
+      'createTaskOperators',
     ]),
     initTask() {
       this.task = {
@@ -191,11 +196,18 @@ export default {
     onMachineSelection(machineId) {
       if (machineId) {
         const machine = this.machineList.find((m) => m.id === machineId);
-        const { name, machinecode, assetid } = machine;
+        const {
+          id,
+          name,
+          machinecode,
+          assetid,
+        } = machine;
+        this.task.machineid = id;
         this.task.machinename = name;
         this.task.machinecode = machinecode;
         this.task.assetid = assetid;
       } else {
+        this.task.machineid = '';
         this.task.machinename = '';
         this.task.machinecode = '';
         this.task.assetid = 0;
@@ -204,10 +216,12 @@ export default {
     onSolutionSelection(solutionId) {
       if (solutionId) {
         const solution = this.solutionList.find((m) => m.id === solutionId);
-        const { name, type } = solution;
+        const { id, name, type } = solution;
+        this.task.solutionid = id;
         this.task.solutionname = name;
         this.task.solutiontype = type;
       } else {
+        this.task.solutionid = '';
         this.task.solutionname = '';
         this.task.solutiontype = '';
       }
@@ -228,11 +242,58 @@ export default {
       };
       const created = await this.createTask(payload);
       if (created) {
-        this.setAlert({
-          show: true,
-          type: 'success',
-          message: 'TASK_CREATED',
-        });
+        const task = await this.fetchNewlyAddedTask();
+        if (task && task.length) {
+          const solutionDetails = await this.fetchSolutionDetails(this.task.solutionid);
+          const operators = await this.fetchMachineOperators(this.task.machineid);
+          const taskDetailsPayload = solutionDetails.map((s) => ({
+            taskid: task[0].id,
+            solutionid: s.solutionid,
+            solutionname: s.solutionname,
+            solutiondetailname: s.name,
+            description: s.description,
+            group: s.group,
+            islimited: s.islimited,
+            lower: s.lower,
+            upper: s.upper,
+            type: s.type,
+            image: s.image,
+            result: '',
+            value: '',
+            assetid: 0,
+          }));
+          const taskOperatorsPayload = operators.map((o) => ({
+            taskid: task[0].id,
+            planid: 'plan-0',
+            planname: this.task.planname,
+            operatorid: o.operatorid,
+            operatorname: o.operatorname,
+            assetid: 0,
+          }));
+          const success = await Promise.all([
+            this.createTaskDetails(taskDetailsPayload),
+            this.createTaskOperators(taskOperatorsPayload),
+          ]);
+          if (success && success.every((s) => s)) {
+            this.setAlert({
+              show: true,
+              type: 'success',
+              message: 'TASK_CREATED',
+            });
+          } else {
+            this.setAlert({
+              show: true,
+              type: 'error',
+              message: 'ERROR_CREATING_TASK',
+            });
+          }
+        } else {
+          this.setAlert({
+            show: true,
+            type: 'error',
+            message: 'ERROR_CREATING_TASK',
+          });
+        }
       } else {
         this.setAlert({
           show: true,

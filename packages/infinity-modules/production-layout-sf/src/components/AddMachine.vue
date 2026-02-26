@@ -63,13 +63,13 @@
                 v-model="newMachine.description"
               ></v-text-field>
               <v-text-field
-                label="Expected OEE %"
+                label="Expected OEE (%)"
                 type="number"
                 hint="For example, 42"
                 v-model="newMachine.expectedoee"
               ></v-text-field>
               <v-text-field
-                label="Expected CT Sec"
+                label="Expected Cycletime (sec)"
                 type="number"
                 hint="For example, 45"
                 v-model="newMachine.expectedcycletime"
@@ -117,7 +117,7 @@
                 dense
               ></v-text-field>
               <v-text-field
-                label="Life time"
+                label="Lifetime"
                 type="text"
                 v-model="newMachine.lifetime"
                 hint="For example, 4"

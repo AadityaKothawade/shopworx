@@ -1,7 +1,7 @@
 <template>
   <auth-layout
     :title="$t('login.title')"
-    :subTitle="$t('login.subTitle')"
+    :subTitle="$t('login.subTitle', { text: primaryText })"
     :illustration="loginIllustration"
   >
     <v-fade-transition mode="out-in">
@@ -38,6 +38,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('helper', ['primaryText']),
     ...mapGetters('user', ['isAccountUpdated', 'isPasswordUpdated', 'isOnboardingComplete']),
     loginIllustration() {
       return this.$vuetify.theme.dark

@@ -33,7 +33,7 @@
         <overdue-plans />
       </v-col>
     </v-row>
-    <v-row justify="left">
+    <v-row justify="center">
       <v-col cols="12" md="6" xl="5">
         <not-started-plans />
       </v-col>

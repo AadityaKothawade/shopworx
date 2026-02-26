@@ -17,6 +17,10 @@ class UserService {
     return this.request.put('/server/users', payload);
   }
 
+  addUser(payload){
+    return this.request.post('/server/users/add', payload);
+  }
+
   activateUser(id) {
     return this.request.get(`/server/users/activate/${id}`);
   }
@@ -47,6 +51,10 @@ class UserService {
 
   createRole(payload) {
     return this.request.post('/server/role', payload);
+  }
+
+  createWebAppAccess(payload) {
+    return this.request.post('/server/webappaccess', payload);
   }
 
   updateRole(payload) {
@@ -111,6 +119,10 @@ class UserService {
 
   createInsightCategoryAccess(payload) {
     return this.request.post('/server/insightcategoryaccess', payload);
+  }
+
+  createkafkaBinding(payload) {
+    return this.request.post('/server/kafkabinding', payload);
   }
 }
 

@@ -1,7 +1,15 @@
 <template>
-  <a @click="goToPlan" class="text-decoration-underline">
-    {{ planid }}
-  </a>
+  <div>
+    <a @click="goToPlan" class="text-decoration-underline">
+      {{ planid }}
+    </a>
+    <span
+      v-if="trial"
+      class="ml-1"
+    >
+      (Trial plan)
+    </span>
+  </div>
 </template>
 
 <script>
@@ -11,6 +19,10 @@ export default {
     planid: {
       type: String,
       required: true,
+    },
+    trial: {
+      type: Boolean,
+      default: false,
     },
   },
   methods: {

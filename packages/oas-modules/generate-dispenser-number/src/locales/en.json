@@ -1,0 +1,10 @@
+{
+  "generateDispenserNumber": {
+    "title": "Generate Dispenser Number",
+    "dispenserNumber": "Dispenser Number",
+    "clickToRefresh": "Click to refresh",
+    "generateCode": "Generate Code",
+    "reset": "Reset",
+    "print": "Print"
+  }
+}

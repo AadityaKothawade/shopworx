@@ -170,7 +170,6 @@ export default {
     // ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionProcess', ['getPartStatus', 'getSubstationList', 'getCheckin', 'getCheckout', 'getNgConfig']),
     async handleChangeSubstation(id) {
-      console.log(id, 'id');
       localStorage.setItem('substationid', id);
       if (id === 'OP80-1') {
         this.initSoket('update_checkin');
@@ -185,7 +184,6 @@ export default {
         console.log('socket connected successfully');
       });
       socket.on(socketelement, async (data) => {
-        console.log(data, 'data');
         const {
           substationlistall,
           recordlist,
@@ -199,7 +197,6 @@ export default {
           this.stationinfolist = [];
           const partStatuslist = await this.getPartStatus(`?query=mainid=="${data.mainid}"`);
           const checkinlist = await this.getCheckin(`?query=substationname=="${substationid}"%26%26mainid=="${data.mainid}"`);
-          console.log(checkinlist, 'checkinlist');
           const { createdTimestamp } = checkinlist[0];
           if (partStatuslist.length > 0) {
             const [currentpartstatus] = partStatuslist;
@@ -236,7 +233,6 @@ export default {
               this.stationinfolist = stationinfolist;
               this.ngstation = currentpartstatus.substationname;
               const checkoutlist = await this.getCheckout(`?query=substationname=="${substationlistall[currentkey].name}"%26%26mainid=="${data.mainid}"`);
-              console.log(checkoutlist, 'checkoutlist');
               if (checkoutlist.length > 0) {
                 const ngcode = checkoutlist[0].checkoutngcode;
                 const ngConfigList = await this.getNgConfig();

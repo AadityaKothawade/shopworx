@@ -1,0 +1,13 @@
+{
+    "inventoryKeys": {
+      "lastRefreshed": "最后刷新在：",
+      "title": "维护任务",
+      "loadingTitle": "计划您的工作并工作您的计划。",
+      "loadingSubtitle": "加载应用配置",
+      "fetching": "获取维护任务......",
+      "fetchingError": "获取维护任务时出错",
+      "retry": "重试",
+      "taskNotFound": "任务{id}找不到",
+      "noRecords": "没有选定过滤器的维护任务"
+    }
+  }

@@ -67,7 +67,7 @@
                 <v-col cols="12" sm="4">
                   <validation-provider
                     name="reworkQuantity"
-                    :rules="`required|numeric|min_value:1|max_value:${production.accepted}`"
+                    :rules="`required|numeric|min_value:0|max_value:${production.accepted}`"
                     #default="{ errors }"
                   >
                     <v-text-field
@@ -239,12 +239,14 @@ export default {
     async addNewRework() {
       this.saving = true;
       const { qty, reason, remark } = this.newRework;
-      const { assetid } = this.machines
+      const { assetid, linename } = this.machines
         .find((mac) => mac.machinename === this.production.machinename);
       const payload = {
         assetid,
+        linename,
         planid: this.production.planid,
         partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
         machinename: this.production.machinename,
         reworkquantity: parseInt(qty, 10),
         remark,

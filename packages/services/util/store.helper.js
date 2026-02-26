@@ -8,5 +8,7 @@ export const reactiveSetArray = (property) => (state, { index, payload }) => (Vu
 
 export const reactiveRemoveArray = (property) => (state, { index }) => (Vue.delete(state[property], index));
 
+export const reactiveResetArray = (property) => (state) => (state[property].splice(0));
+
 export const toggle = (property) => (state) => (state[property] = !state[property]);
 

@@ -1,6 +1,6 @@
 const routes = [
   {
-    path: 'process',
+    path: 'process-dashboard',
     component: () => import(/* webpackChunkName: "process-dashboard" */ './views/Index.vue'),
     meta: {
       permissionRequired: true,
@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'processDashboard',
-        component: () => import(/* webpackChunkName: "process-dashboard" */ './views/ShopfloorView.vue'),
+        component: () => import(/* webpackChunkName: "process-dashboard" */ './views/ProcessDashboard.vue'),
       },
     ],
   },

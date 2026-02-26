@@ -16,12 +16,23 @@ import './plugins/portal';
 
 import './modules';
 
-Vue.config.productionTip = false;
+fetch(`/infinity/assets/config.json?t=${new Date().getTime()}`).then((res) => {
+// fetch(`/assets/config.json?t=${new Date().getTime()}`).then((res) => {
+  res.json().then((d) => {
+    const {
+      icons,
+      theme,
+      ...config
+    } = d;
+    store.commit('helper/setAppConfig', config);
+    new Vue({
+      router,
+      store,
+      vuetify: vuetify(icons, theme),
+      i18n,
+      render: (h) => h(App),
+    }).$mount('#app');
+  });
+});
 
-new Vue({
-  router,
-  store,
-  vuetify,
-  i18n,
-  render: (h) => h(App),
-}).$mount('#app');
+Vue.config.productionTip = false;

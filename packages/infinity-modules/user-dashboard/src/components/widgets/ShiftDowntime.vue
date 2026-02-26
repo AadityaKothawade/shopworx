@@ -79,7 +79,7 @@ export default {
   data() {
     return {
       headers: [
-        { text: this.$t('machine'), value: 'machinename' },
+        { text: this.$t('machinename'), value: 'machinename' },
         { text: this.$t('downtimeStart'), value: 'downtimestart' },
         { text: this.$t('downtimeEnd'), value: 'downtimeend' },
         {

@@ -21,6 +21,8 @@ export default ({
     roadmapDetailsList: [],
     selectedReworkRoadmap: {},
     parameterList: [],
+    reworkRoadmapMapper: [],
+    assetId: 0,
   },
   mutations: {
     toggleFilter: toggle('filter'),
@@ -42,8 +44,18 @@ export default ({
     setRoadmapDetailsList: set('roadmapDetailsList'),
     setSelectedReworkRoadmap: set('selectedReworkRoadmap'),
     setParametersList: set('parameterList'),
+    setReworkRoadMapMapper: set('reworkRoadmapMapper'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getParametersList: async ({ dispatch, commit }, query) => {
       const part = await dispatch(
         'element/getRecords',
@@ -131,6 +143,18 @@ export default ({
         { root: true },
       );
       commit('setReworkRoadMapDetails', list);
+      return true;
+    },
+    getReworkRoadmapMapper: async ({ dispatch, commit }, query) => {
+      const list = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'reasonroadmapmapper',
+          query,
+        },
+        { root: true },
+      );
+      commit('setReworkRoadMapMapper', list);
       return true;
     },
     updateOverAllResult: async ({ dispatch }, payload) => {
@@ -385,7 +409,7 @@ export default ({
         'element/deleteRecordByQuery',
         {
           elementName: 'partstatus',
-          queryParam: `?query=mainid=="${mainid}"`,
+          queryParam: `?query=mainid=="${encodeURIComponent(mainid)}"`,
         },
         { root: true },
       );

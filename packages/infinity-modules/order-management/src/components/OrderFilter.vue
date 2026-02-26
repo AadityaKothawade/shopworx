@@ -106,16 +106,26 @@ export default {
     ...mapMutations('orderManagement', ['setFilter', 'toggleFilter']),
     ...mapActions('orderManagement', ['getOrderListRecords']),
     btnApply() {
-      let query = '';
-      if (this.flag) {
-        query = `?query=ordernumber=="${this.selectedOrderName.ordernumber}"`;
-      } else {
-        query = `?query=orderstatus=="${this.orderStatusText(this.orderStatusSelected)}"`;
+      let query = '?query=';
+      if (this.selectedOrderName && this.selectedOrderName.ordernumber) {
+        query += `ordernumber=="${this.selectedOrderName.ordernumber}"`;
+      }
+      if (this.orderStatusSelected) {
+        if (query !== '?query=') {
+          query += '%26%26';
+        }
+        query += `orderstatus=="${this.orderStatusText(this.orderStatusSelected)}"`;
+      }
+      if (query !== '?query=') {
+        query += '%26%26';
       }
       if (this.archiveValue) {
-        query += '%26%26visible==true';
+        query += 'visible==true';
       } else {
-        query += '%26%26visible==false';
+        query += 'visible==false';
+      }
+      if (query === '?query=') {
+        query = '';
       }
       this.getOrderListRecords(query);
       this.toggleFilter();

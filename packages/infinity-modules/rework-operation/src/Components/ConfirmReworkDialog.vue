@@ -46,7 +46,7 @@ export default {
   data() {
     return {
       newSubLine: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
       saving: false,
@@ -59,7 +59,12 @@ export default {
     },
   },
   computed: {
-    ...mapState('reworkOperation', ['runningOrderList', 'selectedReworkRoadmap', 'componantList']),
+    ...mapState('reworkOperation', [
+      'runningOrderList',
+      'selectedReworkRoadmap',
+      'componantList',
+      'assetId',
+    ]),
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
@@ -107,7 +112,7 @@ export default {
           // substationname: substationidName,
           linename: this.rework.ngcodedata[0].linename,
           mainid: this.rework.enterManinId,
-          roadmapid: this.selectedReworkRoadmap.id,
+          roadmapid: this.selectedReworkRoadmap.id || this.selectedReworkRoadmap.roadmap,
           ordername: this.rework.reworkinfo[0].ordername,
           ordernumber: this.rework.reworkinfo[0].ordernumber,
           ordertype: this.rework.reworkinfo[0].ordertype,
@@ -116,7 +121,7 @@ export default {
           productid: this.rework.reworkinfo[0].productid,
           overallresult: 1,
           modestatus: 1,
-          assetid: 4,
+          assetid: this.assetId,
         };
         await this.addPartStatusRecord(object);
         const payload = {

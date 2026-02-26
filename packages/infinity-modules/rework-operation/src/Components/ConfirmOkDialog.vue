@@ -43,7 +43,7 @@ export default {
   data() {
     return {
       newSubLine: {},
-      assetId: 4,
+      // assetId: 4,
       default: false,
       dialog: false,
       saving: false,
@@ -83,7 +83,7 @@ export default {
       this.saving = true;
       // console.log(this.rework);
       const payload = {
-        query: `?query=mainid=="${this.rework.enterManinId}"&pagesize=1`,
+        query: `?query=mainid=="${encodeURIComponent(this.rework.enterManinId)}"&pagesize=1`,
         payload: {
           overallresult: 1,
         },

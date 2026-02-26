@@ -42,9 +42,13 @@ import {
   mapMutations,
   mapGetters,
 } from 'vuex';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-grid.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+// eslint-disable-next-line
 import 'ag-grid-community/dist/styles/ag-theme-balham-dark.css';
+// eslint-disable-next-line
 import { AgGridVue } from 'ag-grid-vue';
 
 export default {
@@ -317,30 +321,51 @@ export default {
       }
       // let param = `?${(fromDate || toDate) ? '' : 'query='}`;
       let cFlag = 0;
-      let param = '';
+      let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubStation
          && (fromDate || toDate)) {
         cFlag = 4;
-        param = '?';
-      } else {
-        param = '?query=';
+        // param = '?';
       }
+      // else {
+      //   param = '?query=';
+      // }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
         cFlag = 1;
       }
-      if (this.trecibilityState.selectedSubStation) {
-        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
+      if (this.trecibilityState.selectedSubLine) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
         cFlag = 3;
       }
+      if (this.trecibilityState.selectedSubStation) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
+        cFlag = 2;
+      }
       if (fromDate) {
-        param += `datefrom=${fromDate}&`;
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
-        param += `dateto=${toDate}`;
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
+        param += `&dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
       // await this.getPartStatus(param);
@@ -355,25 +380,45 @@ export default {
             resizable: true,
           },
         );
-        await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"`);
-        await Promise.all(this.subStationList.map(async (s) => {
-          const paramRecord = await this.getParametersList(`?query=substationid=="${s.id}"%26%26
-            (parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")`);
+        await this.getSubStations(`?query=sublineid=="${this.trecibilityState.selectedSubLine.id}"&sortquery=name==1`);
+        for (let i = 0; i < this.subStationList.length; i += 1) {
+          /* eslint-disable no-await-in-loop */
+          const paramRecord = await this.getParametersList(`?query=substationid=="${this.subStationList[i].id}"%26%26(parametercategory=="15"%7C%7Cparametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
           if (paramRecord.length > 0) {
-            await Promise.all(paramRecord.map((p) => {
+            paramRecord.map((p) => {
               this.processParametersheader.push(
                 {
-                  headerName: `${s.name}_${p.chinesedescription}`,
-                  field: `${s.id}_${p.name}`,
+                  headerName: `${this.subStationList[i].name}_${p.chinesedescription}`,
+                  field: `${this.subStationList[i].id}_${p.name}`,
                   resizable: true,
                 },
               );
               return true;
-            }));
+            });
           }
-        }));
+          /* eslint-disable no-await-in-loop */
+        }
+        // await Promise.all(this.subStationList.map(async (s) => {
+        //   const paramRecord = await this.getParametersList(`?query=substationid=="${s.id}"%26%26
+        //     (parametercategory=="15"%7C%7C
+        // parametercategory=="17"%7C%7Cparametercategory=="18")&sortquery=sequence==1`);
+        //   if (paramRecord.length > 0) {
+        //     await Promise.all(paramRecord.map((p) => {
+        //       this.processParametersheader.push(
+        //         {
+        //           headerName: `${s.name}_${p.chinesedescription}`,
+        //           field: `${s.id}_${p.name}`,
+        //           resizable: true,
+        //         },
+        //       );
+        //       return true;
+        //     }));
+        //   }
+        // }));
       } else {
-        elementDetails.tags.forEach((element) => {
+        let { tags } = elementDetails;
+        tags = tags.sort((a, b) => a.tagOrder - b.tagOrder);
+        tags.forEach((element) => {
           this.processParametersheader.push(
             {
               headerName: element.tagDescription,

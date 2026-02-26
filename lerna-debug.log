@@ -1,0 +1,16 @@
+0 silly argv {
+0 silly argv   _: [ 'exec' ],
+0 silly argv   scope: '@shopworx/oas',
+0 silly argv   args: [],
+0 silly argv   '--': [ 'npm', 'run', 'serve' ],
+0 silly argv   lernaVersion: '3.22.1',
+0 silly argv   '$0': 'node_modules/.bin/lerna'
+0 silly argv }
+1 notice cli v3.22.1
+2 verbose rootPath /home/pallav/AjharWorking/shopworx
+3 notice filter including "@shopworx/oas"
+4 info filter [ '@shopworx/oas' ]
+5 info Executing command in 1 package: "npm run serve"
+6 error Error: Command failed: npm run serve
+6 error     at makeError (/home/pallav/AjharWorking/shopworx/node_modules/execa/index.js:174:9)
+6 error     at /home/pallav/AjharWorking/shopworx/node_modules/execa/index.js:278:16

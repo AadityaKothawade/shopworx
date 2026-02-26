@@ -134,17 +134,16 @@ export default {
   mounted() {
     this.$refs.calendar.checkChange();
   },
-  // watch: {
-  //   orderList: {
-  //     handler(val) {
-  //       if (val) {
-  //         const end = this.end;
-  //         const start = this.start;
-  //         this.updateRange({ start, end });
-  //       }
-  //     },
-  //   },
-  // },
+  watch: {
+    orderList: {
+      handler(newVal, oldVal) {
+        if (newVal.length !== oldVal.length) {
+          const { start, end } = this;
+          this.updateRange({ start, end });
+        }
+      },
+    },
+  },
   methods: {
     ...mapMutations('orderManagement', ['setAddPlanDialog', 'toggleFilter', 'setArchive']),
     ...mapActions('orderManagement', ['getOrderRecords', 'getOrderListRecords']),
@@ -201,8 +200,12 @@ export default {
           events.push(object);
         }
       }
-      this.start = start;
-      this.end = end;
+      if (start) {
+        this.start = start;
+      }
+      if (end) {
+        this.end = end;
+      }
       this.events = events;
     },
     planStatusClass(planstatus) {

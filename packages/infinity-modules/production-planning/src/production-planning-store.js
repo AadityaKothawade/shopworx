@@ -21,6 +21,7 @@ export default ({
     assets: [],
     machines: [],
     parts: [],
+    molds: [],
     shifts: [],
     planningList: [],
     reorderPlanList: [],
@@ -48,6 +49,7 @@ export default ({
     setAssets: set('assets'),
     setMachines: set('machines'),
     setParts: set('parts'),
+    setMolds: set('molds'),
     setShifts: set('shifts'),
     setLoading: set('loading'),
     setError: set('error'),
@@ -327,6 +329,21 @@ export default ({
       return false;
     },
 
+    fetchMold: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'mold',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setMolds', records);
+        return true;
+      }
+      return false;
+    },
+
     fetchPlanningList: async ({
       commit, dispatch, getters, rootGetters,
     }) => {
@@ -350,7 +367,7 @@ export default ({
       );
       if (data && data.results) {
         const plans = data.results.map((plan) => {
-          const equipmentname = plan.moldname || plan.toolname;
+          const equipmentname = plan.moldname || plan.toolname || '-';
           return {
             ...plan,
             equipmentname,
@@ -382,7 +399,7 @@ export default ({
       );
       if (data && data.results) {
         const plans = data.results.map((plan) => {
-          const equipmentname = plan.moldname || plan.toolname;
+          const equipmentname = plan.moldname || plan.toolname || '-';
           return {
             ...plan,
             equipmentname,
@@ -397,7 +414,34 @@ export default ({
       }
       commit('setLoading', false);
     },
-
+    addNewPartToMatrix: async ({ commit, dispatch }, payload) => {
+      const added = await dispatch(
+        'element/postBulkRecords',
+        {
+          elementName: 'partmatrix',
+          payload,
+        },
+        { root: true },
+      );
+      if (added) {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'success',
+          message: 'CREATED_RECORD',
+        }, {
+          root: true,
+        });
+      } else {
+        commit('helper/setAlert', {
+          show: true,
+          type: 'error',
+          message: 'ERROR_CREATING_RECORD',
+        }, {
+          root: true,
+        });
+      }
+      return true;
+    },
     fetchPartMatrix: async ({ dispatch }, { partname }) => {
       const payload = {
         elementName: 'partmatrix',
@@ -411,7 +455,7 @@ export default ({
       if (partMatrixRecords && partMatrixRecords.length) {
         return partMatrixRecords.map((matrix) => ({
           ...matrix,
-          equipmentname: matrix.moldname || matrix.toolname,
+          equipmentname: matrix.moldname || matrix.toolname || '-',
         }));
       }
       return [];
@@ -445,6 +489,22 @@ export default ({
       );
       if (partMatrixRecords && partMatrixRecords.length) {
         return partMatrixRecords;
+      }
+      return [];
+    },
+
+    getColors: async ({ dispatch }, query) => {
+      const payload = {
+        elementName: 'colors',
+        query,
+      };
+      const colorsList = await dispatch(
+        'element/getRecords',
+        payload,
+        { root: true },
+      );
+      if (colorsList && colorsList.length) {
+        return colorsList;
       }
       return [];
     },
@@ -827,6 +887,31 @@ export default ({
           planning = sortArray(planning, group);
           planning = rootGetters['webApp/groupedRecords'](planning);
         }
+      }
+      if (!planning || !Object.keys(planning).length) {
+        planning = null;
+      }
+      return planning;
+    },
+
+    machinewisePlans: (
+      { planningList },
+      __,
+      rootState,
+      rootGetters,
+    ) => {
+      let planning = null;
+      if (planningList && planningList.length) {
+        planning = rootGetters['webApp/filteredRecords'](planningList);
+        planning = rootGetters['webApp/sortedRecords'](planning);
+        planning = planning.reverse();
+        planning = sortArray(planning, 'machinename');
+        // planning = rootGetters['webApp/groupedRecords'](planning);
+        planning = planning.reduce((r, a) => {
+          r[a.machinename] = r[a.machinename] || [];
+          r[a.machinename].push(a);
+          return r;
+        }, Object.create(null));
       }
       if (!planning || !Object.keys(planning).length) {
         planning = null;

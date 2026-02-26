@@ -123,7 +123,8 @@ export default {
       'checkOutList',
       'partStatusList',
       'subStationInfo',
-      'trecibilityState']),
+      'trecibilityState',
+      'searchOkParts']),
   },
   async created() {
     await this.getSubStations();
@@ -256,30 +257,82 @@ export default {
       const fromDate = new Date(this.trecibilityState.fromdate).getTime();
       const toDate = new Date(this.trecibilityState.todate).getTime();
       let cFlag = 0;
-      let param = '';
+      let param = '?query=';
+      let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubStation
          && (fromDate || toDate)) {
         cFlag = 4;
-        param = '?';
-      } else {
-        param = '?query=';
+        // param = '?';
+        // param = '?';
       }
+      // else {
+      //   param = '?query=';
+      // }
+      // else {
+      //   param = '?query=';
+      // }
       if (this.trecibilityState.searchMainID) {
-        param += `mainid=="${this.trecibilityState.searchMainID}"||`;
-        param += `carrierid=="${this.trecibilityState.searchMainID}"||`;
-        param += `packagebatchid=="${this.trecibilityState.searchMainID}"||`;
-        param += `componentvalue=="${this.trecibilityState.searchMainID}"||`;
-        param += `completedproductid=="${this.trecibilityState.searchMainID}"&`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
+        param += `mainid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `carrierid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `packagebatchid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `componentvalue=="${encodeURIComponent(this.trecibilityState.searchMainID)}"%7C%7C`;
+        param += `completedproductid=="${encodeURIComponent(this.trecibilityState.searchMainID)}"`;
         cFlag = 1;
       }
+      if (this.trecibilityState.selectedSubLine) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `sublineid=="${this.trecibilityState.selectedSubLine.id}"`;
+        cFlag = 2;
+      }
+      if (this.searchOkParts) {
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += 'substationresult==1';
+      }
       if (this.trecibilityState.selectedSubStation) {
-        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"&`;
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
+        if (param !== '?query=') {
+          param += '%26%26';
+        }
+        param += `substationid=="${this.trecibilityState.selectedSubStation.id}"`;
         cFlag = 3;
       }
       if (fromDate) {
-        param += `datefrom=${fromDate}&`;
+        if (param === '?query=') {
+          param = '';
+        } else {
+          param += '&';
+        }
+        param += `datefrom=${fromDate}`;
+        if (param === '?query=') {
+          param = '';
+        } else {
+          param += '&';
+        }
+        param += `datefrom=${fromDate}`;
       }
       if (toDate) {
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
+        if (param === '?query=') {
+          param = '?';
+        } else {
+          param += '&';
+        }
         param += `dateto=${toDate}`;
       }
       // param += 'pagenumber=1&pagesize=20';
@@ -295,8 +348,10 @@ export default {
       } else if (cFlag === 2) {
         this.setAlert({
           show: true,
-          type: 'error',
-          message: 'NOT_VALID_INPUT_SUB',
+          type: 'success',
+          message: 'GET_RECORDS_BY_SUBLINEID',
+          type: 'success',
+          message: 'GET_RECORDS_BY_SUBLINEID',
         });
       } else if (cFlag === 3) {
         this.setAlert({
@@ -307,8 +362,10 @@ export default {
       } else if (cFlag === 4) {
         this.setAlert({
           show: true,
-          type: 'success',
-          message: 'GET_RECORDS_DATE_RANGE',
+          type: 'error',
+          message: 'NOT_VALID_INPUT',
+          type: 'error',
+          message: 'NOT_VALID_INPUT',
         });
       } else {
         this.setAlert({

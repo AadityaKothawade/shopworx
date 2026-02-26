@@ -336,7 +336,7 @@ export default {
         },
       ],
       selectedLinenew: null,
-      assetId: null,
+      // assetId: null,
       visible: false,
       updateDialog: false,
       dialog: false,
@@ -385,7 +385,7 @@ export default {
     this.getroadMapsList('');
   },
   computed: {
-    ...mapState('ngCodeConfiguration', ['lines', 'sublines', 'subStations', 'roadMaps', 'sublinesbylines', 'selectedLine', 'subStationbySubline', 'ngCodeConfigRecord', 'assets']),
+    ...mapState('ngCodeConfiguration', ['lines', 'sublines', 'subStations', 'roadMaps', 'sublinesbylines', 'selectedLine', 'subStationbySubline', 'ngCodeConfigRecord', 'assets', 'assetId']),
     ...mapState('user', ['me']),
     userName: {
       get() {
@@ -437,8 +437,6 @@ export default {
         });
       } else {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.newNgConfig = {
           ngcode: this.ngConfigInput.ngcode,
           processngcode: this.ngConfigInput.processNgcode,
@@ -461,7 +459,6 @@ export default {
             message: 'NG_CONFIGURATION_CREATED',
           });
           this.dialog = false;
-          this.assetId = this.getAssetId;
           this.newNgConfig = {};
           this.ngConfigInput = {};
           this.$refs.form.reset();
@@ -501,8 +498,6 @@ export default {
         });
       } else {
         this.saving = true;
-        const getAssetId = this.assets.reduce((acc, item) => acc + item.id, 0);
-        this.assetId = getAssetId;
         this.newNgConfig = {
           ngcode: this.newNgCode.ngcode,
           processngcode: this.newNgCode.processNgcode,
@@ -528,7 +523,6 @@ export default {
             message: 'NG_CONFIGURATION_UPDATED',
           });
           this.updateDialog = false;
-          this.assetId = this.getAssetId;
           this.newNgConfig = {};
         } else {
           this.setAlert({

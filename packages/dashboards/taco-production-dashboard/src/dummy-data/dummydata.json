@@ -1,0 +1,152 @@
+{
+  "PDI": {
+    "first": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ],
+    "second": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ]
+  },
+  "ALT": {
+    "first": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ],
+    "second": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ]
+  },
+  "EOL": {
+    "first": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ],
+    "second": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ]
+  },
+  "Pack Assy": {
+    "first": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ],
+    "second": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ]
+  },
+  "CLW": {
+    "first": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ],
+    "second": [
+      {
+        "target": 16,
+        "actual": 14,
+        "gap": 2,
+        "producedPer": 88
+      },
+      {
+        "target": 48,
+        "actual": 44,
+        "gap": 4,
+        "producedPer": 92
+      }
+    ]
+  }
+}

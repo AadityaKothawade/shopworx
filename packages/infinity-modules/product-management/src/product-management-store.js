@@ -19,6 +19,7 @@ export default ({
     selectedProduct: null,
     selectedBOM: null,
     selectedRoadmap: null,
+    assetId: 0,
   },
   mutations: {
     setLineList: set('lineList'),
@@ -38,8 +39,17 @@ export default ({
     setSelectedProduct: set('selectedProduct'),
     setSelectedBOM: set('selectedBOM'),
     setSelectedRoadmap: set('selectedRoadmap'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getLines: async ({ dispatch, commit }, query) => {
       const line = await dispatch(
         'element/getRecords',
