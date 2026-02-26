@@ -1,0 +1,114 @@
+<template>
+  <div style="height: 100%">
+    <carcass-dashboard-loading v-if="loading"/>
+    <template v-else>
+      <config-drawer />
+      <v-fade-transition mode="out-in">
+        <router-view ref="view" v-if="!fetching" />
+      </v-fade-transition>
+    </template>
+  </div>
+</template>
+
+<script>
+import { mapMutations, mapActions, mapState } from 'vuex';
+import ConfigDrawer from '../components/ConfigDrawer.vue';
+import CarcassDashboardLoading from '../components/CarcassDashboardLoading.vue';
+
+// const SSE_CHANNELS = {
+//   hour: 'hourly',
+//   shift: 'shift',
+// };
+
+export default {
+  name: 'Index',
+  components: {
+    ConfigDrawer,
+    CarcassDashboardLoading,
+  },
+  data() {
+    return {
+      fetching: false,
+      submitted: false,
+    };
+  },
+  async created() {
+    this.fetching = true;
+    this.setLoading(true);
+    await this.fetchCells();
+    const cell = localStorage.getItem('carcassCell');
+    if (cell && this.cells.includes(cell)) {
+      this.setCell(this.cells[0]);
+    }
+    this.setQueryParams();
+    this.fetching = false;
+    this.setLoading(false);
+  },
+  watch: {
+    cell() {
+      localStorage.setItem('carcassCell', this.cell);
+    },
+    config: {
+      deep: true,
+      handler(val) {
+        localStorage.setItem(this.storageLocation.CarcassDashboardLoading, JSON.stringify(val));
+        const { query } = this.$route;
+        const payload = {
+          ...query,
+          config: JSON.stringify(val),
+        };
+        this.$router.replace({ query: payload }).catch(() => {});
+      },
+    },
+    // eslint-disable-next-line
+    '$route'() {
+      this.setQueryParams();
+    },
+    selectedTheme(val) {
+      this.$vuetify.theme.dark = (val === 'dark');
+    },
+  },
+  computed: {
+    ...mapState('webApp', ['config', 'storageLocation']),
+    ...mapState('carcassDashboard', [
+      'loading',
+      'cell',
+      'cells',
+      'selectedTheme',
+      'machines',
+      'themes',
+    ]),
+  },
+  methods: {
+    ...mapMutations('webApp', ['setConfig', 'resetConfig']),
+    ...mapMutations('carcassDashboard', [
+      'setCell',
+      'setLoading',
+      'setSelectedTheme',
+    ]),
+    ...mapMutations('helper', [
+      'setShowHeaderButtons',
+    ]),
+    ...mapActions('carcassDashboard', ['fetchCells', 'fetchCarcassPlans']),
+    setQueryParams() {
+      const { query } = this.$route;
+      let { theme, config } = query;
+      const isValidTheme = theme && this.themes.includes(theme);
+      if (!isValidTheme) {
+        [theme] = this.themes;
+      }
+      if (!config) {
+        config = JSON.stringify(this.config);
+      }
+      const payload = {
+        ...query,
+        config,
+        theme,
+      };
+      this.$router.replace({ query: payload }).catch(() => {});
+      this.setConfig(JSON.parse(config));
+      this.setSelectedTheme(theme);
+    },
+  },
+};
+</script>

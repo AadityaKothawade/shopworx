@@ -1,6 +1,12 @@
 import { set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
+const getFormattedDate = (timestamp) => {
+  const pad = (n, s = 2) => (`${new Array(s).fill(0)}${n}`).slice(-s);
+  const d = new Date(timestamp);
+  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -57,7 +63,8 @@ export default ({
         commit('setElements', elements);
       }
     },
-    getRecordsData: async ({ dispatch }, payload) => {
+    getRecordsData: async ({ dispatch, state }, payload) => {
+      const { elements } = state;
       const data = await dispatch(
         'element/getRecords',
         {
@@ -66,7 +73,23 @@ export default ({
         },
         { root: true },
       );
-      return data;
+      const selectedElem = elements.find((e) => e.element.elementName === payload.elementname);
+      const elemTags = selectedElem.tags.reduce((acc, cur) => {
+        acc[cur.tagName] = cur.emgTagType;
+        return acc;
+      }, {});
+      const records = data.map((r) => {
+        const val = Object.keys(r).reduce((acc, cur) => {
+          if (elemTags[cur] === 'Timestamp') {
+            acc[cur] = getFormattedDate(r[cur]);
+          } else {
+            acc[cur] = r[cur];
+          }
+          return acc;
+        }, {});
+        return val;
+      });
+      return records;
     },
     getRunningOrder: async ({ dispatch, commit }, query) => {
       const runningOrderList = await dispatch(
@@ -262,6 +285,7 @@ export default ({
             element.id,
             { root: true },
           );
+          // eslint-disable-next-line
           element[`headers_${element.id}`] = elementHeaders;
           const paramters = await dispatch(
             'element/getRecords',
@@ -271,6 +295,7 @@ export default ({
             },
             { root: true },
           );
+          // eslint-disable-next-line
           element[`data_${element.id}`] = paramters;
         }));
       }

@@ -1,0 +1,18 @@
+{
+  "packBarcode": "Pack Barcode",
+  "batteryPack": "Battery Pack",
+  "batteryPackAssemblyModuleLinking": "Battery Pack Module Linking Station",
+  "modulebarcode": "Module Barcode",
+  "type": "type",
+  "save": "Save",
+  "batteryPackNumber": "Battery Pack Number",
+  "childPart": "Child Part",
+  "torqueing": "Torqueing",
+  "sop": "SOP",
+  "error": "Error",
+  "skip": "Skip",
+  "done": "Done",
+  "okay": "Okay",
+  "alert": "Alert",
+  "inProgrssPlanningErrorMessage": "Please start plan or select a valid machine"
+}

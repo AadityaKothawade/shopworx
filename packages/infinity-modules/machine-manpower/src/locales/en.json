@@ -1,0 +1,22 @@
+{
+  "machineManpower": {
+    "loadingTitle": "In God we trust. All others must bring data.",
+    "loadingSubtitle": "Loading app configurations",
+    "fetching": "Fetching manpowers...",
+    "submit": "Submit",
+    "noRecords": "No manpower record for selected filters",
+    "errorFetching": "Error while fetching manpowers",
+    "retry": "Retry",
+    "resetFilters": "Reset filters",
+    "title": "Manpower Log",
+    "machine": "Machine",
+    "lastRefreshed": "Last refreshed at:",
+    "shift": "Shift",
+    "hour": "Hour",
+    "cell": "Cell",
+    "all": "All",
+    "manpowerCount": "Manpower Count",
+    "allMachines": "All Machines",
+    "allShifts": "All Shifts"
+  }
+}

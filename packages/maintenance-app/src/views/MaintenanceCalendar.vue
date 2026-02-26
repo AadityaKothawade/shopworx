@@ -101,20 +101,25 @@
             </v-menu>
           </v-toolbar>
         </v-sheet>
-        <v-sheet height="780">
-          <v-calendar
-            ref="calendar"
-            v-model="focus"
-            color="primary"
-            :events="tasks"
-            :event-color="getEventColor"
-            :type="type"
-            @click:event="showEvent"
-            @click:more="viewDay"
-            @click:date="viewDay"
-            @moved="updateTime"
-          ></v-calendar>
-        </v-sheet>
+        <v-calendar
+          ref="calendar"
+          v-model="focus"
+          color="accent"
+          :events="tasks"
+          :event-color="getEventColor"
+          :type="type"
+          @click:event="showEvent"
+          @click:more="viewDay"
+          @click:date="viewDay"
+          @moved="updateTime"
+        >
+          <template #event="{ event }">
+            <div>
+              <strong>{{ event.machinename }}</strong>
+              {{ event.planname }}
+            </div>
+          </template>
+        </v-calendar>
       </v-col>
       <v-overlay :value="loading">
         <v-progress-circular indeterminate size="64"></v-progress-circular>
@@ -125,7 +130,9 @@
 </template>
 <script>
 import { formatDate, monthStart, monthEnd } from '@shopworx/services/util/date.service';
-import { mapActions, mapState, mapMutations } from 'vuex';
+import {
+  mapActions, mapState, mapMutations, mapGetters,
+} from 'vuex';
 import TaskCalendarFilter from '../components/task/TaskCalendarFilter';
 
 export default {
@@ -157,8 +164,8 @@ export default {
     await this.getAssets();
     const currentMonth = formatDate(new Date(), 'yyyy-MM');
     this.setMonthValue(currentMonth);
-    this.getCalendarRecords(this.getQuery());
-    await this.getTaskOperatorList(`?query=operatorid=="${this.operator.id}"`);
+    // this.getCalendarRecords(this.getQuery());
+    // await this.getTaskOperatorList(`?query=operatorid=="${this.operator.id}"`);
     await this.getLineList();
     await this.getMachineList();
     await this.getSublineList();
@@ -170,6 +177,7 @@ export default {
     this.$refs.calendar.checkChange();
   },
   computed: {
+    ...mapGetters('maintenance', ['taskStatus']),
     ...mapState('maintenance', [
       'monthValue',
       'calendarstatusValue',
@@ -183,28 +191,13 @@ export default {
     ]),
     ...mapState('auth', ['operator']),
     tasks() {
-      const todo = this.calendartaskList.filter(
+      /* const todo = this.calendartaskList.filter(
         (task) => this.taskOperatorList.filter((item) => item.taskid === task.id).length > 0,
-      );
-      return todo.map((item) => {
-        // prettier-ignore
-        const {
-          planname,
-          machinename,
-          status,
-          planstarttime,
-          planendtime,
-          id,
-        } = item;
-        return {
-          name: `${machinename}: ${planname}`,
-          start: new Date(planstarttime),
-          end: new Date(planendtime),
-          color: this.colors[status],
-          // timed: true,
-          id,
-        };
-      });
+      ); */
+      return this.calendartaskList.map((item) => ({
+        ...item,
+        color: this.getTaskColor(item.status),
+      }));
     },
   },
   methods: {
@@ -229,6 +222,9 @@ export default {
       'getAssets',
       'getTaskOperatorList',
     ]),
+    getTaskColor(status) {
+      return this.taskStatus(status).color;
+    },
     viewDay({ date }) {
       this.focus = date;
       this.type = 'day';
@@ -261,14 +257,13 @@ export default {
       }
     },
     getQuery() {
-      const getAssetId = this.assets
-        .filter((item) => item.status === 'ACTIVE')
-        .reduce((acc, item) => acc + item.id, 0);
-      let query = `?query=assetid==${getAssetId}%7C%7Cassetid==0%26%26status!="new"`;
       const start = new Date(monthStart(new Date(this.monthValue))).getTime();
       const end = new Date(monthEnd(new Date(this.monthValue))).getTime();
-      query += `%26%26planstarttime<${end}`;
-      query += `%26%26planendtime>${start}`;
+      const completedTasks = `(acturalstarttime<${end}%26%26acturalendtime>=${start})`;
+      const inProgressTasks = `(status=="in progress"%26%26acturalstarttime<${end})`;
+      const newTasks = `(status=="new"%7C%7Cstatus=="assigned"%26%26planstarttime>=${start}%26%26planstarttime<${end})`;
+      const or = '%7C%7C';
+      let query = `?query=${completedTasks}${or}${inProgressTasks}${or}${newTasks}`;
       if (this.calendartypeValue) {
         query += `%26%26typeValue=="${this.calendartypeValue}"`;
       }

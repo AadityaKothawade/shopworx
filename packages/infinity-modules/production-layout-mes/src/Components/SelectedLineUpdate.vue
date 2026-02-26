@@ -1,11 +1,5 @@
 <template>
-  <v-btn
-  color="primary"
-  small
-  @click="saveline"
-  :disabled="!saveEnabled"
-  >Save
-  </v-btn>
+  <v-btn color="primary" small @click="saveline" :disabled="!saveEnabled">Save </v-btn>
 </template>
 
 <script>
@@ -14,8 +8,7 @@ import { mapActions, mapState, mapMutations } from 'vuex';
 export default {
   name: 'SelectedLineUpdate',
   data() {
-    return {
-    };
+    return {};
   },
   props: {
     // selectedLine: {
@@ -40,10 +33,7 @@ export default {
       this.saving = true;
       this.selectedLineNew = { ...this.selectedLine };
       this.newSaveLine = {
-        // name: this.selectedLine.name,
         description: this.selectedLine.description,
-        expectedoee: this.selectedLine.expectedoee,
-        expectedcycletime: this.selectedLine.expectedcycletime,
       };
       let created = false;
       const payload = {
@@ -60,12 +50,11 @@ export default {
         });
         this.saveEnabled = false;
         this.dialog = false;
-        this.assetId = 4;
       } else {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'ERROR_UPDATING_Line',
+          message: 'ERROR_UPDATING_LINE',
         });
       }
       this.saving = false;
@@ -77,5 +66,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

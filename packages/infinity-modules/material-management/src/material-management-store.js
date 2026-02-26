@@ -22,6 +22,7 @@ export default ({
     filteredMaterialType: [],
     filteredManufacture: [],
     filteredMaterialName: [],
+    assetId: 0,
   },
   mutations: {
     setSublines: set('sublines'),
@@ -43,8 +44,17 @@ export default ({
     setFilterMaterialType: set('filteredMaterialType'),
     setFilterMaterialMft: set('filteredManufacture'),
     setFilterMaterialName: set('filteredMaterialName'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getSublines: async ({ dispatch, commit }, query) => {
       const sublines = await dispatch(
         'element/getRecords',

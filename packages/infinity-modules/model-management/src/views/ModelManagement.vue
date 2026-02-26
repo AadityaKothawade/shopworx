@@ -1,10 +1,10 @@
 <template>
-  <v-container fluid class="py-0">
+  <v-container fluid>
   <v-row justify="center">
-    <v-col cols="12" xl="10" class="py-0">
+    <v-col cols="12" xl="10">
       <model-management-header />
       <v-row>
-        <v-col cols="12" md="6">
+        <v-col cols="12" md="6" class="mb-2">
           <line-selection />
         </v-col>
         <v-col cols="12" md="6">
@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 import ModelManagementHeader from '../components/ModelManagementHeader.vue';
 import LineSelection from '../components/LineSelection.vue';
 import LineDetails from '../components/LineDetails.vue';
@@ -44,6 +44,9 @@ export default {
   },
   computed: {
     ...mapState('modelManagement', ['selectedProcess', 'showModelUI']),
+  },
+  methods: {
+    ...mapActions('modelManagement', ['getAssets']),
   },
 };
 </script>

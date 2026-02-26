@@ -18,6 +18,7 @@ export default ({
     lineList: [],
     preStationList: [],
     setFilteredroadmapType: null,
+    assetId: 0,
   },
   mutations: {
     setSelectedRoadmapType: set('setFilteredroadmapType'),
@@ -36,8 +37,17 @@ export default ({
     setSubStationNamebyStation: set('subStationNamebyStation'),
     setPreSubStationList: set('preSubStationList'),
     setLineList: set('lineList'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getLineList: async ({ dispatch, commit }, query) => {
       const line = await dispatch(
         'element/getRecords',

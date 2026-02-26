@@ -13,6 +13,7 @@ export default ({
     subStationbySubline: [],
     ngCodeConfigRecord: [],
     assets: {},
+    assetId: 0,
   },
   mutations: {
     setLines: set('lines'),
@@ -26,20 +27,29 @@ export default ({
     setSubstationbySubline: set('subStationbySubline'),
     setNgCodeConfigRecord: set('ngCodeConfigRecord'),
     setAssets: set('assets'),
+    setAssetId: set('assetId'),
   },
   actions: {
-    getAssets: async ({ commit, dispatch }) => {
-      const assets = await dispatch(
-        'industry/getAssets',
-        null,
-        { root: true },
-      );
-      if (assets && assets.length) {
-        commit('setAssets', assets);
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
         return true;
       }
       return false;
     },
+    // getAssets: async ({ commit, dispatch }) => {
+    //   const assets = await dispatch(
+    //     'industry/getAssets',
+    //     null,
+    //     { root: true },
+    //   );
+    //   if (assets && assets.length) {
+    //     commit('setAssets', assets);
+    //     return true;
+    //   }
+    //   return false;
+    // },
     getNgCodeConfig: async ({ dispatch, commit }, query) => {
       const ngcodelist = await dispatch(
         'element/getRecords',

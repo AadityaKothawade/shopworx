@@ -37,6 +37,7 @@
         {{ date }}
       </span>
       <v-spacer></v-spacer>
+     <equipment-change/>
       <v-btn
         small
         class="text-none mr-2"
@@ -111,8 +112,10 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
+import EquipmentChange from './actions/EquipmentChange.vue';
 
 export default {
+  components: { EquipmentChange },
   name: 'PlanningToolbar',
   data() {
     return {
@@ -122,6 +125,7 @@ export default {
         week: 'week',
         day: 'day',
       },
+      dialogVisible: false,
     };
   },
   computed: {
@@ -136,7 +140,7 @@ export default {
     },
     ...mapGetters('webApp', ['filters']),
     ...mapGetters('helper', ['locale']),
-    ...mapGetters('productionPlanning', ['isCalendarView']),
+    ...mapGetters('productionPlanning', ['isCalendarView', 'machinewisePlans']),
     viewType: {
       get() {
         return this.view;

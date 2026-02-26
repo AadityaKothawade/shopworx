@@ -22,6 +22,7 @@ export default ({
     selectedReworkRoadmap: {},
     parameterList: [],
     reworkRoadmapMapper: [],
+    assetId: 0,
   },
   mutations: {
     toggleFilter: toggle('filter'),
@@ -44,8 +45,17 @@ export default ({
     setSelectedReworkRoadmap: set('selectedReworkRoadmap'),
     setParametersList: set('parameterList'),
     setReworkRoadMapMapper: set('reworkRoadmapMapper'),
+    setAssetId: set('assetId'),
   },
   actions: {
+    getAssets: async ({ commit, rootGetters }) => {
+      const licensedAssets = rootGetters['user/licensedAssets'];
+      if (licensedAssets && licensedAssets.length) {
+        commit('setAssetId', licensedAssets[0]);
+        return true;
+      }
+      return false;
+    },
     getParametersList: async ({ dispatch, commit }, query) => {
       const part = await dispatch(
         'element/getRecords',
@@ -209,6 +219,20 @@ export default ({
         'element/postRecord',
         {
           elementName: 'partstatus',
+          payload,
+        },
+        { root: true },
+      );
+      if (created) {
+        return true;
+      }
+      return false;
+    },
+    addRework: async ({ dispatch }, payload) => {
+      const created = await dispatch(
+        'element/postRecord',
+        {
+          elementName: 'rework',
           payload,
         },
         { root: true },

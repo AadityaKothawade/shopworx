@@ -32,7 +32,7 @@
               v-model="selectedLine"
               @change="handleLineClick"
             >
-              <template v-slot:item="{ item }">
+              <template v-slot:[`item`]="{ item }">
                 <v-list-item-content>
                   <v-list-item-title v-text="item.name"></v-list-item-title>
                 </v-list-item-content>
@@ -50,7 +50,7 @@
               v-model="selectedSubLine"
               @change="handleSubLineClick"
             >
-              <template v-slot:item="{ item }">
+              <template v-slot:[`item`]="{ item }">
                 <v-list-item-content>
                   <v-list-item-title v-text="item.name"></v-list-item-title>
                 </v-list-item-content>
@@ -68,7 +68,7 @@
               v-model="selectedStation"
               @change="handleStationClick"
             >
-              <template v-slot:item="{ item }">
+              <template v-slot:[`item`]="{ item }">
                 <v-list-item-content>
                   <v-list-item-title v-text="item.name"></v-list-item-title>
                 </v-list-item-content>
@@ -86,7 +86,7 @@
               v-model="selectedSubStation"
               @change="refreshBomList"
             >
-              <template v-slot:item="{ item }">
+              <template v-slot:[`item`]="{ item }">
                 <v-list-item-content>
                   <v-list-item-title v-text="item.name"></v-list-item-title>
                 </v-list-item-content>
@@ -113,7 +113,7 @@
         item-key="id"
         class="tableContainer"
         >
-        <template v-slot:item.savedata="{ item }">
+        <template v-slot:[`item.savedata`]="{ item }">
          <v-checkbox
                primary
                hide-details
@@ -122,7 +122,7 @@
                @change="checkSaveData($event, item)"
                ></v-checkbox>
         </template>
-        <template v-slot:item.boundsublinename="{ item }">
+        <template v-slot:[`item.boundsublinename`]="{ item }">
          <v-select
           label="-"
           :items="sublineOptions"
@@ -135,14 +135,14 @@
           v-model="item.boundsublinename"
           @change="chanageStation(item)"
         >
-          <template v-slot:item="{ item }">
+          <template v-slot:[`item`]="{ item }">
             <v-list-item-content>
               <v-list-item-title  v-text="item.name"></v-list-item-title>
             </v-list-item-content>
           </template>
          </v-select>
          </template>
-         <template v-slot:item.componentstatus="{ item }">
+         <template v-slot:[`item.componentstatus`]="{ item }">
          <v-select
           label="-"
           :items="item.componentStatusList"
@@ -156,14 +156,14 @@
           v-model="item.componentStatusSelected"
           @change="chanageComponentStatus(item)"
         >
-        <template v-slot:item="{ item }">
+        <template v-slot:[`item`]="{ item }">
             <v-list-item-content>
               <v-list-item-title v-text="item.name"></v-list-item-title>
             </v-list-item-content>
           </template>
          </v-select>
          </template>
-        <template v-slot:item.materialname="props">
+        <template v-slot:[`item.materialname`]="props">
           <v-select
             :disabled="saving"
             :items="materialListChoice"
@@ -176,12 +176,12 @@
             depressed
           ></v-select>
         </template>
-        <template v-slot:item.materialcategory="props" v-if="categoryList.length">
+        <template v-slot:[`item.materialcategory`]="props" v-if="categoryList.length">
         {{categoryList.filter((category) => Number(props.item.materialcategory) === category.id)[0]
         && categoryList.filter((category) => Number(props.item.materialcategory) === category.id)
         [0].name}}
         </template>
-        <template v-slot:item.actions="{ item }">
+        <template v-slot:[`item.actions`]="{ item }">
           <v-btn
             icon
             small
@@ -277,6 +277,10 @@ export default {
       bomDetailSelected: [],
       parameterListForComponentStatus: [],
       getResult: false,
+      selectedLine: null,
+      selectedSubLine: null,
+      selectedStation: null,
+      selectedSubStation: null,
       headers: [
         {
           text: 'Line',
@@ -370,7 +374,7 @@ export default {
     //   await this.getSubStationList(`?query=sublineid=="${sub[0].sublineid}"`);
     // },
     async handleGetDetails() {
-      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      const bomdetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
       this.bomDetailList = bomdetailList;
       // const parametersList =
       this.bomDetailList.forEach(async (bom) => {
@@ -415,7 +419,7 @@ export default {
       item.componentStatusList = await this.getParameterList(`?query=substationid=="${item.substationid}"%26%26parametercategory=="46"`);
     },
     async handleGetData() {
-      const parameterList = (await this.getParameterList(`?query=lineid==${this.query.lineid || null}`))
+      const parameterList = (await this.getParameterList(`?query=lineid==${this.query.lineid}`))
         .filter((parameter) => Number(parameter.parametercategory) === 24
         || Number(parameter.parametercategory) === 26
         || Number(parameter.parametercategory) === 21);
@@ -438,10 +442,10 @@ export default {
           materialname: '',
           materialtype: '',
           materialcategory: '',
-          assetid: 4,
+          assetid: this.assetId,
         }));
         await this.createBomdetailList(bomDetailList);
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
         const list = await this.getSubStationListForConfigScreen(
           {
             bomid: this.query.id,
@@ -494,7 +498,7 @@ export default {
         });
       }
       // this.bomDetailList = await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     async chanageComponentStatus(item) {
       const { componentStatusSelected } = item;
@@ -523,7 +527,7 @@ export default {
         });
       }
       // this.bomDetailList = await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     async handleChangeMaterial(item) {
       let { materialname } = item;
@@ -569,7 +573,7 @@ export default {
       }
       // this.bomDetailList =
       // await this.getBomDetailsListRecords
-      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+      // (`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
     },
     deleteItem(item) {
       this.confirmDialog = true;
@@ -580,7 +584,7 @@ export default {
       const deleteResult = await this.deleteBomDetail(this.bomdetailObjDefault._id);
       this.saving = false;
       if (deleteResult) {
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
         this.setAlert({
           show: true,
           type: 'success',
@@ -601,7 +605,7 @@ export default {
         (bomDetail) => this.deleteBomDetail(bomDetail._id),
       ));
       if (results.every((bool) => bool === true)) {
-        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid || null}`);
+        this.bomDetailList = await this.getBomDetailsListRecords(`?query=bomid==${this.query.id}%26%26lineid==${this.query.lineid}`);
         this.bomDetailSelected = [];
         this.setAlert({
           show: true,
@@ -717,7 +721,7 @@ export default {
       'stationList',
       'subStations',
     ]),
-    ...mapState('materialManagement', ['materialList', 'materialListChoice']),
+    ...mapState('materialManagement', ['materialList', 'materialListChoice', 'assetId']),
     sublineOptions: {
       get() {
         const options = [{

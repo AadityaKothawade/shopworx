@@ -1,15 +1,6 @@
 <template>
-  <v-navigation-drawer
-    absolute
-    right
-    :overlay-opacity="0"
-    temporary
-    v-model="showFilter"
-  >
-    <v-toolbar
-      flat
-      :color="$vuetify.theme.dark ? '#1E1E1E' : 'white'"
-    >
+  <v-navigation-drawer absolute right :overlay-opacity="0" temporary v-model="showFilter">
+    <v-toolbar flat :color="$vuetify.theme.dark ? '#1E1E1E' : 'white'">
       <v-toolbar-title>
         Production filters
       </v-toolbar-title>
@@ -33,14 +24,13 @@
             item-text="name"
             item-value="id"
             clearable
-            return-object
             @change="getStationBySubline"
           >
-          <template #item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template #item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -56,11 +46,11 @@
             clearable
             @change="getSubstationByStation"
           >
-          <template #item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template #item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
@@ -74,18 +64,17 @@
             item-text="name"
             item-value="id"
             clearable
-            return-object
             @change="getProcessBySubStation"
           >
-          <template #item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template #item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
           <v-autocomplete
             class="mt-5"
-            :items="processes"
+            :items="processBySubStation"
             outlined
             dense
             hide-details
@@ -96,16 +85,15 @@
             item-value="id"
             clearable
           >
-          <template #item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title v-text="item.name"></v-list-item-title>
-            </v-list-item-content>
-          </template>
+            <template #item="{ item }">
+              <v-list-item-content>
+                <v-list-item-title v-text="item.name"></v-list-item-title>
+              </v-list-item-content>
+            </template>
           </v-autocomplete>
         </v-card-text>
       </perfect-scrollbar>
-      <v-card-actions
-       class="mt-10">
+      <v-card-actions class="mt-10">
         <v-btn
           class="text-none"
           color="primary"
@@ -115,12 +103,8 @@
         >
           Apply
         </v-btn>
-        <v-btn
-         class="text-none"
-         color="primary"
-         @click="btnReset"
-         text>
-         Reset
+        <v-btn class="text-none" color="primary" @click="btnReset" text>
+          Reset
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -132,8 +116,7 @@ import { mapState, mapMutations, mapActions } from 'vuex';
 
 export default {
   name: 'ProductionFilter',
-  created() {
-  },
+  created() {},
   data() {
     return {
       saving: false,
@@ -145,7 +128,15 @@ export default {
     };
   },
   computed: {
-    ...mapState('productionLayoutMes', ['filter', 'lines', 'sublines', 'sublineByline', 'stationBySubline', 'subStationByStation', 'processes', 'selectedLine']),
+    ...mapState('productionLayoutMes', [
+      'filter',
+      'sublines',
+      'sublineByline',
+      'stationBySubline',
+      'subStationByStation',
+      'processBySubStation',
+      'selectedLine',
+    ]),
     showFilter: {
       get() {
         return this.filter;
@@ -157,55 +148,91 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
-    ...mapMutations('productionLayoutMes', ['setFilter', 'toggleFilter']),
-    ...mapActions('productionLayoutMes', ['getfilteredSubline', 'getfilteredStation', 'getfilteredSubStation', 'getSublines', 'getStations', 'getSubStations', 'getProcesses']),
-    getProcessBySubStation() {
-      this.getProcesses(`?query=substationid=="${this.selectedSubstation.id}"`);
+    ...mapMutations('productionLayoutMes', [
+      'setFilter',
+      'toggleFilter',
+      'setStationbySubLines',
+      'setSubStationbyStation',
+      'setProcessbySubStation',
+    ]),
+    ...mapActions('productionLayoutMes', [
+      'getfilteredSubline',
+      'getfilteredStation',
+      'getfilteredSubStation',
+      'getfilteredProcess',
+      'getSublines',
+      'getStations',
+      'getSubStations',
+      'getProcesses',
+    ]),
+    getSublineByLine() {
+      this.getfilteredSubline(`?query=lineid=="${this.selectedLine.id}"`);
     },
     getStationBySubline() {
-      this.getfilteredStation(`?query=sublineid=="${this.selectedSubLine.id}"`);
+      this.getfilteredStation(`?query=sublineid=="${this.selectedSubLine}"`);
     },
     getSubstationByStation() {
       this.getfilteredSubStation(`?query=stationid=="${this.selectedStation}"`);
     },
+    getProcessBySubStation() {
+      this.getfilteredProcess(`?query=substationid=="${this.selectedSubstation}"`);
+    },
     async btnApply() {
-      if (this.selectedSubLine && !this.selectedStation
-         && !this.selectedSubstation && !this.selectedProcess) {
-        const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
+      // Can significantly be optimized
+      // const queryLine = `?query=id=="${this.selectedLine.id}"`
+      if (
+        this.selectedSubLine
+        && !this.selectedStation
+        && !this.selectedSubstation
+        && !this.selectedProcess
+      ) {
+        const querySubline = `?query=id=="${this.selectedSubLine}"`;
         await this.getSublines(querySubline);
         this.toggleFilter();
-      } else if (this.selectedSubLine && this.selectedStation
-         && !this.selectedSubstation && !this.selectedProcess) {
-        const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
+      } else if (
+        this.selectedSubLine
+        && this.selectedStation
+        && !this.selectedSubstation
+        && !this.selectedProcess
+      ) {
+        const querySubline = `?query=id=="${this.selectedSubLine}"`;
         await this.getSublines(querySubline);
-        const querystation = `?query=sublineid=="${this.selectedSubLine.id}"%26%26id=="${this.selectedStation}"`;
+        const querystation = `?query=sublineid=="${this.selectedSubLine}"%26%26id=="${this.selectedStation}"`;
         await this.getStations(querystation);
         this.toggleFilter();
-      } else if (this.selectedSubLine && this.selectedStation
-         && this.selectedSubstation && !this.selectedProcess) {
-        const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
+      } else if (
+        this.selectedSubLine
+        && this.selectedStation
+        && this.selectedSubstation
+        && !this.selectedProcess
+      ) {
+        const querySubline = `?query=id=="${this.selectedSubLine}"`;
         await this.getSublines(querySubline);
-        const querystation = `?query=sublineid=="${this.selectedSubLine.id}"%26%26id=="${this.selectedStation}"`;
+        const querystation = `?query=sublineid=="${this.selectedSubLine}"%26%26id=="${this.selectedStation}"`;
         await this.getStations(querystation);
-        const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation.id}"`;
+        const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation}"`;
         await this.getSubStations(querySubstation);
         this.toggleFilter();
-      } else if (this.selectedSubLine && this.selectedStation
-         && this.selectedSubstation && this.selectedProcess) {
-        const querySubline = `?query=id=="${this.selectedSubLine.id}"`;
+      } else if (
+        this.selectedSubLine
+        && this.selectedStation
+        && this.selectedSubstation
+        && this.selectedProcess
+      ) {
+        const querySubline = `?query=id=="${this.selectedSubLine}"`;
         await this.getSublines(querySubline);
-        const querystation = `?query=sublineid=="${this.selectedSubLine.id}"%26%26id=="${this.selectedStation}"`;
+        const querystation = `?query=sublineid=="${this.selectedSubLine}"%26%26id=="${this.selectedStation}"`;
         await this.getStations(querystation);
-        const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation.id}"`;
+        const querySubstation = `?query=stationid=="${this.selectedStation}"%26%26id=="${this.selectedSubstation}"`;
         await this.getSubStations(querySubstation);
-        const queryProcess = `?query=substationid=="${this.selectedSubstation.id}"%26%26id=="${this.selectedProcess}"`;
+        const queryProcess = `?query=substationid=="${this.selectedSubstation}"%26%26id=="${this.selectedProcess}"`;
         await this.getProcesses(queryProcess);
         this.toggleFilter();
       } else {
         this.setAlert({
           show: true,
           type: 'error',
-          message: 'SELECT_INPUT',
+          message: 'EMPTY_FILTER',
         });
       }
     },
@@ -213,8 +240,11 @@ export default {
       this.toggleFilter();
       this.selectedSubLine = '';
       this.selectedStation = '';
+      this.setStationbySubLines([]);
       this.selectedSubstation = '';
+      this.setSubStationbyStation([]);
       this.selectedProcess = '';
+      this.setProcessbySubStation([]);
       await this.getSublines(`?query=lineid==${this.selectedLine.id}`);
       await this.getStations('');
       await this.getSubStations('');

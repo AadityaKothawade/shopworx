@@ -1,3 +1,4 @@
+// eslint-disable-next-line
 import 'ag-grid-enterprise';
 import routes from './src/traceability-app-routes';
 import store from './src/traceability-app-store';

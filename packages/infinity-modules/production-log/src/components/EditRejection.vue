@@ -23,6 +23,8 @@
         quantity: item.quantity,
         reasonname: item.reasonname,
         remark: item.remark,
+        rejectionWeight: parseInt(item.rejectionWeight, 10),
+        editedBy: item.editedBy,
       },
     })">
       <v-card>
@@ -36,15 +38,19 @@
           <v-text-field
             v-model.number="item.quantity"
             type="number"
-            :label="$t('production.qty')"
+            :label="assetType === 'kgs' ? $t('production.weight')
+              : $t('production.quantity')"
             outlined
             dense
             class="mt-1"
-            :suffix="$t('production.pieces')"
+            :suffix="assetType === 'kgs'
+              ? $t('production.kilograms') : $t('production.pieces')"
             :rules="[(v) => (
-              v > 0 &&
+              (v > 0 &&
               Number.isInteger(Number(v)) > 0
-              && parseInt(v, 10) <= acceptedQty
+              && parseInt(v, 10) <= acceptedQty)
+              || (this.isAdmin && v >= 0 && Number.isInteger(Number(v)) >= 0
+              && parseInt(v, 10) <= acceptedQty)
             )
               || $t('production.validations.quantity')]"
           ></v-text-field>
@@ -73,7 +79,18 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+            dense
+            v-if="assetType === 'pieces'"
+            outlined
+            type="number"
+            :label="$t('production.weight')"
+            hide-details="auto"
+            @input="handleWeightEdit"
+            v-model="item.rejectionWeight"
+          ></v-text-field>
           <v-textarea
+            class="mt-2"
             v-model="item.remark"
             :label="$t('production.remark')"
             rows="2"
@@ -99,6 +116,8 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
+
 export default {
   name: 'EditRejection',
   props: {
@@ -109,6 +128,18 @@ export default {
     acceptedQty: {
       type: Number,
       default: 0,
+    },
+    rejectionUnitWeight: {
+      type: Number,
+      default: 1,
+    },
+    productioninkgs: {
+      type: Number,
+      default: 0,
+    },
+    assetType: {
+      type: String,
+      default: '',
     },
     hour: {
       type: [Number, String],
@@ -127,6 +158,11 @@ export default {
       default: false,
     },
   },
+  methods: {
+    handleWeightEdit() {
+      this.item.remark = `Weight edited by ${this.fullName}`;
+    },
+  },
   data() {
     return {
       item: {},
@@ -134,10 +170,24 @@ export default {
       dialog: false,
     };
   },
+  computed: {
+    ...mapGetters('user', ['fullName', 'isAdmin']),
+  },
   watch: {
     dialog(val) {
       if (val) {
         this.item = { ...this.rejection };
+        if (this.rejection?.rejectionWeight) {
+          this.item.rejectionWeight = this.rejection.rejectionWeight;
+        } else {
+          this.item.rejectionWeight = this.item.quantity * this.rejectionUnitWeight;
+        }
+        this.item.editedBy = this.fullName;
+        if (this.assetType === 'kgs') {
+          const itemforquantity = { ...this.rejection };
+          this.item.quantity = parseInt((this.productioninkgs * itemforquantity.quantity)
+            .toFixed(2), 10);
+        }
       }
     },
     updated(val) {

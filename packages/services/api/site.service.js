@@ -17,6 +17,10 @@ class SiteService {
     return this.request.post('/server/webapp', payload);
   }
 
+  updateWebapp(payload, webAppId) {
+    return this.request.put(`/server/webapp/${webAppId}`, payload);
+  }
+
   addReport(payload) {
     return this.request.post('/server/addreport', payload);
   }
@@ -37,12 +41,20 @@ class SiteService {
     return this.request.post('/server/customerlicense', payload);
   }
 
+  updateSiteDetails(siteId, payload) {
+    return this.request.put(`/server/sites/${siteId}`, payload);
+  }
+
   getLicense(customerId, siteId) {
     return this.request.get(`/server/customerlicense/${customerId}/${siteId}`);
   }
 
   getApp(roleId, appId) {
     return this.request.get(`/server/webappaccess/${roleId}/${appId}`);
+  }
+
+  updateWebappSchema(payload) {
+    return this.request.put(`/server/webappaccess/updateschema`, payload);
   }
 
   getBusinessTime(timestamp) {
@@ -65,8 +77,20 @@ class SiteService {
     return this.request.get('/server/webapp');
   }
 
+  getWebAppById(webAppId) {
+    return this.request.get(`/server/webapp/${webAppId}`);
+  }
+
   getInsights() {
     return this.request.get('/server/insightview');
+  }
+
+  deleteWebApp(webAppId) {
+    return this.request.delete(`/server/webapp/${webAppId}`);
+  }
+
+  deleteWebAppAccess(webAppId) {
+    return this.request.delete(`/server/webappaccess/${webAppId}`);
   }
 }
 

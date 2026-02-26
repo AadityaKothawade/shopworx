@@ -243,6 +243,7 @@
     "customerUsers": "Users",
     "customerDeployment": "Deployment Manager",
     "customerData": "Data export",
+    "customerLogoUpload": "Customer Logo Upload",
     "customerLogManagement": "Log Management"
   },
   "account": {
