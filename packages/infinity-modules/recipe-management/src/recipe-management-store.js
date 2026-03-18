@@ -248,7 +248,7 @@ export default ({
       return false;
     },
     // getProductDetails
-    getProductDetails: async ({ dispatch }, query) => {
+    // getProductDetails: async ({ dispatch }, query) => {
     getProductDetails: async ({ dispatch }, query) => {
       const orders = await dispatch(
         'element/getRecords',

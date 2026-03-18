@@ -44,12 +44,12 @@ class ElementService {
   getWebHook() {
     return this.request.get('/server/webhook');
   }
-  updatewebhook(id, payload) {
+  updatewebhook(webhookid, payload) {
     return this.request.put(`/server/webhook/${webhookid}`, payload);
   }
   
   deletewebhook(id) {
-    return this.request.delete(`/server/webhook/${webhookid}`);
+    return this.request.delete(`/server/webhook/${id}`);
   }
 
   sendTestModel(payload) {
