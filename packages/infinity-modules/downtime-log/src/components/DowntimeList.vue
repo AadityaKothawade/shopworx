@@ -74,6 +74,33 @@
               :inProgress="inProgress(item)"
             />
           </template>
+          <!-- Remark Column -->
+          <template #item.remark="{ item }">
+            <div v-if="editRow === item._id">
+              <v-text-field v-model="remarkText" dense hide-details placeholder="Enter remark">
+              </v-text-field>
+
+              <div class="d-flex mt-2 mb-1">
+                <v-btn small color="success" class="mr-2" @click="updateRemark(item)">
+                  Update
+                </v-btn>
+
+                <v-btn small color="error" @click="cancelRemark">
+                  Cancel
+                </v-btn>
+              </div>
+            </div>
+
+            <div v-else>
+              <span class="remark-text" :title="item.remark">
+                {{ item.remark || 'Remark' }}
+              </span>
+
+              <v-btn icon small @click="startEdit(item)">
+                <v-icon>mdi-pencil</v-icon>
+              </v-btn>
+            </div>
+          </template>
         </v-data-table>
       </div>
     </template>
@@ -104,6 +131,8 @@ export default {
   },
   data() {
     return {
+      remarkText: '',
+      editRow: null,
       headers: [
         { text: this.$t('downtime.machine'), value: 'machinename' },
         { text: this.$t('downtime.downtimeStart'), value: 'downtimestart' },
@@ -125,7 +154,13 @@ export default {
           value: 'action',
           sortable: false,
         },
+        {
+          text: 'Remark',
+          value: 'remark',
+          sortable: false,
+        },
       ],
+
     };
   },
   computed: {
@@ -146,7 +181,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions('downtimeLog', ['fetchDowntimeList']),
+    ...mapActions('downtimeLog', ['fetchDowntimeList', 'updateReason']),
     ...mapMutations('downtimeLog', ['setSelectedDowntimes']),
     duration(item) {
       const d = item.downtimeduration;
@@ -158,9 +193,47 @@ export default {
     inProgress(item) {
       return item.status === 'inProgress';
     },
+
+    startEdit(item) {
+      this.editRow = item._id;
+      this.remarkText = item.remark || '';
+    },
+
+    cancelRemark() {
+      this.editRow = null;
+      this.remarkText = '';
+    },
+
+    updateRemark(item) {
+      const payload = {
+        remark: this.remarkText,
+      };
+
+      this.updateReason({
+        id: item._id,
+        payload,
+      });
+
+      this.editRow = null;
+      this.remarkText = '';
+    },
   },
   created() {
     this.fetchDowntimeList();
   },
+
 };
 </script>
+
+<style scoped>
+.remark-text {
+  max-width: 50px;
+  /* adjust width as needed */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
+  font-size: small;
+}
+</style>
