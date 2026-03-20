@@ -20,14 +20,15 @@
     <v-card class="pa-3">
 
       <!-- Department -->
-      <v-select
-        dense
-        filled
-        clearable
-        label="Department"
-        :items="departments"
-        v-model="selectedDepartment"
-      />
+    <v-select
+      dense
+      outlined
+      clearable
+      label="Department"
+      :items="departments"
+      v-model="selectedDepartment"
+      class="mt-4"
+    />
 
       <!-- Reasons -->
       <v-autocomplete
@@ -52,7 +53,7 @@
           <v-list-item-content>
             <v-list-item-title>
               {{ data.item.reasoncode }} | {{ data.item.reasonname }} |
-              {{ data.item.department }} | {{ data.item.category }}
+              {{ data.item.category }} | {{ data.item.department }}
             </v-list-item-title>
           </v-list-item-content>
         </template>
