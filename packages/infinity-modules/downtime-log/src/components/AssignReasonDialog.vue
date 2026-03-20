@@ -59,7 +59,8 @@
             v-model="selectedDepartment" class="mt-4" />
           <v-autocomplete
             dense
-            outlined
+            filled
+            clearable
             hide-details
             return-object
             :label="$t('downtime.reason')"
