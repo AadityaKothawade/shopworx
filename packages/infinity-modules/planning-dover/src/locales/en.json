@@ -1,8 +1,5 @@
 {
-  "planning": "Planning",
-  "labels": {
-    "selectModule": "Select Module"
-  },
+  /// "planning": "Planning",  // apply proper namespacing approach according to project name and modify key's
   "headerMsg": "Browse files to upload!",
   "bodyMsg": "Accept Type = PDF,PNG,MP4 Limit - 7Mb",
   "error": {
