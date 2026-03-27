@@ -55,33 +55,33 @@
               </tr>
             </template>
           </v-data-table>
+          <v-select dense outlined clearable label="Department" :items="departments"
+            v-model="selectedDepartment" class="mt-4" />
           <v-autocomplete
             dense
-            outlined
+            filled
+            clearable
             hide-details
             return-object
             :label="$t('downtime.reason')"
             class="mt-4"
-            :items="downtimeReasons"
+            :items="filteredReasons"
             item-text="reasonname"
-            item-value="reasonname"
+            item-value="reasoncode"
             v-model="selectedReason"
             @change="checkSelection"
           >
             <template #selection="data">
-              {{ data.item.reasonname }}
+              {{ data.item.reasoncode }} | {{ data.item.reasonname }}
             </template>
             <template #item="data">
               <v-list-item-content>
                 <v-list-item-title>
-                  {{ data.item.reasonname }}
+                  {{ data.item.reasoncode }} |
+                  {{ data.item.reasonname }} |
+                  {{ data.item.category }} |
+                  {{ data.item.department }}
                 </v-list-item-title>
-                <v-list-item-subtitle
-                  v-text="data.item.category"
-                ></v-list-item-subtitle>
-                <v-list-item-subtitle
-                  v-text="data.item.department"
-                ></v-list-item-subtitle>
               </v-list-item-content>
             </template>
           </v-autocomplete>
@@ -112,6 +112,7 @@ export default {
       dialog: false,
       saving: false,
       selectedReason: null,
+      selectedDepartment: null, // ADD THIS
       btnDisable: false,
       toggleHide: false,
       downtimes: [],
@@ -144,6 +145,19 @@ export default {
       'downtimeReasons',
       'selectedDowntimes',
     ]),
+
+    // Unique departments
+    departments() {
+      return [...new Set(this.downtimeReasons.map((r) => r.department))];
+    },
+
+    // Filtered reasons based on department
+    filteredReasons() {
+      if (!this.selectedDepartment) return this.downtimeReasons;
+      return this.downtimeReasons.filter(
+        (r) => r.department === this.selectedDepartment,
+      );
+    },
   },
   created() {
     this.checkSelection();
@@ -186,6 +200,11 @@ export default {
       this.setToggleSelection(this.toggleHide);
       this.saving = false;
       this.dialog = false;
+    },
+  },
+  watch: {
+    selectedDepartment() {
+      this.selectedReason = null;
     },
   },
 };

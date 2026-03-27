@@ -1,8 +1,5 @@
 {
-  "planning": "Planning",
-  "labels": {
-    "selectModule": "Select Module"
-  },
+  "doverplanning": "Planning",
   "headerMsg": "Browse files to upload!",
   "bodyMsg": "Accept Type = PDF,PNG,MP4 Limit - 7Mb",
   "error": {

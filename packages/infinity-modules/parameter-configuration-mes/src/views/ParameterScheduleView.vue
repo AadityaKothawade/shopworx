@@ -1642,7 +1642,7 @@ export default {
         const processCategory = this.categoryList
           .filter((category) => category.createprocesstags)
           .map((cat) => +cat.id);
-        const productionCategory = this.categoryList
+        const productionTagCategory = this.categoryList
           .filter((category) => category.createproductiontags)
           .map((cat) => +cat.id);
         // const tagCreationCategory = [15, 17, 18];
@@ -1757,7 +1757,7 @@ export default {
           responseMessages.push('TRACEABILITY_TAGS_NOT_REQUIRED');
           responseMessages.push('PROCESS_TAGS_NOT_REQUIRED');
         }
-        if (productionCategory.length) {
+        if (productionTagCategory.length) {
           const productionSubstationDetails = await this.getElementDetails(
             `production_${this.substationValue}`,
           );
@@ -1766,7 +1766,7 @@ export default {
           const productionParameterTags = this.generateTagsData(
             uploadedParameter,
             productionElementId,
-            productionCategory,
+            productionTagCategory,
             null,
           );
           if (productionParameterTags && productionParameterTags.length) {

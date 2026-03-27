@@ -1,40 +1,66 @@
 <template>
-  <v-responsive :max-width="350">
-    <v-autocomplete
+  <v-menu
+    v-model="menu"
+    offset-y
+    :close-on-content-click="false"
+    min-width="320"
+  >
+    <!-- 🔹 Activator -->
+    <template v-slot:activator="{ on, attrs }">
+      <div
+        v-bind="attrs"
+        v-on="on"
+        class="reason-field"
+      >
+        {{ downtime.reasoncode }} | {{ downtime.reasonname || 'Select Reason' }}
+      </div>
+    </template>
+
+    <!-- 🔹 Popup -->
+    <v-card class="pa-3">
+
+      <!-- Department -->
+    <v-select
       dense
-      filled
+      outlined
       clearable
-      single-line
-      hide-details
-      return-object
-      :loading="loading"
-      :disabled="loading"
-      :items="downtimeReasons"
-      item-text="reasonname"
-      item-value="reasonname"
-      v-model="selectedReason"
-    >
-      <template #selection="data">
-        {{ data.item.reasoncode }} | {{ data.item.reasonname }}
-      </template>
-      <template #item="data">
-        <v-list-item-content>
-          <v-list-item-title>
-            {{ data.item.reasonname }}
-          </v-list-item-title>
-          <v-list-item-subtitle
-            v-text="data.item.reasoncode"
-          ></v-list-item-subtitle>
-          <v-list-item-subtitle
-            v-text="data.item.category"
-          ></v-list-item-subtitle>
-          <v-list-item-subtitle
-            v-text="data.item.department"
-          ></v-list-item-subtitle>
-        </v-list-item-content>
-      </template>
-    </v-autocomplete>
-  </v-responsive>
+      label="Department"
+      :items="departments"
+      v-model="selectedDepartment"
+      class="mt-4"
+    />
+
+      <!-- Reasons -->
+      <v-autocomplete
+        dense
+        filled
+        clearable
+        label="Reason"
+        return-object
+        :loading="loading"
+        :disabled="loading"
+        :items="filteredReasons"
+        item-text="reasonname"
+        item-value="reasoncode"
+        v-model="selectedReason"
+      >
+        <template #selection="data">
+          {{ data.item.reasoncode }} | {{ data.item.reasonname }} |
+          {{ data.item.department }} | {{ data.item.category }}
+        </template>
+
+        <template #item="data">
+          <v-list-item-content>
+            <v-list-item-title>
+              {{ data.item.reasoncode }} | {{ data.item.reasonname }} |
+              {{ data.item.category }} | {{ data.item.department }}
+            </v-list-item-title>
+          </v-list-item-content>
+        </template>
+      </v-autocomplete>
+
+    </v-card>
+  </v-menu>
 </template>
 
 <script>
@@ -42,56 +68,92 @@ import { mapState, mapActions } from 'vuex';
 
 export default {
   name: 'AssignDowntime',
+
   props: {
     downtime: {
       type: Object,
       required: true,
     },
   },
+
   data() {
     return {
       loading: false,
+      selectedDepartment: null,
+      menu: false, // ✅ CONTROL MENU
     };
+  },
+  mounted() {
+    this.selectedDepartment = this.downtime.department || null;
   },
   computed: {
     ...mapState('downtimeLog', ['downtimeReasons']),
+
+    // ✅ Unique departments
+    departments() {
+      return [...new Set(this.downtimeReasons.map((r) => r.department))];
+    },
+
+    // ✅ Filter reasons
+    filteredReasons() {
+      if (!this.selectedDepartment) return this.downtimeReasons;
+
+      return this.downtimeReasons.filter(
+        (r) => r.department === this.selectedDepartment,
+      );
+    },
+
+    // ✅ Selected reason
     selectedReason: {
       get() {
-        return this.downtime.reasonname;
+        return this.downtimeReasons.find(
+          (r) => r.reasoncode === this.downtime.reasoncode,
+        ) || null;
       },
       async set(val) {
         this.loading = true;
+
         let payload = {
           reasonname: '',
           reasoncode: '',
           category: '',
           department: '',
         };
+
         if (val) {
           const {
-            reasonname,
-            reasoncode,
-            category,
-            department,
+            reasonname, reasoncode, category, department,
           } = val;
           payload = {
-            reasonname,
-            reasoncode,
-            category,
-            department,
+            reasonname, reasoncode, category, department,
           };
         }
+
         await this.updateReason({
-          // eslint-disable-next-line
           id: this.downtime._id,
           payload,
         });
+
         this.loading = false;
+
+        // ✅ AUTO CLOSE AFTER SELECT
+        this.menu = false;
       },
     },
   },
+
   methods: {
     ...mapActions('downtimeLog', ['updateReason']),
   },
 };
 </script>
+
+<style scoped>
+.reason-field {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-bottom: 1px dashed #999;
+  display: inline-block;
+  font-size: 13px;
+}
+</style>

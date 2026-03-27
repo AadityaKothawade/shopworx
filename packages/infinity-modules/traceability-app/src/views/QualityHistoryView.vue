@@ -258,7 +258,7 @@ export default {
       const toDate = new Date(this.trecibilityState.todate).getTime();
       let cFlag = 0;
       let param = '?query=';
-      let param = '?query=';
+      // let param = '?query=';
       if (!this.trecibilityState.searchMainID && !this.trecibilityState.selectedSubStation
          && (fromDate || toDate)) {
         cFlag = 4;

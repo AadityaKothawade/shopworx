@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <portal to="app-header">
-      <span>{{ $t('planning') }}</span>
+      <span>{{ $t('doverplanningplanning') }}</span>
     </portal>
     <portal to="app-extension">
       <v-toolbar

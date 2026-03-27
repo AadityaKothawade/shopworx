@@ -80,6 +80,10 @@
               </span>
             </template>
             <!-- eslint-disable-next-line -->
+            <template #item.color="{ item }">
+              <span>{{ item.color || '-' }}</span>
+            </template>
+            <!-- eslint-disable-next-line -->
             <template #item.scrap="{ item }">
               <div class="warning--text d-inline-block mt-1">
                 {{ parseFloat(item.scrap).toFixed(2) }}
@@ -145,10 +149,62 @@ export default {
     ...mapGetters('productionLog', ['production']),
     productionHeaders() {
       let headers = [];
-      const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
-      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionHeaders
-        && schemaDetails[0].productionHeaders.length) {
-        headers = schemaDetails[0].productionHeaders.filter((item) => item.display);
+
+      const schemaDetails = this.appSchema.filter(
+        (schema) => schema.assetId === this.assetId,
+      );
+
+      if (
+        schemaDetails
+        && schemaDetails.length
+        && schemaDetails[0].productionHeaders
+        && schemaDetails[0].productionHeaders.length
+      ) {
+        headers = schemaDetails[0].productionHeaders.filter(
+          (item) => item.display,
+        );
+        /* eslint-disable max-len */
+        // Ensure the "Color Name" column exists in the table headers.
+        // If the schema already contains a column with value 'color', do nothing to avoid duplicates.
+        // If it is missing, dynamically insert the column right after the 'partname' column.
+        // If 'partname' is not found in the headers, add the color column at the end as a fallback.
+        /* eslint-enable max-len */
+
+        if (!headers.find((h) => h.value === 'color')) {
+          const partIndex = headers.findIndex(
+            (h) => h.value === 'partname',
+          );
+
+          const colorColumn = {
+            text: 'Color Name',
+            value: 'color',
+            display: true,
+          };
+
+          if (partIndex !== -1) {
+            headers.splice(partIndex + 1, 0, colorColumn);
+          } else {
+            headers.push(colorColumn); // fallback safe
+          }
+        }
+
+        if (!headers.find((h) => h.value === 'color')) {
+          const partIndex = headers.findIndex(
+            (h) => h.value === 'partname',
+          );
+
+          const colorColumn = {
+            text: 'Color Name',
+            value: 'color',
+            display: true,
+          };
+
+          if (partIndex !== -1) {
+            headers.splice(partIndex + 1, 0, colorColumn);
+          } else {
+            headers.push(colorColumn); // fallback safe
+          }
+        }
       } else {
         headers = [
           { text: 'Plan', value: 'planid', display: true },
@@ -158,6 +214,7 @@ export default {
             width: '25%',
             display: true,
           },
+          { text: 'Color Name', value: 'color', display: true },
           { text: 'Production start', value: 'firstcycle', display: true },
           { text: 'Production end', value: 'lastcycle', display: true },
           { text: 'Produced', value: 'produced', display: true },
@@ -166,14 +223,21 @@ export default {
           { text: 'Rework', value: 'rework', display: true },
           { text: 'Scrap (In Kg)', value: 'scrap', display: true },
         ];
+
         const updatedAppSchema = [...this.appSchema];
         const payload = {
           assetId: this.assetId,
           productionHeaders: headers,
         };
+
         updatedAppSchema.push(payload);
-        this.updateAppSchema({ appSchema: updatedAppSchema, saveForAll: true });
+
+        this.updateAppSchema({
+          appSchema: updatedAppSchema,
+          saveForAll: true,
+        });
       }
+
       return headers;
     },
   },
