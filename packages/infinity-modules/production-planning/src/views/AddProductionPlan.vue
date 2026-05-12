@@ -64,6 +64,7 @@ export default {
     },
   },
   async created() {
+    await this.getPartWisePerformance();
     const machinesNotAvailable = this.machines.length === 0;
     const partsNotAvailable = this.parts.length === 0;
     if (machinesNotAvailable || partsNotAvailable) {
@@ -83,6 +84,7 @@ export default {
       'getPartMatrixElement',
       'fetchMachines',
       'fetchParts',
+      'getPartWisePerformance',
     ]),
     goBack() {
       this.$router.push({ name: 'productionPlanning' });

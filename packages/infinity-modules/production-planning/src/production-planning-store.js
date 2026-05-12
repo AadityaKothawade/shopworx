@@ -3,6 +3,61 @@ import {
 } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
+/* eslint-disable */
+async function calculatePartwisePerformance(data) {
+  const grouped = {};
+
+  // Log first row to confirm actual field names from report
+  if (data.reportData && data.reportData.length) {
+    console.log('[TopMachines] Raw report first row keys:', Object.keys(data.reportData[0]));
+    console.log('[TopMachines] Raw report first row sample:', data.reportData[0]);
+  }
+
+  for (const row of data.reportData) {
+    // Normalize: support both snake_case and camelCase field names from report
+    const machinename = row.machinename || row.machine_name || row.MachineName || '';
+    const partname = row.partname || row.part_name || row.PartName || '';
+    const sctm = row.sctm || row.stdcycletime || row.std_cycle_time || 0;
+    const activecavity = row.activecavity || row.active_cavity || row.cavity || 1;
+    const actm_sum = row.actm_sum || row.actm || row.actual_time || 0;
+    const qty = row.qty || row.quantity || row.actualqty || 0;
+
+    const key = `${machinename}_${partname}`;
+    if (!grouped[key]) {
+      grouped[key] = {
+        machinename,
+        partname,
+        sctm,
+        activecavity,
+        actm_sum: 0,
+        qty: 0,
+      };
+    }
+    grouped[key].actm_sum += actm_sum;
+    grouped[key].qty += qty;
+  }
+
+  const result = Object.values(grouped).map(row => {
+    const stdProd = (row.actm_sum * row.activecavity) / (row.sctm || 1);
+    const efficiency = stdProd > 0 ? (row.qty * 100) / stdProd : 0;
+
+    return {
+      machinename: row.machinename,
+      partname: row.partname,
+      activecavity: row.activecavity,
+      total_actm: parseFloat(row.actm_sum.toFixed(2)), // ✅ same value
+      total_qty: parseFloat(row.qty.toFixed(2)),
+      standard_production: parseFloat(stdProd.toFixed(2)),
+      efficiency_percent: parseFloat(efficiency.toFixed(2)),
+    };
+  });
+
+  return {
+    name: "part wise performance efficiency summary",
+    resultData: result,
+  };
+}
+
 
 export default ({
   namespaced: true,
@@ -32,6 +87,7 @@ export default ({
     lastRefreshedAt: null,
     lastRefreshedReorder: null,
     selectedPlan: [],
+    partWiseEffience:[],
   },
   mutations: {
     setPartMatrixElement: set('partMatrixElement'),
@@ -65,6 +121,7 @@ export default ({
     setLastRefreshedAt: set('lastRefreshedAt'),
     setLastRefreshedReorder: set('lastRefreshedReorder'),
     setSelectedPlan: set('selectedPlan'),
+    setPartWiseEffience: set('partWiseEffience'),
   },
   actions: {
     getOnboardingState: async ({ commit, dispatch, rootGetters }) => {
@@ -769,6 +826,38 @@ export default ({
       );
       if (data) {
         return JSON.parse(data);
+      }
+      return null;
+    },
+
+    getPartWisePerformance: async ({ dispatch, rootState, commit }) => {
+      const { activeSite } = rootState.user;
+      const reportName = 'partwiseperformance';
+      const today = new Date();
+      const end = Number(
+        today.getFullYear().toString() +
+        String(today.getMonth() + 1).padStart(2, '0') +
+        String(today.getDate()).padStart(2, '0')
+      );
+      const raw = await dispatch(
+        'report/executeReport',
+        {
+          reportName,
+          payload: {
+            siteid: activeSite,
+            start: 20210514,
+            end,
+          },
+        },
+        { root: true },
+      );
+      if (raw) {
+       const parsed = JSON.parse(raw);
+       const output =await calculatePartwisePerformance(parsed);
+         commit('setPartWiseEffience', output.resultData);
+        console.log("====================output=final=================>",output.resultData);
+        // const data = JSON.parse(raw);
+
       }
       return null;
     },

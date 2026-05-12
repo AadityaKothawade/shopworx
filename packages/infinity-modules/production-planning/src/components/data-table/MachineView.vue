@@ -14,7 +14,6 @@
     <template #item.planid="{ item }">
       <plan-id-template :planid="item.planid" :trial="item.trial" />
     </template>
-
     <!-- eslint-disable-next-line -->
     <template #item.actualstart="{ item }">
       <span v-if="item.actualstart">
@@ -23,10 +22,6 @@
       <span v-else>
         <plan-start-template :datetime="item.scheduledstart" />
       </span>
-    </template>
-    <!-- eslint-disable-next-line -->
-    <template #item.color="{ item }">
-      <span>{{ item.color ? item.color : '-' }}</span>
     </template>
     <!-- eslint-disable-next-line -->
     <template #item.action="{ item }">
@@ -60,14 +55,11 @@ export default {
       headers: [
         { text: '', value: 'status' },
         { text: this.$t('planning.plan'), value: 'planid' },
-
         {
           text: this.$t('planning.part'),
           value: 'partname',
           width: '20%',
         },
-        // LINE FOR COLOR HEADER
-        { text: this.$t('planning.color'), value: 'color' },
         {
           text: this.$t('planning.equipment'),
           value: 'equipmentname',
