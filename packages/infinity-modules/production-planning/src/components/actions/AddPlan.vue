@@ -214,7 +214,6 @@
                   </div>
                   <v-data-table :items="familyParts" :headers="headers" hide-default-footer disable-pagination
                     item-key="_id" show-select dense v-model="selectedFamilyParts">
-                    <!-- eslint-disable-next-line -->
                     <template #item.activecavity="{ item }">
                       <v-responsive :max-width="100">
                         <validation-provider name="familyactivecavity" :vid="`cavity-${item._id}`"
@@ -227,7 +226,6 @@
                         </validation-provider>
                       </v-responsive>
                     </template>
-                    <!-- eslint-disable-next-line -->
                     <template #item.plannedquantity="{ item }">
                       {{ item.plannedquantity }} {{ $t('planning.pieces') }}
                     </template>
@@ -680,7 +678,6 @@ export default {
       }));
     },
     updateFamilyCavity({ id, payload }) {
-      // eslint-disable-next-line
       const index = this.familyParts.findIndex((p) => p._id === id);
       this.$set(this.familyParts, index, {
         ...this.familyParts[index],
@@ -719,9 +716,9 @@ export default {
         familyName: 'family',
         eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
-      // eslint-disable-next-line
+    
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
-      // eslint-disable-next-line
+    
       this.selectedFamilyParts = this.familyParts.filter((p) => ids.includes(p._id));
       if (this.selectedFamilyParts && this.selectedFamilyParts.length) {
         const familyPayload = this.selectedFamilyParts.map((p) => ({

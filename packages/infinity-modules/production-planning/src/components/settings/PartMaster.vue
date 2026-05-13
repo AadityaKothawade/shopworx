@@ -148,7 +148,6 @@ export default {
       }
     },
     updateMatrixList(e) {
-      // eslint-disable-next-line
       const index = this.partMatrixList.findIndex((p) => p._id === e._id);
       this.$set(this.partMatrixList, index, e);
     },
