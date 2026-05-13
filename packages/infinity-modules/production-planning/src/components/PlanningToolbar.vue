@@ -49,15 +49,7 @@
           <v-icon left small>mdi-brain</v-icon>
           AI analysis
         </v-btn> -->
-        <v-btn
-          small
-          class="text-none mr-2"
-          color="primary"
-          :to="{ path: '/erpplan' }"
-        >
-          <v-icon left small>mdi-plus</v-icon>
-          {{ $t('planning.importfromerp') }}
-        </v-btn>
+
         <equipment-change/>
         <v-btn
           small
@@ -229,7 +221,6 @@ export default {
     // Check if Chart.js is available
     this.chartJsAvailable = typeof window !== 'undefined' && window.Chart;
     if (!this.chartJsAvailable) {
-      console.warn('Chart.js not found. Attempting to load from CDN...');
       this.loadChartJs();
     }
   },
@@ -339,11 +330,8 @@ export default {
     },
     // AI dialog helpers
     openAiDialog() {
-      console.log('AI Dialog button clicked!');
-      console.log('Current aiDialog state:', this.aiDialog);
       this.aiDialog = true;
       this.aiError = '';
-      console.log('New aiDialog state:', this.aiDialog);
     },
     closeAiDialog() {
       this.aiDialog = false;
@@ -418,8 +406,6 @@ export default {
         const payload = {
           question: this.aiQuestion,
         };
-
-        console.log('===================>');
         const resp = await fetch('http://192.168.1.131/aiagent/ask', {
           method: 'POST',
           headers: {
@@ -447,20 +433,16 @@ export default {
 
         // Handle chart data from backend - ONLY use real data
         if (data.chartData && Array.isArray(data.chartData) && data.chartData.length > 0) {
-          console.log('Received chart data from backend:', data.chartData);
           this.aiChartSeries = this.processChartData(data.chartData);
           // Wait for DOM update then create chart
           this.$nextTick(() => {
             this.createChart();
           });
         } else {
-          console.log('No chart data received from backend');
           this.aiChartSeries = [];
         }
       } catch (err) {
         this.aiError = 'Failed to analyze production planning data. Please check backend / Bedrock configuration.';
-        // eslint-disable-next-line no-console
-        console.error('AI analysis error:', err);
       } finally {
         this.aiLoading = false;
       }
@@ -730,7 +712,7 @@ export default {
       script.src = 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js';
       script.onload = () => {
         this.chartJsAvailable = true;
-        console.log('Chart.js loaded successfully from CDN');
+        
       };
       script.onerror = () => {
         console.warn('Failed to load Chart.js from CDN. Using fallback visualization.');

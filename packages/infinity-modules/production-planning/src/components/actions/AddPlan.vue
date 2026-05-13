@@ -462,15 +462,12 @@ export default {
     ]),
      async selectSuggestedMachine(machine) {
     if (machine && machine.machinename) {
-      console.log('Selected machine from popup:', machine);
-      console.log('Part matrix list:', this.partMatrixList);
       
       // ✅ Close dialog first
       this.showSuggestion = false;
 
       // ✅ Set machine in dropdown using $set for reactivity
       this.$set(this, 'selectedMachine', machine.machinename);
-      console.log('Machine set to:', this.selectedMachine);
 
       // Wait for Vue to update
       await this.$nextTick();
@@ -480,11 +477,9 @@ export default {
         const machineEquipment = this.partMatrixList.find(
           (matrix) => matrix.machinename === machine.machinename
         );
-        console.log('Found equipment:', machineEquipment);
         
         if (machineEquipment && machineEquipment.equipmentname) {
           this.$set(this, 'selectedEquipment', machineEquipment.equipmentname);
-          console.log('Equipment set to:', this.selectedEquipment);
         }
       }
 
@@ -492,7 +487,6 @@ export default {
       await this.$nextTick();
       
       // Trigger same logic as manual select
-      console.log('Calling setPlanParameters');
       await this.setPlanParameters();
     }
   },
@@ -521,7 +515,6 @@ export default {
 
     // Check if partEffData is empty or undefined
     if (!partEffData || partEffData.length === 0) {
-      console.log('No efficiency data available');
       this.suggestedMachine = null;
       this.suggestedMachines = [];
       this.showSuggestion = false;
@@ -550,13 +543,11 @@ export default {
       this.showSuggestion = true;
     } else {
       // Part not found in master data - do not display machines
-      console.log(`Part "${this.selectedPart.partname}" not found in efficiency master data`);
       this.suggestedMachine = null;
       this.suggestedMachines = [];
       this.showSuggestion = false;
     }
   } catch (error) {
-    console.error('Error checking highest efficiency machine:', error);
     // Clear suggestions on error
     this.suggestedMachine = null;
     this.suggestedMachines = [];

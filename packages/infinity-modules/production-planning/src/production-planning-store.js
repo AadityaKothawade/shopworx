@@ -9,8 +9,6 @@ async function calculatePartwisePerformance(data) {
 
   // Log first row to confirm actual field names from report
   if (data.reportData && data.reportData.length) {
-    console.log('[TopMachines] Raw report first row keys:', Object.keys(data.reportData[0]));
-    console.log('[TopMachines] Raw report first row sample:', data.reportData[0]);
   }
 
   for (const row of data.reportData) {

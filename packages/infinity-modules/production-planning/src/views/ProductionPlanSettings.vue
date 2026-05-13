@@ -226,7 +226,6 @@ export default {
       }
     },
     async dateToSave(val) {
-      // console.log('received Data from subcomp =>', val);
       if (val && Object.keys(val).length) {
         const allPartsLength = val.selectedParts.length;
         const allMachineLength = val.selectedMachines.length;
@@ -257,7 +256,6 @@ export default {
             }
           }
         }
-        // console.log('payload Object Part Matx=>', payloadObjects);
         await this.addNewPartToMatrix(payloadObjects);
       }
       // this.addNewPartToMatrix(val);
