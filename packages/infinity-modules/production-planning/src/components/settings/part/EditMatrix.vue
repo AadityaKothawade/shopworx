@@ -88,6 +88,7 @@ export default {
     async onEdit() {
       this.saving = true;
       const payload = this.matrix;
+      // eslint-disable-next-line
       const id = this.partMatrixData._id;
       const updated = await this.updatePartMatrix({ id, payload });
       if (updated) {
