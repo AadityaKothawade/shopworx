@@ -1,4 +1,5 @@
 <template>
+  <div>
   <validation-observer ref="form" #default="{ handleSubmit }">
     <v-form @submit.prevent="handleSubmit(onSaveAndAddNew)">
       <v-container fluid>
@@ -27,13 +28,31 @@
                         item-text="partname"
                         v-model="selectedPart"
                         :title="selectedPart ? selectedPart.partname : ''"
-                        @change="onPartSelection"
+                        @change="() => { onPartSelection(); checkHighestEfficiencyMachine(); }"
                       >
                         <template #item="{ item }">
                           <v-list-item-content>
                             <v-list-item-title v-text="item.partname"></v-list-item-title>
                             <v-list-item-subtitle v-text="item.partnumber"></v-list-item-subtitle>
                           </v-list-item-content>
+                        </template>
+                         <template #append-outer v-if="suggestedMachines.length > 0">
+                          <v-tooltip bottom>
+                            <template #activator="{ on, attrs }">
+                              <v-btn
+                                icon
+                                small
+                                color="success"
+                                v-bind="attrs"
+                                v-on="on"
+                                @click="showSuggestedMachineDialog"
+                                class="ml-1"
+                              >
+                                <v-icon>mdi-lightbulb-on</v-icon>
+                              </v-btn>
+                            </template>
+                            <span>View Suggested Machines (Top 3)</span>
+                          </v-tooltip>
                         </template>
                       </v-autocomplete>
                     </validation-provider>
@@ -424,6 +443,50 @@
       </v-container>
     </v-form>
   </validation-observer>
+
+  <v-dialog v-model="showSuggestion" max-width="80%" persistent content-class="bottom-popup-dialog">
+    <v-card class="pa-3 elevation-12">
+      <v-card-title class="headline font-weight-bold primary--text text-center">
+        🚀 Top 3 Suggested Machines
+      </v-card-title>
+      <v-card-text>
+        <v-simple-table dense>
+          <thead>
+            <tr class="grey lighten-4">
+              <th class="text-left">#</th>
+              <th class="text-left">Machine Name</th>
+              <th class="text-left">Part Name</th>
+              <th class="text-left">Efficiency (%)</th>
+              <th class="text-left">Active Cavity</th>
+              <th class="text-left">Total Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(machine, index) in suggestedMachines" :key="index">
+              <td>{{ index + 1 }}</td>
+              <td
+                class="success--text font-weight-medium"
+                style="cursor: pointer;"
+                @click="selectSuggestedMachine(machine)"
+              >
+                {{ machine && machine.machinename }}
+              </td>
+              <td>{{ machine && machine.partname }}</td>
+              <td class="success--text font-weight-bold">{{ machine && machine.efficiency_percent }}</td>
+              <td>{{ machine && machine.activecavity }}</td>
+              <td>{{ machine && machine.total_qty }}</td>
+            </tr>
+          </tbody>
+        </v-simple-table>
+      </v-card-text>
+      <v-card-actions class="justify-center mt-2">
+        <v-btn color="green darken-1" class="white--text" rounded @click="closeSuggestionDialog">
+          OK, Got it!
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+  </div>
 </template>
 
 <script>
@@ -455,10 +518,13 @@ export default {
       selectedColor: null,
       selectedMachine: null,
       selectedEquipment: null,
+      suggestedMachine: null,
+      suggestedMachines: [],
+      showSuggestion: false,
     };
   },
   computed: {
-    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines']),
+    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines', 'partWiseEffience']),
     ...mapState('webApp', ['appSchema']),
     ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
@@ -581,6 +647,69 @@ export default {
       'fetchLastPlan',
       'createPlans',
     ]),
+    async selectSuggestedMachine(machine) {
+      if (machine && machine.machinename) {
+        this.showSuggestion = false;
+        this.$set(this, 'selectedMachine', machine.machinename);
+        await this.$nextTick();
+        if (!this.isCnc && this.partMatrixList.length > 0) {
+          const machineEquipment = this.partMatrixList.find(
+            (matrix) => matrix.machinename === machine.machinename,
+          );
+          if (machineEquipment && machineEquipment.equipmentname) {
+            this.$set(this, 'selectedEquipment', machineEquipment.equipmentname);
+          }
+        }
+        await this.$nextTick();
+        await this.setPlanParameters();
+      }
+    },
+    closeSuggestionDialog() {
+      this.showSuggestion = false;
+    },
+    showSuggestedMachineDialog() {
+      if (this.suggestedMachines.length > 0) {
+        this.showSuggestion = true;
+      }
+    },
+    checkHighestEfficiencyMachine() {
+      try {
+        if (!this.selectedPart) {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+          return;
+        }
+        const partEffData = Array.isArray(this.partWiseEffience)
+          ? this.partWiseEffience
+          : JSON.parse(this.partWiseEffience || '[]');
+        if (!partEffData || partEffData.length === 0) {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+          return;
+        }
+        const matchedParts = partEffData.filter(
+          (item) => item.partname === this.selectedPart.partname,
+        );
+        if (matchedParts.length > 0) {
+          const sortedMachines = matchedParts.sort(
+            (a, b) => b.efficiency_percent - a.efficiency_percent,
+          );
+          this.suggestedMachines = sortedMachines.slice(0, 3);
+          this.suggestedMachine = this.suggestedMachines[0];
+          this.showSuggestion = true;
+        } else {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+        }
+      } catch (error) {
+        this.suggestedMachine = null;
+        this.suggestedMachines = [];
+        this.showSuggestion = false;
+      }
+    },
     async initPlan() {
       this.plan = {
         assetid: 0,
@@ -612,6 +741,9 @@ export default {
       this.selectedColor = null;
       this.selectedMachine = null;
       this.selectedEquipment = null;
+      this.suggestedMachine = null;
+      this.suggestedMachines = [];
+      this.showSuggestion = false;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
