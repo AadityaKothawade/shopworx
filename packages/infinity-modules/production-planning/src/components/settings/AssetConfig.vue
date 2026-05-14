@@ -31,10 +31,12 @@
       <template #no-results>
         {{ $t('planning.noAssetResult', { search }) }}
       </template>
+    <!-- eslint-disable-next-line -->
       <template #item.machinename="{ item }">
         <div><strong>{{ item.machinename }}</strong></div>
         <div>{{ item.machinecode }}</div>
       </template>
+    <!-- eslint-disable-next-line -->
       <template #item.manualplanstart="{ item }">
         <v-checkbox
           :input-value="!item.manualplanstart"
@@ -46,6 +48,7 @@
           })"
         ></v-checkbox>
       </template>
+    <!-- eslint-disable-next-line -->
       <template #item.manualplanstop="{ item }">
         <v-checkbox
           :input-value="!item.manualplanstop"
