@@ -827,7 +827,6 @@ export default ({
       }
       return null;
     },
-
     getPartWisePerformance: async ({ dispatch, rootState, commit }) => {
       const { activeSite } = rootState.user;
       const reportName = 'partwiseperformance';
@@ -843,7 +842,7 @@ export default ({
           reportName,
           payload: {
             siteid: activeSite,
-            start: 20210514,
+            start: 20250101,
             end,
           },
         },
@@ -853,7 +852,6 @@ export default ({
        const parsed = JSON.parse(raw);
        const output =await calculatePartwisePerformance(parsed);
          commit('setPartWiseEffience', output.resultData);
-        console.log("====================output=final=================>",output.resultData);
         // const data = JSON.parse(raw);
 
       }

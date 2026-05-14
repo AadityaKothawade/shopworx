@@ -1,26 +1,42 @@
- <!-- eslint-disable  -->
 <template>
+  <div>
   <validation-observer ref="form" #default="{ handleSubmit }">
     <v-form @submit.prevent="handleSubmit(onSaveAndAddNew)">
       <v-container fluid>
-        <v-row justify="center" :no-gutters="$vuetify.breakpoint.smAndDown">
+        <v-row
+          justify="center"
+          :no-gutters="$vuetify.breakpoint.smAndDown"
+        >
           <v-col cols="12" xl="9" class="text-justify">
             <v-card flat class="transparent">
               <v-card-text class="pt-0">
                 <v-row>
                   <v-col cols="12" sm="4">
-                    <validation-provider name="partname" rules="required" #default="{ errors }">
-                      <v-autocomplete clearable filled :label="$t('planning.part')" :items="partList" return-object
-                        :error-messages="errors" :disabled="saving" item-text="partname" v-model="selectedPart"
+                    <validation-provider
+                      name="partname"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.part')"
+                        :items="partList"
+                        return-object
+                        :error-messages="errors"
+                        :disabled="saving"
+                        item-text="partname"
+                        v-model="selectedPart"
                         :title="selectedPart ? selectedPart.partname : ''"
-                        @change="() => { onPartSelection(); checkHighestEfficiencyMachine(); }">
+                        @change="() => { onPartSelection(); checkHighestEfficiencyMachine(); }"
+                      >
                         <template #item="{ item }">
                           <v-list-item-content>
                             <v-list-item-title v-text="item.partname"></v-list-item-title>
                             <v-list-item-subtitle v-text="item.partnumber"></v-list-item-subtitle>
                           </v-list-item-content>
                         </template>
-                        <template #append-outer v-if="suggestedMachines.length > 0">
+                         <template #append-outer v-if="suggestedMachines.length > 0">
                           <v-tooltip bottom>
                             <template #activator="{ on, attrs }">
                               <v-btn
@@ -42,28 +58,68 @@
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <validation-provider name="machinename" rules="required" #default="{ errors }">
-                      <v-autocomplete clearable filled :label="$t('planning.machine')" :items="machineList"
-                        :error-messages="errors" :disabled="saving || !selectedPart" :loading="fetchingMatrix"
-                        item-text="machinename" item-value="machinename" v-model="selectedMachine"
-                        :title="selectedMachine || ''" @change="setPlanParameters"></v-autocomplete>
+                    <validation-provider
+                      name="machinename"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.machine')"
+                        :items="machineList"
+                        :error-messages="errors"
+                        :disabled="saving || !selectedPart"
+                        :loading="fetchingMatrix"
+                        item-text="machinename"
+                        item-value="machinename"
+                        v-model="selectedMachine"
+                        :title="selectedMachine || ''"
+                        @change="setPlanParameters"
+                      ></v-autocomplete>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4" v-if="!isCnc">
-                    <validation-provider name="equipmentname" rules="required" #default="{ errors }">
-                      <v-autocomplete clearable filled :label="$t('planning.equipment')" :items="equipmentList"
-                        :error-messages="errors" :disabled="saving || !selectedPart" :loading="fetchingMatrix"
-                        item-text="equipmentname" item-value="equipmentname" v-model="selectedEquipment"
-                        :title="selectedEquipment || ''" @change="setPlanParameters"></v-autocomplete>
+                    <validation-provider
+                      name="equipmentname"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.equipment')"
+                        :items="equipmentList"
+                        :error-messages="errors"
+                        :disabled="saving || !selectedPart"
+                        :loading="fetchingMatrix"
+                        item-text="equipmentname"
+                        item-value="equipmentname"
+                        v-model="selectedEquipment"
+                        :title="selectedEquipment || ''"
+                        @change="setPlanParameters"
+                      ></v-autocomplete>
                     </validation-provider>
                   </v-col>
                 </v-row>
                 <v-row v-if="isInjectionMolding">
                   <v-col cols="12" sm="4" v-if="isShowColor">
-                    <validation-provider name="color" #default="{ errors }">
-                      <v-autocomplete clearable filled :label="$t('planning.color')" :items="colorList"
-                        :error-messages="errors" :disabled="saving" item-text="colorname" item-value="colorname"
-                        v-model="selectedColor" :title="selectedColor ? selectedColor.colorname : ''">
+                    <validation-provider
+                      name="color"
+                      #default="{ errors }"
+                    >
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('planning.color')"
+                        :items="colorList"
+                        :error-messages="errors"
+                        :disabled="saving"
+                        item-text="colorname"
+                        item-value="colorname"
+                        v-model="selectedColor"
+                        :title="selectedColor ? selectedColor.colorname : ''"
+                      >
                         <template #item="{ item }">
                           <v-list-item-content>
                             <v-list-item-title v-text="item.colorname"></v-list-item-title>
@@ -73,16 +129,32 @@
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <validation-provider name="remark" #default="{ errors }">
-                      <v-text-field :label="$t('planning.remark')" type="text" :disabled="saving"
-                        :error-messages="errors" outlined v-model="plan.remark" hide-details="auto"></v-text-field>
+                    <validation-provider
+                      name="remark"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.remark')"
+                        type="text"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        outlined
+                        v-model="plan.remark"
+                        hide-details="auto"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                 </v-row>
                 <div class="title mb-2">
                   {{ $t('planning.operationalParams') }}
-                  <v-btn small outlined class="text-none" :disabled="!selectedMatrix || saving"
-                    @click="editParams = !editParams" color="primary">
+                  <v-btn
+                    small
+                    outlined
+                    class="text-none"
+                    :disabled="!selectedMatrix || saving"
+                    @click="editParams = !editParams"
+                    color="primary"
+                  >
                     <template v-if="!editParams">
                       <v-icon left small>mdi-pencil-outline</v-icon>
                       {{ $t('planning.editButton') }}
@@ -95,35 +167,81 @@
                 </div>
                 <v-row>
                   <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
-                    <validation-provider name="cycletime" rules="required|min_value:1" #default="{ errors }">
-                      <v-text-field :label="$t('planning.cycletime')" type="number" :disabled="!editParams || saving"
-                        :error-messages="errors" prepend-inner-icon="mdi-clock-fast" outlined
-                        :suffix="$t('planning.secs')" v-model="plan.stdcycletime" hide-details="auto"></v-text-field>
+                    <validation-provider
+                      name="cycletime"
+                      rules="required|min_value:1"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.cycletime')"
+                        type="number"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-clock-fast"
+                        outlined
+                        :suffix="$t('planning.secs')"
+                        v-model="plan.stdcycletime"
+                        hide-details="auto"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
-                    <validation-provider name="delaytime" rules="required|min_value:0" #default="{ errors }">
-                      <v-text-field :label="$t('planning.delayTime')" type="number" :disabled="!editParams || saving"
-                        :error-messages="errors" prepend-inner-icon="mdi-cached" outlined :suffix="$t('planning.secs')"
-                        v-model="plan.delaytime" hide-details="auto"></v-text-field>
+                    <validation-provider
+                      name="delaytime"
+                      rules="required|min_value:0"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.delayTime')"
+                        type="number"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-cached"
+                        outlined
+                        :suffix="$t('planning.secs')"
+                        v-model="plan.delaytime"
+                        hide-details="auto"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" :sm="(isPress || isCnc) ? 3 : 4">
-                    <validation-provider name="activecavity" :rules="`required|max_value:${plan.cavity}|min_value:0.1`"
-                      #default="{ errors }">
-                      <v-text-field :label="$t('planning.activeCavity')" type="number" :disabled="!editParams || saving"
-                        :error-messages="errors" prepend-inner-icon="mdi-tray-full" outlined v-model="plan.activecavity"
-                        hide-details="auto" @change="onCavityChange"></v-text-field>
+                    <validation-provider
+                      name="activecavity"
+                      :rules="`required|max_value:${plan.cavity}|min_value:0.1`"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.activeCavity')"
+                        type="number"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-tray-full"
+                        outlined
+                        v-model="plan.activecavity"
+                        hide-details="auto"
+                        @change="onCavityChange"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="3">
-                    <validation-provider name="strokes" :rules="`${(isPress || isCnc)
+                    <validation-provider
+                      name="strokes"
+                      :rules="`${(isPress || isCnc)
                         ? 'required|numeric|min_value:1'
-                        : ''}`" #default="{ errors }">
-                      <v-text-field :label="$t('planning.strokes')" type="number" v-if="(isPress || isCnc)"
-                        :disabled="!editParams || saving" :error-messages="errors"
-                        prepend-inner-icon="mdi-arrow-collapse-vertical" outlined v-model="plan.strokes"
-                        hide-details="auto"></v-text-field>
+                        : ''}`"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.strokes')"
+                        type="number"
+                        v-if="(isPress || isCnc)"
+                        :disabled="!editParams || saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-arrow-collapse-vertical"
+                        outlined
+                        v-model="plan.strokes"
+                        hide-details="auto"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                 </v-row>
@@ -153,25 +271,51 @@
                 </div>
                 <v-row>
                   <v-col cols="12" sm="4">
-                    <validation-provider name="quantity"
-                      :rules="`required|numeric|min_value:1|multiple_of:${plan.activecavity}`" #default="{ errors }">
-                      <v-text-field :label="$t('planning.quantity')" type="number" :disabled="saving"
-                        :error-messages="errors" prepend-inner-icon="mdi-package-variant-closed" outlined
-                        :suffix="$t('planning.pieces')" v-model="plan.plannedquantity" hide-details="auto"
+                    <validation-provider
+                      name="quantity"
+                      :rules="`required|numeric|min_value:1|multiple_of:${plan.activecavity}`"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.quantity')"
+                        type="number"
+                        :disabled="saving"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-package-variant-closed"
+                        outlined
+                        :suffix="$t('planning.pieces')"
+                        v-model="plan.plannedquantity"
+                        hide-details="auto"
                         @change="onQuantityChange"
-                        :hint="`Should be multiple of active cavity(${plan.activecavity})`"></v-text-field>
+                        :hint="`Should be multiple of active cavity(${plan.activecavity})`"
+                      ></v-text-field>
                     </validation-provider>
                   </v-col>
                   <v-col cols="12" sm="4">
-                    <validation-provider name="scheduledstart" rules="required|greater_than_now" #default="{ errors }">
-                      <v-text-field :label="$t('planning.scheduledStartTime')" type="datetime-local"
-                        :error-messages="errors" prepend-inner-icon="mdi-calendar-check-outline" outlined
-                        v-model="plan.scheduledstart" hide-details="auto" :disabled="saving"
-                        @change="fetchEstimatedEnd">
+                    <validation-provider
+                      name="scheduledstart"
+                      rules="required|greater_than_now"
+                      #default="{ errors }"
+                    >
+                      <v-text-field
+                        :label="$t('planning.scheduledStartTime')"
+                        type="datetime-local"
+                        :error-messages="errors"
+                        prepend-inner-icon="mdi-calendar-check-outline"
+                        outlined
+                        v-model="plan.scheduledstart"
+                        hide-details="auto"
+                        :disabled="saving"
+                        @change="fetchEstimatedEnd"
+                      >
                         <template #append-outer>
                           <v-tooltip bottom>
                             <template #activator="{ on, attrs }">
-                              <v-icon v-text="'$info'" v-on="on" v-bind="attrs"></v-icon>
+                              <v-icon
+                                v-text="'$info'"
+                                v-on="on"
+                                v-bind="attrs"
+                              ></v-icon>
                             </template>
                             <ul>
                               <li>
@@ -196,12 +340,20 @@
                     </validation-provider>
                   </v-col>
                   <v-col cols="6" sm="2">
-                    <v-checkbox hide-details :label="$t('planning.markAsStar')" :disabled="saving"
-                      v-model="plan.starred"></v-checkbox>
+                    <v-checkbox
+                      hide-details
+                      :label="$t('planning.markAsStar')"
+                      :disabled="saving"
+                      v-model="plan.starred"
+                    ></v-checkbox>
                   </v-col>
                   <v-col cols="6" sm="2">
-                    <v-checkbox hide-details :label="$t('planning.markAsTrial')" :disabled="saving"
-                      v-model="plan.trial"></v-checkbox>
+                    <v-checkbox
+                      hide-details
+                      :label="$t('planning.markAsTrial')"
+                      :disabled="saving"
+                      v-model="plan.trial"
+                    ></v-checkbox>
                   </v-col>
                 </v-row>
                 <div>
@@ -212,37 +364,76 @@
                   <div class="title mt-4 mb-2">
                     {{ $t('planning.familyMold') }}
                   </div>
-                  <v-data-table :items="familyParts" :headers="headers" hide-default-footer disable-pagination
-                    item-key="_id" show-select dense v-model="selectedFamilyParts">
-                    <template #item.activecavity="{ item }">
-                      <v-responsive :max-width="100">
-                        <validation-provider name="familyactivecavity" :vid="`cavity-${item._id}`"
-                          :rules="`required|max_value:${item.cavity}|min_value:0.1`" #default="{ errors }">
-                          <v-text-field v-model="item.activecavity" type="number" :label="$t('planning.activeCavity')"
-                            :error-messages="errors" single-line dense hide-details="auto" @change="updateFamilyCavity({
+                    <v-data-table
+                      :items="familyParts"
+                      :headers="headers"
+                      hide-default-footer
+                      disable-pagination
+                      item-key="_id"
+                      show-select
+                      dense
+                      v-model="selectedFamilyParts"
+                    >
+                      <!-- eslint-disable-next-line -->
+                      <template #item.activecavity="{ item }">
+                        <v-responsive :max-width="100">
+                          <validation-provider
+                            name="familyactivecavity"
+                            :vid="`cavity-${item._id}`"
+                            :rules="`required|max_value:${item.cavity}|min_value:0.1`"
+                            #default="{ errors }"
+                          >
+                            <v-text-field
+                              v-model="item.activecavity"
+                              type="number"
+                              :label="$t('planning.activeCavity')"
+                              :error-messages="errors"
+                              single-line
+                              dense
+                              hide-details="auto"
+                              @change="updateFamilyCavity({
                                 id: item._id,
                                 payload: item.activecavity,
-                              })"></v-text-field>
+                              })"
+                            ></v-text-field>
                         </validation-provider>
                       </v-responsive>
                     </template>
-                    <template #item.plannedquantity="{ item }">
-                      {{ item.plannedquantity }} {{ $t('planning.pieces') }}
+                      <!-- eslint-disable-next-line -->
+                      <template #item.plannedquantity="{ item }">
+                        {{ item.plannedquantity }} {{ $t('planning.pieces') }}
                     </template>
                   </v-data-table>
                 </template>
               </v-card-text>
               <v-card-actions>
-                <v-btn text color="primary" class="text-none" :disabled="saving" @click="exit">
+                <v-btn
+                  text
+                  color="primary"
+                  class="text-none"
+                  :disabled="saving"
+                  @click="exit"
+                >
                   {{ $t('planning.exit') }}
                 </v-btn>
                 <v-spacer></v-spacer>
-                <v-btn outlined color="primary" class="text-none" :disabled="savingAndNew" :loading="savingAndExit"
-                  @click="onSaveAndExit">
+                <v-btn
+                  outlined
+                  color="primary"
+                  class="text-none"
+                  :disabled="savingAndNew"
+                  :loading="savingAndExit"
+                  @click="onSaveAndExit"
+                >
                   {{ $t('planning.saveExit') }}
                 </v-btn>
-                <v-btn color="primary" class="text-none" :disabled="savingAndExit" :loading="savingAndNew"
-                  type="submit">
+                <v-btn
+                  color="primary"
+                  class="text-none"
+                  :disabled="savingAndExit"
+                  :loading="savingAndNew"
+                  type="submit"
+                >
                   {{ $t('planning.saveAddNew') }}
                 </v-btn>
               </v-card-actions>
@@ -251,55 +442,53 @@
         </v-row>
       </v-container>
     </v-form>
-
-    <v-dialog v-model="showSuggestion" max-width="80%" persistent content-class="bottom-popup-dialog">
-      <v-card class="pa-3  elevation-12">
-        <v-card-title class="headline font-weight-bold primary--text text-center">
-          🚀 Top 3 Suggested Machines
-        </v-card-title>
-
-        <v-card-text>
-          <v-simple-table dense>
-            <thead>
-              <tr class="grey lighten-4">
-                <th class="text-left">#</th>
-                <th class="text-left">Machine Name</th>
-                <th class="text-left">Part Name</th>
-                <th class="text-left">Efficiency (%)</th>
-                <th class="text-left">Active Cavity</th>
-                <th class="text-left">Total Qty</th>
-                <!-- <th class="text-left">Standard Production</th> -->
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(machine, index) in suggestedMachines" :key="index">
-                <td>{{ index + 1 }}</td>
-                <td class="success--text font-weight-medium" style="cursor: pointer;" @click="selectSuggestedMachine(machine)">
-                  {{ machine?.machinename }}
-                </td>
-                <td>{{ machine?.partname }}</td>
-                <td class="success--text font-weight-bold">
-                  {{ machine?.efficiency_percent }}
-                </td>
-                <td>{{ machine?.activecavity }}</td>
-                <td>{{ machine?.total_qty }}</td>
-                <!-- <td>{{ machine?.standard_production }}</td> -->
-              </tr>
-            </tbody>
-          </v-simple-table>
-        </v-card-text>
-
-        <v-card-actions class="justify-center mt-2">
-          <v-btn color="green darken-1" class="white--text" rounded @click="closeSuggestionDialog">
-            OK, Got it!
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
   </validation-observer>
+
+  <v-dialog v-model="showSuggestion" max-width="80%" persistent content-class="bottom-popup-dialog">
+    <v-card class="pa-3 elevation-12">
+      <v-card-title class="headline font-weight-bold primary--text text-center">
+        🚀 Top 3 Suggested Machines
+      </v-card-title>
+      <v-card-text>
+        <v-simple-table dense>
+          <thead>
+            <tr class="grey lighten-4">
+              <th class="text-left">#</th>
+              <th class="text-left">Machine Name</th>
+              <th class="text-left">Part Name</th>
+              <th class="text-left">Efficiency (%)</th>
+              <th class="text-left">Active Cavity</th>
+              <th class="text-left">Total Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(machine, index) in suggestedMachines" :key="index">
+              <td>{{ index + 1 }}</td>
+              <td
+                class="success--text font-weight-medium"
+                style="cursor: pointer;"
+                @click="selectSuggestedMachine(machine)"
+              >
+                {{ machine && machine.machinename }}
+              </td>
+              <td>{{ machine && machine.partname }}</td>
+              <td class="success--text font-weight-bold">{{ machine && machine.efficiency_percent }}</td>
+              <td>{{ machine && machine.activecavity }}</td>
+              <td>{{ machine && machine.total_qty }}</td>
+            </tr>
+          </tbody>
+        </v-simple-table>
+      </v-card-text>
+      <v-card-actions class="justify-center mt-2">
+        <v-btn color="green darken-1" class="white--text" rounded @click="closeSuggestionDialog">
+          OK, Got it!
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+  </div>
 </template>
- <!-- eslint-disable  -->
+
 <script>
 import {
   mapState, mapActions, mapGetters, mapMutations,
@@ -330,7 +519,7 @@ export default {
       selectedMachine: null,
       selectedEquipment: null,
       suggestedMachine: null,
-      suggestedMachines: [], // Array to store top 3 machines
+      suggestedMachines: [],
       showSuggestion: false,
     };
   },
@@ -458,101 +647,69 @@ export default {
       'fetchLastPlan',
       'createPlans',
     ]),
-     async selectSuggestedMachine(machine) {
-    if (machine && machine.machinename) {
-      
-      // ✅ Close dialog first
-      this.showSuggestion = false;
-
-      // ✅ Set machine in dropdown using $set for reactivity
-      this.$set(this, 'selectedMachine', machine.machinename);
-
-      // Wait for Vue to update
-      await this.$nextTick();
-
-      // ✅ Auto-select equipment if not CNC
-      if (!this.isCnc && this.partMatrixList.length > 0) {
-        const machineEquipment = this.partMatrixList.find(
-          (matrix) => matrix.machinename === machine.machinename
-        );
-        
-        if (machineEquipment && machineEquipment.equipmentname) {
-          this.$set(this, 'selectedEquipment', machineEquipment.equipmentname);
+    async selectSuggestedMachine(machine) {
+      if (machine && machine.machinename) {
+        this.showSuggestion = false;
+        this.$set(this, 'selectedMachine', machine.machinename);
+        await this.$nextTick();
+        if (!this.isCnc && this.partMatrixList.length > 0) {
+          const machineEquipment = this.partMatrixList.find(
+            (matrix) => matrix.machinename === machine.machinename,
+          );
+          if (machineEquipment && machineEquipment.equipmentname) {
+            this.$set(this, 'selectedEquipment', machineEquipment.equipmentname);
+          }
         }
+        await this.$nextTick();
+        await this.setPlanParameters();
       }
-
-      // Wait for Vue to update again
-      await this.$nextTick();
-      
-      // Trigger same logic as manual select
-      await this.setPlanParameters();
-    }
-  },
-     closeSuggestionDialog() {
-    this.showSuggestion = false;
-  },
-  showSuggestedMachineDialog() {
-    if (this.suggestedMachines.length > 0) {
-      this.showSuggestion = true;
-    }
-  },
+    },
+    closeSuggestionDialog() {
+      this.showSuggestion = false;
+    },
+    showSuggestedMachineDialog() {
+      if (this.suggestedMachines.length > 0) {
+        this.showSuggestion = true;
+      }
+    },
     checkHighestEfficiencyMachine() {
-  try {
-    // Clear suggestions if no part is selected
-    if (!this.selectedPart) {
-      this.suggestedMachine = null;
-      this.suggestedMachines = [];
-      this.showSuggestion = false;
-      return;
-    }
-
-    // Parse partWiseEffience (in case it's a stringified array)
-    const partEffData = Array.isArray(this.partWiseEffience)
-      ? this.partWiseEffience
-      : JSON.parse(this.partWiseEffience || '[]');
-
-    // Check if partEffData is empty or undefined
-    if (!partEffData || partEffData.length === 0) {
-      this.suggestedMachine = null;
-      this.suggestedMachines = [];
-      this.showSuggestion = false;
-      return;
-    }
-
-    // Filter only matching partname
-    const matchedParts = partEffData.filter(
-      (item) => item.partname === this.selectedPart.partname
-    );
-
-    // Only show suggestions if part exists in master data
-    if (matchedParts.length > 0) {
-      // Sort by efficiency_percent in descending order and get top 3
-      const sortedMachines = matchedParts.sort((a, b) => 
-        b.efficiency_percent - a.efficiency_percent
-      );
-      
-      // Get top 3 machines
-      this.suggestedMachines = sortedMachines.slice(0, 3);
-      
-      // Keep the first one as suggestedMachine for backward compatibility
-      this.suggestedMachine = this.suggestedMachines[0];
-
-      // Show popup automatically when part is selected and found in master data
-      this.showSuggestion = true;
-    } else {
-      // Part not found in master data - do not display machines
-      this.suggestedMachine = null;
-      this.suggestedMachines = [];
-      this.showSuggestion = false;
-    }
-  } catch (error) {
-    // Clear suggestions on error
-    this.suggestedMachine = null;
-    this.suggestedMachines = [];
-    this.showSuggestion = false;
-  }
-},
-
+      try {
+        if (!this.selectedPart) {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+          return;
+        }
+        const partEffData = Array.isArray(this.partWiseEffience)
+          ? this.partWiseEffience
+          : JSON.parse(this.partWiseEffience || '[]');
+        if (!partEffData || partEffData.length === 0) {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+          return;
+        }
+        const matchedParts = partEffData.filter(
+          (item) => item.partname === this.selectedPart.partname,
+        );
+        if (matchedParts.length > 0) {
+          const sortedMachines = matchedParts.sort(
+            (a, b) => b.efficiency_percent - a.efficiency_percent,
+          );
+          this.suggestedMachines = sortedMachines.slice(0, 3);
+          this.suggestedMachine = this.suggestedMachines[0];
+          this.showSuggestion = true;
+        } else {
+          this.suggestedMachine = null;
+          this.suggestedMachines = [];
+          this.showSuggestion = false;
+        }
+      } catch (error) {
+        this.suggestedMachine = null;
+        this.suggestedMachines = [];
+        this.showSuggestion = false;
+      }
+    },
     async initPlan() {
       this.plan = {
         assetid: 0,
@@ -678,6 +835,7 @@ export default {
       }));
     },
     updateFamilyCavity({ id, payload }) {
+      // eslint-disable-next-line
       const index = this.familyParts.findIndex((p) => p._id === id);
       this.$set(this.familyParts, index, {
         ...this.familyParts[index],
@@ -716,9 +874,9 @@ export default {
         familyName: 'family',
         eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
-    
+      // eslint-disable-next-line
       const ids = [...new Set(this.selectedFamilyParts.map((p) => p._id))];
-    
+      // eslint-disable-next-line
       this.selectedFamilyParts = this.familyParts.filter((p) => ids.includes(p._id));
       if (this.selectedFamilyParts && this.selectedFamilyParts.length) {
         const familyPayload = this.selectedFamilyParts.map((p) => ({
@@ -769,46 +927,3 @@ export default {
   },
 };
 </script>
-<!-- eslint-disable -->
-<style>
-
-.bottom-popup-dialog {
-  position: fixed !important;
-  bottom: 0 !important;
-  left: 20;
-  right: 0;
-  margin: 0;
-   /* padding-left: 19%;   */
-  padding-right: 10px;  /* Optional — balance look */
-   padding-bottom: 10px;
-  border-radius: 10;
-  /* box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2); */
-}
-
-/* glowing green border */
-
-
-@keyframes blink-glow {
-  0% {
-    box-shadow: 0 -0px 8px #4caf50;
-  }
-  50% {
-    box-shadow: 0 -0px 20px #81c784;
-  }
-  100% {
-    box-shadow: 0 -0px 8px #4caf50;
-  }
-}
-
-@keyframes slide-up {
-  from {
-    transform: translateY(50%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-
-
-</style>
