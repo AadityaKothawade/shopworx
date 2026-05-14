@@ -6,12 +6,15 @@
     disable-pagination
     item-key="_id"
   >
+    <!-- eslint-disable-next-line -->
     <template #item.status="{ item }">
       <plan-status-template :status="item.status" />
     </template>
+    <!-- eslint-disable-next-line -->
     <template #item.planid="{ item }">
       <plan-id-template :planid="item.planid" :trial="item.trial" />
     </template>
+    <!-- eslint-disable-next-line -->
     <template #item.actualstart="{ item }">
       <span v-if="item.actualstart">
         <plan-start-template :datetime="item.actualstart" />
@@ -20,6 +23,7 @@
         <plan-start-template :datetime="item.scheduledstart" />
       </span>
     </template>
+    <!-- eslint-disable-next-line -->
     <template #item.action="{ item }">
       <plan-actions-template :plan="item" />
     </template>
