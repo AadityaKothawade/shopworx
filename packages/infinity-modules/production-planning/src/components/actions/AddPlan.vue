@@ -472,7 +472,9 @@
                 {{ machine && machine.machinename }}
               </td>
               <td>{{ machine && machine.partname }}</td>
-              <td class="success--text font-weight-bold">{{ machine && machine.efficiency_percent }}</td>
+              <td class="success--text font-weight-bold">
+                {{ machine && machine.efficiency_percent }}
+              </td>
               <td>{{ machine && machine.activecavity }}</td>
               <td>{{ machine && machine.total_qty }}</td>
             </tr>
@@ -697,7 +699,8 @@ export default {
             (a, b) => b.efficiency_percent - a.efficiency_percent,
           );
           this.suggestedMachines = sortedMachines.slice(0, 3);
-          this.suggestedMachine = this.suggestedMachines[0];
+          const [firstMachine] = this.suggestedMachines;
+          this.suggestedMachine = firstMachine;
           this.showSuggestion = true;
         } else {
           this.suggestedMachine = null;
