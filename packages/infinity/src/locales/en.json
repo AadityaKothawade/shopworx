@@ -330,6 +330,7 @@
     "flowDashboard": "Flow Dashboard",
     "vistaUtilityDashboard": "Utility Dashboard",
     "dljmUtilityDashboard": "Utility Dashboard",
+    "downtimeDashboard" : "Downtime Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",

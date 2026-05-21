@@ -91,7 +91,8 @@
     "flowDashboard": "Flow Dashboard",
     "tacoProductionDashboard": "Production Dashboard",
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
-    "bottleneckMachineTvDashboard": "Bottleneck Dashboard"
+    "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
+    "downtimeDashboard": "Downtime Dashboard"
   },
   "snackbar": {
     "close": "Close",

@@ -26,6 +26,7 @@ import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 import SOPDashboard from '../../dashboards/sop-dashboard';
 import LineDashboard from '../../dashboards/line-dashboard';
+import DowntimeDashboard from '../../dashboards/downtime-dashboard';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -187,6 +188,12 @@ Vue.use(CylinderBlockDashboard, {
 });
 
 Vue.use(BottleneckMachineTvDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(DowntimeDashboard, {
   router,
   store,
   i18n,
