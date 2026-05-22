@@ -445,6 +445,7 @@
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
     "bottleneckMachineDashboard": "Bottleneck Dashboard",
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
+    "cellwiseDowntimeDashbaord": "Cellwise Downtime Dashboard",
     "kpiDashboard": "Home"
   },
   "account": {

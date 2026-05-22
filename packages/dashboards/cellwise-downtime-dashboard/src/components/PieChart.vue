@@ -1,0 +1,200 @@
+<template>
+  <v-card
+    flat
+    outlined
+    rounded="lg"
+    height="100%"
+    color="cardbg"
+    class="flex"
+    elevation="10"
+  >
+    <v-card-title
+      color="primary"
+      :style="`
+        padding: calc(${scale} * 0.4rem);
+        line-height: calc(${scale} * 0.75rem);
+        font-size: calc(${scale} * 0.7rem);
+      `"
+      class="font-weight-medium titlecolor--text d-flex justify-space-between"
+    >
+      <span :style="`font-size: calc(${scale} * 0.7rem);`">
+        {{ title }}
+      </span>
+      <span class="subtitlecolor--text">{{ daterange }}</span>
+    </v-card-title>
+    <v-card-text style="height: 90%; padding: 0; line-height: normal;">
+      <WidgetLoading v-if="loading" />
+      <div style="height: 100%; width: 100%;" class="d-flex" v-else>
+        <div style="height: 100%; width: 60%; padding-right: 0%;">
+          <div
+            class="d-flex align-content-start"
+            :style="`padding: calc(${scale} * 0.4rem);`"
+            style="flex-wrap: wrap; width: 100%; height: 100%; overflow: hidden;"
+          >
+            <div
+              v-for="legend in legends" :key="legend.name"
+              class="d-flex"
+              style="width: 33.33%; height: 33.33%; flex-direction: column; overflow: hidden;
+               padding-right: 4px;"
+            >
+              <div
+                class="titlecolor--text font-weight-medium"
+                :style="`font-size: calc(${scale} * 1.2rem); line-height: 1.1; margin-bottom: 2px;`"
+              >
+                {{ legend.y }}%
+              </div>
+              <div
+                class="titlecolor--text d-flex align-center"
+                :style="`font-size: calc(${scale} * 0.8rem); width: 100%;`"
+              >
+                <span
+                  :style="`
+                    background: ${legend.color};
+                    color: ${legend.color};
+                    font-size: calc(${scale} * 0.6rem);
+                    margin-right: 8%;
+                    flex-shrink: 0;
+                  `"
+                >00</span>
+                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                 display: block;">
+                  {{ legend.name }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="width: 40%; height: 100%;">
+          <highcharts
+            :options="options"
+            style="height: 111%; width: 111%; margin-left: -12%; margin-top: -14%;"
+            :key="uuid"
+          ></highcharts>
+        </div>
+      </div>
+    </v-card-text>
+  </v-card>
+</template>
+
+<script>
+import { mapState } from 'vuex';
+import WidgetLoading from './WidgetLoading.vue';
+
+export default {
+  name: 'PieChart',
+  props: {
+    title: { type: String },
+    daterange: { type: String },
+    scale: { type: Number, default: 1 },
+    unit: { type: String },
+    loading: { type: Boolean, default: false },
+  },
+  components: { WidgetLoading },
+  data() {
+    return {
+      uuid: 'uuid',
+      legends: [],
+      options: {
+        chart: {
+          backgroundColor: 'transparent',
+          plotBackgroundColor: null,
+          plotBorderWidth: null,
+          plotShadow: false,
+          type: 'pie',
+        },
+        legend: { enabled: false },
+        title: {
+          text: '',
+          align: 'center',
+          verticalAlign: 'middle',
+          x: -50,
+          y: -10,
+          style: { color: '#FFFFFF', fontSize: 11, lineHeight: 10 },
+        },
+        tooltip: { pointFormat: '{series.name}:<b>{point.percentage:.1f}%</b>' },
+        accessibility: { point: { valueSuffix: '' } },
+        plotOptions: {
+          series: { borderWidth: 0 },
+          pie: { showInLegend: true, cursor: 'pointer', dataLabels: { enabled: false } },
+        },
+        series: [],
+      },
+    };
+  },
+  watch: {
+    scale(val) {
+      this.adjustSize(val);
+      this.createUUID();
+    },
+    activeTheme() {
+      this.adjustSize(this.scale);
+      this.createUUID();
+    },
+  },
+  computed: {
+    ...mapState('cellwiseDowntimeDashboard', ['theme']),
+    activeTheme() {
+      return (this.theme && this.theme.isDark) ? 'dark' : 'light';
+    },
+  },
+  methods: {
+    assignData(result) {
+      if (result && result.series && result.series.length > 0) {
+        this.options.series = result.series;
+        this.legends = result.series[0].data || [];
+      } else {
+        this.options.series = [{ name: 'Downtime', data: [] }];
+        this.legends = [];
+      }
+      this.createUUID();
+    },
+    adjustSize(scale) {
+      const lablesize = 9 * scale;
+      const distance = 18 * scale;
+      const lineheight = 12 * scale;
+
+      const isDark = this.activeTheme === 'dark';
+      const themes = this.theme && this.theme.themes;
+      const currentTheme = themes && themes[this.activeTheme]
+        ? themes[this.activeTheme]
+        : { subtitlecolor: '#A1A3A5', titlecolor: '#15191E' };
+
+      let textColor = currentTheme.titlecolor;
+      if (isDark) {
+        textColor = '#FFFFFF';
+      } else if (textColor === '#FFFFFF') {
+        textColor = '#15191E';
+      }
+
+      this.options.plotOptions.pie.dataLabels = {
+        enabled: false,
+        distance: -distance,
+        format: '{point.percentage:.0f}',
+        style: {
+          color: textColor,
+          fontSize: `${lablesize}px`,
+          fontWeight: 'normal',
+          textOutline: 'none',
+          fontFamily: 'inherit',
+        },
+      };
+
+      this.options.title.style.fontSize = `${lablesize}px`;
+      this.options.title.style.lineHeight = `${lineheight}px`;
+      this.options.title.style.color = textColor;
+      this.options.title.style.fontWeight = 'normal';
+      this.options.title.style.fontFamily = 'inherit';
+    },
+    createUUID() {
+      let dt = new Date().getTime();
+      const newUuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.floor((dt + Math.random() * 16) % 16);
+        dt = Math.floor(dt / 16);
+        const value = c === 'x' ? r : (r % 4) + 8;
+        return value.toString(16);
+      });
+      this.uuid = newUuid;
+    },
+  },
+};
+</script>
