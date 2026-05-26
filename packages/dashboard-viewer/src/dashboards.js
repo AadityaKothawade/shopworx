@@ -27,6 +27,7 @@ import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 import SOPDashboard from '../../dashboards/sop-dashboard';
 import LineDashboard from '../../dashboards/line-dashboard';
 import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashboard';
+import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
 
 import store from './store';
 import router from './router';
@@ -195,6 +196,12 @@ Vue.use(BottleneckMachineTvDashboard, {
 });
 
 Vue.use(cellwiseDowntimeDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(cellwiseQualityDashboard, {
   router,
   store,
   i18n,

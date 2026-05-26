@@ -92,7 +92,8 @@
     "tacoProductionDashboard": "Production Dashboard",
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
-    "downtimeDashboard": "Downtime Dashboard"
+    "cellwiseDowntimeDashboard": "Downtime Dashboard",
+    "cellwiseQualityDashboard": "Quality Dashboard"
   },
   "snackbar": {
     "close": "Close",

@@ -1,0 +1,24 @@
+{
+  "reportData": [{
+    "partname": "TRAY STAND TABLE CARMEN WINE",
+    "defect": "This is a defect in this part",
+    "analysis": "This part is broken from the start.",
+    "tempaction": "Temp. we changed this part and added another.",
+    "permanentaction": "We are trying to add permanent solution.",
+    "cellname": "Cell-A"
+  }, {
+    "partname": "ASSY STAND TABLE CARMEN WINE RED",
+    "defect": "This is a defect in this part",
+    "analysis": "This part is broken from the start.",
+    "tempaction": "Temp. we changed this part and added another.",
+    "permanentaction": "We are trying to add permanent solution.",
+    "cellname": "Cell-A"
+  }, {
+    "partname": "COVER TUBING GREY U12A",
+    "defect": "This is a defect in this part",
+    "analysis": "This part is broken from the start.",
+    "tempaction": "Temp. we changed this part and added another.",
+    "permanentaction": "We are trying to add permanent solution.",
+    "cellname": "Cell-A"
+  }]
+}

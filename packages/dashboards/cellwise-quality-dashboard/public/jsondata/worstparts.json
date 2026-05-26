@@ -1,0 +1,23 @@
+{
+  "reportData": [{
+    "name": "Cover Tube 440",
+    "rejected": 50,
+    "ppm": 400
+  }, {
+    "name": "Tube Outer 550",
+    "rejected": 50,
+    "ppm": 400
+  }, {
+    "name": "Dispenser Body 440",
+    "rejected": 50,
+    "ppm": 400
+  }, {
+    "name": "Dispenser Body 550",
+    "rejected": 50,
+    "ppm": 400
+  }, {
+    "name": "Base Cabinate 550",
+    "rejected": 50,
+    "ppm": 400
+  }]
+}

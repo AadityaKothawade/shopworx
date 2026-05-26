@@ -27,6 +27,7 @@ import UserDashboard from '@shopworx/user-dashboard';
 import KpiDashboard from '@shopworx/kpi-dashboard';
 import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import CellwiseDowntimeDashboard from '@shopworx/cellwise-downtime-dashboard';
+import CellwiseQualityDashboard from '@shopworx/cellwise-quality-dashboard';
 import OrderManagement from '@shopworx/order-management';
 import ModelManagement from '@shopworx/model-management';
 import ManualInbound from '@shopworx/manual-inbound';
@@ -373,6 +374,12 @@ Vue.use(ReportExport, {
 });
 
 Vue.use(CellwiseDowntimeDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(CellwiseQualityDashboard, {
   router,
   store,
   i18n,
