@@ -447,6 +447,7 @@
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
     "cellwiseDowntimeDashboard": "Downtime Dashboard",
     "cellwiseQualityDashboard": "Quality Dashboard",
+    "cellwiseProductionDashboard": "Production Dashboard",
     "kpiDashboard": "Home"
   },
   "account": {

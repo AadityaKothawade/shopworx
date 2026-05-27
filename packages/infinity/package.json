@@ -68,6 +68,7 @@
         "@shopworx/bottleneck-machine-dashboard": "^4.6.17",
 		"@shopworx/cellwise-downtime-dashboard": "^4.6.17",
 		"@shopworx/cellwise-quality-dashboard": "^4.6.17",
+		"@shopworx/cellwise-production-dashboard": "^4.6.17",
 		"@shopworx/partstatus-management": "^4.6.17",
 		"@shopworx/report-export": "^4.6.17",
 		"ag-grid-community": "^25.0.1",

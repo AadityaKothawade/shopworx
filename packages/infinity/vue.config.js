@@ -5,36 +5,40 @@ module.exports = {
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://192.168.1.130/server',
-        // target: 'http://192.168.1.130/server',
+        target: 'http://app.shopworx.io/server',
+        // target: 'http://192.168.1.131/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
       '/assets': {
-        target: 'http://192.168.1.130/assets',
+        target: 'http://app.shopworx.io/assets',
+        // target: 'http://192.168.1.131/assets',
         changeOrigin: true,
         pathRewrite: {
           '^/assets': '',
         },
       },
       '/api': {
-        target: 'https://sandbox-api-idap.infinite-uptime.com/api',
+        target: 'https://app.shopworx.io/api',
+        // target: 'http://192.168.1.131/api',
         changeOrigin: true,
         pathRewrite: {
           '^/api': '',
         },
       },
       '/sse': {
-        target: 'http://192.168.1.130/sse',
+        target: 'http://app.shopworx.io/sse',
+        //  target: 'http://192.168.1.131/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',
         },
       },
       '/executereport': {
-        target: 'http://121.196.182.101/executereport',
+        target: 'http://app.shopworx.io/executereport',
+        // target: 'http://192.168.1.131/executereport',
         changeOrigin: true,
         pathRewrite: {
           '^/executereport': '',

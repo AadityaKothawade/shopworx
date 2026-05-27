@@ -28,6 +28,7 @@ import SOPDashboard from '../../dashboards/sop-dashboard';
 import LineDashboard from '../../dashboards/line-dashboard';
 import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashboard';
 import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
+import cellwiseProductionDashboard from '../../dashboards/cellwise-production-dashboard';
 
 import store from './store';
 import router from './router';
@@ -202,6 +203,12 @@ Vue.use(cellwiseDowntimeDashboard, {
 });
 
 Vue.use(cellwiseQualityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(cellwiseProductionDashboard, {
   router,
   store,
   i18n,

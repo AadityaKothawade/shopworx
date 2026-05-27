@@ -1,22 +1,12 @@
 <template>
-  <v-card
-    flat
-    outlined
-    rounded="lg"
-    height="100%"
-    color="cardbg"
-    elevation="10"
-  >
+  <v-card flat outlined rounded="lg" height="100%" color="cardbg" elevation="10">
     <v-card-title
       color="primary"
       :style="`padding: calc(${scale} * 0.4rem);
-        line-height: calc(${scale} * 0.75rem);
-        font-size: calc(${scale} * 0.7rem);`"
+       line-height: calc(${scale} * 0.75rem); font-size: calc(${scale} * 0.7rem);`"
       class="font-weight-medium d-flex justify-space-between"
     >
-      <span class="titlecolor--text">
-        Worst Issue Analysis & Improvement
-      </span>
+      <span class="titlecolor--text">Worst Issue Analysis & Improvement</span>
       <span class="subtitlecolor--text">{{ yesterday }}</span>
     </v-card-title>
     <v-card-text :style="`height: 90%; padding: calc(${scale} * 0.1rem) calc(${scale} * 0.4rem);`">
@@ -58,33 +48,29 @@ import WidgetLoading from '../WidgetLoading.vue';
 
 export default {
   name: 'WorstIssueAnalysis',
-  props: {
-    scale: {
-      type: Number,
-      default: 1,
-    },
-    unit: {
-      type: String,
-    },
-  },
-  components: {
-    WidgetLoading,
-  },
+  props: { scale: { type: Number, default: 1 }, unit: { type: String } },
+  components: { WidgetLoading },
   data() {
     return {
-      worstpart: [],
-      loading: false,
-      interval: null,
-      yesterday: '',
+      worstpart: [], loading: false, interval: null, yesterday: '',
     };
   },
   computed: {
-    ...mapState('cellwiseQualityDashboard', ['dataFromJSON', 'config', 'serverTime', 'currentDate']),
+    ...mapState('cellwiseQualityDashboard', ['dataFromJSON', 'config', 'serverTime', 'currentDate', 'selectedCell']),
     cellname() {
-      return this.$route.query.cellname;
+      return this.selectedCell || this.$route.query.selectedcell || '';
     },
     worstissueanalysisFetchInSec() {
       return this.config?.worstissueanalysisFetchInSec || 300;
+    },
+  },
+  watch: {
+    cellname: {
+      handler(newVal, oldVal) {
+        if (newVal !== oldVal) {
+          this.fetchData(true);
+        }
+      },
     },
   },
   mounted() {
@@ -119,9 +105,7 @@ export default {
       }
 
       try {
-        if (!this.currentDate) {
-          await this.getBusinessTime();
-        }
+        await this.getBusinessTime();
 
         const elementName = 'worstissueanalysis';
         let query = '?sortquery=createdTimestamp==-1&pagesize=3&pagenumber=1';
@@ -179,17 +163,11 @@ export default {
     setTitle(val) {
       this.yesterday = formatDate(val, 'dd/MM/yyyy');
     },
-
   },
 };
 </script>
 
 <style scoped>
-.w-full {
-  width: 100%;
-}
-table, th, td {
-  border: 1px solid #fff;
-  border-collapse: collapse;
-}
+.w-full { width: 100%; }
+table, th, td { border: 1px solid #fff; border-collapse: collapse; }
 </style>

@@ -93,7 +93,8 @@
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
     "cellwiseDowntimeDashboard": "Downtime Dashboard",
-    "cellwiseQualityDashboard": "Quality Dashboard"
+    "cellwiseQualityDashboard": "Quality Dashboard",
+    "cellwiseProductionDashboard": "Production Dashboard"
   },
   "snackbar": {
     "close": "Close",

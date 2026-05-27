@@ -13,55 +13,67 @@
 
 <script>
 import {
-  mapState, mapActions, mapGetters, mapMutations,
+  mapState,
+  mapActions,
+  mapGetters,
+  mapMutations,
 } from 'vuex';
-import { formatDate } from '@shopworx/services/util/date.service';
+// import { formatDate } from '@shopworx/services/util/date.service';
 import ParetoChart from '../ParetoChart.vue';
 
 export default {
   name: 'CriticalPart',
   props: {
-    title: { type: String },
+    title: { type: String, default: '' },
     scale: { type: Number, default: 1 },
-    unit: { type: String },
-    partindex: { type: Number },
-    widgetnumber: { type: Number },
-    columncolor: { type: String },
+    unit: { type: String, default: '' },
+    partindex: { type: Number, default: 0 },
+    widgetnumber: { type: Number, default: 1 },
+    columncolor: { type: String, default: '#495364' },
   },
   components: { ParetoChart },
   data() {
     return {
       loading: false,
-      machinenames: [],
       criticalpart: null,
       interval: null,
-      widgettitle: '',
     };
   },
   computed: {
     ...mapState('cellwiseQualityDashboard', [
-      'shifts', 'serverTime', 'parts', 'dataFromJSON', 'siteName',
-      'planParts', 'yestedayworstpart', 'intervalfetchcriticaldata', 'currentDate',
+      'shifts',
+      'yestedayworstpart',
+      'intervalfetchcriticaldata',
+      'currentDate',
+      'dataFromJSON',
     ]),
-    ...mapGetters('cellwiseQualityDashboard', ['firstShift', 'activeSite']),
-
-    cellname() { return this.$route.query.cellname || ''; },
+    ...mapGetters('cellwiseQualityDashboard', ['activeSite']),
+    cellname() {
+      return this.$route.query.selectedcell || '';
+    },
   },
   watch: {
-    yestedayworstpart() { this.fetchData(); },
+    cellname: {
+      async handler(newVal, oldVal) {
+        if (newVal !== oldVal && !this.dataFromJSON) {
+          // Reset state to avoid stale data
+          this.criticalpart = null;
+          if (this.$refs.chart) {
+            this.$refs.chart.selectedPart = '';
+          }
+          await this.fetchCriticalPart();
+          this.fetchData();
+        }
+      },
+    },
   },
   async mounted() {
     await this.fetchCriticalPart();
-    if (this.dataFromJSON) {
-      this.dummydata();
-    } else {
-      await this.fetchData();
-
-      if (this.intervalfetchcriticaldata) {
-        this.interval = setInterval(async () => {
-          this.fetchData(false, false);
-        }, this.intervalfetchcriticaldata * 1000);
-      }
+    await this.fetchData();
+    if (this.intervalfetchcriticaldata) {
+      this.interval = setInterval(() => {
+        this.fetchData(false, false);
+      }, this.intervalfetchcriticaldata * 1000);
     }
   },
   beforeDestroy() {
@@ -69,79 +81,45 @@ export default {
   },
   methods: {
     ...mapActions('cellwiseQualityDashboard', [
-      'allShifts', 'getReports', 'createRecord', 'updateRecord', 'getCriticalPart', 'getFileData',
-      'getBussnessTime',
+      'getReports',
+      'createRecord',
+      'updateRecord',
+      'getCriticalPart',
+      'getBusinessTime',
     ]),
     ...mapMutations('cellwiseQualityDashboard', ['setPlanParts']),
 
-    async dummydata() {
-      const fileurl = `jsondata/criticalpart${this.widgetnumber}.json`;
-      const { reasons, rejectedqty, part } = await this.getFileData(fileurl);
-      const planparts = Array.isArray(this.planParts) ? [...this.planParts] : [];
-      planparts.push(part);
-      this.setPlanParts(planparts);
-      if (this.$refs.chart) this.$refs.chart.selectedPart = part;
-      this.setOptions({ reasons, rejectedqty });
-    },
-
     async fetchData(part = false, loading = true) {
       if (loading) this.loading = true;
-
-      if (part && !this.dataFromJSON) {
+      if (part) {
         await this.setCriticalPart(part);
         await this.fetchCriticalPart();
       }
-
-      if (!this.shifts || this.shifts.length <= 0) await this.allShifts();
-      if (!this.currentDate) await this.getBusinessTime();
+      await this.getBusinessTime();
 
       const dateStr = String(this.currentDate);
-      const year = parseInt(dateStr.slice(0, 4), 10);
-      const month = parseInt(dateStr.slice(4, 6), 10) - 1; // JS months are 0-indexed
-      const day = parseInt(dateStr.slice(6, 8), 10);
-
-      const targetDate = new Date(year, month, day);
-
-      targetDate.setDate(targetDate.getDate() - 1);
-
-      const startYYYYMMDD = parseInt(
-        `${targetDate.getFullYear()}${String(targetDate.getMonth() + 1).padStart(2, '0')}${String(targetDate.getDate()).padStart(2, '0')}`,
-        10,
+      const targetDate = new Date(
+        parseInt(dateStr.slice(0, 4), 10),
+        parseInt(dateStr.slice(4, 6), 10) - 1,
+        parseInt(dateStr.slice(6, 8), 10),
       );
-      const endYYYYMMDD = startYYYYMMDD;
-
-      const starttimeTs = targetDate.getTime();
-      const endtimeTs = new Date(targetDate).setHours(23, 59, 59, 999);
-
-      this.setTitle(starttimeTs, endtimeTs);
-
-      let siteId = this.activeSite
-       || this.$store.state.user?.activeSite || this.$store.state.auth?.user?.site_id;
-      if (!siteId) {
-        try {
-          const swxUser = JSON.parse(localStorage.getItem('user') || '{}');
-          siteId = swxUser?.site_id || swxUser?.site?.id || swxUser?.customer?.site_id;
-        } catch (e) { /* ignore */ }
-      }
+      targetDate.setDate(targetDate.getDate() - 1);
+      const start = parseInt(`${targetDate.getFullYear()}${String(targetDate.getMonth() + 1)
+        .padStart(2, '0')}${String(targetDate.getDate()).padStart(2, '0')}`, 10);
 
       const payload = {
-        start: startYYYYMMDD,
-        end: endYYYYMMDD,
-        siteid: siteId || 0,
+        start,
+        end: start,
+        siteid: this.activeSite || 0,
         cellname: this.cellname,
         partval: '',
       };
 
-      const reportName = 'hourlyrejectionbyreason';
-      const result = await this.getReports({ reportName, payload });
+      const res = await this.getReports({ reportName: 'hourlyrejectionbyreason', payload });
+      const data = (typeof res === 'string' ? JSON.parse(res) : res)?.reportData || res;
 
-      try {
-        const parsedResult = typeof result === 'string' ? JSON.parse(result) : result;
-        const data = parsedResult.reportData || parsedResult;
-        this.setOptions(data);
-      } catch (e) {
-        this.setOptions([]);
-      }
+      // PASS THE 'part' ARGUMENT HERE
+      this.setOptions(data, part);
       this.loading = false;
     },
 
@@ -153,84 +131,66 @@ export default {
         siteName: this.siteName,
       };
       if (this.criticalpart) {
-        // eslint-disable-next-line no-underscore-dangle
-        await this.updateRecord({ id: this.criticalpart._id, elementData: payload });
+        // eslint-disable-next-line dot-notation
+        await this.updateRecord({ id: this.criticalpart['_id'], elementData: payload });
         await this.fetchCriticalPart();
       } else {
         await this.createRecord(payload);
+        await this.fetchCriticalPart();
       }
     },
 
     async fetchCriticalPart() {
-      const query = `?query=widget==${this.widgetnumber}%26%26cell=="${this.cellname}"&sortquery=modifiedtimestamp==-1&pagenumber=1&pagesize=1`;
-      const criticalpart = await this.getCriticalPart(query);
-      if (Array.isArray(criticalpart) && criticalpart.length) {
-        [this.criticalpart] = criticalpart;
+      const query = `?query=widget==${this.widgetnumber}%26%26cell=="${this.cellname}"`
+        + '&sortquery=modifiedtimestamp==-1&pagenumber=1&pagesize=1';
+      try {
+        const res = await this.getCriticalPart(query);
+        this.criticalpart = (Array.isArray(res) && res.length) ? res[0] : null;
+      } catch (e) {
+        this.criticalpart = null;
       }
     },
 
-    setOptions(data) {
+    setOptions(data, explicitPart = null) {
       const safeData = Array.isArray(data) ? data : [];
       const reasonMap = {};
+      const uniqueParts = [...new Set(safeData.map((i) => i.partname).filter(Boolean))];
+      if (uniqueParts.length > 0) this.setPlanParts(uniqueParts);
 
-      const uniqueParts = [...new Set(safeData.map((item) => item.partname).filter(Boolean))];
-      if (uniqueParts.length > 0) {
-        this.setPlanParts(uniqueParts);
-      }
-
-      let selectedPart = '';
-      if (this.$refs.chart && this.$refs.chart.selectedPart) {
-        selectedPart = this.$refs.chart.selectedPart;
-      } else if (this.criticalpart) {
-        selectedPart = this.criticalpart.partname;
-      }
+      let selectedPart = explicitPart || this.criticalpart?.partname || '';
+      let source = explicitPart ? 'user-selection' : 'db-config';
 
       if (!selectedPart) {
-        if (this.widgetnumber === 1 && this.yestedayworstpart
-         && this.yestedayworstpart.length >= 1) {
-          const [firstWorst] = this.yestedayworstpart;
-          selectedPart = firstWorst.name;
-        } else if (this.widgetnumber === 2 && this.yestedayworstpart
-         && this.yestedayworstpart.length >= 2) {
-          const [, secondWorst] = this.yestedayworstpart;
-          selectedPart = secondWorst.name;
-        } else if (uniqueParts.length > 0) {
-          [selectedPart] = uniqueParts;
-        }
+        selectedPart = this.yestedayworstpart?.[this.partindex]?.name
+          || uniqueParts[this.partindex]
+          || '';
+        source = 'ranked-fallback';
       }
 
-      if (this.$refs.chart && selectedPart) {
-        this.$refs.chart.selectedPart = selectedPart;
-      }
-
-      const matchPart = selectedPart ? selectedPart.trim().toLowerCase() : '';
-
-      safeData.forEach((row) => {
-        const rowPart = row.partname ? row.partname.trim().toLowerCase() : '';
-
-        if (rowPart === matchPart) {
-          const reason = row.reason || 'Unknown';
-          const qty = row.rejected || 0;
-          if (!reasonMap[reason]) {
-            reasonMap[reason] = 0;
-          }
-          reasonMap[reason] += qty;
-        }
-      });
-
-      const sortedReasons = Object.keys(reasonMap).sort((a, b) => reasonMap[b] - reasonMap[a]);
-      const categories = sortedReasons;
-      const series = sortedReasons.map((reason) => reasonMap[reason]);
+      console.log('[CriticalPart] resolved part',
+        {
+          widget: this.widgetnumber,
+          source,
+          selectedPart,
+        });
 
       if (this.$refs.chart) {
-        this.$refs.chart.assignData({ categories, series });
+        this.$refs.chart.selectedPart = selectedPart;
+
+        safeData.forEach((row) => {
+          if (row.partname?.trim().toLowerCase() === selectedPart?.trim().toLowerCase()) {
+            const reason = row.reason || 'Unknown';
+            reasonMap[reason] = (reasonMap[reason] || 0) + (Number(row.rejected) || 0);
+          }
+        });
+
+        const sorted = Object.keys(reasonMap).sort((a, b) => reasonMap[b] - reasonMap[a]);
+        this.$refs.chart.assignData({
+          categories: sorted,
+          series: sorted.map((r) => reasonMap[r]),
+        });
       }
     },
-
-    setTitle(val) {
-      this.yesterday = formatDate(val, 'dd/MM/yyyy');
-    },
-
   },
 };
 </script>

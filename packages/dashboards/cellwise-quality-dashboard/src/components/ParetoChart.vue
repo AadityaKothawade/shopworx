@@ -148,6 +148,7 @@ export default {
       this.createUUID();
     },
     criticalpart(val) {
+      if (!val) return;
       let selected = val.partname;
       const safePlanParts = Array.isArray(this.planParts) ? this.planParts : [];
       const found = safePlanParts.find((part) => part === val.partname);

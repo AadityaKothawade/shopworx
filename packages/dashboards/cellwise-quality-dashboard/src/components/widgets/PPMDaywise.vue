@@ -24,14 +24,33 @@ export default {
   },
   components: { LineChart },
   data() {
-    return { widgettitle: '', daterange: '', loading: false };
+    return {
+      widgettitle: '', daterange: '', loading: false, rawReportData: [], starttimeTs: 0,
+    };
   },
   computed: {
     ...mapState('cellwiseQualityDashboard', [
-      'shifts', 'machines', 'serverTime', 'dataFromJSON', 'currentDate',
+      'shifts', 'machines', 'serverTime', 'dataFromJSON', 'currentDate', 'selectedCell',
     ]),
     ...mapGetters('cellwiseQualityDashboard', ['firstShift', 'activeSite']),
-    cellname() { return this.$route.query.cellname || ''; },
+
+    cellname() {
+      return this.selectedCell || this.$route.query.selectedcell || '';
+    },
+  },
+
+  watch: {
+    cellname: {
+      handler(newVal, oldVal) {
+        if (newVal !== oldVal) {
+          if (this.rawReportData.length > 0) {
+            this.setOptions(this.rawReportData, this.starttimeTs);
+          } else if (!this.dataFromJSON) {
+            this.fetchData();
+          }
+        }
+      },
+    },
   },
   mounted() {
     this.widgettitle = this.title;
@@ -50,15 +69,23 @@ export default {
       this.setTitle(start, end - 86400000);
       const days = this.getDayList(start);
       const categories = days.map((d) => d.substring(0, 5));
+
+      this.rawReportData = res.reportData || [];
+      this.starttimeTs = start;
+
       if (this.$refs.chart) {
-        this.$refs.chart.assignData({ categories, series: res.reportData || [] });
+        this.$refs.chart.assignData({ categories, series: this.rawReportData });
       }
     },
+
     async fetchData() {
       this.loading = true;
+      await this.getBusinessTime();
       if (!this.shifts || this.shifts.length <= 0) await this.allShifts();
-      if (!this.machines || this.machines.length <= 0) await this.getMachines();
-      if (!this.currentDate) await this.getBusinessTime();
+
+      if (!this.machines || this.machines.length === 0) {
+        await this.getMachines('?sortquery=sortindex==1');
+      }
 
       const dateStr = String(this.currentDate);
       const year = parseInt(dateStr.slice(0, 4), 10);
@@ -80,10 +107,10 @@ export default {
         10,
       );
 
-      const starttimeTs = startDateObj.getTime();
+      this.starttimeTs = startDateObj.getTime();
       const endtimeTs = new Date(endDateObj).setHours(23, 59, 59, 999);
 
-      this.setTitle(starttimeTs, endtimeTs);
+      this.setTitle(this.starttimeTs, endtimeTs);
 
       let siteId = this.activeSite
        || this.$store.state.user?.activeSite || this.$store.state.auth?.user?.site_id;
@@ -107,20 +134,36 @@ export default {
 
       try {
         const parsed = typeof result === 'string' ? JSON.parse(result) : result;
-        this.setOptions(parsed.reportData || parsed || [], starttimeTs);
+
+        this.rawReportData = parsed.reportData || parsed || [];
+        this.setOptions(this.rawReportData, this.starttimeTs);
       } catch (e) {
-        this.setOptions([], starttimeTs);
+        this.rawReportData = [];
+        this.setOptions([], this.starttimeTs);
       }
       this.loading = false;
     },
 
     setOptions(data, startdate) {
-      const safeData = Array.isArray(data) ? data : [];
+      // Parse potential stringified json in the raw data
+      let processedData = data;
+      if (typeof processedData === 'string') {
+        try { processedData = JSON.parse(processedData); } catch (e) { processedData = {}; }
+      }
+      let safeData = [];
+      if (processedData.reportData) {
+        safeData = typeof processedData.reportData === 'string'
+          ? JSON.parse(processedData.reportData).reportData
+          : processedData.reportData;
+      } else {
+        safeData = Array.isArray(processedData) ? processedData : [];
+      }
 
       let machinesInCell = [];
       if (this.cellname && this.machines) {
         machinesInCell = this.machines
-          .filter((m) => m.machinecell === this.cellname)
+          .filter((m) => m.machinecell === this.cellname
+           || m.cellname === this.cellname || m.cell === this.cellname)
           .map((m) => m.machinename);
       }
 

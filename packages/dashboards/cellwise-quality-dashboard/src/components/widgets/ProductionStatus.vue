@@ -140,14 +140,31 @@ export default {
       },
     };
   },
+  computed: {
+    ...mapState('cellwiseQualityDashboard', [
+      'theme', 'machines', 'serverTime', 'dataFromJSON', 'intervalfetch',
+      'currentShift', 'currentDate', 'selectedCell',
+    ]),
+    ...mapGetters('cellwiseQualityDashboard', ['activeTheme', 'activeSite']),
+
+    cellname() {
+      return this.selectedCell || this.$route.query.selectedcell || '';
+    },
+
+    ppm() {
+      return this.production ? Math.floor((this.rejections / this.production) * 1000000) : 0;
+    },
+  },
   watch: {
     scale(val) {
       this.adjustSize(val);
       this.createUUID();
     },
-    '$route.query.selectedcell': {
-      async handler() {
-        if (!this.dataFromJSON) await this.fetchData(true);
+    cellname: {
+      async handler(newVal, oldVal) {
+        if (newVal !== oldVal && !this.dataFromJSON) {
+          await this.fetchData(true);
+        }
       },
     },
     async currentDate() {
@@ -155,19 +172,6 @@ export default {
     },
     async currentShift() {
       if (!this.dataFromJSON) await this.fetchData();
-    },
-  },
-  computed: {
-    ...mapState('cellwiseQualityDashboard', [
-      'theme', 'machines', 'serverTime', 'dataFromJSON', 'intervalfetch',
-      'currentShift', 'currentDate',
-    ]),
-    ...mapGetters('cellwiseQualityDashboard', ['activeTheme', 'activeSite']),
-
-    cellname() { return this.$route.query.selectedcell || ''; },
-
-    ppm() {
-      return this.production ? Math.floor((this.rejections / this.production) * 1000000) : 0;
     },
   },
   async mounted() {
@@ -195,12 +199,12 @@ export default {
     },
 
     async fetchData(loader = false) {
+      await this.getBusinessTime();
       try {
         if (loader) this.loading = true;
 
         if (!this.machines || this.machines.length === 0) {
-          const machineQuery = this.cellname ? `?query=machinecell=="${this.cellname}"` : undefined;
-          await this.getMachines(machineQuery);
+          await this.getMachines('?sortquery=sortindex==1');
         }
 
         const safeMachines = Array.isArray(this.machines) ? this.machines : [];
@@ -298,30 +302,32 @@ export default {
       const categories = [];
       const seriesData = [];
 
-      this.machinenames.forEach((machine) => {
-        categories.push(machine);
-        let machineRejections = 0;
+      const apiMap = new Map();
+      machinesArray.forEach((d) => {
+        const mName = (d.machinename || d.machineName || d.name || '').trim();
+        let mRejections = 0;
 
-        machinesArray.forEach((d) => {
-          const mName = d.machinename || d.machineName || d.name;
-          if (machine === mName) {
-            if (d.production && d.production.length > 0) {
-              machineRejections = d.production.reduce((sum, p) => sum + (Number(p.rejected)
-               || 0), 0);
-            } else {
-              machineRejections = Number(d.rqty)
-               || Number(d.rejectionquantity) || Number(d.rejected) || 0;
-
-              const mQty = Number(d.qty) || Number(d.actualquantity) || Number(d.produced) || 0;
-              const rPct = Number(d.rejectionpercent) || 0;
-              if (machineRejections === 0 && rPct > 0) {
-                machineRejections = Math.round((mQty * rPct) / 100);
-              }
-            }
+        if (d.production && d.production.length > 0) {
+          mRejections = d.production.reduce((sum, p) => sum + (Number(p.rejected) || 0), 0);
+        } else {
+          mRejections = Number(d.rqty) || Number(d.rejectionquantity) || Number(d.rejected) || 0;
+          const mQty = Number(d.qty) || Number(d.actualquantity) || Number(d.produced) || 0;
+          const rPct = Number(d.rejectionpercent) || 0;
+          if (mRejections === 0 && rPct > 0) {
+            mRejections = Math.round((mQty * rPct) / 100);
           }
-        });
+        }
+        apiMap.set(mName, mRejections);
+      });
 
-        seriesData.push({ color: '#495364', y: machineRejections });
+      // 2. Build series based on the machine list
+      this.machinenames.forEach((machine) => {
+        const cleanMachine = machine.trim();
+        categories.push(cleanMachine);
+
+        // Lookup in our map
+        const val = apiMap.get(cleanMachine) || 0;
+        seriesData.push({ color: '#495364', y: val });
       });
 
       this.assignData({ categories, series: [{ name: 'Rejections', data: seriesData }] });

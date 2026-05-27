@@ -210,7 +210,6 @@ export default {
         const themeStr = newIsDark ? 'dark' : 'light';
         localStorage.setItem('dark', newIsDark);
 
-        // Keep URL clean and synchronized
         if (this.$route.query.theme !== themeStr) {
           const newQuery = { ...this.$route.query, theme: themeStr };
           this.$router.replace({ query: newQuery }).catch(() => {});
@@ -338,8 +337,6 @@ export default {
       this.setCustomerId(finalCustomerId || 0);
       this.setUsername(finalUsername || 'admin@shopworx');
 
-      // Fetch dependencies
-      // await this.fetchConfig();
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();

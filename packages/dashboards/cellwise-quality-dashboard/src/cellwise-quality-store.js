@@ -99,7 +99,6 @@ export default {
         }
         return false;
       } catch (e) {
-        console.error('[Store] Error fetching server time:', e);
         return false;
       }
     },
@@ -139,7 +138,6 @@ export default {
     },
 
     getShifts: async ({ commit, dispatch }) => {
-      console.log('[Store] Fetching records for element: businesshours (getShifts)');
       const records = await dispatch(
         'element/getRecords',
         {
@@ -149,30 +147,25 @@ export default {
         { root: true },
       );
       if (records && records.length) {
-        console.log('[Store] Success fetching businesshours:', records);
         commit('setShifts', records);
         return records;
       }
-      console.warn('[Store] No records found for businesshours');
       return [];
     },
 
     allShifts: async ({ dispatch, commit }) => {
       try {
-        console.log('[Store] Fetching records for element: businesshours (allShifts)');
         const records = await dispatch(
           'element/getRecords',
           { elementName: 'businesshours', query: '?sortquery=sortindex==1' },
           { root: true },
         );
         if (records && records.length) {
-          console.log('[Store] Success fetching allShifts:', records);
           commit('setShifts', records);
           return records;
         }
         return false;
       } catch (e) {
-        console.error('[Store] Error fetching allShifts:', e);
         return false;
       }
     },
@@ -186,130 +179,110 @@ export default {
 
     getMachines: async ({ dispatch, commit }, query) => {
       try {
-        console.log(`[Store] Fetching records for element: machine with query: ${query}`);
         const records = await dispatch(
           'element/getRecords',
           { elementName: 'machine', query },
           { root: true },
         );
         if (records && records.length) {
-          console.log('[Store] Success fetching machines:', records);
           commit('setMachines', records);
           const extractedCells = [...new Set(records.map((m) => m.machinecell).filter(Boolean))];
           commit('setCells', extractedCells);
           return records;
         }
-        console.warn(`[Store] No machines found for query: ${query}`);
         return false;
       } catch (e) {
-        console.error('[Store] Error fetching machines:', e);
         return false;
       }
     },
 
     getReports: async ({ dispatch }, { reportName, payload }) => {
       try {
-        console.log(`[Store] Executing report: ${reportName} with payload:`, payload);
         const data = await dispatch(
           'report/executeReport',
           { reportName, payload },
           { root: true },
         );
         if (data && data.reportData) {
-          console.log(`[Store] Success executing report ${reportName}:`, data.reportData);
           return data.reportData;
         }
         return data || false;
       } catch (e) {
-        console.error(`[Store] Error executing report ${reportName}:`, e);
         return false;
       }
     },
 
     getDashboardReport: async ({ dispatch, commit }, query) => {
       try {
-        console.log(`[Store] Fetching records for element: machinestatus with query: ${query}`);
         const records = await dispatch(
           'element/getRecords',
           { elementName: 'machine', query },
           { root: true },
         );
         if (records && records.length) {
-          console.log('[Store] Success fetching machinestatus (DashboardReport):', records);
           commit('setDashboardReport', records);
           return records;
         }
-        console.warn(`[Store] No machinestatus records found for query: ${query}`);
         return false;
       } catch (e) {
-        console.error('[Store] Error fetching machinestatus (DashboardReport):', e);
         return false;
       }
     },
 
     getFeedbackImg: async ({ dispatch }, query) => {
       try {
-        console.log(`[Store] Fetching records for element:   with query: ${query}`);
         const records = await dispatch(
           'element/getRecords',
           { elementName: 'sopfiles', query },
           { root: true },
         );
-        console.log('[Store] Success fetching sopfiles:', records);
         return records;
       } catch (e) {
-        console.error('[Store] Error fetching sopfiles:', e);
         return false;
       }
     },
 
     getCriticalPart: async ({ dispatch }, query) => {
       try {
-        console.log(`[Store] Fetching records for element: criticalpart with query: ${query}`);
         const records = await dispatch(
           'element/getRecords',
           { elementName: 'criticalpart', query },
           { root: true },
         );
-        console.log('[Store] Success fetching criticalpart:', records);
         return records;
       } catch (e) {
-        console.error('[Store] Error fetching criticalpart:', e);
         return false;
       }
     },
 
     getRecords: async ({ dispatch }, { elementName, query }) => {
       try {
-        console.log(`[Store] Generic getRecords for element: ${elementName} | Query: ${query}`);
         const records = await dispatch(
           'element/getRecords',
           { elementName, query },
           { root: true },
         );
-        console.log(`[Store] Success generic getRecords for ${elementName}:`, records);
         return records;
       } catch (e) {
-        console.error(`[Store] Error generic getRecords for ${elementName}:`, e);
         return false;
       }
     },
 
     createRecord: async ({ dispatch }, payload) => {
       try {
-        console.log('[Store] Creating record for element: criticalpart', payload);
-        const record = await dispatch(
-          'element/createRecord',
-          { elementName: 'criticalpart', payload },
-          { root: true },
-        );
+        const record = await dispatch('element/postRecord', {
+          elementName: 'criticalpart',
+          payload,
+        }, { root: true });
+
         return record;
-      } catch (e) { return false; }
+      } catch (e) {
+        return false;
+      }
     },
 
     updateRecord: async ({ dispatch }, payload) => {
       try {
-        console.log('[Store] Updating record for element: criticalpart', payload);
         const record = await dispatch(
           'element/updateRecordById',
           { elementName: 'criticalpart', id: payload.id, payload: payload.elementData },

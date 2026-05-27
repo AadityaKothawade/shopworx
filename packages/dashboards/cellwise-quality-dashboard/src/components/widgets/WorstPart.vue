@@ -1,22 +1,12 @@
 <template>
-  <v-card
-    flat
-    outlined
-    rounded="lg"
-    height="100%"
-    color="cardbg"
-    elevation="10"
-  >
+  <v-card flat outlined rounded="lg" height="100%" color="cardbg" elevation="10">
     <v-card-title
       color="primary"
       :style="`padding: calc(${scale} * 0.4rem);
-        line-height: calc(${scale} * 0.75rem);
-        font-size: calc(${scale} * 0.7rem);`"
+       line-height: calc(${scale} * 0.75rem); font-size: calc(${scale} * 0.7rem);`"
       class="font-weight-medium d-flex justify-space-between"
     >
-      <span class="titlecolor--text">
-        Worst 3 Parts
-      </span>
+      <span class="titlecolor--text">Worst 3 Parts</span>
       <span class="subtitlecolor--text">{{ yesterday }}</span>
     </v-card-title>
     <v-card-text :style="`height: 90%; padding: calc(${scale} * 0.1rem) calc(${scale} * 0.4rem);`">
@@ -59,11 +49,38 @@ export default {
   name: 'WorstPart',
   props: { scale: { type: Number, default: 1 }, unit: { type: String } },
   components: { WidgetLoading },
-  data() { return { worstpart: [], loading: false, yesterday: '' }; },
+  data() {
+    return {
+      worstpart: [], loading: false, yesterday: '', rawReportData: [],
+    };
+  },
   computed: {
-    ...mapState('cellwiseQualityDashboard', ['shifts', 'machines', 'serverTime', 'dataFromJSON', 'currentDate']),
+    ...mapState('cellwiseQualityDashboard', ['shifts', 'machines', 'serverTime', 'dataFromJSON', 'currentDate', 'selectedCell']),
     ...mapGetters('cellwiseQualityDashboard', ['firstShift', 'activeSite']),
-    cellname() { return this.$route.query.cellname; },
+
+    cellname() {
+      return this.selectedCell || this.$route.query.selectedcell || '';
+    },
+    machinesInCell() {
+      if (!this.cellname || !this.machines) return [];
+      return this.machines
+        .filter((m) => m.machinecell === this.cellname
+         || m.cellname === this.cellname || m.cell === this.cellname)
+        .map((m) => m.machinename);
+    },
+  },
+  watch: {
+    cellname: {
+      handler(newVal, oldVal) {
+        if (newVal !== oldVal) {
+          if (this.rawReportData.length > 0) {
+            this.setOptions(this.rawReportData);
+          } else if (!this.dataFromJSON) {
+            this.fetchData();
+          }
+        }
+      },
+    },
   },
   mounted() {
     if (this.dataFromJSON) this.dummydata(); else this.fetchData();
@@ -76,13 +93,20 @@ export default {
       const res = await this.getFileData('jsondata/worstparts.json');
       const startdate = new Date(); startdate.setDate(startdate.getDate() - 1);
       this.setTitle(startdate);
-      this.worstpart = res.reportData || [];
+      this.rawReportData = res.reportData || [];
+      this.setOptions(this.rawReportData);
     },
+
     async fetchData() {
       this.loading = true;
-      if (!this.shifts || this.shifts.length <= 0) await this.allShifts();
 
-      if (!this.currentDate) await this.getBusinessTime();
+      await this.getBusinessTime();
+
+      if (!this.machines || this.machines.length === 0) {
+        await this.getMachines('?sortquery=sortindex==1');
+      }
+
+      if (!this.shifts || this.shifts.length <= 0) await this.allShifts();
 
       let targetYYYYMMDD = 0;
       let starttimeTs = 0;
@@ -106,8 +130,7 @@ export default {
       this.setTitle(starttimeTs);
 
       let siteId = this.activeSite
-       || this.$store.state.user?.activeSite
-        || this.$store.state.auth?.user?.site_id;
+       || this.$store.state.user?.activeSite || this.$store.state.auth?.user?.site_id;
       if (!siteId) {
         try {
           const swxUser = JSON.parse(localStorage.getItem('user') || '{}');
@@ -127,34 +150,57 @@ export default {
       const result = await this.getReports({ reportName, payload });
       try {
         const parsed = typeof result === 'string' ? JSON.parse(result) : result;
-        this.setOptions(parsed.reportData || parsed || []);
+        this.rawReportData = parsed.reportData || parsed || [];
+        this.setOptions(this.rawReportData);
       } catch (e) {
+        this.rawReportData = [];
         this.setOptions([]);
       }
       this.loading = false;
     },
-    setOptions(data) {
-      const safeData = Array.isArray(data) ? data : [];
-      const databycellname = safeData.filter((d) => this.cellname === d.cellname);
 
-      const parts = databycellname.map((d) => d.partname).filter((p) => p !== 'No Plan');
+    setOptions(data) {
+      let processedData = data;
+
+      if (typeof processedData === 'string') {
+        try { processedData = JSON.parse(processedData); } catch (e) { processedData = {}; }
+      }
+
+      let records = [];
+      if (processedData.reportData) {
+        records = typeof processedData.reportData === 'string'
+          ? JSON.parse(processedData.reportData).reportData
+          : processedData.reportData;
+      } else {
+        records = Array.isArray(processedData) ? processedData : [];
+      }
+
+      const databycellname = records.filter((d) => {
+        if (!this.cellname) return true;
+        return this.machinesInCell.includes(d.machinename);
+      });
+
+      const parts = databycellname.map((d) => d.partname).filter((p) => p && p !== 'No Plan');
       const uniqueparts = [...new Set(parts)];
       const result = [];
 
       uniqueparts.forEach((partname) => {
         let rejected = 0; let produced = 0; let partnumber = '-';
+
         databycellname.forEach((d) => {
           if (d.partname === partname) {
-            rejected += d.rejectedqty;
-            produced += d.producedqty; partnumber = d.partnumber;
+            produced += (d.produced || 0);
+            rejected += (d.rejectionppm * d.produced) / 1000000;
+            partnumber = d.partnumber || partname;
           }
         });
 
         let ppm = 0; let rejinper = 0;
-        if (produced) {
+        if (produced > 0) {
           ppm = Math.floor((rejected / produced) * 1000000);
           rejinper = Math.round((rejected / produced) * 10000) / 100;
         }
+
         result.push({
           number: partnumber, name: partname, rejected: rejinper, produced, ppm,
         });
@@ -173,7 +219,5 @@ export default {
 </script>
 
 <style>
-.w-full {
-  width: 100%;
-}
+.w-full { width: 100%; }
 </style>

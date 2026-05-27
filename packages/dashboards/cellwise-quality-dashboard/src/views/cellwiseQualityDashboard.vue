@@ -31,27 +31,27 @@
               </v-col>
             </v-row>
             <v-row no-gutters style="height: 33.33333%; margin: 0px -4px 0px;">
-              <v-col cols="6" style="height: 100%; padding: 4px;">
-                <CriticalPart
-                  class="w-full h-full"
-                  :widgetnumber="1"
-                  :partindex="0"
-                  title="Critical Part 1"
-                  :scale="scale"
-                  columncolor="#E85352"
-                />
-              </v-col>
-              <v-col cols="6" style="height: 100%; padding: 4px;">
-                <CriticalPart
-                  class="w-full h-full"
-                  :widgetnumber="2"
-                  :partindex="0"
-                  title="Critical Part 2"
-                  :scale="scale"
-                  columncolor="#495364"
-                />
-              </v-col>
-            </v-row>
+            <v-col cols="6" style="height: 100%; padding: 4px;">
+              <CriticalPart
+                class="w-full h-full"
+                :widgetnumber="1"
+                :partindex="0"
+                title="Critical Part 1"
+                :scale="scale"
+                columncolor="#E85352"
+              />
+            </v-col>
+            <v-col cols="6" style="height: 100%; padding: 4px;">
+              <CriticalPart
+                class="w-full h-full"
+                :widgetnumber="2"
+                :partindex="1"
+                title="Critical Part 2"
+                :scale="scale"
+                columncolor="#495364"
+              />
+            </v-col>
+          </v-row>
             <v-row no-gutters style="height: 33.33333%; margin: 0px -4px 0px;">
               <v-col cols="12" style="height: 100%; padding: 4px;">
                 <WorstIssueAnalysis class="w-full h-full" :scale="scale" />
