@@ -9,7 +9,6 @@
     "@shopworx/assets": "^4.6.17",
     "@shopworx/services": "^4.6.17",
     "@shopworx/ui-components": "^4.6.17",
-    "vue-pdf": "^4.3.0",
     "vuex": "^3.5.1"
   },
   "devDependencies": {

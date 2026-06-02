@@ -20,7 +20,6 @@ export default {
   name: 'CellWiseFilter',
   data() {
     return {
-      // Initialize dropdown with the current URL value if it exists
       cell: this.$route.query.selectedcell || '',
     };
   },

@@ -188,7 +188,7 @@ export default {
   },
   methods: {
     ...mapActions('cellwiseQualityDashboard', [
-      'getMachines', 'getServerTime', 'getFileData', 'getRecords', 'getReports', 'getBusinessTime',
+      'getMachines', 'getFileData', 'getReports',
     ]),
 
     async dummydata() {
@@ -199,7 +199,6 @@ export default {
     },
 
     async fetchData(loader = false) {
-      await this.getBusinessTime();
       try {
         if (loader) this.loading = true;
 
@@ -213,10 +212,6 @@ export default {
           filteredMachines = safeMachines.filter((m) => m.machinecell === this.cellname);
         }
         this.machinenames = filteredMachines.map((m) => m.machinename).sort();
-
-        if (!this.currentDate || !this.currentShift) {
-          await this.getBusinessTime();
-        }
 
         if (!this.currentDate || !this.currentShift) {
           this.loading = false;

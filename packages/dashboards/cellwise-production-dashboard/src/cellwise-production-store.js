@@ -233,7 +233,6 @@ export default {
 
     getFileData: async (context, filename) => {
       try {
-        // Replaced legacy ELEMENTS_SERVICE with native fetch API
         const response = await fetch(filename);
         if (response.ok) {
           const data = await response.json();

@@ -36,6 +36,9 @@ export default {
     cellname() {
       this.fetchData();
     },
+    currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal && !this.dataFromJSON) this.fetchData();
+    },
   },
   mounted() {
     if (this.dataFromJSON) this.dummydata();
@@ -43,7 +46,7 @@ export default {
   },
   methods: {
 
-    ...mapActions('cellwiseDowntimeDashboard', ['allShifts', 'getReports', 'getFileData', 'getMachines', 'fetchDowntimeReasons', 'getBusinessTime']),
+    ...mapActions('cellwiseDowntimeDashboard', ['allShifts', 'getReports', 'getFileData', 'getMachines', 'fetchDowntimeReasons']),
 
     getSiteId() {
       return this.$store.getters['cellwiseDowntimeDashboard/activeSite'];
@@ -73,7 +76,10 @@ export default {
       this.loading = true;
 
       try {
-        if (!this.currentDate) await this.getBusinessTime();
+        if (!this.currentDate) {
+          this.setZeroState();
+          return;
+        }
 
         const baseDate = this.parseBusinessDate(this.currentDate);
         baseDate.setDate(baseDate.getDate() - 1);

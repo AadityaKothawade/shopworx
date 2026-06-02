@@ -3,7 +3,7 @@ const routes = [
     path: 'cellwise-downtime-dashboard', // cellwise-downtime-dashboard
     component: () => import(/* webpackChunkName: "cellwise-downtime-dashboard" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {

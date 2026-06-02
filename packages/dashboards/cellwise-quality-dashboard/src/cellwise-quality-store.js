@@ -5,28 +5,19 @@ export default {
   namespaced: true,
   state: {
     loading: false,
-    currentTime: null,
     serverTime: null,
     currentShift: null,
     selectedCell: null,
-    currentHour: null,
-    displayHour: null,
     currentDate: null,
-    selectedView: 'shift',
     yestedayworstpart: [],
     machines: [],
     cells: [],
     shifts: [],
-    machineStatus: [],
-    selectedTheme: null,
     userId: '',
     customerId: '',
     username: '',
-    dashboardreport: '',
-    downtimeResone: [],
     dataFromJSON: false,
     intervalfetch: 50,
-    configDrawer: false,
     planParts: [],
     theme: {
       isDark: true,
@@ -47,45 +38,27 @@ export default {
         },
       },
     },
-    config: {
-      greaterthangreen: 80,
-      lessthanred: 70,
-      colors: {
-        safe: '#21CE99',
-        warning: '#FFDA6B',
-        danger: '#ED5353',
-      },
-    },
   },
 
   mutations: {
     setLoading: set('loading'),
-    setCurrentTime: set('currentTime'),
     setServerTime: set('serverTime'),
     setCurrentShift: set('currentShift'),
-    setCurrentHour: set('currentHour'),
-    setDisplayHour: set('displayHour'),
     setCurrentDate: set('currentDate'),
     setSelectedCell: set('selectedCell'),
-    setSelectedView: set('selectedView'),
     setMachines: set('machines'),
     setMachine: reactiveSetArray('machines'),
     setCells: set('cells'),
     setShifts: set('shifts'),
-    setMachineStatus: set('machineStatus'),
     setWorstPart: set('yestedayworstpart'),
     setPlanParts: set('planParts'),
 
     setTheme: set('theme'),
-    setSelectedTheme: set('selectedTheme'),
     setUserId: set('userId'),
     setCustomerId: set('customerId'),
     setUsername: set('username'),
-    setDashboardReport: set('dashboardreport'),
     setDataFromJSON: set('dataFromJSON'),
-    setConfigJson: set('config'),
     setIntervalFetch: set('intervalfetch'),
-    setConfigDrawer: set('configDrawer'),
   },
 
   actions: {
@@ -93,7 +66,6 @@ export default {
       try {
         const { data } = await HourService.getCurrentTime();
         if (data && data.results) {
-          commit('setCurrentTime', data.results);
           commit('setServerTime', data.results);
           return data.results;
         }
@@ -113,28 +85,11 @@ export default {
         );
         if (data) {
           commit('setCurrentShift', data.shiftName);
-          commit('setCurrentHour', data.hour);
-          commit('setDisplayHour', data.displayHour);
           commit('setCurrentDate', +data.date);
           return true;
         }
       }
       return false;
-    },
-
-    getAvailableTime: async ({ state, getters }) => {
-      const { selectedView, currentTime } = state;
-      const now = currentTime;
-      if (selectedView === 'shift') {
-        const { shiftStartTime } = getters;
-        if (!shiftStartTime) return 0;
-        try {
-          const { data } = await HourService.getNonWorkingTime(shiftStartTime, now);
-          if (data) return now - shiftStartTime - data.results;
-        } catch (e) { /* ignore */ }
-        return now - shiftStartTime;
-      }
-      return 0;
     },
 
     getShifts: async ({ commit, dispatch }) => {
@@ -168,13 +123,6 @@ export default {
       } catch (e) {
         return false;
       }
-    },
-
-    currentShift: async ({ state, dispatch }) => {
-      if (!state.currentShift) {
-        await dispatch('getBusinessTime');
-      }
-      return state.currentShift;
     },
 
     getMachines: async ({ dispatch, commit }, query) => {
@@ -211,24 +159,6 @@ export default {
         return false;
       }
     },
-
-    getDashboardReport: async ({ dispatch, commit }, query) => {
-      try {
-        const records = await dispatch(
-          'element/getRecords',
-          { elementName: 'machine', query },
-          { root: true },
-        );
-        if (records && records.length) {
-          commit('setDashboardReport', records);
-          return records;
-        }
-        return false;
-      } catch (e) {
-        return false;
-      }
-    },
-
     getFeedbackImg: async ({ dispatch }, query) => {
       try {
         const records = await dispatch(
@@ -390,30 +320,6 @@ export default {
     filteredMachines: ({ machines, selectedCell }) => {
       if (selectedCell) return machines.filter((m) => m.machinecell === selectedCell);
       return machines;
-    },
-
-    shiftStartTime: ({ shifts, currentShift, currentDate }) => {
-      if (!shifts || !shifts.length || !currentShift || !currentDate) return null;
-      const shift = shifts.find((s) => s.shift === currentShift || s.shiftname === currentShift);
-      if (!shift || !shift.starttime) return null;
-
-      const [hr, min] = shift.starttime.split(':');
-      const date = currentDate.toString();
-      const year = date.substring(0, 4);
-      const month = date.substring(4, 6);
-      const day = date.substring(6, 8);
-      return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
-    },
-
-    hourStartTime: ({ displayHour, currentDate }) => {
-      if (!displayHour || !currentDate) return null;
-      const [start] = displayHour.split('-');
-      const [hr, min] = start.split(':');
-      const date = currentDate.toString();
-      const year = date.substring(0, 4);
-      const month = date.substring(4, 6);
-      const day = date.substring(6, 8);
-      return new Date(year, month - 1, day, parseInt(hr, 10), parseInt(min, 10), 0).getTime();
     },
 
     machinenames: (state) => state.machines.map((m) => m.machinename),

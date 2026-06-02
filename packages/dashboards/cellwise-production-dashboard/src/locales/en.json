@@ -1,6 +1,9 @@
 {
-  "text": "Hello",
-  "dashboards": {
-    "KIndiaProductionDashboard": "Cellwise Production Dashboard"
+  "cellwiseProductionDashboard": {
+    "title": "Production Dashboard"
+  },
+  "filters": {
+    "selectCell": "Select Cell",
+    "selectMachine": "Select Machine"
   }
 }

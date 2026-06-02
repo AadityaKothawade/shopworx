@@ -36,20 +36,19 @@ export default {
     return {
       loading: false,
       criticalpart: null,
-      interval: null,
     };
   },
   computed: {
     ...mapState('cellwiseQualityDashboard', [
       'shifts',
       'yestedayworstpart',
-      'intervalfetchcriticaldata',
       'currentDate',
       'dataFromJSON',
+      'selectedCell',
     ]),
     ...mapGetters('cellwiseQualityDashboard', ['activeSite']),
     cellname() {
-      return this.$route.query.selectedcell || '';
+      return this.selectedCell || this.$route.query.selectedcell || '';
     },
   },
   watch: {
@@ -66,18 +65,15 @@ export default {
         }
       },
     },
+    currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal && !this.dataFromJSON) {
+        this.fetchData(false, false);
+      }
+    },
   },
   async mounted() {
     await this.fetchCriticalPart();
     await this.fetchData();
-    if (this.intervalfetchcriticaldata) {
-      this.interval = setInterval(() => {
-        this.fetchData(false, false);
-      }, this.intervalfetchcriticaldata * 1000);
-    }
-  },
-  beforeDestroy() {
-    clearInterval(this.interval);
   },
   methods: {
     ...mapActions('cellwiseQualityDashboard', [
@@ -85,7 +81,6 @@ export default {
       'createRecord',
       'updateRecord',
       'getCriticalPart',
-      'getBusinessTime',
     ]),
     ...mapMutations('cellwiseQualityDashboard', ['setPlanParts']),
 
@@ -95,7 +90,11 @@ export default {
         await this.setCriticalPart(part);
         await this.fetchCriticalPart();
       }
-      await this.getBusinessTime();
+
+      if (!this.currentDate) {
+        this.loading = false;
+        return;
+      }
 
       const dateStr = String(this.currentDate);
       const targetDate = new Date(

@@ -12,9 +12,7 @@
 
 <script>
 import { mapMutations, mapState } from 'vuex';
-
 import ConfigDrawer from '../components/ConfigDrawer.vue';
-// import DashboardLoading from '../components/Loading.vue';
 import DashboardLoading from '../../../../dashboard-viewer/src/components/DashboardLoading.vue';
 
 export default {

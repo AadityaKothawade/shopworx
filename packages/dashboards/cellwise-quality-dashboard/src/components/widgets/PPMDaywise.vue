@@ -51,6 +51,11 @@ export default {
         }
       },
     },
+    currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal && !this.dataFromJSON) {
+        this.fetchData();
+      }
+    },
   },
   mounted() {
     this.widgettitle = this.title;
@@ -59,7 +64,7 @@ export default {
   },
   methods: {
     ...mapActions('cellwiseQualityDashboard', [
-      'allShifts', 'getReports', 'getFileData', 'getMachines', 'getBusinessTime',
+      'allShifts', 'getReports', 'getFileData', 'getMachines',
     ]),
 
     async dummydata() {
@@ -80,11 +85,15 @@ export default {
 
     async fetchData() {
       this.loading = true;
-      await this.getBusinessTime();
       if (!this.shifts || this.shifts.length <= 0) await this.allShifts();
 
       if (!this.machines || this.machines.length === 0) {
         await this.getMachines('?sortquery=sortindex==1');
+      }
+
+      if (!this.currentDate) {
+        this.loading = false;
+        return;
       }
 
       const dateStr = String(this.currentDate);

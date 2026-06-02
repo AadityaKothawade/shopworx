@@ -3,7 +3,7 @@ const routes = [
     path: 'cellwise-quality-dashboard', // cellwise-quality-dashboard
     component: () => import(/* webpackChunkName: "cellwise-quality-dashboard" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {

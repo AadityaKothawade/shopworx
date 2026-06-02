@@ -354,7 +354,6 @@ export default {
           return;
         }
 
-        // --- DATE FORMAT CONVERSION ---
         let yyyymmddDate = this.currentDate;
         if (!this.currentDate || String(this.currentDate).length > 8) {
           const dateObj = this.currentDate ? new Date(this.currentDate) : new Date();
@@ -367,7 +366,7 @@ export default {
         if (!this.currentShift) {
           console.warn('Waiting for Vuex to load currentShift...');
           this.loading = false;
-          return; // Abort the API call until the real shift is loaded!
+          return;
         }
 
         const payload = {
@@ -391,7 +390,6 @@ export default {
             finalData = JSON.parse(finalData);
           }
 
-          // map the machines array
           if (finalData && finalData.machines) {
             this.setProductionData(finalData.machines);
           } else {

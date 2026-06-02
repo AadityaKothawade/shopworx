@@ -137,12 +137,14 @@ export default {
       ratio: 16 / 9,
       loading: false,
       initialized: false,
+      dashboardBootstrapped: false,
+      dashboardUserKey: '',
       now: '',
       currentimeinterval: null,
     };
   },
   computed: {
-    ...mapState('cellwiseDowntimeDashboard', ['serverTime', 'config', 'userId', 'customerId', 'username', 'theme', 'selectedView', 'selectedCell', 'selectedTheme']),
+    ...mapState('cellwiseDowntimeDashboard', ['serverTime', 'config', 'userId', 'customerId', 'username', 'theme', 'selectedCell']),
     ...mapGetters('helper', ['primaryLogo', 'primaryText ', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
     ...mapGetters('cellwiseDowntimeDashboard', ['activeSite']),
@@ -181,7 +183,7 @@ export default {
   watch: {
     $route: {
       immediate: true,
-      handler(val) {
+      async handler(val) {
         const query = val ? val.query : {};
         let urlTheme = query.theme;
 
@@ -198,7 +200,11 @@ export default {
           this.setTheme({ ...this.theme, isDark });
         }
 
-        this.initializeDashboard(query);
+        const userKey = `${query.userid || ''}|${query.customerid || ''}|${query.username || ''}`;
+        if (!this.dashboardBootstrapped || this.dashboardUserKey !== userKey) {
+          this.dashboardUserKey = userKey;
+          await this.initializeDashboard(query);
+        }
       },
     },
 
@@ -264,13 +270,11 @@ export default {
       'setConfigJson',
       'setIntervalFetch',
       'setSiteId',
-      'setSelectedTheme',
-      'setSelectedView',
       'setLoading',
       'setTheme',
     ]),
     ...mapActions('user', ['getMe']),
-    ...mapActions('cellwiseDowntimeDashboard', ['getServerTime', 'getFileData', 'getMachines', 'getBusinessTime', 'allShifts']),
+    ...mapActions('cellwiseDowntimeDashboard', ['getFileData', 'getMachines', 'getBusinessTime', 'allShifts']),
 
     applyThemeColors(isDark) {
       if (!this.theme || !this.theme.themes) return;
@@ -284,36 +288,10 @@ export default {
       });
     },
 
-    async setQueryParams(query) {
-      let { theme, view } = query;
-
-      if (!this.themes.includes(theme)) {
-        const isDark = localStorage.getItem('dark') === 'true';
-        theme = isDark ? 'dark' : 'light';
-      }
-      if (!this.views.includes(view)) {
-        view = 'shift';
-      }
-
-      if (this.theme) {
-        const urlIsDark = theme === 'dark';
-        if (this.theme.isDark !== urlIsDark) {
-          this.setTheme({ ...this.theme, isDark: urlIsDark });
-        }
-      }
-
-      if (query.theme !== theme || query.view !== view) {
-        this.$router.replace({ query: { ...query, theme, view } }).catch(() => {});
-      }
-
-      this.setSelectedTheme(theme);
-      this.setSelectedView(view);
-
-      await this.initializeDashboard(query);
-    },
     async initializeDashboard(query) {
       this.loading = true;
       this.initialized = false;
+      this.dashboardBootstrapped = true;
 
       const { userid, customerid, username } = query;
       let finalUserId = +userid;

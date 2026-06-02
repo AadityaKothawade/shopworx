@@ -52,16 +52,13 @@ export default {
   components: { WidgetLoading },
   data() {
     return {
-      worstpart: [], loading: false, interval: null, yesterday: '',
+      worstpart: [], loading: false, yesterday: '',
     };
   },
   computed: {
-    ...mapState('cellwiseQualityDashboard', ['dataFromJSON', 'config', 'serverTime', 'currentDate', 'selectedCell']),
+    ...mapState('cellwiseQualityDashboard', ['dataFromJSON', 'serverTime', 'currentDate', 'selectedCell']),
     cellname() {
       return this.selectedCell || this.$route.query.selectedcell || '';
-    },
-    worstissueanalysisFetchInSec() {
-      return this.config?.worstissueanalysisFetchInSec || 300;
     },
   },
   watch: {
@@ -72,24 +69,18 @@ export default {
         }
       },
     },
+    currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal && !this.dataFromJSON) {
+        this.fetchData();
+      }
+    },
   },
   mounted() {
-    if (this.dataFromJSON) {
-      this.dummydata();
-    } else {
-      this.fetchData(true);
-      if (this.worstissueanalysisFetchInSec) {
-        this.interval = setInterval(async () => {
-          this.fetchData();
-        }, this.worstissueanalysisFetchInSec * 1000);
-      }
-    }
-  },
-  beforeDestroy() {
-    clearInterval(this.interval);
+    if (this.dataFromJSON) this.dummydata();
+    else this.fetchData(true);
   },
   methods: {
-    ...mapActions('cellwiseQualityDashboard', ['getRecords', 'getFileData', 'getBusinessTime']),
+    ...mapActions('cellwiseQualityDashboard', ['getRecords', 'getFileData']),
 
     async dummydata() {
       const res = await this.getFileData('jsondata/worstissueanalysis.json');
@@ -105,8 +96,6 @@ export default {
       }
 
       try {
-        await this.getBusinessTime();
-
         const elementName = 'worstissueanalysis';
         let query = '?sortquery=createdTimestamp==-1&pagesize=3&pagenumber=1';
         if (this.cellname) {

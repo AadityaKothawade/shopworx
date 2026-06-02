@@ -115,9 +115,16 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
 
+    // dashboardTitle() {
+    //   if (this.$route.query.selectedcell && this.config.dashboardTitle) {
+    //     return `${this.config.dashboardTitle} ${this.$route.query.selectedcell}`;
+    //   }
+    //   return 'Production Dashboard';
+    // },
     dashboardTitle() {
-      if (this.$route.query.selectedcell && this.config.dashboardTitle) {
-        return `${this.config.dashboardTitle} ${this.$route.query.selectedcell}`;
+      const cell = this.$route.query.selectedcell;
+      if (cell) {
+        return `Quality Dashboard - ${cell}`;
       }
       return 'Production Dashboard';
     },
@@ -205,7 +212,6 @@ export default {
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
-      // --------------------------------------------------
 
       this.loading = false;
     },
@@ -213,7 +219,6 @@ export default {
       const configData = await this.getFileData('config.json');
       if (configData) {
         this.setConfigJson(configData);
-        // this.setDataFromJSON(true);
         if (configData.jsondata) this.setDataFromJSON(true);
         if (configData.liveOEEandStatusIntervalinSec) {
           this.setIntervalFetch(configData.liveOEEandStatusIntervalinSec);

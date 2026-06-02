@@ -122,7 +122,6 @@ export default {
           ? filteredMachines.map((m) => m.machinename).sort()
           : ['-'];
 
-        // 1. Find Site ID
         let activeSite = this.$store.state.user?.activeSite
          || this.$store.state.auth?.user?.site_id;
         if (!activeSite) {

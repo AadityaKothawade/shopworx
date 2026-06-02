@@ -1,15 +1,15 @@
 const routes = [
   {
-    path: 'kIndia-production-dashboard', // kIndia-production-dashboard
-    component: () => import(/* webpackChunkName: "kIndia-production-dashboard" */ './views/Index.vue'),
+    path: 'cellwise-production-dashboard', // cellwise-production-dashboard
+    component: () => import(/* webpackChunkName: "cellwise-production-dashboard" */ './views/Index.vue'),
     meta: {
       permissionRequired: false,
     },
     children: [
       {
         path: '',
-        name: 'kIndiaproductionDashboard', // kIndiaproductionDashboard
-        component: () => import(/* webpackChunkName: "kIndia-production-dashboard" */ './views/CellwiseProductionDashboard.vue'),
+        name: 'cellwiseProductionDashboard', // cellwiseProductionDashboard
+        component: () => import(/* webpackChunkName: "cellwise-production-dashboard" */ './views/CellwiseProductionDashboard.vue'),
       },
     ],
   },

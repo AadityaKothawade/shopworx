@@ -56,13 +56,12 @@ export default {
     return {
       srclinks: null,
       loading: true,
-      interval: null,
       onboarding: 0,
       slidetimeInterval: null,
     };
   },
   computed: {
-    ...mapState('cellwiseQualityDashboard', ['intervalfetchfeedback', 'slideInterval', 'currentDate']),
+    ...mapState('cellwiseQualityDashboard', ['slideInterval', 'currentDate']),
 
     selectedCell() {
       return this.$route.query.selectedcell;
@@ -73,21 +72,21 @@ export default {
     async selectedCell() {
       await this.fetchData(true);
     },
+    async currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal) {
+        await this.fetchData();
+      }
+    },
   },
   async mounted() {
     await this.fetchData(true);
-    const fetchInterval = this.intervalfetchfeedback || 300;
-    this.interval = setInterval(async () => {
-      await this.fetchData();
-    }, fetchInterval * 1000);
     this.autoslide();
   },
   beforeDestroy() {
-    clearInterval(this.interval);
     clearInterval(this.slidetimeInterval);
   },
   methods: {
-    ...mapActions('cellwiseQualityDashboard', ['getFeedbackImg', 'getFile', 'getBusinessTime']),
+    ...mapActions('cellwiseQualityDashboard', ['getFeedbackImg', 'getFile']),
 
     async fetchData(loader = false) {
       if (loader) this.loading = true;

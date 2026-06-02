@@ -81,12 +81,17 @@ export default {
         }
       },
     },
+    currentDate(newVal, oldVal) {
+      if (newVal && newVal !== oldVal && !this.dataFromJSON) {
+        this.fetchData();
+      }
+    },
   },
   mounted() {
     if (this.dataFromJSON) this.dummydata(); else this.fetchData();
   },
   methods: {
-    ...mapActions('cellwiseQualityDashboard', ['allShifts', 'getMachines', 'getReports', 'getFileData', 'getBusinessTime']),
+    ...mapActions('cellwiseQualityDashboard', ['allShifts', 'getMachines', 'getReports', 'getFileData']),
     ...mapMutations('cellwiseQualityDashboard', ['setWorstPart']),
 
     async dummydata() {
@@ -100,8 +105,6 @@ export default {
     async fetchData() {
       this.loading = true;
 
-      await this.getBusinessTime();
-
       if (!this.machines || this.machines.length === 0) {
         await this.getMachines('?sortquery=sortindex==1');
       }
@@ -111,21 +114,24 @@ export default {
       let targetYYYYMMDD = 0;
       let starttimeTs = 0;
 
-      if (this.currentDate) {
-        const dateStr = String(this.currentDate);
-        const year = parseInt(dateStr.slice(0, 4), 10);
-        const month = parseInt(dateStr.slice(4, 6), 10) - 1;
-        const day = parseInt(dateStr.slice(6, 8), 10);
-
-        const targetDate = new Date(year, month, day);
-        targetDate.setDate(targetDate.getDate() - 1);
-
-        targetYYYYMMDD = parseInt(
-          `${targetDate.getFullYear()}${String(targetDate.getMonth() + 1).padStart(2, '0')}${String(targetDate.getDate()).padStart(2, '0')}`,
-          10,
-        );
-        starttimeTs = targetDate.getTime();
+      if (!this.currentDate) {
+        this.loading = false;
+        return;
       }
+
+      const dateStr = String(this.currentDate);
+      const year = parseInt(dateStr.slice(0, 4), 10);
+      const month = parseInt(dateStr.slice(4, 6), 10) - 1;
+      const day = parseInt(dateStr.slice(6, 8), 10);
+
+      const targetDate = new Date(year, month, day);
+      targetDate.setDate(targetDate.getDate() - 1);
+
+      targetYYYYMMDD = parseInt(
+        `${targetDate.getFullYear()}${String(targetDate.getMonth() + 1).padStart(2, '0')}${String(targetDate.getDate()).padStart(2, '0')}`,
+        10,
+      );
+      starttimeTs = targetDate.getTime();
 
       this.setTitle(starttimeTs);
 

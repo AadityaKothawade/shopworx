@@ -29,7 +29,6 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import CellWiseFilter from './config/filters/CellWiseFilter.vue';
-// Only importing Theme, removed Stations and SlideInterval
 import Theme from './config/Theme.vue';
 
 export default {
