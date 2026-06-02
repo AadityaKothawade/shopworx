@@ -150,9 +150,15 @@ export default {
       this.adjustSize(this.scale);
       this.createUUID();
     },
+    slidetime() {
+      this.slideInterval();
+    },
   },
   mounted() {
     this.slideInterval();
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
   },
   methods: {
     assignData(result) {
@@ -170,21 +176,9 @@ export default {
         const padding = 15 * scale;
 
         const isDark = this.$vuetify.theme.dark;
-        const themes = this.theme && this.theme.themes;
-        const currentTheme = themes && themes[isDark ? 'dark' : 'light']
-          ? themes[isDark ? 'dark' : 'light']
-          : { titlecolor: isDark ? '#FFFFFF' : '#15191E' };
 
-        // Clean color resolution to satisfy ESLint
-        let textColor = currentTheme.titlecolor;
-        if (isDark) {
-          textColor = '#FFFFFF';
-        } else if (textColor === '#FFFFFF') {
-          textColor = '#15191E';
-        }
-
+        const textColor = isDark ? '#FFFFFF' : '#333333';
         const gridColor = isDark ? '#495767' : '#E0E0E0';
-        const dataLabelColor = isDark ? '#FFFFFF' : '#000000';
 
         const xlabels = {
           reserveSpace: true,
@@ -215,8 +209,8 @@ export default {
               enabled: true,
               style: {
                 fontSize: `${datalablesize}px`,
-                color: dataLabelColor,
-                textOutline: 'none',
+                color: '#FFFFFF',
+                textOutline: '1px contrast',
                 fontWeight: 'normal',
                 fontFamily: 'inherit',
               },

@@ -34,18 +34,27 @@
             <div
               v-for="legend in legends" :key="legend.name"
               class="d-flex"
-              style="width: 33.33%; height: 33.33%; flex-direction: column; overflow: hidden;
-               padding-right: 4px;"
+              :style="`
+                width: 33.33%;
+                height: ${legendItemHeight}%;
+                flex-direction: column;
+                overflow: hidden;
+                padding-right: 4px;
+              `"
             >
               <div
                 class="titlecolor--text font-weight-medium"
-                :style="`font-size: calc(${scale} * 1.2rem); line-height: 1.1; margin-bottom: 2px;`"
+                :style="`
+                  font-size: calc(${scale} * ${legendValueSize}rem);
+                  line-height: 1.05;
+                  margin-bottom: 1px;
+                `"
               >
                 {{ legend.y }}%
               </div>
               <div
                 class="titlecolor--text d-flex align-center"
-                :style="`font-size: calc(${scale} * 0.8rem); width: 100%;`"
+                :style="`font-size: calc(${scale} * ${legendNameSize}rem); width: 100%;`"
               >
                 <span
                   :style="`
@@ -135,6 +144,19 @@ export default {
     ...mapState('cellwiseDowntimeDashboard', ['theme']),
     activeTheme() {
       return (this.theme && this.theme.isDark) ? 'dark' : 'light';
+    },
+    legendItemHeight() {
+      return 100 / Math.max(Math.ceil(this.legends.length / 3), 1);
+    },
+    legendValueSize() {
+      if (this.legends.length > 12) return 0.78;
+      if (this.legends.length > 9) return 0.92;
+      return 1.2;
+    },
+    legendNameSize() {
+      if (this.legends.length > 12) return 0.56;
+      if (this.legends.length > 9) return 0.65;
+      return 0.8;
     },
   },
   methods: {

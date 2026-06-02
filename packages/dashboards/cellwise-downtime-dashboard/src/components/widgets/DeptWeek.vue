@@ -12,6 +12,11 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 import PieChart from '../PieChart.vue';
+import {
+  buildDowntimeDepartmentList,
+  getDowntimeCategoryColor,
+  getDowntimeDepartmentValue,
+} from '../../utils/downtime-colors';
 
 export default {
   name: 'DowntimeDeptWeek',
@@ -26,7 +31,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate',
+      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config',
     ]),
     cellname() { return this.$route.query.selectedcell; },
   },
@@ -185,23 +190,22 @@ export default {
               totalDowntime += val;
             });
 
-            const colors = ['#FFC107', '#2196F3', '#F44336', '#4CAF50', '#9C27B0'];
-            let colorIdx = 0;
             const dataArr = [];
 
-            Object.keys(categoryMap).forEach((catName) => {
-              const rawValue = categoryMap[catName];
+            buildDowntimeDepartmentList({
+              categoryMap,
+              config: this.config,
+              downtimeReasons: this.downtimeReasons,
+            }).forEach((catName) => {
+              const rawValue = getDowntimeDepartmentValue(categoryMap, catName);
               const percentage = totalDowntime > 0 ? (rawValue / totalDowntime) * 100 : 0;
-
               dataArr.push({
                 name: catName,
                 y: Number(percentage.toFixed(1)),
-                color: colors[colorIdx % colors.length],
+                color: getDowntimeCategoryColor(catName, this.config),
               });
-              colorIdx += 1;
             });
 
-            dataArr.sort((a, b) => b.y - a.y);
             if (dataArr.length > 0) chartData = { series: [{ name: 'Downtime', data: dataArr }] };
           }
 

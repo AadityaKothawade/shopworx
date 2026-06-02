@@ -7,8 +7,17 @@
   "liveOEEandStatusIntervalinSec": 25,
   "note": "Please use 'cellname=Cell-2' in url for dummy data",
   "colors": {
-    "safe": "#FF00FF",
+    "safe": "#21CE99",
     "warning": "#FFDA6B",
     "danger": "#ED5353"
+  },
+  "departmentColors": {
+    "prd": "#4CAF50",
+    "ppm": "#FFC107",
+    "qad": "#2196F3",
+    "tool": "#9C27B0",
+    "utl": "#00BCD4",
+    "other": "#607D8B",
+    "no reason": "#F44336"
   }
 }

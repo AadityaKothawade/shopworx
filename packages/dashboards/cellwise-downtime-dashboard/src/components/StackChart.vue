@@ -111,7 +111,6 @@ export default {
       const isDark = this.$vuetify.theme.dark;
 
       let textColor = isDark ? '#FFFFFF' : '#15191E';
-      const dataLabelColor = isDark ? '#FFFFFF' : '#000000';
       const gridColor = isDark ? '#495767' : '#E0E0E0';
 
       if (this.theme && this.theme.themes && this.theme.themes[isDark ? 'dark' : 'light']) {
@@ -156,8 +155,8 @@ export default {
               },
               style: {
                 fontSize: `${lablesize}px`,
-                color: dataLabelColor,
-                textOutline: 'none',
+                color: '#FFFFFF',
+                textOutline: '1px contrast',
                 fontFamily: 'inherit',
               },
             },

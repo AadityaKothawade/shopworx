@@ -1,7 +1,5 @@
-C:\shopworx\packages\dashboards\kIndia-production-dashboard\src\views\KIndiaProductionDashboard.vue
-
 <template>
-  <div style="height: 100%; display: flex; flex-direction: column;">
+  <div style="height: 100%; display: flex; flex-direction: column; overflow: hidden;">
     <portal to="dashboard-title">
       {{ dashboardTitle }}
     </portal>
@@ -15,7 +13,7 @@ C:\shopworx\packages\dashboards\kIndia-production-dashboard\src\views\KIndiaProd
       fluid
       class="pa-0"
       v-resize="onResize"
-      style="flex-grow: 1;"
+      style="flex-grow: 1; overflow-y: hidden;"
     >
       <div
         style="margin: 0 auto;"
@@ -42,9 +40,13 @@ C:\shopworx\packages\dashboards\kIndia-production-dashboard\src\views\KIndiaProd
               <v-col cols="12" style="height: 100%; padding: 4px;">
                 <OEELive title="OEE: Live (%)" :scale="scale"></OEELive>
               </v-col>
+            </v-row>
+            <v-row no-gutters style="height: 33.3333333%; margin: 0px -4px 0px;">
               <v-col cols="12" style="height: 100%; padding: 4px;">
                 <OEEDaywise title="Last 7 Days (%)" :scale="scale" :lastdays="7" />
               </v-col>
+            </v-row>
+            <v-row no-gutters style="height: 33.3333333%; margin: 0px -4px 0px;">
               <v-col cols="12" style="height: 100%; padding: 4px;">
                 <OEEDaywise title="Last 15 Days (%)" :scale="scale" :lastdays="15" />
               </v-col>
@@ -91,7 +93,7 @@ import OEEMonthwise from '../components/widgets/OEEMonthwise.vue';
 import ProductionStatus from '../components/widgets/ProductionStatus.vue';
 
 export default {
-  name: 'KIndiaProductionDashboard',
+  name: 'cellwiseProductionDashboard',
   components: {
     ProductionStatus,
     OEELive,
@@ -124,7 +126,7 @@ export default {
     dashboardTitle() {
       const cell = this.$route.query.selectedcell;
       if (cell) {
-        return `Quality Dashboard - ${cell}`;
+        return `Production Dashboard - ${cell}`;
       }
       return 'Production Dashboard';
     },
@@ -233,6 +235,8 @@ export default {
       // Make room for the bottom bar if in TV/Fullscreen mode
       if (this.isTV || this.isFullscreen) {
         winHeight -= 64;
+      } else {
+        winHeight -= 112;
       }
 
       if (winWidth / this.ratio < winHeight - 40) {

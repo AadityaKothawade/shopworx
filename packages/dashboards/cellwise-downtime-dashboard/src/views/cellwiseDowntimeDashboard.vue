@@ -27,7 +27,13 @@
           <v-col cols="8" style="height: 100%; padding: 14px 8px 0px 14px;">
             <v-row no-gutters style="height: 33.33333%; margin: 0px -4px 0px;">
               <v-col cols="6" style="height: 100%; padding: 4px;">
-                <MachineDowntimeToday class="w-full h-full" widgettitle="Live" :scale="scale" />
+                <!-- Key applied here to force 60s Live Data Refetch -->
+                <MachineDowntimeToday
+                  :key="`live-${liveRefreshKey}`"
+                  class="w-full h-full"
+                  widgettitle="Live"
+                  :scale="scale"
+                />
               </v-col>
               <v-col cols="6" style="height: 100%; padding: 4px;">
                 <MachineDowntimeYesterday class="w-full h-full"
@@ -141,6 +147,7 @@ export default {
       dashboardUserKey: '',
       now: '',
       currentimeinterval: null,
+      liveRefreshKey: 0,
     };
   },
   computed: {
@@ -195,6 +202,7 @@ export default {
         const isDark = urlTheme === 'dark';
 
         this.$vuetify.theme.dark = isDark;
+        this.applyThemeColors(isDark);
 
         if (this.theme && this.theme.isDark !== isDark) {
           this.setTheme({ ...this.theme, isDark });
@@ -253,10 +261,12 @@ export default {
     }
     this.onResize();
     this.setTime();
+
     this.currentimeinterval = setInterval(async () => {
       await this.getBusinessTime();
       this.setTime();
-    }, 120000);
+      this.liveRefreshKey += 1;
+    }, 60000);
   },
   destroyed() {
     clearInterval(this.currentimeinterval);
@@ -267,14 +277,13 @@ export default {
       'setCustomerId',
       'setUsername',
       'setDataFromJSON',
-      'setConfigJson',
       'setIntervalFetch',
       'setSiteId',
       'setLoading',
       'setTheme',
     ]),
     ...mapActions('user', ['getMe']),
-    ...mapActions('cellwiseDowntimeDashboard', ['getFileData', 'getMachines', 'getBusinessTime', 'allShifts']),
+    ...mapActions('cellwiseDowntimeDashboard', ['getFileData', 'getMachines', 'getBusinessTime', 'allShifts', 'fetchDowntimeReasons']),
 
     applyThemeColors(isDark) {
       if (!this.theme || !this.theme.themes) return;
@@ -318,6 +327,7 @@ export default {
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
+      await this.fetchDowntimeReasons();
 
       if (this.activeSite) {
         this.initialized = true;

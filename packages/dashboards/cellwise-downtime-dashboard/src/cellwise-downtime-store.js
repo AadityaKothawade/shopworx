@@ -3,6 +3,8 @@ import axios from 'axios';
 import { reactiveSetArray, set } from '../../../services/util/store.helper';
 import HourService from '../../../services/api/hour.service';
 
+const requestCache = {};
+
 export default {
   namespaced: true,
   state: {
@@ -146,6 +148,7 @@ export default {
         return false;
       }
     },
+
     fetchDowntimeReasons: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -161,13 +164,22 @@ export default {
 
     getReports: async ({ dispatch }, { reportName, payload }) => {
       try {
-        const data = await dispatch(
-          'report/executeReport',
-          { reportName, payload },
-          { root: true },
-        );
-        if (data && data.reportData) return data.reportData;
-        return data || false;
+        const cacheKey = `${reportName}-${JSON.stringify(payload)}`;
+
+        if (requestCache[cacheKey]) {
+          return await requestCache[cacheKey];
+        }
+
+        const fetchPromise = dispatch('report/executeReport', { reportName, payload }, { root: true })
+          .then((data) => ((data && data.reportData) ? data.reportData : (data || false)))
+          .catch(() => false);
+
+        requestCache[cacheKey] = fetchPromise;
+        const result = await fetchPromise;
+
+        setTimeout(() => { delete requestCache[cacheKey]; }, 10000);
+
+        return result;
       } catch (e) {
         return false;
       }
@@ -175,7 +187,9 @@ export default {
 
     getFileData: async (context, filename) => {
       try {
-        const response = await axios.get(filename);
+        const baseUrl = process.env.BASE_URL || '/';
+        const cleanFilename = filename.startsWith('/') ? filename.slice(1) : filename;
+        const response = await axios.get(`${baseUrl}${cleanFilename}`);
         if (response && response.data) return response.data;
         return false;
       } catch (e) {

@@ -12,6 +12,12 @@
 <script>
 import { mapActions, mapGetters, mapState } from 'vuex';
 import MachineWiseChart from '../MachineWiseChart.vue';
+import {
+  buildDowntimeDepartmentList,
+  getDowntimeCategoryFromRow,
+  getDowntimeCategoryColor,
+  getDowntimeDepartmentValue,
+} from '../../utils/downtime-colors';
 
 export default {
   name: 'MachineDowntimeWeek',
@@ -134,50 +140,32 @@ export default {
             }
 
             const machineMap = {};
-            const reasonColors = {};
+            const departmentMap = {};
             const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
-            const colors = [
-              '#FFC107', '#FF9800', '#2196F3', '#4CAF50', '#F44336',
-              '#9C27B0', '#00BCD4', '#607D8B', '#E91E63', '#3F51B5',
-            ];
-            let colorIdx = 0;
 
             actualArray.forEach((row) => {
               const mName = row.machinename || row.machine || row.assetname || 'Unknown';
-
-              let reason = 'No Reason';
-              const officialReason = safeReasons.find((r) => {
-                if (r.code && row.code && r.code.toString() === row.code.toString()
-                && row.code !== '-') return true;
-                const masterText = (r.name || r.reason || r.downtimereason || '')
-                  .toLowerCase().trim();
-                const reportText = (row.downtimereason || '').toLowerCase().trim();
-                return masterText === reportText && reportText !== '' && reportText !== '-';
-              });
-
-              if (officialReason && (officialReason.name || officialReason.reason)) {
-                reason = officialReason.name || officialReason.reason;
-              } else if (row.downtimereason && row.downtimereason !== '-') {
-                reason = row.downtimereason;
-              }
-
-              if (!reasonColors[reason]) {
-                reasonColors[reason] = colors[colorIdx % colors.length];
-                colorIdx += 1;
-              }
+              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
 
               let dTime = 0;
               if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
               else if ('downtime' in row) dTime = row.downtime;
 
               if (!machineMap[mName]) machineMap[mName] = {};
-              if (!machineMap[mName][reason]) machineMap[mName][reason] = 0;
-              machineMap[mName][reason] += (Number(dTime) || 0);
+              if (!machineMap[mName][cat]) machineMap[mName][cat] = 0;
+              machineMap[mName][cat] += (Number(dTime) || 0);
+              departmentMap[cat] = true;
+            });
+
+            const departmentList = buildDowntimeDepartmentList({
+              categoryMap: departmentMap,
+              config: this.config,
+              downtimeReasons: this.downtimeReasons,
             });
 
             const chartOptions = Object.keys(machineMap).sort().map((mName) => {
-              const series = Object.keys(machineMap[mName]).map((reason) => {
-                const totalMins = machineMap[mName][reason];
+              const series = departmentList.map((cat) => {
+                const totalMins = getDowntimeDepartmentValue(machineMap[mName], cat) || 0;
                 const totalSeconds = Math.round(totalMins * 60);
                 const hrs = Math.floor(totalSeconds / 3600);
                 const mns = Math.floor((totalSeconds % 3600) / 60);
@@ -186,12 +174,12 @@ export default {
                   .padStart(2, '0')}:${scs.toString().padStart(2, '0')}`;
 
                 return {
-                  name: reason,
+                  name: cat,
                   data: [{
                     y: Number(totalMins.toFixed(2)),
                     customTime: formattedTime,
                   }],
-                  color: reasonColors[reason],
+                  color: getDowntimeCategoryColor(cat, this.config),
                 };
               });
 

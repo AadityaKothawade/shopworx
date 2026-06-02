@@ -12,6 +12,11 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 import StackChart from '../StackChart.vue';
+import {
+  buildDowntimeDepartmentList,
+  getDowntimeCategoryColor,
+  getDowntimeDepartmentValue,
+} from '../../utils/downtime-colors';
 
 export default {
   name: 'MachineDowntimeMonth',
@@ -27,7 +32,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate',
+      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config',
     ]),
     cellname() { return this.$route.query.selectedcell; },
   },
@@ -179,17 +184,20 @@ export default {
 
             const categories = Array.from(categoriesSet).sort();
             const series = [];
-            const colors = ['#FFC107', '#2196F3', '#F44336', '#4CAF50', '#9C27B0', '#00BCD4'];
-            let colorIdx = 0;
 
-            Object.keys(deptMap).forEach((catName) => {
-              const dataArr = categories.map((m) => Number((deptMap[catName][m] || 0).toFixed(2)));
+            buildDowntimeDepartmentList({
+              categoryMap: deptMap,
+              config: this.config,
+              downtimeReasons: this.downtimeReasons,
+            }).forEach((catName) => {
+              const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
+              const dataArr = categories.map((m) => Number((departmentValues[m] || 0).toFixed(2)));
+
               series.push({
                 name: catName,
                 data: dataArr,
-                color: colors[colorIdx % colors.length],
+                color: getDowntimeCategoryColor(catName, this.config),
               });
-              colorIdx += 1;
             });
 
             if (categories.length > 0) chartData = { categories, series };
