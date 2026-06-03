@@ -1,15 +1,16 @@
 <template>
   <div>
-    <div>CELL WISE</div>
+    <div class="subtitle-2 font-weight-medium text-uppercase mb-3">Cell Wise</div>
     <v-select
-      outlined
-      label="Select Cell"
-      clearable
       v-model="cell"
       :items="cells"
-      class="basic mt-2"
-    >
-    </v-select>
+      label="Select Cell"
+      outlined
+      dense
+      clearable
+      hide-details
+      no-data-text="No data available"
+    ></v-select>
   </div>
 </template>
 

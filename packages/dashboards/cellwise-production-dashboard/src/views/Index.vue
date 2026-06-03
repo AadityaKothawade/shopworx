@@ -40,7 +40,6 @@ export default {
   },
   methods: {
     ...mapMutations('cellwiseProductionDashboard', ['setLoading']),
-    // Keep 'helper' as it's a global monorepo module
     ...mapMutations('helper', ['setShowHeaderButtons']),
   },
 };

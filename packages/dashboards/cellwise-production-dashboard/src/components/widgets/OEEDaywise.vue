@@ -52,26 +52,26 @@ export default {
   },
   watch: {
     '$route.query.selectedcell': {
-      handler() {
+      async handler() {
         if (!this.dataFromJSON) {
-          this.fetchData();
+          await this.fetchData();
         } else if (this.dummydata) {
-          this.dummydata(this.lastdays ? -1 : undefined);
+          await this.dummydata(this.lastdays ? -1 : undefined);
         }
       },
     },
-    currentDate() {
+    async currentDate() {
       if (!this.dataFromJSON) {
         this.loading = false;
-        this.fetchData();
+        await this.fetchData();
       }
     },
   },
-  mounted() {
+  async mounted() {
     if (this.dataFromJSON) {
-      this.dummydata();
+      await this.dummydata();
     } else {
-      this.fetchData();
+      await this.fetchData();
     }
   },
   beforeDestroy() {
@@ -84,6 +84,21 @@ export default {
       'getReports',
       'getFileData',
     ]),
+
+    parseBusinessDate(yyyymmdd) {
+      const dateStr = yyyymmdd.toString();
+      const year = parseInt(dateStr.substring(0, 4), 10);
+      const month = parseInt(dateStr.substring(4, 6), 10) - 1;
+      const day = parseInt(dateStr.substring(6, 8), 10);
+      return new Date(year, month, day);
+    },
+
+    toYYYYMMDD(dateObj) {
+      return parseInt(
+        `${dateObj.getFullYear()}${String(dateObj.getMonth() + 1).padStart(2, '0')}${String(dateObj.getDate()).padStart(2, '0')}`,
+        10,
+      );
+    },
 
     async dummydata(index) {
       try {
@@ -111,19 +126,21 @@ export default {
       this.loading = true;
 
       try {
-        // const basetime = this.currentDate || new Date().setHours(0, 0, 0, 0);
-        const baseTime = this.serverTime ? new Date(this.serverTime)
-          .setHours(0, 0, 0, 0) : new Date().setHours(0, 0, 0, 0);
-        const endtimeTs = baseTime - 86400000;
-        const starttimeTs = endtimeTs - ((this.lastdays - 1) * 86400000);
-        this.setTitle(starttimeTs, endtimeTs);
+        if (!this.currentDate) {
+          this.setZeroState();
+          return;
+        }
 
-        // --- YYYYMMDD DATE CONVERSION ---
-        const sDate = new Date(starttimeTs);
-        const startYYYYMMDD = parseInt(`${sDate.getFullYear()}${String(sDate.getMonth() + 1).padStart(2, '0')}${String(sDate.getDate()).padStart(2, '0')}`, 10);
+        const endDateObj = this.parseBusinessDate(this.currentDate);
+        endDateObj.setDate(endDateObj.getDate() - 1);
 
-        const eDate = new Date(endtimeTs);
-        const endYYYYMMDD = parseInt(`${eDate.getFullYear()}${String(eDate.getMonth() + 1).padStart(2, '0')}${String(eDate.getDate()).padStart(2, '0')}`, 10);
+        const startDateObj = new Date(endDateObj.getTime());
+        startDateObj.setDate(startDateObj.getDate() - (this.lastdays - 1));
+
+        this.setTitle(startDateObj.getTime(), endDateObj.getTime());
+
+        const startYYYYMMDD = this.toYYYYMMDD(startDateObj);
+        const endYYYYMMDD = this.toYYYYMMDD(endDateObj);
 
         if (!this.machines || this.machines.length === 0) {
           await this.getMachines();
@@ -162,15 +179,12 @@ export default {
           all: true,
         };
 
-        // if (this.cellname) payload.machinecell = this.cellname;
-
-        const reportName = 'dailymachineperformance'; // 'dailymachineperformance';
+        const reportName = 'dailymachineperformance';
         const result = await this.getReports({ reportName, payload });
 
         if (result) {
           const parsedResult = typeof result === 'string' ? JSON.parse(result) : result;
           const finalData = parsedResult.reportData || parsedResult;
-          // console.log(`DAYWISE DATA ARRIVED (${this.lastdays} days):`, finalData);
 
           if (finalData && finalData.length > 0) {
             this.setOptions(finalData);
@@ -181,7 +195,6 @@ export default {
           this.setZeroState();
         }
       } catch (e) {
-        // console.error('OEEDaywise Fetch Error:', e);
         this.setZeroState();
       } finally {
         this.loading = false;
@@ -193,31 +206,25 @@ export default {
 
       const series = [{ name: 'OEE (%)', data: [] }];
 
-      // 1. Setup Colors & Thresholds from Config
       const safeColor = this.config.colors?.safe || '#21CE99';
       const warningColor = this.config.colors?.warning || '#FFDA6B';
       const dangerColor = this.config.colors?.danger || '#ED5353';
       const greenVal = this.config.greaterthangreen || 75;
       const redVal = this.config.lessthanred || 50;
 
-      // Loop through the filtered Vuex machines!
       this.machinenames.forEach((machine) => {
         let oee = 0;
 
-        // find the matching machine
         data.forEach((d) => {
           if (d.machinename === machine) {
             oee = d.oee || d.OEE || 0;
           }
         });
-
-        // Round the value & decide the color
         const oeeinper = Number.isNaN(oee) ? 0 : Math.round(oee * 100) / 100;
         let color = warningColor; // Default Yellow
         if (oeeinper > greenVal) color = safeColor; // Green
         if (oeeinper < redVal || oeeinper === 0) color = dangerColor; // Red
 
-        // Push the object to the chart
         series[0].data.push({ color, y: oeeinper });
       });
 
@@ -229,7 +236,6 @@ export default {
         },
       };
 
-      // 4. Render the Chart!
       if (this.$refs.chart) {
         this.$refs.chart.assignData({
           categories: this.machinenames && this.machinenames.length > 0 ? this.machinenames : ['-'],
@@ -239,7 +245,7 @@ export default {
       }
     },
     setZeroState() {
-      const series = [{ name: 'OEE:', data: [] }];
+      const series = [{ name: 'OEE', data: [] }];
       const categories = this.machinenames && this.machinenames.length > 0
         ? this.machinenames
         : ['-'];

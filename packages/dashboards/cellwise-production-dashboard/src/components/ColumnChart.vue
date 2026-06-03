@@ -152,8 +152,8 @@ export default {
       if (plotOpts && plotOpts.series && plotOpts.series.dataLabels) {
         plotOpts.series.dataLabels.style = {
           ...plotOpts.series.dataLabels.style,
-          color: currentTheme.titlecolor,
-          textOutline: 'none',
+          color: '#FFFFFF',
+          textOutline: '1px contrast',
         };
       }
     },
@@ -195,43 +195,6 @@ export default {
         this.options.yAxis.plotLines[1].label.style.fontSize = `${lablesize}px`;
       }
     },
-    // adjustSize(scale) {
-    //   const lablesize = 9 * scale;
-    //   const padding = this.options.chart.type === 'column' ? 15 * scale : 0;
-
-    //   if (this.options.xAxis.labels) {
-    //     this.options.xAxis.labels.y = padding;
-    //     this.options.xAxis.labels.style = {
-    //       ...this.options.xAxis.labels.style,
-    //       fontSize: `${lablesize}px`,
-    //     };
-    //   }
-    //   if (this.options.yAxis.labels) {
-    //     this.options.yAxis.labels.style = {
-    //       ...this.options.yAxis.labels.style,
-    //       fontSize: `${lablesize}px`,
-    //     };
-    //   }
-
-    //   this.options.legend.itemStyle = { fontSize: `${lablesize}px` };
-    //   this.options.legend.symbolWidth = lablesize;
-    //   this.options.legend.symbolPadding = lablesize;
-
-    //   const plotOpts = this.options.plotOptions;
-    //   if (plotOpts && plotOpts.series && plotOpts.series.dataLabels) {
-    //     plotOpts.series.dataLabels.style = {
-    //       ...plotOpts.series.dataLabels.style,
-    //       fontSize: `${lablesize}px`,
-    //     };
-    //   }
-
-    //   if (this.options.yAxis.plotLines && this.options.yAxis.plotLines[0]) {
-    //     this.options.yAxis.plotLines[0].label.style.fontSize = `${lablesize}px`;
-    //   }
-    //   if (this.options.yAxis.plotLines && this.options.yAxis.plotLines[1]) {
-    //     this.options.yAxis.plotLines[1].label.style.fontSize = `${lablesize}px`;
-    //   }
-    // },
     createUUID() {
       let dt = new Date().getTime();
       const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {

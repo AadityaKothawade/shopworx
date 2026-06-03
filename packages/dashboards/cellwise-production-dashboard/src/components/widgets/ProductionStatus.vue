@@ -282,34 +282,34 @@ export default {
   },
   watch: {
     '$route.query.selectedcell': {
-      handler() {
+      async handler() {
         if (!this.dataFromJSON) {
-          this.fetchData();
+          await this.fetchData();
         } else if (this.dummydata) {
-          this.dummydata();
+          await this.dummydata();
         }
       },
     },
-    currentDate() {
-      if (!this.dataFromJSON) this.fetchData();
+    async currentDate() {
+      if (!this.dataFromJSON) await this.fetchData();
     },
-    currentShift() {
-      if (!this.dataFromJSON) this.fetchData();
+    async currentShift() {
+      if (!this.dataFromJSON) await this.fetchData();
     },
   },
-  mounted() {
+  async mounted() {
     this.setTime();
     setInterval(() => {
       this.setTime();
     }, 60000);
 
     if (this.dataFromJSON) {
-      this.dummydata();
+      await this.dummydata();
     } else {
-      this.fetchData();
+      await this.fetchData();
       const delay = (this.intervalfetch || 25) * 1000;
-      this.interval = setInterval(() => {
-        this.fetchData();
+      this.interval = setInterval(async () => {
+        await this.fetchData();
       }, delay);
     }
   },
@@ -417,7 +417,6 @@ export default {
       let runtime = 0;
       let availabletime = 0;
 
-      // const computedWorkingTime = this.getWorkingTime();
       let computedWorkingTime = 28800000;
       if (this.serverTime && this.shiftStartTime) {
         computedWorkingTime = this.serverTime - this.shiftStartTime;
@@ -429,7 +428,6 @@ export default {
       machinesArray.forEach((d) => {
         const dbCellName = d.machinecell || d.cell || d.cellname;
         if (!this.cellname || this.cellname === dbCellName) {
-          //  Calculate Machine Status
           const status = (d.machinestatus || d.status || '').toUpperCase();
           if (status === 'UP' || status === 'RUNNING') {
             running += 1;
@@ -439,7 +437,6 @@ export default {
             noplan += 1;
           }
 
-          // Calculate total produced - individual machine
           let mQty = 0;
           let mRejection = 0;
           let mApiTimeTarget = 0;
@@ -460,12 +457,8 @@ export default {
           if (mPerformance > 0) {
             mTarget = mQty / (mPerformance / 100);
           } else {
-            // Preventing dividing by zero if performance is 0
             mTarget = mApiTimeTarget;
           }
-          // console.log(`Included ${d.machinename}
-          //  | Produced: ${mQty} | Calc Target: ${Math.round(mTarget)}`);
-          // Aggregate the Totals for the Cell
           targetqty += Math.round(mTarget);
           actualqty += mQty;
           rejectionquantity += mRejection;
@@ -475,11 +468,6 @@ export default {
         }
       });
 
-      // console.log(`--- FINAL ${this.cellname || 'GLOBAL'} TOTALS ---`);
-      // console.log(`Total Target: ${targetqty} | Total Actual: ${actualqty}`);
-      // console.log(`Calculated P%: ${(actualqty / targetqty) * 100}%`);
-
-      // Update the Vue state
       this.machinestatus = { running, down, noplan };
       this.targetqty = targetqty;
       this.actualqty = actualqty;

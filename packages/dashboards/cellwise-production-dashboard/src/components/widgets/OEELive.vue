@@ -10,7 +10,6 @@
 
 <script>
 import { mapState, mapActions, mapGetters } from 'vuex';
-// import { computed } from 'vue';
 import ColumnChart from '../ColumnChart.vue';
 
 export default {
@@ -59,30 +58,30 @@ export default {
   },
   watch: {
     '$route.query.selectedcell': {
-      handler() {
+      async handler() {
         console.log('OEELive Cell selection changed, refetching data for cell:', this.cellname);
         if (!this.dataFromJSON) {
-          this.fetchData();
+          await this.fetchData();
         } else if (this.dummydata) {
-          this.dummydata();
+          await this.dummydata();
         }
       },
     },
-    currentDate() {
-      if (!this.dataFromJSON) this.fetchData();
+    async currentDate() {
+      if (!this.dataFromJSON) await this.fetchData();
     },
-    currentShift() {
-      if (!this.dataFromJSON) this.fetchData();
+    async currentShift() {
+      if (!this.dataFromJSON) await this.fetchData();
     },
   },
-  mounted() {
+  async mounted() {
     if (this.dataFromJSON) {
-      this.dummydata();
+      await this.dummydata();
     } else {
-      this.fetchData();
+      await this.fetchData();
       const delay = (this.intervalfetch || 25) * 1000;
-      this.interval = setInterval(() => {
-        this.fetchData();
+      this.interval = setInterval(async () => {
+        await this.fetchData();
       }, delay);
     }
   },
@@ -226,7 +225,6 @@ export default {
             let mRejection = 0;
             let mApiTimeTarget = 0;
 
-            // 1. Extract Production Values
             if (d.production && d.production.length > 0) {
               mQty = d.production.reduce((sum, p) => sum + (p.produced || 0), 0);
               mRejection = d.production.reduce((sum, p) => sum + (p.rejected || 0), 0);
@@ -246,7 +244,6 @@ export default {
               mTarget = mApiTimeTarget;
             }
 
-            // Aggregate totals for this specific machine
             targetqty += Math.round(mTarget);
             actualqty += mQty;
             rejectionquantity += mRejection;
@@ -256,7 +253,6 @@ export default {
           }
         });
 
-        // OEE Math Calculation // OEE Live
         let a = 0;
         let p = 0;
         let q = 0;

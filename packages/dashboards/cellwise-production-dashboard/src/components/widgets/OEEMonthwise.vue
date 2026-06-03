@@ -42,45 +42,18 @@ export default {
     };
   },
   setBandColor() {
-    // Hex colors from Vuex State!
     const safeColor = this.config.colors?.safe || '#21CE99';
     const warningColor = this.config.colors?.warning || '#FFDA6B';
     const dangerColor = this.config.colors?.danger || '#FF5252';
 
     const redLimit = this.config.lessthanred || 70;
     const greenLimit = this.config.greaterthangreen || 80;
-    // colors to the background
     this.plotBands = [
       { from: 0, to: redLimit - 1, color: dangerColor },
       { from: redLimit, to: greenLimit, color: warningColor },
       { from: greenLimit + 1, to: 200, color: safeColor },
     ];
   },
-  // async setBandColor() {
-  //   try {
-  //     const configRes = await this.getFileData('config.json');
-  //     if (configRes) {
-  //       this.config = configRes;
-  //     }
-  //     const safeColor = this.config.colors?.safe || '#21CE99';
-  //     const warningColor = this.config.colors?.warning || '#FFDA6B';
-  //     const dangerColor = this.config.colors?.danger || '#FF5252';
-
-  //     const redLimit = this.config.lessthanred || 60;
-  //     const greenLimit = this.config.greaterthangreen || 80;
-  //     this.plotBands = [
-  //       { from: 0, to: redLimit - 1, color: dangerColor },
-  //       { from: redLimit, to: greenLimit, color: warningColor },
-  //       { from: greenLimit + 1, to: 200, color: safeColor },
-  //     ];
-  //   } catch (error) {
-  //     this.plotBands = [
-  //       { from: 0, to: 59, color: '#FF5252' },
-  //       { from: 60, to: 80, color: '#FFDA6B' },
-  //       { from: 81, to: 200, color: '#21CE99' },
-  //     ];
-  //   }
-  // },
   computed: {
     ...mapState('cellwiseProductionDashboard', ['shifts', 'serverTime', 'dataFromJSON', 'currentDate', 'machines', 'theme', 'userId', 'customerId', 'currentShift']),
     ...mapGetters('cellwiseProductionDashboard', ['firstShift']),
@@ -90,27 +63,26 @@ export default {
   },
   watch: {
     '$route.query.selectedcell': {
-      handler() {
-        // console.log(`OEEMonthwise Cell selection changed, refreshing data...: ${this.cellname}`);
+      async handler() {
         if (!this.dataFromJSON) {
-          this.fetchData();
+          await this.fetchData();
         } else if (this.dummydata) {
-          this.dummydata(this.lastdays ? -1 : undefined);
+          await this.dummydata(this.lastdays ? -1 : undefined);
         }
       },
     },
-    currentDate() {
+    async currentDate() {
       if (!this.dataFromJSON) {
         this.loading = false;
-        this.fetchData();
+        await this.fetchData();
       }
     },
   },
-  mounted() {
+  async mounted() {
     if (this.dataFromJSON) {
-      this.dummydata();
+      await this.dummydata();
     } else {
-      this.fetchData();
+      await this.fetchData();
     }
   },
   methods: {
@@ -123,7 +95,6 @@ export default {
         if (configRes) {
           this.config = configRes;
         }
-        // Provide safe fallbacks if config values are missing
         const redLimit = this.config.lessthanred || 60;
         const greenLimit = this.config.greaterthangreen || 80;
         this.plotBands = [
@@ -132,7 +103,6 @@ export default {
           { from: greenLimit + 1, to: 200, color: '#21CE99' },
         ];
       } catch (error) {
-        // Use defaults if config fails
         this.plotBands = [
           { from: 0, to: 59, color: '#FF5252' },
           { from: 60, to: 80, color: '#FFDA6B' },
@@ -140,30 +110,6 @@ export default {
         ];
       }
     },
-    // async dummydata() {
-    //   try {
-    //     const res = await this.getFileData('jsondata/oeemonthwise.json');
-    //     const configRes = await this.getFileData('config.json');
-    //     if (configRes) this.config = configRes;
-    //     this.setBandColor();
-    //     if (res) {
-    //       const options = {
-    //         categories: res.monthlist || [],
-    //         series: [{ name: 'OEE', data: res.oeelist || [] }],
-    //         plotBands: this.plotBands,
-    //       };
-    //       const date = new Date().getTime();
-    //       const start = this.startTime({ starttimestamp: date });
-    //       const end = this.endTime({ starttimestamp: date });
-    //       this.setTitle(start, end);
-    //       if (this.$refs.chart) {
-    //         this.$refs.chart.assignData(options);
-    //       }
-    //     }
-    //   } catch (error) {
-    //     this.setZeroState();
-    //   }
-    // },
     async fetchData() {
       if (this.loading) return;
       this.loading = true;
@@ -207,8 +153,6 @@ export default {
         this.machinenames = filteredMachines.length > 0
           ? filteredMachines.map((m) => m.machinename)
           : [];
-        // console.log(`[OEEMonthwise] Cell: ${this.cellname
-        //  || 'GLOBAL'} | Accepted Machines:`, this.machinenames);
 
         let activeSite = this.$store.state.user?.activeSite
          || this.$store.state.auth?.user?.site_id;
@@ -235,17 +179,12 @@ export default {
           all: true,
         };
 
-        // if (this.cellname) payload.machinecell = this.cellname;
-
-        const reportName = 'dailymachineperformance'; // 'dailymachineperformance';
+        const reportName = 'dailymachineperformance';
         const result = await this.getReports({ reportName, payload });
 
         if (result) {
           const parsedResult = typeof result === 'string' ? JSON.parse(result) : result;
           const finalData = parsedResult.reportData || parsedResult;
-          // console.log(`[OEEMonthwise] RAW Daily Records Received:
-          //  ${finalData ? finalData.length : 0}`);
-          // console.log('MONTHWISE DATA ARRIVED:', finalData);
 
           if (finalData && finalData.length > 0) {
             this.setOptions(finalData);
@@ -256,7 +195,6 @@ export default {
           this.setZeroState();
         }
       } catch (e) {
-        // console.error('OEEMonthwise Fetch Error:', e);
         this.setZeroState();
       } finally {
         this.loading = false;
@@ -322,15 +260,6 @@ export default {
         }
         return avg;
       });
-      // console.log(`\n=== OEEMonthwise (${this.cellname
-      //  || 'Global'}) Bucket Calculation ===`);
-      // categories.forEach((label, index) => {
-      //   const stat = monthMap[label];
-      //   console.log(`Month: ${label.padEnd(8)}
-      //  | Valid Days Found: ${String(stat.count).padEnd(4)}
-      //    | Sum of OEEs: ${stat.sum.toFixed(2).padEnd(8)}
-      //     | Final Avg: ${seriesData[index]}%`);
-      // });
 
       const options = {
         categories,

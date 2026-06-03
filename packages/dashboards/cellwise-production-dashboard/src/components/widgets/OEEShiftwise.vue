@@ -67,27 +67,26 @@ export default {
   },
   watch: {
     '$route.query.selectedcell': {
-      handler() {
-        // console.log(`OEEShiftwise Cell selection changed, refreshing data...: ${this.cellname}`);
+      async handler() {
         if (!this.dataFromJSON) {
-          this.fetchData();
+          await this.fetchData();
         } else if (this.dummydata) {
-          this.dummydata(this.lastdays ? -1 : undefined);
+          await this.dummydata(this.lastdays ? -1 : undefined);
         }
       },
     },
-    currentDate() {
+    async currentDate() {
       if (!this.dataFromJSON) {
         this.loading = false;
-        this.fetchData();
+        await this.fetchData();
       }
     },
   },
-  mounted() {
+  async mounted() {
     if (this.dataFromJSON) {
-      this.dummydata();
+      await this.dummydata();
     } else {
-      this.fetchData();
+      await this.fetchData();
     }
   },
   methods: {
@@ -95,6 +94,39 @@ export default {
       'allShifts', 'getMachines', 'getReports', 'getFileData',
     ]),
     ...mapMutations('cellwiseProductionDashboard', ['setShifts']),
+
+    getBusinessDate(value) {
+      let dateObj = null;
+      if (value !== null && value !== undefined) {
+        const raw = typeof value === 'string' ? value.trim() : value;
+        if (typeof raw === 'number' || /^\d+$/.test(String(raw))) {
+          const num = Number(raw);
+          const rawStr = String(raw);
+          if (rawStr.length === 8) {
+            const year = parseInt(rawStr.substring(0, 4), 10);
+            const month = parseInt(rawStr.substring(4, 6), 10) - 1;
+            const day = parseInt(rawStr.substring(6, 8), 10);
+            dateObj = new Date(year, month, day);
+          } else {
+            const parsed = new Date(num);
+            if (!Number.isNaN(parsed.getTime())) dateObj = parsed;
+          }
+        } else {
+          const parsed = new Date(raw);
+          if (!Number.isNaN(parsed.getTime())) dateObj = parsed;
+        }
+      }
+      if (!dateObj) dateObj = new Date();
+      dateObj.setHours(0, 0, 0, 0);
+      return dateObj;
+    },
+
+    toYYYYMMDD(dateObj) {
+      return parseInt(
+        `${dateObj.getFullYear()}${String(dateObj.getMonth() + 1).padStart(2, '0')}${String(dateObj.getDate()).padStart(2, '0')}`,
+        10,
+      );
+    },
 
     async dummydata() {
       try {
@@ -116,17 +148,12 @@ export default {
       this.loading = true;
 
       try {
-        // const baseTime = this.currentDate || new Date().setHours(0, 0, 0, 0);
-        const baseTime = this.serverTime ? new Date(this.serverTime)
-          .setHours(0, 0, 0, 0) : new Date().setHours(0, 0, 0, 0);
-        const starttime = baseTime - 86400000;
-        this.setTitle(starttime);
+        const businessDate = this.getBusinessDate(this.currentDate || this.serverTime);
+        const targetDate = new Date(businessDate);
+        targetDate.setDate(targetDate.getDate() - 1);
+        this.setTitle(targetDate.getTime());
 
-        const dateObj = new Date(starttime);
-        const year = dateObj.getFullYear();
-        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const day = String(dateObj.getDate()).padStart(2, '0');
-        const yyyymmddDate = parseInt(`${year}${month}${day}`, 10);
+        const yyyymmddDate = this.toYYYYMMDD(targetDate);
 
         if (!this.machines || this.machines.length === 0) {
           await this.getMachines();
@@ -154,7 +181,6 @@ export default {
         }
 
         if (!activeSite) {
-          // console.warn('OEEShiftwise: Waiting for Infinity user state...');
           this.setZeroState();
           this.loading = false;
           return;
@@ -167,13 +193,7 @@ export default {
           singledaterange: false,
           all: true,
         };
-        // if (this.cellname) {
-        //   payload.machinecell = this.cellname;
-        // }
 
-        // // console.log('OEEShiftwise sending payload to DB:', payload);
-
-        // 5. FETCH DATA
         const reportName = 'shiftwisemachineperformance';
         const result = await this.getReports({ reportName, payload });
         if (result) {
@@ -187,7 +207,6 @@ export default {
           if (finalData && !Array.isArray(finalData) && finalData.machines) {
             finalData = finalData.machines;
           }
-          // console.log('Shiftwise Data Arrived:', finalData);
 
           if (finalData && finalData.length > 0) {
             this.setOptions(finalData);
@@ -198,7 +217,6 @@ export default {
           this.setZeroState();
         }
       } catch (e) {
-        // console.error('OEEShiftwise Fetch Failed:', e);
         this.setZeroState();
       } finally {
         this.loading = false;
@@ -207,20 +225,17 @@ export default {
     setOptions(data) {
       if (!data || !Array.isArray(data)) return;
 
-      // 1. Get sorted shifts from Vuex
       const filtershifts = this.shifts ? this.shifts.filter((s) => s.type === 'shift') : [];
       const sortedShift = filtershifts.sort((a, b) => a.sortindex - b.sortindex);
-      // Look for s.shift, and filter out any undefined values!
       let shiftnames = sortedShift.map((s) => s.shift || s.shiftname).filter(Boolean);
 
-      // If Vuex has no shifts, extract them dynamically from the database report
       if (shiftnames.length === 0) {
         shiftnames = [...new Set(data.map((d) => d.shift
          || d.shiftName || d.shiftname))].filter(Boolean);
       }
 
       if (shiftnames.length === 0) {
-        shiftnames = ['Shift 1', 'Shift 2', 'Shift 3'];
+        shiftnames = [this.$t('dashboard.shift1'), this.$t('dashboard.shift2'), this.$t('dashboard.shift3')];
       }
 
       const uniqueShifts = [...new Set(shiftnames)];
@@ -246,10 +261,8 @@ export default {
         });
       });
 
-      // Filter out machines that have 0% OEE across ALL shifts
       const activeMachineIndices = [];
       this.machinenames.forEach((_, index) => {
-        // Check if at least one shift has data > 0 for this machine
         const hasData = series.some((s) => s.data[index] > 0);
         if (hasData) {
           activeMachineIndices.push(index);
@@ -260,13 +273,11 @@ export default {
       let finalSeries = [];
 
       if (activeMachineIndices.length === 0) {
-        // Failsafe: If NOTHING ran today, just show a blank layout
-        finalCategories = ['No Production'];
+        finalCategories = [this.$t('dashboard.noProduction')];
         finalSeries = uniqueShifts.map((s, i) => ({
           color: colors[i % colors.length], name: s, data: [0],
         }));
       } else {
-        // Map the filtered, active machines to the final renderer!
         finalCategories = activeMachineIndices.map((i) => this.machinenames[i]);
         finalSeries = series.map((s) => ({
           ...s,
@@ -274,23 +285,21 @@ export default {
         }));
       }
 
-      // Pass the cleaned data AND the filtered categories to the renderer
       this.applyPlotLinesAndRender(finalSeries, finalCategories);
     },
     setZeroState() {
       const filtershifts = this.shifts ? this.shifts.filter((s) => s.type === 'shift') : [];
       const sortedShift = filtershifts.sort((a, b) => a.sortindex - b.sortindex);
-      // Extract s.shift properly here as well
       let shiftnames = [...new Set(sortedShift.map((s) => s.shift || s.shiftname))].filter(Boolean);
 
       if (shiftnames.length === 0) {
-        shiftnames = ['Shift 1', 'Shift 2', 'Shift 3'];
+        shiftnames = [this.$t('dashboard.shift1'), this.$t('dashboard.shift2'), this.$t('dashboard.shift3')];
       }
 
       const colors = ['#21CE99', '#FFDA6B', '#627EEA', '#B6A481', '#EB7D53'];
       const series = shiftnames.map((s, i) => ({
         color: colors[i % colors.length],
-        name: s, // This will now perfectly say "Shift 1" instead of undefined!
+        name: s,
         data: this.machinenames && this.machinenames.length > 0
           ? this.machinenames.map(() => 0)
           : [0],

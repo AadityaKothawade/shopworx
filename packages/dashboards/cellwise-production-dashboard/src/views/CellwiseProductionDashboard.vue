@@ -117,12 +117,6 @@ export default {
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
     ...mapState('helper', ['isFullscreen']),
 
-    // dashboardTitle() {
-    //   if (this.$route.query.selectedcell && this.config.dashboardTitle) {
-    //     return `${this.config.dashboardTitle} ${this.$route.query.selectedcell}`;
-    //   }
-    //   return 'Production Dashboard';
-    // },
     dashboardTitle() {
       const cell = this.$route.query.selectedcell;
       if (cell) {
@@ -232,7 +226,6 @@ export default {
       let winHeight = window.innerHeight;
       const winWidth = window.innerWidth;
 
-      // Make room for the bottom bar if in TV/Fullscreen mode
       if (this.isTV || this.isFullscreen) {
         winHeight -= 64;
       } else {

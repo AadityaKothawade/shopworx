@@ -98,39 +98,52 @@ export default {
       }
     },
     getBusinessTime: async ({ commit, dispatch, state }) => {
+      const toYYYYMMDD = (value) => {
+        if (value === null || value === undefined) return null;
+        const raw = typeof value === 'string' ? value.trim() : value;
+
+        if (typeof raw === 'number' || /^\d+$/.test(String(raw))) {
+          const rawStr = String(raw);
+          if (rawStr.length === 8) {
+            return parseInt(rawStr, 10);
+          }
+          const parsed = new Date(Number(raw));
+          if (!Number.isNaN(parsed.getTime())) {
+            return parseInt(
+              `${parsed.getFullYear()}${String(parsed.getMonth() + 1).padStart(2, '0')}${String(parsed.getDate()).padStart(2, '0')}`,
+              10,
+            );
+          }
+        } else {
+          const parsed = new Date(raw);
+          if (!Number.isNaN(parsed.getTime())) {
+            return parseInt(
+              `${parsed.getFullYear()}${String(parsed.getMonth() + 1).padStart(2, '0')}${String(parsed.getDate()).padStart(2, '0')}`,
+              10,
+            );
+          }
+        }
+
+        return null;
+      };
+
       let serverTime = await dispatch('getServerTime');
-      // Failsafe: If server time fails, default to computer time
+
       if (!serverTime) serverTime = Date.now();
 
       try {
         const data = await dispatch('calendar/getBusinessTime', serverTime, { root: true });
         if (data && data.date) {
-          let finalTimestamp;
-          const dateStr = data.date.toString();
-
-          // "YYYYMMDD" to Milliseconds
-          if (dateStr.length === 8) {
-            const year = parseInt(dateStr.substring(0, 4), 10);
-            if (year > 2020) { // To Block 1970
-              const month = parseInt(dateStr.substring(4, 6), 10) - 1;
-              const day = parseInt(dateStr.substring(6, 8), 10);
-              finalTimestamp = new Date(year, month, day).getTime();
-            } else {
-              finalTimestamp = new Date(serverTime).setHours(0, 0, 0, 0);
-            }
-          } else if (data.date > 1577836800000) {
-            finalTimestamp = data.date;
-          } else {
-            finalTimestamp = new Date(serverTime).setHours(0, 0, 0, 0);
-          }
-
+          const businessDate = toYYYYMMDD(data.date)
+            || toYYYYMMDD(serverTime)
+            || toYYYYMMDD(Date.now());
           const newShift = data.shiftName || 'Shift 1';
 
           if (state.currentShift !== newShift) {
             commit('setCurrentShift', newShift);
           }
-          if (state.currentDate !== finalTimestamp) {
-            commit('setCurrentDate', finalTimestamp);
+          if (businessDate && state.currentDate !== businessDate) {
+            commit('setCurrentDate', businessDate);
           }
           if (data.hour) commit('setCurrentHour', data.hour);
           if (data.displayHour) commit('setDisplayHour', data.displayHour);
@@ -139,9 +152,9 @@ export default {
         }
         return true;
       } catch (e) {
-        const fallbackTimestamp = new Date(serverTime).setHours(0, 0, 0, 0);
-        if (state.currentDate !== fallbackTimestamp) {
-          commit('setCurrentDate', fallbackTimestamp);
+        const fallbackDate = toYYYYMMDD(serverTime) || toYYYYMMDD(Date.now());
+        if (fallbackDate && state.currentDate !== fallbackDate) {
+          commit('setCurrentDate', fallbackDate);
         }
         if (state.currentShift !== 'Shift 1') {
           commit('setCurrentShift', 'Shift 1');
@@ -234,11 +247,13 @@ export default {
     getFileData: async (context, filename) => {
       try {
         const response = await fetch(filename);
-        if (response.ok) {
-          const data = await response.json();
-          return data;
-        }
-        return false;
+        if (!response.ok) return false;
+
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return false;
+
+        const data = await response.json();
+        return data;
       } catch (e) {
         console.error('Error fetching JSON data:', e);
         return false;
