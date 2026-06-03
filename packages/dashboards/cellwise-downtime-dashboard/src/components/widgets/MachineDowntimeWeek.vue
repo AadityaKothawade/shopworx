@@ -162,9 +162,14 @@ export default {
               config: this.config,
               downtimeReasons: this.downtimeReasons,
             });
+            const machineMapValues = Object.values(machineMap);
+            const dtValue = getDowntimeDepartmentValue;
+            const visibleDepartment = (catName) => machineMapValues
+              .some((machineCategoryMap) => dtValue(machineCategoryMap, catName) > 0);
+            const visibleDepartments = departmentList.filter(visibleDepartment);
 
             const chartOptions = Object.keys(machineMap).sort().map((mName) => {
-              const series = departmentList.map((cat) => {
+              const series = visibleDepartments.map((cat) => {
                 const totalMins = getDowntimeDepartmentValue(machineMap[mName], cat) || 0;
                 const totalSeconds = Math.round(totalMins * 60);
                 const hrs = Math.floor(totalSeconds / 3600);

@@ -15,6 +15,7 @@ import { mapActions, mapGetters, mapState } from 'vuex';
 import StackChart from '../StackChart.vue';
 import {
   buildDowntimeDepartmentList,
+  getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
 } from '../../utils/downtime-colors';
@@ -157,20 +158,7 @@ export default {
               if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
               else if ('downtime' in row) dTime = row.downtime;
               const val = Number(dTime) || 0;
-
-              let cat = 'Other';
-              const officialReason = safeReasons.find((r) => {
-                if (r.code && row.code && r.code.toString() === row.code.toString()
-                && row.code !== '-') return true;
-                const masterText = (r.name || r.reason || r.downtimereason || '')
-                  .toLowerCase().trim();
-                const reportText = (row.downtimereason || '').toLowerCase().trim();
-                return masterText === reportText && reportText !== '' && reportText !== '-';
-              });
-
-              if (officialReason && officialReason.category) cat = officialReason.category;
-              else if (row.category && row.category !== '-') cat = row.category;
-              else cat = 'No Reason';
+              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
 
               categoriesSet.add(mName);
               if (!deptMap[cat]) deptMap[cat] = {};
@@ -180,12 +168,16 @@ export default {
 
             const categories = Array.from(categoriesSet).sort();
             const series = [];
-
-            buildDowntimeDepartmentList({
+            const visibleCategories = buildDowntimeDepartmentList({
               categoryMap: deptMap,
               config: this.config,
               downtimeReasons: this.downtimeReasons,
-            }).forEach((catName) => {
+            }).filter((catName) => {
+              const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
+              return Object.values(departmentValues).some((amount) => Number(amount) > 0);
+            });
+
+            visibleCategories.forEach((catName) => {
               const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
               const dataArr = categories.map((m) => Number((departmentValues[m] || 0).toFixed(2)));
               series.push({

@@ -247,6 +247,7 @@ export default {
         data: [],
       }));
 
+      // Map OEE to all machines in the cell
       uniqueShifts.forEach((shift, shiftIndex) => {
         this.machinenames.forEach((machine) => {
           let oee = 0;
@@ -261,28 +262,17 @@ export default {
         });
       });
 
-      const activeMachineIndices = [];
-      this.machinenames.forEach((_, index) => {
-        const hasData = series.some((s) => s.data[index] > 0);
-        if (hasData) {
-          activeMachineIndices.push(index);
-        }
-      });
-
       let finalCategories = [];
       let finalSeries = [];
 
-      if (activeMachineIndices.length === 0) {
+      if (this.machinenames.length === 0 || (this.machinenames.length === 1 && this.machinenames[0] === '-')) {
         finalCategories = [this.$t('dashboard.noProduction')];
         finalSeries = uniqueShifts.map((s, i) => ({
           color: colors[i % colors.length], name: s, data: [0],
         }));
       } else {
-        finalCategories = activeMachineIndices.map((i) => this.machinenames[i]);
-        finalSeries = series.map((s) => ({
-          ...s,
-          data: activeMachineIndices.map((i) => s.data[i]),
-        }));
+        finalCategories = this.machinenames;
+        finalSeries = series;
       }
 
       this.applyPlotLinesAndRender(finalSeries, finalCategories);

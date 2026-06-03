@@ -1,53 +1,51 @@
+// C:\New_shopworx\shopworx\packages\dashboards\cellwise-downtime-dashboard\src
+// \utils\downtime-colors.js
+
+// 1. MODERN DARK-THEME PALETTE (Vibrant, distinct, but harmonious)
 const DEFAULT_DEPARTMENT_COLORS = {
-  prd: '#4CAF50',
-  ppm: '#FFC107',
-  qad: '#2196F3',
-  tool: '#9C27B0',
-  utl: '#00BCD4',
-  other: '#607D8B',
-  'no reason': '#F44336',
+  prd: '#1976D2',
+  'no reason': '#F57F17',
+  ppm: '#7B1FA2',
+  mnt: '#D32F2F',
+  tlr: '#388E3C',
+  str: '#0097A7',
+  hr: '#E64A19',
+  qad: '#C2185B',
+  utl: '#303F9F',
+  other: '#455A64',
 };
 
 const DEPARTMENT_ALIASES = {
   production: 'prd',
   quality: 'qad',
-  tooling: 'tool',
+  tool: 'tlr',
+  tooling: 'tlr',
+  toolroom: 'tlr',
+  maintenance: 'mnt',
+  mixing: 'str',
   utility: 'utl',
   utilities: 'utl',
+  'human resources': 'hr',
 };
 
 const FALLBACK_PALETTE = [
-  '#FFC107',
-  '#2196F3',
-  '#F44336',
-  '#4CAF50',
-  '#9C27B0',
-  '#00BCD4',
-  '#FF9800',
-  '#607D8B',
-  '#E91E63',
-  '#3F51B5',
+  '#1976D2', '#388E3C', '#F57F17', '#7B1FA2', '#D32F2F',
+  '#0097A7', '#C2185B', '#AFB42B', '#E64A19', '#455A64',
+];
+
+const DEPARTMENT_FIELDS = [
+  'department', 'departmentname', 'departmentName', 'department_name',
+  'dept', 'deptname', 'deptName', 'dept_name',
 ];
 
 const CATEGORY_FIELDS = [
-  'category',
-  'categoryname',
-  'categoryName',
-  'category_name',
-  'department',
-  'departmentname',
-  'departmentName',
-  'department_name',
-  'dept',
-  'deptname',
-  'deptName',
-  'dept_name',
-  'downtimecategory',
-  'downtimeCategory',
-  'downtime_category',
-  'downtimecategoryname',
-  'downtimeCategoryName',
-  'downtime_category_name',
+  'category', 'categoryname', 'categoryName', 'category_name',
+  'downtimecategory', 'downtimeCategory', 'downtime_category',
+  'downtimecategoryname', 'downtimeCategoryName', 'downtime_category_name',
+];
+
+const REASON_TEXT_FIELDS = [
+  'downtimereason', 'downtimeReason', 'reason', 'reasonname', 'reasonName', 'reason_name',
 ];
 
 export const normalizeDepartmentCategory = (category) => (
@@ -61,7 +59,7 @@ const getCanonicalDepartmentCategory = (category) => {
 
 const formatDepartmentCategory = (category) => {
   const value = getCanonicalDepartmentCategory(category);
-  if (value === 'no reason') return 'No Reason';
+  if (value === 'no reason' || value === '-') return 'No Reason';
   return value.length <= 4 ? value.toUpperCase() : value;
 };
 
@@ -98,37 +96,30 @@ export const getDowntimeCategoryColor = (category, config = {}) => {
 
 export const buildDowntimeDepartmentList = ({
   categoryMap = {},
-  config = {},
   downtimeReasons = [],
 } = {}) => {
   const departments = {};
 
-  const addDepartment = (category, preserveDisplay = false) => {
+  const addDepartment = (category) => {
     const normalizedCategory = getCanonicalDepartmentCategory(category);
     if (!normalizedCategory || normalizedCategory === '-') return;
 
-    if (!departments[normalizedCategory] || preserveDisplay) {
+    if (!departments[normalizedCategory]) {
       departments[normalizedCategory] = formatDepartmentCategory(normalizedCategory);
     }
   };
 
-  Object.keys((config && config.departmentColors) || {}).forEach((category) => {
-    addDepartment(category);
+  const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+  safeReasons.forEach((reason) => {
+    if (reason.category && reason.category !== '-') addDepartment(reason.category);
+    else if (reason.department && reason.department !== '-') addDepartment(reason.department);
   });
-
-  Object.keys(DEFAULT_DEPARTMENT_COLORS).forEach((category) => {
-    addDepartment(category);
-  });
-
-  if (Array.isArray(downtimeReasons)) {
-    downtimeReasons.forEach((reason) => {
-      if (reason && reason.category) addDepartment(reason.category, true);
-    });
-  }
 
   Object.keys(categoryMap || {}).forEach((category) => {
-    addDepartment(category, true);
+    if (category !== '-') addDepartment(category);
   });
+
+  addDepartment('No Reason');
 
   return Object.values(departments);
 };
@@ -153,26 +144,83 @@ export const getDowntimeDepartmentValue = (categoryMap = {}, category) => {
   }, 0);
 };
 
-export const getDowntimeCategoryFromRow = (row = {}, downtimeReasons = [], fallbackCategory = 'No Reason') => {
-  const reportCategory = getFirstValue(row, CATEGORY_FIELDS);
-  if (reportCategory) return formatDepartmentCategory(reportCategory);
+export const getDowntimeRowValue = (row = {}) => {
+  if (!row || typeof row !== 'object') return 0;
+  if ('totaldowntimeinmins' in row) return Number(row.totaldowntimeinmins) || 0;
+  if ('downtime' in row) return Number(row.downtime) || 0;
+  return 0;
+};
+
+export const getDowntimeCategoryFromRow = (row = {}, downtimeReasons = [], fallbackCategory = 'Other') => {
+  const rowReasonText = (getFirstValue(row, REASON_TEXT_FIELDS) || '').toLowerCase().trim();
+  const rowCategory = (getFirstValue(row, CATEGORY_FIELDS) || '').toString().toLowerCase().trim();
+  const rowDepartment = (getFirstValue(row, DEPARTMENT_FIELDS) || '').toString().toLowerCase().trim();
+
+  // FIX: Catch empty/default backend states immediately so they don't become "Other"
+  if (rowReasonText === 'no reason' || rowReasonText === 'none') return 'No Reason';
 
   const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+
   const officialReason = safeReasons.find((reason) => {
+    if (!reason) return false;
     if (reason.code && row.code && reason.code.toString() === row.code.toString() && row.code !== '-') {
       return true;
     }
 
-    const masterText = (reason.name || reason.reason || reason.downtimereason || '')
-      .toLowerCase()
-      .trim();
-    const reportText = (row.downtimereason || '').toLowerCase().trim();
-    return masterText === reportText && reportText !== '' && reportText !== '-';
+    const masterText = (reason.name || reason.reason || reason.downtimereason || '').toLowerCase().trim();
+    const masterCategoryText = (reason.category || '').toString().toLowerCase().trim();
+    const masterDepartmentText = (reason.department || '').toString().toLowerCase().trim();
+
+    if (rowReasonText && masterText === rowReasonText) return true;
+    if (rowCategory && masterCategoryText && rowCategory === masterCategoryText) return true;
+    if (rowDepartment && masterDepartmentText
+       && rowDepartment === masterDepartmentText) return true;
+
+    return false;
   });
 
-  const masterCategory = officialReason && getFirstValue(officialReason, CATEGORY_FIELDS);
+  if (officialReason) {
+    const masterDepartment = getFirstValue(officialReason, DEPARTMENT_FIELDS);
+    if (masterDepartment && masterDepartment !== '-') return formatDepartmentCategory(masterDepartment);
 
-  return masterCategory
-    ? formatDepartmentCategory(masterCategory)
-    : formatDepartmentCategory(fallbackCategory);
+    const masterCategory = getFirstValue(officialReason, CATEGORY_FIELDS);
+    if (masterCategory && masterCategory !== '-') return formatDepartmentCategory(masterCategory);
+  }
+
+  if (rowDepartment && rowDepartment !== '-') return formatDepartmentCategory(rowDepartment);
+  if (rowCategory && rowCategory !== '-') return formatDepartmentCategory(rowCategory);
+
+  return formatDepartmentCategory(fallbackCategory);
+};
+
+export const summarizeDowntimeByCategory = (rows = [], downtimeReasons = []) => {
+  const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+  return rows.reduce((acc, row) => {
+    const value = getDowntimeRowValue(row);
+    // Uses 'Other' only if all logic fails, but 'no reason' will now be caught safely!
+    const category = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+    acc[category] = (Number(acc[category]) || 0) + value;
+    return acc;
+  }, {});
+};
+
+export const summarizeDowntimeByMachineCategory = (rows = [], downtimeReasons = []) => {
+  const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+  const machineSet = new Set();
+  const deptMap = {};
+
+  rows.forEach((row) => {
+    const mName = row.machinename || row.machine || row.assetname || 'Unknown';
+    const value = getDowntimeRowValue(row);
+    const category = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+
+    machineSet.add(mName);
+    if (!deptMap[category]) deptMap[category] = {};
+    deptMap[category][mName] = (Number(deptMap[category][mName]) || 0) + value;
+  });
+
+  return {
+    categories: Array.from(machineSet).sort(),
+    deptMap,
+  };
 };

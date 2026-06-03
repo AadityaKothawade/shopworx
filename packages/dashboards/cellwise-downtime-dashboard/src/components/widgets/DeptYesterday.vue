@@ -14,6 +14,7 @@ import { mapActions, mapState } from 'vuex';
 import PieChart from '../PieChart.vue';
 import {
   buildDowntimeDepartmentList,
+  getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
 } from '../../utils/downtime-colors';
@@ -149,36 +150,16 @@ export default {
 
             const categoryMap = {};
             let totalDowntime = 0;
+            const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
 
             actualArray.forEach((row) => {
               let dTime = 0;
               if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
               else if ('downtime' in row) dTime = row.downtime;
               const val = Number(dTime) || 0;
+              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
 
-              let cat = 'Other';
-
-              const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
-              const officialReason = safeReasons.find((r) => {
-                if (r.code && row.code && r.code.toString() === row.code.toString() && row.code !== '-') {
-                  return true;
-                }
-                const masterText = (r.name || r.reason || r.downtimereason || '').toLowerCase().trim();
-                const reportText = (row.downtimereason || '').toLowerCase().trim();
-                return masterText === reportText && reportText !== '' && reportText !== '-';
-              });
-
-              if (officialReason && officialReason.category) {
-                cat = officialReason.category;
-              } else if (row.category && row.category !== '-') {
-                cat = row.category;
-              } else {
-                cat = 'No Reason';
-              }
-
-              if (!categoryMap[cat]) categoryMap[cat] = 0;
-
-              categoryMap[cat] += val;
+              categoryMap[cat] = (Number(categoryMap[cat]) || 0) + val;
               totalDowntime += val;
             });
 
@@ -191,7 +172,6 @@ export default {
             }).forEach((catName) => {
               const rawValue = getDowntimeDepartmentValue(categoryMap, catName);
               const percentage = totalDowntime > 0 ? (rawValue / totalDowntime) * 100 : 0;
-
               dataArr.push({
                 name: catName,
                 y: Number(percentage.toFixed(1)),
