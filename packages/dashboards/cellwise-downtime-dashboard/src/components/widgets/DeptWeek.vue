@@ -129,7 +129,6 @@ export default {
             actualArray = parsed.data;
           }
 
-          // Cell FIlter
           if (actualArray && actualArray.length > 0 && this.cellname) {
             if (!this.machines || this.machines.length === 0) await this.getMachines();
             let validMachineNames = [];
@@ -152,7 +151,7 @@ export default {
           if (actualArray && actualArray.length > 0) {
             if (!this.downtimeReasons || this.downtimeReasons.length === 0) {
               if (typeof this.fetchDowntimeReasons === 'function') {
-                try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore */ }
+                try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore error */ }
               }
             }
 
@@ -160,12 +159,25 @@ export default {
             let totalDowntime = 0;
             const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
 
+            const validMasterCats = new Set();
+            safeReasons.forEach((r) => {
+              const cat = getDowntimeCategoryFromRow(r, [], 'other');
+              if (cat && cat.toLowerCase() !== 'other' && cat.toLowerCase() !== 'no reason') {
+                validMasterCats.add(cat);
+              }
+            });
+
             actualArray.forEach((row) => {
               let dTime = 0;
               if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
               else if ('downtime' in row) dTime = row.downtime;
               const val = Number(dTime) || 0;
-              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+
+              let cat = getDowntimeCategoryFromRow(row, safeReasons, 'other');
+
+              if (cat.toLowerCase() === 'no reason' || !validMasterCats.has(cat)) {
+                cat = 'other';
+              }
 
               categoryMap[cat] = (Number(categoryMap[cat]) || 0) + val;
               totalDowntime += val;
@@ -180,6 +192,9 @@ export default {
             }).forEach((catName) => {
               const rawValue = getDowntimeDepartmentValue(categoryMap, catName);
               const percentage = totalDowntime > 0 ? (rawValue / totalDowntime) * 100 : 0;
+
+              if (catName === 'No Reason' && percentage === 0) return;
+
               dataArr.push({
                 name: catName,
                 y: Number(percentage.toFixed(1)),

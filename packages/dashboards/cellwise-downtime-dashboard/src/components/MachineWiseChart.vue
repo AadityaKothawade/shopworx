@@ -153,9 +153,21 @@ export default {
     },
   },
   watch: {
+    onboarding() {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+        }, 350);
+      });
+    },
     scale(val) {
       this.adjustSize(val);
       this.createUUID();
+      this.$nextTick(() => {
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+        }, 350);
+      });
     },
     activeTheme() {
       this.adjustSize(this.scale);
@@ -164,12 +176,6 @@ export default {
     slidetime() {
       this.slideInterval();
     },
-  },
-  mounted() {
-    this.slideInterval();
-  },
-  beforeDestroy() {
-    clearInterval(this.timeInterval);
   },
   methods: {
     assignData(result) {
@@ -195,6 +201,7 @@ export default {
         const gridColor = isDark ? '#495767' : '#E0E0E0';
 
         const xlabels = {
+          enabled: true,
           reserveSpace: true,
           y: padding,
           style: {

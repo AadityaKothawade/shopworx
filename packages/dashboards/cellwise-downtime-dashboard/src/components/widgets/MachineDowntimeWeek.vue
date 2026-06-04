@@ -176,10 +176,33 @@ export default {
           return;
         }
 
+        if (!this.machines || this.machines.length === 0) await this.getMachines();
+        let validMachineNames = [];
+
+        if (this.machines && this.machines.length > 0) {
+          if (this.cellname) {
+            validMachineNames = this.machines
+              .filter((m) => this.normalizeText(m.machinecell)
+               === this.normalizeText(this.cellname))
+              .map((m) => m.machinename);
+          } else {
+            validMachineNames = this.machines.map((m) => m.machinename);
+          }
+        }
+
+        if (validMachineNames.length === 0) {
+          this.setZeroState();
+          return;
+        }
+
+        const validMachineLookup = validMachineNames.reduce((acc, machineName) => {
+          acc[this.normalizeText(machineName)] = true;
+          return acc;
+        }, {});
+
         const reportName = 'dailymachinedowntime';
         const days = this.getWeekDays(startDateObj);
-        const startYYYYMMDD = this.getYYYYMMDD(startDateObj);
-        const endYYYYMMDD = this.getYYYYMMDD(endDateObj);
+
         let actualArray = [];
         let prebuiltChartOptions = [];
 
@@ -191,9 +214,11 @@ export default {
           };
           const dayResult = await this.getReports({ reportName, payload });
           const parsedDayResult = this.parseReportResult(dayResult);
+
           if (parsedDayResult.chartOptions.length > 0) {
             prebuiltChartOptions = parsedDayResult.chartOptions;
           }
+
           return parsedDayResult.rows.map((row) => ({
             ...row,
             downtimeDateKey: day.key,
@@ -202,165 +227,142 @@ export default {
 
         actualArray = dayResults.reduce((rows, dayRows) => rows.concat(dayRows), []);
 
-        if (actualArray.length <= 0) {
-          const rangeResult = await this.getReports({
-            reportName,
-            payload: {
-              start: startYYYYMMDD,
-              end: endYYYYMMDD,
-              siteid: activeSite,
-            },
-          });
-          const parsedRangeResult = this.parseReportResult(rangeResult);
-          actualArray = parsedRangeResult.rows;
-          prebuiltChartOptions = parsedRangeResult.chartOptions;
-        }
-
         if (actualArray.length <= 0 && prebuiltChartOptions.length > 0) {
           const paginatedResult = this.sliceIntoChunks(prebuiltChartOptions, this.chunkSize);
-          if (this.$refs.chart
-           && paginatedResult.length > 0) this.$refs.chart.assignData(paginatedResult);
-          else this.setZeroState();
-          return;
-        }
-
-        if (actualArray && actualArray.length > 0 && this.cellname) {
-          if (!this.machines || this.machines.length === 0) await this.getMachines();
-          let validMachineNames = [];
-          if (this.machines && this.machines.length > 0) {
-            validMachineNames = this.machines
-              .filter((m) => this.normalizeText(m.machinecell)
-               === this.normalizeText(this.cellname))
-              .map((m) => m.machinename);
-          }
-          if (validMachineNames.length > 0) {
-            const validMachineLookup = validMachineNames.reduce((acc, machineName) => {
-              acc[this.normalizeText(machineName)] = true;
-              return acc;
-            }, {});
-            actualArray = actualArray.filter((row) => {
-              const mName = row.machinename || row.machine || row.assetname || '';
-              return validMachineLookup[this.normalizeText(mName)];
-            });
-          } else actualArray = [];
-        }
-
-        if (actualArray && actualArray.length > 0) {
-          if (!this.downtimeReasons || this.downtimeReasons.length === 0) {
-            if (typeof this.fetchDowntimeReasons === 'function') {
-              try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore */ }
-            }
-          }
-
-          const dayLookup = days.reduce((acc, day) => {
-            acc[day.key] = day;
-            return acc;
-          }, {});
-          const machineMap = {};
-          const departmentMap = {};
-          const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
-
-          actualArray.forEach((row) => {
-            const mName = row.machinename || row.machine || row.assetname || 'Unknown';
-            const dayKey = row.downtimeDateKey
-              || this.getRowDateKey(row)
-              || endYYYYMMDD.toString();
-            if (!dayKey || !dayLookup[dayKey]) return;
-            const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
-
-            const dTime = this.getRowDowntimeValue(row);
-
-            if (!machineMap[mName]) machineMap[mName] = {};
-            if (!machineMap[mName][cat]) machineMap[mName][cat] = {};
-            machineMap[mName][cat][dayKey] = (Number(machineMap[mName][cat][dayKey])
-              || 0) + (Number(dTime) || 0);
-            departmentMap[cat] = true;
-          });
-
-          const departmentList = buildDowntimeDepartmentList({
-            categoryMap: departmentMap,
-            config: this.config,
-            downtimeReasons: this.downtimeReasons,
-          });
-          const machineMapValues = Object.values(machineMap);
-          const dtValue = getDowntimeDepartmentValue;
-          const visibleDepartment = (catName) => machineMapValues
-            .some((machineCategoryMap) => {
-              const departmentValues = dtValue(machineCategoryMap, catName) || {};
-              return Object.values(departmentValues).some((amount) => Number(amount) > 0);
-            });
-          const visibleDepartments = departmentList.filter(visibleDepartment);
-
-          const chartOptions = Object.keys(machineMap).sort().map((mName) => {
-            const series = visibleDepartments.map((cat) => {
-              const dayValues = getDowntimeDepartmentValue(machineMap[mName], cat) || {};
-
-              return {
-                name: cat,
-                data: days.map((day) => {
-                  const totalMins = Number(dayValues[day.key]) || 0;
-                  const totalSeconds = Math.round(totalMins * 60);
-                  const hrs = Math.floor(totalSeconds / 3600);
-                  const mns = Math.floor((totalSeconds % 3600) / 60);
-                  const scs = totalSeconds % 60;
-                  const formattedTime = `${hrs.toString().padStart(2, '0')}:${mns.toString()
-                    .padStart(2, '0')}:${scs.toString().padStart(2, '0')}`;
-
-                  return {
-                    y: Number(totalMins.toFixed(2)),
-                    customTime: formattedTime,
-                  };
-                }),
-                color: getDowntimeCategoryColor(cat, this.config),
-              };
-            });
-
-            return {
-              machinename: mName,
-              id: mName,
-              options: {
-                chart: {
-                  type: 'column',
-                  backgroundColor: 'transparent',
-                  marginTop: 8,
-                  marginRight: 8,
-                  marginBottom: 20,
-                  spacing: [0, 0, 0, 0],
-                },
-                title: { text: null },
-                xAxis: {
-                  categories: days.map((day) => day.label),
-                  lineColor: '#AEB6C2',
-                  tickColor: '#AEB6C2',
-                  labels: {},
-                },
-                yAxis: {
-                  min: 0,
-                  title: { text: null },
-                  labels: {},
-                  gridLineWidth: 1,
-                },
-                legend: { enabled: false },
-                tooltip: { pointFormat: '{series.name}: <b>{point.customTime}</b>' },
-                plotOptions: {
-                  series: {
-                    stacking: 'normal',
-                    borderWidth: 0,
-                    pointPadding: 0.1,
-                    groupPadding: 0.1,
-                    dataLabels: {},
-                  },
-                },
-                series,
-                credits: { enabled: false },
-              },
-            };
-          });
-
-          const paginatedResult = this.sliceIntoChunks(chartOptions, this.chunkSize);
           if (this.$refs.chart && paginatedResult.length > 0) {
             this.$refs.chart.assignData(paginatedResult);
           } else this.setZeroState();
+          return;
+        }
+
+        actualArray = actualArray.filter((row) => {
+          const mName = row.machinename || row.machine || row.assetname || '';
+          return validMachineLookup[this.normalizeText(mName)];
+        });
+
+        if (!this.downtimeReasons || this.downtimeReasons.length === 0) {
+          if (typeof this.fetchDowntimeReasons === 'function') {
+            try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore */ }
+          }
+        }
+
+        const dayLookup = days.reduce((acc, day) => {
+          acc[day.key] = day;
+          return acc;
+        }, {});
+
+        const machineMap = {};
+        const departmentMap = {};
+        const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
+
+        // PRE-FILL MAP: Guarantees every machine renders an axis, even if 0 data!
+        validMachineNames.forEach((mName) => {
+          machineMap[mName] = {};
+        });
+
+        actualArray.forEach((row) => {
+          const mName = row.machinename || row.machine || row.assetname || 'Unknown';
+          // Strictly use the daily tag we injected in the Promise.all loop
+          const dayKey = row.downtimeDateKey;
+          if (!dayKey || !dayLookup[dayKey]) return;
+
+          const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+          const dTime = this.getRowDowntimeValue(row);
+
+          if (!machineMap[mName]) machineMap[mName] = {};
+          if (!machineMap[mName][cat]) machineMap[mName][cat] = {};
+          machineMap[mName][cat][dayKey] = (Number(machineMap[mName][cat][dayKey])
+           || 0) + (Number(dTime) || 0);
+          departmentMap[cat] = true;
+        });
+
+        const departmentList = buildDowntimeDepartmentList({
+          categoryMap: departmentMap,
+          config: this.config,
+          downtimeReasons: this.downtimeReasons,
+        });
+        const machineMapValues = Object.values(machineMap);
+        const dtValue = getDowntimeDepartmentValue;
+
+        let visibleDepartments = departmentList.filter((catName) => machineMapValues
+          .some((machineCategoryMap) => {
+            const departmentValues = dtValue(machineCategoryMap, catName) || {};
+            return Object.values(departmentValues).some((amount) => Number(amount) > 0);
+          }));
+
+        if (visibleDepartments.length === 0) {
+          visibleDepartments = ['No Reason'];
+        }
+
+        const chartOptions = Object.keys(machineMap).sort().map((mName) => {
+          const series = visibleDepartments.map((cat) => {
+            const dayValues = getDowntimeDepartmentValue(machineMap[mName], cat) || {};
+
+            return {
+              name: cat,
+              data: days.map((day) => {
+                const totalMins = Number(dayValues[day.key]) || 0;
+                const totalSeconds = Math.round(totalMins * 60);
+                const hrs = Math.floor(totalSeconds / 3600);
+                const mns = Math.floor((totalSeconds % 3600) / 60);
+                const scs = totalSeconds % 60;
+                const formattedTime = `${hrs.toString().padStart(2, '0')}:${mns.toString()
+                  .padStart(2, '0')}:${scs.toString().padStart(2, '0')}`;
+
+                return {
+                  y: Number(totalMins.toFixed(2)),
+                  customTime: formattedTime,
+                };
+              }),
+              color: getDowntimeCategoryColor(cat, this.config),
+            };
+          });
+
+          return {
+            machinename: mName,
+            id: mName,
+            options: {
+              chart: {
+                type: 'column',
+                backgroundColor: 'transparent',
+                marginTop: 8,
+                marginRight: 8,
+                marginBottom: 20,
+                spacing: [0, 0, 0, 0],
+              },
+              title: { text: null },
+              xAxis: {
+                categories: days.map((day) => day.label),
+                lineColor: '#AEB6C2',
+                tickColor: '#AEB6C2',
+                labels: { enabled: true },
+              },
+              yAxis: {
+                min: 0,
+                title: { text: null },
+                labels: { enabled: true },
+                gridLineWidth: 1,
+              },
+              legend: { enabled: false },
+              tooltip: { pointFormat: '{series.name}: <b>{point.customTime}</b>' },
+              plotOptions: {
+                series: {
+                  stacking: 'normal',
+                  borderWidth: 0,
+                  pointPadding: 0.1,
+                  groupPadding: 0.1,
+                  dataLabels: {},
+                },
+              },
+              series,
+              credits: { enabled: false },
+            },
+          };
+        });
+
+        const paginatedResult = this.sliceIntoChunks(chartOptions, this.chunkSize);
+        if (this.$refs.chart && paginatedResult.length > 0) {
+          this.$refs.chart.assignData(paginatedResult);
         } else this.setZeroState();
       } catch (e) {
         this.setZeroState();
