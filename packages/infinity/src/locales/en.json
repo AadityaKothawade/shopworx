@@ -448,6 +448,7 @@
     "cellwiseDowntimeDashboard": "Downtime Dashboard",
     "cellwiseQualityDashboard": "Quality Dashboard",
     "cellwiseProductionDashboard": "Production Dashboard",
+    "emsDashboard": "EMS Dashboard",
     "kpiDashboard": "Home"
   },
   "account": {

@@ -29,6 +29,7 @@ import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import CellwiseDowntimeDashboard from '@shopworx/cellwise-downtime-dashboard';
 import CellwiseQualityDashboard from '@shopworx/cellwise-quality-dashboard';
 import CellwiseProductionDashboard from '@shopworx/cellwise-production-dashboard';
+import emsDashboard from '@shopworx/ems-dashboard';
 import OrderManagement from '@shopworx/order-management';
 import ModelManagement from '@shopworx/model-management';
 import ManualInbound from '@shopworx/manual-inbound';
@@ -387,6 +388,12 @@ Vue.use(CellwiseQualityDashboard, {
 });
 
 Vue.use(CellwiseProductionDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(emsDashboard, {
   router,
   store,
   i18n,

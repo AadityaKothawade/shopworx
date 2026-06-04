@@ -156,13 +156,17 @@ export default {
     ...mapState('helper', ['isFullscreen']),
     ...mapGetters('cellwiseDowntimeDashboard', ['activeSite']),
 
+    routeCellName() {
+      return this.$route.query.selectedcell || this.$route.query.cellname || '';
+    },
+
     dashboardTitle() {
-      if (this.$route.query.selectedcell && this.config && this.config.dashboardTitle) {
-        return `${this.config.dashboardTitle} ${this.$route.query.selectedcell}`;
+      if (this.routeCellName && this.config && this.config.dashboardTitle) {
+        return `${this.config.dashboardTitle} ${this.routeCellName}`;
       }
 
-      if (this.$route.query.selectedcell) {
-        return `Downtime Dashboard - ${this.$route.query.selectedcell}`;
+      if (this.routeCellName) {
+        return `Downtime Dashboard - ${this.routeCellName}`;
       }
 
       return 'Downtime Dashboard';
@@ -192,6 +196,18 @@ export default {
       immediate: true,
       async handler(val) {
         const query = val ? val.query : {};
+        const routeCellName = query.selectedcell || query.cellname;
+
+        if (routeCellName && query.selectedcell !== routeCellName) {
+          this.$router.replace({
+            query: {
+              ...query,
+              selectedcell: routeCellName,
+            },
+          }).catch(() => {});
+          return;
+        }
+
         let urlTheme = query.theme;
 
         if (urlTheme !== 'dark' && urlTheme !== 'light') {

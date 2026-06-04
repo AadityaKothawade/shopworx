@@ -94,7 +94,8 @@
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
     "cellwiseDowntimeDashboard": "Downtime Dashboard",
     "cellwiseQualityDashboard": "Quality Dashboard",
-    "cellwiseProductionDashboard": "Production Dashboard"
+    "cellwiseProductionDashboard": "Production Dashboard",
+    "emsDashboard": "EMS Dashboard"
   },
   "snackbar": {
     "close": "Close",

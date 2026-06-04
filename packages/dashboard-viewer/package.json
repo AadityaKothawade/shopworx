@@ -40,6 +40,7 @@
     "@shopworx/vista-utility-dashboard": "^4.6.17",
     "@shopworx/cylinder-block-dashboard": "^4.6.17",
     "@shopworx/bottleneck-machine-tv-dashboard": "^4.6.17",
+    "@shopworx/ems-dashboard": "^4.6.17",
     "@shopworx/cellwise-quality-dashboard": "^4.6.17",
     "@shopworx/cellwise-downtime-dashboard": "^4.6.17",
     "@shopworx/cellwise-production-dashboard": "^4.6.17",

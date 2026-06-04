@@ -17,6 +17,7 @@ import {
   getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
+  getDowntimeRowValue,
 } from '../../utils/downtime-colors';
 
 export default {
@@ -35,7 +36,7 @@ export default {
       'shifts', 'serverTime', 'dataFromJSON', 'config', 'machines', 'downtimeReasons', 'currentDate',
     ]),
     ...mapGetters('cellwiseDowntimeDashboard', ['firstShift']),
-    cellname() { return this.$route.query.selectedcell; },
+    cellname() { return this.$route.query.selectedcell || this.$route.query.cellname; },
     chunkSize() { return (this.config && this.config.last7DaysWidgetSlideItems) || 8; },
   },
   watch: {
@@ -69,6 +70,88 @@ export default {
       );
     },
 
+    getDateLabel(dateObj) {
+      return `${String(dateObj.getDate()).padStart(2, '0')}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+    },
+
+    getRowDateKey(row) {
+      const possibleDate = row.date || row.Date || row.reportdate || row.reportDate
+        || row.report_date
+        || row.shiftdate || row.shiftDate || row.businessdate || row.businessDate
+        || row.shift_date || row.business_date
+        || row.productiondate || row.productionDate || row.production_date
+        || row.startdate || row.startDate || row.start_date
+        || row.createddate || row.createdDate || row.day || row.dateval || row.dateVal;
+      if (!possibleDate) return null;
+
+      const rawValue = possibleDate.toString();
+      if (/^\d{8}$/.test(rawValue)) return rawValue;
+
+      if (/^\d{13}$/.test(rawValue)) return this.getYYYYMMDD(new Date(Number(rawValue))).toString();
+      if (/^\d{10}$/.test(rawValue)) return this.getYYYYMMDD(new Date(Number(rawValue) * 1000)).toString();
+
+      const dateParts = rawValue.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+      if (dateParts) return `${dateParts[3]}${dateParts[2]}${dateParts[1]}`;
+
+      const compactDateParts = rawValue.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
+      if (compactDateParts) return `${compactDateParts[1]}${compactDateParts[2]}${compactDateParts[3]}`;
+
+      const parsedDate = new Date(possibleDate);
+      if (Number.isNaN(parsedDate.getTime())) return null;
+      return this.getYYYYMMDD(parsedDate).toString();
+    },
+
+    getWeekDays(startDateObj) {
+      const days = [];
+      for (let i = 0; i < 7; i += 1) {
+        const dateObj = new Date(startDateObj.getTime());
+        dateObj.setDate(dateObj.getDate() + i);
+        days.push({
+          key: this.getYYYYMMDD(dateObj).toString(),
+          label: this.getDateLabel(dateObj),
+        });
+      }
+      return days;
+    },
+
+    normalizeText(value) {
+      return (value || '').toString().trim().toLowerCase();
+    },
+
+    parseReportResult(result) {
+      if (!result) return { rows: [], chartOptions: [] };
+
+      let parsed = typeof result === 'string' ? JSON.parse(result) : result;
+      if (typeof parsed === 'string') {
+        try { parsed = JSON.parse(parsed); } catch (e) { console.warn(e); }
+      }
+
+      if (Array.isArray(parsed)) return { rows: parsed, chartOptions: [] };
+      if (parsed && Array.isArray(parsed.reportData)) {
+        return { rows: parsed.reportData, chartOptions: [] };
+      }
+      if (parsed && Array.isArray(parsed.data)) return { rows: parsed.data, chartOptions: [] };
+      if (parsed && parsed.reportData && Array.isArray(parsed.reportData.chartOptions)) {
+        return { rows: [], chartOptions: parsed.reportData.chartOptions };
+      }
+      if (parsed && Array.isArray(parsed.chartOptions)) {
+        return { rows: [], chartOptions: parsed.chartOptions };
+      }
+      return { rows: [], chartOptions: [] };
+    },
+
+    getRowDowntimeValue(row) {
+      const knownValue = getDowntimeRowValue(row);
+      if (knownValue) return knownValue;
+      if ('totaldowntime' in row) return Number(row.totaldowntime) || 0;
+      if ('totalDowntime' in row) return Number(row.totalDowntime) || 0;
+      if ('downtimeinmins' in row) return Number(row.downtimeinmins) || 0;
+      if ('downtimeInMins' in row) return Number(row.downtimeInMins) || 0;
+      if ('duration' in row) return Number(row.duration) || 0;
+      if ('durationinmins' in row) return Number(row.durationinmins) || 0;
+      return 0;
+    },
+
     async fetchData() {
       if (this.loading) return;
       this.loading = true;
@@ -85,9 +168,6 @@ export default {
         const startDateObj = new Date(endDateObj.getTime());
         startDateObj.setDate(startDateObj.getDate() - 6);
 
-        const endYYYYMMDD = this.getYYYYMMDD(endDateObj);
-        const startYYYYMMDD = this.getYYYYMMDD(startDateObj);
-
         this.setTitle(startDateObj.getTime(), endDateObj.getTime());
 
         const activeSite = this.getSiteId();
@@ -96,121 +176,190 @@ export default {
           return;
         }
 
-        const payload = {
-          start: startYYYYMMDD,
-          end: endYYYYMMDD,
-          siteid: activeSite,
-        };
-
         const reportName = 'dailymachinedowntime';
-        const result = await this.getReports({ reportName, payload });
+        const days = this.getWeekDays(startDateObj);
+        const startYYYYMMDD = this.getYYYYMMDD(startDateObj);
+        const endYYYYMMDD = this.getYYYYMMDD(endDateObj);
+        let actualArray = [];
+        let prebuiltChartOptions = [];
 
-        if (result) {
-          let parsed = typeof result === 'string' ? JSON.parse(result) : result;
-          if (typeof parsed === 'string') {
-            try { parsed = JSON.parse(parsed); } catch (e) { console.warn(e); }
+        const dayResults = await Promise.all(days.map(async (day) => {
+          const payload = {
+            start: Number(day.key),
+            end: Number(day.key),
+            siteid: activeSite,
+          };
+          const dayResult = await this.getReports({ reportName, payload });
+          const parsedDayResult = this.parseReportResult(dayResult);
+          if (parsedDayResult.chartOptions.length > 0) {
+            prebuiltChartOptions = parsedDayResult.chartOptions;
+          }
+          return parsedDayResult.rows.map((row) => ({
+            ...row,
+            downtimeDateKey: day.key,
+          }));
+        }));
+
+        actualArray = dayResults.reduce((rows, dayRows) => rows.concat(dayRows), []);
+
+        if (actualArray.length <= 0) {
+          const rangeResult = await this.getReports({
+            reportName,
+            payload: {
+              start: startYYYYMMDD,
+              end: endYYYYMMDD,
+              siteid: activeSite,
+            },
+          });
+          const parsedRangeResult = this.parseReportResult(rangeResult);
+          actualArray = parsedRangeResult.rows;
+          prebuiltChartOptions = parsedRangeResult.chartOptions;
+        }
+
+        if (actualArray.length <= 0 && prebuiltChartOptions.length > 0) {
+          const paginatedResult = this.sliceIntoChunks(prebuiltChartOptions, this.chunkSize);
+          if (this.$refs.chart
+           && paginatedResult.length > 0) this.$refs.chart.assignData(paginatedResult);
+          else this.setZeroState();
+          return;
+        }
+
+        if (actualArray && actualArray.length > 0 && this.cellname) {
+          if (!this.machines || this.machines.length === 0) await this.getMachines();
+          let validMachineNames = [];
+          if (this.machines && this.machines.length > 0) {
+            validMachineNames = this.machines
+              .filter((m) => this.normalizeText(m.machinecell)
+               === this.normalizeText(this.cellname))
+              .map((m) => m.machinename);
+          }
+          if (validMachineNames.length > 0) {
+            const validMachineLookup = validMachineNames.reduce((acc, machineName) => {
+              acc[this.normalizeText(machineName)] = true;
+              return acc;
+            }, {});
+            actualArray = actualArray.filter((row) => {
+              const mName = row.machinename || row.machine || row.assetname || '';
+              return validMachineLookup[this.normalizeText(mName)];
+            });
+          } else actualArray = [];
+        }
+
+        if (actualArray && actualArray.length > 0) {
+          if (!this.downtimeReasons || this.downtimeReasons.length === 0) {
+            if (typeof this.fetchDowntimeReasons === 'function') {
+              try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore */ }
+            }
           }
 
-          let actualArray = null;
-          if (Array.isArray(parsed)) actualArray = parsed;
-          else if (parsed && Array.isArray(parsed.reportData)) actualArray = parsed.reportData;
-          else if (parsed && Array.isArray(parsed.data)) actualArray = parsed.data;
+          const dayLookup = days.reduce((acc, day) => {
+            acc[day.key] = day;
+            return acc;
+          }, {});
+          const machineMap = {};
+          const departmentMap = {};
+          const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
 
-          if (actualArray && actualArray.length > 0 && this.cellname) {
-            if (!this.machines || this.machines.length === 0) await this.getMachines();
-            let validMachineNames = [];
-            if (this.machines && this.machines.length > 0) {
-              validMachineNames = this.machines
-                .filter((m) => m.machinecell === this.cellname)
-                .map((m) => m.machinename);
-            }
-            if (validMachineNames.length > 0) {
-              actualArray = actualArray.filter((row) => {
-                const mName = row.machinename || row.machine || row.assetname || '';
-                return validMachineNames.includes(mName);
-              });
-            } else actualArray = [];
-          }
+          actualArray.forEach((row) => {
+            const mName = row.machinename || row.machine || row.assetname || 'Unknown';
+            const dayKey = row.downtimeDateKey
+              || this.getRowDateKey(row)
+              || endYYYYMMDD.toString();
+            if (!dayKey || !dayLookup[dayKey]) return;
+            const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
 
-          if (actualArray && actualArray.length > 0) {
-            if (!this.downtimeReasons || this.downtimeReasons.length === 0) {
-              if (typeof this.fetchDowntimeReasons === 'function') {
-                try { await this.fetchDowntimeReasons(); } catch (e) { /* Ignore */ }
-              }
-            }
+            const dTime = this.getRowDowntimeValue(row);
 
-            const machineMap = {};
-            const departmentMap = {};
-            const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
+            if (!machineMap[mName]) machineMap[mName] = {};
+            if (!machineMap[mName][cat]) machineMap[mName][cat] = {};
+            machineMap[mName][cat][dayKey] = (Number(machineMap[mName][cat][dayKey])
+              || 0) + (Number(dTime) || 0);
+            departmentMap[cat] = true;
+          });
 
-            actualArray.forEach((row) => {
-              const mName = row.machinename || row.machine || row.assetname || 'Unknown';
-              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
-
-              let dTime = 0;
-              if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
-              else if ('downtime' in row) dTime = row.downtime;
-
-              if (!machineMap[mName]) machineMap[mName] = {};
-              if (!machineMap[mName][cat]) machineMap[mName][cat] = 0;
-              machineMap[mName][cat] += (Number(dTime) || 0);
-              departmentMap[cat] = true;
+          const departmentList = buildDowntimeDepartmentList({
+            categoryMap: departmentMap,
+            config: this.config,
+            downtimeReasons: this.downtimeReasons,
+          });
+          const machineMapValues = Object.values(machineMap);
+          const dtValue = getDowntimeDepartmentValue;
+          const visibleDepartment = (catName) => machineMapValues
+            .some((machineCategoryMap) => {
+              const departmentValues = dtValue(machineCategoryMap, catName) || {};
+              return Object.values(departmentValues).some((amount) => Number(amount) > 0);
             });
+          const visibleDepartments = departmentList.filter(visibleDepartment);
 
-            const departmentList = buildDowntimeDepartmentList({
-              categoryMap: departmentMap,
-              config: this.config,
-              downtimeReasons: this.downtimeReasons,
-            });
-            const machineMapValues = Object.values(machineMap);
-            const dtValue = getDowntimeDepartmentValue;
-            const visibleDepartment = (catName) => machineMapValues
-              .some((machineCategoryMap) => dtValue(machineCategoryMap, catName) > 0);
-            const visibleDepartments = departmentList.filter(visibleDepartment);
-
-            const chartOptions = Object.keys(machineMap).sort().map((mName) => {
-              const series = visibleDepartments.map((cat) => {
-                const totalMins = getDowntimeDepartmentValue(machineMap[mName], cat) || 0;
-                const totalSeconds = Math.round(totalMins * 60);
-                const hrs = Math.floor(totalSeconds / 3600);
-                const mns = Math.floor((totalSeconds % 3600) / 60);
-                const scs = totalSeconds % 60;
-                const formattedTime = `${hrs.toString().padStart(2, '0')}:${mns.toString()
-                  .padStart(2, '0')}:${scs.toString().padStart(2, '0')}`;
-
-                return {
-                  name: cat,
-                  data: [{
-                    y: Number(totalMins.toFixed(2)),
-                    customTime: formattedTime,
-                  }],
-                  color: getDowntimeCategoryColor(cat, this.config),
-                };
-              });
+          const chartOptions = Object.keys(machineMap).sort().map((mName) => {
+            const series = visibleDepartments.map((cat) => {
+              const dayValues = getDowntimeDepartmentValue(machineMap[mName], cat) || {};
 
               return {
-                machinename: mName,
-                id: mName,
-                options: {
-                  chart: { type: 'bar', backgroundColor: 'transparent', margin: [0, 0, 0, 0] },
-                  title: { text: null },
-                  xAxis: { categories: [mName], visible: false, labels: {} },
-                  yAxis: {
-                    visible: false, min: 0, title: { text: null }, labels: {},
-                  },
-                  legend: { enabled: false },
-                  tooltip: { pointFormat: '{series.name}: <b>{point.customTime}</b>' },
-                  plotOptions: { series: { stacking: 'normal', borderWidth: 0, dataLabels: {} } },
-                  series,
-                  credits: { enabled: false },
-                },
+                name: cat,
+                data: days.map((day) => {
+                  const totalMins = Number(dayValues[day.key]) || 0;
+                  const totalSeconds = Math.round(totalMins * 60);
+                  const hrs = Math.floor(totalSeconds / 3600);
+                  const mns = Math.floor((totalSeconds % 3600) / 60);
+                  const scs = totalSeconds % 60;
+                  const formattedTime = `${hrs.toString().padStart(2, '0')}:${mns.toString()
+                    .padStart(2, '0')}:${scs.toString().padStart(2, '0')}`;
+
+                  return {
+                    y: Number(totalMins.toFixed(2)),
+                    customTime: formattedTime,
+                  };
+                }),
+                color: getDowntimeCategoryColor(cat, this.config),
               };
             });
 
-            const paginatedResult = this.sliceIntoChunks(chartOptions, this.chunkSize);
-            if (this.$refs.chart && paginatedResult.length > 0) {
-              this.$refs.chart.assignData(paginatedResult);
-            } else this.setZeroState();
+            return {
+              machinename: mName,
+              id: mName,
+              options: {
+                chart: {
+                  type: 'column',
+                  backgroundColor: 'transparent',
+                  marginTop: 8,
+                  marginRight: 8,
+                  marginBottom: 20,
+                  spacing: [0, 0, 0, 0],
+                },
+                title: { text: null },
+                xAxis: {
+                  categories: days.map((day) => day.label),
+                  lineColor: '#AEB6C2',
+                  tickColor: '#AEB6C2',
+                  labels: {},
+                },
+                yAxis: {
+                  min: 0,
+                  title: { text: null },
+                  labels: {},
+                  gridLineWidth: 1,
+                },
+                legend: { enabled: false },
+                tooltip: { pointFormat: '{series.name}: <b>{point.customTime}</b>' },
+                plotOptions: {
+                  series: {
+                    stacking: 'normal',
+                    borderWidth: 0,
+                    pointPadding: 0.1,
+                    groupPadding: 0.1,
+                    dataLabels: {},
+                  },
+                },
+                series,
+                credits: { enabled: false },
+              },
+            };
+          });
+
+          const paginatedResult = this.sliceIntoChunks(chartOptions, this.chunkSize);
+          if (this.$refs.chart && paginatedResult.length > 0) {
+            this.$refs.chart.assignData(paginatedResult);
           } else this.setZeroState();
         } else this.setZeroState();
       } catch (e) {

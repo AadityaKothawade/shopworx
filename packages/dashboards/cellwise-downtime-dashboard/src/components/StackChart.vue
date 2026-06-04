@@ -28,6 +28,14 @@
       style="height: 90%; line-height: normal;"
     >
       <WidgetLoading v-if="loading" />
+      <div
+        v-else-if="noData"
+        class="subtitlecolor--text d-flex align-center justify-center"
+        style="height: 100%; width: 100%;"
+        :style="`font-size: calc(${scale} * 0.75rem);`"
+      >
+        No Data Available
+      </div>
       <highcharts
         :options="options"
         style="height: 100%; width: 100%;"
@@ -74,6 +82,15 @@ export default {
     ...mapState('cellwiseDowntimeDashboard', ['theme']),
     activeTheme() {
       return this.$vuetify.theme.dark ? 'dark' : 'light';
+    },
+    noData() {
+      if (!this.options || !Array.isArray(this.options.series)) return true;
+      return !this.options.series.some((series) => (
+        Array.isArray(series.data) && series.data.some((value) => {
+          const amount = typeof value === 'object' ? value.y : value;
+          return Number(amount) > 0;
+        })
+      ));
     },
   },
   watch: {

@@ -21,6 +21,7 @@ import TacoOfficeTvDashboard from '@shopworx/taco-office-tv-dashboard';
 import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import DljmUtilityDashboard from '@shopworx/dljm-utility-dashboard';
+import emsDashboard from '@shopworx/ems-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
@@ -209,6 +210,12 @@ Vue.use(cellwiseQualityDashboard, {
 });
 
 Vue.use(cellwiseProductionDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(emsDashboard, {
   router,
   store,
   i18n,

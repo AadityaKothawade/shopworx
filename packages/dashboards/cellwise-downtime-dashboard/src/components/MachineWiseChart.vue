@@ -24,6 +24,14 @@
     </v-card-title>
     <v-card-text style="height: 92%; padding: 0; padding-left: 8px; line-height: normal;">
       <WidgetLoading v-if="loading" />
+      <div
+        v-else-if="noData"
+        class="subtitlecolor--text d-flex align-center justify-center"
+        style="height: 100%; width: 100%;"
+        :style="`font-size: calc(${scale} * 0.75rem);`"
+      >
+        No Data Available
+      </div>
       <v-window v-model="onboarding" style="height: 100%;" v-else>
         <v-window-item
           style="height: 100%;"
@@ -38,7 +46,7 @@
             :style="`height: ${chartHeight}%;`"
           >
             <span
-              class="titlecolor--text"
+              class="subtitlecolor--text"
               :style="`font-size: calc(${scale} * 0.7rem); width: calc(${scale} * 3rem)`"
             >
               {{ chart.machinename }}
@@ -140,6 +148,9 @@ export default {
       const seconds = (this.config && this.config.last7DaysWidgetSlideTimeSec) || 10;
       return seconds * 1000;
     },
+    noData() {
+      return !this.chartOptions || this.chartOptions.length <= 0;
+    },
   },
   watch: {
     scale(val) {
@@ -162,17 +173,20 @@ export default {
   },
   methods: {
     assignData(result) {
-      if (result.length > 0) {
+      if (result.length > 0 && result[0].length > 0) {
         this.chartHeight = 100 / result[0].length;
+      } else {
+        this.chartHeight = 9;
       }
       this.chartOptions = result;
+      this.onboarding = 0;
       this.adjustSize(this.scale);
       this.createUUID();
     },
     adjustSize(scale) {
       if (this.chartOptions.length > 0) {
-        const lablesize = 9 * scale;
-        const datalablesize = 8 * scale;
+        const lablesize = 8 * scale;
+        const datalablesize = 7 * scale;
         const padding = 15 * scale;
 
         const isDark = this.$vuetify.theme.dark;
@@ -214,6 +228,8 @@ export default {
                 fontWeight: 'normal',
                 fontFamily: 'inherit',
               },
+              crop: false,
+              overflow: 'allow',
             };
           });
           this.chartOptions[i] = newOptions;
@@ -227,11 +243,13 @@ export default {
       }, this.slidetime);
     },
     next() {
+      if (this.chartOptions.length <= 0) return;
       this.onboarding = this.onboarding + 1 === this.chartOptions.length
         ? 0
         : this.onboarding + 1;
     },
     prev() {
+      if (this.chartOptions.length <= 0) return;
       this.onboarding = this.onboarding - 1 < 0
         ? this.chartOptions.length - 1
         : this.onboarding - 1;

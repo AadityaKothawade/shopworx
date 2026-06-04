@@ -24,6 +24,14 @@
     </v-card-title>
     <v-card-text style="height: 90%; padding: 0; line-height: normal;">
       <WidgetLoading v-if="loading" />
+      <div
+        v-else-if="noData"
+        class="subtitlecolor--text d-flex align-center justify-center"
+        style="height: 100%; width: 100%;"
+        :style="`font-size: calc(${scale} * 0.75rem);`"
+      >
+        No Data Available
+      </div>
       <div style="height: 100%; width: 100%;" class="d-flex" v-else>
         <div style="height: 100%; width: 60%; padding-right: 0%;">
           <div
@@ -53,7 +61,7 @@
                 {{ legend.y }}%
               </div>
               <div
-                class="titlecolor--text d-flex align-center"
+                class="subtitlecolor--text d-flex align-center"
                 :style="`font-size: calc(${scale} * ${legendNameSize}rem); width: 100%;`"
               >
                 <span
@@ -124,7 +132,13 @@ export default {
         accessibility: { point: { valueSuffix: '' } },
         plotOptions: {
           series: { borderWidth: 0 },
-          pie: { showInLegend: true, cursor: 'pointer', dataLabels: { enabled: false } },
+          pie: {
+            innerSize: '45%',
+            size: '82%',
+            showInLegend: true,
+            cursor: 'pointer',
+            dataLabels: { enabled: false },
+          },
         },
         series: [],
       },
@@ -158,6 +172,9 @@ export default {
       if (this.legends.length > 9) return 0.65;
       return 0.8;
     },
+    noData() {
+      return !this.legends || !this.legends.some((legend) => Number(legend.y) > 0);
+    },
   },
   methods: {
     assignData(result) {
@@ -168,6 +185,7 @@ export default {
         this.options.series = [{ name: 'Downtime', data: [] }];
         this.legends = [];
       }
+      this.adjustSize(this.scale);
       this.createUUID();
     },
     adjustSize(scale) {

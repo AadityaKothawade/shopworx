@@ -1,7 +1,6 @@
 // C:\New_shopworx\shopworx\packages\dashboards\cellwise-downtime-dashboard\src
 // \utils\downtime-colors.js
 
-// 1. MODERN DARK-THEME PALETTE (Vibrant, distinct, but harmonious)
 const DEFAULT_DEPARTMENT_COLORS = {
   prd: '#1976D2',
   'no reason': '#F57F17',
