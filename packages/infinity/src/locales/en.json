@@ -330,6 +330,7 @@
     "flowDashboard": "Flow Dashboard",
     "vistaUtilityDashboard": "Utility Dashboard",
     "dljmUtilityDashboard": "Utility Dashboard",
+    "downtimeDashboard" : "Downtime Dashboard",
     "orderManagement": "Order",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",
@@ -444,6 +445,10 @@
     "cylinderBlockDashboard": "Cylinder Block Dashboard",
     "bottleneckMachineDashboard": "Bottleneck Dashboard",
     "bottleneckMachineTvDashboard": "Bottleneck Dashboard",
+    "cellwiseDowntimeDashboard": "Downtime Dashboard",
+    "cellwiseQualityDashboard": "Quality Dashboard",
+    "cellwiseProductionDashboard": "Production Dashboard",
+    "emsDashboard": "EMS Dashboard",
     "kpiDashboard": "Home"
   },
   "account": {

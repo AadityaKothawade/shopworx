@@ -1,0 +1,29 @@
+{
+  "machines": ["MC-01", "MC-02", "MC-03", "MC-04", "MC-05"],
+  "reportData": [{
+    "actualquantity": 2620,
+    "rejectionquantity": 50,
+    "cell": "Cell-2",
+    "machinename": "MC-01"
+  }, {
+    "actualquantity": 2500,
+    "rejectionquantity": 30,
+    "cell": "Cell-2",
+    "machinename": "MC-02"
+  }, {
+    "actualquantity": 1000,
+    "rejectionquantity": 30,
+    "cell": "Cell-2",
+    "machinename": "MC-03"
+  }, {
+    "actualquantity": 1000,
+    "rejectionquantity": 40,
+    "cell": "Cell-2",
+    "machinename": "MC-04"
+  }, {
+    "actualquantity": 1000,
+    "rejectionquantity": 60,
+    "cell": "Cell-2",
+    "machinename": "MC-05"
+  }]
+}

@@ -1,0 +1,12 @@
+{
+  "dashboards": {
+    "emsDashboard": "EMS Dashboard",
+    "loading": "Loading",
+    "loadingLayout": "Loading Layout...",
+    "configure": "Configure",
+    "selectView": "Select View",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}

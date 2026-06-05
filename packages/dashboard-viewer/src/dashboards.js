@@ -21,11 +21,16 @@ import TacoOfficeTvDashboard from '@shopworx/taco-office-tv-dashboard';
 import TacoProductionDashboard from '@shopworx/taco-production-dashboard';
 import VistaUtilityDashboard from '@shopworx/vista-utility-dashboard';
 import DljmUtilityDashboard from '@shopworx/dljm-utility-dashboard';
+import emsDashboard from '@shopworx/ems-dashboard';
 import AssemblyHourlyDashboard from '../../dashboards/assembly-hourly-dashboard';
 import MachineStatusDashboard from '../../dashboards/machine-status-dashboard';
 import MultisiteDashboard from '../../dashboards/multisite-dashboard';
 import SOPDashboard from '../../dashboards/sop-dashboard';
 import LineDashboard from '../../dashboards/line-dashboard';
+import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashboard';
+import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
+import cellwiseProductionDashboard from '../../dashboards/cellwise-production-dashboard';
+
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -187,6 +192,30 @@ Vue.use(CylinderBlockDashboard, {
 });
 
 Vue.use(BottleneckMachineTvDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(cellwiseDowntimeDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(cellwiseQualityDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(cellwiseProductionDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(emsDashboard, {
   router,
   store,
   i18n,

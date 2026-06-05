@@ -2,39 +2,44 @@ process.env.VUE_APP_VERSION = require('./package.json').version;
 
 module.exports = {
   publicPath: './',
+  parallel: false,
   devServer: {
     proxy: {
       '/server': {
-        target: 'http://192.168.1.130/server',
-        // target: 'http://192.168.1.130/server',
+        // target: 'http://192.168.1.20/server',
+        target: 'http://app.shopworx.io/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
         },
       },
       '/assets': {
-        target: 'http://192.168.1.130/assets',
+        // target: 'http://192.168.1.20/assets',
+        target: 'http://app.shopworx.io/assets',
         changeOrigin: true,
         pathRewrite: {
           '^/assets': '',
         },
       },
       '/api': {
-        target: 'https://sandbox-api-idap.infinite-uptime.com/api',
+        // target: 'https://192.168.1.20/api',
+        target: 'https://app.shopworx.io/api',
         changeOrigin: true,
         pathRewrite: {
           '^/api': '',
         },
       },
       '/sse': {
-        target: 'http://192.168.1.130/sse',
+        // target: 'http://192.168.1.20/sse',
+        target: 'http://app.shopworx.io/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',
         },
       },
       '/executereport': {
-        target: 'http://121.196.182.101/executereport',
+        // target: 'http://192.168.1.20/executereport',
+        target: 'http://app.shopworx.io/executereport',
         changeOrigin: true,
         pathRewrite: {
           '^/executereport': '',

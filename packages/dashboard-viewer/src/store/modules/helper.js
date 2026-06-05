@@ -67,7 +67,7 @@ export default ({
     getServerTime: async ({ commit, rootState, dispatch }) => {
       const { sessionId } = rootState.auth;
       try {
-        if(!sessionId) {
+        if (!sessionId) {
           commit('setIsConnected', false);
           return false;
         }
