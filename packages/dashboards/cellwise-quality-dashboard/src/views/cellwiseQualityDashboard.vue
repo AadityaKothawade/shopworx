@@ -12,7 +12,10 @@
       </span>
     </portal>
 
+    <DashboardLoading v-if="loading || !initialized" />
+
     <v-container
+      v-else
       fluid
       class="pa-0"
       v-resize="onResize"
@@ -123,6 +126,7 @@ import ProductionStatus from '../components/widgets/ProductionStatus.vue';
 import QualityFeedback from '../components/widgets/QualityFeedback.vue';
 import WorstIssueAnalysis from '../components/widgets/WorstIssueAnalysis.vue';
 import WorstPart from '../components/widgets/WorstPart.vue';
+import DashboardLoading from '../components/DashboardLoading.vue';
 
 export default {
   name: 'cellwiseQualityDashboard',
@@ -133,6 +137,7 @@ export default {
     QualityFeedback,
     WorstIssueAnalysis,
     WorstPart,
+    DashboardLoading,
   },
   inject: ['theme'],
   data() {

@@ -1,7 +1,7 @@
 const routes = [
   {
-    path: 'kIndia-ems-dashboard',
-    component: () => import(/* webpackChunkName: "kIndia-ems-dashboard" */ './views/Index.vue'),
+    path: 'ems-dashboard',
+    component: () => import(/* webpackChunkName: "ems-dashboard" */ './views/Index.vue'),
     meta: {
       permissionRequired: false,
     },
@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'emsDashboard',
-        component: () => import(/* webpackChunkName: "kIndia-ems-dashboard" */ './views/KIndiaemsDashboard.vue'),
+        component: () => import(/* webpackChunkName: "ems-dashboard" */ './views/emsDashboard.vue'),
       },
     ],
   },

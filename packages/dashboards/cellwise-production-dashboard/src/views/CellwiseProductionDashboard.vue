@@ -9,7 +9,10 @@
       </span>
     </portal>
 
+    <DashboardLoading v-if="loading" />
+
     <v-container
+      v-else
       fluid
       class="pa-0"
       v-resize="onResize"
@@ -91,6 +94,7 @@ import OEEShiftwise from '../components/widgets/OEEShiftwise.vue';
 import OEEDaywise from '../components/widgets/OEEDaywise.vue';
 import OEEMonthwise from '../components/widgets/OEEMonthwise.vue';
 import ProductionStatus from '../components/widgets/ProductionStatus.vue';
+import DashboardLoading from '../components/DashboardLoading.vue';
 
 export default {
   name: 'cellwiseProductionDashboard',
@@ -100,6 +104,7 @@ export default {
     OEEShiftwise,
     OEEDaywise,
     OEEMonthwise,
+    DashboardLoading,
   },
   data() {
     return {

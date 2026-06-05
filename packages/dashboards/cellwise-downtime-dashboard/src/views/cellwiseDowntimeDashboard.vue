@@ -12,7 +12,10 @@
       </span>
     </portal>
 
+    <DashboardLoading v-if="loading || !initialized || !activeSite" />
+
     <v-container
+      v-else
       fluid
       class="pa-0"
       v-resize="onResize"
@@ -122,6 +125,7 @@ import MachineDowntimeMonth from '../components/widgets/MachineDowntimeMonth.vue
 import MachineDowntimeToday from '../components/widgets/MachineDowntimeToday.vue';
 import MachineDowntimeYesterday from '../components/widgets/MachineDowntimeYesterday.vue';
 import MachineDowntimeWeek from '../components/widgets/MachineDowntimeWeek.vue';
+import DashboardLoading from '../components/DashboardLoading.vue';
 
 export default {
   name: 'cellwiseDowntimeDashboard',
@@ -133,6 +137,7 @@ export default {
     MachineDowntimeToday,
     MachineDowntimeWeek,
     MachineDowntimeYesterday,
+    DashboardLoading,
   },
   inject: ['theme'],
   data() {

@@ -1,6 +1,12 @@
 {
-  "text": "Hello",
   "dashboards": {
-    "emsDashboard": "KIndia EMS Dashboard"
+    "emsDashboard": "EMS Dashboard",
+    "loading": "Loading",
+    "loadingLayout": "Loading Layout...",
+    "configure": "Configure",
+    "selectView": "Select View",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

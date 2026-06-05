@@ -1,6 +1,6 @@
 <template>
   <div style="height: 100%; display: flex; flex-direction: column;">
-    <portal to="dashboard-title">EMS Dashboard</portal>
+    <portal to="dashboard-title">{{ $t('dashboards.emsDashboard') }}</portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">{{ now }} | {{ currentShift }}</span>
     </portal>
@@ -11,10 +11,7 @@
       opacity="0.9"
       :color="$vuetify.theme.dark ? '#000000' : '#FFFFFF'"
     >
-      <div class="text-center">
-        <v-progress-circular size="72" indeterminate color="primary" class="mb-4" />
-        <div class="display-1">Loading</div>
-      </div>
+      <DashboardLoading />
     </v-overlay>
 
     <v-container
@@ -34,7 +31,7 @@
             class="d-flex align-center justify-center h-full w-full"
             :class="$vuetify.theme.dark ? 'white--text' : 'black--text'"
           >
-            <h2>Loading Configuration Layout...</h2>
+            <h2>{{ $t('dashboards.loadingLayout') }}</h2>
           </div>
 
           <div
@@ -230,9 +227,13 @@ import configData from '../ems-layout.json';
 import meterImg from '../assets/icons/meter.png';
 import mainMeterImg from '../assets/icons/main-meter.png';
 import dgImg from '../assets/icons/dg.png';
+import DashboardLoading from '../components/widgets/DashboardLoading.vue';
 
 export default {
-  name: 'kindiaEmsDashboard',
+  name: 'EMSDashboard',
+  components: {
+    DashboardLoading,
+  },
   data() {
     return {
       window: 0,
@@ -243,6 +244,8 @@ export default {
       ratio: 1920 / 1080,
       currentimeinterval: null,
       slideinterval: null,
+      isInitializing: false,
+      isSyncingBusinessTime: false,
       iconMap: {
         'meter.png': meterImg,
         'main-meter.png': mainMeterImg,
@@ -257,8 +260,8 @@ export default {
       'meters',
       'config',
       'selectedView',
+      'currentDate',
       'currentShift',
-      'selectedTheme',
       'themes',
       'views',
       'theme', // The object used by Theme.vue
@@ -331,6 +334,7 @@ export default {
       },
     },
     async selectedView(val, oldVal) {
+      if (this.isInitializing) return;
       if (val && oldVal && val !== oldVal) {
         this.setLoading(true);
         try {
@@ -341,15 +345,14 @@ export default {
       }
     },
     async activeSite(newVal, oldVal) {
+      if (this.isInitializing) return;
       if (newVal && newVal !== oldVal) {
         this.setSiteId(newVal);
-        if (this.meters.length === 0) {
-          this.setLoading(true);
-          try {
-            await this.getMeters();
-          } finally {
-            this.setLoading(false);
-          }
+        this.setLoading(true);
+        try {
+          await this.getMeters();
+        } finally {
+          this.setLoading(false);
         }
       }
     },
@@ -358,6 +361,7 @@ export default {
     },
   },
   async created() {
+    this.isInitializing = true;
     this.setLoading(true);
     try {
       await this.getMe();
@@ -365,7 +369,7 @@ export default {
       this.setConfig(configData);
 
       await this.getShifts();
-      await this.getBusinessTime();
+      await this.syncBusinessTime();
 
       if (this.activeSite && this.meters.length === 0) {
         await this.getMeters();
@@ -373,6 +377,7 @@ export default {
     } catch (error) {
       console.error('[Dashboard] Error during initialization:', error);
     } finally {
+      this.isInitializing = false;
       this.setLoading(false);
     }
   },
@@ -384,9 +389,10 @@ export default {
     this.setTime();
 
     this.currentimeinterval = setInterval(async () => {
-      await this.getBusinessTime();
-      await this.getMeters();
-      this.setTime();
+      const businessDateChanged = await this.syncBusinessTime();
+      if (businessDateChanged && this.activeSite) {
+        await this.getMeters();
+      }
     }, 60000);
 
     this.slideinterval = setInterval(() => {
@@ -418,8 +424,22 @@ export default {
       'getMeters',
       'getBusinessTime',
       'getShifts',
-      'getFileData',
     ]),
+
+    async syncBusinessTime() {
+      if (this.isSyncingBusinessTime) return false;
+
+      this.isSyncingBusinessTime = true;
+      const previousBusinessDate = this.currentDate;
+
+      try {
+        await this.getBusinessTime();
+        return Boolean(this.currentDate && this.currentDate !== previousBusinessDate);
+      } finally {
+        this.setTime();
+        this.isSyncingBusinessTime = false;
+      }
+    },
 
     applyThemeColors(isDark) {
       if (!this.theme || !this.theme.themes) return;

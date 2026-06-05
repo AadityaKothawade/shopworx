@@ -28,11 +28,7 @@ export default {
     ...mapState('cellwiseDowntimeDashboard', ['machines']),
 
     cells() {
-      // 1. Diagnostic Log: What is the store actually giving us?
-      // console.log('[CellWiseFilter] 1. Machines from Vuex:', this.machines);
-
       if (!this.machines || !Array.isArray(this.machines) || this.machines.length === 0) {
-        // console.warn('[CellWiseFilter] ERROR: No machines found in the Vuex store!');
         return [];
       }
 
@@ -41,11 +37,7 @@ export default {
         .map((m) => m.machinecell)
         .filter((c) => c && c.trim() !== '');
 
-      // 3. Diagnostic Log: Did we find any cells?
-      // console.log('[CellWiseFilter] 2. Raw extracted cells:', allCells);
-
       const uniqueCells = [...new Set(allCells)].sort();
-      // console.log('[CellWiseFilter] 3. Final Unique Cells for dropdown:', uniqueCells);
 
       return uniqueCells;
     },

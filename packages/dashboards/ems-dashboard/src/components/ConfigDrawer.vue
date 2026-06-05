@@ -8,7 +8,7 @@
   >
     <v-toolbar flat>
       <v-toolbar-title>
-        Configure
+        {{ labels.configure }}
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn icon @click="toggleConfigDrawer">
@@ -20,12 +20,12 @@
         <v-card-text>
           <theme />
           <v-select
-            v-model="view"
-            :items="views"
-            label="Select View"
-            outlined
-            dense
-            class="mt-4"
+          v-model="view"
+          :items="views"
+          :label="labels.selectView"
+          outlined
+          dense
+          class="mt-4"
           ></v-select>
         </v-card-text>
       </v-card>
@@ -36,6 +36,7 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './Theme.vue';
+import locale from '../locales/en.json';
 
 export default {
   name: 'ConfigDrawer',
@@ -46,6 +47,9 @@ export default {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
     ...mapGetters('helper', ['isTV']),
     ...mapState('emsDashboard', ['selectedView', 'views']),
+    labels() {
+      return locale.dashboards;
+    },
     drawerInput: {
       get() { return this.configDrawer; },
       set(val) { this.setConfigDrawer(val); },
@@ -55,12 +59,12 @@ export default {
       set(val) { this.setSelectedView(val); },
     },
   },
-  mounted() {
-    this.$nextTick(() => this.setConfigDrawer(false));
-  },
   methods: {
     ...mapMutations('helper', ['setConfigDrawer', 'toggleConfigDrawer']),
     ...mapMutations('emsDashboard', ['setSelectedView']),
+  },
+  mounted() {
+    this.$nextTick(() => this.setConfigDrawer(false));
   },
 };
 </script>
