@@ -1,6 +1,43 @@
 {
   "name": "shopworx",
   "private": true,
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=18 <19"
+  },
+  "workspaces": [
+    "packages/assets",
+    "packages/dashboard-viewer",
+    "packages/dashboards/*",
+    "packages/infinity",
+    "packages/infinity-modules/*",
+    "packages/maintenance-app",
+    "packages/oas",
+    "packages/oas-modules/*",
+    "packages/origin",
+    "packages/origin-idap",
+    "packages/origin-modules/*",
+    "packages/services",
+    "packages/ui-components"
+  ],
+  "pnpm": {
+    "overrides": {
+      "@vue/cli-plugin-babel": "4.5.19",
+      "@vue/cli-plugin-eslint": "4.5.19",
+      "@vue/cli-plugin-pwa": "4.5.19",
+      "@vue/cli-plugin-router": "4.5.19",
+      "@vue/cli-plugin-vuex": "4.5.19",
+      "@vue/cli-service": "4.5.19",
+      "@vue/eslint-config-airbnb": "5.3.0",
+      "babel-eslint": "10.1.0",
+      "eslint": "7.32.0",
+      "eslint-loader": "2.2.1",
+      "eslint-plugin-vue": "7.20.0",
+      "vue": "2.7.16",
+      "vue-template-compiler": "2.7.16",
+      "human-id": "4.1.1"
+    }
+  },
   "config": {
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"
@@ -12,33 +49,37 @@
     }
   },
   "scripts": {
-    "bootstrap:oas": "lerna bootstrap --scope @shopworx/oas --include-dependencies",
-    "serve:oas": "lerna exec --scope @shopworx/oas -- npm run serve",
-    "build:oas": "lerna exec --scope @shopworx/oas -- npm run build",
-    "bootstrap:origin": "lerna bootstrap --scope @shopworx/origin --include-dependencies",
-    "serve:origin": "lerna exec --scope @shopworx/origin -- npm run serve",
-    "build:origin": "lerna exec --scope @shopworx/origin -- npm run build",
-    "bootstrap:origin-idap": "lerna bootstrap --scope @shopworx/origin-idap --include-dependencies",
-    "serve:origin-idap": "lerna exec --scope @shopworx/origin-idap -- npm run serve",
-    "build:origin-idap": "lerna exec --scope @shopworx/origin-idap -- npm run build",
-    "bootstrap:infinity": "lerna bootstrap --scope @shopworx/infinity --include-dependencies",
-    "serve:infinity": "lerna exec --scope @shopworx/infinity -- npm run serve",
-    "build:infinity": "lerna exec --scope @shopworx/infinity -- npm run build",
-    "bootstrap:maintenance-app": "lerna bootstrap --scope @shopworx/maintenance-app --include-dependencies",
-    "serve:maintenance-app": "lerna exec --scope @shopworx/maintenance-app -- npm run serve",
-    "build:maintenance-app": "lerna exec --scope @shopworx/maintenance-app -- npm run build",
-    "bootstrap:dashboard-viewer": "lerna bootstrap --scope @shopworx/dashboard-viewer --include-dependencies",
-    "serve:dashboard-viewer": "lerna exec --scope @shopworx/dashboard-viewer -- npm run serve",
-    "build:dashboard-viewer": "lerna exec --scope @shopworx/dashboard-viewer -- npm run build",
-    "release": "lerna version --conventional-commits",
-    "release:pre": "lerna version --conventional-prerelease",
-    "postinstall": "lerna bootstrap"
+    "bootstrap": "pnpm install",
+    "bootstrap:oas": "pnpm install --filter @shopworx/oas...",
+    "serve:oas": "pnpm --filter @shopworx/oas run serve",
+    "build:oas": "turbo run build --filter=@shopworx/oas",
+    "bootstrap:origin": "pnpm install --filter @shopworx/origin...",
+    "serve:origin": "pnpm --filter @shopworx/origin run serve",
+    "build:origin": "turbo run build --filter=@shopworx/origin",
+    "bootstrap:origin-idap": "pnpm install --filter @shopworx/origin-idap...",
+    "serve:origin-idap": "pnpm --filter @shopworx/origin-idap run serve",
+    "build:origin-idap": "turbo run build --filter=@shopworx/origin-idap",
+    "bootstrap:infinity": "pnpm install --filter @shopworx/infinity...",
+    "serve:infinity": "pnpm --filter @shopworx/infinity run serve",
+    "build:infinity": "turbo run build --filter=@shopworx/infinity",
+    "bootstrap:maintenance-app": "pnpm install --filter @shopworx/maintenance-app...",
+    "serve:maintenance-app": "pnpm --filter @shopworx/maintenance-app run serve",
+    "build:maintenance-app": "turbo run build --filter=@shopworx/maintenance-app",
+    "bootstrap:dashboard-viewer": "pnpm install --filter @shopworx/dashboard-viewer...",
+    "serve:dashboard-viewer": "pnpm --filter @shopworx/dashboard-viewer run serve",
+    "build:dashboard-viewer": "turbo run build --filter=@shopworx/dashboard-viewer",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "release": "pnpm changeset version",
+    "release:pre": "pnpm changeset pre enter next"
   },
   "devDependencies": {
     "commitizen": "^4.2.4",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^5.0.1",
-    "lerna": "^3.22.1"
+    "@changesets/cli": "2.31.0",
+    "turbo": "^2.5.6"
   },
   "dependencies": {
     "yorkie": "^2.0.0"
