@@ -269,6 +269,45 @@
                 <div class="title mt-4 mb-2">
                   {{ $t('planning.planDetails') }}
                 </div>
+                <v-alert
+                  v-if="showMissedProduction"
+                  outlined
+                  color="warning"
+                  class="mb-4 bg-white"
+                >
+                  <v-row align="center" no-gutters>
+                    <v-col class="grow">
+                      <div class="d-flex align-center font-weight-bold mb-1">
+                        <v-icon color="warning" small class="mr-2">mdi-exclamation-thick</v-icon>
+                        {{ $t('planning.missedProductionTitle') }}
+                      </div>
+                      <div class="text-body-2 pl-6">
+                        <span class="warning--text">{{ selectedMachine }}</span>
+                        {{ $t('planning.missedProductionShots', { shots: missedShots }) }}
+
+                        <span v-if="plan.activecavity">
+                          {{ $t('planning.missedProductionPieces',
+                           { pieces: missedPieces, cavity: plan.activecavity }) }}
+                        </span>
+                        <span v-else class="grey--text">
+                          <em>{{ $t('planning.missedProductionNoEquipment') }}</em>
+                        </span>
+                      </div>
+                    </v-col>
+                    <v-col class="shrink">
+                      <v-btn
+                        outlined
+                        color="warning"
+                        small
+                        class="text-none"
+                        :disabled="!plan.activecavity"
+                        @click="useNoPlanQuantity"
+                      >
+                        {{ $t('planning.useAsPlanQty') }}
+                      </v-btn>
+                    </v-col>
+                  </v-row>
+                </v-alert>
                 <v-row>
                   <v-col cols="12" sm="4">
                     <validation-provider
@@ -523,6 +562,7 @@ export default {
       suggestedMachine: null,
       suggestedMachines: [],
       showSuggestion: false,
+      missedShots: 0,
     };
   },
   computed: {
@@ -634,10 +674,20 @@ export default {
       }
       return isColor;
     },
+    missedPieces() {
+      if (this.missedShots > 0 && this.plan.activecavity) {
+        return this.missedShots * +this.plan.activecavity;
+      }
+      return 0;
+    },
+    showMissedProduction() {
+      return this.missedShots;
+    },
   },
   created() {
     this.initPlan();
   },
+
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionPlanning', [
@@ -648,6 +698,7 @@ export default {
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
+      'checkUnplannedProduction',
     ]),
     async selectSuggestedMachine(machine) {
       if (machine && machine.machinename) {
@@ -747,6 +798,7 @@ export default {
       this.suggestedMachine = null;
       this.suggestedMachines = [];
       this.showSuggestion = false;
+      this.missedShots = 0;
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
@@ -763,6 +815,12 @@ export default {
       }
     },
     async setPlanParameters() {
+      if (this.selectedMachine) {
+        this.missedShots = await this.checkUnplannedProduction(this.selectedMachine);
+      } else {
+        this.missedShots = 0;
+      }
+
       if ((this.selectedMachine && this.isCnc)
           || (!this.isCnc && this.selectedMachine && this.selectedEquipment)) {
         this.familyParts = [];
@@ -806,6 +864,15 @@ export default {
             this.selectedFamilyParts = [...this.familyParts];
           }
         }
+        // this.missedShots = await this.checkUnplannedProduction(this.plan.machinename);
+      }
+    },
+    useNoPlanQuantity() {
+      if (this.missedPieces > 0) {
+        this.plan.plannedquantity = this.missedPieces;
+        // We must manually call onQuantityChange so it triggers
+        // fetchEstimatedEnd and updates family mold parameters (if any)
+        this.onQuantityChange();
       }
     },
     async fetchEstimatedEnd() {

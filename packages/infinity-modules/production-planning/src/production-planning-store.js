@@ -77,6 +77,7 @@ export default ({
     molds: [],
     shifts: [],
     planningList: [],
+    unplannedShots: [],
     reorderPlanList: [],
     loading: false,
     error: false,
@@ -120,6 +121,7 @@ export default ({
     setLastRefreshedReorder: set('lastRefreshedReorder'),
     setSelectedPlan: set('selectedPlan'),
     setPartWiseEffience: set('partWiseEffience'),
+    setUnplannedShots: set('unplannedShots'),
   },
   actions: {
     getOnboardingState: async ({ commit, dispatch, rootGetters }) => {
@@ -856,6 +858,61 @@ export default ({
 
       }
       return null;
+    },
+    checkUnplannedProduction: async ({ commit, dispatch }, machinename) => {
+      // Reset state to defaults immediately
+      commit('setUnplannedShots', 0);
+      commit('setUnplannedStartTime', null);
+      commit('setUnplannedLastTime', null);
+
+      if (!machinename) return 0;
+
+      try {
+        let statusRecord = null;
+        const records = await dispatch(
+          'element/getRecords',
+          {
+            elementName: 'machinestatus',
+            query: `?query=machinename=="${encodeURIComponent(machinename)}"`,
+          },
+          { root: true }
+        );
+        
+        if (records && records.length > 0) {
+          statusRecord = records[0];
+        }
+
+          // Mock Logic
+        // statusRecord = await new Promise((resolve) => {
+        //   setTimeout(() => {
+        //     const mockDatabase = {
+        //       'HT-28-HT-270': {
+        //         machinename: 'HT-28-HT-270',
+        //         missedproductioncount: 1000,
+        //         missedproductionstarttime: new Date().getTime() - 3600000,
+        //         missedproductionlasttime: new Date().getTime(),
+        //       },
+        //     };
+        //     resolve(mockDatabase[machinename] || null);
+        //   }, 500); 
+        // });
+
+
+        let missedCount = 0;
+        if (statusRecord) {
+          missedCount = statusRecord.missedproductioncount || 0;
+          commit('setUnplannedStartTime', statusRecord.missedproductionstarttime || null);
+          commit('setUnplannedLastTime', statusRecord.missedproductionlasttime || null);
+        }
+
+        commit('setUnplannedShots', missedCount);
+        return missedCount;
+
+      } catch (error) {
+        console.error('Error fetching machinestatus element:', error);
+        commit('setUnplannedShots', 0);
+        return 0;
+      }
     },
   },
   getters: {
