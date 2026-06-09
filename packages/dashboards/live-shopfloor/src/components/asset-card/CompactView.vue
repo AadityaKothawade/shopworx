@@ -135,10 +135,11 @@
               color="#FFB300"
               text-color="black"
               x-small
-              class="font-weight-bold"
+              class="font-weight-bold blink-chip"
+              :title="getMissedTooltip(missedProduction)"
             >
               <v-icon left x-small color="black">mdi-alert-circle-outline</v-icon>
-              {{ missedProduction.count }} missed shots
+              {{ missedProduction.count }} Missed Production
             </v-chip>
           </div>
 
@@ -505,5 +506,13 @@ export default {
        opacity: 0.2;
        /* box-shadow: 0 0 10px #ffff; */
      }
+   }
+   .blink-chip {
+     animation: blink-warning 1.5s infinite;
+   }
+   @keyframes blink-warning {
+     0% { opacity: 1; }
+     50% { opacity: 0.4; } /* Drops the opacity to make it flash */
+     100% { opacity: 1; }
    }
  </style>

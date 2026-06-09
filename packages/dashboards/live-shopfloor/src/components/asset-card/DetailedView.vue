@@ -154,13 +154,15 @@
 
           <div v-if="missedProduction" class="mt-3">
             <v-chip
-              color="#FFB300"
-              text-color="black"
-              class="font-weight-bold mb-2"
-            >
-              <v-icon left small color="black">mdi-alert-circle-outline</v-icon>
-              {{ missedProduction.count }} - Missed Production
-            </v-chip>
+            v-if="missedProduction"
+            color="#FFB300"
+            text-color="black"
+            class="font-weight-bold mb-2 blink-chip"
+            :title="getMissedTooltip(missedProduction)"
+          >
+            <v-icon left color="black">mdi-alert-circle-outline</v-icon>
+            {{ missedProduction.count }} Missed Production
+          </v-chip>
             <div
               v-if="missedProduction.startTime"
               :class="`${color}--text text--lighten-4`"
@@ -549,4 +551,12 @@ export default {
       /* box-shadow: 0 0 10px #ffff; */
     }
   }
+  .blink-chip {
+     animation: blink-warning 1.5s infinite;
+   }
+   @keyframes blink-warning {
+     0% { opacity: 1; }
+     50% { opacity: 0.1; } /* Drops the opacity to make it flash */
+     100% { opacity: 1; }
+   }
 </style>
