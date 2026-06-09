@@ -168,14 +168,14 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        const testMachine = records.find((m) => m.machinename === 'HT-48A-IBM-110');
-        if (testMachine) {
-          testMachine.missedproductioncount = 1500;
-          testMachine.status = 'noPlan';
-          // NEW: Add dummy timestamps (in milliseconds)
-          testMachine.missedproductionstarttime = new Date().getTime() - 7200000;// 2 hours ago
-          testMachine.missedproductionlasttime = new Date().getTime() - 300000; // 5 minutes ago
-        }
+        // const testMachine = records.find((m) => m.machinename === 'HT-48A-IBM-110');
+        // if (testMachine) {
+        //   testMachine.missedproductioncount = 1500;
+        //   testMachine.status = 'noPlan';
+        //   // NEW: Add dummy timestamps (in milliseconds)
+        //   testMachine.missedproductionstarttime = new Date().getTime() - 7200000;// 2 hours ago
+        //   testMachine.missedproductionlasttime = new Date().getTime() - 300000; // 5 minutes ago
+        // }
         commit('setMachineStatus', records);
         return records;
       }
