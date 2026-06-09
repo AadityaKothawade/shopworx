@@ -174,20 +174,22 @@ export default {
       'machineStatus',
     ]),
     totalScreens() {
-      Object.values(this.screens).forEach((screenSection) => {
-        if (Array.isArray(screenSection.machines)) {
-          screenSection.machines.forEach((machine) => {
-            this.machineStatus.forEach((item) => {
-              if (item.machinename === machine.machinename) {
-                if (item.status === 'noPlan') {
-                  // eslint-disable-next-line
-                  machine.machinestatus = 'NOPLAN';
+      if (this.screens && this.machineStatus) {
+        Object.values(this.screens).forEach((screenSection) => {
+          if (Array.isArray(screenSection.machines)) {
+            screenSection.machines.forEach((machine) => {
+              this.machineStatus.forEach((item) => {
+                if (item.machinename === machine.machinename) {
+                  if (item.status === 'noPlan') {
+                    // eslint-disable-next-line
+                    machine.machinestatus = 'NOPLAN';
+                  }
                 }
-              }
+              });
             });
-          });
-        }
-      });
+          }
+        });
+      }
       return this.screens ? Object.keys(this.screens).length : 0;
     },
     logoName() {
