@@ -882,22 +882,6 @@ export default ({
           statusRecord = records[0];
         }
 
-          // Mock Logic
-        // statusRecord = await new Promise((resolve) => {
-        //   setTimeout(() => {
-        //     const mockDatabase = {
-        //       'HT-28-HT-270': {
-        //         machinename: 'HT-28-HT-270',
-        //         missedproductioncount: 1000,
-        //         missedproductionstarttime: new Date().getTime() - 3600000,
-        //         missedproductionlasttime: new Date().getTime(),
-        //       },
-        //     };
-        //     resolve(mockDatabase[machinename] || null);
-        //   }, 500); 
-        // });
-
-
         let missedCount = 0;
         if (statusRecord) {
           missedCount = statusRecord.missedproductioncount || 0;
