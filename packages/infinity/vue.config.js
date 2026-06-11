@@ -3,16 +3,6 @@ process.env.VUE_APP_VERSION = require('./package.json').version;
 module.exports = {
   publicPath: './',
   parallel: false,
-  chainWebpack: (config) => {
-    const eslintRule = config.module.rule('eslint');
-    eslintRule.exclude
-      .add(/packages[\\/]assets[\\/]/)
-      .add(/packages[\\/]dashboard-viewer[\\/]/)
-      .add(/packages[\\/]dashboards[\\/]/)
-      .add(/packages[\\/]infinity-modules[\\/]/)
-      .add(/packages[\\/]services[\\/]/)
-      .add(/packages[\\/]ui-components[\\/]/);
-  },
   devServer: {
     proxy: {
       '/server': {
