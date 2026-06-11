@@ -77,7 +77,7 @@ export default ({
     molds: [],
     shifts: [],
     planningList: [],
-    unplannedShots: [],
+    unplannedShots: 0,
     reorderPlanList: [],
     loading: false,
     error: false,
@@ -862,8 +862,6 @@ export default ({
     checkUnplannedProduction: async ({ commit, dispatch }, machinename) => {
       // Reset state to defaults immediately
       commit('setUnplannedShots', 0);
-      commit('setUnplannedStartTime', null);
-      commit('setUnplannedLastTime', null);
 
       if (!machinename) return 0;
 
@@ -885,8 +883,6 @@ export default ({
         let missedCount = 0;
         if (statusRecord) {
           missedCount = statusRecord.missedproductioncount || 0;
-          commit('setUnplannedStartTime', statusRecord.missedproductionstarttime || null);
-          commit('setUnplannedLastTime', statusRecord.missedproductionlasttime || null);
         }
 
         commit('setUnplannedShots', missedCount);
