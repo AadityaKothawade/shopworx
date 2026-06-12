@@ -186,6 +186,11 @@
     "updateMatrix": "Update Matrix",
     "netWeight": "Net Weight",
     "cycletimeTolerancePlus": "Cycletime Tolerance Plus",
-    "cycletimeToleranceMinus": "Cycletime Tolerance Minus"
+    "cycletimeToleranceMinus": "Cycletime Tolerance Minus",
+    "missedProductionTitle": "Missed production detected",
+    "missedProductionShots": "has {shots} shots waiting without a plan.",
+    "missedProductionPieces": "That is {pieces} pieces at {cavity} active cavity.",
+    "missedProductionNoEquipment": "(Select Equipment to calculate total pieces)",
+    "useAsPlanQty": "Use as plan quantity"
   }
 }

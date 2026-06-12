@@ -124,10 +124,38 @@
       </div>
       <div v-if="machineStat === 'NOPLAN'" class="mx-n2">
         <div
-          :class="`${color}--text text--lighten-4 pt-3`"
+          :class="`${color}--text text--lighten-4 pt-3 pb-2`"
           style="font-size: 1.2rem; border-top: 1px solid #cae9f9"
         >
-          No plan available
+          <div class="d-flex justify-space-between align-center">
+            <span>No plan available</span>
+
+            <v-chip
+              v-if="missedProduction"
+              color="#FFB300"
+              text-color="black"
+              x-small
+              class="font-weight-bold blink-chip"
+              :title="getMissedTooltip(missedProduction)"
+            >
+              <v-icon left x-small color="black">mdi-alert-circle-outline</v-icon>
+              {{ missedProduction.count }} Missed Production
+            </v-chip>
+          </div>
+
+          <div
+            v-if="missedProduction"
+            class="d-flex justify-space-between mt-1 font-weight-regular"
+            style="font-size: 0.80rem;"
+          >
+            <span v-if="missedProduction.startTime">
+              Start: {{ getDistance(missedProduction.startTime) }}
+            </span>
+            <span v-if="missedProduction.endTime">
+              Last: {{ getDistance(missedProduction.endTime) }}
+            </span>
+          </div>
+
         </div>
       </div>
       <div class="white--text mx-n2 mt-2">
@@ -305,6 +333,21 @@ export default {
       }
       return machinestat;
     },
+    missedProduction() {
+      if (this.machine && this.machineStatus && this.machineStatus.length) {
+        const { machinename } = this.machine;
+        const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
+
+        if (findMachine && findMachine.missedproductioncount > 0) {
+          return {
+            count: findMachine.missedproductioncount,
+            startTime: findMachine.missedproductionstarttime || null,
+            endTime: findMachine.missedproductionlasttime || null,
+          };
+        }
+      }
+      return null;
+    },
     backgroundShade() {
       const { isDark } = this.theme;
       if (isDark) {
@@ -389,6 +432,19 @@ export default {
         this.card += 1;
       }
     },
+    getMissedTooltip(missed) {
+      if (!missed) return 'Missed production';
+      let tooltip = `${missed.count} missed shots`;
+
+      if (missed.startTime) {
+        tooltip += `\nStarted: ${this.getDistance(missed.startTime)}`;
+      }
+      if (missed.endTime) {
+        tooltip += `\nLast recorded: ${this.getDistance(missed.endTime)}`;
+      }
+
+      return tooltip;
+    },
     getSelectedFields() {
       try {
         let allQueryFields;
@@ -450,5 +506,13 @@ export default {
        opacity: 0.2;
        /* box-shadow: 0 0 10px #ffff; */
      }
+   }
+   .blink-chip {
+     animation: blink-warning 1.5s infinite;
+   }
+   @keyframes blink-warning {
+     0% { opacity: 1; }
+     50% { opacity: 0.4; } /* Drops the opacity to make it flash */
+     100% { opacity: 1; }
    }
  </style>

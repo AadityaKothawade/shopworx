@@ -42,6 +42,27 @@ const computeMachineStats = (machine) => {
   };
 };
 
+const withMachineStatus = (machines, machineStatus) => {
+  if (!machineStatus || !machineStatus.length) {
+    return machines;
+  }
+  const statusByMachine = new Map(machineStatus.map((status) => [status.machinename, status]));
+
+  return machines.map((machine) => {
+    const status = statusByMachine.get(machine.machinename);
+    if (!status) {
+      return machine;
+    }
+    return {
+      ...machine,
+      missedproductioncount: status.missedproductioncount,
+      missedproductionstarttime: status.missedproductionstarttime,
+      missedproductionlasttime: status.missedproductionlasttime,
+      machinestatus: status.status === 'noPlan' ? 'NOPLAN' : machine.machinestatus,
+    };
+  });
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -329,17 +350,21 @@ export default ({
     },
   },
   getters: {
-    filteredMachines: ({ machines }, _, __, rootGetters) => rootGetters['webApp/filteredRecords'](machines),
+    machinesWithStatus: ({ machines, machineStatus }) => withMachineStatus(machines, machineStatus),
 
-    totalMachines: ({ machines }) => machines.length,
+    filteredMachines: (_, { machinesWithStatus }, __, rootGetters) => (
+      rootGetters['webApp/filteredRecords'](machinesWithStatus)
+    ),
 
-    operatingMachines: ({ machines }) => machines
+    totalMachines: (_, { machinesWithStatus }) => machinesWithStatus.length,
+
+    operatingMachines: (_, { machinesWithStatus }) => machinesWithStatus
       .filter((m) => m.machinestatus === 'UP').length,
 
-    stoppedMachines: ({ machines }) => machines
+    stoppedMachines: (_, { machinesWithStatus }) => machinesWithStatus
       .filter((m) => m.machinestatus === 'DOWN').length,
 
-    idleMachines: ({ machines }) => machines
+    idleMachines: (_, { machinesWithStatus }) => machinesWithStatus
       .filter((m) => m.machinestatus === 'NOPLAN').length,
 
     shiftStartTime: ({ shifts, currentShift, currentDate }) => {
