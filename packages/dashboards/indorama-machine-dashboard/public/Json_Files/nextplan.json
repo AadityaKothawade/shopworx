@@ -1,0 +1,10 @@
+{
+	"reportData": [
+		{
+            "machinename" : "IMH-01",
+            "nextproduct": "XYZ",
+            "planquantity": 255
+        }
+	]
+}
+

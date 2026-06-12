@@ -1,0 +1,39 @@
+{
+	"reportData": [
+		{
+			"rejreason": "Scrap 1",
+            "rejectionqty": 55,
+            "rejectionpercentage" : 35
+        },
+		{
+			"rejreason": "Scrap 2",
+			"rejectionqty": 20,
+            "rejectionpercentage" : 65
+        },
+		{
+			"rejreason": "Scrap 2",
+			"rejectionqty": 64,
+            "rejectionpercentage" : 55
+        },
+		{
+			"rejreason": "Scrap 3",
+			"rejectionqty": 27,
+            "rejectionpercentage" : 90
+        },
+		{
+			"rejreason": "Scrap 4",
+			"rejectionqty": 48,
+            "rejectionpercentage" : 85
+        },
+		{
+			"rejreason": "Scrap 5",
+			"rejectionqty":70,
+            "rejectionpercentage" : 90
+        },
+        {
+			"rejreason": "Scrap 6",
+			"rejectionqty":80,
+            "rejectionpercentage" : 100
+        }
+	]
+}

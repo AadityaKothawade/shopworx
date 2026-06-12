@@ -1,0 +1,210 @@
+<template>
+  <div ref="container" style="width:100%;height:100%;">
+    <highcharts :options="options" ref="bar"></highcharts>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'ParetoChart',
+  data() {
+    return {
+      chart: null,
+      resizeObserver: null,
+      options: {
+        chart: {
+          type: 'column',
+          height: null,
+          backgroundColor: '#0F2236',
+          plotBorderWidth: 0,
+        },
+        title: {
+          text: null,
+        },
+        subtitle: {
+          text: null,
+        },
+        xAxis: [{
+          crosshair: true,
+          labels: {
+            style: {
+              color: 'white',
+              textOverflow: 'none',
+              fontSize: '8px',
+            },
+          },
+          categories: [],
+        }],
+        yAxis: [{
+          title: {
+            text: null,
+          },
+          min: 0,
+          max: 100,
+          opposite: true,
+        },
+        {
+          title: {
+            margin: 2,
+            text: '',
+            style: {
+              color: '#64FE00',
+              fontSize: '12px',
+            },
+          },
+          min: 0,
+        }],
+        tooltip: {
+          backgroundColor: '#283B52 ',
+          headerFormat: '<span style="font-size:10px; color:white;">{point.key}</span><table>',
+          pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
+            + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
+          footerFormat: '</table>',
+          shared: true,
+          useHTML: true,
+        },
+        plotOptions: {
+          column: {
+            pointPadding: 0,
+            pointWidth: 15,
+            borderWidth: 0,
+          },
+        },
+        series: [{
+          yAxis: 1,
+          showInLegend: false,
+          dataLabels: {
+            enabled: true,
+            crop: false,
+          },
+          type: 'column',
+          name: '',
+          color: '#64FE00',
+          data: [],
+        },
+        {
+          showInLegend: false,
+          dataLabels: {
+            enabled: true,
+            crop: false,
+          },
+          type: 'spline',
+          name: '',
+          color: '#7C51DC',
+          data: [],
+        }],
+      },
+    };
+  },
+  props: {
+    categoriesVal: {
+      type: Array,
+      required: true,
+    },
+    firstSeriesData: {
+      type: Array,
+      required: true,
+    },
+    secondSeriesData: {
+      type: Array,
+      required: true,
+    },
+    tooltip: {
+      type: Object,
+      required: true,
+    },
+    chartHeight: {
+      type: Number,
+      required: false,
+      default: 100,
+    },
+  },
+  mounted() {
+    this.chart = this.$refs.bar.chart;
+    this.setupResizeObserver();
+    this.createChart();
+  },
+  beforeDestroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+  },
+  watch: {
+    categoriesVal(val) {
+      this.updateCategories(this.chart, val);
+    },
+    firstSeriesData(val) {
+      this.updateSeriesone(this.chart, val);
+    },
+    secondSeriesData(val) {
+      this.updateSeriesTwo(this.chart, val);
+    },
+    tooltip(val) {
+      this.updatedTooptip(this.chart, val);
+    },
+    chartHeight(val) {
+      if (this.chart) {
+        this.chart.setSize(null, val, false);
+      }
+    },
+  },
+  methods: {
+    setupResizeObserver() {
+      const { container } = this.$refs;
+      if (!container) return;
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.chart) {
+          this.chart.reflow();
+        }
+      });
+      this.resizeObserver.observe(container);
+    },
+    createChart() {
+      if (this.chart && this.chartHeight) {
+        this.chart.setSize(null, this.chartHeight, false);
+      }
+      this.updateCategories(this.chart, this.value);
+      this.updateSeriesone(this.chart, this.value);
+      this.updateSeriesTwo(this.chart, this.value);
+      this.updatedTooptip(this.chart, this.value);
+    },
+    updateCategories(chart, val) {
+      const [axis] = chart.xAxis;
+      axis.setCategories(val);
+    },
+    updateSeriesone(chart, val) {
+      const [series] = chart.series;
+      series.setData(val);
+    },
+    updateSeriesTwo(chart, val) {
+      const [, series] = chart.series;
+      series.setData(val);
+    },
+    updatedTooptip(chart, val) {
+      const firstyAxisLable = val ? val.firstyAxisLable : '';
+      const secondyAxisLable = val ? val.secondyAxisLable : '';
+      const firsttooltip = val ? val.firsttooltip : '';
+      const secondtooltip = val ? val.secondtooltip : '';
+      const [, secondaryAxis] = chart.yAxis;
+      const [primarySeries, secondarySeries] = chart.series;
+      secondaryAxis.update({
+        title: {
+          text: secondyAxisLable,
+        },
+      }, false);
+      chart.yAxis[0].update({
+        title: {
+          text: firstyAxisLable,
+        },
+      }, false);
+      primarySeries.update({
+        name: `<span style="font-size:15px;color:#64FE00;">${firsttooltip}</span>`,
+      }, false);
+      secondarySeries.update({
+        name: `<span style="font-size:15px;color:#7C51DC;">${secondtooltip}</span>`,
+      }, false);
+      chart.redraw();
+    },
+  },
+};
+</script>

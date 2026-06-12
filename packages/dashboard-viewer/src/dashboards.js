@@ -30,12 +30,19 @@ import LineDashboard from '../../dashboards/line-dashboard';
 import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashboard';
 import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
 import cellwiseProductionDashboard from '../../dashboards/cellwise-production-dashboard';
+import IndoramaMachineDashboard from '../../dashboards/indorama-machine-dashboard';
 
 import store from './store';
 import router from './router';
 import i18n from './i18n';
 
 Vue.use(LiveShopfloor, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(IndoramaMachineDashboard, {
   router,
   store,
   i18n,

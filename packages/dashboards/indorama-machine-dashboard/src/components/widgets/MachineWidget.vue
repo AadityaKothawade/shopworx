@@ -1,0 +1,178 @@
+<template>
+  <v-card
+    v-if="machineDetails"
+    flat
+    class="accent white--text machine-widget-card"
+    style="height:100%;border-radius:10px;"
+  >
+    <v-card-title :class="cardTitleClass" class="mw-title">
+      <span class="mw-title-name">{{ widgetData.widgetName }}</span>
+      <span class="mw-title-status">{{ machineStatus }}</span>
+    </v-card-title>
+
+    <v-card-text class="mw-body">
+      <div class="mw-metrics">
+        <div
+          v-for="(secondary, i) in secondaries"
+          :key="i"
+          class="mw-metric-item"
+        >
+          <div class="mw-metric-label">{{ secondary.label || '' }}</div>
+          <div class="mw-metric-value">
+            {{ `${machineDetails[secondary.name] || secondary.default}%` }}
+          </div>
+        </div>
+      </div>
+
+      <div class="mw-gauge">
+        <div v-if="tertiary" class="mw-gauge-label">{{ tertiary.label }}</div>
+        <gauge-chart
+          v-if="tertiary"
+          :actual="machineDetails[tertiary.name] || tertiary.default"
+        />
+      </div>
+    </v-card-text>
+  </v-card>
+</template>
+
+<script>
+import { mapState } from 'vuex';
+import GaugeChart from '../charts/GaugeChart.vue';
+
+export default {
+  name: 'MachineWidget',
+  components: { GaugeChart },
+  props: { widgetData: { type: Object, required: true } },
+  computed: {
+    ...mapState('indoramaMachineDashboard/dashboard', ['label', 'summaryData']),
+    machineDetails() { return this.summaryData; },
+    status() {
+      const s = this.machineDetails?.machinestatus;
+      if (s === 'UP') return { color: 'success' };
+      if (s === 'DOWN') return { color: 'error' };
+      if (s === 'NO PLAN') return { color: 'info' };
+      if (s === 'Mould Change') return { color: 'warning' };
+      return { color: 'primary' };
+    },
+    machineStatus() {
+      return this.machineDetails
+        ? this.machineDetails[this.widgetData.colsToDisplay.up.machinestatus]
+        : '';
+    },
+    secondaries() {
+      const labels = this.label?.MACHINEOEE?.secondary || [];
+      return (this.widgetData?.colsToDisplay?.up?.secondary || []).map((item, index) => ({
+        ...item,
+        label: labels[index] || item.name,
+      }));
+    },
+    tertiary() {
+      const { tertiary } = this.widgetData?.colsToDisplay?.up || {};
+      return tertiary
+        ? { ...tertiary, label: this.label?.MACHINEOEE?.oee || 'OEE' }
+        : null;
+    },
+    cardTitleClass() {
+      return `${this.status.color} font-weight-bold mw-title`;
+    },
+  },
+};
+</script>
+
+<style>
+/* ── Machine Widget ── */
+.machine-widget-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.machine-widget-card .mw-title {
+  flex: 0 0 auto;
+  padding: 6px 12px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px !important;
+  min-height: 40px;
+}
+
+.mw-title-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.mw-title-status {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.machine-widget-card .mw-body {
+  flex: 1 1 0;
+  padding: 10px 14px !important;
+  display: flex !important;
+  align-items: center;
+  overflow: hidden;
+  min-height: 0;
+  gap: 12px;
+}
+
+/* Left: stacked metrics */
+.mw-metrics {
+  flex: 0 0 48%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.mw-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mw-metric-label {
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mw-metric-value {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Right: gauge */
+.mw-gauge {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  gap: 4px;
+}
+
+.mw-gauge-label {
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-align: center;
+}
+</style>

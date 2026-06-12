@@ -1,0 +1,205 @@
+<template>
+  <div ref="container" style="width:100%;height:100%;">
+    <highcharts :options="options" ref="bar"></highcharts>
+  </div>
+</template>
+<script>
+export default {
+  name: 'BarChart',
+  data() {
+    return {
+      chart: null,
+      resizeObserver: null,
+      options: {
+        chart: {
+          type: 'column',
+          height: null,
+          backgroundColor: '#0F2236',
+          plotBorderWidth: 0,
+        },
+        title: {
+          text: null,
+        },
+        subtitle: {
+          text: null,
+        },
+        xAxis: {
+          categories: [],
+          crosshair: true,
+          labels: {
+            style: {
+              color: 'white',
+              width: '16px',
+              fontSize: '8px',
+            },
+          },
+        },
+        yAxis: {
+          min: 0,
+          gridLineColor: '#6D7885',
+          gridLineWidth: 0.5,
+          title: {
+            text: '',
+            style: {
+              color: '#64FE00',
+            },
+          },
+          labels: {
+            style: {
+              color: 'white',
+            },
+          },
+        },
+        tooltip: {
+          backgroundColor: '#283B52 ',
+          headerFormat: '<span style="font-size:10px; color:white;">{point.key}</span><table>',
+          pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
+                + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
+          footerFormat: '</table>',
+          shared: true,
+          useHTML: true,
+        },
+        plotOptions: {
+          column: {
+            pointPadding: 0,
+            pointWidth: 15,
+            borderWidth: 0,
+          },
+        },
+        series: [{
+          showInLegend: false,
+          dataLabels: {
+            enabled: true,
+            rotation: 270,
+            y: -15,
+            style: {
+              fontSize: '10px',
+            },
+          },
+          type: 'column',
+          name: '',
+          color: '#64FE00',
+          data: [],
+        }, {
+          showInLegend: false,
+          dataLabels: {
+            enabled: true,
+            rotation: 270,
+            y: -15,
+            style: {
+              fontSize: '10px',
+            },
+          },
+          type: 'column',
+          name: '',
+          color: '#FF6900',
+          data: [],
+
+        }],
+      },
+    };
+  },
+  props: {
+    categoriesVal: {
+      type: Array,
+      required: true,
+    },
+    firstSeriesData: {
+      type: Array,
+      required: true,
+    },
+    secondSeriesData: {
+      type: Array,
+      required: true,
+    },
+    tooltip: {
+      type: Object,
+      required: true,
+    },
+    chartHeight: {
+      type: Number,
+      required: false,
+      default: 100,
+    },
+  },
+  mounted() {
+    this.chart = this.$refs.bar.chart;
+    this.setupResizeObserver();
+    this.createChart();
+  },
+  beforeDestroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+  },
+  watch: {
+    categoriesVal(val) {
+      this.updateCategories(this.chart, val);
+    },
+    firstSeriesData(val) {
+      this.updateSeriesone(this.chart, val);
+    },
+    secondSeriesData(val) {
+      this.updateSeriesTwo(this.chart, val);
+    },
+    tooltip(val) {
+      this.updatedTooptip(this.chart, val);
+    },
+    chartHeight(val) {
+      if (this.chart) {
+        this.chart.setSize(null, val, false);
+      }
+    },
+  },
+  methods: {
+    setupResizeObserver() {
+      const { container } = this.$refs;
+      if (!container) return;
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.chart) {
+          this.chart.reflow();
+        }
+      });
+      this.resizeObserver.observe(container);
+    },
+    createChart() {
+      if (this.chart && this.chartHeight) {
+        this.chart.setSize(null, this.chartHeight, false);
+      }
+      this.updateCategories(this.chart, this.value);
+      this.updateSeriesone(this.chart, this.value);
+      this.updateSeriesTwo(this.chart, this.value);
+      this.updatedTooptip(this.chart, this.value);
+    },
+    updateCategories(chart, val) {
+      const [axis] = chart.xAxis;
+      axis.setCategories(val);
+    },
+    updateSeriesone(chart, val) {
+      const [series] = chart.series;
+      series.setData(val);
+    },
+    updateSeriesTwo(chart, val) {
+      const [, series] = chart.series;
+      series.setData(val);
+    },
+    updatedTooptip(chart, val) {
+      const { yAxis = '', firsttooltip = '', secondtooltip = '' } = val || {};
+      const [axis] = chart.yAxis;
+      const [seriesOne, seriesTwo] = chart.series;
+      axis.update({
+        title: {
+          text: yAxis,
+        },
+      }, false);
+      seriesOne.update({
+        name: `<span style="font-size:15px;color:#64FE00;">${firsttooltip}</span>`,
+      }, false);
+      seriesTwo.update({
+        name: `<span style="font-size:15px;color:#FF6900;">${secondtooltip}</span>`,
+      }, false);
+      chart.redraw();
+    },
+  },
+};
+</script>
