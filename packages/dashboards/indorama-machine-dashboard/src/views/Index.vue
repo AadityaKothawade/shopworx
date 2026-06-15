@@ -8,15 +8,22 @@
       indeterminate
       style="position: absolute; top: 50%; left: 50%; z-index: 1"
     >Loading...</v-progress-circular>
-    <router-view v-else />
+    <template v-else>
+      <config-drawer />
+      <router-view />
+    </template>
   </div>
 </template>
 
 <script>
 import { mapActions, mapMutations, mapState } from 'vuex';
+import ConfigDrawer from '../components/ConfigDrawer.vue';
 
 export default {
   name: 'Index',
+  components: {
+    ConfigDrawer,
+  },
   computed: {
     ...mapState('indoramaMachineDashboard/dashboard', ['loading', 'config']),
     ...mapState('user', {
@@ -25,7 +32,7 @@ export default {
     }),
   },
   async created() {
-    this.setShowHeaderButtons(false);
+    this.setShowHeaderButtons(true);
     this.setShowHomeButton(true);
     await this.GET_CONFIG();
     const dashboardConfig = this.config?.dashboard || {};

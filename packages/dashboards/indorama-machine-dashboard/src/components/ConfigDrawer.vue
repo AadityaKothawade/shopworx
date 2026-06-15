@@ -11,6 +11,13 @@
         Configure
       </v-toolbar-title>
       <v-spacer></v-spacer>
+      <v-btn
+        icon
+        class="mr-1"
+        @click="previewDashboard"
+      >
+        <v-icon>mdi-television</v-icon>
+      </v-btn>
       <v-btn icon @click="toggleConfigDrawer">
         <v-icon>mdi-close</v-icon>
       </v-btn>
@@ -19,15 +26,7 @@
       <v-card flat class="transparent">
         <v-card-text>
           <theme />
-          <view-type class="mt-4" />
-          <v-divider class="mt-4" />
-          <availability-filter />
-          <performance-filter />
-          <quality-filter />
-          <oee-filter />
-          <status-filter />
-          <custom-fields />
-          <CellWiseFilter />
+          <selection-widget class="mt-4" />
         </v-card-text>
       </v-card>
     </perfect-scrollbar>
@@ -37,27 +36,13 @@
 <script>
 import { mapState, mapMutations, mapGetters } from 'vuex';
 import Theme from './config/Theme.vue';
-import ViewType from './config/ViewType.vue';
-import AvailabilityFilter from './config/filters/AvailabilityFilter.vue';
-import PerformanceFilter from './config/filters/PerformanceFilter.vue';
-import QualityFilter from './config/filters/QualityFilter.vue';
-import OeeFilter from './config/filters/OeeFilter.vue';
-import StatusFilter from './config/filters/StatusFilter.vue';
-import CustomFields from './config/CustomFields.vue';
-import CellWiseFilter from './config/filters/CellWiseFilter.vue';
+import SelectionWidget from './widgets/SelectionWidget.vue';
 
 export default {
   name: 'ConfigDrawer',
   components: {
     Theme,
-    ViewType,
-    AvailabilityFilter,
-    PerformanceFilter,
-    QualityFilter,
-    OeeFilter,
-    StatusFilter,
-    CustomFields,
-    CellWiseFilter,
+    SelectionWidget,
   },
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
@@ -80,7 +65,42 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('helper', ['setConfigDrawer', 'toggleConfigDrawer']),
+    ...mapMutations('helper', [
+      'setConfigDrawer',
+      'toggleConfigDrawer',
+      'setIsFullscreen',
+    ]),
+    previewDashboard() {
+      const doc = window.document;
+      const docEl = doc.querySelector('#indorama-machine-dashboard');
+      if (!docEl) return;
+
+      docEl.onfullscreenchange = (event) => {
+        const e = event.target;
+        this.setIsFullscreen(document.fullscreenElement === e);
+      };
+
+      const requestFullScreen = docEl.requestFullscreen
+        || docEl.mozRequestFullScreen
+        || docEl.webkitRequestFullScreen
+        || docEl.msRequestFullscreen;
+      const cancelFullScreen = doc.exitFullscreen
+        || doc.mozCancelFullScreen
+        || doc.webkitExitFullscreen
+        || doc.msExitFullscreen;
+
+      if (!doc.fullscreenElement
+        && !doc.mozFullScreenElement
+        && !doc.webkitFullscreenElement
+        && !doc.msFullscreenElement) {
+        requestFullScreen.call(docEl);
+        this.setIsFullscreen(true);
+      } else {
+        cancelFullScreen.call(doc);
+        this.setIsFullscreen(false);
+      }
+      this.setConfigDrawer(false);
+    },
   },
 };
 </script>
