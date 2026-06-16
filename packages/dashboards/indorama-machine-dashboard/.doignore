@@ -1,0 +1,22 @@
+# Do CLI ignore file
+# Patterns here use gitignore-style matching
+
+# Ignore generated build artifacts
+build/
+dist/
+dist_nuitka/
+main.build/
+main.dist/
+
+# Ignore cache and temp files
+__pycache__/
+*.py[cod]
+.nuitka-cache/
+tmp/
+
+# Ignore version control artifacts
+.git/
+
+# Example: ignore a folder or file explicitly
+# myfolder/
+# secrets.json

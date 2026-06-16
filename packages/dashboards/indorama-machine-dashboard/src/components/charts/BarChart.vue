@@ -14,67 +14,39 @@ export default {
         chart: {
           type: 'column',
           height: null,
-          backgroundColor: '#0F2236',
+          backgroundColor: 'transparent',
           plotBorderWidth: 0,
         },
-        title: {
-          text: null,
-        },
-        subtitle: {
-          text: null,
-        },
+        title: { text: null },
+        subtitle: { text: null },
         xAxis: {
           categories: [],
           crosshair: true,
-          labels: {
-            style: {
-              color: 'white',
-              width: '16px',
-              fontSize: '8px',
-            },
-          },
+          labels: { style: { color: 'white', width: '16px', fontSize: '8px' } },
         },
         yAxis: {
           min: 0,
           gridLineColor: '#6D7885',
           gridLineWidth: 0.5,
-          title: {
-            text: '',
-            style: {
-              color: '#64FE00',
-            },
-          },
-          labels: {
-            style: {
-              color: 'white',
-            },
-          },
+          title: { text: '', style: { color: '#64FE00' } },
+          labels: { style: { color: 'white' } },
         },
         tooltip: {
-          backgroundColor: '#283B52 ',
+          backgroundColor: '#283B52',
           headerFormat: '<span style="font-size:10px; color:white;">{point.key}</span><table>',
           pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
-                + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
+            + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
           footerFormat: '</table>',
           shared: true,
           useHTML: true,
         },
         plotOptions: {
-          column: {
-            pointPadding: 0,
-            pointWidth: 15,
-            borderWidth: 0,
-          },
+          column: { pointPadding: 0, pointWidth: 15, borderWidth: 0 },
         },
         series: [{
           showInLegend: false,
           dataLabels: {
-            enabled: true,
-            rotation: 270,
-            y: -15,
-            style: {
-              fontSize: '10px',
-            },
+            enabled: true, rotation: 270, y: -15, style: { fontSize: '10px' },
           },
           type: 'column',
           name: '',
@@ -83,18 +55,12 @@ export default {
         }, {
           showInLegend: false,
           dataLabels: {
-            enabled: true,
-            rotation: 270,
-            y: -15,
-            style: {
-              fontSize: '10px',
-            },
+            enabled: true, rotation: 270, y: -15, style: { fontSize: '10px' },
           },
           type: 'column',
           name: '',
           color: '#FF6900',
           data: [],
-
         }],
       },
     };
@@ -126,6 +92,7 @@ export default {
     this.chart = this.$refs.bar.chart;
     this.setupResizeObserver();
     this.createChart();
+    this.$nextTick(() => this.applyTheme(this.chart));
   },
   beforeDestroy() {
     if (this.resizeObserver) {
@@ -133,25 +100,40 @@ export default {
     }
   },
   watch: {
-    categoriesVal(val) {
-      this.updateCategories(this.chart, val);
-    },
-    firstSeriesData(val) {
-      this.updateSeriesone(this.chart, val);
-    },
-    secondSeriesData(val) {
-      this.updateSeriesTwo(this.chart, val);
-    },
-    tooltip(val) {
-      this.updatedTooptip(this.chart, val);
-    },
+    categoriesVal(val) { this.updateCategories(this.chart, val); },
+    firstSeriesData(val) { this.updateSeriesone(this.chart, val); },
+    secondSeriesData(val) { this.updateSeriesTwo(this.chart, val); },
+    tooltip(val) { this.updatedTooptip(this.chart, val); },
     chartHeight(val) {
-      if (this.chart) {
-        this.chart.setSize(null, val, false);
-      }
+      if (this.chart) this.chart.setSize(null, val, false);
+    },
+    '$vuetify.theme.dark': function () {
+      this.applyTheme(this.chart);
     },
   },
   methods: {
+    applyTheme(chart) {
+      const { dark } = this.$vuetify.theme;
+      const labelColor = dark ? '#ffffff' : '#1A2E50';
+      const gridColor = dark ? '#6D7885' : '#CBD5E1';
+      const bgColor = dark ? '#0F2236' : '#FFFFFF';
+      const tooltipBg = dark ? '#283B52' : '#F0F4F8';
+      const tooltipText = dark ? 'white' : '#1A2E50';
+      chart.update({
+        chart: { backgroundColor: bgColor },
+        xAxis: { labels: { style: { color: labelColor, fontSize: '8px' } } },
+        yAxis: {
+          gridLineColor: gridColor,
+          labels: { style: { color: labelColor } },
+        },
+        tooltip: {
+          backgroundColor: tooltipBg,
+          headerFormat: `<span style="font-size:10px;color:${tooltipText};">{point.key}</span><table>`,
+          pointFormat: `<tr><td style="color:${tooltipText};padding:0">{series.name} : </td>`
+            + `<td style="padding:0;color:${tooltipText};"><b>{point.y:.1f}</b></td></tr>`,
+        },
+      }, true, false);
+    },
     setupResizeObserver() {
       const { container } = this.$refs;
       if (!container) return;

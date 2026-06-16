@@ -45,8 +45,8 @@ export default {
     GridItem: VueGridLayout.GridItem,
   },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', ['currentScreen', 'rowHeight']),
-    ...mapGetters('indoramaMachineDashboard/dashboard', ['noOfScreens', 'layouts', 'slideShow']),
+    ...mapState('indoramaMachineDashboard', ['currentScreen', 'rowHeight']),
+    ...mapGetters('indoramaMachineDashboard', ['noOfScreens', 'layouts', 'slideShow']),
     currentSlide: {
       get() {
         return this.currentScreen;
@@ -83,7 +83,7 @@ export default {
     window.removeEventListener('resize', this.recalcRowHeight);
   },
   methods: {
-    ...mapMutations('indoramaMachineDashboard/dashboard', ['SET_CURRENT_SCREEN', 'SET_ROW_HEIGHT']),
+    ...mapMutations('indoramaMachineDashboard', ['SET_CURRENT_SCREEN', 'SET_ROW_HEIGHT']),
 
     recalcRowHeight() {
       if (!this.layouts.length) return;

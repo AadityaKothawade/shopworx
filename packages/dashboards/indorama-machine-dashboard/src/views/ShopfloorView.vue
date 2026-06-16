@@ -23,9 +23,6 @@
     <div
       v-if="isTV || isFullscreen"
       class="dashboard-bottom-bar"
-      :style="{
-        backgroundColor: $vuetify.theme.dark ? '#121212' : '#f5f5f5'
-      }"
     >
       <img
         :src="`/assets/logo/${logoName}.png`"
@@ -69,9 +66,9 @@ export default {
     ProductWidget,
   },
   computed: {
-    ...mapGetters('indoramaMachineDashboard/dashboard', ['title']),
+    ...mapGetters('indoramaMachineDashboard', ['title']),
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
-    ...mapState('indoramaMachineDashboard/dashboard', ['serverTime', 'currentShift']),
+    ...mapState('indoramaMachineDashboard', ['serverTime', 'currentShift']),
     ...mapState('helper', ['isFullscreen']),
     now() {
       return this.serverTime ? formatDate(this.serverTime, 'MMM dd, yyyy hh:mm a') : '';
@@ -82,9 +79,9 @@ export default {
       return this.currentShift.shiftdescription || this.currentShift.shiftName || '';
     },
     logoName() {
-      return this.primaryLogo?.name
-        ? `${this.primaryLogo.name}-light`
-        : 'shopworx-light';
+      const name = this.primaryLogo?.name || 'shopworx';
+      const variant = this.$vuetify.theme.dark ? 'dark' : 'light';
+      return `${name}-${variant}`;
     },
     logoSize() {
       return this.primaryLogo?.size || 52;
@@ -97,17 +94,35 @@ export default {
 </script>
 
 <style>
-/* ShopWorx machine dashboard theme */
+/* ── Dark theme (default) ─────────────────────────────────── */
 #indorama-machine-dashboard {
-  --sw-bg: #0D1B2A;
+  --sw-bg:      #0D1B2A;
   --sw-surface: #0F2236;
-  --sw-header: #1A2E50;
+  --sw-header:  #1A2E50;
   --sw-toolbar: #122040;
-  --sw-green: #00A651;
-  --sw-navy: #2B3990;
-  --sw-border: rgba(0, 166, 81, 0.18);
-  --sw-text: #FFFFFF;
-  --sw-muted: rgba(255, 255, 255, 0.55);
+  --sw-green:   #00A651;
+  --sw-navy:    #2B3990;
+  --sw-border:  rgba(0, 166, 81, 0.18);
+  --sw-text:    #FFFFFF;
+  --sw-muted:   rgba(255, 255, 255, 0.55);
+  --sw-shadow:  rgba(0, 0, 0, 0.4);
+  --sw-chart-sub-text: rgba(255, 255, 255, 0.65);
+  background-color: var(--sw-bg) !important;
+}
+
+/* ── Light theme ──────────────────────────────────────────── */
+.theme--light #indorama-machine-dashboard {
+  --sw-bg:      #F0F4F8;
+  --sw-surface: #FFFFFF;
+  --sw-header:  #E2EAF4;
+  --sw-toolbar: #EAF0F8;
+  --sw-green:   #00A651;
+  --sw-navy:    #2B3990;
+  --sw-border:  rgba(0, 166, 81, 0.25);
+  --sw-text:    #1A2E50;
+  --sw-muted:   rgba(26, 46, 80, 0.55);
+  --sw-shadow:  rgba(0, 0, 0, 0.1);
+  --sw-chart-sub-text: rgba(26, 46, 80, 0.65);
   background-color: var(--sw-bg) !important;
 }
 
@@ -160,8 +175,8 @@ export default {
 #indorama-machine-dashboard .v-card {
   border: 1px solid var(--sw-border) !important;
   border-radius: 10px !important;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4) !important;
-  background-color: var(--sw-surface);
+  box-shadow: 0 3px 14px var(--sw-shadow) !important;
+  background-color: var(--sw-surface) !important;
 }
 
 #indorama-machine-dashboard .v-card__title {
@@ -182,6 +197,11 @@ export default {
   width: 3px;
   background-color: var(--sw-green);
   border-radius: 0 2px 2px 0;
+}
+
+/* card text/body inherits text color */
+#indorama-machine-dashboard .v-card__text {
+  color: var(--sw-text) !important;
 }
 
 #indorama-machine-dashboard .v-window,
@@ -214,11 +234,31 @@ export default {
   fill: var(--sw-surface) !important;
 }
 
+/* Highcharts text colors for light mode */
+#indorama-machine-dashboard .highcharts-axis-labels text,
+#indorama-machine-dashboard .highcharts-axis-title,
+#indorama-machine-dashboard .highcharts-legend-item text,
+#indorama-machine-dashboard .highcharts-title,
+#indorama-machine-dashboard .highcharts-subtitle {
+  fill: var(--sw-text) !important;
+  color: var(--sw-text) !important;
+}
+
+#indorama-machine-dashboard .highcharts-grid-line {
+  stroke: var(--sw-border) !important;
+}
+
 .mw-metric-label,
 .mw-gauge-label,
 .sw-label,
 .tw-date {
   color: var(--sw-muted) !important;
+}
+
+/* metric values follow text color */
+.mw-metric-value,
+.sw-value {
+  color: var(--sw-text) !important;
 }
 
 /* Bottom bar */
@@ -231,6 +271,9 @@ export default {
   gap: 8px;
   overflow: hidden;
   margin: 0 -8px -8px -8px;
+  background-color: var(--sw-header);
+  border-top: 1px solid var(--sw-border);
+  color: var(--sw-text);
 }
 
 .dashboard-bottom-bar__spacer {
@@ -263,6 +306,7 @@ export default {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.4px;
+  color: var(--sw-text);
 }
 
 .chart-title-sub {
@@ -271,7 +315,7 @@ export default {
   text-overflow: ellipsis;
   flex: 0 0 auto;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--sw-chart-sub-text);
 }
 
 .chart-widget-body {

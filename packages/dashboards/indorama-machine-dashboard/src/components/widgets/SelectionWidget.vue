@@ -35,8 +35,7 @@ export default {
   name: 'SelectionWidget',
   props: { widgetData: { type: Object, required: true } },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', ['isLineDashboard']),
-    ...mapState('indoramaMachineDashboard/machine', ['machineName', 'machineData']),
+    ...mapState('indoramaMachineDashboard', ['isLineDashboard', 'machineName', 'machineData']),
     machineOptions() {
       if (this.isLineDashboard) {
         return (this.machineData || []).reduce((opts, m) => {
@@ -64,8 +63,8 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('indoramaMachineDashboard/machine', ['SET_SELECTED_MACHINE']),
-    ...mapActions('indoramaMachineDashboard/dashboard', ['GET_DASHBOARD_DATA']),
+    ...mapMutations('indoramaMachineDashboard', ['SET_SELECTED_MACHINE']),
+    ...mapActions('indoramaMachineDashboard', ['GET_DASHBOARD_DATA']),
   },
 };
 </script>

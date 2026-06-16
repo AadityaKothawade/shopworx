@@ -40,12 +40,11 @@ export default {
   },
   methods: {
     ...mapMutations('shopfloor', ['setSelectedTheme']),
+    ...mapMutations('helper', ['setIsDark']),
     setTheme(theme) {
-      if (theme === 'dark') {
-        localStorage.setItem('dark', true);
-      } else {
-        localStorage.setItem('dark', false);
-      }
+      const isDark = theme === 'dark';
+      localStorage.setItem('dark', isDark);
+      this.setIsDark(isDark);
       const query = {
         ...this.queries,
         theme,

@@ -1,7 +1,7 @@
 <template>
   <v-card
     flat
-    class="accent white--text product-widget-card"
+    class="accent product-widget-card"
     style="height:100%;border-radius:10px;"
   >
     <v-card-title :class="cardTitleClass" class="pw-title">
@@ -60,7 +60,7 @@ export default {
   components: { GaugeChart },
   props: { widgetData: { type: Object, required: true } },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', [
+    ...mapState('indoramaMachineDashboard', [
       'label',
       'productionstatus',
       'nextplandata',
@@ -197,7 +197,7 @@ export default {
 }
 
 .pw-metric-value-sm {
-  color: #ffffff;
+  color: var(--sw-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;

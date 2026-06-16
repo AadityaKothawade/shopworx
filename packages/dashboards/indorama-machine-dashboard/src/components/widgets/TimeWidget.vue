@@ -26,7 +26,7 @@ export default {
   name: 'TimeWidget',
   props: { widgetData: { type: Object, required: true } },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', [
+    ...mapState('indoramaMachineDashboard', [
       'error', 'serverTime', 'currentShift',
     ]),
     shift() {

@@ -834,8 +834,11 @@ importers:
       numeral:
         specifier: ^2.0.6
         version: 2.0.6
+      shopworx:
+        specifier: file:../../..
+        version: 'file:'
       vue-grid-layout:
-        specifier: ^2.3.11
+        specifier: ^2.4.0
         version: 2.4.0(@interactjs/core@1.10.2(@interactjs/utils@1.10.2))(@interactjs/utils@1.10.2)
       vuex:
         specifier: ^3.5.1
@@ -13236,6 +13239,10 @@ packages:
     engines: {node: '>=4'}
     hasBin: true
 
+  'shopworx@file:':
+    resolution: {directory: '', type: directory}
+    engines: {node: '>=18 <19'}
+
   side-channel-list@1.0.1:
     resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
     engines: {node: '>= 0.4'}
@@ -22477,6 +22484,11 @@ snapshots:
       glob: 7.2.3
       interpret: 1.4.0
       rechoir: 0.6.2
+
+  'shopworx@file:':
+    dependencies:
+      highcharts: 8.2.2
+      yorkie: 2.0.0
 
   side-channel-list@1.0.1:
     dependencies:

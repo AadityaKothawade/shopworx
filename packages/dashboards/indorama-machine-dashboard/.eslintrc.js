@@ -15,8 +15,7 @@ module.exports = {
     'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
     'import/no-extraneous-dependencies': ['error', {
       packageDir: [
-        '.',
-        'packages/dashboards/indorama-machine-dashboard',
+        __dirname,
       ],
     }],
   },

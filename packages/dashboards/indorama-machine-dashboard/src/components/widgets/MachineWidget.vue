@@ -2,7 +2,7 @@
   <v-card
     v-if="machineDetails"
     flat
-    class="accent white--text machine-widget-card"
+    class="accent machine-widget-card"
     style="height:100%;border-radius:10px;"
   >
     <v-card-title :class="cardTitleClass" class="mw-title">
@@ -44,7 +44,7 @@ export default {
   components: { GaugeChart },
   props: { widgetData: { type: Object, required: true } },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', ['label', 'summaryData']),
+    ...mapState('indoramaMachineDashboard', ['label', 'summaryData']),
     machineDetails() { return this.summaryData; },
     status() {
       const s = this.machineDetails?.machinestatus;
@@ -140,7 +140,7 @@ export default {
 }
 
 .mw-metric-label {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--sw-muted);
   text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.8px;
@@ -150,7 +150,7 @@ export default {
 }
 
 .mw-metric-value {
-  color: #ffffff;
+  color: var(--sw-text);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
@@ -169,7 +169,7 @@ export default {
 }
 
 .mw-gauge-label {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--sw-muted);
   text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.8px;

@@ -13,6 +13,20 @@ export default {
       required: true,
     },
   },
+  computed: {
+    isDark() {
+      return this.$vuetify.theme.dark;
+    },
+    labelColor() {
+      return this.isDark ? '#fff' : '#1A2E50';
+    },
+    labelMuted() {
+      return this.isDark ? 'rgba(255,255,255,0.65)' : 'rgba(26,46,80,0.6)';
+    },
+    paneBackground() {
+      return this.isDark ? 'rgba(255,255,255,0.07)' : 'rgba(26,46,80,0.1)';
+    },
+  },
   data() {
     return {
       chart: null,
@@ -88,6 +102,7 @@ export default {
     this.$nextTick(() => {
       this.resizeChart(this.chart);
       this.updateValue(this.chart, this.actual);
+      this.applyTheme(this.chart);
     });
   },
   beforeDestroy() {
@@ -103,6 +118,9 @@ export default {
       handler() {
         this.resizeChart(this.chart);
       },
+    },
+    isDark() {
+      this.applyTheme(this.chart);
     },
   },
   methods: {
@@ -120,8 +138,41 @@ export default {
       });
       this.resizeObserver.observe(container);
     },
+    applyTheme(chart) {
+      const lc = this.labelColor;
+      const lm = this.labelMuted;
+      const pb = this.paneBackground;
+      chart.update({
+        pane: {
+          background: [{
+            backgroundColor: pb,
+            outerRadius: '100%',
+            innerRadius: '70%',
+            borderWidth: 0,
+            shape: 'arc',
+          }],
+        },
+      }, false);
+      // Update data label colors via series update
+      chart.series[0].update({
+        dataLabels: {
+          formatter() {
+            return [
+              '<div style="text-align:center;line-height:1;">',
+              `<span style="font-size:22px;font-weight:700;color:${lc};">`,
+              this.y,
+              '</span>',
+              `<span style="font-size:12px;color:${lm};">%</span>`,
+              '</div>',
+            ].join('');
+          },
+        },
+      }, true, false);
+    },
     resizeChart(chart) {
       const bp = this.$vuetify.breakpoint.name;
+      const lc = this.labelColor;
+      const lm = this.labelMuted;
       let size = 120;
       let valSize = 20;
       if (bp === 'xl') {
@@ -149,10 +200,10 @@ export default {
               formatter() {
                 return [
                   '<div style="text-align:center;line-height:1;">',
-                  `<span style="font-size:${valSize}px;font-weight:700;color:#fff;">`,
+                  `<span style="font-size:${valSize}px;font-weight:700;color:${lc};">`,
                   this.y,
                   '</span>',
-                  `<span style="font-size:${pctSize}px;color:rgba(255,255,255,0.65);">`,
+                  `<span style="font-size:${pctSize}px;color:${lm};">`,
                   '%</span></div>',
                 ].join('');
               },
@@ -162,7 +213,6 @@ export default {
       }, true, false);
     },
     updateValue(chart, val) {
-      // Update color on the series level — this is what solidgauge respects
       chart.series[0].update({ color: this.valueColor(val) }, false);
       chart.series[0].setData([{
         radius: '100%',

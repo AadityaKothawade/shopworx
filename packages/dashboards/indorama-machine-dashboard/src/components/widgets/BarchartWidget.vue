@@ -2,7 +2,7 @@
   <v-card
     ref="card"
     flat
-    class="accent white--text chart-widget-card"
+    class="accent chart-widget-card"
     style="height:100%;border-radius:10px;"
   >
     <v-card-title :class="titleClass" class="chart-widget-title">
@@ -38,7 +38,7 @@ export default {
     chartHeight: 100,
   }),
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', ['energydata', 'label']),
+    ...mapState('indoramaMachineDashboard', ['energydata', 'label']),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       return `primary py-1 ${size} font-weight-medium`;

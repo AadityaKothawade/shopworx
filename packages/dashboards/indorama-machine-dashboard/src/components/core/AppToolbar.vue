@@ -22,7 +22,7 @@ export default {
     SelectionWidget,
   },
   computed: {
-    ...mapGetters('indoramaMachineDashboard/dashboard', ['toolbarItems']),
+    ...mapGetters('indoramaMachineDashboard', ['toolbarItems']),
     selectionItem() {
       return this.toolbarItems.find((item) => item.widgetType === 'Selection');
     },

@@ -25,7 +25,7 @@ export default {
     ConfigDrawer,
   },
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', ['loading', 'config']),
+    ...mapState('indoramaMachineDashboard', ['loading', 'config']),
     ...mapState('user', {
       currentUserId: (state) => state.me?.user?.id,
       currentCustomerId: (state) => state.me?.customer?.id,
@@ -53,10 +53,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHeaderButtons', 'setShowHomeButton']),
-    ...mapMutations('indoramaMachineDashboard/auth', ['SET_USER_ID', 'SET_CUSTOMER_ID']),
-    ...mapMutations('indoramaMachineDashboard/machine', ['SET_SELECTED_MACHINE']),
-    ...mapActions('indoramaMachineDashboard/dashboard', ['GET_CONFIG', 'GET_DASHBOARD_DATA']),
-    ...mapActions('indoramaMachineDashboard/machine', ['GET_MACHINE_MASTER_DATA', 'SET_DEFAULT_SELECTION']),
+    ...mapMutations('indoramaMachineDashboard', ['SET_USER_ID', 'SET_CUSTOMER_ID', 'SET_SELECTED_MACHINE']),
+    ...mapActions('indoramaMachineDashboard', ['GET_CONFIG', 'GET_DASHBOARD_DATA', 'GET_MACHINE_MASTER_DATA', 'SET_DEFAULT_SELECTION']),
   },
 };
 </script>

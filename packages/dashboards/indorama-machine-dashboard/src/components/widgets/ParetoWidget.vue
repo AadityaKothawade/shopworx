@@ -3,7 +3,7 @@
     v-if="label"
     ref="card"
     flat
-    class="accent white--text chart-widget-card"
+    class="accent chart-widget-card"
     style="height:100%;border-radius:10px;"
   >
     <v-card-title :class="titleClass" class="chart-widget-title">
@@ -31,7 +31,7 @@ export default {
   props: { widgetData: { type: Object, required: true } },
   data: () => ({ chartHeight: 100 }),
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', [
+    ...mapState('indoramaMachineDashboard', [
       'downtimeparetodata',
       'scrapparetodata',
       'label',

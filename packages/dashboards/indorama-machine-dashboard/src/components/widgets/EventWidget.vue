@@ -1,7 +1,7 @@
 <template>
   <v-card
     flat
-    class="accent white--text"
+    class="accent"
     style="height:100%;border-radius: 10px;"
   >
     <v-card-title :class="titleClass">
@@ -59,7 +59,7 @@ export default {
   props: { widgetData: { type: Object, required: true } },
   data: () => ({ max: 86400000 }),
   computed: {
-    ...mapState('indoramaMachineDashboard/dashboard', [
+    ...mapState('indoramaMachineDashboard', [
       'eventData',
       'config',
       'plannedEvent',
@@ -137,7 +137,7 @@ export default {
   grid-template-columns: repeat(24, 1fr);
   font-size: 9px;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--sw-muted);
 }
 
 .chips-row {

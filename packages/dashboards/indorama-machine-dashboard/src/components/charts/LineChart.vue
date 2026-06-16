@@ -15,23 +15,15 @@ export default {
           type: 'column',
           height: null,
           marginBottom: 70,
-          backgroundColor: '#0F2236',
+          backgroundColor: 'transparent',
           plotBorderWidth: 0,
         },
-        title: {
-          text: null,
-        },
-        subtitle: {
-          text: null,
-        },
+        title: { text: null },
+        subtitle: { text: null },
         xAxis: {
           categories: [],
           crosshair: true,
-          labels: {
-            style: {
-              color: 'white',
-            },
-          },
+          labels: { style: { color: 'white' } },
         },
         yAxis: {
           gridLineColor: '#6D7885',
@@ -40,15 +32,9 @@ export default {
           title: {
             text: '',
             margin: 2,
-            style: {
-              color: '#64FE00',
-            },
+            style: { color: '#64FE00' },
           },
-          labels: {
-            style: {
-              color: 'white',
-            },
-          },
+          labels: { style: { color: 'white' } },
           plotLines: [{
             value: 0,
             color: '#FF6900',
@@ -59,41 +45,27 @@ export default {
               align: 'right',
               y: 30,
               x: -5,
-              style: {
-                color: 'white',
-                fontSize: '14px',
-              },
+              style: { color: 'white', fontSize: '14px' },
             },
             id: 'plot-line-1',
           }],
         },
         tooltip: {
-          backgroundColor: '#283B52 ',
+          backgroundColor: '#283B52',
           headerFormat: '<span style="color:white;">{point.key}<table>',
           pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
-                + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
+            + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
           footerFormat: '</table>',
           shared: true,
           useHTML: true,
         },
         plotOptions: {
-          column: {
-            pointPadding: 0.2,
-            borderWidth: 0,
-          },
-          series: {
-            marker: {
-              enabled: false,
-            },
-          },
+          column: { pointPadding: 0.2, borderWidth: 0 },
+          series: { marker: { enabled: false } },
         },
         series: [{
           showInLegend: false,
-          dataLabels: {
-            enabled: true,
-            rotation: 270,
-            y: -10,
-          },
+          dataLabels: { enabled: true, rotation: 270, y: -10 },
           type: 'spline',
           name: '',
           color: '#64FE00',
@@ -135,6 +107,7 @@ export default {
     this.chart = this.$refs.bar.chart;
     this.setupResizeObserver();
     this.createChart();
+    this.$nextTick(() => this.applyTheme(this.chart));
   },
   beforeDestroy() {
     if (this.resizeObserver) {
@@ -162,8 +135,37 @@ export default {
         this.chart.setSize(null, val, false);
       }
     },
+    '$vuetify.theme.dark': function () {
+      this.applyTheme(this.chart);
+    },
   },
   methods: {
+    applyTheme(chart) {
+      const { dark } = this.$vuetify.theme;
+      const labelColor = dark ? '#ffffff' : '#1A2E50';
+      const gridColor = dark ? '#6D7885' : '#CBD5E1';
+      const bgColor = dark ? '#0F2236' : '#FFFFFF';
+      const tooltipBg = dark ? '#283B52' : '#F0F4F8';
+      const tooltipText = dark ? 'white' : '#1A2E50';
+      const plotLabelColor = dark ? 'white' : '#1A2E50';
+      chart.update({
+        chart: { backgroundColor: bgColor },
+        xAxis: { labels: { style: { color: labelColor } } },
+        yAxis: {
+          gridLineColor: gridColor,
+          labels: { style: { color: labelColor } },
+        },
+        tooltip: {
+          backgroundColor: tooltipBg,
+          headerFormat: `<span style="color:${tooltipText};">{point.key}<table>`,
+          pointFormat: `<tr><td style="color:${tooltipText};padding:0">{series.name} : </td>`
+            + `<td style="padding:0;color:${tooltipText};"><b>{point.y:.1f}</b></td></tr>`,
+        },
+      }, false);
+      // Re-apply plot line with correct label color
+      this.updatePlotLine(chart, this.plotLineData, this.axisvalue.plotLineLabel || '', plotLabelColor);
+      chart.redraw(false);
+    },
     setupResizeObserver() {
       const { container } = this.$refs;
       if (!container) return;
@@ -200,7 +202,8 @@ export default {
       });
       this.updateAxis(chart, this.min);
     },
-    updatePlotLine(chart, value, label) {
+    updatePlotLine(chart, value, label, labelColor) {
+      const color = labelColor || (this.$vuetify.theme.dark ? 'white' : '#1A2E50');
       chart.yAxis[0].removePlotLine('plot-line-1');
       chart.yAxis[0].addPlotLine({
         value,
@@ -212,10 +215,7 @@ export default {
           align: 'right',
           y: 30,
           x: -5,
-          style: {
-            color: 'white',
-            fontSize: '14px',
-          },
+          style: { color, fontSize: '14px' },
         },
         id: 'plot-line-1',
       });
