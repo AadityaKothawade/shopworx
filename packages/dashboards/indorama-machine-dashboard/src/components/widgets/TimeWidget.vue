@@ -27,16 +27,16 @@ export default {
   props: { widgetData: { type: Object, required: true } },
   computed: {
     ...mapState('indoramaMachineDashboard', [
-      'error', 'serverTime', 'currentShift',
+      'error', 'currentTime', 'currentShift',
     ]),
     shift() {
-      return (this.currentShift && this.currentShift.shiftdescription) || '';
+      return this.currentShift || '';
     },
     dateStr() {
-      return moment(this.serverTime || Date.now()).format('DD MMM YYYY');
+      return moment(this.currentTime || Date.now()).format('DD MMM YYYY');
     },
     timeStr() {
-      return moment(this.serverTime || Date.now()).format('hh:mm A');
+      return moment(this.currentTime || Date.now()).format('hh:mm A');
     },
   },
 };

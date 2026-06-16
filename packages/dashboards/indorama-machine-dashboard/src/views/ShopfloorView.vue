@@ -68,15 +68,14 @@ export default {
   computed: {
     ...mapGetters('indoramaMachineDashboard', ['title']),
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
-    ...mapState('indoramaMachineDashboard', ['serverTime', 'currentShift']),
+    ...mapState('indoramaMachineDashboard', ['currentTime', 'currentShift']),
     ...mapState('helper', ['isFullscreen']),
     now() {
-      return this.serverTime ? formatDate(this.serverTime, 'MMM dd, yyyy hh:mm a') : '';
+      return this.currentTime ? formatDate(this.currentTime, 'MMM dd, yyyy hh:mm a') : '';
     },
     shiftLabel() {
       if (!this.currentShift) return '';
-      if (typeof this.currentShift === 'string') return this.currentShift;
-      return this.currentShift.shiftdescription || this.currentShift.shiftName || '';
+      return this.currentShift;
     },
     logoName() {
       const name = this.primaryLogo?.name || 'shopworx';

@@ -69,6 +69,7 @@ export default {
       if (this.widgetData.widgetName === 'PRODUCTION STATUS - Shift') {
         const data = this.productionstatus;
         if (!data) return null;
+        console.log('Production Status Data:', data);
         return {
           ...data,
           actualvsplan: `${numeral(data.planWiseActual || 0).format('0,0')}/${
@@ -76,7 +77,9 @@ export default {
           actualvstarget: `${numeral(data.actualquantity || 0).format('0,0')}/${
             numeral(data.stdproduction || 0).format('0,0')}`,
           eff: Math.round(
-            ((data.actualquantity || 0) / (data.stdproduction || 1)) * 100,
+            data.productionefficiency !== undefined
+              ? data.productionefficiency
+              : ((data.actualquantity || 0) / (data.stdproduction || 1)) * 100,
           ) || 0,
         };
       }

@@ -26,20 +26,11 @@ export default {
   },
   computed: {
     ...mapState('indoramaMachineDashboard', ['loading', 'config']),
-    ...mapState('user', {
-      currentUserId: (state) => state.me?.user?.id,
-      currentCustomerId: (state) => state.me?.customer?.id,
-    }),
   },
   async created() {
     this.setShowHeaderButtons(true);
     this.setShowHomeButton(true);
     await this.GET_CONFIG();
-    const dashboardConfig = this.config?.dashboard || {};
-    this.SET_USER_ID(this.$route.query.userid || dashboardConfig.defaultUserId
-    || this.currentUserId || 13);
-    this.SET_CUSTOMER_ID(this.$route.query.customerid || dashboardConfig.defaultCustomerId
-    || this.currentCustomerId || 13);
     const machineName = this.$route.query.machine || null;
     await this.GET_MACHINE_MASTER_DATA();
     if (machineName) {
@@ -53,7 +44,7 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHeaderButtons', 'setShowHomeButton']),
-    ...mapMutations('indoramaMachineDashboard', ['SET_USER_ID', 'SET_CUSTOMER_ID', 'SET_SELECTED_MACHINE']),
+    ...mapMutations('indoramaMachineDashboard', ['SET_SELECTED_MACHINE']),
     ...mapActions('indoramaMachineDashboard', ['GET_CONFIG', 'GET_DASHBOARD_DATA', 'GET_MACHINE_MASTER_DATA', 'SET_DEFAULT_SELECTION']),
   },
 };
