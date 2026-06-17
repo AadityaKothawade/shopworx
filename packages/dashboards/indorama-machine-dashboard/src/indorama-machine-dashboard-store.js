@@ -98,6 +98,16 @@ const getShiftTimestamp = (currentDate, startTime) => {
     .valueOf();
 };
 
+const getYYYYMMDD = (date) => Number(moment(date).format('YYYYMMDD'));
+
+const getYesterdayYYYYMMDD = (currentDate) => {
+  if (!currentDate) {
+    return null;
+  }
+
+  return getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').subtract(1, 'day'));
+};
+
 const getReportData = (reportData) => {
   if (!reportData) {
     return null;
@@ -1065,22 +1075,21 @@ export default {
     },
 
     async GET_DOWNTIME_DATA({
-      commit, dispatch, state, getters,
+      commit, dispatch, state, rootState,
     }) {
-      const stations = getProductionStations(state.config);
-
-      const inputMachineName = state.isLineDashboard
-        ? getStationMachineName(state.machineName, stations.input, state.machineData)
-        : state.machineName;
+      const activeSite = getActiveSiteId(rootState);
+      const currentDate = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const reportStart = getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month'));
+      const reportEnd = getYesterdayYYYYMMDD(currentDate);
 
       const reportData = await dispatch(
         'report/executeReport',
         {
-          reportName: 'downtimeparetograph',
+          reportName: 'shiftwisemachinedowntime',
           payload: {
-            startdate: getters.monthStartTimestamp,
-            enddate: state.currentTime,
-            machineval: `{${inputMachineName}}`,
+            start: reportStart,
+            end: reportEnd,
+            siteid: activeSite,
           },
         },
         { root: true },

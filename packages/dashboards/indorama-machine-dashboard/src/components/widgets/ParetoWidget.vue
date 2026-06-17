@@ -44,7 +44,37 @@ export default {
       return this.widgetData.widgetName === 'DOWNTIME PARETO - MTD';
     },
     sourceData() {
-      return this.isDowntime ? this.downtimeparetodata : this.scrapparetodata;
+      if (!this.isDowntime) {
+        return this.scrapparetodata;
+      }
+
+      const aggregated = (this.downtimeparetodata || []).reduce((allReasons, item) => {
+        const reason = item.downtimereason || item.reason || 'Unknown';
+        const downtimeInMinutes = Number(item.totaldowntimeinmins ?? 0);
+        const downtime = Number.isFinite(downtimeInMinutes) ? downtimeInMinutes / 60 : 0;
+        const existing = allReasons[reason] || 0;
+
+        return {
+          ...allReasons,
+          [reason]: existing + downtime,
+        };
+      }, {});
+
+      const sortedReasons = Object.entries(aggregated)
+        .sort(([, firstValue], [, secondValue]) => secondValue - firstValue);
+
+      const totalDowntime = sortedReasons.reduce((sum, [, value]) => sum + value, 0);
+      let cumulativeDowntime = 0;
+
+      return sortedReasons.map(([reason, downtime]) => {
+        cumulativeDowntime += downtime;
+
+        return {
+          reason,
+          totaldowntimeinhour: downtime,
+          cumulativedowntime: totalDowntime ? (cumulativeDowntime / totalDowntime) * 100 : 0,
+        };
+      });
     },
     categoriesVal() {
       return (this.sourceData || []).map((item) => (

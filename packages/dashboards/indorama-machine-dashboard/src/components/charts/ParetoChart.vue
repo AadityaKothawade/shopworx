@@ -38,25 +38,41 @@ export default {
           backgroundColor: '#283B52',
           headerFormat: '<span style="font-size:10px; color:white;">{point.key}</span><table>',
           pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
-            + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
+            + '<td style="padding:0;color:white;"><b>{point.y:.2f}</b></td></tr>',
           footerFormat: '</table>',
           shared: true,
           useHTML: true,
         },
         plotOptions: {
-          column: { pointPadding: 0, pointWidth: 15, borderWidth: 0 },
+          column: {
+            pointPadding: 0,
+            pointWidth: 15,
+            borderWidth: 0,
+            dataLabels: {
+              enabled: true,
+              formatter() {
+                return Number.isFinite(this.y) ? this.y.toFixed(2) : this.y;
+              },
+            },
+          },
+          spline: {
+            dataLabels: {
+              enabled: true,
+              formatter() {
+                return Number.isFinite(this.y) ? this.y.toFixed(2) : this.y;
+              },
+            },
+          },
         },
         series: [{
           yAxis: 1,
           showInLegend: false,
-          dataLabels: { enabled: true, crop: false },
           type: 'column',
           name: '',
           color: '#64FE00',
           data: [],
         }, {
           showInLegend: false,
-          dataLabels: { enabled: true, crop: false },
           type: 'spline',
           name: '',
           color: '#7C51DC',
