@@ -572,6 +572,7 @@ export default {
     nextplandata: [],
     eventData: [],
     plannedEvent: [],
+    todayDowntimeData: [],
     currentDataArray: [],
     inProgressData: null,
     machines: [],
@@ -606,6 +607,7 @@ export default {
     SET_INPROGRESS_PLAN_DATA: set('inProgressData'),
     SET_MACHINES: set('machines'),
     SET_MACHINE_STATUS: set('machineStatus'),
+    SET_TODAY_DOWNTIME_DATA: set('todayDowntimeData'),
     SET_MACHINE_IN_LIST(state, { index, payload }) {
       if (Array.isArray(state.machines) && index > -1) {
         state.machines.splice(index, 1, payload);
@@ -842,6 +844,7 @@ export default {
           dispatch('GET_DOWNTIME_DATA'),
           dispatch('GET_SCRAP_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
+          dispatch('GET_TODAY_DOWNTIME_DATA'),
         ]);
       } catch (error) {
         commit('SET_ERROR', error.message || 'Failed to load dashboard data');
@@ -1100,6 +1103,29 @@ export default {
       }
 
       commit('SET_DOWNTIME_DATA', getReportData(reportData));
+    },
+
+    async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, state }) {
+      const today = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const machineName = (state.machineData && state.machineData.machinename)
+        || state.machineName;
+
+      if (!today || !machineName) {
+        commit('SET_TODAY_DOWNTIME_DATA', []);
+        return false;
+      }
+
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'downtime',
+          query: `?query=date==${today}%26%26machinename=="${machineName}"&sortquery=downtimestart==1`,
+        },
+        { root: true },
+      );
+
+      commit('SET_TODAY_DOWNTIME_DATA', records || []);
+      return true;
     },
 
     async GET_SCRAP_DATA({

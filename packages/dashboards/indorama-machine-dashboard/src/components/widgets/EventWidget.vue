@@ -26,9 +26,7 @@
             v-for="bar in eventData"
             :key="`${bar.start}-${bar.reason}`"
             class="segment"
-            :style="segmentStyle(
-              bar.duration, max, config.dashboard.departmentcolors[bar.reason]
-            )"
+            :style="segmentStyle(bar.duration, max, bar.color)"
           />
         </div>
       </div>
@@ -60,18 +58,152 @@ export default {
   data: () => ({ max: 86400000 }),
   computed: {
     ...mapState('indoramaMachineDashboard', [
-      'eventData',
       'config',
-      'plannedEvent',
       'dayStart',
+      'currentDate',
+      'currentTime',
+      'todayDowntimeData',
+      'inProgressData',
+      'nextplandata',
     ]),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       return `primary py-1 ${size} font-weight-medium`;
     },
+    shiftStartTimestamp() {
+      if (!this.currentDate || !this.dayStart) {
+        return null;
+      }
+
+      const [hours = '0', minutes = '0', seconds = '0'] = this.dayStart.split(':');
+      const year = Math.floor(this.currentDate / 10000);
+      const month = Math.floor((this.currentDate % 10000) / 100) - 1;
+      const day = this.currentDate % 100;
+
+      return new Date(
+        year,
+        month,
+        day,
+        Number(hours),
+        Number(minutes),
+        Number(seconds),
+        0,
+      ).getTime();
+    },
+    plannedEvent() {
+      if (!this.shiftStartTimestamp) {
+        return [];
+      }
+
+      const partname = this.inProgressData?.partname
+        || this.nextplandata?.partname
+        || '-';
+      const end = this.currentTime || Date.now();
+
+      return [{
+        partname,
+        pStart: this.shiftStartTimestamp,
+        pEnd: end,
+        duration: Math.max(0, end - this.shiftStartTimestamp),
+        color: '#038F33',
+      }];
+    },
+    eventData() {
+      if (!this.shiftStartTimestamp) {
+        return [];
+      }
+
+      const now = this.currentTime || Date.now();
+      const reasonColors = (this.config && this.config.dashboard
+        && this.config.dashboard.departmentcolors) || {};
+      const recordsByStart = (this.todayDowntimeData || []).reduce((allRecords, item) => {
+        const start = Number(
+          item.actualdowntimestart || item.downtimestart || item.starttimestamp || 0,
+        );
+
+        const end = Number(item.downtimeend || now);
+        if (!start || !end) {
+          return allRecords;
+        }
+
+        const reason = item.reasonname || item.reason || item.downreason || 'Down';
+        const existing = allRecords[start];
+        const normalizedRecord = {
+          start,
+          end,
+          reason,
+          status: item.status,
+        };
+
+        if (!existing || end > existing.end || item.status === 'complete') {
+          return {
+            ...allRecords,
+            [start]: normalizedRecord,
+          };
+        }
+
+        return allRecords;
+      }, {});
+
+      const records = Object.values(recordsByStart)
+        .sort((left, right) => left.start - right.start);
+
+      const segments = [];
+      let cursor = this.shiftStartTimestamp;
+
+      records.forEach((record) => {
+        const downtimeStart = Math.max(record.start, this.shiftStartTimestamp);
+        const downtimeEnd = Math.min(record.end || now, now);
+
+        if (downtimeEnd <= cursor) {
+          return;
+        }
+
+        if (downtimeStart > cursor) {
+          segments.push({
+            start: cursor,
+            end: downtimeStart,
+            reason: 'Running',
+            duration: downtimeStart - cursor,
+            color: reasonColors.Running || '#038F33',
+          });
+        }
+
+        if (downtimeEnd > downtimeStart) {
+          segments.push({
+            start: downtimeStart,
+            end: downtimeEnd,
+            reason: record.reason,
+            duration: downtimeEnd - downtimeStart,
+            color: reasonColors[record.reason] || reasonColors.Down || '#C62828',
+          });
+        }
+
+        cursor = Math.max(cursor, downtimeEnd);
+      });
+
+      if (cursor < now) {
+        segments.push({
+          start: cursor,
+          end: now,
+          reason: 'Running',
+          duration: now - cursor,
+          color: reasonColors.Running || '#038F33',
+        });
+      }
+
+      return segments;
+    },
   },
   methods: {
     segmentStyle(duration, total, color) {
+      if (!total) {
+        return {
+          width: '0%',
+          backgroundColor: color || '#334',
+        };
+      }
+
       return {
         width: `${(duration / total) * 100}%`,
         backgroundColor: color || '#334',
