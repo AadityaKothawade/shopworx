@@ -44,19 +44,23 @@ export default {
       return this.widgetData.widgetName === 'DOWNTIME PARETO - MTD';
     },
     sourceData() {
-      if (!this.isDowntime) {
-        return this.scrapparetodata;
-      }
+      const rawData = this.isDowntime ? this.downtimeparetodata : this.scrapparetodata;
+      const reasonField = this.isDowntime ? 'downtimereason' : 'reason';
+      const fallbackReasonField = this.isDowntime ? 'reason' : 'rejreason';
+      const valueField = this.isDowntime ? 'totaldowntimeinmins' : 'rejected';
+      const valueKey = this.isDowntime ? 'totaldowntimeinhour' : 'totalrejection';
+      const cumulativeKey = this.isDowntime ? 'cumulativedowntime' : 'cumulativerejection';
+      const valueMultiplier = this.isDowntime ? 1 / 60 : 1;
 
-      const aggregated = (this.downtimeparetodata || []).reduce((allReasons, item) => {
-        const reason = item.downtimereason || item.reason || 'Unknown';
-        const downtimeInMinutes = Number(item.totaldowntimeinmins ?? 0);
-        const downtime = Number.isFinite(downtimeInMinutes) ? downtimeInMinutes / 60 : 0;
+      const aggregated = (rawData || []).reduce((allReasons, item) => {
+        const reason = item[reasonField] || item[fallbackReasonField] || 'Unknown';
+        const rawValue = Number(item[valueField] ?? 0);
+        const value = Number.isFinite(rawValue) ? rawValue * valueMultiplier : 0;
         const existing = allReasons[reason] || 0;
 
         return {
           ...allReasons,
-          [reason]: existing + downtime,
+          [reason]: existing + value,
         };
       }, {});
 
@@ -64,21 +68,23 @@ export default {
         .sort(([, firstValue], [, secondValue]) => secondValue - firstValue);
 
       const totalDowntime = sortedReasons.reduce((sum, [, value]) => sum + value, 0);
-      let cumulativeDowntime = 0;
+      let cumulativeValue = 0;
 
-      return sortedReasons.map(([reason, downtime]) => {
-        cumulativeDowntime += downtime;
+      return sortedReasons.map(([reason, value]) => {
+        cumulativeValue += value;
 
         return {
           reason,
-          totaldowntimeinhour: downtime,
-          cumulativedowntime: totalDowntime ? (cumulativeDowntime / totalDowntime) * 100 : 0,
+          [valueKey]: value,
+          [cumulativeKey]: totalDowntime ? (cumulativeValue / totalDowntime) * 100 : 0,
         };
       });
     },
     categoriesVal() {
       return (this.sourceData || []).map((item) => (
-        this.isDowntime ? item.reason : item.defect.replace('Preform Scrap - ', '')
+        this.isDowntime
+          ? (item.reason || item.downtimereason || 'Unknown')
+          : (item.reason || item.rejreason || item.defect || 'Unknown').replace('Preform Scrap - ', '')
       ));
     },
     firstSeriesData() {
