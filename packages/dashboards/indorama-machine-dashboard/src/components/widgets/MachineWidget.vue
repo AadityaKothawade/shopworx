@@ -1,7 +1,7 @@
 <template>
   <v-card v-if="machineDetails" flat class="accent machine-widget-card"
   style="height:100%;border-radius:10px;">
-    <v-card-title :style="cardTitleStyle" class="font-weight-bold mw-title">
+    <v-card-title :class="cardTitleClass" class="font-weight-bold mw-title">
       <span class="mw-title-name">{{ widgetData.widgetName }}</span>
       <span class="mw-title-status">{{ machineStatus }}</span>
     </v-card-title>
@@ -78,12 +78,6 @@ export default {
      * 2. Fallback based on machine status
      */
     titleBackgroundColor() {
-      const colorCode = `${this.statusColorCode || ''}`.trim();
-
-      if (colorCode) {
-        return colorCode;
-      }
-
       const status = `${this.machineStatus || ''}`.trim().toUpperCase();
 
       if (status === 'UP' || status === 'RUNNING') return '#006B31';
@@ -94,12 +88,15 @@ export default {
       return '#1A2E50';
     },
 
-    cardTitleStyle() {
-      return {
-        backgroundColor: this.titleBackgroundColor,
-        color: '#FFFFFF',
-        borderBottom: '2px solid var(--sw-green)',
-      };
+    cardTitleClass() {
+      const status = `${this.machineStatus || ''}`.trim().toUpperCase();
+
+      if (status === 'UP' || status === 'RUNNING') return 'mw-title--up';
+      if (status === 'DOWN' || status === 'BREAKDOWN') return 'mw-title--down';
+      if (status === 'NO PLAN' || status === 'NOPLAN') return 'mw-title--noplan';
+      if (status === 'MOULD CHANGE' || status === 'MOLD CHANGE') return 'mw-title--mould-change';
+
+      return 'mw-title--default';
     },
 
     secondaries() {
@@ -221,5 +218,30 @@ export default {
   font-size: 10px;
   letter-spacing: 0.8px;
   text-align: center;
+}
+
+#indorama-machine-dashboard .machine-widget-card .mw-title--up {
+  background-color: #006B31 !important;
+  color: white !important;
+}
+
+#indorama-machine-dashboard .machine-widget-card .mw-title--down {
+  background-color: #bf0025 !important;
+  color:white !important;
+}
+
+#indorama-machine-dashboard .machine-widget-card .mw-title--noplan {
+  background-color: #c5c5c5 !important;
+  color: rgb(27, 27, 27) !important;
+}
+
+#indorama-machine-dashboard .machine-widget-card .mw-title--mould-change {
+  background-color: #bf0025 !important;
+  color: white !important;
+}
+
+#indorama-machine-dashboard .machine-widget-card .mw-title--default {
+  background-color: #1A2E50 !important;
+  color: white !important;
 }
 </style>

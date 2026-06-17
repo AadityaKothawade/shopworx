@@ -518,6 +518,24 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine) =>
   };
 };
 
+const applyNoPlanStatus = (machine, machineStatus = []) => {
+  const status = (machineStatus || []).find((item) => (
+    item.machinename === machine.machinename
+  ));
+
+  if (!status) {
+    return machine;
+  }
+
+  return {
+    ...machine,
+    missedproductioncount: status.missedproductioncount,
+    missedproductionstarttime: status.missedproductionstarttime,
+    missedproductionlasttime: status.missedproductionlasttime,
+    machinestatus: status.status === 'noPlan' ? 'NOPLAN' : machine.machinestatus,
+  };
+};
+
 export default {
   namespaced: true,
 
@@ -547,6 +565,7 @@ export default {
     currentDataArray: [],
     inProgressData: null,
     machines: [],
+    machineStatus: [],
     timeDifference: 0,
     isLineDashboard: false,
   },
@@ -576,6 +595,7 @@ export default {
     SET_CYCLETIME_DATA_ARRAY: set('currentDataArray'),
     SET_INPROGRESS_PLAN_DATA: set('inProgressData'),
     SET_MACHINES: set('machines'),
+    SET_MACHINE_STATUS: set('machineStatus'),
     SET_MACHINE_IN_LIST(state, { index, payload }) {
       if (Array.isArray(state.machines) && index > -1) {
         state.machines.splice(index, 1, payload);
@@ -804,6 +824,7 @@ export default {
 
         commit('SET_DAY_START', getters.shiftStartTime);
 
+        await dispatch('GET_MACHINE_STATUS');
         await dispatch('GET_MACHINE_DATA');
 
         await Promise.all([
@@ -940,8 +961,13 @@ export default {
         throw new Error('machines');
       }
 
-      commit('SET_MACHINES', machines);
-      commit('SET_MACHINE_MASTER_DATA', machines);
+      const machinesWithStatus = machines.map((machine) => applyNoPlanStatus(
+        machine,
+        state.machineStatus,
+      ));
+
+      commit('SET_MACHINES', machinesWithStatus);
+      commit('SET_MACHINE_MASTER_DATA', machinesWithStatus);
 
       const selectedMachine = machines.find((machine) => (
         machine.machinename === state.machineName
@@ -956,9 +982,13 @@ export default {
         commit('SET_SELECTED_MACHINE', selectedMachineName);
       }
 
-      const workingTime = await dispatch('GET_AVAILABLE_TIME');
-      const mappedMachine = mapShopfloorMachine(selectedMachine, workingTime);
+      const selectedMachineWithStatus = applyNoPlanStatus(
+        selectedMachine,
+        state.machineStatus,
+      );
 
+      const workingTime = await dispatch('GET_AVAILABLE_TIME');
+      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime);
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
@@ -978,8 +1008,13 @@ export default {
         return false;
       }
 
+      const selectedMachineWithStatus = applyNoPlanStatus(
+        selectedMachine,
+        state.machineStatus,
+      );
+
       const workingTime = await dispatch('GET_AVAILABLE_TIME');
-      const mappedMachine = mapShopfloorMachine(selectedMachine, workingTime);
+      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime);
 
       commit('SET_SUMMARY_DATA', {
         ...(state.summaryData || {}),
@@ -1085,6 +1120,23 @@ export default {
       }
 
       commit('SET_SCRAP_DATA', getReportData(reportData));
+    },
+    async GET_MACHINE_STATUS({ commit, dispatch }) {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machinestatus',
+        },
+        { root: true },
+      );
+
+      if (records && records.length) {
+        commit('SET_MACHINE_STATUS', records);
+        return records;
+      }
+
+      commit('SET_MACHINE_STATUS', []);
+      return [];
     },
 
   },

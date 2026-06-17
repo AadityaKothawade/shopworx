@@ -20,6 +20,7 @@
         </template>
       </app-layout>
     </div>
+
     <div
       v-if="isTV || isFullscreen"
       class="dashboard-bottom-bar"
@@ -44,7 +45,7 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { formatDate } from '@shopworx/services/util/date.service';
 import AppLayout from '../components/core/AppLayout.vue';
 import MachineWidget from '../components/widgets/MachineWidget.vue';
@@ -56,6 +57,7 @@ import ProductWidget from '../components/widgets/ProductWidget.vue';
 
 export default {
   name: 'ShopfloorView',
+
   components: {
     AppLayout,
     MachineWidget,
@@ -65,29 +67,59 @@ export default {
     EventWidget,
     ProductWidget,
   },
+
+  data() {
+    return {
+      machineStatusInterval: null,
+    };
+  },
+
   computed: {
     ...mapGetters('indoramaMachineDashboard', ['title']),
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
     ...mapState('indoramaMachineDashboard', ['currentTime', 'currentShift']),
     ...mapState('helper', ['isFullscreen']),
+
     now() {
       return this.currentTime ? formatDate(this.currentTime, 'MMM dd, yyyy hh:mm a') : '';
     },
+
     shiftLabel() {
       if (!this.currentShift) return '';
       return this.currentShift;
     },
+
     logoName() {
       const name = this.primaryLogo?.name || 'shopworx';
       const variant = this.$vuetify.theme.dark ? 'dark' : 'light';
       return `${name}-${variant}`;
     },
+
     logoSize() {
       return this.primaryLogo?.size || 52;
     },
+
     altText() {
       return `${this.primaryLogo?.name || 'shopworx'} logo`;
     },
+  },
+
+  mounted() {
+    this.machineStatusInterval = setInterval(async () => {
+      await this.GET_MACHINE_STATUS();
+      await this.GET_PRODUCTIONSTATUS_DATA();
+    }, 30000);
+  },
+
+  beforeDestroy() {
+    clearInterval(this.machineStatusInterval);
+  },
+
+  methods: {
+    ...mapActions('indoramaMachineDashboard', [
+      'GET_MACHINE_STATUS',
+      'GET_PRODUCTIONSTATUS_DATA',
+    ]),
   },
 };
 </script>
