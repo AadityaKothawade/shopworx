@@ -1,35 +1,24 @@
 <template>
-  <v-card
-    v-if="machineDetails"
-    flat
-    class="accent machine-widget-card"
-    style="height:100%;border-radius:10px;"
-  >
-    <v-card-title :class="cardTitleClass" class="mw-title">
+  <v-card v-if="machineDetails" flat class="accent machine-widget-card"
+  style="height:100%;border-radius:10px;">
+    <v-card-title :style="cardTitleStyle" class="font-weight-bold mw-title">
       <span class="mw-title-name">{{ widgetData.widgetName }}</span>
       <span class="mw-title-status">{{ machineStatus }}</span>
     </v-card-title>
 
     <v-card-text class="mw-body">
       <div class="mw-metrics">
-        <div
-          v-for="(secondary, i) in secondaries"
-          :key="i"
-          class="mw-metric-item"
-        >
+        <div v-for="(secondary, i) in secondaries" :key="i" class="mw-metric-item">
           <div class="mw-metric-label">{{ secondary.label || '' }}</div>
           <div class="mw-metric-value">
-            {{ `${machineDetails[secondary.name] || secondary.default}%` }}
+            {{ `${machineDetails[secondary.name] ?? secondary.default}%` }}
           </div>
         </div>
       </div>
 
       <div class="mw-gauge">
         <div v-if="tertiary" class="mw-gauge-label">{{ tertiary.label }}</div>
-        <gauge-chart
-          v-if="tertiary"
-          :actual="machineDetails[tertiary.name] || tertiary.default"
-        />
+        <gauge-chart v-if="tertiary" :actual="machineDetails[tertiary.name] ?? tertiary.default" />
       </div>
     </v-card-text>
   </v-card>
@@ -41,39 +30,96 @@ import GaugeChart from '../charts/GaugeChart.vue';
 
 export default {
   name: 'MachineWidget',
-  components: { GaugeChart },
-  props: { widgetData: { type: Object, required: true } },
+
+  components: {
+    GaugeChart,
+  },
+
+  props: {
+    widgetData: {
+      type: Object,
+      required: true,
+    },
+  },
+
   computed: {
     ...mapState('indoramaMachineDashboard', ['label', 'summaryData']),
-    machineDetails() { return this.summaryData; },
-    status() {
-      const s = this.machineDetails?.machinestatus;
-      if (s === 'UP') return { color: 'success' };
-      if (s === 'DOWN') return { color: 'error' };
-      if (s === 'NO PLAN') return { color: 'info' };
-      if (s === 'Mould Change') return { color: 'warning' };
-      return { color: 'primary' };
+
+    machineDetails() {
+      return this.summaryData;
     },
+
     machineStatus() {
       return this.machineDetails
         ? this.machineDetails[this.widgetData.colsToDisplay.up.machinestatus]
         : '';
     },
+
+    /**
+     * Reads color code from API/summaryData.
+     * Supports multiple possible field names.
+     */
+    statusColorCode() {
+      return (
+        this.machineDetails?.colorcode
+        || this.machineDetails?.colorCode
+        || this.machineDetails?.statuscolor
+        || this.machineDetails?.statusColor
+        || this.machineDetails?.machinecolor
+        || this.machineDetails?.machineColor
+        || ''
+      );
+    },
+
+    /**
+     * Final title background color.
+     * Priority:
+     * 1. Color code from API
+     * 2. Fallback based on machine status
+     */
+    titleBackgroundColor() {
+      const colorCode = `${this.statusColorCode || ''}`.trim();
+
+      if (colorCode) {
+        return colorCode;
+      }
+
+      const status = `${this.machineStatus || ''}`.trim().toUpperCase();
+
+      if (status === 'UP' || status === 'RUNNING') return '#006B31';
+      if (status === 'DOWN' || status === 'BREAKDOWN') return '#8B1A1A';
+      if (status === 'NO PLAN' || status === 'NOPLAN') return '#1A3A6B';
+      if (status === 'MOULD CHANGE' || status === 'MOLD CHANGE') return '#7A4D00';
+
+      return '#1A2E50';
+    },
+
+    cardTitleStyle() {
+      return {
+        backgroundColor: this.titleBackgroundColor,
+        color: '#FFFFFF',
+        borderBottom: '2px solid var(--sw-green)',
+      };
+    },
+
     secondaries() {
       const labels = this.label?.MACHINEOEE?.secondary || [];
+
       return (this.widgetData?.colsToDisplay?.up?.secondary || []).map((item, index) => ({
         ...item,
         label: labels[index] || item.name,
       }));
     },
+
     tertiary() {
       const { tertiary } = this.widgetData?.colsToDisplay?.up || {};
+
       return tertiary
-        ? { ...tertiary, label: this.label?.MACHINEOEE?.oee || 'OEE' }
+        ? {
+          ...tertiary,
+          label: this.label?.MACHINEOEE?.oee || 'OEE',
+        }
         : null;
-    },
-    cardTitleClass() {
-      return `${this.status.color} font-weight-bold mw-title`;
     },
   },
 };
@@ -94,6 +140,7 @@ export default {
   justify-content: space-between;
   font-size: 14px !important;
   min-height: 40px;
+  color: #FFFFFF !important;
 }
 
 .mw-title-name {
