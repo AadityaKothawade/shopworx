@@ -57,6 +57,10 @@ export default {
       immediate: true,
       handler(newData) { this.updateChartData(newData); },
     },
+    inProgressData: {
+      immediate: true,
+      handler() { this.updateChartData(this.currentDataArray); },
+    },
     cycleTimeConfig() { this.updateChartData(this.currentDataArray); },
     label() { this.updateChartData(this.currentDataArray); },
   },
@@ -78,27 +82,34 @@ export default {
     },
     updateChartData(newData) {
       if (!newData || !this.inProgressData) return;
-      const targetField = this.cycleTimeConfig.targetField || 'cycletime';
+      this.plotLineData = 0;
+      this.seriesData = [];
+      this.categories = [];
+      const tagName = this.widgetData.colsToDisplay.primary;
+      const displayDivisor = Number(this.cycleTimeConfig.displayDivisor) || 1000;
       const minOffset = this.cycleTimeConfig.minOffset || 0;
       const maxOffset = this.cycleTimeConfig.maxOffset || 0;
-      this.categories = newData.map((item) => (
-        moment(item.createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').format('HH:mm')
-      ));
-      this.seriesData = newData.map((item) => (
-        item[this.widgetData.colsToDisplay.primary.seriesname]
-      ));
-      this.plotLineData = Number(this.inProgressData[targetField]) || 0;
+      for (let index = 0; index < newData.length; index += 1) {
+        this.seriesData.push(Number(newData[index][tagName.seriesname]) || 0);
+        this.categories.push(moment(newData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').format('HH:mm'));
+      }
+      const standardCycleTimeRaw = Number(
+        this.inProgressData.stdcycletime
+        ?? this.inProgressData.stdCycletime
+        ?? 0,
+      ) || (Number(this.inProgressData.cycletimeinms) / displayDivisor) || 0;
+      this.plotLineData = standardCycleTimeRaw;
+      const plotLineDisplayValue = Math.round(this.plotLineData * 10) / 10;
       this.axisLabel = {
         yAxisLable: this.cycleTimeConfig.yAxisLabel
-          || this.label?.CYCLETIMEPERFORMANCE?.yAxisLable
-          || 'Cycle Time',
+          || (this.label ? this.label.CYCLETIMEPERFORMANCE.yAxisLable : 'Cycle Time'),
         plotLineLabel: `${this.cycleTimeConfig.plotLineLabel
-          || this.label?.CYCLETIMEPERFORMANCE?.plotLineLabel
-          || 'Std'}: ${this.plotLineData}`,
+          || (this.label ? this.label.CYCLETIMEPERFORMANCE.plotLineLabel : 'Std')
+        }: ${plotLineDisplayValue}`,
         seriesName: this.cycleTimeConfig.seriesName || this.widgetData.widgetName,
         maxOffset,
       };
-      this.min = Math.max(0, this.plotLineData - minOffset);
+      this.min = Math.max(0, Number(this.plotLineData) - minOffset);
     },
   },
 };

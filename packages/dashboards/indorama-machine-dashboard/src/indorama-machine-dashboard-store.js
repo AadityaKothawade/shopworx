@@ -138,41 +138,27 @@ const toNumberOrZero = (value) => {
   return parsedValue === null ? 0 : parsedValue;
 };
 
-const normalizeCycleTimeRecord = (record, cycleTimeConfig) => {
-  const valueField = cycleTimeConfig.valueField || cycleTimeConfig.tag || 'cycletimeinms';
-  const displayDivisor = Number(cycleTimeConfig.displayDivisor) || 1;
-  const rawValue = toFiniteNumber(record?.[valueField]);
-  const cycleTimeValue = rawValue === null ? null : rawValue / displayDivisor;
-
-  return {
-    ...record,
-    cycletime: cycleTimeValue,
-  };
-};
-
 const getEfficiencyValue = (production = {}, fallback = 0) => {
+  const actualQuantity = toFiniteNumber(
+    production.planWiseActual ?? production.actualquantity ?? production.produced,
+  );
+
+  const targetQuantity = toFiniteNumber(
+    production.targetquantity
+      ?? production.targetQuantityInPlan
+      ?? production.plannedquantity,
+  );
+
+  if (actualQuantity !== null && targetQuantity && targetQuantity > 0) {
+    return (actualQuantity / targetQuantity) * 100;
+  }
+
   const explicitEfficiency = toFiniteNumber(
     production.productionefficiency ?? production.efficiency,
   );
 
   if (explicitEfficiency !== null) {
     return explicitEfficiency;
-  }
-
-  const actualQuantity = toFiniteNumber(
-    production.actualquantity ?? production.planWiseActual ?? production.produced,
-  );
-
-  const targetQuantity = toFiniteNumber(
-    production.stdproduction
-      ?? production.targetquantity
-      ?? production.targetQuantityInPlan
-      ?? production.timeTarget
-      ?? production.plannedquantity,
-  );
-
-  if (actualQuantity !== null && targetQuantity && targetQuantity > 0) {
-    return (actualQuantity / targetQuantity) * 100;
   }
 
   return fallback;
@@ -296,6 +282,11 @@ const mapShopfloorMachine = (machine, workingTime) => {
     targetquantity: plannedquantity,
     stdproduction: timeTarget,
     timeTarget,
+    stdCycletime: toNumberOrZero(getFirstDefinedValue(
+      production.cycletimeinms,
+      production.cycletime,
+      0,
+    )) / 1000,
   };
 
   const efficiency = getEfficiencyValue(machineProduction, performance);
@@ -335,6 +326,11 @@ const mapShopfloorMachine = (machine, workingTime) => {
       targetQuantityInPlan: plannedquantity,
       targetquantity: plannedquantity,
       stdproduction: timeTarget,
+      stdCycletime: toNumberOrZero(getFirstDefinedValue(
+        production.cycletimeinms,
+        production.cycletime,
+        0,
+      )) / 1000,
       productionefficiency: Number(efficiency.toFixed(2)),
       etaRead: '-',
       resinweight: '-',
@@ -345,6 +341,11 @@ const mapShopfloorMachine = (machine, workingTime) => {
       partname: production.partname || '-',
       cycletime: production.cycletime || production.cycletimeinms || 0,
       cycletimeinms: production.cycletimeinms || 0,
+      stdCycletime: toNumberOrZero(getFirstDefinedValue(
+        production.cycletimeinms,
+        production.cycletime,
+        0,
+      )) / 1000,
       planstarttimestamp: production.planstarttimestamp || machine.updatedAt,
     },
   };
@@ -537,6 +538,12 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine) =>
     activecavity: getFirstDefinedValue(data.activecavity, currentProduction.activecavity, 0),
     cycletime: getFirstDefinedValue(data.cycletime, data.sctm, currentProduction.cycletime, 0),
     cycletimeinms: getFirstDefinedValue(data.cycletimeinms, currentProduction.cycletimeinms, 0),
+    stdCycletime: toNumberOrZero(getFirstDefinedValue(
+      data.sctm,
+      data.cycletimeinms,
+      data.cycletime,
+      currentProduction.stdCycletime ? currentProduction.stdCycletime * 1000 : 0,
+    )) / 1000,
   };
 };
 
@@ -1029,6 +1036,7 @@ export default {
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
       commit('SET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
 
+      await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_NEXTPLAN_DATA', mappedMachine.machine);
     },
 
@@ -1089,8 +1097,50 @@ export default {
       return false;
     },
 
+    async GET_INPROGRESS_PLAN_DATA({ commit, dispatch, state }, inProgressPlan) {
+      const { machineName } = state;
+      const planid = inProgressPlan?.planid;
+
+      if (!machineName || !planid) {
+        return false;
+      }
+
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=planid==%22${planid}%22%26%26machinename==%22${machineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+
+      const inProgressPlanRecords = Array.isArray(records) ? records : records?.results || [];
+      const planRecord = inProgressPlanRecords[0];
+
+      if (!planRecord) {
+        return false;
+      }
+
+      const standardCycleTime = Number(
+        planRecord.stdcycletime
+        ?? planRecord.stdCycletime
+        ?? inProgressPlan?.stdcycletime
+        ?? inProgressPlan?.stdCycletime
+        ?? 0,
+      );
+
+      commit('SET_INPROGRESS_PLAN_DATA', {
+        ...inProgressPlan,
+        ...planRecord,
+        stdcycletime: standardCycleTime,
+        stdCycletime: standardCycleTime,
+      });
+
+      return true;
+    },
+
     async GET_CYCLETIME_DATA({
-      commit, dispatch, state,
+      commit, dispatch, state, getters,
     }) {
       const cycleTimeConfig = getCycleTimeConfig(state.config);
       const stations = getProductionStations(state.config);
@@ -1100,41 +1150,59 @@ export default {
         ? getStationMachineName(state.machineName, stationName, state.machineData)
         : state.machineName;
 
-      const planId = (
-        state.inProgressData?.planid
-        || state.productionstatus?.planid
-        || state.machineData?.planid
-        || state.nextplandata?.planid
-      );
-      const machineQuery = `machinename==%22${cycleMachineName}%22`;
-      const planQuery = planId ? `%26%26planid==%22${String(planId)}%22` : '';
+      if (!state.inProgressData) {
+        commit('SET_CYCLETIME_DATA_ARRAY', []);
+        return false;
+      }
+
+      const { planid } = state.inProgressData;
+      const startdate = getters.shiftStartTimestamp;
+      const date = Number(moment(startdate).format('YYYYMMDD'));
       const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
-      const dateQuery = state.currentDate ? `%26%26date==${String(state.currentDate)}` : '';
-      const queryParam = `?query=${machineQuery}${planQuery}${purgeQuery}${dateQuery}&sortquery=createdTimestamp==1`;
+      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1`;
 
       const data = await dispatch(
         'element/getRecordsByTags',
         {
           elementName: 'cycletime',
           queryParam,
-          payload: { tags: ['cycletimeinms'] },
+          payload: { tags: [cycleTimeConfig.tag] },
         },
         { root: true },
       );
 
       const cycleTimeRecords = Array.isArray(data) ? data : data?.results || [];
-      const normalizedCycleTimeRecords = cycleTimeRecords.map((record) => (
-        normalizeCycleTimeRecord(record, cycleTimeConfig)
-      ));
 
-      if (!normalizedCycleTimeRecords.length) {
+      if (!cycleTimeRecords.length) {
         commit('SET_CYCLETIME_DATA_ARRAY', []);
         return false;
       }
 
-      commit('SET_CYCLETIME_DATA_ARRAY', normalizedCycleTimeRecords);
+      if (cycleTimeRecords[cycleTimeRecords.length - 1][cycleTimeConfig.valueField] === 0) {
+        cycleTimeRecords.pop();
+      }
+
+      const displayDivisor = Number(cycleTimeConfig.displayDivisor) || 1000;
+      const skipRecords = Number(cycleTimeConfig.sampling?.skipRecords) || 1;
+      const sampledCycleTimeRecords = [];
+
+      for (let index = 0; index < cycleTimeRecords.length; index += skipRecords) {
+        const record = cycleTimeRecords[index];
+        if (!record || sampledCycleTimeRecords.length === 12) {
+          break;
+        }
+        const cycleTimeValue = record[cycleTimeConfig.valueField];
+        const cycleTimeRounded = Math.round(
+          (1000 * cycleTimeValue) / displayDivisor,
+        ) / 1000;
+
+        record.cycletime = cycleTimeRounded;
+        sampledCycleTimeRecords.push(record);
+      }
+
+      commit('SET_CYCLETIME_DATA_ARRAY', sampledCycleTimeRecords);
       return true;
     },
 

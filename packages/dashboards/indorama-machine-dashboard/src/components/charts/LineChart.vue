@@ -12,9 +12,8 @@ export default {
       resizeObserver: null,
       options: {
         chart: {
-          type: 'column',
+          type: 'spline',
           height: null,
-          marginBottom: 70,
           backgroundColor: 'transparent',
           plotBorderWidth: 0,
         },
@@ -28,7 +27,6 @@ export default {
         yAxis: {
           gridLineColor: '#6D7885',
           gridLineWidth: 0.5,
-          tickInterval: 5,
           title: {
             text: '',
             margin: 2,
@@ -43,29 +41,59 @@ export default {
             label: {
               text: '',
               align: 'right',
-              y: 30,
-              x: -5,
-              style: { color: 'white', fontSize: '14px' },
+              verticalAlign: 'bottom',
+              y: -6,
+              x: -6,
+              style: { color: 'white', fontSize: '13px', fontWeight: '600' },
             },
             id: 'plot-line-1',
           }],
         },
         tooltip: {
-          backgroundColor: '#283B52',
-          headerFormat: '<span style="color:white;">{point.key}<table>',
-          pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
-            + '<td style="padding:0;color:white;"><b>{point.y:.1f}</b></td></tr>',
-          footerFormat: '</table>',
+          backgroundColor: '#1A2E50',
+          borderColor: '#64FE00',
+          borderWidth: 2,
+          borderRadius: 6,
+          headerFormat: '<span style="color:white;font-size:12px;">{point.key}</span><br/>',
+          pointFormat: '<span style="color:white;">{series.name}: </span>'
+            + '<b style="color:white;">{point.y:.3f}</b>',
           shared: true,
           useHTML: true,
         },
         plotOptions: {
-          column: { pointPadding: 0.2, borderWidth: 0 },
-          series: { marker: { enabled: false } },
+          spline: {
+            marker: {
+              enabled: false,
+              symbol: 'circle',
+              radius: 5,
+              states: {
+                hover: {
+                  enabled: true,
+                  fillColor: '#64FE00',
+                  lineColor: '#ffffff',
+                  lineWidth: 2,
+                  radius: 6,
+                },
+              },
+            },
+            dataLabels: {
+              enabled: true,
+              rotation: 0,
+              y: -10,
+              style: {
+                color: 'white',
+                fontSize: '10px',
+                fontWeight: '500',
+                textOutline: 'none',
+              },
+              formatter() {
+                return Number.isFinite(this.y) ? this.y.toFixed(3) : this.y;
+              },
+            },
+          },
         },
         series: [{
           showInLegend: false,
-          dataLabels: { enabled: true, rotation: 270, y: -10 },
           type: 'spline',
           name: '',
           color: '#64FE00',
@@ -135,7 +163,7 @@ export default {
         this.chart.setSize(null, val, false);
       }
     },
-    '$vuetify.theme.dark': function () {
+    '$vuetify.theme.dark': function onThemeChange() {
       this.applyTheme(this.chart);
     },
   },
@@ -213,9 +241,10 @@ export default {
         label: {
           text: label,
           align: 'right',
-          y: 30,
-          x: -5,
-          style: { color, fontSize: '14px' },
+          verticalAlign: 'bottom',
+          y: -6,
+          x: -6,
+          style: { color, fontSize: '13px', fontWeight: '600' },
         },
         id: 'plot-line-1',
       });
