@@ -124,13 +124,13 @@ export default {
         if (!val || val === this.machineName) return;
 
         this.SET_SELECTED_MACHINE(val);
-        await this.GET_DASHBOARD_DATA();
+        await this.REFRESH_SELECTED_MACHINE_DATA();
       },
     },
   },
   methods: {
     ...mapMutations('indoramaMachineDashboard', ['SET_SELECTED_MACHINE']),
-    ...mapActions('indoramaMachineDashboard', ['GET_DASHBOARD_DATA']),
+    ...mapActions('indoramaMachineDashboard', ['REFRESH_SELECTED_MACHINE_DATA']),
     filterMachineOption(item, queryText, itemText) {
       const query = cleanText(queryText).toLowerCase();
       if (!query) return true;

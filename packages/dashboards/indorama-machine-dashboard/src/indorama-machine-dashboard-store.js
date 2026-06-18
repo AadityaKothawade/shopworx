@@ -854,6 +854,17 @@ export default {
       }
     },
 
+    async REFRESH_SELECTED_MACHINE_DATA({ dispatch }) {
+      await dispatch('GET_MACHINE_STATUS');
+      await dispatch('GET_MACHINE_DATA');
+
+      await Promise.all([
+        dispatch('GET_CYCLETIME_DATA'),
+        dispatch('GET_PRODUCTIONSTATUS_DATA'),
+        dispatch('GET_TODAY_DOWNTIME_DATA'),
+      ]);
+    },
+
     async GET_CONFIG({ commit }) {
       commit('SET_CONFIG', dashboardConfig);
       commit('SET_DASHBOARD_TYPE', !!getDashboard(dashboardConfig).lineDashboard);
