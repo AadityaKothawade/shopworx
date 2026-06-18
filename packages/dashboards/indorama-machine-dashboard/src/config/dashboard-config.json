@@ -120,7 +120,7 @@
             "colsToDisplay": {
               "production": "partname",
               "secondary": [
-                { "name": "targetquantity", "default": 0 }
+                { "name": "plannedquantity", "default": 0 }
               ]
             }
           },

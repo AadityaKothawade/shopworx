@@ -8,29 +8,25 @@
       <span>{{ widgetData.widgetName }}</span>
     </v-card-title>
     <v-card-text class="event-body">
-      <div class="mb-1">
-        <div class="timeline-row">
-          <div
-            v-for="bar in plannedEvent"
-            :key="`${bar.pStart}-${bar.partname}`"
-            class="segment"
-            :style="segmentStyle(bar.duration, max, bar.color)"
-          >
-            {{ bar.partname }}
-          </div>
+      <div class="timeline-row">
+        <div
+          v-for="bar in plannedEvent"
+          :key="`${bar.pStart}-${bar.partname}`"
+          class="segment"
+          :style="segmentStyle(bar.duration, max, bar.color)"
+        >
+          {{ bar.partname }}
         </div>
       </div>
-      <div class="mb-1">
-        <div class="timeline-row">
-          <div
-            v-for="bar in eventData"
-            :key="`${bar.start}-${bar.reason}`"
-            class="segment"
-            :style="segmentStyle(bar.duration, max, bar.color)"
-          />
-        </div>
+      <div class="timeline-row">
+        <div
+          v-for="bar in eventData"
+          :key="`${bar.start}-${bar.reason}`"
+          class="segment"
+          :style="segmentStyle(bar.duration, max, bar.color)"
+        />
       </div>
-      <div v-if="dayStart" class="timeline-scale mb-1">
+      <div v-if="dayStart" class="timeline-scale">
         <span v-for="hour in 24" :key="hour">
           {{ (+dayStart.split(':')[0] + (hour - 1)) % 24 }}:{{ dayStart.split(':')[1] }}
         </span>
@@ -238,23 +234,24 @@ export default {
 
 <style scoped>
 .event-body {
-  padding: 6px 8px !important;
+  padding: 4px 8px !important;
   flex: 1 1 0;
   min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  justify-content: space-evenly;
+  gap: 2px;
 }
 
 .timeline-row {
   display: flex;
   width: 100%;
-  height: 22px;
+  height: 20px;
   overflow: hidden;
   border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .segment {
@@ -272,23 +269,26 @@ export default {
   grid-template-columns: repeat(24, 1fr);
   overflow: hidden;
   color: var(--sw-muted);
+  font-size: 9px;
+  flex-shrink: 0;
 }
 
 .chips-row {
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
-  gap: 3px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .event-chip {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: 3px;
   white-space: nowrap;
-  font-size: 10px;
-  line-height: 16px;
+  font-size: 9px;
+  line-height: 15px;
 }
 </style>

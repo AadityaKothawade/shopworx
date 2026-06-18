@@ -1017,7 +1017,8 @@ export default {
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
       commit('SET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
-      commit('SET_NEXTPLAN_DATA', null);
+
+      await dispatch('GET_NEXTPLAN_DATA', mappedMachine.machine);
     },
 
     async GET_PRODUCTIONSTATUS_DATA({
@@ -1045,9 +1046,36 @@ export default {
         machinestatus: mappedMachine.production.machinestatus || state.summaryData?.machinestatus,
       });
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
-      commit('SET_NEXTPLAN_DATA', null);
 
       return true;
+    },
+
+    async GET_NEXTPLAN_DATA({ commit, dispatch }, machine) {
+      const machineName = machine?.machinename;
+
+      if (!machineName) {
+        commit('SET_NEXTPLAN_DATA', null);
+        return false;
+      }
+
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'planning',
+          query: `?query=machinename==%22${machineName}%22%26%26status==%22notStarted%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`,
+        },
+        { root: true },
+      );
+
+      const nextPlanRecords = Array.isArray(records) ? records : records?.results || [];
+
+      if (nextPlanRecords.length) {
+        commit('SET_NEXTPLAN_DATA', nextPlanRecords[0]);
+        return true;
+      }
+
+      commit('SET_NEXTPLAN_DATA', null);
+      return false;
     },
 
     async GET_CYCLETIME_DATA({

@@ -10,8 +10,12 @@
     </v-card-title>
 
     <v-card-text class="pw-body">
+      <div v-if="showEmptyState" class="pw-empty-state">
+        Plan not available
+      </div>
+
       <!-- Primary metrics column -->
-      <div class="pw-metrics">
+      <div v-else class="pw-metrics">
         <div
           v-for="(secondary, index) in secondaries"
           :key="`s-${index}`"
@@ -83,6 +87,9 @@ export default {
         };
       }
       return this.nextplandata;
+    },
+    showEmptyState() {
+      return this.widgetData.widgetName === 'NEXT PLAN' && !this.productData;
     },
     product() {
       return this.productData
@@ -199,5 +206,18 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.pw-empty-state {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sw-muted);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
 }
 </style>

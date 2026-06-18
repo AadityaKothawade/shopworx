@@ -183,7 +183,7 @@
               "production": "partname",
               "secondary": [
                 {
-                  "name": "targetquantity",
+                  "name": "plannedquantity",
                   "default": 0
                 }
               ]
