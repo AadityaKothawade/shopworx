@@ -21,6 +21,7 @@
     },
 
     "PRODUCTIONSTATUS" :{
+        "production": "PART NAME",
         "secondary": [
               "ACTUAL/PLAN QTY",
               "SHIFT ACTUAL/PLAN",
@@ -50,6 +51,7 @@
     },
 
     "NEXTPLAN" : {
+        "production": "PART NAME",
         "secondary": [
             "PLANNED QUANTITY"
         ]

@@ -6,7 +6,6 @@
   >
     <v-card-title :class="cardTitleClass" class="pw-title">
       <span class="pw-title-name">{{ widgetData.widgetName }}</span>
-      <span class="pw-title-sub">{{ product }}</span>
     </v-card-title>
 
     <v-card-text class="pw-body">
@@ -14,42 +13,53 @@
         Plan not available
       </div>
 
-      <!-- Primary metrics column -->
-      <div v-else class="pw-metrics">
-        <div
-          v-for="(secondary, index) in secondaries"
-          :key="`s-${index}`"
-          class="pw-metric-item"
-        >
-          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
-          <div class="mw-metric-value title font-weight-medium">
-            {{ formatNumber(getProductValue(secondary.name, secondary.default)) }}
+      <template v-else>
+        <!-- Product name -->
+        <div v-if="product" class="pw-product-block">
+          <div class="mw-metric-label caption">{{ productLabel }}</div>
+          <div class="pw-product-name body-2 font-weight-medium">{{ product }}</div>
+        </div>
+
+        <!-- Metrics area -->
+        <div class="pw-metrics-row">
+          <!-- Primary metrics column -->
+          <div class="pw-metrics">
+            <div
+              v-for="(secondary, index) in secondaries"
+              :key="`s-${index}`"
+              class="pw-metric-item"
+            >
+              <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+              <div class="mw-metric-value title font-weight-medium">
+                {{ formatNumber(getProductValue(secondary.name, secondary.default)) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary metrics column (resin/scrap) -->
+          <div v-if="secondaries1.length" class="pw-metrics pw-metrics--sm">
+            <div
+              v-for="(secondary, index) in secondaries1"
+              :key="`s1-${index}`"
+              class="pw-metric-item"
+            >
+              <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+              <div class="pw-metric-value-sm subtitle-1 font-weight-medium">
+                {{ getProductValue(secondary.name, secondary.default) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Gauge column -->
+          <div v-if="widgetData.guagechartflag === true" class="mw-gauge">
+            <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
+            <gauge-chart
+              v-if="tertiary"
+              :actual="getProductValue(tertiary.name, tertiary.default)"
+            />
           </div>
         </div>
-      </div>
-
-      <!-- Secondary metrics column (resin/scrap) -->
-      <div v-if="secondaries1.length" class="pw-metrics pw-metrics--sm">
-        <div
-          v-for="(secondary, index) in secondaries1"
-          :key="`s1-${index}`"
-          class="pw-metric-item"
-        >
-          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
-          <div class="pw-metric-value-sm subtitle-1 font-weight-medium">
-            {{ getProductValue(secondary.name, secondary.default) }}
-          </div>
-        </div>
-      </div>
-
-      <!-- Gauge column -->
-      <div v-if="widgetData.guagechartflag === true" class="mw-gauge">
-        <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
-        <gauge-chart
-          v-if="tertiary"
-          :actual="getProductValue(tertiary.name, tertiary.default)"
-        />
-      </div>
+      </template>
     </v-card-text>
   </v-card>
 </template>
@@ -95,6 +105,11 @@ export default {
       return this.productData
         ? this.productData[this.widgetData.colsToDisplay.production]
         : '';
+    },
+    productLabel() {
+      const key = this.widgetData.widgetName === 'PRODUCTION STATUS - Shift'
+        ? 'PRODUCTIONSTATUS' : 'NEXTPLAN';
+      return this.label?.[key]?.production || 'PART NAME';
     },
     secondaries() {
       const key = this.widgetData.widgetName === 'PRODUCTION STATUS - Shift'
@@ -148,35 +163,54 @@ export default {
 
 .product-widget-card .pw-title {
   flex: 0 0 auto;
-  padding: 6px 12px !important;
+  padding: 4px 12px !important;
   display: flex !important;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
   min-height: 40px;
+  overflow: hidden;
+  word-break: normal !important;
 }
 
 .pw-title-name {
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.pw-title-sub {
-  white-space: nowrap;
-  margin-left: 8px;
-  flex-shrink: 0;
-  opacity: 0.9;
+  word-break: normal;
+  width: 100%;
 }
 
 .product-widget-card .pw-body {
   flex: 1 1 0;
-  padding: 10px 14px !important;
+  padding: 8px 14px !important;
   display: flex !important;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
   overflow: hidden;
   min-height: 0;
+  gap: 4px;
+}
+
+.pw-product-block {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pw-product-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sw-text);
+}
+
+.pw-metrics-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
   gap: 10px;
+  overflow: hidden;
 }
 
 .pw-metrics {

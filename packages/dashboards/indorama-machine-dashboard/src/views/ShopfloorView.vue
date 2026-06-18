@@ -219,6 +219,11 @@ export default {
   padding-left: 14px !important;
 }
 
+#indorama-machine-dashboard .product-widget-card .v-card__title {
+  flex-wrap: nowrap !important;
+  overflow: hidden;
+  word-break: normal !important;
+}
 #indorama-machine-dashboard .v-card__title::before {
   content: '';
   position: absolute;

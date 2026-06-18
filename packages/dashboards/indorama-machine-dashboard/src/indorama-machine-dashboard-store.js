@@ -138,6 +138,18 @@ const toNumberOrZero = (value) => {
   return parsedValue === null ? 0 : parsedValue;
 };
 
+const normalizeCycleTimeRecord = (record, cycleTimeConfig) => {
+  const valueField = cycleTimeConfig.valueField || cycleTimeConfig.tag || 'cycletimeinms';
+  const displayDivisor = Number(cycleTimeConfig.displayDivisor) || 1;
+  const rawValue = toFiniteNumber(record?.[valueField]);
+  const cycleTimeValue = rawValue === null ? null : rawValue / displayDivisor;
+
+  return {
+    ...record,
+    cycletime: cycleTimeValue,
+  };
+};
+
 const getEfficiencyValue = (production = {}, fallback = 0) => {
   const explicitEfficiency = toFiniteNumber(
     production.productionefficiency ?? production.efficiency,
@@ -915,7 +927,7 @@ export default {
 
         if (data) {
           commit('SET_CURRENT_SHIFT', data.shiftName);
-          commit('SET_CURRENT_DATE', +data.date);
+          commit('SET_CURRENT_DATE', `${data.date}`);
           commit('SET_TIME_DIFFERENCE', Date.now() - serverTime);
           dispatch('updateServerTime');
           return true;
@@ -961,9 +973,8 @@ export default {
 
       const payload = {
         siteid: activeSite,
-        dateVal: state.currentDate,
+        dateVal: Number(state.currentDate || moment().format('YYYYMMDD')),
         shiftVal: state.currentShift,
-        machinecell: null,
       };
 
       const reportData = await dispatch(
@@ -1079,7 +1090,7 @@ export default {
     },
 
     async GET_CYCLETIME_DATA({
-      commit, dispatch, state, getters,
+      commit, dispatch, state,
     }) {
       const cycleTimeConfig = getCycleTimeConfig(state.config);
       const stations = getProductionStations(state.config);
@@ -1089,31 +1100,42 @@ export default {
         ? getStationMachineName(state.machineName, stationName, state.machineData)
         : state.machineName;
 
-      const purgedQuery = typeof cycleTimeConfig.purged === 'boolean'
-        ? `%26%26purged==${cycleTimeConfig.purged}`
+      const planId = (
+        state.inProgressData?.planid
+        || state.productionstatus?.planid
+        || state.machineData?.planid
+        || state.nextplandata?.planid
+      );
+      const machineQuery = `machinename==%22${cycleMachineName}%22`;
+      const planQuery = planId ? `%26%26planid==%22${String(planId)}%22` : '';
+      const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
+        ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
-
-      const planIdQuery = state.inProgressData && state.inProgressData.planid
-        ? `%26%26planid=="${state.inProgressData.planid}"`
-        : '';
-
-      const queryParam = `?query=machinename=="${cycleMachineName}"${planIdQuery}${purgedQuery}&datefrom=${getters.shiftStartTimestamp}&sortquery=createdTimestamp==1`;
+      const dateQuery = state.currentDate ? `%26%26date==${String(state.currentDate)}` : '';
+      const queryParam = `?query=${machineQuery}${planQuery}${purgeQuery}${dateQuery}&sortquery=createdTimestamp==1`;
 
       const data = await dispatch(
         'element/getRecordsByTags',
         {
           elementName: 'cycletime',
           queryParam,
-          request: { tags: [cycleTimeConfig.tag] },
+          payload: { tags: ['cycletimeinms'] },
         },
         { root: true },
       );
 
-      if (!(data && data.results && data.results.length)) {
-        throw new Error('cycletime');
+      const cycleTimeRecords = Array.isArray(data) ? data : data?.results || [];
+      const normalizedCycleTimeRecords = cycleTimeRecords.map((record) => (
+        normalizeCycleTimeRecord(record, cycleTimeConfig)
+      ));
+
+      if (!normalizedCycleTimeRecords.length) {
+        commit('SET_CYCLETIME_DATA_ARRAY', []);
+        return false;
       }
 
-      commit('SET_CYCLETIME_DATA_ARRAY', data.results);
+      commit('SET_CYCLETIME_DATA_ARRAY', normalizedCycleTimeRecords);
+      return true;
     },
 
     async GET_DOWNTIME_DATA({
