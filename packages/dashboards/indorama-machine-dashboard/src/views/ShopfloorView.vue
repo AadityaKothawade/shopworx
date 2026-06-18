@@ -291,7 +291,6 @@ export default {
 .sw-value {
   color: var(--sw-text) !important;
 }
-
 /* Bottom bar */
 .dashboard-bottom-bar {
   flex: 0 0 auto;
@@ -334,8 +333,6 @@ export default {
   text-overflow: ellipsis;
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
   letter-spacing: 0.4px;
   color: var(--sw-text);
 }
@@ -345,7 +342,6 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 0 0 auto;
-  font-size: 11px;
   color: var(--sw-chart-sub-text);
 }
 

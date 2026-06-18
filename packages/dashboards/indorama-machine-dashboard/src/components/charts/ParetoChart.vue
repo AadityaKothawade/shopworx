@@ -1,6 +1,9 @@
 <template>
   <div ref="container" style="width:100%;height:100%;">
-    <highcharts :options="options" ref="bar"></highcharts>
+    <highcharts
+      :options="options"
+      ref="bar"
+    ></highcharts>
   </div>
 </template>
 
@@ -123,7 +126,7 @@ export default {
     chartHeight(val) {
       if (this.chart) this.chart.setSize(null, val, false);
     },
-    '$vuetify.theme.dark': function () {
+    '$vuetify.theme.dark': function onThemeChange() {
       this.applyTheme(this.chart);
     },
   },
@@ -161,13 +164,14 @@ export default {
       this.resizeObserver.observe(container);
     },
     createChart() {
-      if (this.chart && this.chartHeight) {
-        this.chart.setSize(null, this.chartHeight, false);
+      if (this.chart) {
+        if (this.chartHeight) this.chart.setSize(null, this.chartHeight, false);
+        this.chart.reflow();
       }
-      this.updateCategories(this.chart, this.value);
-      this.updateSeriesone(this.chart, this.value);
-      this.updateSeriesTwo(this.chart, this.value);
-      this.updatedTooptip(this.chart, this.value);
+      this.updateCategories(this.chart, this.categoriesVal);
+      this.updateSeriesone(this.chart, this.firstSeriesData);
+      this.updateSeriesTwo(this.chart, this.secondSeriesData);
+      this.updatedTooptip(this.chart, this.tooltip);
     },
     updateCategories(chart, val) {
       const [axis] = chart.xAxis;

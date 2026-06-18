@@ -29,7 +29,7 @@ export default {
   name: 'ParetoWidget',
   components: { ParetoChart },
   props: { widgetData: { type: Object, required: true } },
-  data: () => ({ chartHeight: 100 }),
+  data: () => ({ chartHeight: 100, resizeObserver: null }),
   computed: {
     ...mapState('indoramaMachineDashboard', [
       'downtimeparetodata',
@@ -114,11 +114,15 @@ export default {
     },
   },
   mounted() {
+    const cardEl = this.$refs.card.$el || this.$refs.card;
+    this.resizeObserver = new ResizeObserver(() => {
+      this.updateChartHeight();
+    });
+    this.resizeObserver.observe(cardEl);
     this.$nextTick(this.updateChartHeight);
-    window.addEventListener('resize', this.updateChartHeight);
   },
   beforeDestroy() {
-    window.removeEventListener('resize', this.updateChartHeight);
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   },
   methods: {
     updateChartHeight() {

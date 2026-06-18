@@ -17,8 +17,8 @@
           :key="`s-${index}`"
           class="pw-metric-item"
         >
-          <div class="mw-metric-label">{{ secondary.label || '' }}</div>
-          <div class="mw-metric-value">
+          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+          <div class="mw-metric-value title font-weight-medium">
             {{ formatNumber(getProductValue(secondary.name, secondary.default)) }}
           </div>
         </div>
@@ -31,8 +31,8 @@
           :key="`s1-${index}`"
           class="pw-metric-item"
         >
-          <div class="mw-metric-label">{{ secondary.label || '' }}</div>
-          <div class="pw-metric-value-sm">
+          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+          <div class="pw-metric-value-sm subtitle-1 font-weight-medium">
             {{ getProductValue(secondary.name, secondary.default) }}
           </div>
         </div>
@@ -40,7 +40,7 @@
 
       <!-- Gauge column -->
       <div v-if="widgetData.guagechartflag === true" class="mw-gauge">
-        <div v-if="tertiary" class="mw-gauge-label">{{ tertiary.label }}</div>
+        <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
         <gauge-chart
           v-if="tertiary"
           :actual="getProductValue(tertiary.name, tertiary.default)"
@@ -113,11 +113,10 @@ export default {
         label: this.label?.PRODUCTIONSTATUS?.eff || 'EFF',
       };
     },
-    statusColor() {
-      return this.productData?.machinestatus === 'DOWN' ? 'error' : 'primary';
-    },
     cardTitleClass() {
-      return `${this.statusColor} font-weight-bold pw-title`;
+      const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
+      const color = this.productData?.machinestatus === 'DOWN' ? 'error' : 'primary';
+      return `${color} py-1 ${size} font-weight-medium pw-title`;
     },
   },
   methods: {
@@ -147,21 +146,16 @@ export default {
   align-items: center;
   justify-content: space-between;
   min-height: 40px;
-  font-size: 14px !important;
 }
 
 .pw-title-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 700;
 }
 
 .pw-title-sub {
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
   margin-left: 8px;
   flex-shrink: 0;
   opacity: 0.9;
@@ -172,6 +166,7 @@ export default {
   padding: 10px 14px !important;
   display: flex !important;
   align-items: center;
+  justify-content: flex-start;
   overflow: hidden;
   min-height: 0;
   gap: 10px;
@@ -200,8 +195,6 @@ export default {
 
 .pw-metric-value-sm {
   color: var(--sw-text);
-  font-size: 14px;
-  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;

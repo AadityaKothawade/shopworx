@@ -1,7 +1,7 @@
 <template>
   <v-card v-if="machineDetails" flat class="accent machine-widget-card"
   style="height:100%;border-radius:10px;">
-    <v-card-title :class="cardTitleClass" class="font-weight-bold mw-title">
+    <v-card-title :class="cardTitleClass" class="mw-title">
       <span class="mw-title-name">{{ widgetData.widgetName }}</span>
       <span class="mw-title-status">{{ machineStatus }}</span>
     </v-card-title>
@@ -9,15 +9,15 @@
     <v-card-text class="mw-body">
       <div class="mw-metrics">
         <div v-for="(secondary, i) in secondaries" :key="i" class="mw-metric-item">
-          <div class="mw-metric-label">{{ secondary.label || '' }}</div>
-          <div class="mw-metric-value">
+          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+          <div class="mw-metric-value title font-weight-medium">
             {{ `${machineDetails[secondary.name] ?? secondary.default}%` }}
           </div>
         </div>
       </div>
 
       <div class="mw-gauge">
-        <div v-if="tertiary" class="mw-gauge-label">{{ tertiary.label }}</div>
+        <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
         <gauge-chart v-if="tertiary" :actual="machineDetails[tertiary.name] ?? tertiary.default" />
       </div>
     </v-card-text>
@@ -89,14 +89,16 @@ export default {
     },
 
     cardTitleClass() {
+      const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       const status = `${this.machineStatus || ''}`.trim().toUpperCase();
+      const base = `py-1 ${size} font-weight-medium mw-title`;
 
-      if (status === 'UP' || status === 'RUNNING') return 'mw-title--up';
-      if (status === 'DOWN' || status === 'BREAKDOWN') return 'mw-title--down';
-      if (status === 'NO PLAN' || status === 'NOPLAN') return 'mw-title--noplan';
-      if (status === 'MOULD CHANGE' || status === 'MOLD CHANGE') return 'mw-title--mould-change';
+      if (status === 'UP' || status === 'RUNNING') return `${base} mw-title--up`;
+      if (status === 'DOWN' || status === 'BREAKDOWN') return `${base} mw-title--down`;
+      if (status === 'NO PLAN' || status === 'NOPLAN') return `${base} mw-title--noplan`;
+      if (status === 'MOULD CHANGE' || status === 'MOLD CHANGE') return `${base} mw-title--mould-change`;
 
-      return 'mw-title--default';
+      return `${base} mw-title--default`;
     },
 
     secondaries() {
@@ -135,7 +137,6 @@ export default {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px !important;
   min-height: 40px;
   color: #FFFFFF !important;
 }
@@ -144,15 +145,11 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 700;
   letter-spacing: 0.3px;
 }
 
 .mw-title-status {
   white-space: nowrap;
-  font-size: 14px;
-  font-weight: 700;
   margin-left: 8px;
   flex-shrink: 0;
 }
@@ -186,7 +183,6 @@ export default {
 .mw-metric-label {
   color: var(--sw-muted);
   text-transform: uppercase;
-  font-size: 10px;
   letter-spacing: 0.8px;
   white-space: nowrap;
   overflow: hidden;
@@ -195,8 +191,6 @@ export default {
 
 .mw-metric-value {
   color: var(--sw-text);
-  font-size: 18px;
-  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -215,7 +209,6 @@ export default {
 .mw-gauge-label {
   color: var(--sw-muted);
   text-transform: uppercase;
-  font-size: 10px;
   letter-spacing: 0.8px;
   text-align: center;
 }

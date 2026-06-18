@@ -2,7 +2,7 @@
   <v-card
     flat
     class="accent"
-    style="height:100%;border-radius: 10px;"
+    style="height:100%;border-radius:10px;display:flex;flex-direction:column;"
   >
     <v-card-title :class="titleClass">
       <span>{{ widgetData.widgetName }}</span>
@@ -39,7 +39,7 @@
         <span
           v-for="(value, key) in config.dashboard.departmentcolors"
           :key="key"
-          class="event-chip mr-1 mb-1"
+          class="event-chip"
           :style="chipStyle(value)"
         >
           {{ key }}: {{ getDuration(key) }} Hrs
@@ -239,9 +239,14 @@ export default {
 <style scoped>
 .event-body {
   padding: 6px 8px !important;
-  height: calc(100% - 40px);
+  flex: 1 1 0;
+  min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
 }
 
 .timeline-row {
@@ -256,8 +261,6 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.9);
@@ -267,7 +270,6 @@ export default {
 .timeline-scale {
   display: grid;
   grid-template-columns: repeat(24, 1fr);
-  font-size: 9px;
   overflow: hidden;
   color: var(--sw-muted);
 }
@@ -276,17 +278,17 @@ export default {
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
-  gap: 2px;
+  gap: 3px;
 }
 
 .event-chip {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  flex-shrink: 0;
+  padding: 0 5px;
   border-radius: 3px;
-  font-size: 10px;
-  font-weight: 600;
   white-space: nowrap;
-  line-height: 18px;
+  font-size: 10px;
+  line-height: 16px;
 }
 </style>

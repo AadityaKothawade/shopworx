@@ -53,158 +53,85 @@
     "layoutGrid": [
       {
         "column": 3,
-        "row": 3,
+        "row": 14,
         "widgets": [
           {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1,
-            "i": "w1",
+            "x": 0, "y": 0, "w": 1, "h": 5, "i": "w1",
             "widgetType": "machine",
-            "statusflag": true,
             "widgetName": "MACHINE OEE - Shift",
+            "statusflag": true,
             "colsToDisplay": {
               "up": {
                 "machinestatus": "machinestatus",
                 "secondary": [
-                  {
-                    "name": "utilisationPercent",
-                    "default": 0
-                  },
-                  {
-                    "name": "efficiency",
-                    "default": 0
-                  },
-                  {
-                    "name": "qualityPercent",
-                    "default": 0
-                  }
+                  { "name": "utilisationPercent", "default": 0 },
+                  { "name": "efficiency", "default": 0 },
+                  { "name": "qualityPercent", "default": 0 }
                 ],
-                "tertiary": {
-                  "name": "oee",
-                  "default": 0
-                }
+                "tertiary": { "name": "oee", "default": 0 }
               }
             }
           },
           {
-            "x": 1,
-            "y": 0,
-            "w": 1,
-            "h": 1,
-            "i": "w2",
+            "x": 1, "y": 0, "w": 1, "h": 5, "i": "w2",
             "widgetType": "linechart",
             "widgetName": "CYCLE TIME - Shift",
-            "colsToDisplay": {
-              "primary": {
-                "seriesname": "cycletime"
-              }
-            }
+            "colsToDisplay": { "primary": { "seriesname": "cycletime" } }
           },
           {
-            "x": 2,
-            "y": 0,
-            "w": 1,
-            "h": 1,
-            "i": "w3",
+            "x": 2, "y": 0, "w": 1, "h": 5, "i": "w3",
             "widgetType": "barchart",
             "widgetName": "ENERGY kWh/kg"
           },
           {
-            "x": 0,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "i": "w4",
+            "x": 0, "y": 5, "w": 1, "h": 5, "i": "w4",
             "guagechartflag": true,
             "widgetType": "product",
             "widgetName": "PRODUCTION STATUS - Shift",
             "colsToDisplay": {
               "production": "partname",
               "secondary": [
-                {
-                  "name": "actualvsplan",
-                  "default": "0/0"
-                },
-                {
-                  "name": "actualvstarget",
-                  "default": "0/0"
-                },
-                {
-                  "name": "etaRead",
-                  "default": "-"
-                }
+                { "name": "actualvsplan", "default": "0/0" },
+                { "name": "actualvstarget", "default": "0/0" },
+                { "name": "etaRead", "default": "-" }
               ],
               "secondary1": [
-                {
-                  "name": "resinweight",
-                  "default": 0
-                },
-                {
-                  "name": "scrap",
-                  "default": 0
-                }
+                { "name": "resinweight", "default": 0 },
+                { "name": "scrap", "default": 0 }
               ],
-              "tertiary": {
-                "name": "eff",
-                "default": 0
-              }
+              "tertiary": { "name": "eff", "default": 0 }
             }
           },
           {
-            "x": 1,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "i": "w5",
+            "x": 1, "y": 5, "w": 1, "h": 5, "i": "w5",
             "widgetType": "pareto",
             "widgetName": "DOWNTIME PARETO - MTD"
           },
           {
-            "x": 2,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "i": "w6",
+            "x": 2, "y": 5, "w": 1, "h": 5, "i": "w6",
             "widgetType": "pareto",
             "widgetName": "SCRAP PARETO - MTD"
           },
           {
-            "x": 0,
-            "y": 2,
-            "w": 1,
-            "h": 1,
-            "i": "w7",
+            "x": 0, "y": 10, "w": 1, "h": 4, "i": "w7",
             "widgetType": "product",
             "widgetName": "NEXT PLAN",
             "guagechartflag": false,
             "colsToDisplay": {
               "production": "partname",
               "secondary": [
-                {
-                  "name": "targetquantity",
-                  "default": 0
-                }
+                { "name": "targetquantity", "default": 0 }
               ]
             }
           },
           {
-            "x": 1,
-            "y": 2,
-            "w": 2,
-            "h": 1,
-            "i": "w8",
+            "x": 1, "y": 10, "w": 2, "h": 4, "i": "w8",
             "widgetType": "event",
             "widgetName": "TODAY'S EVENTS",
             "guagechartflag": false,
             "colsToDisplay": {
               "secondary": [
-                {
-                  "label": "name",
-                  "name": "timevalue",
-                  "default": "-"
-                }
+                { "label": "name", "name": "timevalue", "default": "-" }
               ]
             }
           }
