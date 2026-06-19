@@ -24,6 +24,8 @@ const FALLBACK_CYCLE_TIME = {
   },
 };
 
+const SELECTED_MACHINE_STORAGE_KEY = 'indoramaMachineDashboard.selectedMachine';
+
 const stripLineStationSuffix = (name) => (name || '').replace(LINE_STATION_SUFFIX_REGEX, '');
 
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
@@ -116,6 +118,26 @@ const getReportData = (reportData) => {
   return JSON.parse(reportData).reportData;
 };
 
+const getStoredSelectedMachine = () => {
+  try {
+    return localStorage.getItem(SELECTED_MACHINE_STORAGE_KEY) || '';
+  } catch (error) {
+    return '';
+  }
+};
+
+const setStoredSelectedMachine = (machineName) => {
+  try {
+    if (machineName) {
+      localStorage.setItem(SELECTED_MACHINE_STORAGE_KEY, machineName);
+    } else {
+      localStorage.removeItem(SELECTED_MACHINE_STORAGE_KEY);
+    }
+  } catch (error) {
+    // Ignore storage failures and keep dashboard usable.
+  }
+};
+
 const getShopfloorProduction = (machine) => (
   machine && machine.production && machine.production.length ? machine.production[0] : {}
 );
@@ -148,6 +170,14 @@ const toNumberOrZero = (value) => {
   return parsedValue === null ? 0 : parsedValue;
 };
 
+const getFirstPositiveNumber = (...values) => {
+  const found = values
+    .map((value) => toFiniteNumber(value))
+    .find((value) => value !== null && value > 0);
+
+  return found === undefined ? 0 : found;
+};
+
 const normalizePlanData = (plan) => {
   if (!plan) {
     return null;
@@ -174,6 +204,59 @@ const normalizePlanData = (plan) => {
     targetquantity: plannedquantity,
     targetQuantityInPlan: plannedquantity,
   };
+};
+
+const buildPlannedEvent = (state = {}, getters = {}) => {
+  const currentPlan = state.inProgressData;
+  const nextPlan = state.nextplandata;
+  const now = state.currentTime || Date.now();
+  const shiftStart = getters.shiftStartTimestamp || now;
+  const shiftEnd = shiftStart + 86400000;
+  const currentStart = toFiniteNumber(getFirstDefinedValue(
+    currentPlan?.planstarttimestamp,
+    currentPlan?.planstarttime,
+    currentPlan?.starttimestamp,
+    shiftStart,
+  )) || shiftStart;
+  const nextStart = toFiniteNumber(getFirstDefinedValue(
+    nextPlan?.planstarttimestamp,
+    nextPlan?.planstarttime,
+    nextPlan?.starttimestamp,
+    null,
+  ));
+  const plans = [];
+
+  if (currentPlan) {
+    const currentEnd = nextStart && nextStart > currentStart
+      ? nextStart
+      : Math.max(currentStart, now);
+
+    plans.push({
+      partname: currentPlan.partname || '-',
+      pStart: currentStart,
+      pEnd: currentEnd,
+      duration: Math.max(0, currentEnd - currentStart),
+      color: '#038F33',
+    });
+  }
+
+  if (nextPlan) {
+    let nextBarStart = plans.length ? plans[plans.length - 1].pEnd : Math.max(currentStart, now);
+
+    if (nextStart && nextStart > currentStart) {
+      nextBarStart = nextStart;
+    }
+
+    plans.push({
+      partname: nextPlan.partname || '-',
+      pStart: nextBarStart,
+      pEnd: shiftEnd,
+      duration: Math.max(0, shiftEnd - nextBarStart),
+      color: '#ffc107',
+    });
+  }
+
+  return plans;
 };
 
 const getEfficiencyValue = (production = {}, fallback = 0) => {
@@ -321,11 +404,6 @@ const mapShopfloorMachine = (machine, workingTime) => {
     targetquantity: plannedquantity,
     stdproduction: timeTarget,
     timeTarget,
-    stdCycletime: toNumberOrZero(getFirstDefinedValue(
-      production.cycletimeinms,
-      production.cycletime,
-      0,
-    )) / 1000,
   };
 
   const efficiency = getEfficiencyValue(machineProduction, performance);
@@ -365,11 +443,6 @@ const mapShopfloorMachine = (machine, workingTime) => {
       targetQuantityInPlan: plannedquantity,
       targetquantity: plannedquantity,
       stdproduction: timeTarget,
-      stdCycletime: toNumberOrZero(getFirstDefinedValue(
-        production.cycletimeinms,
-        production.cycletime,
-        0,
-      )) / 1000,
       productionefficiency: Number(efficiency.toFixed(2)),
       etaRead: '-',
       resinweight: '-',
@@ -380,11 +453,6 @@ const mapShopfloorMachine = (machine, workingTime) => {
       partname: production.partname || '-',
       cycletime: production.cycletime || production.cycletimeinms || 0,
       cycletimeinms: production.cycletimeinms || 0,
-      stdCycletime: toNumberOrZero(getFirstDefinedValue(
-        production.cycletimeinms,
-        production.cycletime,
-        0,
-      )) / 1000,
       planstarttimestamp: production.planstarttimestamp || machine.updatedAt,
     },
   };
@@ -472,6 +540,38 @@ const getCurrentMachine = (state, eventMachineName) => {
 const getCurrentProduction = (currentMachine, state) => ({
   ...getShopfloorProduction(currentMachine),
   ...getObjectOrEmpty(state.productionstatus),
+  stdcycletime: getFirstPositiveNumber(
+    state.inProgressData?.stdcycletime,
+    state.inProgressData?.stdCycletime,
+    0,
+  ),
+  stdCycletime: getFirstPositiveNumber(
+    state.inProgressData?.stdcycletime,
+    state.inProgressData?.stdCycletime,
+    0,
+  ),
+});
+
+const mergeInProgressPlanWithStdCycleTime = (plan, state) => ({
+  ...plan,
+  stdcycletime: getFirstPositiveNumber(
+    plan?.stdcycletime,
+    plan?.stdCycletime,
+    plan?.stdCycleTime,
+    state.inProgressData?.stdcycletime,
+    state.inProgressData?.stdCycletime,
+    state.inProgressData?.stdCycleTime,
+    0,
+  ),
+  stdCycletime: getFirstPositiveNumber(
+    plan?.stdcycletime,
+    plan?.stdCycletime,
+    plan?.stdCycleTime,
+    state.inProgressData?.stdcycletime,
+    state.inProgressData?.stdCycletime,
+    state.inProgressData?.stdCycleTime,
+    0,
+  ),
 });
 
 const updateMachineInList = (commit, state, machinePayload, eventMachineName) => {
@@ -581,7 +681,7 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine) =>
       data.sctm,
       data.cycletimeinms,
       data.cycletime,
-      currentProduction.stdCycletime ? currentProduction.stdCycletime * 1000 : 0,
+      0,
     )) / 1000,
   };
 };
@@ -640,8 +740,13 @@ export default {
   },
 
   mutations: {
-    SET_MACHINE_MASTER_DATA: set('machineData'),
-    SET_SELECTED_MACHINE: set('machineName'),
+    SET_MACHINE_MASTER_DATA(state, payload) {
+      state.machineData = payload;
+    },
+    SET_SELECTED_MACHINE(state, payload) {
+      state.machineName = payload;
+      setStoredSelectedMachine(payload);
+    },
     SET_CONFIG: set('config'),
     SET_LABEL: set('label'),
     SET_ERROR: set('error'),
@@ -759,7 +864,10 @@ export default {
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
-      commit('SET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+      commit('SET_INPROGRESS_PLAN_DATA', mergeInProgressPlanWithStdCycleTime(
+        mappedMachine.inProgressPlan,
+        state,
+      ));
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
 
       return true;
@@ -859,15 +967,22 @@ export default {
     },
 
     SET_DEFAULT_SELECTION({ commit, state }, machine) {
-      if (machine) {
-        commit('SET_SELECTED_MACHINE', machine);
-      } else if (state.machineData && state.machineData.length) {
-        if (state.isLineDashboard) {
-          commit('SET_SELECTED_MACHINE', stripLineStationSuffix(state.machineData[0].machinename));
-        } else {
-          commit('SET_SELECTED_MACHINE', state.machineData[0].machinename);
-        }
+      const firstMachine = state.machineData && state.machineData.length
+        ? state.machineData[0].machinename
+        : null;
+      const storedMachine = getStoredSelectedMachine();
+      const selection = machine || storedMachine || firstMachine;
+
+      if (!selection) {
+        return;
       }
+
+      if (state.isLineDashboard) {
+        commit('SET_SELECTED_MACHINE', stripLineStationSuffix(selection));
+        return;
+      }
+
+      commit('SET_SELECTED_MACHINE', selection);
     },
 
     async GET_DASHBOARD_DATA({
@@ -1073,7 +1188,10 @@ export default {
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
       commit('SET_PRODUCTIONSTATUS_DATA', mappedMachine.production);
-      commit('SET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+      commit('SET_INPROGRESS_PLAN_DATA', mergeInProgressPlanWithStdCycleTime(
+        mappedMachine.inProgressPlan,
+        state,
+      ));
 
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_NEXTPLAN_DATA', mappedMachine.machine);
@@ -1108,11 +1226,20 @@ export default {
       return true;
     },
 
-    async GET_NEXTPLAN_DATA({ commit, dispatch }, machine) {
+    async GET_NEXTPLAN_DATA(
+      {
+        commit,
+        dispatch,
+        state,
+        getters,
+      },
+      machine,
+    ) {
       const machineName = machine?.machinename;
 
       if (!machineName) {
         commit('SET_NEXTPLAN_DATA', null);
+        commit('SET_PLANNED_EVENT', buildPlannedEvent(state, getters));
         return false;
       }
 
@@ -1128,15 +1255,39 @@ export default {
       const nextPlanRecords = Array.isArray(records) ? records : records?.results || [];
 
       if (nextPlanRecords.length) {
-        commit('SET_NEXTPLAN_DATA', normalizePlanData(nextPlanRecords[0]));
+        const normalizedNextPlan = normalizePlanData(nextPlanRecords[0]);
+
+        commit('SET_NEXTPLAN_DATA', normalizedNextPlan);
+        commit('SET_PLANNED_EVENT', buildPlannedEvent(
+          {
+            ...state,
+            nextplandata: normalizedNextPlan,
+          },
+          getters,
+        ));
         return true;
       }
 
       commit('SET_NEXTPLAN_DATA', null);
+      commit('SET_PLANNED_EVENT', buildPlannedEvent(
+        {
+          ...state,
+          nextplandata: null,
+        },
+        getters,
+      ));
       return false;
     },
 
-    async GET_INPROGRESS_PLAN_DATA({ commit, dispatch, state }, inProgressPlan) {
+    async GET_INPROGRESS_PLAN_DATA(
+      {
+        commit,
+        dispatch,
+        state,
+        getters,
+      },
+      inProgressPlan,
+    ) {
       const { machineName } = state;
       const planid = inProgressPlan?.planid;
 
@@ -1148,7 +1299,7 @@ export default {
         'element/getRecords',
         {
           elementName: 'planning',
-          query: `?query=planid==%22${planid}%22%26%26machinename==%22${machineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`,
+          query: `?query=planid==%22${planid}%22%26%26machinename==%22${machineName}%22%26%26status==%22inProgress%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`,
         },
         { root: true },
       );
@@ -1163,17 +1314,17 @@ export default {
       const standardCycleTime = Number(
         planRecord.stdcycletime
         ?? planRecord.stdCycletime
-        ?? inProgressPlan?.stdcycletime
-        ?? inProgressPlan?.stdCycletime
+        ?? planRecord.stdCycleTime
         ?? 0,
       );
 
-      commit('SET_INPROGRESS_PLAN_DATA', {
+      commit('SET_INPROGRESS_PLAN_DATA', mergeInProgressPlanWithStdCycleTime({
         ...inProgressPlan,
         ...planRecord,
         stdcycletime: standardCycleTime,
         stdCycletime: standardCycleTime,
-      });
+      }, state));
+      commit('SET_PLANNED_EVENT', buildPlannedEvent(state, getters));
 
       return true;
     },

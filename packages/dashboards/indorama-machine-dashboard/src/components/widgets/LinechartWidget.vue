@@ -34,6 +34,7 @@ export default {
   data: () => ({
     categories: [],
     plotLineData: 0,
+    lastValidPlotLineData: 0,
     axisLabel: {},
     seriesData: [],
     min: 0,
@@ -86,7 +87,6 @@ export default {
       this.seriesData = [];
       this.categories = [];
       const tagName = this.widgetData.colsToDisplay.primary;
-      const displayDivisor = Number(this.cycleTimeConfig.displayDivisor) || 1000;
       const minOffset = this.cycleTimeConfig.minOffset || 0;
       const maxOffset = this.cycleTimeConfig.maxOffset || 0;
       for (let index = 0; index < newData.length; index += 1) {
@@ -96,10 +96,16 @@ export default {
       const standardCycleTimeRaw = Number(
         this.inProgressData.stdcycletime
         ?? this.inProgressData.stdCycletime
+        ?? this.inProgressData.stdCycleTime
         ?? 0,
-      ) || (Number(this.inProgressData.cycletimeinms) / displayDivisor) || 0;
-      this.plotLineData = standardCycleTimeRaw;
-      const plotLineDisplayValue = Math.round(this.plotLineData * 10) / 10;
+      ) || 0;
+      if (standardCycleTimeRaw > 0) {
+        this.lastValidPlotLineData = standardCycleTimeRaw;
+      }
+      this.plotLineData = standardCycleTimeRaw > 0
+        ? standardCycleTimeRaw
+        : this.lastValidPlotLineData;
+      const plotLineDisplayValue = Number(this.plotLineData).toFixed(2);
       this.axisLabel = {
         yAxisLable: this.cycleTimeConfig.yAxisLabel
           || (this.label ? this.label.CYCLETIMEPERFORMANCE.yAxisLable : 'Cycle Time'),

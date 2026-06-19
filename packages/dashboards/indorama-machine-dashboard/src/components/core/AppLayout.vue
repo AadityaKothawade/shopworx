@@ -44,6 +44,7 @@ export default {
     GridLayout: VueGridLayout.GridLayout,
     GridItem: VueGridLayout.GridItem,
   },
+  data: () => ({ resizeObserver: null }),
   computed: {
     ...mapState('indoramaMachineDashboard', ['currentScreen', 'rowHeight']),
     ...mapGetters('indoramaMachineDashboard', ['noOfScreens', 'layouts', 'slideShow']),
@@ -76,11 +77,18 @@ export default {
   },
   mounted() {
     this.recalcRowHeight();
-    window.addEventListener('resize', this.recalcRowHeight);
+    this.resizeObserver = new ResizeObserver(() => {
+      this.recalcRowHeight();
+    });
+    if (this.$refs.layoutRoot) {
+      this.resizeObserver.observe(this.$refs.layoutRoot);
+    }
   },
   beforeDestroy() {
     clearInterval(this.interval);
-    window.removeEventListener('resize', this.recalcRowHeight);
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
   },
   methods: {
     ...mapMutations('indoramaMachineDashboard', ['SET_CURRENT_SCREEN', 'SET_ROW_HEIGHT']),

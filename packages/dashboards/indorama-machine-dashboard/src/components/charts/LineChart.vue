@@ -56,7 +56,7 @@ export default {
           borderRadius: 6,
           headerFormat: '<span style="color:white;font-size:12px;">{point.key}</span><br/>',
           pointFormat: '<span style="color:white;">{series.name}: </span>'
-            + '<b style="color:white;">{point.y:.3f}</b>',
+            + '<b style="color:white;">{point.y:.2f}</b>',
           shared: true,
           useHTML: true,
         },
@@ -87,7 +87,7 @@ export default {
                 textOutline: 'none',
               },
               formatter() {
-                return Number.isFinite(this.y) ? this.y.toFixed(3) : this.y;
+                return Number.isFinite(this.y) ? this.y.toFixed(2) : this.y;
               },
             },
           },
@@ -176,21 +176,31 @@ export default {
       const tooltipBg = dark ? '#283B52' : '#F0F4F8';
       const tooltipText = dark ? 'white' : '#1A2E50';
       const plotLabelColor = dark ? 'white' : '#1A2E50';
+
       chart.update({
         chart: { backgroundColor: bgColor },
         xAxis: { labels: { style: { color: labelColor } } },
         yAxis: {
           gridLineColor: gridColor,
           labels: { style: { color: labelColor } },
+          title: { style: { color: dark ? '#64FE00' : '#1A2E50' } },
         },
         tooltip: {
           backgroundColor: tooltipBg,
           headerFormat: `<span style="color:${tooltipText};">{point.key}<table>`,
           pointFormat: `<tr><td style="color:${tooltipText};padding:0">{series.name} : </td>`
-            + `<td style="padding:0;color:${tooltipText};"><b>{point.y:.1f}</b></td></tr>`,
+            + `<td style="padding:0;color:${tooltipText};"><b>{point.y:.2f}</b></td></tr>`,
+        },
+        plotOptions: {
+          spline: {
+            dataLabels: {
+              style: {
+                color: labelColor,
+              },
+            },
+          },
         },
       }, false);
-      // Re-apply plot line with correct label color
       this.updatePlotLine(chart, this.plotLineData, this.axisvalue.plotLineLabel || '', plotLabelColor);
       chart.redraw(false);
     },

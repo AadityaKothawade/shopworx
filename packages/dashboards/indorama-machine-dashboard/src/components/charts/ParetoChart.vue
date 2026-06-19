@@ -39,9 +39,10 @@ export default {
         }],
         tooltip: {
           backgroundColor: '#283B52',
-          headerFormat: '<span style="font-size:10px; color:white;">{point.key}</span><table>',
-          pointFormat: '<tr><td style="color:white;padding:0">{series.name} : </td>'
-            + '<td style="padding:0;color:white;"><b>{point.y:.2f}</b></td></tr>',
+          style: { color: '#1A2E50' },
+          headerFormat: '<span style="font-size:10px;">{point.key}</span><table>',
+          pointFormat: '<tr><td style="padding:0">{series.name} : </td>'
+            + '<td style="padding:0"><b>{point.y:.0f}</b></td></tr>',
           footerFormat: '</table>',
           shared: true,
           useHTML: true,
@@ -54,7 +55,7 @@ export default {
             dataLabels: {
               enabled: true,
               formatter() {
-                return Number.isFinite(this.y) ? this.y.toFixed(2) : this.y;
+                return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
             },
           },
@@ -62,7 +63,7 @@ export default {
             dataLabels: {
               enabled: true,
               formatter() {
-                return Number.isFinite(this.y) ? this.y.toFixed(2) : this.y;
+                return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
             },
           },
@@ -142,14 +143,39 @@ export default {
         chart: { backgroundColor: bgColor },
         xAxis: [{ labels: { style: { color: labelColor, fontSize: '8px' } } }],
         yAxis: [
-          { gridLineColor: gridColor, labels: { style: { color: labelColor } } },
-          { gridLineColor: gridColor, labels: { style: { color: labelColor } } },
+          {
+            gridLineColor: gridColor,
+            labels: { style: { color: labelColor } },
+            title: { style: { color: labelColor } },
+          },
+          {
+            gridLineColor: gridColor,
+            labels: { style: { color: labelColor } },
+            title: { style: { color: labelColor } },
+          },
         ],
         tooltip: {
           backgroundColor: tooltipBg,
-          headerFormat: `<span style="font-size:10px;color:${tooltipText};">{point.key}</span><table>`,
-          pointFormat: `<tr><td style="color:${tooltipText};padding:0">{series.name} : </td>`
-            + `<td style="padding:0;color:${tooltipText};"><b>{point.y:.1f}</b></td></tr>`,
+          style: { color: tooltipText },
+          headerFormat: '<span style="font-size:10px;">{point.key}</span><table>',
+          pointFormat: '<tr><td style="padding:0">{series.name} : </td>'
+            + '<td style="padding:0"><b>{point.y:.0f}</b></td></tr>',
+        },
+        plotOptions: {
+          column: {
+            dataLabels: {
+              style: {
+                color: labelColor,
+              },
+            },
+          },
+          spline: {
+            dataLabels: {
+              style: {
+                color: labelColor,
+              },
+            },
+          },
         },
       }, true, false);
     },
@@ -203,10 +229,10 @@ export default {
         },
       }, false);
       primarySeries.update({
-        name: `<span style="font-size:15px;color:#64FE00;">${firsttooltip}</span>`,
+        name: firsttooltip,
       }, false);
       secondarySeries.update({
-        name: `<span style="font-size:15px;color:#7C51DC;">${secondtooltip}</span>`,
+        name: secondtooltip,
       }, false);
       chart.redraw();
     },

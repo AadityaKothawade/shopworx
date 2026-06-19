@@ -8,26 +8,16 @@
       <span>{{ widgetData.widgetName }}</span>
     </v-card-title>
     <v-card-text class="event-body">
-      <div v-if="planPartItems.length" class="event-plan-strip">
-        <div
-          v-for="item in planPartItems"
-          :key="item.type"
-          class="event-plan-item"
-        >
-          <span class="event-plan-label">{{ item.label }}</span>
-          <span class="event-plan-name" :title="item.partname">
-            {{ item.partname }}
-          </span>
-        </div>
-      </div>
       <div class="timeline-row">
         <div
           v-for="bar in plannedEvent"
           :key="`${bar.pStart}-${bar.partname}`"
           class="segment"
+          :class="{ 'segment--empty': bar.empty }"
           :style="segmentStyle(bar.duration, max, bar.color)"
+          :title="bar.partname"
         >
-          {{ bar.partname }}
+          <span v-if="!bar.empty">{{ bar.partname }}</span>
         </div>
       </div>
       <div class="timeline-row">
@@ -70,76 +60,73 @@ export default {
       'dayStart',
       'currentDate',
       'currentTime',
-      'todayDowntimeData',
-      'inProgressData',
       'nextplandata',
+      'todayDowntimeData',
     ]),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       return `primary py-1 ${size} font-weight-medium`;
     },
-    shiftStartTimestamp() {
-      if (!this.currentDate || !this.dayStart) {
-        return null;
-      }
-
-      const [hours = '0', minutes = '0', seconds = '0'] = this.dayStart.split(':');
-      const year = Math.floor(this.currentDate / 10000);
-      const month = Math.floor((this.currentDate % 10000) / 100) - 1;
-      const day = this.currentDate % 100;
-
-      return new Date(
-        year,
-        month,
-        day,
-        Number(hours),
-        Number(minutes),
-        Number(seconds),
-        0,
-      ).getTime();
-    },
-    currentPartName() {
-      return this.getPlanPartName(this.inProgressData);
-    },
-    nextPlanPartName() {
-      return this.getPlanPartName(this.nextplandata);
-    },
-    planPartItems() {
-      const items = [];
-
-      if (this.currentPartName) {
-        items.push({
-          type: 'current',
-          label: 'Current',
-          partname: this.currentPartName,
-        });
-      }
-
-      if (this.nextPlanPartName) {
-        items.push({
-          type: 'next',
-          label: 'Next',
-          partname: this.nextPlanPartName,
-        });
-      }
-
-      return items;
+    shiftEndTimestamp() {
+      return this.shiftStartTimestamp ? this.shiftStartTimestamp + 86400000 : null;
     },
     plannedEvent() {
       if (!this.shiftStartTimestamp) {
         return [];
       }
 
-      const partname = this.currentPartName || this.nextPlanPartName || '-';
-      const end = this.currentTime || Date.now();
+      if (!this.shiftEndTimestamp) {
+        return [];
+      }
 
-      return [{
-        partname,
-        pStart: this.shiftStartTimestamp,
-        pEnd: end,
-        duration: Math.max(0, end - this.shiftStartTimestamp),
+      const planRecord = (this.todayDowntimeData || []).find((item) => (
+        item && (item.scheduledstart || item.scheduledend || item.partname)
+      ));
+
+      if (!planRecord) {
+        return [{
+          partname: '',
+          pStart: this.shiftStartTimestamp,
+          pEnd: this.shiftEndTimestamp,
+          duration: this.shiftEndTimestamp - this.shiftStartTimestamp,
+          color: 'var(--sw-empty-segment)',
+          empty: true,
+        }];
+      }
+
+      const planStart = Number(
+        planRecord.scheduledstart
+        || planRecord.actualstart
+        || planRecord.planstarttimestamp
+        || this.shiftStartTimestamp,
+      );
+      const planEnd = Number(
+        planRecord.scheduledend
+        || planRecord.actualstart
+        || planRecord.planendtimestamp
+        || this.currentTime
+        || Date.now(),
+      );
+      const bars = [{
+        partname: planRecord.partname || '-',
+        pStart: planStart,
+        pEnd: planEnd,
+        duration: Math.max(0, planEnd - planStart),
         color: '#038F33',
       }];
+
+      if (this.shiftEndTimestamp && planEnd < this.shiftEndTimestamp) {
+        bars.push({
+          partname: '',
+          pStart: planEnd,
+          pEnd: this.shiftEndTimestamp,
+          duration: Math.max(0, this.shiftEndTimestamp - planEnd),
+          color: 'var(--sw-empty-segment)',
+          empty: true,
+        });
+      }
+
+      return bars;
     },
     eventData() {
       if (!this.shiftStartTimestamp) {
@@ -147,6 +134,7 @@ export default {
       }
 
       const now = this.currentTime || Date.now();
+      const timelineEnd = this.shiftEndTimestamp || now;
       const reasonColors = (this.config && this.config.dashboard
         && this.config.dashboard.departmentcolors) || {};
       const recordsByStart = (this.todayDowntimeData || []).reduce((allRecords, item) => {
@@ -186,7 +174,7 @@ export default {
 
       records.forEach((record) => {
         const downtimeStart = Math.max(record.start, this.shiftStartTimestamp);
-        const downtimeEnd = Math.min(record.end || now, now);
+        const downtimeEnd = Math.min(record.end || now, timelineEnd);
 
         if (downtimeEnd <= cursor) {
           return;
@@ -215,23 +203,40 @@ export default {
         cursor = Math.max(cursor, downtimeEnd);
       });
 
-      if (cursor < now) {
+      if (cursor < timelineEnd) {
         segments.push({
           start: cursor,
-          end: now,
-          reason: 'Running',
-          duration: now - cursor,
-          color: reasonColors.Running || '#038F33',
+          end: timelineEnd,
+          reason: 'Empty',
+          duration: timelineEnd - cursor,
+          color: 'var(--sw-empty-segment)',
         });
       }
 
       return segments;
     },
+    shiftStartTimestamp() {
+      if (!this.currentDate || !this.dayStart) {
+        return null;
+      }
+
+      const [hours = '0', minutes = '0', seconds = '0'] = this.dayStart.split(':');
+      const year = Math.floor(this.currentDate / 10000);
+      const month = Math.floor((this.currentDate % 10000) / 100) - 1;
+      const day = this.currentDate % 100;
+
+      return new Date(
+        year,
+        month,
+        day,
+        Number(hours),
+        Number(minutes),
+        Number(seconds),
+        0,
+      ).getTime();
+    },
   },
   methods: {
-    getPlanPartName(plan) {
-      return `${plan?.partname || plan?.partName || plan?.part_name || ''}`.trim();
-    },
     segmentStyle(duration, total, color) {
       if (!total) {
         return {
@@ -281,55 +286,39 @@ export default {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  gap: 2px;
-}
-
-.event-plan-strip {
-  display: flex;
-  gap: 4px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.event-plan-item {
-  min-width: 0;
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-.event-plan-label {
-  flex: 0 0 auto;
-  color: var(--sw-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.event-plan-name {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--sw-text);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 3px;
 }
 
 .timeline-row {
   display: flex;
   width: 100%;
-  height: 20px;
+  height: 18px;
+  min-height: 14px;
   overflow: hidden;
   border-radius: 4px;
-  flex-shrink: 0;
+  flex: 0 1 18px;
+}
+
+.planned-row {
+  background-color: rgba(3, 143, 51, 0.15);
+  border-radius: 4px;
+}
+
+.planned-segment {
+  width: 100%;
+  background-color: #038F33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
 }
 
 .segment {
@@ -340,6 +329,15 @@ export default {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.9);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 4px;
+  text-overflow: ellipsis;
+}
+
+.segment--empty {
+  text-shadow: none;
+  opacity: 0.6;
 }
 
 .timeline-scale {
@@ -348,7 +346,8 @@ export default {
   overflow: hidden;
   color: var(--sw-muted);
   font-size: 9px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  line-height: 1.2;
 }
 
 .chips-row {
@@ -357,6 +356,7 @@ export default {
   overflow: hidden;
   gap: 2px;
   flex-shrink: 0;
+  min-height: 15px;
 }
 
 .event-chip {

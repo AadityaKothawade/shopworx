@@ -154,6 +154,7 @@ export default {
   --sw-muted:   rgba(255, 255, 255, 0.55);
   --sw-shadow:  rgba(0, 0, 0, 0.4);
   --sw-chart-sub-text: rgba(255, 255, 255, 0.65);
+  --sw-empty-segment: rgba(255, 255, 255, 0.14);
   background-color: var(--sw-bg) !important;
 }
 
@@ -170,6 +171,7 @@ export default {
   --sw-muted:   rgba(26, 46, 80, 0.55);
   --sw-shadow:  rgba(0, 0, 0, 0.1);
   --sw-chart-sub-text: rgba(26, 46, 80, 0.65);
+  --sw-empty-segment: rgba(26, 46, 80, 0.12);
   background-color: var(--sw-bg) !important;
 }
 
