@@ -8,6 +8,18 @@
       <span>{{ widgetData.widgetName }}</span>
     </v-card-title>
     <v-card-text class="event-body">
+      <div v-if="planPartItems.length" class="event-plan-strip">
+        <div
+          v-for="item in planPartItems"
+          :key="item.type"
+          class="event-plan-item"
+        >
+          <span class="event-plan-label">{{ item.label }}</span>
+          <span class="event-plan-name" :title="item.partname">
+            {{ item.partname }}
+          </span>
+        </div>
+      </div>
       <div class="timeline-row">
         <div
           v-for="bar in plannedEvent"
@@ -86,14 +98,39 @@ export default {
         0,
       ).getTime();
     },
+    currentPartName() {
+      return this.getPlanPartName(this.inProgressData);
+    },
+    nextPlanPartName() {
+      return this.getPlanPartName(this.nextplandata);
+    },
+    planPartItems() {
+      const items = [];
+
+      if (this.currentPartName) {
+        items.push({
+          type: 'current',
+          label: 'Current',
+          partname: this.currentPartName,
+        });
+      }
+
+      if (this.nextPlanPartName) {
+        items.push({
+          type: 'next',
+          label: 'Next',
+          partname: this.nextPlanPartName,
+        });
+      }
+
+      return items;
+    },
     plannedEvent() {
       if (!this.shiftStartTimestamp) {
         return [];
       }
 
-      const partname = this.inProgressData?.partname
-        || this.nextplandata?.partname
-        || '-';
+      const partname = this.currentPartName || this.nextPlanPartName || '-';
       const end = this.currentTime || Date.now();
 
       return [{
@@ -192,6 +229,9 @@ export default {
     },
   },
   methods: {
+    getPlanPartName(plan) {
+      return `${plan?.partname || plan?.partName || plan?.part_name || ''}`.trim();
+    },
     segmentStyle(duration, total, color) {
       if (!total) {
         return {
@@ -243,6 +283,44 @@ export default {
   flex-direction: column;
   justify-content: space-evenly;
   gap: 2px;
+}
+
+.event-plan-strip {
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.event-plan-item {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.event-plan-label {
+  flex: 0 0 auto;
+  color: var(--sw-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.event-plan-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sw-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timeline-row {

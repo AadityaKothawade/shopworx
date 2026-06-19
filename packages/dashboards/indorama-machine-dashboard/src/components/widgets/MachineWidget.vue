@@ -7,18 +7,29 @@
     </v-card-title>
 
     <v-card-text class="mw-body">
-      <div class="mw-metrics">
-        <div v-for="(secondary, i) in secondaries" :key="i" class="mw-metric-item">
-          <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
-          <div class="mw-metric-value title font-weight-medium">
-            {{ `${machineDetails[secondary.name] ?? secondary.default}%` }}
-          </div>
-        </div>
+      <!-- Machine name -->
+      <div v-if="displayMachineName" class="mw-machine-block">
+        <div class="mw-metric-label caption">{{ machineLabel }}</div>
+        <div class="mw-machine-name body-2 font-weight-medium">{{ displayMachineName }}</div>
       </div>
 
-      <div class="mw-gauge">
-        <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
-        <gauge-chart v-if="tertiary" :actual="machineDetails[tertiary.name] ?? tertiary.default" />
+      <div class="mw-metrics-row">
+        <div class="mw-metrics">
+          <div v-for="(secondary, i) in secondaries" :key="i" class="mw-metric-item">
+            <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
+            <div class="mw-metric-value title font-weight-medium">
+              {{ `${machineDetails[secondary.name] ?? secondary.default}%` }}
+            </div>
+          </div>
+        </div>
+
+        <div class="mw-gauge">
+          <div v-if="tertiary" class="mw-gauge-label caption">{{ tertiary.label }}</div>
+          <gauge-chart
+            v-if="tertiary"
+            :actual="machineDetails[tertiary.name] ?? tertiary.default"
+          />
+        </div>
       </div>
     </v-card-text>
   </v-card>
@@ -43,10 +54,18 @@ export default {
   },
 
   computed: {
-    ...mapState('indoramaMachineDashboard', ['label', 'summaryData']),
+    ...mapState('indoramaMachineDashboard', [
+      'label',
+      'machineName',
+      'summaryData',
+    ]),
 
     machineDetails() {
       return this.summaryData;
+    },
+
+    displayMachineName() {
+      return this.machineDetails?.machinename || this.machineName || '';
     },
 
     machineStatus() {
@@ -101,6 +120,10 @@ export default {
       return `${base} mw-title--default`;
     },
 
+    machineLabel() {
+      return this.label?.MACHINEOEE?.machinename || 'MACHINE';
+    },
+
     secondaries() {
       const labels = this.label?.MACHINEOEE?.secondary || [];
 
@@ -139,6 +162,8 @@ export default {
   justify-content: space-between;
   min-height: 40px;
   color: #FFFFFF !important;
+  flex-wrap: nowrap !important;
+  word-break: normal !important;
 }
 
 .mw-title-name {
@@ -146,6 +171,8 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   letter-spacing: 0.3px;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .mw-title-status {
@@ -156,15 +183,35 @@ export default {
 
 .machine-widget-card .mw-body {
   flex: 1 1 0;
-  padding: 10px 14px !important;
+  padding: 8px 14px !important;
   display: flex !important;
-  align-items: center;
+  flex-direction: column;
   overflow: hidden;
   min-height: 0;
-  gap: 12px;
+  gap: 4px;
 }
 
-/* Left: stacked metrics */
+.mw-machine-block {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.mw-machine-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sw-text);
+}
+
+.mw-metrics-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
 .mw-metrics {
   flex: 0 0 48%;
   display: flex;

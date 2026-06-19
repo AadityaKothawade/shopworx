@@ -38,6 +38,13 @@
       >
         <portal-target name="dashboard-title"></portal-target>
       </span>
+      <span
+        v-if="displayMachineName"
+        class="dashboard-bottom-bar__machine"
+        :title="displayMachineName"
+      >
+        {{ displayMachineName }}
+      </span>
       <div class="dashboard-bottom-bar__spacer"></div>
       <portal-target name="dashboard-footer"></portal-target>
     </div>
@@ -77,7 +84,12 @@ export default {
   computed: {
     ...mapGetters('indoramaMachineDashboard', ['title']),
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
-    ...mapState('indoramaMachineDashboard', ['currentTime', 'currentShift']),
+    ...mapState('indoramaMachineDashboard', [
+      'currentTime',
+      'currentShift',
+      'machineName',
+      'summaryData',
+    ]),
     ...mapState('helper', ['isFullscreen']),
 
     now() {
@@ -87,6 +99,10 @@ export default {
     shiftLabel() {
       if (!this.currentShift) return '';
       return this.currentShift;
+    },
+
+    displayMachineName() {
+      return this.summaryData?.machinename || this.machineName || '';
     },
 
     logoName() {
@@ -313,6 +329,21 @@ export default {
 
 .dashboard-bottom-bar__spacer {
   flex: 1 1 auto;
+}
+
+.dashboard-bottom-bar__machine {
+  min-width: 0;
+  max-width: 280px;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--sw-border);
+  color: var(--sw-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Shared chart-widget styles */

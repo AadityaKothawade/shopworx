@@ -1,6 +1,7 @@
 {
 
     "MACHINEOEE" : {
+        "machinename": "MACHINE",
         "secondary" : [
             "UTILIZATION",
             "EFFICIENCY",

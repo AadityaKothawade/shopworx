@@ -132,10 +132,48 @@ const getFirstDefinedValue = (...values) => {
   return found === undefined ? 0 : found;
 };
 
+const getFirstTextValue = (...values) => {
+  const found = values.find((value) => (
+    value !== undefined
+    && value !== null
+    && `${value}`.trim() !== ''
+  ));
+
+  return found === undefined ? '' : `${found}`.trim();
+};
+
 const toNumberOrZero = (value) => {
   const parsedValue = toFiniteNumber(value);
 
   return parsedValue === null ? 0 : parsedValue;
+};
+
+const normalizePlanData = (plan) => {
+  if (!plan) {
+    return null;
+  }
+
+  const plannedquantity = toNumberOrZero(getFirstDefinedValue(
+    plan.plannedquantity,
+    plan.targetquantity,
+    plan.targetQuantityInPlan,
+    plan.quantity,
+    0,
+  ));
+
+  return {
+    ...plan,
+    partname: getFirstTextValue(
+      plan.partname,
+      plan.partName,
+      plan.part_name,
+      plan.productname,
+      plan.productName,
+    ) || '-',
+    plannedquantity,
+    targetquantity: plannedquantity,
+    targetQuantityInPlan: plannedquantity,
+  };
 };
 
 const getEfficiencyValue = (production = {}, fallback = 0) => {
@@ -210,6 +248,7 @@ const getActiveSiteId = (rootState = {}) => {
 
 const mapShopfloorMachine = (machine, workingTime) => {
   const production = getShopfloorProduction(machine);
+  console.log('Mapping machine data:', { machine, production, workingTime });
 
   const runtime = toNumberOrZero(machine.runtime);
   const explicitAvailability = toFiniteNumber(machine.availability);
@@ -1089,7 +1128,7 @@ export default {
       const nextPlanRecords = Array.isArray(records) ? records : records?.results || [];
 
       if (nextPlanRecords.length) {
-        commit('SET_NEXTPLAN_DATA', nextPlanRecords[0]);
+        commit('SET_NEXTPLAN_DATA', normalizePlanData(nextPlanRecords[0]));
         return true;
       }
 
@@ -1190,7 +1229,7 @@ export default {
 
       for (let index = 0; index < cycleTimeRecords.length; index += skipRecords) {
         const record = cycleTimeRecords[index];
-        if (!record || sampledCycleTimeRecords.length === 12) {
+        if (!record) {
           break;
         }
         const cycleTimeValue = record[cycleTimeConfig.valueField];

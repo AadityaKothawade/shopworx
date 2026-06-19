@@ -89,11 +89,7 @@ export default {
             numeral(data.targetquantity || 0).format('0,0')}`,
           actualvstarget: `${numeral(data.actualquantity || 0).format('0,0')}/${
             numeral(data.stdproduction || 0).format('0,0')}`,
-          eff: Math.round(
-            data.productionefficiency !== undefined
-              ? data.productionefficiency
-              : ((data.actualquantity || 0) / (data.stdproduction || 1)) * 100,
-          ) || 0,
+          eff: this.getShiftEfficiency(data),
         };
       }
       return this.nextplandata;
@@ -142,6 +138,26 @@ export default {
     },
   },
   methods: {
+    getShiftEfficiency(data) {
+      const produced = Number(
+        data?.produced
+        ?? data?.actualquantity
+        ?? data?.planWiseActual
+        ?? 0,
+      );
+      const timeTarget = Number(
+        data?.timeTarget
+        ?? data?.stdproduction
+        ?? data?.targetquantity
+        ?? 0,
+      );
+
+      if (!timeTarget) {
+        return 0;
+      }
+
+      return Math.round((produced / timeTarget) * 100);
+    },
     formatNumber(value) {
       return typeof value === 'string' ? value : numeral(value).format('0,0');
     },
