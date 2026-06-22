@@ -115,6 +115,8 @@ const getReportData = (reportData) => {
     return null;
   }
 
+  console.log('Report Data:', reportData);
+
   return JSON.parse(reportData).reportData;
 };
 
@@ -150,7 +152,6 @@ const toFiniteNumber = (value) => {
 
 const getFirstDefinedValue = (...values) => {
   const found = values.find((value) => value !== undefined && value !== null);
-
   return found === undefined ? 0 : found;
 };
 
@@ -206,6 +207,12 @@ const normalizePlanData = (plan) => {
   };
 };
 
+const formatEtaRead = (etaInSeconds) => (
+  etaInSeconds > 0
+    ? moment(etaInSeconds * 1000).format('Do MMM hh:mm A')
+    : '-'
+);
+
 const buildPlannedEvent = (state = {}, getters = {}) => {
   const currentPlan = state.inProgressData;
   const nextPlan = state.nextplandata;
@@ -213,13 +220,13 @@ const buildPlannedEvent = (state = {}, getters = {}) => {
   const shiftStart = getters.shiftStartTimestamp || now;
   const shiftEnd = shiftStart + 86400000;
   const currentStart = toFiniteNumber(getFirstDefinedValue(
-    currentPlan?.planstarttimestamp,
+    currentPlan?.actualstart,
     currentPlan?.planstarttime,
     currentPlan?.starttimestamp,
     shiftStart,
   )) || shiftStart;
   const nextStart = toFiniteNumber(getFirstDefinedValue(
-    nextPlan?.planstarttimestamp,
+    nextPlan?.actualstart,
     nextPlan?.planstarttime,
     nextPlan?.starttimestamp,
     null,
@@ -257,6 +264,168 @@ const buildPlannedEvent = (state = {}, getters = {}) => {
   }
 
   return plans;
+};
+
+const pickLatestPlanningPlan = (plans = []) => {
+  const normalizedPlans = (plans || [])
+    .map((plan) => normalizePlanData(plan))
+    .filter(Boolean);
+
+  if (!normalizedPlans.length) {
+    return null;
+  }
+
+  return normalizedPlans.reduce((latest, plan) => {
+    const latestTime = toFiniteNumber(getFirstDefinedValue(
+      latest?.actualend,
+      latest?.actualstart,
+      latest?.planendtime,
+      latest?.planstarttime,
+      0,
+    )) || 0;
+    const planTime = toFiniteNumber(getFirstDefinedValue(
+      plan?.actualend,
+      plan?.actualstart,
+      plan?.planendtime,
+      plan?.planstarttime,
+      0,
+    )) || 0;
+
+    return planTime >= latestTime ? plan : latest;
+  }, normalizedPlans[0]);
+};
+
+const getPlanningEtaTimestamp = (plan, state = {}) => {
+  const plannedQty = toNumberOrZero(getFirstDefinedValue(
+    plan?.plannedquantity,
+    plan?.targetquantity,
+    plan?.targetQuantityInPlan,
+    0,
+  ));
+  const actualQty = toNumberOrZero(getFirstDefinedValue(
+    plan?.actualquantity,
+    plan?.planWiseActual,
+    state.productionstatus?.actualquantity,
+    state.productionstatus?.planWiseActual,
+    0,
+  ));
+  const stdCycleTime = toNumberOrZero(getFirstDefinedValue(
+    plan?.stdcycletime,
+    plan?.stdCycletime,
+    plan?.stdCycleTime,
+    state.productionstatus?.stdcycletime,
+    state.productionstatus?.stdCycletime,
+    0,
+  ));
+  const activeCavity = toNumberOrZero(getFirstDefinedValue(
+    plan?.activecavity,
+    state.productionstatus?.activecavity,
+    1,
+  )) || 1;
+  const remainingQty = Math.max(plannedQty - actualQty, 0);
+  const etaSeconds = (remainingQty * stdCycleTime) / activeCavity;
+
+  return etaSeconds > 0 ? etaSeconds : 0;
+};
+
+const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = {}) => {
+  const now = state.currentTime || Date.now();
+  const shiftStart = getters.shiftStartTimestamp || now;
+  const shiftEnd = shiftStart + 86400000;
+  const currentPlan = state.inProgressData;
+  const nextPlan = state.nextplandata;
+  console.log('current plan:', currentPlan.actualstart);
+  const currentStart = toFiniteNumber(getFirstDefinedValue(
+    currentPlan?.actualstart,
+    currentPlan?.planstarttime,
+    currentPlan?.starttimestamp,
+    shiftStart,
+  )) || shiftStart;
+  const currentEtaSeconds = getPlanningEtaTimestamp(currentPlan, state);
+  const currentEnd = currentEtaSeconds > 0
+    ? now + (currentEtaSeconds * 1000)
+    : toFiniteNumber(getFirstDefinedValue(
+      state.productionstatus?.eta,
+      currentPlan?.actualend,
+      currentPlan?.planendtime,
+      currentPlan?.endtimestamp,
+      nextPlan?.actualstart,
+      nextPlan?.planstarttime,
+      nextPlan?.starttimestamp,
+      now,
+    )) || now;
+  const bars = [];
+
+  if (completedPlan) {
+    const completedStart = toFiniteNumber(getFirstDefinedValue(
+      completedPlan.actualstart,
+      completedPlan.planstarttime,
+      shiftStart,
+    )) || shiftStart;
+    const completedEnd = toFiniteNumber(getFirstDefinedValue(
+      completedPlan.actualend,
+      completedPlan.planendtime,
+      completedPlan.endtimestamp,
+      completedStart,
+    )) || completedStart;
+    const clippedStart = Math.max(shiftStart, completedStart);
+    const clippedEnd = Math.min(shiftEnd, completedEnd);
+
+    if (clippedEnd > clippedStart) {
+      bars.push({
+        partname: completedPlan.partname || '-',
+        pStart: clippedStart,
+        keystart: new Date(clippedStart),
+        pEnd: clippedEnd,
+        duration: clippedEnd - clippedStart,
+        color: '#007bff',
+      });
+      console.log('Completed plan bar:', bars[bars.length - 1].keystart);
+    }
+  }
+
+  if (currentPlan) {
+    const clippedCurrentStart = Math.max(shiftStart, currentStart);
+    console.log('Current plan start:', new Date(shiftStart), 'Current plan end:', new Date(currentStart));
+    const clippedCurrentEnd = Math.min(shiftEnd, currentEnd);
+
+    if (clippedCurrentEnd > clippedCurrentStart) {
+      bars.push({
+        partname: currentPlan.partname || '-',
+        pStart: clippedCurrentStart,
+        keystart: new Date(clippedCurrentStart),
+        pEnd: clippedCurrentEnd,
+        duration: clippedCurrentEnd - clippedCurrentStart,
+        color: '#038F33',
+      });
+      console.log('Current plan bar:', bars[bars.length - 1].keystart);
+    }
+  }
+
+  if (nextPlan) {
+    const nextStart = toFiniteNumber(getFirstDefinedValue(
+      nextPlan.actualstart,
+      nextPlan.planstarttime,
+      nextPlan.starttimestamp,
+      currentEnd,
+    )) || currentEnd;
+    const clippedNextStart = Math.max(shiftStart, nextStart);
+    const clippedNextEnd = shiftEnd;
+
+    if (clippedNextEnd > clippedNextStart) {
+      bars.push({
+        partname: nextPlan.partname || '-',
+        pStart: clippedNextStart,
+        keystart: new Date(clippedNextStart),
+        pEnd: clippedNextEnd,
+        duration: clippedNextEnd - clippedNextStart,
+        color: '#ffc107',
+      });
+      console.log('Next plan bar:', bars[bars.length - 1].keystart);
+    }
+  }
+
+  return bars;
 };
 
 const getEfficiencyValue = (production = {}, fallback = 0) => {
@@ -391,6 +560,11 @@ const mapShopfloorMachine = (machine, workingTime) => {
     machine.stdproduction,
     0,
   ));
+  const eta = toNumberOrZero(getFirstDefinedValue(
+    production.eta,
+    machine.eta,
+    0,
+  ));
 
   const machineProduction = {
     ...production,
@@ -404,6 +578,8 @@ const mapShopfloorMachine = (machine, workingTime) => {
     targetquantity: plannedquantity,
     stdproduction: timeTarget,
     timeTarget,
+    eta,
+    etaRead: formatEtaRead(eta),
   };
 
   const efficiency = getEfficiencyValue(machineProduction, performance);
@@ -443,8 +619,9 @@ const mapShopfloorMachine = (machine, workingTime) => {
       targetQuantityInPlan: plannedquantity,
       targetquantity: plannedquantity,
       stdproduction: timeTarget,
+      eta,
+      etaRead: formatEtaRead(eta),
       productionefficiency: Number(efficiency.toFixed(2)),
-      etaRead: '-',
       resinweight: '-',
       scrap: '-',
     },
@@ -453,7 +630,7 @@ const mapShopfloorMachine = (machine, workingTime) => {
       partname: production.partname || '-',
       cycletime: production.cycletime || production.cycletimeinms || 0,
       cycletimeinms: production.cycletimeinms || 0,
-      planstarttimestamp: production.planstarttimestamp || machine.updatedAt,
+      actualstart: production.actualstart || machine.updatedAt,
     },
   };
 };
@@ -1019,6 +1196,7 @@ export default {
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_TODAY_DOWNTIME_DATA'),
         ]);
+        await dispatch('GET_PLANNED_EVENT_DATA');
       } catch (error) {
         commit('SET_ERROR', error.message || 'Failed to load dashboard data');
         throw error;
@@ -1036,6 +1214,7 @@ export default {
         dispatch('GET_PRODUCTIONSTATUS_DATA'),
         dispatch('GET_TODAY_DOWNTIME_DATA'),
       ]);
+      await dispatch('GET_PLANNED_EVENT_DATA');
     },
 
     async GET_CONFIG({ commit }) {
@@ -1195,6 +1374,7 @@ export default {
 
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_NEXTPLAN_DATA', mappedMachine.machine);
+      await dispatch('GET_PLANNED_EVENT_DATA');
     },
 
     async GET_PRODUCTIONSTATUS_DATA({
@@ -1426,6 +1606,7 @@ export default {
 
     async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, state }) {
       const today = state.currentDate || Number(moment().format('YYYYMMDD'));
+      console.log('Today:', state.currentDate);
       const machineName = (state.machineData && state.machineData.machinename)
         || state.machineName;
 
@@ -1442,8 +1623,50 @@ export default {
         },
         { root: true },
       );
-
+      console.log('Downtime Records:', records);
       commit('SET_TODAY_DOWNTIME_DATA', records || []);
+      return true;
+    },
+
+    async GET_PLANNED_EVENT_DATA({
+      commit,
+      dispatch,
+      state,
+      getters,
+    }) {
+      const today = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const machineName = (state.machineData && state.machineData.machinename)
+        || state.machineName;
+
+      if (!today || !machineName) {
+        commit('SET_PLANNED_EVENT', []);
+        return false;
+      }
+      const shiftStart = getters.shiftStartTimestamp;
+      const shiftEnd = shiftStart + 86400000;
+      const [completedRecords, abortedRecords] = await Promise.all([
+        dispatch(
+          'element/getRecords',
+          {
+            elementName: 'planning',
+            query: `?query=status==%22complete%22%26%26machinename==%22${machineName}%22%26%26actualstart%3C${shiftEnd}%26%26actualend%3E${shiftStart}&sortquery=sortindex==1&pagenumber=1&pagesize=1`,
+          },
+          { root: true },
+        ),
+      ]);
+
+      const planningRecords = [
+        ...(Array.isArray(completedRecords) ? completedRecords : completedRecords?.results || []),
+        ...(Array.isArray(abortedRecords) ? abortedRecords : abortedRecords?.results || []),
+      ];
+
+      const latestCompletedPlan = pickLatestPlanningPlan(planningRecords);
+
+      commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
+        latestCompletedPlan,
+        state,
+        getters,
+      ));
       return true;
     },
 

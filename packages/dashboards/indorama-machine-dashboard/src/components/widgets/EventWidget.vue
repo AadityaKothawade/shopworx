@@ -22,9 +22,10 @@
       </div>
       <div class="timeline-row">
         <div
-          v-for="bar in eventData"
-          :key="`${bar.start}-${bar.reason}`"
+          v-for="(bar, index) in eventData"
+          :key="`${bar.start}-${bar.end}-${bar.reason}-${index}`"
           class="segment"
+          :class="{ 'segment--empty': bar.empty }"
           :style="segmentStyle(bar.duration, max, bar.color)"
         />
       </div>
@@ -60,7 +61,7 @@ export default {
       'dayStart',
       'currentDate',
       'currentTime',
-      'nextplandata',
+      'plannedEvent',
       'todayDowntimeData',
     ]),
     titleClass() {
@@ -70,64 +71,6 @@ export default {
     shiftEndTimestamp() {
       return this.shiftStartTimestamp ? this.shiftStartTimestamp + 86400000 : null;
     },
-    plannedEvent() {
-      if (!this.shiftStartTimestamp) {
-        return [];
-      }
-
-      if (!this.shiftEndTimestamp) {
-        return [];
-      }
-
-      const planRecord = (this.todayDowntimeData || []).find((item) => (
-        item && (item.scheduledstart || item.scheduledend || item.partname)
-      ));
-
-      if (!planRecord) {
-        return [{
-          partname: '',
-          pStart: this.shiftStartTimestamp,
-          pEnd: this.shiftEndTimestamp,
-          duration: this.shiftEndTimestamp - this.shiftStartTimestamp,
-          color: 'var(--sw-empty-segment)',
-          empty: true,
-        }];
-      }
-
-      const planStart = Number(
-        planRecord.scheduledstart
-        || planRecord.actualstart
-        || planRecord.planstarttimestamp
-        || this.shiftStartTimestamp,
-      );
-      const planEnd = Number(
-        planRecord.scheduledend
-        || planRecord.actualstart
-        || planRecord.planendtimestamp
-        || this.currentTime
-        || Date.now(),
-      );
-      const bars = [{
-        partname: planRecord.partname || '-',
-        pStart: planStart,
-        pEnd: planEnd,
-        duration: Math.max(0, planEnd - planStart),
-        color: '#038F33',
-      }];
-
-      if (this.shiftEndTimestamp && planEnd < this.shiftEndTimestamp) {
-        bars.push({
-          partname: '',
-          pStart: planEnd,
-          pEnd: this.shiftEndTimestamp,
-          duration: Math.max(0, this.shiftEndTimestamp - planEnd),
-          color: 'var(--sw-empty-segment)',
-          empty: true,
-        });
-      }
-
-      return bars;
-    },
     eventData() {
       if (!this.shiftStartTimestamp) {
         return [];
@@ -135,38 +78,23 @@ export default {
 
       const now = this.currentTime || Date.now();
       const timelineEnd = this.shiftEndTimestamp || now;
+      const eventEnd = Math.min(now, timelineEnd);
       const reasonColors = (this.config && this.config.dashboard
         && this.config.dashboard.departmentcolors) || {};
-      const recordsByStart = (this.todayDowntimeData || []).reduce((allRecords, item) => {
-        const start = Number(
-          item.actualdowntimestart || item.downtimestart || item.starttimestamp || 0,
-        );
+      const records = (this.todayDowntimeData || []).map((item) => {
+        const start = Number(item.downtimestart || 0);
+        const downtimeEnd = Number(item.downtimeend || 0);
+        const end = downtimeEnd || now;
+        const reasonValue = item.reasonname || item.reason || item.downreason || 'Down';
 
-        const end = Number(item.downtimeend || now);
-        if (!start || !end) {
-          return allRecords;
-        }
-
-        const reason = item.reasonname || item.reason || item.downreason || 'Down';
-        const existing = allRecords[start];
-        const normalizedRecord = {
+        return {
           start,
           end,
-          reason,
+          reason: reasonValue === '-' ? 'No Reason' : reasonValue,
           status: item.status,
         };
-
-        if (!existing || end > existing.end || item.status === 'complete') {
-          return {
-            ...allRecords,
-            [start]: normalizedRecord,
-          };
-        }
-
-        return allRecords;
-      }, {});
-
-      const records = Object.values(recordsByStart)
+      })
+        .filter((record) => record.start && record.end && record.end > record.start)
         .sort((left, right) => left.start - right.start);
 
       const segments = [];
@@ -174,9 +102,9 @@ export default {
 
       records.forEach((record) => {
         const downtimeStart = Math.max(record.start, this.shiftStartTimestamp);
-        const downtimeEnd = Math.min(record.end || now, timelineEnd);
+        const downtimeEnd = Math.min(record.end, eventEnd);
 
-        if (downtimeEnd <= cursor) {
+        if (downtimeEnd <= this.shiftStartTimestamp || downtimeStart >= eventEnd) {
           return;
         }
 
@@ -190,12 +118,13 @@ export default {
           });
         }
 
-        if (downtimeEnd > downtimeStart) {
+        if (downtimeEnd > Math.max(cursor, downtimeStart)) {
+          const segmentStart = Math.max(cursor, downtimeStart);
           segments.push({
-            start: downtimeStart,
+            start: segmentStart,
             end: downtimeEnd,
             reason: record.reason,
-            duration: downtimeEnd - downtimeStart,
+            duration: downtimeEnd - segmentStart,
             color: reasonColors[record.reason] || reasonColors.Down || '#C62828',
           });
         }
@@ -203,17 +132,33 @@ export default {
         cursor = Math.max(cursor, downtimeEnd);
       });
 
-      if (cursor < timelineEnd) {
+      if (cursor < eventEnd) {
         segments.push({
           start: cursor,
+          end: eventEnd,
+          reason: 'Running',
+          duration: eventEnd - cursor,
+          color: reasonColors.Running || '#038F33',
+        });
+      }
+
+      if (eventEnd < timelineEnd) {
+        segments.push({
+          start: eventEnd,
           end: timelineEnd,
           reason: 'Empty',
-          duration: timelineEnd - cursor,
-          color: 'var(--sw-empty-segment)',
+          duration: timelineEnd - eventEnd,
+          color: this.emptySegmentColor,
+          empty: true,
         });
       }
 
       return segments;
+    },
+    emptySegmentColor() {
+      return this.$vuetify.theme.dark
+        ? 'rgba(255, 255, 255, 0.12)'
+        : 'rgba(0, 0, 0, 0.12)';
     },
     shiftStartTimestamp() {
       if (!this.currentDate || !this.dayStart) {

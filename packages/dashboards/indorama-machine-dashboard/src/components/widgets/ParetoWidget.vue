@@ -35,6 +35,7 @@ export default {
       'downtimeparetodata',
       'scrapparetodata',
       'label',
+      'machineName',
     ]),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
@@ -44,39 +45,45 @@ export default {
       return this.widgetData.widgetName === 'DOWNTIME PARETO - MTD';
     },
     sourceData() {
-      const rawData = this.isDowntime ? this.downtimeparetodata : this.scrapparetodata;
+      const rawData = this.isDowntime
+        ? this.downtimeparetodata
+        : this.scrapparetodata;
+
+      const filteredRawData = (rawData || [])
+        .filter((item) => this.machineName === item.machinename);
+
       const reasonField = this.isDowntime ? 'downtimereason' : 'reason';
-      const fallbackReasonField = this.isDowntime ? 'reason' : 'rejreason';
       const valueField = this.isDowntime ? 'totaldowntimeinmins' : 'rejected';
       const valueKey = this.isDowntime ? 'totaldowntimeinhour' : 'totalrejection';
       const cumulativeKey = this.isDowntime ? 'cumulativedowntime' : 'cumulativerejection';
       const valueMultiplier = this.isDowntime ? 1 / 60 : 1;
 
-      const aggregated = (rawData || []).reduce((allReasons, item) => {
-        const reason = item[reasonField] || item[fallbackReasonField] || 'Unknown';
+      const aggregated = filteredRawData.reduce((allReasons, item) => {
+        const reason = item[reasonField] || 'Unknown';
         const rawValue = Number(item[valueField] ?? 0);
-        const value = Number.isFinite(rawValue) ? rawValue * valueMultiplier : 0;
-        const existing = allReasons[reason] || 0;
+        const value = Number.isFinite(rawValue)
+          ? rawValue * valueMultiplier
+          : 0;
 
         return {
           ...allReasons,
-          [reason]: existing + value,
+          [reason]: (allReasons[reason] || 0) + value,
         };
       }, {});
 
       const sortedReasons = Object.entries(aggregated)
-        .sort(([, firstValue], [, secondValue]) => secondValue - firstValue);
+        .sort(([, a], [, b]) => b - a);
 
-      const totalDowntime = sortedReasons.reduce((sum, [, value]) => sum + value, 0);
-      let cumulativeValue = 0;
+      const total = sortedReasons.reduce((sum, [, value]) => sum + value, 0);
+      let cumulative = 0;
 
       return sortedReasons.map(([reason, value]) => {
-        cumulativeValue += value;
+        cumulative += value;
 
         return {
           reason,
           [valueKey]: value,
-          [cumulativeKey]: totalDowntime ? (cumulativeValue / totalDowntime) * 100 : 0,
+          [cumulativeKey]: total ? (cumulative / total) * 100 : 0,
         };
       });
     },
