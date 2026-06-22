@@ -140,15 +140,15 @@
     ],
     "departmentcolors": {
       "Running": "#038F33",
-      "No Plan": "#BFBFBF",
-      "No Resource": "#FF99FF",
-      "Breakdown": "#FF0000",
-      "Product Change": "#FFFF00",
-      "R&D": "#FF9900",
-      "Preventive Maintenance": "#00FFFF",
-      "Product Quality": "#CCCC00",
-      "Others": "#FFFFFF",
-      "No Reason": "#007bff"
+      "PLANNING": "#8E44AD",
+      "PPM": "#00FFFF",
+      "ToolRoom": "#795548",
+      "Production": "#BFBFBF",
+      "Mixing": "#FF9800",
+      "HR": "#E91E63",
+      "Maintenance": "#3F51B5",
+      "No Reason": "#007BFF",
+      "No Plan": "#808080"
     }
   }
 }

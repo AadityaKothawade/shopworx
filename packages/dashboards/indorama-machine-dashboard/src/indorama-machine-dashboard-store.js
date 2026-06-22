@@ -114,9 +114,6 @@ const getReportData = (reportData) => {
   if (!reportData) {
     return null;
   }
-
-  console.log('Report Data:', reportData);
-
   return JSON.parse(reportData).reportData;
 };
 
@@ -176,9 +173,6 @@ const normalizePlanData = (plan) => {
 
   const plannedquantity = toNumberOrZero(getFirstDefinedValue(
     plan.plannedquantity,
-    plan.targetquantity,
-    plan.targetQuantityInPlan,
-    plan.quantity,
     0,
   ));
 
@@ -205,14 +199,10 @@ const buildPlannedEvent = (state = {}, getters = {}) => {
   const shiftEnd = shiftStart + 86400000;
   const currentStart = toFiniteNumber(getFirstDefinedValue(
     currentPlan?.actualstart,
-    currentPlan?.planstarttime,
-    currentPlan?.starttimestamp,
     shiftStart,
   )) || shiftStart;
   const nextStart = toFiniteNumber(getFirstDefinedValue(
     nextPlan?.actualstart,
-    nextPlan?.planstarttime,
-    nextPlan?.starttimestamp,
     null,
   ));
   const plans = [];
@@ -266,6 +256,16 @@ const pickLatestPlanningPlan = (plans = []) => {
   if (!normalizedPlans.length) {
     return null;
   }
+
+  console.table(
+    plans.map((p) => ({
+      partname: p.partname,
+      actualstart: p.actualstart,
+      actualend: p.actualend,
+      planstarttime: p.planstarttime,
+      planendtime: p.planendtime,
+    })),
+  );
 
   return normalizedPlans.reduce((latest, plan) => {
     const latestTime = toFiniteNumber(getFirstDefinedValue(
@@ -372,7 +372,6 @@ const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = 
   if (currentPlan) {
     const currentPartname = currentPlan?.partname || '';
     const clippedCurrentStart = Math.max(shiftStart, currentStart);
-    console.log('Current plan start:', new Date(shiftStart), 'Current plan end:', new Date(currentStart));
     const clippedCurrentEnd = Math.min(shiftEnd, currentEnd);
     const currentIsEmpty = currentPartname === '-';
 
@@ -490,8 +489,6 @@ const getActiveSiteId = (rootState = {}) => {
 
 const mapShopfloorMachine = (machine, workingTime) => {
   const production = getShopfloorProduction(machine);
-  console.log('Mapping machine data:', { machine, production, workingTime });
-
   const runtime = toNumberOrZero(machine.runtime);
   const explicitAvailability = toFiniteNumber(machine.availability);
   let availability = 0;
@@ -1613,7 +1610,6 @@ export default {
         },
         { root: true },
       );
-      console.log('Downtime Records:', records);
       commit('SET_TODAY_DOWNTIME_DATA', records || []);
       return true;
     },

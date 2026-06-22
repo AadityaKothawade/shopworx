@@ -105,27 +105,6 @@ export default {
     },
 
     eventData() {
-      console.log('EVENT WIDGET STATE DEBUG:', {
-        currentDate: this.currentDate,
-        dayStart: this.dayStart,
-        currentTime: this.currentTime,
-        currentTimeDate: this.currentTime ? new Date(this.currentTime) : null,
-        shiftStartTimestamp: this.shiftStartTimestamp,
-        shiftStartDate: this.shiftStartTimestamp
-          ? new Date(this.shiftStartTimestamp)
-          : null,
-        shiftEndTimestamp: this.shiftEndTimestamp,
-        shiftEndDate: this.shiftEndTimestamp
-          ? new Date(this.shiftEndTimestamp)
-          : null,
-        machineStatus: this.machineStatus,
-      });
-
-      console.log(
-        'Raw today downtime:',
-        JSON.stringify(this.todayDowntimeData || [], null, 2),
-      );
-
       if (!this.shiftStartTimestamp) {
         console.warn('EVENT DEBUG: shiftStartTimestamp missing. Check currentDate/dayStart.', {
           currentDate: this.currentDate,
@@ -139,14 +118,11 @@ export default {
       const timelineEnd = this.shiftEndTimestamp || now;
       const eventEnd = Math.min(Math.max(now, timelineStart), timelineEnd);
 
-      console.log('EVENT TIME RANGE DEBUG:', {
-        now,
-        nowDate: new Date(now),
-        timelineEnd,
-        timelineEndDate: new Date(timelineEnd),
-        eventEnd,
-        eventEndDate: new Date(eventEnd),
-      });
+      console.log('Machine Status:', this.machineStatus);
+      console.log('In Progress Data:', this.inProgressData);
+      console.log('Today Downtime Data:', this.todayDowntimeData);
+      console.log('Current Time:', new Date(now).toLocaleString());
+      console.log('Event End:', new Date(eventEnd).toLocaleString());
 
       const reasonColors = this.config?.dashboard?.departmentcolors || {};
 
@@ -156,19 +132,6 @@ export default {
           const downtimeEnd = Number(item.downtimeend || 0);
           const end = downtimeEnd || now;
           const reasonValue = item.reasonname || 'Down';
-
-          console.log('Downtime item parse debug:', {
-            raw: item,
-            downtimestart: item.downtimestart,
-            downtimeend: item.downtimeend,
-            parsedStart: start,
-            parsedStartDate: start ? new Date(start) : null,
-            parsedEnd: downtimeEnd,
-            parsedEndDate: downtimeEnd ? new Date(downtimeEnd) : 'OPEN_DOWNTIME',
-            finalEnd: end,
-            finalEndDate: end ? new Date(end) : null,
-            reason: reasonValue,
-          });
 
           return {
             start,
@@ -187,8 +150,6 @@ export default {
         })
         .sort((left, right) => left.start - right.start);
 
-      console.log('Filtered downtime records:', records);
-
       const segments = [];
       let cursor = timelineStart;
 
@@ -196,20 +157,20 @@ export default {
         const downtimeStart = Math.max(record.start, timelineStart);
         const downtimeEnd = Math.min(record.end, eventEnd);
 
-        console.log('Downtime clipping debug:', {
-          originalStart: record.start,
-          originalStartDate: new Date(record.start),
-          originalEnd: record.end,
-          originalEndDate: new Date(record.end),
-          clippedStart: downtimeStart,
-          clippedStartDate: new Date(downtimeStart),
-          clippedEnd: downtimeEnd,
-          clippedEndDate: new Date(downtimeEnd),
-          shiftStart: timelineStart,
-          shiftStartDate: new Date(timelineStart),
-          eventEnd,
-          eventEndDate: new Date(eventEnd),
-        });
+        // console.log('Downtime clipping debug:', {
+        //   originalStart: record.start,
+        //   originalStartDate: new Date(record.start),
+        //   originalEnd: record.end,
+        //   originalEndDate: new Date(record.end),
+        //   clippedStart: downtimeStart,
+        //   clippedStartDate: new Date(downtimeStart),
+        //   clippedEnd: downtimeEnd,
+        //   clippedEndDate: new Date(downtimeEnd),
+        //   shiftStart: timelineStart,
+        //   shiftStartDate: new Date(timelineStart),
+        //   eventEnd,
+        //   eventEndDate: new Date(eventEnd),
+        // });
 
         if (downtimeEnd <= timelineStart || downtimeStart >= eventEnd) {
           console.warn('Downtime skipped because it is outside current timeline:', record);
@@ -217,12 +178,13 @@ export default {
         }
 
         if (downtimeStart > cursor) {
+          const gapReason = this.machineStatus === 'NOPLAN' ? 'No Plan' : 'Running';
           segments.push({
             start: cursor,
             end: downtimeStart,
-            reason: 'Running',
+            reason: gapReason,
             duration: downtimeStart - cursor,
-            color: reasonColors.Running || '#038F33',
+            color: reasonColors[gapReason] || '#038F33',
           });
         }
 
@@ -242,12 +204,14 @@ export default {
       });
 
       if (cursor < eventEnd) {
+        const gapReason = this.machineStatus === 'NOPLAN' ? 'No Plan' : 'Running';
+
         segments.push({
           start: cursor,
           end: eventEnd,
-          reason: 'Running',
+          reason: gapReason,
           duration: eventEnd - cursor,
-          color: reasonColors.Running || '#038F33',
+          color: reasonColors[gapReason] || reasonColors.Running || '#038F33',
         });
       }
 
@@ -262,15 +226,15 @@ export default {
         });
       }
 
-      console.table(
-        segments.map((s) => ({
-          reason: s.reason,
-          start: this.formatSegmentTime(s.start),
-          end: this.formatSegmentTime(s.end),
-          mins: ((s.end - s.start) / 60000).toFixed(2),
-          widthPct: ((s.duration / this.max) * 100).toFixed(2),
-        })),
-      );
+      // console.table(
+      //   segments.map((s) => ({
+      //     reason: s.reason,
+      //     start: this.formatSegmentTime(s.start),
+      //     end: this.formatSegmentTime(s.end),
+      //     mins: ((s.end - s.start) / 60000).toFixed(2),
+      //     widthPct: ((s.duration / this.max) * 100).toFixed(2),
+      //   })),
+      // );
 
       return segments;
     },
@@ -316,15 +280,20 @@ export default {
     },
 
     visibleEventReasons() {
-      const configuredReasons = Object.keys(this.config?.dashboard?.departmentcolors || {});
-      const activeConfiguredReasons = configuredReasons.filter((reason) => (
-        (this.durationByReason[reason] || 0) > 0
-      ));
-      const extraReasons = Object.keys(this.durationByReason).filter((reason) => (
-        !configuredReasons.includes(reason)
-      ));
+      const configuredReasons = Object.keys(
+        this.config?.dashboard?.departmentcolors || {},
+      ).filter(
+        (reason) => (this.durationByReason[reason] || 0) > 0,
+      );
 
-      return activeConfiguredReasons.concat(extraReasons);
+      const extraReasons = Object.keys(this.durationByReason).filter(
+        (reason) => (
+          !configuredReasons.includes(reason)
+          && this.durationByReason[reason] > 0
+        ),
+      );
+
+      return configuredReasons.concat(extraReasons);
     },
 
     emptySegmentColor() {
