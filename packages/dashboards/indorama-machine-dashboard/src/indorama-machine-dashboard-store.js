@@ -155,16 +155,6 @@ const getFirstDefinedValue = (...values) => {
   return found === undefined ? 0 : found;
 };
 
-const getFirstTextValue = (...values) => {
-  const found = values.find((value) => (
-    value !== undefined
-    && value !== null
-    && `${value}`.trim() !== ''
-  ));
-
-  return found === undefined ? '' : `${found}`.trim();
-};
-
 const toNumberOrZero = (value) => {
   const parsedValue = toFiniteNumber(value);
 
@@ -194,13 +184,7 @@ const normalizePlanData = (plan) => {
 
   return {
     ...plan,
-    partname: getFirstTextValue(
-      plan.partname,
-      plan.partName,
-      plan.part_name,
-      plan.productname,
-      plan.productName,
-    ) || '-',
+    partname: plan.partname || '-',
     plannedquantity,
     targetquantity: plannedquantity,
     targetQuantityInPlan: plannedquantity,
@@ -232,22 +216,29 @@ const buildPlannedEvent = (state = {}, getters = {}) => {
     null,
   ));
   const plans = [];
+  const getDisplayPartname = (plan) => plan?.partname || '';
 
   if (currentPlan) {
+    const currentPartname = getDisplayPartname(currentPlan);
     const currentEnd = nextStart && nextStart > currentStart
       ? nextStart
       : Math.max(currentStart, now);
+    const currentIsEmpty = currentPartname === '-';
 
-    plans.push({
-      partname: currentPlan.partname || '-',
-      pStart: currentStart,
-      pEnd: currentEnd,
-      duration: Math.max(0, currentEnd - currentStart),
-      color: '#038F33',
-    });
+    if (!currentIsEmpty || !nextPlan) {
+      plans.push({
+        partname: currentIsEmpty ? '' : currentPartname,
+        pStart: currentStart,
+        pEnd: currentEnd,
+        duration: Math.max(0, currentEnd - currentStart),
+        color: currentIsEmpty ? '' : '#038F33',
+        empty: currentIsEmpty,
+      });
+    }
   }
 
   if (nextPlan) {
+    const nextPartname = nextPlan?.partname || '';
     let nextBarStart = plans.length ? plans[plans.length - 1].pEnd : Math.max(currentStart, now);
 
     if (nextStart && nextStart > currentStart) {
@@ -255,11 +246,12 @@ const buildPlannedEvent = (state = {}, getters = {}) => {
     }
 
     plans.push({
-      partname: nextPlan.partname || '-',
+      partname: nextPartname === '-' ? '' : nextPartname,
       pStart: nextBarStart,
       pEnd: shiftEnd,
       duration: Math.max(0, shiftEnd - nextBarStart),
-      color: '#ffc107',
+      color: nextPartname === '-' ? '' : '#ffc107',
+      empty: nextPartname === '-',
     });
   }
 
@@ -337,8 +329,6 @@ const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = 
   console.log('current plan:', currentPlan.actualstart);
   const currentStart = toFiniteNumber(getFirstDefinedValue(
     currentPlan?.actualstart,
-    currentPlan?.planstarttime,
-    currentPlan?.starttimestamp,
     shiftStart,
   )) || shiftStart;
   const currentEtaSeconds = getPlanningEtaTimestamp(currentPlan, state);
@@ -347,25 +337,19 @@ const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = 
     : toFiniteNumber(getFirstDefinedValue(
       state.productionstatus?.eta,
       currentPlan?.actualend,
-      currentPlan?.planendtime,
-      currentPlan?.endtimestamp,
       nextPlan?.actualstart,
-      nextPlan?.planstarttime,
-      nextPlan?.starttimestamp,
       now,
     )) || now;
   const bars = [];
 
   if (completedPlan) {
+    const completedPartname = completedPlan?.partname || '';
     const completedStart = toFiniteNumber(getFirstDefinedValue(
       completedPlan.actualstart,
-      completedPlan.planstarttime,
       shiftStart,
     )) || shiftStart;
     const completedEnd = toFiniteNumber(getFirstDefinedValue(
       completedPlan.actualend,
-      completedPlan.planendtime,
-      completedPlan.endtimestamp,
       completedStart,
     )) || completedStart;
     const clippedStart = Math.max(shiftStart, completedStart);
@@ -373,36 +357,41 @@ const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = 
 
     if (clippedEnd > clippedStart) {
       bars.push({
-        partname: completedPlan.partname || '-',
+        partname: completedPartname === '-' ? '' : completedPartname,
         pStart: clippedStart,
         keystart: new Date(clippedStart),
         pEnd: clippedEnd,
         duration: clippedEnd - clippedStart,
-        color: '#007bff',
+        color: completedPartname === '-' ? '' : '#007bff',
+        empty: completedPartname === '-',
       });
       console.log('Completed plan bar:', bars[bars.length - 1].keystart);
     }
   }
 
   if (currentPlan) {
+    const currentPartname = currentPlan?.partname || '';
     const clippedCurrentStart = Math.max(shiftStart, currentStart);
     console.log('Current plan start:', new Date(shiftStart), 'Current plan end:', new Date(currentStart));
     const clippedCurrentEnd = Math.min(shiftEnd, currentEnd);
+    const currentIsEmpty = currentPartname === '-';
 
-    if (clippedCurrentEnd > clippedCurrentStart) {
+    if (clippedCurrentEnd > clippedCurrentStart && (!currentIsEmpty || !nextPlan)) {
       bars.push({
-        partname: currentPlan.partname || '-',
+        partname: currentIsEmpty ? '' : currentPartname,
         pStart: clippedCurrentStart,
         keystart: new Date(clippedCurrentStart),
         pEnd: clippedCurrentEnd,
         duration: clippedCurrentEnd - clippedCurrentStart,
-        color: '#038F33',
+        color: currentIsEmpty ? '' : '#038F33',
+        empty: currentIsEmpty,
       });
       console.log('Current plan bar:', bars[bars.length - 1].keystart);
     }
   }
 
   if (nextPlan) {
+    const nextPartname = nextPlan?.partname || '';
     const nextStart = toFiniteNumber(getFirstDefinedValue(
       nextPlan.actualstart,
       nextPlan.planstarttime,
@@ -414,12 +403,13 @@ const buildPlanningEventTimeline = (completedPlan = null, state = {}, getters = 
 
     if (clippedNextEnd > clippedNextStart) {
       bars.push({
-        partname: nextPlan.partname || '-',
+        partname: nextPartname === '-' ? '' : nextPartname,
         pStart: clippedNextStart,
         keystart: new Date(clippedNextStart),
         pEnd: clippedNextEnd,
         duration: clippedNextEnd - clippedNextStart,
-        color: '#ffc107',
+        color: nextPartname === '-' ? '' : '#ffc107',
+        empty: nextPartname === '-',
       });
       console.log('Next plan bar:', bars[bars.length - 1].keystart);
     }

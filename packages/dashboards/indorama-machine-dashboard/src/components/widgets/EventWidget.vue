@@ -7,6 +7,7 @@
     <v-card-title :class="titleClass">
       <span>{{ widgetData.widgetName }}</span>
     </v-card-title>
+
     <v-card-text class="event-body">
       <div class="timeline-row">
         <div
@@ -14,34 +15,44 @@
           :key="`${bar.pStart}-${bar.partname}`"
           class="segment"
           :class="{ 'segment--empty': bar.empty }"
-          :style="segmentStyle(bar.duration, max, bar.color)"
-          :title="bar.partname"
+          :style="segmentStyle(
+            bar.duration,
+            max,
+            bar.empty ? emptySegmentColor : bar.color,
+          )"
+          :title="segmentTitle(bar, bar.partname)"
         >
-          <span v-if="!bar.empty">{{ bar.partname }}</span>
+          <span v-if="!bar.empty && hasReadableLabel(bar)">
+            {{ bar.partname }}
+          </span>
         </div>
       </div>
-      <div class="timeline-row">
+
+      <div class="timeline-row timeline-row--absolute">
         <div
-          v-for="(bar, index) in eventData"
+          v-for="(bar, index) in renderEventData"
           :key="`${bar.start}-${bar.end}-${bar.reason}-${index}`"
-          class="segment"
+          class="segment segment--absolute"
           :class="{ 'segment--empty': bar.empty }"
-          :style="segmentStyle(bar.duration, max, bar.color)"
+          :style="timelineSegmentStyle(bar)"
+          :title="segmentTitle(bar)"
         />
       </div>
+
       <div v-if="dayStart" class="timeline-scale">
         <span v-for="hour in 24" :key="hour">
           {{ (+dayStart.split(':')[0] + (hour - 1)) % 24 }}:{{ dayStart.split(':')[1] }}
         </span>
       </div>
+
       <div class="chips-row">
         <span
-          v-for="(value, key) in config.dashboard.departmentcolors"
-          :key="key"
+          v-for="reason in visibleEventReasons"
+          :key="reason"
           class="event-chip"
-          :style="chipStyle(value)"
+          :style="chipStyle(reasonColor(reason))"
         >
-          {{ key }}: {{ getDuration(key) }} Hrs
+          {{ reason }}: {{ getDuration(reason) }} Hrs
         </span>
       </div>
     </v-card-text>
@@ -53,58 +64,155 @@ import { mapState } from 'vuex';
 
 export default {
   name: 'EventWidget',
-  props: { widgetData: { type: Object, required: true } },
-  data: () => ({ max: 86400000 }),
+
+  props: {
+    widgetData: {
+      type: Object,
+      required: true,
+    },
+  },
+
+  data: () => ({
+    max: 86400000,
+    minRenderSegmentDuration: 60000,
+  }),
+
   computed: {
     ...mapState('indoramaMachineDashboard', [
       'config',
       'dayStart',
       'currentDate',
       'currentTime',
+      'machinedata',
+      'summaryData',
       'plannedEvent',
       'todayDowntimeData',
     ]),
+
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       return `primary py-1 ${size} font-weight-medium`;
     },
+
     shiftEndTimestamp() {
       return this.shiftStartTimestamp ? this.shiftStartTimestamp + 86400000 : null;
     },
+
+    machineStatus() {
+      return `${this.machinedata?.machinestatus
+        || this.summaryData?.machinestatus
+        || ''}`.trim().toUpperCase();
+    },
+
     eventData() {
+      console.log('EVENT WIDGET STATE DEBUG:', {
+        currentDate: this.currentDate,
+        dayStart: this.dayStart,
+        currentTime: this.currentTime,
+        currentTimeDate: this.currentTime ? new Date(this.currentTime) : null,
+        shiftStartTimestamp: this.shiftStartTimestamp,
+        shiftStartDate: this.shiftStartTimestamp
+          ? new Date(this.shiftStartTimestamp)
+          : null,
+        shiftEndTimestamp: this.shiftEndTimestamp,
+        shiftEndDate: this.shiftEndTimestamp
+          ? new Date(this.shiftEndTimestamp)
+          : null,
+        machineStatus: this.machineStatus,
+      });
+
+      console.log(
+        'Raw today downtime:',
+        JSON.stringify(this.todayDowntimeData || [], null, 2),
+      );
+
       if (!this.shiftStartTimestamp) {
+        console.warn('EVENT DEBUG: shiftStartTimestamp missing. Check currentDate/dayStart.', {
+          currentDate: this.currentDate,
+          dayStart: this.dayStart,
+        });
         return [];
       }
 
-      const now = this.currentTime || Date.now();
+      const timelineStart = this.shiftStartTimestamp;
+      const now = Number(this.currentTime) || Date.now();
       const timelineEnd = this.shiftEndTimestamp || now;
-      const eventEnd = Math.min(now, timelineEnd);
-      const reasonColors = (this.config && this.config.dashboard
-        && this.config.dashboard.departmentcolors) || {};
-      const records = (this.todayDowntimeData || []).map((item) => {
-        const start = Number(item.downtimestart || 0);
-        const downtimeEnd = Number(item.downtimeend || 0);
-        const end = downtimeEnd || now;
-        const reasonValue = item.reasonname || item.reason || item.downreason || 'Down';
+      const eventEnd = Math.min(Math.max(now, timelineStart), timelineEnd);
 
-        return {
-          start,
-          end,
-          reason: reasonValue === '-' ? 'No Reason' : reasonValue,
-          status: item.status,
-        };
-      })
-        .filter((record) => record.start && record.end && record.end > record.start)
+      console.log('EVENT TIME RANGE DEBUG:', {
+        now,
+        nowDate: new Date(now),
+        timelineEnd,
+        timelineEndDate: new Date(timelineEnd),
+        eventEnd,
+        eventEndDate: new Date(eventEnd),
+      });
+
+      const reasonColors = this.config?.dashboard?.departmentcolors || {};
+
+      const records = (this.todayDowntimeData || [])
+        .map((item) => {
+          const start = Number(item.downtimestart || 0);
+          const downtimeEnd = Number(item.downtimeend || 0);
+          const end = downtimeEnd || now;
+          const reasonValue = item.reasonname || 'Down';
+
+          console.log('Downtime item parse debug:', {
+            raw: item,
+            downtimestart: item.downtimestart,
+            downtimeend: item.downtimeend,
+            parsedStart: start,
+            parsedStartDate: start ? new Date(start) : null,
+            parsedEnd: downtimeEnd,
+            parsedEndDate: downtimeEnd ? new Date(downtimeEnd) : 'OPEN_DOWNTIME',
+            finalEnd: end,
+            finalEndDate: end ? new Date(end) : null,
+            reason: reasonValue,
+          });
+
+          return {
+            start,
+            end,
+            reason: reasonValue === '-' ? 'No Reason' : reasonValue,
+          };
+        })
+        .filter((record) => {
+          const isValid = record.start && record.end && record.end > record.start;
+
+          if (!isValid) {
+            console.warn('Downtime record removed by filter:', record);
+          }
+
+          return isValid;
+        })
         .sort((left, right) => left.start - right.start);
 
+      console.log('Filtered downtime records:', records);
+
       const segments = [];
-      let cursor = this.shiftStartTimestamp;
+      let cursor = timelineStart;
 
       records.forEach((record) => {
-        const downtimeStart = Math.max(record.start, this.shiftStartTimestamp);
+        const downtimeStart = Math.max(record.start, timelineStart);
         const downtimeEnd = Math.min(record.end, eventEnd);
 
-        if (downtimeEnd <= this.shiftStartTimestamp || downtimeStart >= eventEnd) {
+        console.log('Downtime clipping debug:', {
+          originalStart: record.start,
+          originalStartDate: new Date(record.start),
+          originalEnd: record.end,
+          originalEndDate: new Date(record.end),
+          clippedStart: downtimeStart,
+          clippedStartDate: new Date(downtimeStart),
+          clippedEnd: downtimeEnd,
+          clippedEndDate: new Date(downtimeEnd),
+          shiftStart: timelineStart,
+          shiftStartDate: new Date(timelineStart),
+          eventEnd,
+          eventEndDate: new Date(eventEnd),
+        });
+
+        if (downtimeEnd <= timelineStart || downtimeStart >= eventEnd) {
+          console.warn('Downtime skipped because it is outside current timeline:', record);
           return;
         }
 
@@ -118,8 +226,9 @@ export default {
           });
         }
 
-        if (downtimeEnd > Math.max(cursor, downtimeStart)) {
-          const segmentStart = Math.max(cursor, downtimeStart);
+        const segmentStart = Math.max(cursor, downtimeStart);
+
+        if (downtimeEnd > segmentStart) {
           segments.push({
             start: segmentStart,
             end: downtimeEnd,
@@ -153,13 +262,77 @@ export default {
         });
       }
 
+      console.table(
+        segments.map((s) => ({
+          reason: s.reason,
+          start: this.formatSegmentTime(s.start),
+          end: this.formatSegmentTime(s.end),
+          mins: ((s.end - s.start) / 60000).toFixed(2),
+          widthPct: ((s.duration / this.max) * 100).toFixed(2),
+        })),
+      );
+
       return segments;
     },
+
+    renderEventData() {
+      if (!this.shiftStartTimestamp || !this.shiftEndTimestamp) {
+        return [];
+      }
+
+      const clampedSegments = (this.eventData || [])
+        .map((segment) => {
+          const start = Math.max(segment.start, this.shiftStartTimestamp);
+          const end = Math.min(segment.end, this.shiftEndTimestamp);
+
+          return {
+            ...segment,
+            start,
+            end,
+            duration: Math.max(end - start, 0),
+          };
+        })
+        .filter((segment) => segment.duration > 0)
+        .sort((left, right) => left.start - right.start);
+
+      return this.mergeAdjacentRenderSegments(
+        this.mergeTinyRenderSegments(
+          this.mergeAdjacentRenderSegments(clampedSegments),
+        ),
+      );
+    },
+
+    durationByReason() {
+      return (this.eventData || []).reduce((durationMap, item) => {
+        if (!item.empty && item.reason) {
+          return {
+            ...durationMap,
+            [item.reason]: (durationMap[item.reason] || 0) + item.duration,
+          };
+        }
+
+        return durationMap;
+      }, {});
+    },
+
+    visibleEventReasons() {
+      const configuredReasons = Object.keys(this.config?.dashboard?.departmentcolors || {});
+      const activeConfiguredReasons = configuredReasons.filter((reason) => (
+        (this.durationByReason[reason] || 0) > 0
+      ));
+      const extraReasons = Object.keys(this.durationByReason).filter((reason) => (
+        !configuredReasons.includes(reason)
+      ));
+
+      return activeConfiguredReasons.concat(extraReasons);
+    },
+
     emptySegmentColor() {
       return this.$vuetify.theme.dark
         ? 'rgba(255, 255, 255, 0.12)'
         : 'rgba(0, 0, 0, 0.12)';
     },
+
     shiftStartTimestamp() {
       if (!this.currentDate || !this.dayStart) {
         return null;
@@ -181,6 +354,7 @@ export default {
       ).getTime();
     },
   },
+
   methods: {
     segmentStyle(duration, total, color) {
       if (!total) {
@@ -190,11 +364,128 @@ export default {
         };
       }
 
+      const width = Math.min(Math.max((duration / total) * 100, 0), 100);
+
       return {
-        width: `${(duration / total) * 100}%`,
+        width: `${width}%`,
         backgroundColor: color || '#334',
       };
     },
+
+    timelineSegmentStyle(segment) {
+      if (!this.shiftStartTimestamp || !this.shiftEndTimestamp) {
+        return {
+          left: '0%',
+          width: '0%',
+          backgroundColor: segment.color || '#334',
+        };
+      }
+
+      const timelineStart = this.shiftStartTimestamp;
+      const timelineEnd = this.shiftEndTimestamp;
+      const start = Math.min(Math.max(segment.start, timelineStart), timelineEnd);
+      const end = Math.min(Math.max(segment.end, timelineStart), timelineEnd);
+      const left = ((start - timelineStart) / this.max) * 100;
+      const width = ((Math.max(end - start, 0)) / this.max) * 100;
+
+      return {
+        left: `${Math.min(Math.max(left, 0), 100)}%`,
+        width: `${Math.min(Math.max(width, 0), 100)}%`,
+        backgroundColor: segment.empty ? this.emptySegmentColor : segment.color || '#334',
+      };
+    },
+
+    mergeAdjacentRenderSegments(segments = []) {
+      return segments.reduce((mergedSegments, segment) => {
+        const previous = mergedSegments[mergedSegments.length - 1];
+        const canMerge = previous
+          && previous.reason === segment.reason
+          && Boolean(previous.empty) === Boolean(segment.empty)
+          && previous.end >= segment.start;
+
+        if (!canMerge) {
+          return mergedSegments.concat({ ...segment });
+        }
+
+        const mergedSegment = {
+          ...previous,
+          end: Math.max(previous.end, segment.end),
+        };
+        mergedSegment.duration = mergedSegment.end - mergedSegment.start;
+
+        return mergedSegments.slice(0, -1).concat(mergedSegment);
+      }, []);
+    },
+
+    mergeTinyRenderSegments(segments = []) {
+      const mergedSegments = [];
+      let index = 0;
+
+      while (index < segments.length) {
+        const segment = segments[index];
+
+        if (
+          segment.empty
+          || segment.duration >= this.minRenderSegmentDuration
+          || segments.length === 1
+        ) {
+          mergedSegments.push({ ...segment });
+          index += 1;
+        } else {
+          const next = segments[index + 1];
+          const previous = mergedSegments[mergedSegments.length - 1];
+          const canMergePrevious = previous && Boolean(previous.empty) === Boolean(segment.empty);
+          const canMergeNext = next && Boolean(next.empty) === Boolean(segment.empty);
+
+          if (canMergePrevious) {
+            const mergedPrevious = {
+              ...previous,
+              end: Math.max(previous.end, segment.end),
+            };
+            mergedPrevious.duration = mergedPrevious.end - mergedPrevious.start;
+
+            mergedSegments.splice(mergedSegments.length - 1, 1, mergedPrevious);
+            index += 1;
+          } else if (canMergeNext) {
+            mergedSegments.push({
+              ...next,
+              start: segment.start,
+              duration: next.end - segment.start,
+            });
+            index += 2;
+          } else {
+            mergedSegments.push({ ...segment });
+            index += 1;
+          }
+        }
+      }
+
+      return mergedSegments;
+    },
+
+    hasReadableLabel(segment) {
+      return ((segment.duration || 0) / this.max) >= 0.05;
+    },
+
+    formatSegmentTime(timestamp) {
+      return new Date(timestamp).toLocaleString();
+    },
+
+    segmentTitle(segment, fallbackLabel = null) {
+      const label = fallbackLabel || (segment.empty ? 'Future time' : segment.reason);
+
+      if (!segment.start || !segment.end) {
+        return label;
+      }
+
+      return `${label}: ${this.formatSegmentTime(segment.start)} - ${this.formatSegmentTime(segment.end)}`;
+    },
+
+    reasonColor(reason) {
+      const reasonColors = this.config?.dashboard?.departmentcolors || {};
+      return reasonColors[reason] || reasonColors.Down || '#C62828';
+    },
+
     chipStyle(bgColor) {
       return {
         backgroundColor: bgColor,
@@ -202,20 +493,21 @@ export default {
         border: `1px solid ${this.contrastColor(bgColor) === '#000' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.15)'}`,
       };
     },
-    // Returns black or white depending on bg luminance
+
     contrastColor(hex) {
       const c = hex.replace('#', '');
       const r = parseInt(c.substring(0, 2), 16);
       const g = parseInt(c.substring(2, 4), 16);
       const b = parseInt(c.substring(4, 6), 16);
-      // Perceived luminance formula
       const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       return luminance > 0.55 ? '#000000' : '#ffffff';
     },
+
     getDuration(reason) {
       const duration = (this.eventData || [])
         .filter((item) => item.reason === reason)
         .reduce((sum, item) => sum + item.duration, 0);
+
       return (duration / 3600000).toFixed(2);
     },
   },
@@ -242,6 +534,11 @@ export default {
   overflow: hidden;
   border-radius: 4px;
   flex: 0 1 18px;
+}
+
+.timeline-row--absolute {
+  position: relative;
+  display: block;
 }
 
 .planned-row {
@@ -274,15 +571,30 @@ export default {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.9);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 0 4px;
+  line-height: 1;
   text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+
+.segment--absolute {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 0;
+  padding: 0;
 }
 
 .segment--empty {
   text-shadow: none;
-  opacity: 0.6;
+  opacity: 1;
+  background-image: repeating-linear-gradient(45deg,
+      rgba(255, 255, 255, 0.08) 0,
+      rgba(255, 255, 255, 0.08) 4px,
+      transparent 4px,
+      transparent 8px);
 }
 
 .timeline-scale {
