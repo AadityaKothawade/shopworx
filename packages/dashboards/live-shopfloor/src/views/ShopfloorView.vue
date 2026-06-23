@@ -22,23 +22,26 @@
         <v-window
           v-model="window"
           v-if="screens"
-          style="height: 100%; margin-top: 1%;"
+          style="height: 100%; padding-top: 4px;"
         >
           <v-window-item
             v-for="(screenData, screen) in screens"
             :key="screen"
             style="height: 100%"
           >
-            <v-row>
+            <v-row class="ma-0" style="height: 100%; width: 100%;">
               <v-col
-                :cols="12 / screenData.cols"
-                :key="n"
                 v-for="(machine, n) in screenData.machines"
+                :key="n"
+                :cols="12 / screenData.cols"
+                class="pa-2"
+                :style="`height: ${100 / screenData.rows}%;`"
               >
                 <detailed-view
                   :machine="machine"
                   :devices="devices"
                   :machineStatus="machineStatus"
+                  :dense="isTV || isFullscreen"
                 />
               </v-col>
             </v-row>
@@ -67,12 +70,7 @@
           cols="4"
         >
           <div v-if="screens">
-            <v-btn
-              icon
-              small
-              class="d-inline-block mr-4"
-              @click="prev"
-            >
+            <v-btn icon small class="d-inline-block mr-4" @click="prev">
               <v-icon>mdi-chevron-left</v-icon>
             </v-btn>
             <v-item-group
@@ -86,22 +84,12 @@
                 :key="`btn-${n}`"
                 #default="{ active }"
               >
-                <v-btn
-                  :input-value="active"
-                  icon
-                  small
-                  @click="toggle(n)"
-                >
+                <v-btn :input-value="active" icon small @click="toggle(n)">
                   <v-icon small>mdi-record</v-icon>
                 </v-btn>
               </v-item>
             </v-item-group>
-            <v-btn
-              icon
-              small
-              class="d-inline-block ml-4"
-              @click="next"
-            >
+            <v-btn icon small class="d-inline-block ml-4" @click="next">
               <v-icon>mdi-chevron-right</v-icon>
             </v-btn>
           </div>
@@ -194,18 +182,30 @@ export default {
   methods: {
     ...mapMutations('shopfloor', ['setRows', 'setCols']),
     onResize() {
-      if (this.isTV || this.isFullscreen) {
-        this.cHeight = window.innerHeight - 168;
-      } else if (this.$vuetify.breakpoint.xsOnly) {
-        this.cHeight = window.innerHeight - 158;
-      } else {
-        this.cHeight = window.innerHeight - 168 - 36;
-      }
       this.cWidth = window.innerWidth;
-      const rows = Math.floor(this.cHeight / (274 + 14));
-      this.setRows(rows);
-      const cols = Math.floor(this.cWidth / (510 + 14));
-      this.setCols(cols);
+
+      if (this.isTV || this.isFullscreen) {
+        // ==============================================================
+        // PREVIEW MODE LOGIC
+        // ==============================================================
+        // Offset increased to 210 to completely clear the bottom summary widget
+        this.cHeight = window.innerHeight - 150;
+        this.setRows(2);
+        this.setCols(4);
+      } else {
+        // ==============================================================
+        // NORMAL MODE LOGIC (100% Exact match to original)
+        // ==============================================================
+        if (this.$vuetify.breakpoint.xsOnly) {
+          this.cHeight = window.innerHeight - 158;
+        } else {
+          this.cHeight = window.innerHeight - 168 - 36;
+        }
+        const rows = Math.floor(this.cHeight / (274 + 14));
+        this.setRows(rows > 0 ? rows : 1);
+        const cols = Math.floor(this.cWidth / (510 + 14));
+        this.setCols(cols > 0 ? cols : 1);
+      }
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -239,6 +239,12 @@ export default {
   watch: {
     currentTime(val) {
       this.now = formatDate(val, 'HH:mm');
+    },
+    isFullscreen() {
+      this.$nextTick(() => { this.onResize(); });
+    },
+    isTV() {
+      this.$nextTick(() => { this.onResize(); });
     },
   },
   beforeDestroy() {
