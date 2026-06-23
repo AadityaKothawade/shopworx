@@ -125,10 +125,11 @@ export default {
   },
   methods: {
     valueColor(val) {
-      if (val >= 85) return '#00A651';
-      if (val >= 70) return '#27AE60';
-      if (val >= 50) return '#F39C12';
-      return '#E74C3C';
+      const value = Number(val || 0);
+
+      if (value < 50) return '#E74C3C';
+      if (value < 80) return '#F39C12';
+      return '#00A651';
     },
     setupResizeObserver() {
       const { container } = this.$refs;
@@ -213,12 +214,21 @@ export default {
       }, true, false);
     },
     updateValue(chart, val) {
-      chart.series[0].update({ color: this.valueColor(val) }, false);
+      if (!chart || !chart.series || !chart.series[0]) return;
+
+      const value = Number(val || 0);
+      const color = this.valueColor(value);
+
       chart.series[0].setData([{
         radius: '100%',
         innerRadius: '70%',
-        y: val,
-      }], true, false);
+        y: value,
+        color,
+      }], false);
+
+      chart.series[0].update({
+        color,
+      }, true, false);
     },
   },
 };
