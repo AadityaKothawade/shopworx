@@ -181,6 +181,7 @@ export default {
       cHeight: window.innerHeight,
       cWidth: window.innerWidth,
       displayScale: window.devicePixelRatio || 1,
+      previewCardWidth: 510,
       previewScale: 1,
     };
   },
@@ -238,23 +239,27 @@ export default {
     previewPaddingY() {
       return 12;
     },
+    previewBottomClearance() {
+      return 48;
+    },
     previewMinimumScale() {
-      return 0.82;
+      return 0.68;
     },
     previewCardStyle() {
       return {
         position: 'relative',
-        width: `${this.previewBaseWidth * this.previewScale}px`,
+        width: `${this.previewCardWidth}px`,
         height: `${this.previewBaseHeight * this.previewScale}px`,
         overflow: 'hidden',
       };
     },
     previewScaleStyle() {
+      const scaledWidth = this.previewCardWidth / this.previewScale;
       return {
         position: 'absolute',
         top: '0',
         left: '0',
-        width: `${this.previewBaseWidth}px`,
+        width: `${scaledWidth}px`,
         height: `${this.previewBaseHeight}px`,
         transform: `scale(${this.previewScale})`,
         transformOrigin: 'top left',
@@ -283,8 +288,10 @@ export default {
         const previewMetrics = this.getPreviewMetrics();
         rows = previewMetrics.rows;
         cols = previewMetrics.cols;
+        this.previewCardWidth = previewMetrics.cardWidth;
         this.previewScale = previewMetrics.scale;
       } else {
+        this.previewCardWidth = this.previewBaseWidth;
         this.previewScale = 1;
       }
 
@@ -306,6 +313,7 @@ export default {
     getPreviewMetrics() {
       const availableWidth = Math.max(this.cWidth - this.previewPaddingX, 0);
       const availableHeight = Math.max(this.cHeight - this.previewPaddingY, 0);
+      const scaleHeight = Math.max(availableHeight - this.previewBottomClearance, 0);
       const readableWidth = this.previewBaseWidth * this.previewMinimumScale;
       const readableHeight = this.previewBaseHeight * this.previewMinimumScale;
       const cols = Math.max(
@@ -317,9 +325,8 @@ export default {
         1,
       );
       const cellWidth = (availableWidth - (this.previewGap * (cols - 1))) / cols;
-      const cellHeight = (availableHeight - (this.previewGap * (rows - 1))) / rows;
+      const cellHeight = (scaleHeight - (this.previewGap * (rows - 1))) / rows;
       const scale = Math.min(
-        cellWidth / this.previewBaseWidth,
         cellHeight / this.previewBaseHeight,
         1,
       );
@@ -327,17 +334,17 @@ export default {
       return {
         rows,
         cols,
+        cardWidth: cellWidth,
         scale,
       };
     },
     previewGridStyle(screenData) {
       const cols = screenData && screenData.cols ? screenData.cols : 1;
       const rows = screenData && screenData.rows ? screenData.rows : 1;
-      const cardWidth = this.previewBaseWidth * this.previewScale;
       const cardHeight = this.previewBaseHeight * this.previewScale;
       return {
         display: 'grid',
-        gridTemplateColumns: `repeat(${cols}, ${cardWidth}px)`,
+        gridTemplateColumns: `repeat(${cols}, ${this.previewCardWidth}px)`,
         gridTemplateRows: `repeat(${rows}, ${cardHeight}px)`,
         gap: `${this.previewGap}px`,
         padding: '6px 12px',
