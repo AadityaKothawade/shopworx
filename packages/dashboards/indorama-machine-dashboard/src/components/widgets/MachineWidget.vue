@@ -10,7 +10,7 @@
       <!-- Machine name -->
       <div v-if="displayMachineName" class="mw-machine-block">
         <div class="mw-metric-label caption">{{ machineLabel }}</div>
-        <div class="mw-machine-name body-2 font-weight-medium">{{ displayMachineName }}</div>
+        <div class="mw-machine-name text-h6 font-weight-medium">{{ displayMachineName }}</div>
       </div>
 
       <div class="mw-metrics-row">

@@ -52,36 +52,36 @@ export default {
       const filteredRawData = (rawData || [])
         .filter((item) => this.machineName === item.machinename);
 
-      const reasonField = this.isDowntime ? 'downtimereason' : 'reason';
+      const categoryField = this.isDowntime ? 'department' : 'reason';
       const valueField = this.isDowntime ? 'totaldowntimeinmins' : 'rejected';
       const valueKey = this.isDowntime ? 'totaldowntimeinhour' : 'totalrejection';
       const cumulativeKey = this.isDowntime ? 'cumulativedowntime' : 'cumulativerejection';
       const valueMultiplier = this.isDowntime ? 1 / 60 : 1;
 
-      const aggregated = filteredRawData.reduce((allReasons, item) => {
-        const reason = item[reasonField] || 'Unknown';
+      const aggregated = filteredRawData.reduce((allCategories, item) => {
+        const category = item[categoryField] || 'Unknown';
         const rawValue = Number(item[valueField] ?? 0);
         const value = Number.isFinite(rawValue)
           ? rawValue * valueMultiplier
           : 0;
 
         return {
-          ...allReasons,
-          [reason]: (allReasons[reason] || 0) + value,
+          ...allCategories,
+          [category]: (allCategories[category] || 0) + value,
         };
       }, {});
 
-      const sortedReasons = Object.entries(aggregated)
+      const sortedCategories = Object.entries(aggregated)
         .sort(([, a], [, b]) => b - a);
 
-      const total = sortedReasons.reduce((sum, [, value]) => sum + value, 0);
+      const total = sortedCategories.reduce((sum, [, value]) => sum + value, 0);
       let cumulative = 0;
 
-      return sortedReasons.map(([reason, value]) => {
+      return sortedCategories.map(([category, value]) => {
         cumulative += value;
 
         return {
-          reason,
+          category,
           [valueKey]: value,
           [cumulativeKey]: total ? (cumulative / total) * 100 : 0,
         };
@@ -89,9 +89,7 @@ export default {
     },
     categoriesVal() {
       return (this.sourceData || []).map((item) => (
-        this.isDowntime
-          ? (item.reason || item.downtimereason || 'Unknown')
-          : (item.reason || item.rejreason || item.defect || 'Unknown').replace('Preform Scrap - ', '')
+        `${item.category || 'Unknown'}`.replace('Preform Scrap - ', '')
       ));
     },
     firstSeriesData() {

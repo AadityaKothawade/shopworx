@@ -60,7 +60,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 export default {
   name: 'EventWidget',
@@ -88,6 +88,7 @@ export default {
       'plannedEvent',
       'todayDowntimeData',
     ]),
+    ...mapGetters('indoramaMachineDashboard', ['businessDayStartTimestamp']),
 
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
@@ -283,7 +284,7 @@ export default {
       const configuredReasons = Object.keys(
         this.config?.dashboard?.departmentcolors || {},
       ).filter(
-        (reason) => (this.durationByReason[reason] || 0) > 0,
+        (reason) => (this.durationByReason[reason] || 0) >= 0,
       );
 
       const extraReasons = Object.keys(this.durationByReason).filter(
@@ -303,24 +304,7 @@ export default {
     },
 
     shiftStartTimestamp() {
-      if (!this.currentDate || !this.dayStart) {
-        return null;
-      }
-
-      const [hours = '0', minutes = '0', seconds = '0'] = this.dayStart.split(':');
-      const year = Math.floor(this.currentDate / 10000);
-      const month = Math.floor((this.currentDate % 10000) / 100) - 1;
-      const day = this.currentDate % 100;
-
-      return new Date(
-        year,
-        month,
-        day,
-        Number(hours),
-        Number(minutes),
-        Number(seconds),
-        0,
-      ).getTime();
+      return this.businessDayStartTimestamp || null;
     },
   },
 

@@ -42,6 +42,7 @@ export default {
           height: null,
           backgroundColor: 'transparent',
           plotBorderWidth: 0,
+          style: { fontFamily: 'inherit' },
         },
         title: { text: null },
         subtitle: { text: null },
@@ -51,15 +52,12 @@ export default {
           labels: {
             style: {
               color: 'white',
-              width: '16px',
-              fontSize: '8px',
             },
           },
         },
         yAxis: {
           min: 0,
-          gridLineColor: '#6D7885',
-          gridLineWidth: 0.5,
+          gridLineWidth: 0,
           title: {
             text: '',
             style: { color: '#64FE00' },
@@ -91,7 +89,6 @@ export default {
               enabled: true,
               rotation: 270,
               y: -15,
-              style: { fontSize: '10px' },
             },
             type: 'column',
             name: '',
@@ -104,7 +101,6 @@ export default {
               enabled: true,
               rotation: 270,
               y: -15,
-              style: { fontSize: '10px' },
             },
             type: 'column',
             name: '',
@@ -165,7 +161,6 @@ export default {
 
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';
-      const gridColor = dark ? '#6D7885' : '#CBD5E1';
       const bgColor = dark ? '#0F2236' : '#FFFFFF';
       const tooltipBg = dark ? '#283B52' : '#F0F4F8';
       const tooltipText = dark ? 'white' : '#1A2E50';
@@ -178,12 +173,11 @@ export default {
           labels: {
             style: {
               color: labelColor,
-              fontSize: '8px',
             },
           },
         },
         yAxis: {
-          gridLineColor: gridColor,
+          gridLineWidth: 0,
           labels: {
             style: {
               color: labelColor,

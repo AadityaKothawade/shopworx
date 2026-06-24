@@ -9,8 +9,30 @@
       </span>
     </portal>
 
+    <!-- Machine refresh loader overlay -->
+    <div v-if="machineRefreshing" class="dashboard-refresh-overlay">
+      <v-progress-circular
+        indeterminate
+        color="var(--sw-green)"
+        :size="56"
+        :width="5"
+      />
+      <span class="body-2 mt-3" style="color:var(--sw-text);">Loading machine data...</span>
+    </div>
+
+    <!-- No machine selected placeholder -->
+    <div v-else-if="!machineName" class="dashboard-no-machine">
+      <v-icon size="64" color="var(--sw-muted)">mdi-monitor-dashboard</v-icon>
+      <div class="title font-weight-medium mt-4" style="color:var(--sw-muted);">
+        No machine selected
+      </div>
+      <div class="body-2 mt-2" style="color:var(--sw-muted);opacity:0.7;">
+        Select a machine from the configuration panel to view the dashboard
+      </div>
+    </div>
+
     <!-- Main grid: fills remaining height -->
-    <div class="dashboard-grid-area">
+    <div v-else class="dashboard-grid-area">
       <app-layout>
         <template #default="{ widget }">
           <component
@@ -89,6 +111,7 @@ export default {
       'currentShift',
       'machineName',
       'summaryData',
+      'machineRefreshing',
     ]),
     ...mapState('helper', ['isFullscreen']),
 
@@ -184,6 +207,34 @@ export default {
   box-sizing: border-box;
   overflow: hidden;
   background-color: var(--sw-bg);
+  position: relative;
+}
+
+.dashboard-refresh-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(13, 27, 42, 0.75);
+  backdrop-filter: blur(2px);
+}
+
+.theme--light .dashboard-refresh-overlay {
+  background-color: rgba(240, 244, 248, 0.75);
+}
+
+.dashboard-no-machine {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  color: var(--sw-muted);
 }
 
 .dashboard-grid-area {
@@ -299,7 +350,7 @@ export default {
 }
 
 #indorama-machine-dashboard .highcharts-grid-line {
-  stroke: var(--sw-border) !important;
+  display: none !important;
 }
 
 .mw-metric-label,

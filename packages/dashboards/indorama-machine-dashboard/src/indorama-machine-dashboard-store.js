@@ -102,6 +102,10 @@ const getShiftTimestamp = (currentDate, startTime) => {
 
 const getYYYYMMDD = (date) => Number(moment(date).format('YYYYMMDD'));
 
+const getReportDateLabel = (currentDate) => (
+  currentDate ? moment(currentDate.toString(), 'YYYYMMDD').format('D-M-YYYY') : ''
+);
+
 const getYesterdayYYYYMMDD = (currentDate) => {
   if (!currentDate) {
     return null;
@@ -433,18 +437,26 @@ const getTotalResinWeight = (actualQuantity, netWeight) => {
   return Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
 };
 
-const formatDurationRead = (durationInMs) => {
-  const totalMilliseconds = Number(durationInMs);
+const formatEtaDateTime = (timestamp) => {
+  const numericTimestamp = Number(timestamp);
 
-  if (!Number.isFinite(totalMilliseconds) || totalMilliseconds <= 0) {
+  if (!Number.isFinite(numericTimestamp) || numericTimestamp <= 0) {
     return '-';
   }
 
-  const duration = moment.duration(totalMilliseconds, 'milliseconds');
-  const hours = Math.floor(duration.asHours());
-  const minutes = String(duration.minutes()).padStart(2, '0');
+  return moment(numericTimestamp).format('DD-MMM-YYYY hh:mm A');
+};
 
-  return `${hours}h ${minutes}m`;
+const getEtaReadFromSources = (remainingDuration, plan = {}, state = {}) => {
+  const now = state.currentTime || Date.now();
+  const remainingDurationValue = Number(remainingDuration);
+
+  if (Number.isFinite(remainingDurationValue) && remainingDurationValue > 0) {
+    return formatEtaDateTime(now + remainingDurationValue);
+  }
+
+  const etaSeconds = getPlanningEtaTimestamp(plan, state);
+  return etaSeconds > 0 ? formatEtaDateTime(now + (etaSeconds * 1000)) : '-';
 };
 
 const getPartMatrixNetWeight = (partMatrix) => getFirstPositiveNumber(
@@ -452,6 +464,31 @@ const getPartMatrixNetWeight = (partMatrix) => getFirstPositiveNumber(
   partMatrix?.netWeight,
   0,
 );
+
+const getPlanningNetWeight = (plan = {}, fallback = 0) => getFirstPositiveNumber(
+  plan?.netweight,
+  plan?.netWeight,
+  fallback,
+  0,
+);
+
+const getCurrentDateScrapTotal = (records = [], currentDate, machineName, partname) => {
+  const reportDate = getReportDateLabel(currentDate);
+
+  if (!reportDate || !machineName || !partname || partname === '-') {
+    return '-';
+  }
+
+  const totalRejected = (records || [])
+    .filter((item) => (
+      item?.date === reportDate
+      && item?.machinename === machineName
+      && item?.partname === partname
+    ))
+    .reduce((sum, item) => sum + toNumberOrZero(item?.rejected), 0);
+
+  return totalRejected > 0 ? totalRejected : 0;
+};
 
 const normalizePartMatrixValue = (value) => `${value ?? ''}`
   .trim()
@@ -628,7 +665,13 @@ const mapShopfloorMachine = (machine, workingTime) => {
   const activecavity = toNumberOrZero(productionActiveCavity);
   const cavityTotal = toNumberOrZero(partMatrix?.cavity);
   const cavitystatus = getCavityStatus(activecavity, cavityTotal);
-  const etaRead = formatDurationRead(remainingDuration);
+  const etaRead = getEtaReadFromSources(remainingDuration, {
+    ...production,
+    plannedquantity,
+    actualquantity: produced,
+    planWiseActual: produced,
+    activecavity,
+  });
   const resolvedWorkingTime = machine.workingTime || workingTime;
   const machineStats = computeMachineStats({
     ...machine,
@@ -716,7 +759,7 @@ const mapShopfloorMachine = (machine, workingTime) => {
       etaRead,
       productionefficiency: Number(efficiency.toFixed(2)),
       resinweight,
-      scrap: '-',
+      scrap: 0,
       workingTime: resolvedWorkingTime,
     },
     inProgressPlan: {
@@ -833,6 +876,7 @@ const mergeProductionStatusWithPlan = (production, state) => {
   const currentStatus = state.productionstatus || {};
   const hasPlanActiveCavity = Object.prototype.hasOwnProperty.call(plan, 'activecavity');
   const hasPlanCavity = Object.prototype.hasOwnProperty.call(plan, 'cavity');
+  const planNetWeight = getPlanningNetWeight(plan, production?.netweight);
   const hasCurrentRemainingDuration = Object.prototype.hasOwnProperty.call(
     currentStatus,
     'remainingDuration',
@@ -848,7 +892,7 @@ const mergeProductionStatusWithPlan = (production, state) => {
   );
   const hasSameStatusPlan = production?.planid && production.planid === currentStatus.planid;
 
-  return {
+  const mergedProduction = {
     ...production,
     plannedquantity: getFirstPositiveNumber(
       production?.plannedquantity,
@@ -862,10 +906,28 @@ const mergeProductionStatusWithPlan = (production, state) => {
       hasPlanActiveCavity ? plan.activecavity : production?.activecavity,
       hasPlanCavity ? plan.cavity : production?.cavityTotal,
     ),
+    netweight: planNetWeight,
+    resinweight: getTotalResinWeight(
+      production?.actualquantity ?? production?.planWiseActual ?? 0,
+      planNetWeight,
+    ),
     remainingDuration: hasCurrentRemainingDuration
       ? currentStatus.remainingDuration
       : production?.remainingDuration,
-    etaRead: hasCurrentEtaRead ? currentStatus.etaRead : production?.etaRead,
+  };
+
+  return {
+    ...mergedProduction,
+    etaRead: hasCurrentEtaRead && currentStatus.etaRead !== '-'
+      ? currentStatus.etaRead
+      : getEtaReadFromSources(
+        mergedProduction.remainingDuration,
+        {
+          ...plan,
+          ...mergedProduction,
+        },
+        state,
+      ),
   };
 };
 
@@ -932,12 +994,29 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine) =>
   } = data;
   const { partMatrix: currentPartMatrix } = currentProduction;
   const partMatrix = dataPartMatrix || currentPartMatrix || null;
-  const netWeight = getPartMatrixNetWeight(partMatrix);
+  const netWeight = getPlanningNetWeight(
+    {
+      netweight: data.netweight,
+      netWeight: data.netWeight,
+    },
+    getFirstPositiveNumber(
+      currentProduction.netweight,
+      getPartMatrixNetWeight(partMatrix),
+      0,
+    ),
+  );
   const resinweight = getTotalResinWeight(produced, netWeight);
   const activecavity = toNumberOrZero(dataActiveCavity);
   const cavityTotal = toNumberOrZero(partMatrix?.cavity);
   const cavitystatus = getCavityStatus(activecavity, cavityTotal);
-  const etaRead = formatDurationRead(remainingDuration);
+  const etaRead = getEtaReadFromSources(remainingDuration, {
+    ...currentProduction,
+    ...data,
+    plannedquantity,
+    actualquantity: produced,
+    planWiseActual: produced,
+    activecavity,
+  });
 
   return {
     ...currentProduction,
@@ -1001,6 +1080,7 @@ export default {
     label: null,
     error: null,
     loading: false,
+    machineRefreshing: false,
     currentTime: null,
     currentShift: null,
     currentDate: null,
@@ -1038,6 +1118,7 @@ export default {
     SET_LABEL: set('label'),
     SET_ERROR: set('error'),
     SET_LOADING: set('loading'),
+    SET_MACHINE_REFRESHING: set('machineRefreshing'),
     SET_CURRENT_TIME: set('currentTime'),
     SET_CURRENT_SHIFT: set('currentShift'),
     SET_CURRENT_DATE: set('currentDate'),
@@ -1164,6 +1245,7 @@ export default {
         mappedMachine.inProgressPlan,
         state,
       ));
+      await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
 
       return true;
@@ -1242,6 +1324,7 @@ export default {
         mappedMachine.production,
         state,
       ));
+      await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
 
       return true;
@@ -1306,7 +1389,7 @@ export default {
           throw new Error('shiftstart');
         }
 
-        commit('SET_DAY_START', getters.shiftStartTime);
+        commit('SET_DAY_START', getters.businessDayStartTime || getters.shiftStartTime);
 
         await dispatch('GET_MACHINE_STATUS');
         await dispatch('GET_MACHINE_DATA');
@@ -1316,6 +1399,7 @@ export default {
           dispatch('GET_DOWNTIME_DATA'),
           dispatch('GET_SCRAP_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
+          dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
           dispatch('GET_TODAY_DOWNTIME_DATA'),
         ]);
         await dispatch('GET_PLANNED_EVENT_DATA');
@@ -1327,16 +1411,22 @@ export default {
       }
     },
 
-    async REFRESH_SELECTED_MACHINE_DATA({ dispatch }) {
-      await dispatch('GET_MACHINE_STATUS');
-      await dispatch('GET_MACHINE_DATA');
+    async REFRESH_SELECTED_MACHINE_DATA({ dispatch, commit }) {
+      commit('SET_MACHINE_REFRESHING', true);
+      try {
+        await dispatch('GET_MACHINE_STATUS');
+        await dispatch('GET_MACHINE_DATA');
 
-      await Promise.all([
-        dispatch('GET_CYCLETIME_DATA'),
-        dispatch('GET_PRODUCTIONSTATUS_DATA'),
-        dispatch('GET_TODAY_DOWNTIME_DATA'),
-      ]);
-      await dispatch('GET_PLANNED_EVENT_DATA');
+        await Promise.all([
+          dispatch('GET_CYCLETIME_DATA'),
+          dispatch('GET_PRODUCTIONSTATUS_DATA'),
+          dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
+          dispatch('GET_TODAY_DOWNTIME_DATA'),
+        ]);
+        await dispatch('GET_PLANNED_EVENT_DATA');
+      } finally {
+        commit('SET_MACHINE_REFRESHING', false);
+      }
     },
 
     async GET_CONFIG({ commit }) {
@@ -1667,7 +1757,10 @@ export default {
         ...planRecord,
         machinename: planRecord.machinename || state.machineName,
       });
-      const netWeight = getPartMatrixNetWeight(partMatrix);
+      const netWeight = getPlanningNetWeight(
+        planRecord,
+        getPartMatrixNetWeight(partMatrix),
+      );
       const actualQuantity = toNumberOrZero(getFirstDefinedValue(
         state.productionstatus?.actualquantity,
         state.productionstatus?.planWiseActual,
@@ -1693,6 +1786,17 @@ export default {
         activecavity: activeCavity,
         cavityTotal,
         cavitystatus: getCavityStatus(activeCavity, cavityTotal),
+        etaRead: getEtaReadFromSources(
+          state.productionstatus?.remainingDuration,
+          {
+            ...planRecord,
+            actualquantity: actualQuantity,
+            planWiseActual: actualQuantity,
+            stdcycletime: standardCycleTime,
+            activecavity: activeCavity,
+          },
+          state,
+        ),
       });
       commit('SET_PLANNED_EVENT', buildPlannedEvent(state, getters));
 
@@ -1770,7 +1874,7 @@ export default {
       commit, dispatch, state, rootState,
     }) {
       const activeSite = getActiveSiteId(rootState);
-      const currentDate = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
       const reportStart = getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month'));
       const reportEnd = getYesterdayYYYYMMDD(currentDate);
 
@@ -1795,7 +1899,7 @@ export default {
     },
 
     async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, state }) {
-      const today = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const today = Number(state.currentDate || moment().format('YYYYMMDD'));
       console.log('Today:', state.currentDate);
       const machineName = state.machinedata?.machinename
         || state.machineName;
@@ -1823,7 +1927,7 @@ export default {
       state,
       getters,
     }) {
-      const today = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const today = Number(state.currentDate || moment().format('YYYYMMDD'));
       const machineName = state.machinedata?.machinename
         || state.machineName;
 
@@ -1863,7 +1967,7 @@ export default {
       commit, dispatch, state, rootState,
     }) {
       const activeSite = getActiveSiteId(rootState);
-      const currentDate = state.currentDate || Number(moment().format('YYYYMMDD'));
+      const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
       const reportStart = getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month'));
       const reportEnd = getYesterdayYYYYMMDD(currentDate);
 
@@ -1885,6 +1989,59 @@ export default {
       }
 
       commit('SET_SCRAP_DATA', getReportData(reportData));
+    },
+    async GET_CURRENT_DATE_SCRAP_TOTAL({
+      commit, dispatch, state, rootState,
+    }) {
+      const activeSite = getActiveSiteId(rootState);
+      const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
+      const machineName = state.productionstatus?.machinename
+        || state.machinedata?.machinename
+        || state.machineName;
+      const partname = state.productionstatus?.partname || state.inProgressData?.partname;
+
+      if (!activeSite || !currentDate || !machineName || !partname || partname === '-') {
+        commit('SET_PRODUCTIONSTATUS_DATA', {
+          ...(state.productionstatus || {}),
+          scrap: '-',
+        });
+        return false;
+      }
+
+      const reportData = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'dailyrejectionbyreason',
+          payload: {
+            start: currentDate,
+            end: currentDate,
+            siteid: activeSite,
+          },
+        },
+        { root: true },
+      );
+
+      if (!reportData) {
+        commit('SET_PRODUCTIONSTATUS_DATA', {
+          ...(state.productionstatus || {}),
+          scrap: '-',
+        });
+        return false;
+      }
+
+      const scrapRecords = getReportData(reportData);
+      const scrapTotal = getCurrentDateScrapTotal(
+        scrapRecords,
+        currentDate,
+        machineName,
+        partname,
+      );
+
+      commit('SET_PRODUCTIONSTATUS_DATA', {
+        ...(state.productionstatus || {}),
+        scrap: scrapTotal,
+      });
+      return true;
     },
     async GET_MACHINE_STATUS({ commit, dispatch }) {
       const records = await dispatch(
@@ -1915,10 +2072,16 @@ export default {
       )) || null
     ),
 
+    businessDayStartTime: ({ shifts }) => shifts?.[0]?.starttime || null,
+
     shiftStartTime: (_, { activeShiftConfig }) => activeShiftConfig?.starttime || null,
 
     shiftStartTimestamp: ({ currentDate }, { shiftStartTime }) => (
       getShiftTimestamp(currentDate, shiftStartTime)
+    ),
+
+    businessDayStartTimestamp: ({ currentDate }, { businessDayStartTime }) => (
+      getShiftTimestamp(currentDate, businessDayStartTime)
     ),
 
     monthStartTimestamp: (_, { shiftStartTimestamp, shiftStartTime }) => {

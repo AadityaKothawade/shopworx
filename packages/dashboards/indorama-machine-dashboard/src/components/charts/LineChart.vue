@@ -16,6 +16,7 @@ export default {
           height: null,
           backgroundColor: 'transparent',
           plotBorderWidth: 0,
+          style: { fontFamily: 'inherit' },
         },
         title: { text: null },
         subtitle: { text: null },
@@ -25,8 +26,7 @@ export default {
           labels: { style: { color: 'white' } },
         },
         yAxis: {
-          gridLineColor: '#6D7885',
-          gridLineWidth: 0.5,
+          gridLineWidth: 0,
           title: {
             text: '',
             margin: 2,
@@ -83,7 +83,7 @@ export default {
               style: {
                 color: 'white',
                 fontSize: '10px',
-                fontWeight: '500',
+                fontWeight: '100',
                 textOutline: 'none',
               },
               formatter() {
@@ -171,7 +171,6 @@ export default {
     applyTheme(chart) {
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';
-      const gridColor = dark ? '#6D7885' : '#CBD5E1';
       const bgColor = dark ? '#0F2236' : '#FFFFFF';
       const tooltipBg = dark ? '#283B52' : '#F0F4F8';
       const tooltipText = dark ? 'white' : '#1A2E50';
@@ -181,7 +180,7 @@ export default {
         chart: { backgroundColor: bgColor },
         xAxis: { labels: { style: { color: labelColor } } },
         yAxis: {
-          gridLineColor: gridColor,
+          gridLineWidth: 0,
           labels: { style: { color: labelColor } },
           title: { style: { color: dark ? '#64FE00' : '#1A2E50' } },
         },
@@ -254,7 +253,7 @@ export default {
           verticalAlign: 'bottom',
           y: -6,
           x: -6,
-          style: { color, fontSize: '13px', fontWeight: '600' },
+          style: { color, fontSize: '13px', fontWeight: '500' },
         },
         id: 'plot-line-1',
       });

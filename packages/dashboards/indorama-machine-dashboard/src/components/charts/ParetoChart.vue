@@ -20,12 +20,13 @@ export default {
           height: null,
           backgroundColor: 'transparent',
           plotBorderWidth: 0,
+          style: { fontFamily: 'inherit' },
         },
         title: { text: null },
         subtitle: { text: null },
         xAxis: [{
           crosshair: true,
-          labels: { style: { color: 'white', textOverflow: 'none', fontSize: '8px' } },
+          labels: { style: { color: 'white', textOverflow: 'none' } },
           categories: [],
         }],
         yAxis: [{
@@ -33,9 +34,11 @@ export default {
           min: 0,
           max: 100,
           opposite: true,
+          gridLineWidth: 0,
         }, {
           title: { margin: 2, text: '', style: { color: '#64FE00', fontSize: '12px' } },
           min: 0,
+          gridLineWidth: 0,
         }],
         tooltip: {
           backgroundColor: '#283B52',
@@ -135,21 +138,20 @@ export default {
     applyTheme(chart) {
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';
-      const gridColor = dark ? '#6D7885' : '#CBD5E1';
       const bgColor = dark ? '#0F2236' : '#FFFFFF';
       const tooltipBg = dark ? '#283B52' : '#F0F4F8';
       const tooltipText = dark ? 'white' : '#1A2E50';
       chart.update({
         chart: { backgroundColor: bgColor },
-        xAxis: [{ labels: { style: { color: labelColor, fontSize: '8px' } } }],
+        xAxis: [{ labels: { style: { color: labelColor } } }],
         yAxis: [
           {
-            gridLineColor: gridColor,
+            gridLineWidth: 0,
             labels: { style: { color: labelColor } },
             title: { style: { color: labelColor } },
           },
           {
-            gridLineColor: gridColor,
+            gridLineWidth: 0,
             labels: { style: { color: labelColor } },
             title: { style: { color: labelColor } },
           },
