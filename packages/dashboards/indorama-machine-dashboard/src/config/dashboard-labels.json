@@ -30,7 +30,8 @@
         ],
         "secondary1": [
             "TOTAL RESIN",
-            "SCRAP"
+            "SCRAP",
+            "ACTIVE CAVITY / TOTAL CAVITY"
         ],
         "eff":"EFFICIENCY"
     },

@@ -95,8 +95,6 @@ export default {
       }
       const standardCycleTimeRaw = Number(
         this.inProgressData.stdcycletime
-        ?? this.inProgressData.stdCycletime
-        ?? this.inProgressData.stdCycleTime
         ?? 0,
       ) || 0;
       if (standardCycleTimeRaw > 0) {

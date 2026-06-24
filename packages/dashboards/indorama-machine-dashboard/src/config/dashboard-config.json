@@ -97,7 +97,8 @@
               ],
               "secondary1": [
                 { "name": "resinweight", "default": 0 },
-                { "name": "scrap", "default": 0 }
+                { "name": "scrap", "default": 0 },
+                { "name": "cavitystatus", "default": "-" }
               ],
               "tertiary": { "name": "eff", "default": 0 }
             }

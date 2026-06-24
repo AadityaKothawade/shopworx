@@ -86,7 +86,7 @@ export default {
         return {
           ...data,
           actualvsplan: `${numeral(data.planWiseActual || 0).format('0,0')}/${
-            numeral(data.targetquantity || 0).format('0,0')}`,
+            numeral(data.plannedquantity || 0).format('0,0')}`,
           actualvstarget: `${numeral(data.actualquantity || 0).format('0,0')}/${
             numeral(data.stdproduction || 0).format('0,0')}`,
           eff: this.getShiftEfficiency(data),
@@ -139,6 +139,15 @@ export default {
   },
   methods: {
     getShiftEfficiency(data) {
+      const explicitEfficiencyValue = data?.performance ?? data?.productionefficiency;
+      const explicitEfficiency = Number(explicitEfficiencyValue);
+
+      if (explicitEfficiencyValue !== undefined
+        && explicitEfficiencyValue !== null
+        && Number.isFinite(explicitEfficiency)) {
+        return Math.round(explicitEfficiency * 100) / 100;
+      }
+
       const produced = Number(
         data?.produced
         ?? data?.actualquantity
@@ -148,7 +157,6 @@ export default {
       const timeTarget = Number(
         data?.timeTarget
         ?? data?.stdproduction
-        ?? data?.targetquantity
         ?? 0,
       );
 
