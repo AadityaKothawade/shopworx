@@ -2,7 +2,7 @@ import moment from 'moment';
 import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
 import dashboardConfig from './config/dashboard-config.json';
-import dashboardLabels from './config/dashboard-labels.json';
+import dashboardLabels from './locales/en.json';
 
 const LINE_STATION_SUFFIX_REGEX = /[-_](in|mid|out|final)$/i;
 
@@ -1345,7 +1345,7 @@ export default {
     },
 
     async GET_LABEL({ commit }) {
-      commit('SET_LABEL', dashboardLabels);
+      commit('SET_LABEL', dashboardLabels.indoramaMachineDashboard);
     },
 
     async GET_SHIFTS({ commit, dispatch }) {
@@ -1832,6 +1832,7 @@ export default {
         return false;
       }
       const shiftStart = getters.shiftStartTimestamp;
+      console.log('shift start ------->', shiftStart);
       const shiftEnd = shiftStart + 86400000;
       const [completedRecords] = await Promise.all([
         dispatch(

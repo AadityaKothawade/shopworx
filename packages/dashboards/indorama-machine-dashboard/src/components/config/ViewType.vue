@@ -12,7 +12,7 @@
       <v-radio
         v-for="(view, n) in views"
         :key="n"
-        :label="$t(`shopfloorDashboard.${view}`)"
+        :label="$t(`indoramaMachineDashboard.${view}`)"
         :value="view"
       ></v-radio>
     </v-radio-group>

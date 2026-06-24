@@ -12,7 +12,7 @@
       <v-radio
         v-for="(theme, n) in themes"
         :key="n"
-        :label="$t(`shopfloorDashboard.${theme}`)"
+        :label="$t(`indoramaMachineDashboard.${theme}`)"
         :value="theme"
       ></v-radio>
     </v-radio-group>
