@@ -121,7 +121,9 @@
             "colsToDisplay": {
               "production": "partname",
               "secondary": [
-                { "name": "plannedquantity", "default": 0 }
+                { "name": "plannedquantity", "default": 0 },
+                { "name": "scheduledstart", "default": "-" },
+                { "name": "scheduledend", "default": "-" }
               ]
             }
           },

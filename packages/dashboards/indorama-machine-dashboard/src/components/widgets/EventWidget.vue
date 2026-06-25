@@ -11,7 +11,7 @@
     <v-card-text class="event-body">
       <div class="timeline-row">
         <div
-          v-for="bar in plannedEvent"
+          v-for="bar in renderPlannedEvent"
           :key="`${bar.pStart}-${bar.partname}`"
           class="segment"
           :class="{ 'segment--empty': bar.empty }"
@@ -20,9 +20,12 @@
             max,
             bar.empty ? emptySegmentColor : bar.color,
           )"
-          :title="segmentTitle(bar, bar.partname)"
+          :title="plannedSegmentTitle(bar)"
         >
-          <span v-if="!bar.empty && hasReadableLabel(bar)">
+          <span
+            v-if="!bar.empty && hasReadableLabel(bar)"
+            :title="plannedSegmentTitle(bar)"
+          >
             {{ bar.partname }}
           </span>
         </div>
@@ -86,6 +89,7 @@ export default {
       'machinedata',
       'summaryData',
       'plannedEvent',
+      'nextplandata',
       'todayDowntimeData',
     ]),
     ...mapGetters('indoramaMachineDashboard', ['businessDayStartTimestamp']),
@@ -107,10 +111,6 @@ export default {
 
     eventData() {
       if (!this.shiftStartTimestamp) {
-        console.warn('EVENT DEBUG: shiftStartTimestamp missing. Check currentDate/dayStart.', {
-          currentDate: this.currentDate,
-          dayStart: this.dayStart,
-        });
         return [];
       }
 
@@ -118,12 +118,6 @@ export default {
       const now = Number(this.currentTime) || Date.now();
       const timelineEnd = this.shiftEndTimestamp || now;
       const eventEnd = Math.min(Math.max(now, timelineStart), timelineEnd);
-
-      console.log('Machine Status:', this.machineStatus);
-      console.log('In Progress Data:', this.inProgressData);
-      console.log('Today Downtime Data:', this.todayDowntimeData);
-      console.log('Current Time:', new Date(now).toLocaleString());
-      console.log('Event End:', new Date(eventEnd).toLocaleString());
 
       const reasonColors = this.config?.dashboard?.departmentcolors || {};
 
@@ -140,15 +134,7 @@ export default {
             reason: reasonValue === '-' ? 'No Reason' : reasonValue,
           };
         })
-        .filter((record) => {
-          const isValid = record.start && record.end && record.end > record.start;
-
-          if (!isValid) {
-            console.warn('Downtime record removed by filter:', record);
-          }
-
-          return isValid;
-        })
+        .filter((record) => record.start && record.end && record.end > record.start)
         .sort((left, right) => left.start - right.start);
 
       const segments = [];
@@ -174,7 +160,6 @@ export default {
         // });
 
         if (downtimeEnd <= timelineStart || downtimeStart >= eventEnd) {
-          console.warn('Downtime skipped because it is outside current timeline:', record);
           return;
         }
 
@@ -306,6 +291,10 @@ export default {
     shiftStartTimestamp() {
       return this.businessDayStartTimestamp || null;
     },
+
+    renderPlannedEvent() {
+      return this.plannedEvent || [];
+    },
   },
 
   methods: {
@@ -421,17 +410,42 @@ export default {
     },
 
     formatSegmentTime(timestamp) {
-      return new Date(timestamp).toLocaleString();
+      if (!timestamp) return '';
+      return new Date(timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+    },
+
+    formatDuration(ms) {
+      if (!ms || ms <= 0) return '0m';
+      const totalMins = Math.round(ms / 60000);
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
+      if (hours > 0) return `${hours}h`;
+      return `${mins}m`;
     },
 
     segmentTitle(segment, fallbackLabel = null) {
       const label = fallbackLabel || (segment.empty ? 'Future time' : segment.reason);
+      const start = segment.start || segment.pStart;
+      const end = segment.end || segment.pEnd;
 
-      if (!segment.start || !segment.end) {
-        return label;
-      }
+      if (!start || !end) return label;
 
-      return `${label}: ${this.formatSegmentTime(segment.start)} - ${this.formatSegmentTime(segment.end)}`;
+      const duration = end - start;
+      return `${label}\n${this.formatSegmentTime(start)} – ${this.formatSegmentTime(end)}  (${this.formatDuration(duration)})`;
+    },
+
+    plannedSegmentTitle(segment) {
+      const label = segment.empty ? 'Future' : (segment.partname || 'Plan');
+
+      if (!segment.pStart || !segment.pEnd) return label;
+
+      const duration = segment.pEnd - segment.pStart;
+      return `${label}\n${this.formatSegmentTime(segment.pStart)} – ${this.formatSegmentTime(segment.pEnd)}  (${this.formatDuration(duration)})`;
     },
 
     reasonColor(reason) {

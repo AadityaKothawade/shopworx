@@ -55,7 +55,9 @@
     "NEXTPLAN": {
       "production": "PART NAME",
       "secondary": [
-        "PLANNED QUANTITY"
+        "PLANNED QUANTITY",
+        "SCHEDULED START",
+        "SCHEDULED END"
       ]
     }
   }

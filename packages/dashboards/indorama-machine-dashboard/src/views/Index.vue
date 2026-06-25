@@ -109,7 +109,15 @@ export default {
 
     async handleAsmSseEvent(event) {
       const eventData = this.parseAsmPayload(event.data);
-      await this.HANDLE_ASM_EVENT(eventData);
+      if (!eventData) {
+        return;
+      }
+
+      await this.HANDLE_ASM_EVENT({
+        ...eventData,
+        asmEventType: event.type,
+        type: event.type || eventData.type,
+      });
     },
 
     scheduleAsmSseReconnect() {

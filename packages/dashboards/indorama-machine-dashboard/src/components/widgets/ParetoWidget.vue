@@ -24,6 +24,11 @@
 <script>
 import { mapState } from 'vuex';
 import ParetoChart from '../charts/ParetoChart.vue';
+import {
+  buildParetoData,
+  getDowntimeParetoConfig,
+  getScrapParetoConfig,
+} from '../../utils/pareto.util';
 
 export default {
   name: 'ParetoWidget',
@@ -48,43 +53,13 @@ export default {
       const rawData = this.isDowntime
         ? this.downtimeparetodata
         : this.scrapparetodata;
+      const paretoConfig = this.isDowntime
+        ? getDowntimeParetoConfig()
+        : getScrapParetoConfig();
 
-      const filteredRawData = (rawData || [])
-        .filter((item) => this.machineName === item.machinename);
-
-      const categoryField = this.isDowntime ? 'department' : 'reason';
-      const valueField = this.isDowntime ? 'totaldowntimeinmins' : 'rejected';
-      const valueKey = this.isDowntime ? 'totaldowntimeinhour' : 'totalrejection';
-      const cumulativeKey = this.isDowntime ? 'cumulativedowntime' : 'cumulativerejection';
-      const valueMultiplier = this.isDowntime ? 1 / 60 : 1;
-
-      const aggregated = filteredRawData.reduce((allCategories, item) => {
-        const category = item[categoryField] || 'Unknown';
-        const rawValue = Number(item[valueField] ?? 0);
-        const value = Number.isFinite(rawValue)
-          ? rawValue * valueMultiplier
-          : 0;
-
-        return {
-          ...allCategories,
-          [category]: (allCategories[category] || 0) + value,
-        };
-      }, {});
-
-      const sortedCategories = Object.entries(aggregated)
-        .sort(([, a], [, b]) => b - a);
-
-      const total = sortedCategories.reduce((sum, [, value]) => sum + value, 0);
-      let cumulative = 0;
-
-      return sortedCategories.map(([category, value]) => {
-        cumulative += value;
-
-        return {
-          category,
-          [valueKey]: value,
-          [cumulativeKey]: total ? (cumulative / total) * 100 : 0,
-        };
+      return buildParetoData(rawData, {
+        ...paretoConfig,
+        machineName: this.machineName,
       });
     },
     categoriesVal() {
@@ -94,12 +69,12 @@ export default {
     },
     firstSeriesData() {
       return (this.sourceData || []).map((item) => (
-        this.isDowntime ? item.totaldowntimeinhour : item.totalrejection
+        item.value
       ));
     },
     secondSeriesData() {
       return (this.sourceData || []).map((item) => (
-        this.isDowntime ? item.cumulativedowntime : item.cumulativerejection
+        item.cumulative
       ));
     },
     chartTooltip() {

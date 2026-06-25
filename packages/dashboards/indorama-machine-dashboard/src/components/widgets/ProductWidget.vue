@@ -31,7 +31,7 @@
             >
               <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
               <div class="mw-metric-value title font-weight-medium">
-                {{ formatNumber(getProductValue(secondary.name, secondary.default)) }}
+                {{ formatProductValue(secondary.name, secondary.default) }}
               </div>
             </div>
           </div>
@@ -44,7 +44,7 @@
               class="pw-metric-item"
             >
               <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
-              <div class="pw-metric-value-sm subtitle-1 font-weight-medium">
+              <div class="pw-metric-value-sm title font-weight-medium">
                 {{ getProductValue(secondary.name, secondary.default) }}
               </div>
             </div>
@@ -65,6 +65,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 import numeral from 'numeral';
 import { mapState } from 'vuex';
 import GaugeChart from '../charts/GaugeChart.vue';
@@ -77,10 +78,15 @@ export default {
     ...mapState('indoramaMachineDashboard', [
       'label',
       'productionstatus',
+      'inProgressData',
       'nextplandata',
     ]),
+    isProductionStatusWidget() {
+      return this.widgetData.widgetName === 'PRODUCTION STATUS - Shift';
+    },
     productData() {
-      if (this.widgetData.widgetName === 'PRODUCTION STATUS - Shift') {
+      if (this.isProductionStatusWidget) {
+        if (!this.inProgressData) return null;
         const data = this.productionstatus;
         if (!data) return null;
         return {
@@ -95,7 +101,10 @@ export default {
       return this.nextplandata;
     },
     showEmptyState() {
-      return this.widgetData.widgetName === 'NEXT PLAN' && !this.productData;
+      return (
+        (this.isProductionStatusWidget || this.widgetData.widgetName === 'NEXT PLAN')
+        && !this.productData
+      );
     },
     product() {
       return this.productData
@@ -103,12 +112,12 @@ export default {
         : '';
     },
     productLabel() {
-      const key = this.widgetData.widgetName === 'PRODUCTION STATUS - Shift'
+      const key = this.isProductionStatusWidget
         ? 'PRODUCTIONSTATUS' : 'NEXTPLAN';
       return this.label?.[key]?.production || 'PART NAME';
     },
     secondaries() {
-      const key = this.widgetData.widgetName === 'PRODUCTION STATUS - Shift'
+      const key = this.isProductionStatusWidget
         ? 'PRODUCTIONSTATUS' : 'NEXTPLAN';
       const labels = (this.label && this.label[key] && this.label[key].secondary) || [];
       return (this.widgetData.colsToDisplay.secondary || []).map((item, index) => ({
@@ -139,7 +148,7 @@ export default {
   },
   methods: {
     getShiftEfficiency(data) {
-      const explicitEfficiencyValue = data?.performance ?? data?.productionefficiency;
+      const explicitEfficiencyValue = data?.productionefficiency ?? data?.efficiency;
       const explicitEfficiency = Number(explicitEfficiencyValue);
 
       if (explicitEfficiencyValue !== undefined
@@ -168,6 +177,26 @@ export default {
     },
     formatNumber(value) {
       return typeof value === 'string' ? value : numeral(value).format('0,0');
+    },
+    formatDateTime(value) {
+      if (value === undefined || value === null || value === '') {
+        return '-';
+      }
+
+      const numericValue = Number(value);
+      const dateValue = Number.isFinite(numericValue) ? numericValue : value;
+      const formatted = moment(dateValue);
+
+      return formatted.isValid() ? formatted.format('MMM D, HH:mm') : `${value}`;
+    },
+    formatProductValue(name, defaultValue) {
+      const value = this.getProductValue(name, defaultValue);
+
+      if (name === 'scheduledstart' || name === 'scheduledend' || name === 'actualstart' || name === 'actualend') {
+        return this.formatDateTime(value);
+      }
+
+      return this.formatNumber(value);
     },
     getProductValue(name, defaultValue) {
       return this.productData && this.productData[name] !== undefined
