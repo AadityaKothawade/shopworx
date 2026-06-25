@@ -338,7 +338,7 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
     production,
     getFirstDefinedValue(machine.netweight, machine.netWeight, 0),
   );
-  const resinweight = getTotalResinWeight(actualQuantity, netWeight);
+  const resinweight = getTotalResinWeight(planWiseActual, netWeight);
   const activecavity = toNumberOrZero(productionActiveCavity);
   const cavityTotal = toNumberOrZero(getFirstDefinedValue(
     production.cavityTotal,
@@ -554,7 +554,7 @@ const mergeProductionStatusWithPlan = (production, state) => {
     etaRead,
     productionefficiency: production?.productionefficiency,
     resinweight: getTotalResinWeight(
-      production?.actualquantity ?? production?.planWiseActual ?? 0,
+      production?.planWiseActual ?? 0,
       planNetWeight,
     ),
     scrap: currentStatus.scrap ?? production?.scrap ?? '-',
@@ -626,7 +626,7 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, op
     currentMachine.netweight,
     0,
   ));
-  const resinweight = getTotalResinWeight(actualquantity, netWeight);
+  const resinweight = getTotalResinWeight(planWiseActual, netWeight);
   const activecavity = toNumberOrZero(getFirstDefinedValue(
     dataActiveCavity,
     currentProduction.activecavity,
@@ -1460,6 +1460,10 @@ export default {
         state.productionstatus?.planWiseActual,
         0,
       ));
+      const planWiseActual = toNumberOrZero(getFirstDefinedValue(
+        state.productionstatus?.planWiseActual,
+        0,
+      ));
       const activeCavity = toNumberOrZero(planRecord.activecavity);
       const cavityTotal = toNumberOrZero(getFirstDefinedValue(
         planRecord.cavity,
@@ -1478,7 +1482,7 @@ export default {
       }, state);
       const updatedProductionStatus = patchProductionStatus(state.productionstatus, {
         netweight: netWeight,
-        resinweight: getTotalResinWeight(actualQuantity, netWeight),
+        resinweight: getTotalResinWeight(planWiseActual, netWeight),
         plannedquantity: Number(planRecord.plannedquantity ?? 0),
         activecavity: activeCavity,
         cavityTotal,
