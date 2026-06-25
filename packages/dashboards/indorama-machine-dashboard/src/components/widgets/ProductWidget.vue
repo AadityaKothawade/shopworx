@@ -148,24 +148,14 @@ export default {
   },
   methods: {
     getShiftEfficiency(data) {
-      const explicitEfficiencyValue = data?.productionefficiency ?? data?.efficiency;
-      const explicitEfficiency = Number(explicitEfficiencyValue);
-
-      if (explicitEfficiencyValue !== undefined
-        && explicitEfficiencyValue !== null
-        && Number.isFinite(explicitEfficiency)) {
-        return Math.round(explicitEfficiency * 100) / 100;
-      }
-
       const produced = Number(
-        data?.produced
-        ?? data?.actualquantity
-        ?? data?.planWiseActual
+        data?.actualquantity
+        ?? data?.produced
         ?? 0,
       );
       const timeTarget = Number(
-        data?.timeTarget
-        ?? data?.stdproduction
+        data?.stdproduction
+        ?? data?.timeTarget
         ?? 0,
       );
 

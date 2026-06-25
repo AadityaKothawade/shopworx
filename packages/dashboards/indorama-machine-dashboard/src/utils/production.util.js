@@ -8,10 +8,12 @@ import {
 
 export const getEfficiencyValue = (production = {}, fallback = 0) => {
   const actualQuantity = toFiniteNumber(
-    production.planWiseActual ?? production.actualquantity ?? production.produced,
+    production.actualquantity ?? production.produced,
   );
 
-  const targetQuantity = toFiniteNumber(production.plannedquantity);
+  const targetQuantity = toFiniteNumber(
+    production.timeTarget ?? production.stdproduction,
+  );
 
   if (actualQuantity !== null && targetQuantity && targetQuantity > 0) {
     return (actualQuantity / targetQuantity) * 100;
