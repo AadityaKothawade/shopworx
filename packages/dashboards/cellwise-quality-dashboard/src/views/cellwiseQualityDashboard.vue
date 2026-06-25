@@ -198,6 +198,8 @@ export default {
         if (!this.dashboardBootstrapped || this.dashboardUserKey !== userKey) {
           this.dashboardUserKey = userKey;
           await this.initializeDashboard(query);
+        } else if (query.selectedcell) {
+          this.setSelectedCell(query.selectedcell);
         }
       },
     },
@@ -260,6 +262,7 @@ export default {
       'setCustomerId',
       'setUsername',
       'setTheme',
+      'setSelectedCell',
     ]),
     ...mapActions('user', ['getMe']),
     ...mapActions('cellwiseQualityDashboard', ['getMachines', 'getBusinessTime', 'allShifts']),
@@ -279,7 +282,6 @@ export default {
     async initializeDashboard(query) {
       this.loading = true;
       this.initialized = false;
-      this.dashboardBootstrapped = true;
 
       const { userid, customerid, username } = query;
       let finalUserId = +userid;
@@ -303,10 +305,37 @@ export default {
       this.setCustomerId(finalCustomerId || 0);
       this.setUsername(finalUsername || 'admin@shopworx');
 
-      // await this.fetchConfig();
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
+
+      const machines = this.$store.state.cellwiseQualityDashboard.machines || [];
+      const allCells = machines.map((m) => m.machinecell).filter((c) => c && c.trim() !== '');
+      const uniqueCells = [...new Set(allCells)].sort();
+
+      if (uniqueCells.length > 0) {
+        const STORAGE_KEY = 'cellwiseQuality_selectedCell';
+        const storedCell = localStorage.getItem(STORAGE_KEY);
+        let targetCell = query.selectedcell;
+
+        if (!targetCell || !uniqueCells.includes(targetCell)) {
+          if (storedCell && uniqueCells.includes(storedCell)) {
+            targetCell = storedCell;
+          } else {
+            const [firstCell] = uniqueCells;
+            targetCell = firstCell;
+          }
+        }
+
+        localStorage.setItem(STORAGE_KEY, targetCell);
+        this.setSelectedCell(targetCell);
+
+        if (this.$route.query.selectedcell !== targetCell) {
+          this.$router.replace({
+            query: { ...this.$route.query, selectedcell: targetCell },
+          }).catch(() => {});
+        }
+      }
 
       if (this.activeSite) {
         this.initialized = true;
@@ -314,6 +343,7 @@ export default {
         console.log('[Component Log] Waiting for Shopworx shell to hydrate user session...');
       }
 
+      this.dashboardBootstrapped = true;
       this.loading = false;
     },
 

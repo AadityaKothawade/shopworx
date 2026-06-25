@@ -17,6 +17,8 @@
 <script>
 import { mapState, mapMutations } from 'vuex';
 
+const STORAGE_KEY = 'cellwiseDowntime_selectedCell';
+
 export default {
   name: 'CellWiseFilter',
   data() {
@@ -32,7 +34,7 @@ export default {
         return [];
       }
 
-      // 2. Extract the cells
+      // Extract the cells
       const allCells = this.machines
         .map((m) => m.machinecell)
         .filter((c) => c && c.trim() !== '');
@@ -46,7 +48,30 @@ export default {
     ...mapMutations('cellwiseDowntimeDashboard', ['setSelectedCell']),
   },
   watch: {
+    cells: {
+      immediate: true,
+      handler(newCells) {
+        if (newCells && newCells.length > 0) {
+          const storedCell = localStorage.getItem(STORAGE_KEY);
+          if (storedCell && newCells.includes(storedCell)) {
+            if (this.cell !== storedCell) {
+              this.cell = storedCell;
+            }
+          } else {
+            const [firstCell] = newCells;
+            if (this.cell !== firstCell[0]) {
+              this.cell = firstCell;
+            }
+            localStorage.setItem(STORAGE_KEY, firstCell[0]);
+          }
+        }
+      },
+    },
     cell(val) {
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+      }
+
       const query = { ...this.$route.query };
 
       if (val) {
@@ -56,7 +81,10 @@ export default {
       }
 
       this.setSelectedCell(val);
-      this.$router.push({ query }).catch(() => {});
+
+      if (this.$route.query.selectedcell !== val) {
+        this.$router.push({ query }).catch(() => {});
+      }
     },
   },
 };

@@ -15,7 +15,9 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapMutations } from 'vuex';
+
+const STORAGE_KEY = 'cellwiseProduction_selectedCell';
 
 export default {
   name: 'CellWiseFilter',
@@ -25,16 +27,61 @@ export default {
     };
   },
   computed: {
-    ...mapState('cellwiseProductionDashboard', ['cells']),
+    ...mapState('cellwiseProductionDashboard', ['machines']),
+
+    cells() {
+      if (!this.machines || !Array.isArray(this.machines) || this.machines.length === 0) {
+        return [];
+      }
+
+      // Extract the cells
+      const allCells = this.machines
+        .map((m) => m.machinecell)
+        .filter((c) => c && c.trim() !== '');
+
+      const uniqueCells = [...new Set(allCells)].sort();
+
+      return uniqueCells;
+    },
+  },
+  methods: {
+    ...mapMutations('cellwiseProductionDashboard', ['setSelectedCell']),
   },
   watch: {
+    cells: {
+      immediate: true,
+      handler(newCells) {
+        if (newCells && newCells.length > 0) {
+          const storedCell = localStorage.getItem(STORAGE_KEY);
+          if (storedCell && newCells.includes(storedCell)) {
+            if (this.cell !== storedCell) {
+              this.cell = storedCell;
+            }
+          } else {
+            const [firstCell] = newCells;
+            if (this.cell !== firstCell[0]) {
+              this.cell = firstCell;
+            }
+            localStorage.setItem(STORAGE_KEY, firstCell[0]);
+          }
+        }
+      },
+    },
     cell(val) {
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+      }
+
       const query = { ...this.$route.query };
+
       if (val) {
         query.selectedcell = val;
       } else {
         delete query.selectedcell;
       }
+
+      this.setSelectedCell(val);
+
       if (this.$route.query.selectedcell !== val) {
         this.$router.push({ query }).catch(() => {});
       }
