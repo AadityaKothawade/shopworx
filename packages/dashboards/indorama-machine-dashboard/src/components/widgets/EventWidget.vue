@@ -441,10 +441,12 @@ export default {
 
     plannedSegmentTitle(segment) {
       const label = segment.empty ? 'Future' : (segment.partname || 'Plan');
+      const start = segment.displayStart || segment.pStart;
+      const end = segment.displayEnd || segment.pEnd;
 
-      if (!segment.pStart || !segment.pEnd) return label;
+      if (!start || !end) return label;
 
-      const duration = segment.pEnd - segment.pStart;
+      const duration = end - start;
       return `${label}\n${this.formatSegmentTime(segment.pStart)} – ${this.formatSegmentTime(segment.pEnd)}  (${this.formatDuration(duration)})`;
     },
 

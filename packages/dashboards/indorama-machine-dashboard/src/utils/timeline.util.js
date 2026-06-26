@@ -25,8 +25,13 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
       state.productionstatus?.eta,
       getPlanEndTimestamp(currentPlan),
     );
+  const currentPlanId = currentPlan?.planid;
   const bars = [];
   const planSegments = [];
+  const hasCurrentPlan = Boolean(currentPlan && currentStart && currentEnd);
+  const isTerminalPlanStatus = (status) => ['complete', 'abort'].includes(
+    normalizePlanStatus(status),
+  );
   const addEmptyPlanSegment = (start, end) => {
     if (end <= start) {
       return;
@@ -49,6 +54,7 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
     color,
     actualStart = null,
     actualEnd = null,
+    fullWidth = false,
   }) => {
     if (!start || !end) {
       return;
@@ -73,6 +79,7 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
       empty: isEmpty,
       actualStart,
       actualEnd,
+      fullWidth,
     });
   };
 
@@ -117,8 +124,12 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
   });
 
   const scheduledPlans = nextPlans
-    .filter((plan) => normalizePlanStatus(plan?.status).toLowerCase() === 'notstarted')
+    .filter((plan) => !isTerminalPlanStatus(plan?.status))
+    .filter((plan) => plan?.planid !== currentPlanId)
     .sort((left, right) => getPlanStartTimestamp(left) - getPlanStartTimestamp(right));
+  const shouldRenderNextPlanAsFullBar = !terminalPlans.length
+    && !hasCurrentPlan
+    && scheduledPlans.length > 0;
   console.log('nextPlans status check:', nextPlans.map((p) => ({
     status: p.status,
     normalized: normalizePlanStatus(p.status),
@@ -128,7 +139,22 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
 
   const currentPlanEnd = currentPlan && currentEnd ? currentEnd : shiftStart;
 
+  if (shouldRenderNextPlanAsFullBar) {
+    const [nextPlan] = scheduledPlans;
+    addPlanSegment({
+      plan: nextPlan,
+      start: shiftStart,
+      end: shiftEnd,
+      color: '#ffc107',
+      fullWidth: true,
+    });
+  }
+
   scheduledPlans.forEach((nextPlan, index) => {
+    if (shouldRenderNextPlanAsFullBar) {
+      return;
+    }
+
     const scheduledStart = getFirstFiniteTimestamp(
       nextPlan.scheduledstart,
       getPlanStartTimestamp(nextPlan),
@@ -162,6 +188,14 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
       followingStart,
       shiftEnd,
     );
+    console.log('NEXT PLAN FINAL RANGE:', {
+      planid: nextPlan.planid,
+      nextStart,
+      nextEnd,
+      nextStartDate: new Date(nextStart),
+      nextEndDate: new Date(nextEnd),
+      willSkip: !nextStart || !nextEnd || nextEnd <= nextStart,
+    });
 
     if (!nextStart || !nextEnd || nextEnd <= nextStart) {
       return;
@@ -172,10 +206,11 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
       start: nextStart,
       end: nextEnd,
       color: '#ffc107',
+      fullWidth: false,
     });
   });
 
-  if (currentPlan && currentStart && currentEnd) {
+  if (hasCurrentPlan) {
     addPlanSegment({
       plan: currentPlan,
       start: currentStart,
@@ -187,6 +222,19 @@ const buildPlanningEventTimeline = (completedPlans = null, state = {}, getters =
   planSegments
     .sort((left, right) => left.pStart - right.pStart)
     .forEach((segment) => {
+      if (segment.fullWidth) {
+        bars.push({
+          ...segment,
+          pStart: shiftStart,
+          keystart: new Date(shiftStart),
+          pEnd: shiftEnd,
+          duration: shiftEnd - shiftStart,
+          displayStart: segment.pStart,
+          displayEnd: segment.pEnd,
+        });
+        return;
+      }
+
       const previousEnd = bars.length ? bars[bars.length - 1].pEnd : shiftStart;
       const segmentStart = Math.max(segment.pStart, previousEnd);
 

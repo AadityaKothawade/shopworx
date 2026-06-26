@@ -1,4 +1,6 @@
 import {
+  getPlanEndTimestamp,
+  getPlanStartTimestamp,
   normalizePlanStatus,
   pickLatestPlanningPlan,
   pickNextScheduledPlan,
@@ -19,6 +21,9 @@ const getPlanningRecords = (dispatch, query) => dispatch(
 
 const filterNotStartedPlans = (records) => getRecordsArray(records)
   .filter((plan) => normalizePlanStatus(plan?.status) === 'notstarted');
+
+const filterNonTerminalPlans = (records) => getRecordsArray(records)
+  .filter((plan) => !['complete', 'abort'].includes(normalizePlanStatus(plan?.status)));
 
 export const getNextScheduledPlan = async ({
   dispatch,
@@ -67,13 +72,13 @@ export const getScheduledPlansForWindow = async ({
 
   const records = await getPlanningRecords(
     dispatch,
-    `?query=machinename==%22${encodedMachineName}%22%26%26status==%22notStarted%22&sortquery=scheduledstart==1&pagenumber=1&pagesize=100`,
+    `?query=machinename==%22${encodedMachineName}%22&sortquery=scheduledstart==1&pagenumber=1&pagesize=100`,
   );
 
-  return filterNotStartedPlans(records)
+  return filterNonTerminalPlans(records)
     .filter((plan) => {
-      const scheduledStart = Number(plan?.scheduledstart);
-      const scheduledEnd = Number(plan?.scheduledend || scheduledStart);
+      const scheduledStart = getPlanStartTimestamp(plan);
+      const scheduledEnd = getPlanEndTimestamp(plan) || scheduledStart;
 
       return Number.isFinite(scheduledStart)
         && scheduledStart < shiftEnd

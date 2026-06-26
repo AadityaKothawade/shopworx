@@ -147,7 +147,7 @@ export default {
     this.machineStatusInterval = setInterval(async () => {
       await this.GET_MACHINE_STATUS();
       await this.GET_PRODUCTIONSTATUS_DATA();
-    }, 30000);
+    }, 60000);
   },
 
   beforeDestroy() {
