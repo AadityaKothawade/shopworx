@@ -99,7 +99,7 @@ export default {
 
   data() {
     return {
-      machineStatusInterval: null,
+      dashboardRefreshInterval: null,
     };
   },
 
@@ -144,18 +144,25 @@ export default {
   },
 
   mounted() {
-    this.machineStatusInterval = setInterval(async () => {
+    this.dashboardRefreshInterval = setInterval(async () => {
+      const reloadedForShiftChange = await this.CHECK_SHIFT_CHANGE_AND_RELOAD();
+
+      if (reloadedForShiftChange) {
+        return;
+      }
+
       await this.GET_MACHINE_STATUS();
       await this.GET_PRODUCTIONSTATUS_DATA();
-    }, 60000);
+    }, 10000);
   },
 
   beforeDestroy() {
-    clearInterval(this.machineStatusInterval);
+    clearInterval(this.dashboardRefreshInterval);
   },
 
   methods: {
     ...mapActions('indoramaMachineDashboard', [
+      'CHECK_SHIFT_CHANGE_AND_RELOAD',
       'GET_MACHINE_STATUS',
       'GET_PRODUCTIONSTATUS_DATA',
     ]),

@@ -259,39 +259,6 @@ const markPlanningProductionStatus = (productionStatus, state) => patchProductio
   },
 );
 
-const logAsmProductionStatusUpdate = ({
-  label,
-  data,
-  beforeStatus,
-  mappedProduction,
-  nextStatus,
-}) => {
-  console.log(`[ASM ${label}] productionstatus update`, {
-    event: {
-      elementName: data?.elementName,
-      type: data?.type,
-      asmEventType: data?.asmEventType,
-      machinename: data?.machinename,
-      planid: data?.planid,
-      partname: data?.partname,
-      qty: data?.qty,
-      produced: data?.produced,
-      producedqty: data?.producedqty,
-      actualquantity: data?.actualquantity,
-      planWiseActual: data?.planWiseActual,
-      rqty: data?.rqty,
-      rejected: data?.rejected,
-      rejectedqty: data?.rejectedqty,
-      plannedquantity: data?.plannedquantity,
-      performance: data?.performance,
-      quality: data?.quality,
-    },
-    before: beforeStatus,
-    mappedProduction,
-    after: nextStatus,
-  });
-};
-
 const isAsmProductionStatusCurrent = (state, machineName = state.machineName) => (
   state.productionstatus?.source === 'asm'
   && state.productionstatus?.sourceShift === state.currentShift
@@ -354,7 +321,6 @@ const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
 
 const mapShopfloorMachine = (machine, workingTime, options = {}) => {
   const production = getShopfloorProduction(machine);
-  console.log('Machine >>>>>>>>>>>>>>>>>', machine);
 
   const actualQuantity = toNumberOrZero(getFirstDefinedValue(
     production.produced,
@@ -950,13 +916,7 @@ export default {
         commit('SET_MACHINE_DATA', mappedMachine.machine);
         commit('SET_SUMMARY_DATA', mappedMachine.summary);
       }
-      logAsmProductionStatusUpdate({
-        label: 'PRODUCTION',
-        data,
-        beforeStatus: state.productionstatus,
-        mappedProduction: mappedMachine.production,
-        nextStatus: nextProductionStatus,
-      });
+
       commit('SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
@@ -1043,13 +1003,7 @@ export default {
 
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
-      logAsmProductionStatusUpdate({
-        label: 'REJECTION',
-        data,
-        beforeStatus: state.productionstatus,
-        mappedProduction: mappedMachine.production,
-        nextStatus: nextProductionStatus,
-      });
+
       commit('SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
       await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
@@ -1209,6 +1163,44 @@ export default {
       return false;
     },
 
+    async CHECK_SHIFT_CHANGE_AND_RELOAD({
+      state,
+      commit,
+      dispatch,
+    }) {
+      const serverTime = await dispatch('GET_SERVER_TIME');
+
+      if (!serverTime) {
+        return false;
+      }
+
+      const data = await dispatch(
+        'calendar/getBusinessTime',
+        serverTime,
+        { root: true },
+      );
+
+      if (!data) {
+        return false;
+      }
+
+      const nextShift = data.shiftName;
+      const nextDate = `${data.date}`;
+      const shiftChanged = nextShift !== state.currentShift
+        || nextDate !== state.currentDate;
+
+      commit('SET_TIME_DIFFERENCE', Date.now() - serverTime);
+
+      if (!shiftChanged) {
+        return false;
+      }
+
+      commit('SET_CURRENT_SHIFT', nextShift);
+      commit('SET_CURRENT_DATE', nextDate);
+      await dispatch('GET_DASHBOARD_DATA');
+      return true;
+    },
+
     updateServerTime({ dispatch, commit, state }) {
       setTimeout(() => {
         commit('SET_CURRENT_TIME', Date.now() + state.timeDifference);
@@ -1284,8 +1276,6 @@ export default {
         || stripLineStationSuffix(machine.machinename) === state.machineName
       )) || machines[0];
 
-      console.log('Selected Machine------->', selectedMachine);
-
       const selectedMachineName = state.isLineDashboard
         ? stripLineStationSuffix(selectedMachine.machinename)
         : selectedMachine.machinename;
@@ -1337,7 +1327,6 @@ export default {
       );
       const workingTime = await dispatch('GET_AVAILABLE_TIME');
       const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime);
-      console.log('mappmachine get production data------>', mappedMachine);
       commit('SET_SUMMARY_DATA', {
         ...(state.summaryData || {}),
         machinestatus: mappedMachine.production.machinestatus || state.summaryData?.machinestatus,
@@ -1424,22 +1413,6 @@ export default {
 
     async GET_SCHEDULED_PLANS_FOR_TIMELINE({ dispatch, getters }, machineName) {
       const shiftStart = getters.businessDayStartTimestamp || getters.shiftStartTimestamp;
-
-      console.log('[Planning Timeline] scheduled plan window skipped', {
-        machineName,
-        shiftStart,
-        businessDayStartTimestamp: getters.businessDayStartTimestamp,
-        shiftStartTimestamp: getters.shiftStartTimestamp,
-      });
-
-      console.log('[Planning Timeline] scheduled plan window payload', {
-        machineName,
-        shiftStart,
-        shiftStartTime: moment(shiftStart).format('YYYY-MM-DD HH:mm:ss'),
-        shiftEnd: shiftStart + 86400000,
-        shiftEndTime: moment(shiftStart + 86400000).format('YYYY-MM-DD HH:mm:ss'),
-      });
-
       return getScheduledPlansForWindow({
         dispatch,
         machineName,
@@ -1749,13 +1722,6 @@ export default {
       state,
       getters,
     }) {
-      console.log('[Planning Timeline] GET_PLANNED_EVENT_DATA called', {
-        stateMachineName: state.machineName,
-        machineDataName: state.machinedata?.machinename,
-        businessDayStartTimestamp: getters.businessDayStartTimestamp,
-        shiftStartTimestamp: getters.shiftStartTimestamp,
-      });
-
       const terminalPlans = await dispatch('GET_TERMINAL_PLANS');
       const machineName = state.machinedata?.machinename
         || state.machineName;
