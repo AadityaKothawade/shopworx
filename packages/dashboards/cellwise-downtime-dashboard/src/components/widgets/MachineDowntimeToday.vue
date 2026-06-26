@@ -14,6 +14,7 @@ import { mapActions, mapGetters, mapState } from 'vuex';
 import StackChart from '../StackChart.vue';
 import {
   buildDowntimeDepartmentList,
+  buildDowntimeDepartmentOrder,
   getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
@@ -32,7 +33,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config',
+      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config', 'theme',
     ]),
     ...mapGetters('cellwiseDowntimeDashboard', ['firstShift']),
     cellname() { return this.$route.query.selectedcell; },
@@ -41,6 +42,9 @@ export default {
     cellname() { this.fetchData(); },
     currentDate(newVal, oldVal) {
       if (newVal && newVal !== oldVal && !this.dataFromJSON) this.fetchData();
+    },
+    'theme.isDark': function themeIsDark() {
+      this.fetchData();
     },
   },
   mounted() {
@@ -135,6 +139,7 @@ export default {
             const categoriesSet = new Set();
             const deptMap = {};
             const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
+            const activeTheme = this.$vuetify.theme.dark ? 'dark' : 'light';
 
             actualArray.forEach((row) => {
               const mName = row.machinename || row.machine || row.assetname || 'Unknown';
@@ -142,7 +147,7 @@ export default {
               if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
               else if ('downtime' in row) dTime = row.downtime;
               const val = Number(dTime) || 0;
-              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+              const cat = getDowntimeCategoryFromRow(row, safeReasons, 'other');
 
               categoriesSet.add(mName);
               if (!deptMap[cat]) deptMap[cat] = {};
@@ -160,6 +165,10 @@ export default {
               const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
               return Object.values(departmentValues).some((amount) => Number(amount) > 0);
             });
+            const departmentOrder = buildDowntimeDepartmentOrder(
+              safeReasons,
+              visibleCategories,
+            );
 
             visibleCategories.forEach((catName) => {
               const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
@@ -167,7 +176,12 @@ export default {
               series.push({
                 name: catName,
                 data: dataArr,
-                color: getDowntimeCategoryColor(catName, this.config),
+                color: getDowntimeCategoryColor(
+                  this.config,
+                  catName,
+                  activeTheme,
+                  departmentOrder,
+                ),
               });
             });
 

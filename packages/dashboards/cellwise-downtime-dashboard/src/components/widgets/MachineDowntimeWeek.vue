@@ -14,6 +14,7 @@ import { mapActions, mapGetters, mapState } from 'vuex';
 import MachineWiseChart from '../MachineWiseChart.vue';
 import {
   buildDowntimeDepartmentList,
+  buildDowntimeDepartmentOrder,
   getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
@@ -33,7 +34,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'config', 'machines', 'downtimeReasons', 'currentDate',
+      'shifts', 'serverTime', 'dataFromJSON', 'config', 'machines', 'downtimeReasons', 'currentDate', 'theme',
     ]),
     ...mapGetters('cellwiseDowntimeDashboard', ['firstShift']),
     cellname() { return this.$route.query.selectedcell || this.$route.query.cellname; },
@@ -43,6 +44,10 @@ export default {
     cellname() { this.fetchData(); },
     currentDate(newVal, oldVal) {
       if (newVal && newVal !== oldVal && !this.dataFromJSON) this.fetchData();
+    },
+    'theme.isDark': function themeIsDark() {
+      if (this.dataFromJSON) this.dummydata();
+      else this.fetchData();
     },
   },
   mounted() {
@@ -141,15 +146,7 @@ export default {
     },
 
     getRowDowntimeValue(row) {
-      const knownValue = getDowntimeRowValue(row);
-      if (knownValue) return knownValue;
-      if ('totaldowntime' in row) return Number(row.totaldowntime) || 0;
-      if ('totalDowntime' in row) return Number(row.totalDowntime) || 0;
-      if ('downtimeinmins' in row) return Number(row.downtimeinmins) || 0;
-      if ('downtimeInMins' in row) return Number(row.downtimeInMins) || 0;
-      if ('duration' in row) return Number(row.duration) || 0;
-      if ('durationinmins' in row) return Number(row.durationinmins) || 0;
-      return 0;
+      return getDowntimeRowValue(row);
     },
 
     async fetchData() {
@@ -254,6 +251,7 @@ export default {
         const machineMap = {};
         const departmentMap = {};
         const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
+        const activeTheme = this.$vuetify.theme.dark ? 'dark' : 'light';
 
         // PRE-FILL MAP: Guarantees every machine renders an axis, even if 0 data!
         validMachineNames.forEach((mName) => {
@@ -266,7 +264,7 @@ export default {
           const dayKey = row.downtimeDateKey;
           if (!dayKey || !dayLookup[dayKey]) return;
 
-          const cat = getDowntimeCategoryFromRow(row, safeReasons, 'Other');
+          const cat = getDowntimeCategoryFromRow(row, safeReasons, 'other');
           const dTime = this.getRowDowntimeValue(row);
 
           if (!machineMap[mName]) machineMap[mName] = {};
@@ -276,23 +274,26 @@ export default {
           departmentMap[cat] = true;
         });
 
+        const machineMapValues = Object.values(machineMap);
         const departmentList = buildDowntimeDepartmentList({
           categoryMap: departmentMap,
           config: this.config,
           downtimeReasons: this.downtimeReasons,
         });
-        const machineMapValues = Object.values(machineMap);
-        const dtValue = getDowntimeDepartmentValue;
 
         let visibleDepartments = departmentList.filter((catName) => machineMapValues
           .some((machineCategoryMap) => {
-            const departmentValues = dtValue(machineCategoryMap, catName) || {};
+            const departmentValues = getDowntimeDepartmentValue(machineCategoryMap, catName) || {};
             return Object.values(departmentValues).some((amount) => Number(amount) > 0);
           }));
 
         if (visibleDepartments.length === 0) {
-          visibleDepartments = ['No Reason'];
+          visibleDepartments = ['other'];
         }
+        const departmentOrder = buildDowntimeDepartmentOrder(
+          safeReasons,
+          visibleDepartments,
+        );
 
         const chartOptions = Object.keys(machineMap).sort().map((mName) => {
           const series = visibleDepartments.map((cat) => {
@@ -314,7 +315,12 @@ export default {
                   customTime: formattedTime,
                 };
               }),
-              color: getDowntimeCategoryColor(cat, this.config),
+              color: getDowntimeCategoryColor(
+                this.config,
+                cat,
+                activeTheme,
+                departmentOrder,
+              ),
             };
           });
 

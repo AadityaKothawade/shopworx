@@ -13,10 +13,9 @@
 import { mapActions, mapState } from 'vuex';
 import PieChart from '../PieChart.vue';
 import {
-  buildDowntimeDepartmentList,
   getDowntimeCategoryColor,
-  getDowntimeDepartmentValue,
-  getDowntimeCategoryFromRow,
+  buildDowntimeDepartmentOrder,
+  summarizeDowntimeByDepartment,
 } from '../../utils/downtime-colors';
 
 export default {
@@ -32,7 +31,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config',
+      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config', 'theme',
     ]),
     cellname() { return this.$route.query.selectedcell; },
   },
@@ -40,6 +39,10 @@ export default {
     cellname() { this.fetchData(); },
     currentDate(newVal, oldVal) {
       if (newVal && newVal !== oldVal && !this.dataFromJSON) this.fetchData();
+    },
+    'theme.isDark': function themeIsDark() {
+      if (this.dataFromJSON) this.dummydata();
+      else this.fetchData();
     },
   },
   mounted() {
@@ -155,48 +158,34 @@ export default {
               }
             }
 
-            const categoryMap = {};
-            let totalDowntime = 0;
             const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
-            const validMasterCats = new Set();
-            safeReasons.forEach((r) => {
-              const cat = getDowntimeCategoryFromRow(r, [], 'other');
-              if (cat && cat.toLowerCase() !== 'other' && cat.toLowerCase() !== 'no reason') {
-                validMasterCats.add(cat);
-              }
-            });
-
-            actualArray.forEach((row) => {
-              let dTime = 0;
-              if ('totaldowntimeinmins' in row) dTime = row.totaldowntimeinmins;
-              else if ('downtime' in row) dTime = row.downtime;
-              const val = Number(dTime) || 0;
-
-              let cat = getDowntimeCategoryFromRow(row, safeReasons, 'other');
-
-              if (cat.toLowerCase() === 'no reason' || !validMasterCats.has(cat)) {
-                cat = 'other';
-              }
-
-              categoryMap[cat] = (Number(categoryMap[cat]) || 0) + val;
-              totalDowntime += val;
-            });
+            const departments = summarizeDowntimeByDepartment(
+              actualArray,
+              safeReasons,
+              6,
+            );
+            const departmentOrder = buildDowntimeDepartmentOrder(
+              safeReasons,
+              departments.map((dept) => dept.name),
+            );
+            const totalDowntime = departments.reduce((sum, item) => (
+              sum + (Number(item.total) || 0)
+            ), 0);
 
             const dataArr = [];
+            const activeTheme = this.$vuetify.theme.dark ? 'dark' : 'light';
 
-            buildDowntimeDepartmentList({
-              categoryMap,
-              config: this.config,
-              downtimeReasons: this.downtimeReasons,
-            }).forEach((catName) => {
-              const rawValue = getDowntimeDepartmentValue(categoryMap, catName);
-              const percentage = totalDowntime > 0 ? (rawValue / totalDowntime) * 100 : 0;
-              if (catName === 'No Reason' && percentage === 0) return;
-
+            departments.forEach((dept) => {
+              const percentage = totalDowntime > 0 ? (Number(dept.total) / totalDowntime) * 100 : 0;
               dataArr.push({
-                name: catName,
+                name: dept.name === 'other' ? 'Other' : dept.name,
                 y: Number(percentage.toFixed(1)),
-                color: getDowntimeCategoryColor(catName, this.config),
+                color: getDowntimeCategoryColor(
+                  this.config,
+                  dept.name,
+                  activeTheme,
+                  departmentOrder,
+                ),
               });
             });
 

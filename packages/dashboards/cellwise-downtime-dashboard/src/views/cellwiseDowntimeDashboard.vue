@@ -298,6 +298,7 @@ export default {
       'setCustomerId',
       'setUsername',
       'setDataFromJSON',
+      'setConfigJson',
       'setIntervalFetch',
       'setSiteId',
       'setLoading',
@@ -345,6 +346,7 @@ export default {
       this.setCustomerId(finalCustomerId || 0);
       this.setUsername(finalUsername || 'admin@shopworx');
 
+      await this.fetchConfig();
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
@@ -357,6 +359,15 @@ export default {
       }
 
       this.loading = false;
+    },
+
+    async fetchConfig() {
+      const configData = await this.getFileData('assets/config.json');
+      if (configData && typeof configData === 'object' && !Array.isArray(configData)) {
+        this.setConfigJson(configData);
+      } else {
+        this.setConfigJson({});
+      }
     },
 
     onResize() {
