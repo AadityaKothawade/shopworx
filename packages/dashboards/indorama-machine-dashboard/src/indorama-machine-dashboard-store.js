@@ -3,12 +3,11 @@ import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
 import dashboardConfig from './config/dashboard-config.json';
 import dashboardLabels from './locales/en.json';
+import productionStatusStore from './store/production-status-store';
+import todayEventStore from './store/today-event-store';
 import {
   getInProgressPlan,
-  getLatestTerminalPlan,
   getNextScheduledPlan,
-  getScheduledPlansForWindow,
-  getTerminalPlans,
 } from './service/planning.service';
 import {
   getMachineMasterRecords,
@@ -36,10 +35,8 @@ import {
   updateMachineInList,
 } from './utils/machine.util';
 import {
-  hasPlanTimelineStart,
-  normalizePlanData,
+  normalizeNextPlanData,
 } from './utils/planning.util';
-import buildPlanningEventTimeline from './utils/timeline.util';
 import {
   computeMachineStats,
   findMatchingPartMatrix,
@@ -239,6 +236,17 @@ const patchProductionStatus = (productionStatus = {}, patch = {}) => {
   };
 };
 
+const getProductionStatus = (state = {}) => (
+  state.productionStatus?.productionstatus
+  ?? state.productionstatus
+  ?? null
+);
+
+const withProductionStatus = (state = {}) => ({
+  ...state,
+  productionstatus: getProductionStatus(state),
+});
+
 const markAsmProductionStatus = (productionStatus, state) => patchProductionStatus(
   productionStatus,
   {
@@ -260,20 +268,20 @@ const markPlanningProductionStatus = (productionStatus, state) => patchProductio
 );
 
 const isAsmProductionStatusCurrent = (state, machineName = state.machineName) => (
-  state.productionstatus?.source === 'asm'
-  && state.productionstatus?.sourceShift === state.currentShift
+  getProductionStatus(state)?.source === 'asm'
+  && getProductionStatus(state)?.sourceShift === state.currentShift
   && isSameMachineName(
-    state.productionstatus?.sourceMachine || state.productionstatus?.machinename,
+    getProductionStatus(state)?.sourceMachine || getProductionStatus(state)?.machinename,
     machineName,
     state.isLineDashboard,
   )
 );
 
 const isManagedProductionStatusCurrent = (state, machineName = state.machineName) => (
-  ['asm', 'planning'].includes(state.productionstatus?.source)
-  && state.productionstatus?.sourceShift === state.currentShift
+  ['asm', 'planning'].includes(getProductionStatus(state)?.source)
+  && getProductionStatus(state)?.sourceShift === state.currentShift
   && isSameMachineName(
-    state.productionstatus?.sourceMachine || state.productionstatus?.machinename,
+    getProductionStatus(state)?.sourceMachine || getProductionStatus(state)?.machinename,
     machineName,
     state.isLineDashboard,
   )
@@ -509,7 +517,7 @@ const mergeInProgressPlanWithStdCycleTime = (plan, state) => ({
 
 const mergeProductionStatusWithPlan = (production, state) => {
   const plan = state.inProgressData || {};
-  const currentStatus = state.productionstatus || {};
+  const currentStatus = getProductionStatus(state) || {};
   const hasPlanActiveCavity = Object.prototype.hasOwnProperty.call(plan, 'activecavity');
   const hasPlanCavity = Object.prototype.hasOwnProperty.call(plan, 'cavity');
   const planNetWeight = getPlanningNetWeight(plan, production?.netweight);
@@ -556,7 +564,7 @@ const mergeProductionStatusWithPlan = (production, state) => {
           stdcycletime: plan.stdcycletime,
           activecavity,
         },
-        state,
+        withProductionStatus(state),
       );
   }
 
@@ -754,11 +762,8 @@ export default {
     energydata: [],
     downtimeparetodata: [],
     scrapparetodata: [],
-    productionstatus: [],
     nextplandata: null,
     eventData: [],
-    plannedEvent: [],
-    todayDowntimeData: [],
     currentDataArray: [],
     inProgressData: null,
     machines: [],
@@ -778,11 +783,15 @@ export default {
       // machine's plan/event cards do not stay visible during a reload.
       state.machinedata = null;
       state.summaryData = null;
-      state.productionstatus = null;
       state.nextplandata = null;
       state.inProgressData = null;
-      state.plannedEvent = [];
-      state.todayDowntimeData = [];
+      if (state.todayEvent) {
+        state.todayEvent.todayDowntimeData = [];
+        state.todayEvent.plannedEvent = [];
+      }
+      if (state.productionStatus) {
+        state.productionStatus.productionstatus = null;
+      }
       state.currentDataArray = [];
     },
     SET_CONFIG: set('config'),
@@ -802,21 +811,18 @@ export default {
     SET_ENERGY_DATA: set('energydata'),
     SET_DOWNTIME_DATA: set('downtimeparetodata'),
     SET_SCRAP_DATA: set('scrapparetodata'),
-    SET_PRODUCTIONSTATUS_DATA: set('productionstatus'),
     SET_NEXTPLAN_DATA: set('nextplandata'),
     SET_EVENT_DATA: set('eventData'),
     SET_CYCLETIME_DATA_ARRAY: set('currentDataArray'),
     SET_INPROGRESS_PLAN_DATA: set('inProgressData'),
     SET_MACHINES: set('machines'),
     SET_MACHINE_STATUS: set('machineStatus'),
-    SET_TODAY_DOWNTIME_DATA: set('todayDowntimeData'),
     SET_MACHINE_IN_LIST(state, { index, payload }) {
       if (Array.isArray(state.machines) && index > -1) {
         state.machines.splice(index, 1, payload);
       }
     },
     SET_TIME_DIFFERENCE: set('timeDifference'),
-    SET_PLANNED_EVENT: set('plannedEvent'),
     SET_DASHBOARD_TYPE: set('isLineDashboard'),
   },
 
@@ -860,7 +866,7 @@ export default {
     async HANDLE_ASM_PRODUCTION({ commit, dispatch, state }, data) {
       const isShiftEvent = isShiftAsmEvent(data);
       const currentMachine = getCurrentMachine(state, data.machinename);
-      const currentProduction = getCurrentProduction(currentMachine, state);
+      const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       const eventPartname = getFirstDefinedValue(
         data.partname,
         currentProduction.partname,
@@ -911,25 +917,26 @@ export default {
         ),
         state,
       );
-
+      console.log('ASM PRODUCTION', data.type, data.qty);
       if (isShiftEvent) {
         commit('SET_MACHINE_DATA', mappedMachine.machine);
         commit('SET_SUMMARY_DATA', mappedMachine.summary);
       }
 
-      commit('SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       if (isShiftEvent) {
         updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
       }
+      await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
 
       return true;
     },
 
-    async HANDLE_ASM_DOWNTIME({ commit, state }, data) {
+    async HANDLE_ASM_DOWNTIME({ commit, dispatch, state }, data) {
       const currentMachine = getCurrentMachine(state, data.machinename);
-      const currentProduction = getCurrentProduction(currentMachine, state);
+      const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       let machinestatus = currentMachine.machinestatus
         || state.summaryData?.machinestatus
         || 'UP';
@@ -959,18 +966,19 @@ export default {
         machinename: machinePayload.machinename,
         machinestatus,
       });
-      commit('SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(state.productionstatus, {
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
         machinename: machinePayload.machinename,
         machinestatus,
       }));
       updateMachineInList(commit, state, machinePayload, data.machinename);
+      await dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA');
 
       return true;
     },
 
     async HANDLE_ASM_REJECTION({ commit, dispatch, state }, data) {
       const currentMachine = getCurrentMachine(state, data.machinename);
-      const currentProduction = getCurrentProduction(currentMachine, state);
+      const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       const updatedProduction = getUpdatedProductionFromAsm(
         data,
         currentProduction,
@@ -1004,7 +1012,7 @@ export default {
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
 
-      commit('SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
       await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
 
@@ -1074,9 +1082,9 @@ export default {
           dispatch('GET_SCRAP_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
-          dispatch('GET_TODAY_DOWNTIME_DATA'),
+          dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
         ]);
-        await dispatch('GET_PLANNED_EVENT_DATA');
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
       } catch (error) {
         commit('SET_ERROR', error.message || 'Failed to load dashboard data');
         throw error;
@@ -1095,9 +1103,9 @@ export default {
           dispatch('GET_CYCLETIME_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
-          dispatch('GET_TODAY_DOWNTIME_DATA'),
+          dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
         ]);
-        await dispatch('GET_PLANNED_EVENT_DATA');
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
       } finally {
         commit('SET_MACHINE_REFRESHING', false);
       }
@@ -1301,12 +1309,12 @@ export default {
       commit('SET_MACHINE_DATA', mappedMachine.machine);
       commit('SET_SUMMARY_DATA', mappedMachine.summary);
       if (!isManagedProductionStatusCurrent(state, mappedMachine.production.machinename)) {
-        commit('SET_PRODUCTIONSTATUS_DATA', mergedProductionStatus);
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', mergedProductionStatus);
       }
 
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
       await dispatch('GET_NEXTPLAN_DATA', mappedMachine.machine);
-      await dispatch('GET_PLANNED_EVENT_DATA');
+      await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
     },
 
     async GET_PRODUCTIONSTATUS_DATA({
@@ -1332,14 +1340,14 @@ export default {
         machinestatus: mappedMachine.production.machinestatus || state.summaryData?.machinestatus,
       });
       if (isManagedProductionStatusCurrent(state, mappedMachine.production.machinename)) {
-        commit('SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(state.productionstatus, {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
           machinename: mappedMachine.production.machinename,
           machinestatus: mappedMachine.production.machinestatus,
         }));
         return true;
       }
 
-      commit('SET_PRODUCTIONSTATUS_DATA', mergeProductionStatusWithPlan(
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', mergeProductionStatusWithPlan(
         mappedMachine.production,
         state,
       ));
@@ -1351,8 +1359,6 @@ export default {
       {
         commit,
         dispatch,
-        state,
-        getters,
       },
       machine,
     ) {
@@ -1360,12 +1366,7 @@ export default {
 
       if (!machineName) {
         commit('SET_NEXTPLAN_DATA', null);
-        const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
-        commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-          latestTerminalPlan,
-          state,
-          getters,
-        ));
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
         return false;
       }
 
@@ -1375,31 +1376,15 @@ export default {
       );
 
       if (nextScheduledPlan) {
-        const normalizedNextPlan = normalizePlanData(nextScheduledPlan);
-        const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
+        const normalizedNextPlan = normalizeNextPlanData(nextScheduledPlan);
 
         commit('SET_NEXTPLAN_DATA', normalizedNextPlan);
-        commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-          latestTerminalPlan,
-          {
-            ...state,
-            nextplandata: normalizedNextPlan,
-          },
-          getters,
-        ));
-        return true;
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
+        return Boolean(normalizedNextPlan);
       }
 
-      const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
       commit('SET_NEXTPLAN_DATA', null);
-      commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-        latestTerminalPlan,
-        {
-          ...state,
-          nextplandata: null,
-        },
-        getters,
-      ));
+      await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
       return false;
     },
 
@@ -1408,16 +1393,7 @@ export default {
         dispatch,
         machineName,
         currentTime: state.currentTime,
-      });
-    },
-
-    async GET_SCHEDULED_PLANS_FOR_TIMELINE({ dispatch, getters }, machineName) {
-      const shiftStart = getters.businessDayStartTimestamp || getters.shiftStartTimestamp;
-      return getScheduledPlansForWindow({
-        dispatch,
-        machineName,
-        shiftStart,
-        shiftEnd: shiftStart + 86400000,
+        currentDate: state.currentDate,
       });
     },
 
@@ -1426,7 +1402,6 @@ export default {
         commit,
         dispatch,
         state,
-        getters,
       },
       inProgressPlan,
     ) {
@@ -1435,28 +1410,18 @@ export default {
 
       if (!machineName || !planid) {
         const nextScheduledPlan = await dispatch('GET_NEXT_SCHEDULED_PLAN', machineName);
-        const normalizedNextPlan = normalizePlanData(nextScheduledPlan);
-        const noCurrentPlanState = {
-          ...state,
-          inProgressData: null,
-          nextplandata: normalizedNextPlan,
-        };
+        const normalizedNextPlan = normalizeNextPlanData(nextScheduledPlan);
 
         commit('SET_INPROGRESS_PLAN_DATA', null);
         commit('SET_NEXTPLAN_DATA', normalizedNextPlan);
-        commit('SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
-          patchProductionStatus(state.productionstatus, {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
+          patchProductionStatus(getProductionStatus(state), {
             etaRead: '-',
             plannedquantity: 0,
           }),
           state,
         ));
-        const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
-        commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-          latestTerminalPlan,
-          noCurrentPlanState,
-          getters,
-        ));
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
         return false;
       }
 
@@ -1469,28 +1434,18 @@ export default {
 
       if (!planRecord) {
         const nextScheduledPlan = await dispatch('GET_NEXT_SCHEDULED_PLAN', machineName);
-        const normalizedNextPlan = normalizePlanData(nextScheduledPlan);
-        const noCurrentPlanState = {
-          ...state,
-          inProgressData: null,
-          nextplandata: normalizedNextPlan,
-        };
+        const normalizedNextPlan = normalizeNextPlanData(nextScheduledPlan);
 
         commit('SET_INPROGRESS_PLAN_DATA', null);
         commit('SET_NEXTPLAN_DATA', normalizedNextPlan);
-        commit('SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
-          patchProductionStatus(state.productionstatus, {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
+          patchProductionStatus(getProductionStatus(state), {
             etaRead: '-',
             plannedquantity: 0,
           }),
           state,
         ));
-        const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
-        commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-          latestTerminalPlan,
-          noCurrentPlanState,
-          getters,
-        ));
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
         return false;
       }
 
@@ -1498,14 +1453,15 @@ export default {
         planRecord.stdcycletime
         ?? 0,
       );
-      const netWeight = getPlanningNetWeight(planRecord, state.productionstatus?.netweight);
+      const currentProductionStatus = getProductionStatus(state);
+      const netWeight = getPlanningNetWeight(planRecord, currentProductionStatus?.netweight);
       const actualQuantity = toNumberOrZero(getFirstDefinedValue(
-        state.productionstatus?.actualquantity,
-        state.productionstatus?.planWiseActual,
+        currentProductionStatus?.actualquantity,
+        currentProductionStatus?.planWiseActual,
         0,
       ));
       const planWiseActual = toNumberOrZero(getFirstDefinedValue(
-        state.productionstatus?.planWiseActual,
+        currentProductionStatus?.planWiseActual,
         0,
       ));
       const isCurrentAsmStatus = isAsmProductionStatusCurrent(state);
@@ -1513,26 +1469,26 @@ export default {
       const planCavityTotal = toNumberOrZero(getFirstDefinedValue(
         planRecord.cavity,
         planRecord.cavityTotal,
-        state.productionstatus?.cavity,
-        state.productionstatus?.cavityTotal,
+        currentProductionStatus?.cavity,
+        currentProductionStatus?.cavityTotal,
         0,
       ));
       const activeCavity = isCurrentAsmStatus
         ? toNumberOrZero(getFirstDefinedValue(
-          state.productionstatus?.activecavity,
+          currentProductionStatus?.activecavity,
           planActiveCavity,
         ))
         : planActiveCavity;
       const cavityTotal = isCurrentAsmStatus
         ? toNumberOrZero(getFirstDefinedValue(
-          state.productionstatus?.cavityTotal,
-          state.productionstatus?.cavity,
+          currentProductionStatus?.cavityTotal,
+          currentProductionStatus?.cavity,
           planCavityTotal,
         ))
         : planCavityTotal;
       const currentTimeTarget = toNumberOrZero(getFirstDefinedValue(
-        state.productionstatus?.timeTarget,
-        state.productionstatus?.stdproduction,
+        currentProductionStatus?.timeTarget,
+        currentProductionStatus?.stdproduction,
         0,
       ));
       const shiftTimeTarget = isCurrentAsmStatus
@@ -1554,7 +1510,7 @@ export default {
         netweight: netWeight,
         cavity: cavityTotal,
       }, state);
-      const updatedProductionStatus = patchProductionStatus(state.productionstatus, {
+      const updatedProductionStatus = patchProductionStatus(currentProductionStatus, {
         netweight: netWeight,
         resinweight: getTotalResinWeight(planWiseActual, netWeight),
         plannedquantity: Number(planRecord.plannedquantity ?? 0),
@@ -1564,7 +1520,7 @@ export default {
         stdproduction: shiftTimeTarget,
         timeTarget: shiftTimeTarget,
         etaRead: getEtaReadFromSources(
-          state.productionstatus?.remainingDuration,
+          currentProductionStatus?.remainingDuration,
           {
             ...planRecord,
             actualquantity: actualQuantity,
@@ -1572,29 +1528,19 @@ export default {
             stdcycletime: standardCycleTime,
             activecavity: activeCavity,
           },
-          state,
+          withProductionStatus(state),
         ),
       });
 
       commit('SET_INPROGRESS_PLAN_DATA', updatedInProgressPlan);
-      commit('SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
         updatedProductionStatus,
         state,
       ));
-      const latestTerminalPlan = await dispatch('GET_LATEST_TERMINAL_PLAN');
       const nextScheduledPlan = await dispatch('GET_NEXT_SCHEDULED_PLAN', machineName);
-      const normalizedNextPlan = normalizePlanData(nextScheduledPlan);
+      const normalizedNextPlan = normalizeNextPlanData(nextScheduledPlan);
       commit('SET_NEXTPLAN_DATA', normalizedNextPlan);
-      commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-        latestTerminalPlan,
-        {
-          ...state,
-          inProgressData: updatedInProgressPlan,
-          nextplandata: normalizedNextPlan,
-          productionstatus: updatedProductionStatus,
-        },
-        getters,
-      ));
+      await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
 
       return true;
     },
@@ -1694,115 +1640,6 @@ export default {
       commit('SET_DOWNTIME_DATA', getReportData(reportData));
     },
 
-    async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, state }) {
-      const today = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const machineName = state.machinedata?.machinename
-        || state.machineName;
-
-      if (!today || !machineName) {
-        commit('SET_TODAY_DOWNTIME_DATA', []);
-        return false;
-      }
-
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'downtime',
-          query: `?query=date==${today}%26%26machinename=="${machineName}"&sortquery=downtimestart==1`,
-        },
-        { root: true },
-      );
-      commit('SET_TODAY_DOWNTIME_DATA', records || []);
-      return true;
-    },
-
-    async GET_PLANNED_EVENT_DATA({
-      commit,
-      dispatch,
-      state,
-      getters,
-    }) {
-      const terminalPlans = await dispatch('GET_TERMINAL_PLANS');
-      const machineName = state.machinedata?.machinename
-        || state.machineName;
-      let scheduledPlans = [];
-
-      if (machineName) {
-        scheduledPlans = (await dispatch('GET_SCHEDULED_PLANS_FOR_TIMELINE', machineName))
-          .map((plan) => normalizePlanData(plan))
-          .filter(hasPlanTimelineStart);
-
-        if (!scheduledPlans.length && hasPlanTimelineStart(state.nextplandata)) {
-          scheduledPlans = [state.nextplandata];
-        }
-
-        commit('SET_NEXTPLAN_DATA', scheduledPlans[0] || null);
-      }
-
-      commit('SET_PLANNED_EVENT', buildPlanningEventTimeline(
-        terminalPlans,
-        {
-          ...state,
-          nextplandata: scheduledPlans,
-        },
-        getters,
-      ));
-      return true;
-    },
-
-    async GET_TERMINAL_PLANS({
-      dispatch,
-      state,
-      getters,
-    }) {
-      const today = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const machineName = state.machinedata?.machinename
-        || state.machineName;
-
-      if (!today || !machineName) {
-        return [];
-      }
-
-      const shiftStart = getters.businessDayStartTimestamp || getters.shiftStartTimestamp;
-      if (!shiftStart) {
-        return [];
-      }
-      const shiftEnd = shiftStart + 86400000;
-
-      return getTerminalPlans({
-        dispatch,
-        machineName,
-        shiftStart,
-        shiftEnd,
-      });
-    },
-
-    async GET_LATEST_TERMINAL_PLAN({
-      dispatch,
-      state,
-      getters,
-    }) {
-      const today = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const machineName = state.machinedata?.machinename
-        || state.machineName;
-
-      if (!today || !machineName) {
-        return null;
-      }
-      const shiftStart = getters.businessDayStartTimestamp || getters.shiftStartTimestamp;
-      if (!shiftStart) {
-        return null;
-      }
-      const shiftEnd = shiftStart + 86400000;
-
-      return getLatestTerminalPlan({
-        dispatch,
-        machineName,
-        shiftStart,
-        shiftEnd,
-      });
-    },
-
     async GET_SCRAP_DATA({
       commit, dispatch, state, rootState,
     }) {
@@ -1835,13 +1672,14 @@ export default {
     }) {
       const activeSite = getActiveSiteId(rootState);
       const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const machineName = state.productionstatus?.machinename
+      const currentProductionStatus = getProductionStatus(state);
+      const machineName = currentProductionStatus?.machinename
         || state.machinedata?.machinename
         || state.machineName;
-      const partname = state.productionstatus?.partname || state.inProgressData?.partname;
+      const partname = currentProductionStatus?.partname || state.inProgressData?.partname;
 
       if (!activeSite || !currentDate || !machineName || !partname || partname === '-') {
-        commit('SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(state.productionstatus, {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
           scrap: '-',
         }));
         return false;
@@ -1861,7 +1699,7 @@ export default {
       );
 
       if (!reportData) {
-        commit('SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(state.productionstatus, {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
           scrap: '-',
         }));
         return false;
@@ -1875,7 +1713,7 @@ export default {
         partname,
       );
 
-      commit('SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(state.productionstatus, {
+      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
         scrap: scrapTotal,
       }));
       return true;
@@ -1934,5 +1772,10 @@ export default {
     layouts: ({ config }) => getDashboard(config).layoutGrid || [],
     toolbarPosition: ({ config }) => ((getDashboard(config).toolbar || {}).position) || null,
     toolbarItems: ({ config }) => ((getDashboard(config).toolbar || {}).widgets) || [],
+  },
+
+  modules: {
+    productionStatus: productionStatusStore,
+    todayEvent: todayEventStore,
   },
 };

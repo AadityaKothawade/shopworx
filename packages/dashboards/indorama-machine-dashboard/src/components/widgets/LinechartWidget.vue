@@ -47,8 +47,8 @@ export default {
       'inProgressData',
       'label',
       'config',
-      'productionstatus',
     ]),
+    ...mapState('indoramaMachineDashboard/productionStatus', ['productionstatus']),
     cycleTimeConfig() { return this.config?.dashboard?.cycleTime || {}; },
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';

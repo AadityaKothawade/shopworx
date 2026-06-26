@@ -88,10 +88,9 @@ export default {
       'currentTime',
       'machinedata',
       'summaryData',
-      'plannedEvent',
       'nextplandata',
-      'todayDowntimeData',
     ]),
+    ...mapState('indoramaMachineDashboard/todayEvent', ['todayDowntimeData', 'plannedEvent']),
     ...mapGetters('indoramaMachineDashboard', ['businessDayStartTimestamp']),
 
     titleClass() {

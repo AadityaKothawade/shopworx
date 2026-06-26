@@ -68,6 +68,7 @@
 import moment from 'moment';
 import numeral from 'numeral';
 import { mapState } from 'vuex';
+import { isTerminalPlanStatus } from '../../utils/planning.util';
 import GaugeChart from '../charts/GaugeChart.vue';
 
 export default {
@@ -77,10 +78,10 @@ export default {
   computed: {
     ...mapState('indoramaMachineDashboard', [
       'label',
-      'productionstatus',
       'inProgressData',
       'nextplandata',
     ]),
+    ...mapState('indoramaMachineDashboard/productionStatus', ['productionstatus']),
     isProductionStatusWidget() {
       return this.widgetData.widgetName === 'PRODUCTION STATUS - Shift';
     },
@@ -97,6 +98,9 @@ export default {
             numeral(data.stdproduction || 0).format('0,0')}`,
           eff: this.getShiftEfficiency(data),
         };
+      }
+      if (!this.nextplandata || isTerminalPlanStatus(this.nextplandata.status)) {
+        return null;
       }
       return this.nextplandata;
     },

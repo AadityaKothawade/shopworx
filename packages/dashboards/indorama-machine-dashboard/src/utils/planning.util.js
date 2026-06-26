@@ -26,6 +26,20 @@ export const normalizePlanStatus = (status) => `${status || ''}`
   .toLowerCase()
   .replace(/[\s_-]+/g, '');
 
+export const isTerminalPlanStatus = (status) => ['complete', 'abort', 'aborted'].includes(
+  normalizePlanStatus(status),
+);
+
+export const normalizeNextPlanData = (plan) => {
+  const normalizedPlan = normalizePlanData(plan);
+
+  if (!normalizedPlan || isTerminalPlanStatus(normalizedPlan.status)) {
+    return null;
+  }
+
+  return normalizedPlan;
+};
+
 export const getPlanStartTimestamp = (plan = {}) => getFirstFiniteTimestamp(
   plan.actualstart,
   plan.scheduledstart,
@@ -36,6 +50,16 @@ export const getPlanEndTimestamp = (plan = {}) => getFirstFiniteTimestamp(
   plan.scheduledend,
 );
 
+export const getPlanScheduledStartTimestamp = (plan = {}) => getFirstFiniteTimestamp(
+  plan.scheduledstart,
+  plan.actualstart,
+);
+
+export const getPlanScheduledEndTimestamp = (plan = {}) => getFirstFiniteTimestamp(
+  plan.scheduledend,
+  plan.actualend,
+);
+
 export const pickNextScheduledPlan = (plans = [], currentTime = Date.now()) => {
   const normalizedPlans = (plans || [])
     .map((plan) => normalizePlanData(plan));
@@ -44,22 +68,28 @@ export const pickNextScheduledPlan = (plans = [], currentTime = Date.now()) => {
     return null;
   }
 
-  const plansWithStart = normalizedPlans.filter((plan) => getPlanStartTimestamp(plan));
+  const plansWithScheduledStart = normalizedPlans.filter((plan) => (
+    getPlanScheduledStartTimestamp(plan)
+  ));
 
-  if (!plansWithStart.length) {
+  if (!plansWithScheduledStart.length) {
     return normalizedPlans[0];
   }
 
-  const upcomingPlans = plansWithStart
-    .filter((plan) => getPlanStartTimestamp(plan) >= currentTime)
-    .sort((left, right) => getPlanStartTimestamp(left) - getPlanStartTimestamp(right));
+  const upcomingPlans = plansWithScheduledStart
+    .filter((plan) => getPlanScheduledStartTimestamp(plan) >= currentTime)
+    .sort((left, right) => (
+      getPlanScheduledStartTimestamp(left) - getPlanScheduledStartTimestamp(right)
+    ));
 
   if (upcomingPlans.length) {
     return upcomingPlans[0];
   }
 
-  return plansWithStart
-    .sort((left, right) => getPlanStartTimestamp(right) - getPlanStartTimestamp(left))[0];
+  return plansWithScheduledStart
+    .sort((left, right) => (
+      getPlanScheduledStartTimestamp(right) - getPlanScheduledStartTimestamp(left)
+    ))[0];
 };
 
 export const pickLatestPlanningPlan = (plans = []) => {
