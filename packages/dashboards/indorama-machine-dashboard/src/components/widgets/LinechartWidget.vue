@@ -42,12 +42,12 @@ export default {
   }),
   computed: {
     ...mapState('indoramaMachineDashboard', [
-      'currentDataArray',
       'currentTime',
       'inProgressData',
       'label',
       'config',
     ]),
+    ...mapState('indoramaMachineDashboard/cycleTimeShift', ['currentDataArray']),
     ...mapState('indoramaMachineDashboard/productionStatus', ['productionstatus']),
     cycleTimeConfig() { return this.config?.dashboard?.cycleTime || {}; },
     titleClass() {

@@ -3,6 +3,8 @@ import { set } from '@shopworx/services/util/store.helper';
 import HourService from '@shopworx/services/api/hour.service';
 import dashboardConfig from './config/dashboard-config.json';
 import dashboardLabels from './locales/en.json';
+import cycleTimeShiftStore from './store/cycle-time-shift-store';
+import paretoMtdStore from './store/pareto-mtd-store';
 import productionStatusStore from './store/production-status-store';
 import todayEventStore from './store/today-event-store';
 import {
@@ -26,7 +28,6 @@ import {
   getCurrentMachine,
   getCurrentProduction,
   getShopfloorProduction,
-  getStationMachineName,
   isEventForSelectedMachine,
   isSameDate,
   isSameMachineName,
@@ -48,72 +49,9 @@ import {
   getTotalResinWeight,
 } from './utils/production.util';
 
-const FALLBACK_PRODUCTION_STATIONS = {
-  input: 'in',
-  output: 'out',
-  scrap: 'out',
-};
-
-const FALLBACK_CYCLE_TIME = {
-  tag: 'cycletimeinms',
-  valueField: 'cycletimeinms',
-  displayDivisor: 1000,
-  queryStation: 'machine',
-  purged: false,
-  sampling: {
-    mode: 'byCycleTime',
-    skipRecords: 20,
-  },
-};
-
 const SELECTED_MACHINE_STORAGE_KEY = 'indoramaMachineDashboard.selectedMachine';
 
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
-
-const getProductionStations = (config) => {
-  const dashboard = getDashboard(config);
-  const layoutGrid = dashboard.layoutGrid || [];
-  const widgets = layoutGrid.reduce((allWidgets, layout) => (
-    allWidgets.concat(layout.widgets || [])
-  ), []);
-
-  const productionWidget = widgets.find((widget) => (
-    widget.widgetType === 'production'
-    || widget.widgetName === 'PRODUCTION STATUS'
-    || widget.widgetName === 'PRODUCTION STATUS - Shift'
-  ));
-
-  const widgetStations = productionWidget && productionWidget.productionStations
-    ? productionWidget.productionStations
-    : {};
-
-  const stations = dashboard.productionStations || widgetStations;
-
-  return {
-    input: stations.input || FALLBACK_PRODUCTION_STATIONS.input,
-    output: stations.output || FALLBACK_PRODUCTION_STATIONS.output,
-    scrap: stations.scrap || FALLBACK_PRODUCTION_STATIONS.scrap,
-  };
-};
-
-const getCycleTimeConfig = (config) => {
-  const cycleTime = getDashboard(config).cycleTime || {};
-  const sampling = cycleTime.sampling || {};
-
-  return {
-    tag: cycleTime.tag || FALLBACK_CYCLE_TIME.tag,
-    valueField: cycleTime.valueField || cycleTime.tag || FALLBACK_CYCLE_TIME.valueField,
-    displayDivisor: cycleTime.displayDivisor || FALLBACK_CYCLE_TIME.displayDivisor,
-    queryStation: cycleTime.queryStation || FALLBACK_CYCLE_TIME.queryStation,
-    purged: Object.prototype.hasOwnProperty.call(cycleTime, 'purged')
-      ? cycleTime.purged
-      : null,
-    sampling: {
-      mode: sampling.mode || FALLBACK_CYCLE_TIME.sampling.mode,
-      skipRecords: sampling.skipRecords || FALLBACK_CYCLE_TIME.sampling.skipRecords,
-    },
-  };
-};
 
 const getShiftTimestamp = (currentDate, startTime) => {
   if (!currentDate || !startTime) {
@@ -127,16 +65,6 @@ const getShiftTimestamp = (currentDate, startTime) => {
     .second(0)
     .millisecond(0)
     .valueOf();
-};
-
-const getYYYYMMDD = (date) => Number(moment(date).format('YYYYMMDD'));
-
-const getYesterdayYYYYMMDD = (currentDate) => {
-  if (!currentDate) {
-    return null;
-  }
-
-  return getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').subtract(1, 'day'));
 };
 
 const getReportData = (reportData) => {
@@ -760,11 +688,8 @@ export default {
     dayStart: null,
     machinedata: [],
     energydata: [],
-    downtimeparetodata: [],
-    scrapparetodata: [],
     nextplandata: null,
     eventData: [],
-    currentDataArray: [],
     inProgressData: null,
     machines: [],
     machineStatus: [],
@@ -792,7 +717,9 @@ export default {
       if (state.productionStatus) {
         state.productionStatus.productionstatus = null;
       }
-      state.currentDataArray = [];
+      if (state.cycleTimeShift) {
+        state.cycleTimeShift.currentDataArray = [];
+      }
     },
     SET_CONFIG: set('config'),
     SET_LABEL: set('label'),
@@ -809,11 +736,8 @@ export default {
     SET_DAY_START: set('dayStart'),
     SET_MACHINE_DATA: set('machinedata'),
     SET_ENERGY_DATA: set('energydata'),
-    SET_DOWNTIME_DATA: set('downtimeparetodata'),
-    SET_SCRAP_DATA: set('scrapparetodata'),
     SET_NEXTPLAN_DATA: set('nextplandata'),
     SET_EVENT_DATA: set('eventData'),
-    SET_CYCLETIME_DATA_ARRAY: set('currentDataArray'),
     SET_INPROGRESS_PLAN_DATA: set('inProgressData'),
     SET_MACHINES: set('machines'),
     SET_MACHINE_STATUS: set('machineStatus'),
@@ -1077,9 +1001,9 @@ export default {
         await dispatch('GET_MACHINE_DATA');
 
         await Promise.all([
-          dispatch('GET_CYCLETIME_DATA'),
-          dispatch('GET_DOWNTIME_DATA'),
-          dispatch('GET_SCRAP_DATA'),
+          dispatch('cycleTimeShift/GET_CYCLETIME_DATA'),
+          dispatch('paretoMtd/GET_DOWNTIME_DATA'),
+          dispatch('paretoMtd/GET_SCRAP_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
           dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
@@ -1100,7 +1024,7 @@ export default {
         await dispatch('GET_MACHINE_DATA');
 
         await Promise.all([
-          dispatch('GET_CYCLETIME_DATA'),
+          dispatch('cycleTimeShift/GET_CYCLETIME_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
           dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
@@ -1545,128 +1469,6 @@ export default {
       return true;
     },
 
-    async GET_CYCLETIME_DATA({
-      commit, dispatch, state, getters,
-    }) {
-      const cycleTimeConfig = getCycleTimeConfig(state.config);
-      const stations = getProductionStations(state.config);
-      const stationName = stations[cycleTimeConfig.queryStation];
-
-      const cycleMachineName = state.isLineDashboard && stationName
-        ? getStationMachineName(state.machineName, stationName, state.machineData)
-        : state.machineName;
-
-      if (!state.inProgressData) {
-        commit('SET_CYCLETIME_DATA_ARRAY', []);
-        return false;
-      }
-
-      const { planid } = state.inProgressData;
-      const startdate = getters.shiftStartTimestamp;
-      const date = Number(moment(startdate).format('YYYYMMDD'));
-      const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
-        ? `%26%26purge==${cycleTimeConfig.purged}`
-        : '';
-      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1`;
-
-      const data = await dispatch(
-        'element/getRecordsByTags',
-        {
-          elementName: 'cycletime',
-          queryParam,
-          payload: { tags: [cycleTimeConfig.tag] },
-        },
-        { root: true },
-      );
-
-      const cycleTimeRecords = Array.isArray(data) ? data : data?.results || [];
-
-      if (!cycleTimeRecords.length) {
-        commit('SET_CYCLETIME_DATA_ARRAY', []);
-        return false;
-      }
-
-      if (cycleTimeRecords[cycleTimeRecords.length - 1][cycleTimeConfig.valueField] === 0) {
-        cycleTimeRecords.pop();
-      }
-
-      const displayDivisor = Number(cycleTimeConfig.displayDivisor) || 1000;
-      const skipRecords = Number(cycleTimeConfig.sampling?.skipRecords) || 1;
-      const sampledCycleTimeRecords = [];
-
-      for (let index = 0; index < cycleTimeRecords.length; index += skipRecords) {
-        const record = cycleTimeRecords[index];
-        if (!record) {
-          break;
-        }
-        const cycleTimeValue = record[cycleTimeConfig.valueField];
-        const cycleTimeRounded = Math.round(
-          (1000 * cycleTimeValue) / displayDivisor,
-        ) / 1000;
-
-        record.cycletime = cycleTimeRounded;
-        sampledCycleTimeRecords.push(record);
-      }
-
-      commit('SET_CYCLETIME_DATA_ARRAY', sampledCycleTimeRecords);
-      return true;
-    },
-
-    async GET_DOWNTIME_DATA({
-      commit, dispatch, state, rootState,
-    }) {
-      const activeSite = getActiveSiteId(rootState);
-      const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const reportStart = getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month'));
-      const reportEnd = getYesterdayYYYYMMDD(currentDate);
-
-      const reportData = await dispatch(
-        'report/executeReport',
-        {
-          reportName: 'shiftwisemachinedowntime',
-          payload: {
-            start: reportStart,
-            end: reportEnd,
-            siteid: activeSite,
-          },
-        },
-        { root: true },
-      );
-
-      if (!reportData) {
-        throw new Error('downtime');
-      }
-
-      commit('SET_DOWNTIME_DATA', getReportData(reportData));
-    },
-
-    async GET_SCRAP_DATA({
-      commit, dispatch, state, rootState,
-    }) {
-      const activeSite = getActiveSiteId(rootState);
-      const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
-      const reportStart = getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month'));
-      const reportEnd = getYesterdayYYYYMMDD(currentDate);
-
-      const reportData = await dispatch(
-        'report/executeReport',
-        {
-          reportName: 'dailyrejectionbyreason',
-          payload: {
-            start: reportStart,
-            end: reportEnd,
-            siteid: activeSite,
-          },
-        },
-        { root: true },
-      );
-
-      if (!reportData) {
-        throw new Error('scrap');
-      }
-
-      commit('SET_SCRAP_DATA', getReportData(reportData));
-    },
     async GET_CURRENT_DATE_SCRAP_TOTAL({
       commit, dispatch, state, rootState,
     }) {
@@ -1775,6 +1577,8 @@ export default {
   },
 
   modules: {
+    cycleTimeShift: cycleTimeShiftStore,
+    paretoMtd: paretoMtdStore,
     productionStatus: productionStatusStore,
     todayEvent: todayEventStore,
   },

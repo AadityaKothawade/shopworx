@@ -37,10 +37,12 @@ export default {
   data: () => ({ chartHeight: 100, resizeObserver: null }),
   computed: {
     ...mapState('indoramaMachineDashboard', [
-      'downtimeparetodata',
-      'scrapparetodata',
       'label',
       'machineName',
+    ]),
+    ...mapState('indoramaMachineDashboard/paretoMtd', [
+      'downtimeparetodata',
+      'scrapparetodata',
     ]),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
