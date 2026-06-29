@@ -163,14 +163,7 @@ export default {
         }
 
         if (downtimeStart > cursor) {
-          const gapReason = this.machineStatus === 'NOPLAN' ? 'No Plan' : 'Running';
-          segments.push({
-            start: cursor,
-            end: downtimeStart,
-            reason: gapReason,
-            duration: downtimeStart - cursor,
-            color: reasonColors[gapReason] || '#038F33',
-          });
+          segments.push(...this.getGapSegments(cursor, downtimeStart, reasonColors));
         }
 
         const segmentStart = Math.max(cursor, downtimeStart);
@@ -189,15 +182,7 @@ export default {
       });
 
       if (cursor < eventEnd) {
-        const gapReason = this.machineStatus === 'NOPLAN' ? 'No Plan' : 'Running';
-
-        segments.push({
-          start: cursor,
-          end: eventEnd,
-          reason: gapReason,
-          duration: eventEnd - cursor,
-          color: reasonColors[gapReason] || reasonColors.Running || '#038F33',
-        });
+        segments.push(...this.getGapSegments(cursor, eventEnd, reasonColors));
       }
 
       if (eventEnd < timelineEnd) {
@@ -402,6 +387,70 @@ export default {
       }
 
       return mergedSegments;
+    },
+
+    getPlanningCoverageSegments(start, end) {
+      return (this.plannedEvent || [])
+        .filter((segment) => !segment.empty)
+        .map((segment) => ({
+          start: Math.max(start, Number(segment.displayStart || segment.pStart || 0)),
+          end: Math.min(end, Number(segment.displayEnd || segment.pEnd || 0)),
+        }))
+        .filter((segment) => segment.start < segment.end)
+        .sort((left, right) => left.start - right.start);
+    },
+
+    getGapSegments(start, end, reasonColors = {}) {
+      if (end <= start) {
+        return [];
+      }
+
+      if (this.machineStatus !== 'NOPLAN') {
+        return [{
+          start,
+          end,
+          reason: 'Running',
+          duration: end - start,
+          color: reasonColors.Running || '#038F33',
+        }];
+      }
+
+      const segments = [];
+      let cursor = start;
+
+      this.getPlanningCoverageSegments(start, end).forEach((planSegment) => {
+        if (planSegment.start > cursor) {
+          segments.push({
+            start: cursor,
+            end: planSegment.start,
+            reason: 'No Plan',
+            duration: planSegment.start - cursor,
+            color: reasonColors['No Plan'] || '#808080',
+          });
+        }
+
+        segments.push({
+          start: Math.max(cursor, planSegment.start),
+          end: planSegment.end,
+          reason: 'PLANNING',
+          duration: planSegment.end - Math.max(cursor, planSegment.start),
+          color: reasonColors.PLANNING || '#8E44AD',
+        });
+
+        cursor = Math.max(cursor, planSegment.end);
+      });
+
+      if (cursor < end) {
+        segments.push({
+          start: cursor,
+          end,
+          reason: 'No Plan',
+          duration: end - cursor,
+          color: reasonColors['No Plan'] || '#808080',
+        });
+      }
+
+      return segments.filter((segment) => segment.duration > 0);
     },
 
     hasReadableLabel(segment) {

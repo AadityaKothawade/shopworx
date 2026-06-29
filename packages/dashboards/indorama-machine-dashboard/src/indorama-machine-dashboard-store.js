@@ -1312,12 +1312,16 @@ export default {
       return false;
     },
 
-    async GET_NEXT_SCHEDULED_PLAN({ dispatch, state }, machineName) {
+    async GET_NEXT_SCHEDULED_PLAN({ dispatch, getters, state }, machineName) {
+      const shiftStart = getters.businessDayStartTimestamp || getters.shiftStartTimestamp;
+
       return getNextScheduledPlan({
         dispatch,
         machineName,
         currentTime: state.currentTime,
         currentDate: state.currentDate,
+        shiftStart,
+        shiftEnd: shiftStart ? shiftStart + 86400000 : null,
       });
     },
 

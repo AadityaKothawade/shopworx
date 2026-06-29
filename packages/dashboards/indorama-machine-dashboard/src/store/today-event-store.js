@@ -1,6 +1,7 @@
 import moment from 'moment';
 import {
   getLatestTerminalPlan,
+  getPlanningPlansForWindow,
   getScheduledPlansForWindow,
   getTerminalPlans,
 } from '../service/planning.service';
@@ -367,27 +368,26 @@ export default {
       rootGetters,
     }) {
       const dashboardState = rootState.indoramaMachineDashboard || {};
-      const terminalPlans = await dispatch('GET_TERMINAL_PLANS');
-      const productionstatus = dashboardState.productionstatus || null;
+      const productionstatus = dashboardState.productionStatus?.productionstatus
+        || dashboardState.productionstatus
+        || null;
       const machineName = dashboardState.machinedata?.machinename
         || productionstatus?.machinename
-        || dashboardState.machineName
-        || terminalPlans?.[0]?.machinename;
+        || dashboardState.machineName;
+      const inProgressPlanId = dashboardState.inProgressData?.planid
+        || productionstatus?.planid
+        || null;
+      const shiftStart = rootGetters['indoramaMachineDashboard/businessDayStartTimestamp']
+        || rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
+      const shiftEnd = shiftStart ? shiftStart + DAY_IN_MS : null;
+      let terminalPlans = [];
       let scheduledPlans = [];
-
-      console.log('[TIMELINE DEBUG] terminalPlans from service', {
-        terminalPlans,
-        count: Array.isArray(terminalPlans) ? terminalPlans.length : 'not-array',
-      });
 
       console.log('[TIMELINE DEBUG] GET_PLANNED_EVENT_DATA START', {
         machineName,
-        terminalPlans,
-        terminalPlanCount: Array.isArray(terminalPlans) ? terminalPlans.length : 'not array',
         stateMachineName: dashboardState.machineName,
         machinedataMachineName: dashboardState.machinedata?.machinename,
         productionStatusMachineName: productionstatus?.machinename,
-        terminalPlanMachineName: terminalPlans?.[0]?.machinename,
         nextplandataBefore: dashboardState.nextplandata,
         inProgressData: dashboardState.inProgressData,
         productionstatus,
@@ -396,8 +396,17 @@ export default {
           rootGetters['indoramaMachineDashboard/businessDayStartTimestamp'],
       });
 
-      if (machineName) {
-        scheduledPlans = (await dispatch('GET_SCHEDULED_PLANS_FOR_TIMELINE', machineName))
+      if (machineName && shiftStart) {
+        const planningWindow = await getPlanningPlansForWindow({
+          dispatch,
+          machineName,
+          shiftStart,
+          shiftEnd,
+          inProgressPlanId,
+        });
+
+        terminalPlans = planningWindow.terminalPlans;
+        scheduledPlans = planningWindow.scheduledPlans
           .map((plan) => normalizePlanData(plan))
           .filter((plan) => {
             const result = hasPlanTimelineStart(plan);
@@ -415,6 +424,11 @@ export default {
 
             return result;
           });
+
+        console.log('[TIMELINE DEBUG] terminalPlans from service', {
+          terminalPlans,
+          count: Array.isArray(terminalPlans) ? terminalPlans.length : 'not-array',
+        });
 
         const fallbackNextPlans = asArray(dashboardState.nextplandata)
           .map((plan) => normalizePlanData(plan))

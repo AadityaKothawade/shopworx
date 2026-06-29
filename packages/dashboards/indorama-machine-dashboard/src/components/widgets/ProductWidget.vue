@@ -88,8 +88,10 @@ export default {
     productData() {
       if (this.isProductionStatusWidget) {
         if (!this.inProgressData) return null;
-        const data = this.productionstatus;
-        if (!data) return null;
+        const data = {
+          ...this.inProgressData,
+          ...(this.productionstatus || {}),
+        };
         return {
           ...data,
           actualvsplan: `${numeral(data.planWiseActual || 0).format('0,0')}/${

@@ -40,25 +40,41 @@ export const normalizeNextPlanData = (plan) => {
   return normalizedPlan;
 };
 
-export const getPlanStartTimestamp = (plan = {}) => getFirstFiniteTimestamp(
-  plan.actualstart,
-  plan.scheduledstart,
-);
+export const getPlanStartTimestamp = (plan = {}) => {
+  const safePlan = plan || {};
 
-export const getPlanEndTimestamp = (plan = {}) => getFirstFiniteTimestamp(
-  plan.actualend,
-  plan.scheduledend,
-);
+  return getFirstFiniteTimestamp(
+    safePlan.actualstart,
+    safePlan.scheduledstart,
+  );
+};
 
-export const getPlanScheduledStartTimestamp = (plan = {}) => getFirstFiniteTimestamp(
-  plan.scheduledstart,
-  plan.actualstart,
-);
+export const getPlanEndTimestamp = (plan = {}) => {
+  const safePlan = plan || {};
 
-export const getPlanScheduledEndTimestamp = (plan = {}) => getFirstFiniteTimestamp(
-  plan.scheduledend,
-  plan.actualend,
-);
+  return getFirstFiniteTimestamp(
+    safePlan.actualend,
+    safePlan.scheduledend,
+  );
+};
+
+export const getPlanScheduledStartTimestamp = (plan = {}) => {
+  const safePlan = plan || {};
+
+  return getFirstFiniteTimestamp(
+    safePlan.scheduledstart,
+    safePlan.actualstart,
+  );
+};
+
+export const getPlanScheduledEndTimestamp = (plan = {}) => {
+  const safePlan = plan || {};
+
+  return getFirstFiniteTimestamp(
+    safePlan.scheduledend,
+    safePlan.actualend,
+  );
+};
 
 export const pickNextScheduledPlan = (plans = [], currentTime = Date.now()) => {
   const normalizedPlans = (plans || [])

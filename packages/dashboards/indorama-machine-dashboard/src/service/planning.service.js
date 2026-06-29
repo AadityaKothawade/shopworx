@@ -75,6 +75,63 @@ const filterNotStartedPlans = (records) => getRecordsArray(records)
 const filterNonTerminalPlans = (records) => getRecordsArray(records)
   .filter((plan) => !isTerminalPlanStatus(plan?.status));
 
+const filterPlansByMachine = (records, machineName) => records
+  .filter((plan) => `${plan?.machinename || ''}`.trim() === `${machineName || ''}`.trim());
+
+const filterScheduledPlansForWindow = ({
+  records,
+  machineName,
+  shiftStart,
+  shiftEnd,
+}) => {
+  const nonTerminalPlans = filterPlansByMachine(
+    filterNonTerminalPlans(records),
+    machineName,
+  );
+
+  debugPlanning('GET_SCHEDULED_PLANS_FOR_WINDOW nonTerminalPlans:', nonTerminalPlans.map((plan) => ({
+    planid: plan.planid,
+    status: plan.status,
+    scheduledstart: plan.scheduledstart,
+    scheduledstartISO: formatTime(plan.scheduledstart),
+    scheduledend: plan.scheduledend,
+    scheduledendISO: formatTime(plan.scheduledend),
+    actualstart: plan.actualstart,
+    actualstartISO: formatTime(plan.actualstart),
+    actualend: plan.actualend,
+    actualendISO: formatTime(plan.actualend),
+  })));
+
+  const filteredPlans = nonTerminalPlans
+    .filter((plan) => {
+      const scheduledStart = getPlanScheduledStartTimestamp(plan);
+      const scheduledEnd = getPlanScheduledEndTimestamp(plan) || scheduledStart;
+      const result = Number.isFinite(scheduledStart)
+        && scheduledStart < shiftEnd
+        && scheduledEnd >= shiftStart;
+
+      debugPlanning('SCHEDULED WINDOW FILTER CHECK:', {
+        planid: plan.planid,
+        status: plan.status,
+        scheduledStart,
+        scheduledStartISO: formatTime(scheduledStart),
+        scheduledEnd,
+        scheduledEndISO: formatTime(scheduledEnd),
+        shiftStart,
+        shiftStartISO: formatTime(shiftStart),
+        shiftEnd,
+        shiftEndISO: formatTime(shiftEnd),
+        result,
+      });
+
+      return result;
+    });
+
+  debugPlanning('GET_SCHEDULED_PLANS_FOR_WINDOW OUTPUT:', filteredPlans);
+
+  return filteredPlans;
+};
+
 const hasTerminalPlanWindowOverlap = (plan, shiftStart, shiftEnd) => {
   const actualStart = Number(plan?.actualstart);
   const actualEnd = Number(plan?.actualend);
@@ -192,23 +249,33 @@ const logTerminalPlans = ({
   });
 };
 
+const buildPlanningWindowQuery = ({
+  machineName,
+  shiftStart,
+  shiftEnd,
+  inProgressPlanId = null,
+}) => {
+  const encodedMachineName = encodeURIComponent(machineName || '');
+  const encodedInProgressPlanId = encodeURIComponent(inProgressPlanId || '');
+  const completedOrAbortedPlans = `(actualstart%3C${shiftEnd}%26%26actualend%3E${shiftStart})`;
+  const inProgressPlans = encodedInProgressPlanId
+    ? `(planid==%22${encodedInProgressPlanId}%22%26%26machinename==%22${encodedMachineName}%22)`
+    : `(status==%22inProgress%22%26%26actualstart%3C${shiftEnd})`;
+  const notStartedPlans = `(status==%22notStarted%22%26%26scheduledstart%3E${shiftStart}%26%26scheduledstart%3C${shiftEnd})`;
+
+  return `?query=${completedOrAbortedPlans}%7C%7C${inProgressPlans}%7C%7C${notStartedPlans}`;
+};
+
 const buildTerminalPlansQuery = ({
   machineName,
   shiftStart,
   shiftEnd,
-  sortquery = 'actualstart==1',
-  pagesize = 100,
 }) => {
-  const query = [
-    '(status=="complete"||status=="abort"||status=="aborted")',
-    `machinename=="${machineName}"`,
-    `actualstart<${shiftEnd}`,
-    `actualend>${shiftStart}`,
-  ].join('&&');
-
-  const encodedQuery = `?query=${encodeURIComponent(query)}&sortquery=${sortquery}&pagenumber=1&pagesize=${pagesize}`;
-
-  const shopworxStyleQuery = `?query=(status==%22complete%22%7C%7Cstatus==%22abort%22%7C%7Cstatus==%22aborted%22)%26%26machinename==%22${encodeURIComponent(machineName)}%22%26%26actualstart%3C${shiftEnd}%26%26actualend%3E${shiftStart}&sortquery=${sortquery}&pagenumber=1&pagesize=${pagesize}`;
+  const query = buildPlanningWindowQuery({
+    machineName,
+    shiftStart,
+    shiftEnd,
+  });
 
   debugPlanning('TERMINAL QUERY BUILD:', {
     machineName,
@@ -216,13 +283,10 @@ const buildTerminalPlansQuery = ({
     shiftStartISO: formatTime(shiftStart),
     shiftEnd,
     shiftEndISO: formatTime(shiftEnd),
-    rawQuery: query,
-    encodedQuery,
-    shopworxStyleQuery,
-    currentlyUsed: encodedQuery,
+    query,
   });
 
-  return encodedQuery;
+  return query;
 };
 
 const buildWindowedScheduledPlansQuery = ({
@@ -231,10 +295,11 @@ const buildWindowedScheduledPlansQuery = ({
   shiftEnd,
   currentDate,
 }) => {
-  const encodedMachineName = encodeURIComponent(machineName);
-  const dateQuery = currentDate ? `%26%26date==${currentDate}` : '';
-
-  const query = `?query=machinename==%22${encodedMachineName}%22${dateQuery}%26%26((actualstart%3C${shiftEnd}%26%26actualend%3E${shiftStart})%7C%7C(status==%22inProgress%22%26%26actualstart%3C${shiftEnd})%7C%7C(status==%22notStarted%22%26%26scheduledstart%3E${shiftStart}%26%26scheduledstart%3C${shiftEnd}))&sortquery=scheduledstart==1&pagenumber=1&pagesize=100`;
+  const query = buildPlanningWindowQuery({
+    machineName,
+    shiftStart,
+    shiftEnd,
+  });
 
   debugPlanning('SCHEDULED WINDOW QUERY BUILD:', {
     machineName,
@@ -249,34 +314,20 @@ const buildWindowedScheduledPlansQuery = ({
   return query;
 };
 
-const buildNotStartedPlansQuery = ({
-  machineName,
-  currentDate,
-}) => {
-  const encodedMachineName = encodeURIComponent(machineName);
-  const dateQuery = currentDate ? `%26%26date==${currentDate}` : '';
-
-  return `?query=machinename==%22${encodedMachineName}%22${dateQuery}%26%26status==%22notStarted%22&sortquery=scheduledstart==1&pagenumber=1&pagesize=100`;
-};
-
-const buildMachinePlansQuery = ({
-  machineName,
-  currentDate,
-}) => {
-  const encodedMachineName = encodeURIComponent(machineName);
-  const dateQuery = currentDate ? `%26%26date==${currentDate}` : '';
-
-  return `?query=machinename==%22${encodedMachineName}%22${dateQuery}&sortquery=scheduledstart==1&pagenumber=1&pagesize=100`;
-};
-
 export const getNextScheduledPlan = async ({
   dispatch,
   machineName,
   currentTime,
   currentDate,
+  shiftStart,
+  shiftEnd,
 }) => {
-  if (!machineName) {
-    debugPlanning('GET_NEXT_SCHEDULED_PLAN skipped: no machineName');
+  if (!machineName || shiftStart == null || shiftEnd == null) {
+    debugPlanning('GET_NEXT_SCHEDULED_PLAN skipped:', {
+      machineName,
+      shiftStart,
+      shiftEnd,
+    });
     return null;
   }
 
@@ -285,17 +336,25 @@ export const getNextScheduledPlan = async ({
     currentTime,
     currentTimeISO: formatTime(currentTime || Date.now()),
     currentDate,
+    shiftStart,
+    shiftStartISO: formatTime(shiftStart),
+    shiftEnd,
+    shiftEndISO: formatTime(shiftEnd),
   });
 
   const records = await getPlanningRecords(
     dispatch,
-    buildNotStartedPlansQuery({
+    buildPlanningWindowQuery({
       machineName,
-      currentDate,
+      shiftStart,
+      shiftEnd,
     }),
   );
 
-  const notStartedPlans = filterNotStartedPlans(records);
+  const notStartedPlans = filterPlansByMachine(
+    filterNotStartedPlans(records),
+    machineName,
+  );
 
   debugPlanning('GET_NEXT_SCHEDULED_PLAN notStartedPlans:', notStartedPlans.map((plan) => ({
     planid: plan.planid,
@@ -310,23 +369,7 @@ export const getNextScheduledPlan = async ({
     return nextPlan;
   }
 
-  const machinePlanningRecords = await getPlanningRecords(
-    dispatch,
-    buildMachinePlansQuery({
-      machineName,
-      currentDate,
-    }),
-  );
-
-  const fallbackPlans = filterNotStartedPlans(machinePlanningRecords);
-  const nextPlan = pickNextScheduledPlan(
-    fallbackPlans,
-    currentTime || Date.now(),
-  );
-
-  debugPlanning('GET_NEXT_SCHEDULED_PLAN picked from fallback:', nextPlan);
-
-  return nextPlan;
+  return null;
 };
 
 export const getScheduledPlansForWindow = async ({
@@ -364,49 +407,74 @@ export const getScheduledPlansForWindow = async ({
     }),
   );
 
-  const nonTerminalPlans = filterNonTerminalPlans(records);
+  return filterScheduledPlansForWindow({
+    records,
+    machineName,
+    shiftStart,
+    shiftEnd,
+  });
+};
 
-  debugPlanning('GET_SCHEDULED_PLANS_FOR_WINDOW nonTerminalPlans:', nonTerminalPlans.map((plan) => ({
-    planid: plan.planid,
-    status: plan.status,
-    scheduledstart: plan.scheduledstart,
-    scheduledstartISO: formatTime(plan.scheduledstart),
-    scheduledend: plan.scheduledend,
-    scheduledendISO: formatTime(plan.scheduledend),
-    actualstart: plan.actualstart,
-    actualstartISO: formatTime(plan.actualstart),
-    actualend: plan.actualend,
-    actualendISO: formatTime(plan.actualend),
-  })));
-
-  const filteredPlans = nonTerminalPlans
-    .filter((plan) => {
-      const scheduledStart = getPlanScheduledStartTimestamp(plan);
-      const scheduledEnd = getPlanScheduledEndTimestamp(plan) || scheduledStart;
-      const result = Number.isFinite(scheduledStart)
-        && scheduledStart < shiftEnd
-        && scheduledEnd >= shiftStart;
-
-      debugPlanning('SCHEDULED WINDOW FILTER CHECK:', {
-        planid: plan.planid,
-        status: plan.status,
-        scheduledStart,
-        scheduledStartISO: formatTime(scheduledStart),
-        scheduledEnd,
-        scheduledEndISO: formatTime(scheduledEnd),
-        shiftStart,
-        shiftStartISO: formatTime(shiftStart),
-        shiftEnd,
-        shiftEndISO: formatTime(shiftEnd),
-        result,
-      });
-
-      return result;
+export const getPlanningPlansForWindow = async ({
+  dispatch,
+  machineName,
+  shiftStart,
+  shiftEnd,
+  inProgressPlanId = null,
+}) => {
+  if (!machineName || shiftStart == null || shiftEnd == null) {
+    debugPlanning('GET_PLANNING_PLANS_FOR_WINDOW skipped:', {
+      machineName,
+      shiftStart,
+      shiftEnd,
     });
+    return {
+      terminalPlans: [],
+      scheduledPlans: [],
+    };
+  }
 
-  debugPlanning('GET_SCHEDULED_PLANS_FOR_WINDOW OUTPUT:', filteredPlans);
+  debugPlanning('GET_PLANNING_PLANS_FOR_WINDOW START:', {
+    machineName,
+    shiftStart,
+    shiftStartISO: formatTime(shiftStart),
+    shiftEnd,
+    shiftEndISO: formatTime(shiftEnd),
+    inProgressPlanId,
+  });
 
-  return filteredPlans;
+  const records = await getPlanningRecords(
+    dispatch,
+    buildPlanningWindowQuery({
+      machineName,
+      shiftStart,
+      shiftEnd,
+      inProgressPlanId,
+    }),
+  );
+  const rawRecords = getRecordsArray(records);
+  const terminalPlans = filterTerminalPlansForWindow({
+    records: rawRecords,
+    machineName,
+    shiftStart,
+    shiftEnd,
+  });
+  const scheduledPlans = filterScheduledPlansForWindow({
+    records: rawRecords,
+    machineName,
+    shiftStart,
+    shiftEnd,
+  });
+
+  debugPlanning('GET_PLANNING_PLANS_FOR_WINDOW OUTPUT:', {
+    terminalPlans,
+    scheduledPlans,
+  });
+
+  return {
+    terminalPlans,
+    scheduledPlans,
+  };
 };
 
 export const getLatestTerminalPlan = async ({
@@ -545,7 +613,7 @@ export const getInProgressPlan = async ({
   const encodedMachineName = encodeURIComponent(machineName);
   const encodedPlanId = encodeURIComponent(planid);
 
-  const query = `?query=planid==%22${encodedPlanId}%22%26%26machinename==%22${encodedMachineName}%22%26%26status==%22inProgress%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
+  const query = `?query=planid==%22${encodedPlanId}%22%26%26machinename==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
 
   debugPlanning('GET_IN_PROGRESS_PLAN START:', {
     machineName,
