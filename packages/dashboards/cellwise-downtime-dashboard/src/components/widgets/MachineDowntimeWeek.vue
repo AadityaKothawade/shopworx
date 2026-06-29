@@ -291,8 +291,8 @@ export default {
           visibleDepartments = ['other'];
         }
         const departmentOrder = buildDowntimeDepartmentOrder(
+          actualArray,
           safeReasons,
-          visibleDepartments,
         );
 
         const chartOptions = Object.keys(machineMap).sort().map((mName) => {

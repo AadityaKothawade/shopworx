@@ -6,6 +6,10 @@ const CODE_DEPARTMENT_COLORS = [
   '#1976D2', '#388E3C', '#F57F17', '#7B1FA2', '#D32F2F',
   '#0097A7', '#C2185B', '#AFB42B', '#E64A19', '#455A64',
 ];
+const DEFAULT_SEVERITY_DEPARTMENT_COLORS = {
+  dark: ['#D32F2F', '#F57C00', '#FBC02D', '#9CCC65', '#43A047', '#81C784', '#607D8B'],
+  light: ['#B71C1C', '#EF6C00', '#F9A825', '#7CB342', '#388E3C', '#66BB6A', '#78909C'],
+};
 
 export const normalizeDepartmentCategory = (category) => (
   (category || 'other').toString().toLowerCase().trim().replace(/\s+/g, ' ')
@@ -38,6 +42,12 @@ const getDepartmentPalette = (config = {}, theme = 'light') => {
   if (!deptColors || typeof deptColors !== 'object') return [];
 
   const activeTheme = theme === 'dark' ? 'dark' : 'light';
+  const severityPalette = deptColors.severity;
+  if (severityPalette && Array.isArray(severityPalette[activeTheme])) {
+    const configuredSeverity = severityPalette[activeTheme].filter(Boolean);
+    if (configuredSeverity.length) return configuredSeverity;
+  }
+
   const activePalette = Array.isArray(deptColors[activeTheme]) ? deptColors[activeTheme] : [];
   if (activePalette.length) return activePalette.filter(Boolean);
 
@@ -49,16 +59,25 @@ const getDepartmentPalette = (config = {}, theme = 'light') => {
   return [];
 };
 
-const buildFallbackColor = (seed, theme = 'light') => {
-  const hash = Math.abs(getStableHash(seed.toString()));
-  const hue = hash % 360;
-  const saturation = theme === 'dark' ? 68 : 72;
-  const lightness = theme === 'dark' ? 58 : 46;
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+const getSeverityPalette = (config = {}, theme = 'light') => {
+  const deptColors = config && config.deptColors;
+  const activeTheme = theme === 'dark' ? 'dark' : 'light';
+
+  if (deptColors && deptColors.severity && Array.isArray(deptColors.severity[activeTheme])) {
+    const configuredSeverity = deptColors.severity[activeTheme].filter(Boolean);
+    if (configuredSeverity.length) return configuredSeverity;
+  }
+
+  return DEFAULT_SEVERITY_DEPARTMENT_COLORS[activeTheme];
 };
 
 export const getDepartmentColorByIndex = (index, config = {}, theme = 'light') => {
   const safeIndex = Number.isInteger(index) && index >= 0 ? index : 0;
+  const severityPalette = getSeverityPalette(config, theme);
+  if (severityPalette.length) {
+    return severityPalette[safeIndex % severityPalette.length];
+  }
+
   const configPalette = getDepartmentPalette(config, theme);
   if (configPalette[safeIndex]) return configPalette[safeIndex];
 
@@ -66,7 +85,7 @@ export const getDepartmentColorByIndex = (index, config = {}, theme = 'light') =
     return CODE_DEPARTMENT_COLORS[safeIndex];
   }
 
-  return buildFallbackColor(safeIndex, theme);
+  return DEFAULT_DEPARTMENT_COLOR;
 };
 
 export const getDowntimeRowValue = (row = {}) => {
@@ -160,33 +179,38 @@ export const buildDowntimeDepartmentList = ({
   });
 };
 
-export const buildDowntimeDepartmentOrder = (rows = [], extraCategories = []) => {
-  const orderMap = {};
-  const addCategory = (category) => {
-    const normalizedCategory = normalizeDepartmentCategory(category);
-    if (!normalizedCategory || normalizedCategory === '-') return;
-    if (!orderMap[normalizedCategory]) {
-      orderMap[normalizedCategory] = formatDepartmentCategory(normalizedCategory);
-    }
-  };
-
+export const buildDowntimeDepartmentOrder = (rows = [], downtimeReasons = []) => {
   const safeRows = Array.isArray(rows) ? rows : [];
+  const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+  const totals = {};
+  let otherTotal = 0;
+
   safeRows.forEach((row) => {
-    if (!row || typeof row !== 'object') return;
-    if (row.department && row.department !== '-') addCategory(row.department);
-    else if (row.category && row.category !== '-') addCategory(row.category);
+    const category = getDowntimeCategoryFromRow(row, safeReasons, 'other');
+    const value = getDowntimeRowValue(row);
+
+    if (normalizeDepartmentCategory(category) === 'other') {
+      otherTotal += Number(value) || 0;
+      return;
+    }
+
+    totals[category] = (Number(totals[category]) || 0) + (Number(value) || 0);
   });
 
-  const safeExtras = Array.isArray(extraCategories) ? extraCategories : [];
-  safeExtras.forEach((category) => addCategory(category));
+  const sortedDepartments = Object.entries(totals)
+    .map(([name, total]) => ({ name: formatDepartmentCategory(name), total: Number(total) || 0 }))
+    .sort((left, right) => {
+      if (right.total !== left.total) return right.total - left.total;
+      return normalizeDepartmentCategory(left.name)
+        .localeCompare(normalizeDepartmentCategory(right.name), undefined, { sensitivity: 'base' });
+    })
+    .map((item) => item.name);
 
-  return Object.values(orderMap).sort((left, right) => {
-    const leftValue = normalizeDepartmentCategory(left);
-    const rightValue = normalizeDepartmentCategory(right);
-    if (leftValue === 'other') return 1;
-    if (rightValue === 'other') return -1;
-    return leftValue.localeCompare(rightValue, undefined, { sensitivity: 'base' });
-  });
+  if (otherTotal > 0) {
+    sortedDepartments.push('Other');
+  }
+
+  return sortedDepartments;
 };
 
 const mergeDepartmentValue = (total, value) => {
@@ -222,7 +246,7 @@ export const getDowntimeCategoryColor = (
       return getDepartmentColorByIndex(departmentIndex, config, theme);
     }
 
-    return buildFallbackColor(normalizedCategory, theme);
+    return getDepartmentColorByIndex(getStableHash(normalizedCategory), config, theme);
   }
 
   return DEFAULT_DEPARTMENT_COLOR;

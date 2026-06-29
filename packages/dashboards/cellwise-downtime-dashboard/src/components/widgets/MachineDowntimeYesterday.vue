@@ -183,8 +183,8 @@ export default {
               return Object.values(departmentValues).some((amount) => Number(amount) > 0);
             });
             const departmentOrder = buildDowntimeDepartmentOrder(
+              actualArray,
               safeReasons,
-              visibleCategories,
             );
 
             visibleCategories.forEach((catName) => {

@@ -158,8 +158,8 @@ export default {
               6,
             );
             const departmentOrder = buildDowntimeDepartmentOrder(
+              actualArray,
               safeReasons,
-              departments.map((dept) => dept.name),
             );
             const totalDowntime = departments.reduce((sum, item) => (
               sum + (Number(item.total) || 0)

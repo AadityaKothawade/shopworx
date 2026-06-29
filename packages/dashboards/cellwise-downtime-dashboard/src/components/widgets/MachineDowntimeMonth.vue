@@ -172,8 +172,8 @@ export default {
               return Object.values(departmentValues).some((amount) => Number(amount) > 0);
             });
             const departmentOrder = buildDowntimeDepartmentOrder(
+              actualArray,
               this.downtimeReasons,
-              visibleCategories,
             );
 
             visibleCategories.forEach((catName) => {
