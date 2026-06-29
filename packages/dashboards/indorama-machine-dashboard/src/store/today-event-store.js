@@ -429,17 +429,6 @@ export default {
           scheduledPlans,
           fallbackNextPlans,
         });
-
-        const nextPlanToStore = scheduledPlans[0]
-          || fallbackNextPlans[0]
-          || dashboardState.nextplandata
-          || null;
-
-        commit(
-          'indoramaMachineDashboard/SET_NEXTPLAN_DATA',
-          nextPlanToStore,
-          { root: true },
-        );
       }
 
       const timeline = buildPlanningEventTimeline(
@@ -464,12 +453,6 @@ export default {
       });
 
       commit('SET_PLANNED_EVENT', timeline);
-
-      commit(
-        'indoramaMachineDashboard/SET_PLANNED_EVENT',
-        timeline,
-        { root: true },
-      );
 
       return true;
     },
