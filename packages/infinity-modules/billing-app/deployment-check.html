@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Check</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .check { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>Electricity Billing System - Deployment Check</h1>
+    
+    <div id="checks"></div>
+    
+    <script>
+        function addCheck(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `check ${type}`;
+            div.textContent = message;
+            document.getElementById('checks').appendChild(div);
+        }
+        
+        // Check current URL
+        const currentUrl = window.location.href;
+        addCheck(`Current URL: ${currentUrl}`, 'info');
+        
+        // Check if deployed correctly
+        if (currentUrl.includes('/dist/')) {
+            addCheck('❌ DEPLOYMENT ERROR: URL contains /dist/ - this indicates incorrect deployment structure', 'error');
+            addCheck('Fix: Copy contents of dist/ folder directly to webapps/electricity-billing/', 'error');
+        } else {
+            addCheck('✅ Deployment structure looks correct', 'success');
+        }
+        
+        // Check base path
+        const pathParts = window.location.pathname.split('/').filter(p => p);
+        if (pathParts.length > 0) {
+            addCheck(`Base path detected: /${pathParts[0]}/`, 'info');
+        }
+        
+        // Check if hash routing is working
+        if (window.location.hash) {
+            addCheck(`✅ Hash routing active: ${window.location.hash}`, 'success');
+        } else {
+            addCheck('ℹ️ No hash route detected (normal for root page)', 'info');
+        }
+        
+        // Check API URL detection
+        const currentHost = window.location.hostname;
+        const currentProtocol = window.location.protocol;
+        let expectedApiUrl;
+        
+        if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
+            expectedApiUrl = 'http://localhost:8081';
+            addCheck(`✅ Development mode detected - API URL: ${expectedApiUrl}`, 'success');
+        } else {
+            expectedApiUrl = `${currentProtocol}//${currentHost}`;
+            addCheck(`✅ Production mode detected - API URL: ${expectedApiUrl}`, 'success');
+            addCheck('✅ Apache2 proxy setup - no port needed', 'success');
+        }
+        
+        addCheck('This API URL will be used automatically without needing to rebuild the app for different servers', 'info');
+        
+        // Test navigation
+        addCheck('Test these links to verify routing:', 'info');
+        const testLinks = [
+            { name: 'Dashboard', path: '#/' },
+            { name: 'Billing Entry', path: '#/billing-entry' },
+            { name: 'DG Billing', path: '#/dg-billing-entry' },
+            { name: 'History', path: '#/billing-history' }
+        ];
+        
+        testLinks.forEach(link => {
+            const a = document.createElement('a');
+            a.href = link.path;
+            a.textContent = link.name;
+            a.style.margin = '0 10px';
+            const div = document.createElement('div');
+            div.className = 'check info';
+            div.appendChild(a);
+            document.getElementById('checks').appendChild(div);
+        });
+    </script>
+</body>
+</html>
