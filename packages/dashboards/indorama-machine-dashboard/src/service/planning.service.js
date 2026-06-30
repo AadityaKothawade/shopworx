@@ -250,18 +250,12 @@ const logTerminalPlans = ({
 };
 
 const buildPlanningWindowQuery = ({
-  machineName,
   shiftStart,
   shiftEnd,
-  inProgressPlanId = null,
 }) => {
-  const encodedMachineName = encodeURIComponent(machineName || '');
-  const encodedInProgressPlanId = encodeURIComponent(inProgressPlanId || '');
-  const completedOrAbortedPlans = `(actualstart%3C${shiftEnd}%26%26actualend%3E${shiftStart})`;
-  const inProgressPlans = encodedInProgressPlanId
-    ? `(planid==%22${encodedInProgressPlanId}%22%26%26machinename==%22${encodedMachineName}%22)`
-    : `(status==%22inProgress%22%26%26actualstart%3C${shiftEnd})`;
-  const notStartedPlans = `(status==%22notStarted%22%26%26scheduledstart%3E${shiftStart}%26%26scheduledstart%3C${shiftEnd})`;
+  const completedOrAbortedPlans = `(actualstart<${shiftEnd}%26%26actualend>${shiftStart})`;
+  const inProgressPlans = `(status=="inProgress"%26%26actualstart<${shiftEnd})`;
+  const notStartedPlans = `(status=="notStarted"%26%26scheduledstart>${shiftStart}%26%26scheduledstart<${shiftEnd})`;
 
   return `?query=${completedOrAbortedPlans}%7C%7C${inProgressPlans}%7C%7C${notStartedPlans}`;
 };
