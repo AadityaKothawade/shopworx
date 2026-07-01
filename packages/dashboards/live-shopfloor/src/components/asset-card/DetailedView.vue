@@ -1,40 +1,38 @@
 <template>
-  <v-responsive max-height="274" min-height="274" min-width="411">
-    <v-card
-      flat
-      outlined
-      class="flex"
-      height="100%"
-      rounded="lg"
-      v-if="machine"
-      dark
-      :color="`${color} darken-2`"
-    >
-      <v-card-title class="headline font-weight-medium justify-space-between pb-0">
-        <div>
-          {{ machine.machinename }}
-        </div>
-        <div>
-          {{ showOperatorName }}
-        </div>
-      </v-card-title>
+  <v-card
+    flat
+    outlined
+    class="d-flex flex-column"
+    style="height: 100%; min-height: 274px;"
+    rounded="lg"
+    v-if="machine"
+    dark
+    :color="`${color} darken-2`"
+  >
+    <v-card-title class="headline font-weight-medium justify-space-between pb-0">
+      <div>{{ machine.machinename }}</div>
+      <div>{{ showOperatorName }}</div>
+    </v-card-title>
+
+    <div class="flex-grow-1 px-4 pb-2">
+
       <v-window
         v-model="card"
         v-if="machineStat === 'NOPLAN' ? false : machine.production.length"
-        class="px-4"
       >
         <v-window-item v-for="(prod, n) in machine.production" :key="n">
           <div
-            :class="`d-inline-block text-truncate
-              pt-2 title font-weight-regular ${color}--text text--lighten-4`"
+            :class="`d-inline-block text-truncate pt-2 title
+             font-weight-regular ${color}--text text--lighten-4`"
             style="max-width: 65%"
           >
             {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
           </div>
-          <span class="float-right">
+          <span class="float-right mt-1">
             <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
-              {{ prod.produced || 0 }}</span>
-              <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
+              {{ prod.produced || 0 }}
+            </span>
+            <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
           </span>
           <v-progress-linear
             :color="`${color} lighten-2`"
@@ -42,169 +40,120 @@
           ></v-progress-linear>
         </v-window-item>
       </v-window>
-      <div class="d-inline-block" style="width:60%">
-        <div v-if="machineStat === 'UP'" class="px-4 mt-2">
-          <v-row no-gutters>
-            <v-col v-if="availabilityText" cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4`">
-                Availability
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ availabilityText }}
-              </div>
-            </v-col>
-            <v-col v-if="showWeightPerHour && (!availabilityText || !performanceText)"
-              cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4`">
-                Weight KG/Hr
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showWeightPerHour }}
-              </div>
-            </v-col>
-            <v-col v-if="performanceText" cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4`">
-                Performance
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ performanceText }}
-              </div>
-            </v-col>
-            <v-col v-if="showAcceptedWeightInKgs && (qualityText || showPlannedQuantity) &&
-              (!availabilityText || !performanceText)"
-              cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Accepted Weight (in Kgs)
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showAcceptedWeightInKgs }}
-              </div>
-            </v-col>
-          </v-row>
-          <v-row no-gutters>
-            <v-col v-if="qualityText" cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Quality
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ qualityText }}
-              </div>
-            </v-col>
-            <v-col v-if="showPlannedQuantity" cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Planned Quantity
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showPlannedQuantity }}
-              </div>
-            </v-col>
-            <v-col v-if="showWeightPerHour && (!qualityText || !showPlannedQuantity) &&
-              (availabilityText && performanceText)"
-              cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Weight KG/Hr
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showWeightPerHour }}
-              </div>
-            </v-col>
-            <v-col v-if="showWeightInKgs && (!qualityText || !showPlannedQuantity) &&
-              (availabilityText || performanceText)"
-              cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Weight (in Kgs)
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showWeightInKgs }}
-              </div>
-            </v-col>
-            <v-col v-if="showAcceptedWeightInKgs && (!qualityText || !showPlannedQuantity) &&
-              (availabilityText && performanceText)"
-              cols="6" class="py-0">
-              <div :class="`${color}--text text--lighten-4 mt-1`">
-                Accepted Weight (in Kgs)
-              </div>
-              <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-                {{ showAcceptedWeightInKgs }}
-              </div>
-            </v-col>
-          </v-row>
-        </div>
-        <div v-if="machineStat === 'DOWN'" class="px-4 mt-2">
-          <div :class="`${color}--text text--lighten-4 mt-2`">
-            Down since
-          </div>
-          <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-            {{ getStrictDistance(machine.downsince) }}
-          </div>
-          <div :class="`${color}--text text--lighten-4 mt-2`">
-            Down reason
-          </div>
-          <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`">
-            {{ machine.downreason || '-' }}
-          </div>
-        </div>
-        <div v-if="machineStat === 'NOPLAN'" class="px-4 mt-2">
-          <div :class="`${color}--text text--lighten-4 display-1`">
-            No plan
-          </div>
-          <div :class="`${color}--text text--lighten-4 display-1`">
-            available
+
+      <div class="d-flex justify-space-between align-center mt-2">
+
+        <div style="width: 60%;">
+          <div v-if="machineStat === 'UP'">
+            <v-row no-gutters>
+              <v-col v-if="availabilityText" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4`">Availability</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ availabilityText }}</div>
+              </v-col>
+              <v-col v-if="showWeightPerHour && (!availabilityText || !performanceText)"
+               cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4`">Weight KG/Hr</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showWeightPerHour }}</div>
+              </v-col>
+              <v-col v-if="performanceText" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4`">Performance</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ performanceText }}</div>
+              </v-col>
+              <v-col v-if="showAcceptedWeightInKgs && (qualityText || showPlannedQuantity)
+               && (!availabilityText || !performanceText)" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Accepted Weight (in Kgs)</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showAcceptedWeightInKgs }}</div>
+              </v-col>
+            </v-row>
+            <v-row no-gutters>
+              <v-col v-if="qualityText" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Quality</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ qualityText }}</div>
+              </v-col>
+              <v-col v-if="showPlannedQuantity" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Planned Quantity</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showPlannedQuantity }}</div>
+              </v-col>
+              <v-col v-if="showWeightPerHour && (!qualityText || !showPlannedQuantity)
+               && (availabilityText && performanceText)" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Weight KG/Hr</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showWeightPerHour }}</div>
+              </v-col>
+              <v-col v-if="showWeightInKgs && (!qualityText || !showPlannedQuantity)
+               && (availabilityText || performanceText)" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Weight (in Kgs)</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showWeightInKgs }}</div>
+              </v-col>
+              <v-col v-if="showAcceptedWeightInKgs && (!qualityText || !showPlannedQuantity)
+               && (availabilityText && performanceText)" cols="6" class="py-0">
+                <div :class="`${color}--text text--lighten-4 mt-1`">Accepted Weight (in Kgs)</div>
+                <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+                ">{{ showAcceptedWeightInKgs }}</div>
+              </v-col>
+            </v-row>
           </div>
 
-          <div v-if="missedProduction" class="mt-3">
-            <v-chip
-            v-if="missedProduction"
-            color="#FFB300"
-            text-color="black"
-            class="font-weight-bold mb-2 blink-chip"
-            :title="getMissedTooltip(missedProduction)"
+          <div v-if="machineStat === 'DOWN'">
+            <div :class="`${color}--text text--lighten-4`">Down since</div>
+            <div :class="`display-1 font-weight-medium ${color}--text text--lighten-4`
+            ">{{ getStrictDistance(machine.downsince) }}</div>
+            <div :class="`${color}--text text--lighten-4 mt-1`">Down reason</div>
+            <div :class="`title font-weight-medium ${color}--text text--lighten-4`
+            ">{{ machine.downreason || '-' }}</div>
+          </div>
+
+          <div v-if="machineStat === 'NOPLAN'">
+            <div :class="`${color}--text text--lighten-4 display-1`">No plan</div>
+            <div :class="`${color}--text text--lighten-4 display-1`">available</div>
+            <div v-if="missedProduction" class="mt-3">
+              <v-chip v-if="missedProduction" color="#FFB300"
+               text-color="black" class="font-weight-bold mb-2 blink-chip"
+                :title="getMissedTooltip(missedProduction)">
+                <v-icon left color="black">mdi-alert-circle-outline</v-icon>
+                {{ missedProduction.count }} Missed Production
+              </v-chip>
+              <div v-if="missedProduction.startTime"
+               :class="`${color}--text text--lighten-4`" style="font-size: 0.85rem;">
+                Started: {{ getDistance(missedProduction.startTime) }}
+              </div>
+              <div v-if="missedProduction.endTime"
+               :class="`${color}--text text--lighten-4`" style="font-size: 0.85rem;">
+                Last recorded: {{ getDistance(missedProduction.endTime) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <v-progress-circular
+            size="135"
+            :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
+            rotate="-90"
+            width="12"
+            :color="`${color} lighten-4`"
           >
-            <v-icon left color="black">mdi-alert-circle-outline</v-icon>
-            {{ missedProduction.count }} Missed Production
-          </v-chip>
-            <div
-              v-if="missedProduction.startTime"
-              :class="`${color}--text text--lighten-4`"
-              style="font-size: 0.85rem;"
-            >
-              Started: {{ getDistance(missedProduction.startTime) }}
-            </div>
-            <div
-              v-if="missedProduction.endTime"
-              :class="`${color}--text text--lighten-4`"
-              style="font-size: 0.85rem;"
-            >
-              Last recorded: {{ getDistance(missedProduction.endTime) }}
-            </div>
-          </div>
+            <span class="display-1
+             font-weight-medium">{{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}</span>
+          </v-progress-circular>
+        </div>
+      </div>
+    </div>
 
-        </div>
-      </div>
-      <div class="float-right">
-        <v-progress-circular
-          size="155"
-          :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
-          rotate="-90"
-          width="12"
-          class="mt-2 mr-4"
-          :color="`${color} lighten-4`"
-        >
-          <span class="display-1 font-weight-medium">{{ machineStat === 'NOPLAN' ? '0.00%'
-            : oeeText }}</span>
-        </v-progress-circular>
-      </div>
-      <v-card-actions style="position: absolute; bottom: 0;">
-        <div>
-          <v-icon class="power-icon" color="white"
-              :style="{ backgroundColor: 'grey', marginLeft:'4px' }">
-            {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
-          </v-icon>
-        </div>
-        &nbsp;&nbsp;Last update {{ lastUpdate }}
-      </v-card-actions>
-    </v-card>
-  </v-responsive>
+    <v-card-actions class="mt-auto px-4 pb-2 pt-0" style="width: 100%;">
+  <v-icon class="power-icon" color="white" :style="{ backgroundColor: 'grey', marginRight:'8px' }">
+    {{ eaIndication ? 'mdi-checkbox-marked-circle' : 'mdi-close-circle' }}
+  </v-icon>
+  <span class="last-update-text">Last update {{ lastUpdate }}</span>
+  </v-card-actions>
+  </v-card>
 </template>
 
 <script>
@@ -532,11 +481,20 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+  .last-update-text {
+  font-size: 0.85rem !important; /* Forces readable size */
+  white-space: nowrap;          /* Prevents the text from wrapping and getting cut off */
+  overflow: hidden;
+  text-overflow: ellipsis;      /* Adds "..." if it's truly too long */
+  opacity: 0.9;
+}
  .power-icon {
-    font-size: 30px;
-    border-radius: 20px 20px 20px 20px;
-    animation: glowing 2000ms infinite;
-  }
+  font-size: 24px;       /* Slightly smaller to prevent clipping */
+  border-radius: 50%;
+  flex-shrink: 0;        /* IMPORTANT: Prevents the icon from being squashed */
+  margin-right: 8px;     /* Ensure consistent spacing */
+  animation: glowing 2000ms infinite;
+}
   @keyframes glowing {
     0% {
       opacity: 0.2;
@@ -558,5 +516,5 @@ export default {
      0% { opacity: 1; }
      50% { opacity: 0.1; } /* Drops the opacity to make it flash */
      100% { opacity: 1; }
-   }
+    }
 </style>

@@ -29,13 +29,34 @@
             :key="screen"
             style="height: 100%"
           >
-            <v-row>
-              <v-col
-                :cols="12 / screenData.cols"
-                :key="n"
+            <div
+              v-if="isPreviewLayout"
+              class="shopfloor-preview-grid"
+              :style="previewGridStyle(screenData)"
+            >
+              <div
                 v-for="(machine, n) in screenData.machines"
+                :key="n"
+                class="shopfloor-preview-grid__item"
+                :style="previewCardStyle"
               >
-                <detailed-view
+                <div
+                  class="shopfloor-preview-grid__scale"
+                  :style="previewScaleStyle"
+                >
+                  <detailed-view
+                    :machine="machine"
+                    :devices="devices"
+                    :machineStatus="machineStatus"
+                  />
+                </div>
+              </div>
+            </div>
+            <v-row v-else>
+              <v-col :style="{ flex: `0 0 ${100 / screenData.cols}%`,
+                 maxWidth: `${100 / screenData.cols}%` }"
+                  :key="n" v-for="(machine, n) in screenData.machines">
+                  <detailed-view
                   :machine="machine"
                   :devices="devices"
                   :machineStatus="machineStatus"
@@ -157,10 +178,18 @@ export default {
       interval: null,
       cHeight: window.innerHeight,
       cWidth: window.innerWidth,
+      displayScale: window.devicePixelRatio || 1,
+      previewCardWidth: 510,
+      previewScale: 1,
     };
   },
   mounted() {
     this.onResize();
+    window.addEventListener('orientationchange', this.onResize);
+    document.addEventListener('fullscreenchange', this.onResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onResize);
+    }
   },
   computed: {
     ...mapGetters('shopfloor', ['screens', 'filteredMachines']),
@@ -190,22 +219,139 @@ export default {
     showFooter() {
       return this.footer?.display;
     },
+    isPreviewLayout() {
+      return this.isTV || this.isFullscreen;
+    },
+    previewBaseWidth() {
+      return 510;
+    },
+    previewBaseHeight() {
+      return 274;
+    },
+    previewGap() {
+      return 12;
+    },
+    previewPaddingX() {
+      return 24;
+    },
+    previewPaddingY() {
+      return 12;
+    },
+    previewBottomClearance() {
+      return 48;
+    },
+    previewMinimumScale() {
+      return 0.68;
+    },
+    previewCardStyle() {
+      return {
+        position: 'relative',
+        width: `${this.previewCardWidth}px`,
+        height: `${this.previewBaseHeight * this.previewScale}px`,
+        overflow: 'hidden',
+      };
+    },
+    previewScaleStyle() {
+      const scaledWidth = this.previewCardWidth / this.previewScale;
+      return {
+        position: 'absolute',
+        top: '0',
+        left: '0',
+        width: `${scaledWidth}px`,
+        height: `${this.previewBaseHeight}px`,
+        transform: `scale(${this.previewScale})`,
+        transformOrigin: 'top left',
+      };
+    },
   },
   methods: {
     ...mapMutations('shopfloor', ['setRows', 'setCols']),
     onResize() {
-      if (this.isTV || this.isFullscreen) {
-        this.cHeight = window.innerHeight - 168;
+      const viewport = this.getViewportMetrics();
+      this.displayScale = viewport.scale;
+
+      if (this.isPreviewLayout) {
+        this.cHeight = viewport.height - 168;
       } else if (this.$vuetify.breakpoint.xsOnly) {
-        this.cHeight = window.innerHeight - 158;
+        this.cHeight = viewport.height - 158;
       } else {
-        this.cHeight = window.innerHeight - 168 - 36;
+        this.cHeight = viewport.height - 168 - 36;
       }
-      this.cWidth = window.innerWidth;
-      const rows = Math.floor(this.cHeight / (274 + 14));
-      this.setRows(rows);
-      const cols = Math.floor(this.cWidth / (510 + 14));
-      this.setCols(cols);
+      this.cWidth = viewport.width;
+
+      let rows = Math.floor(this.cHeight / (274 + 14));
+      let cols = Math.floor(this.cWidth / (510 + 14));
+
+      if (this.isPreviewLayout) {
+        const previewMetrics = this.getPreviewMetrics();
+        rows = previewMetrics.rows;
+        cols = previewMetrics.cols;
+        this.previewCardWidth = previewMetrics.cardWidth;
+        this.previewScale = previewMetrics.scale;
+      } else {
+        this.previewCardWidth = this.previewBaseWidth;
+        this.previewScale = 1;
+      }
+
+      this.setRows(rows > 0 ? rows : 1);
+      this.setCols(cols > 0 ? cols : 1);
+
+      if (this.window >= this.totalScreens) {
+        this.window = 0;
+      }
+    },
+    getViewportMetrics() {
+      const viewport = window.visualViewport;
+      return {
+        width: viewport && viewport.width ? viewport.width : window.innerWidth,
+        height: viewport && viewport.height ? viewport.height : window.innerHeight,
+        scale: window.devicePixelRatio || 1,
+      };
+    },
+    getPreviewMetrics() {
+      const availableWidth = Math.max(this.cWidth - this.previewPaddingX, 0);
+      const availableHeight = Math.max(this.cHeight - this.previewPaddingY, 0);
+      const scaleHeight = Math.max(availableHeight - this.previewBottomClearance, 0);
+      const readableWidth = this.previewBaseWidth * this.previewMinimumScale;
+      const readableHeight = this.previewBaseHeight * this.previewMinimumScale;
+      const cols = Math.max(
+        Math.floor((availableWidth + this.previewGap) / (readableWidth + this.previewGap)),
+        1,
+      );
+      const rows = Math.max(
+        Math.floor((availableHeight + this.previewGap) / (readableHeight + this.previewGap)),
+        1,
+      );
+      const cellWidth = (availableWidth - (this.previewGap * (cols - 1))) / cols;
+      const cellHeight = (scaleHeight - (this.previewGap * (rows - 1))) / rows;
+      const scale = Math.min(
+        cellHeight / this.previewBaseHeight,
+        1,
+      );
+
+      return {
+        rows,
+        cols,
+        cardWidth: cellWidth,
+        scale,
+      };
+    },
+    previewGridStyle(screenData) {
+      const cols = screenData && screenData.cols ? screenData.cols : 1;
+      const rows = screenData && screenData.rows ? screenData.rows : 1;
+      const cardHeight = this.previewBaseHeight * this.previewScale;
+      return {
+        display: 'grid',
+        gridTemplateColumns: `repeat(${cols}, ${this.previewCardWidth}px)`,
+        gridTemplateRows: `repeat(${rows}, ${cardHeight}px)`,
+        gap: `${this.previewGap}px`,
+        padding: '6px 12px',
+        height: '100%',
+        width: '100%',
+        boxSizing: 'border-box',
+        alignContent: 'start',
+        justifyContent: 'center',
+      };
     },
     next() {
       if (this.window + 1 === this.totalScreens) {
@@ -240,9 +386,25 @@ export default {
     currentTime(val) {
       this.now = formatDate(val, 'HH:mm');
     },
+    isPreviewLayout() {
+      this.$nextTick(() => {
+        this.onResize();
+      });
+    },
   },
   beforeDestroy() {
     clearInterval(this.interval);
+    window.removeEventListener('orientationchange', this.onResize);
+    document.removeEventListener('fullscreenchange', this.onResize);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this.onResize);
+    }
   },
 };
 </script>
+
+<style scoped lang="scss">
+.shopfloor-preview-grid__item {
+  min-width: 0;
+}
+</style>
