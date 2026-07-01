@@ -52,17 +52,27 @@
                 </div>
               </div>
             </div>
-            <v-row v-else>
-              <v-col :style="{ flex: `0 0 ${100 / screenData.cols}%`,
-                 maxWidth: `${100 / screenData.cols}%` }"
-                  :key="n" v-for="(machine, n) in screenData.machines">
-                  <detailed-view
+            <div v-else :style="{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${screenData.cols}, minmax(0, 1fr))`,
+              gridAutoRows: '274px',
+              gap: '12px',
+              padding: '4px',
+              boxSizing: 'border-box',
+              alignContent: 'start'
+            }">
+              <div
+                v-for="(machine, n) in screenData.machines"
+                :key="n"
+                style="min-width: 0; min-height: 0; height: 100%;"
+              >
+                <detailed-view
                   :machine="machine"
                   :devices="devices"
                   :machineStatus="machineStatus"
                 />
-              </v-col>
-            </v-row>
+              </div>
+            </div>
           </v-window-item>
         </v-window>
         <perfect-scrollbar v-else>
@@ -293,8 +303,8 @@ export default {
         this.previewScale = 1;
       }
 
-      this.setRows(rows > 0 ? rows : 1);
-      this.setCols(cols > 0 ? cols : 1);
+      this.setRows(rows);
+      this.setCols(cols);
 
       if (this.window >= this.totalScreens) {
         this.window = 0;
