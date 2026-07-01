@@ -180,37 +180,32 @@ export const buildDowntimeDepartmentList = ({
 };
 
 export const buildDowntimeDepartmentOrder = (rows = [], downtimeReasons = []) => {
-  const safeRows = Array.isArray(rows) ? rows : [];
   const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
-  const totals = {};
-  let otherTotal = 0;
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const orderMap = {};
 
-  safeRows.forEach((row) => {
-    const category = getDowntimeCategoryFromRow(row, safeReasons, 'other');
-    const value = getDowntimeRowValue(row);
+  const addCategory = (category) => {
+    const normalizedCategory = normalizeDepartmentCategory(category);
+    if (!normalizedCategory || normalizedCategory === '-' || normalizedCategory === 'other') return;
 
-    if (normalizeDepartmentCategory(category) === 'other') {
-      otherTotal += Number(value) || 0;
-      return;
+    if (!orderMap[normalizedCategory]) {
+      orderMap[normalizedCategory] = formatDepartmentCategory(normalizedCategory);
     }
+  };
 
-    totals[category] = (Number(totals[category]) || 0) + (Number(value) || 0);
+  safeReasons.forEach((reason) => {
+    if (reason.department && reason.department !== '-') addCategory(reason.department);
+    else if (reason.category && reason.category !== '-') addCategory(reason.category);
   });
 
-  const sortedDepartments = Object.entries(totals)
-    .map(([name, total]) => ({ name: formatDepartmentCategory(name), total: Number(total) || 0 }))
-    .sort((left, right) => {
-      if (right.total !== left.total) return right.total - left.total;
-      return normalizeDepartmentCategory(left.name)
-        .localeCompare(normalizeDepartmentCategory(right.name), undefined, { sensitivity: 'base' });
-    })
-    .map((item) => item.name);
+  safeRows.forEach((row) => {
+    addCategory(getDowntimeCategoryFromRow(row, safeReasons, 'other'));
+  });
 
-  if (otherTotal > 0) {
-    sortedDepartments.push('Other');
-  }
+  const orderedDepartments = Object.values(orderMap);
+  orderedDepartments.push('Other');
 
-  return sortedDepartments;
+  return orderedDepartments;
 };
 
 const mergeDepartmentValue = (total, value) => {

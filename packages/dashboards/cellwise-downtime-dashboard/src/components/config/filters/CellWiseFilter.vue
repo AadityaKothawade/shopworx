@@ -23,11 +23,14 @@ export default {
   name: 'CellWiseFilter',
   data() {
     return {
-      cell: this.$route.query.selectedcell || '',
+      cell: this.$route.query.selectedcell || this.$route.query.cellname || '',
     };
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', ['machines']),
+    routeCell() {
+      return this.$route.query.selectedcell || this.$route.query.cellname || '';
+    },
 
     cells() {
       if (!this.machines || !Array.isArray(this.machines) || this.machines.length === 0) {
@@ -46,45 +49,62 @@ export default {
   },
   methods: {
     ...mapMutations('cellwiseDowntimeDashboard', ['setSelectedCell']),
+    syncCellSelection(value) {
+      const query = { ...this.$route.query };
+
+      if (value) {
+        query.selectedcell = value;
+      } else {
+        delete query.selectedcell;
+      }
+
+      this.setSelectedCell(value);
+
+      if (this.$route.query.selectedcell !== value) {
+        this.$router.push({ query }).catch(() => {});
+      }
+    },
   },
   watch: {
     cells: {
       immediate: true,
       handler(newCells) {
         if (newCells && newCells.length > 0) {
+          const { routeCell } = this;
           const storedCell = localStorage.getItem(STORAGE_KEY);
-          if (storedCell && newCells.includes(storedCell)) {
-            if (this.cell !== storedCell) {
-              this.cell = storedCell;
-            }
+          let preferredCell = newCells[0];
+
+          if (routeCell && newCells.includes(routeCell)) {
+            preferredCell = routeCell;
+          } else if (storedCell && newCells.includes(storedCell)) {
+            preferredCell = storedCell;
+          }
+
+          if (this.cell !== preferredCell) {
+            this.cell = preferredCell;
+          }
+
+          if (preferredCell) {
+            localStorage.setItem(STORAGE_KEY, preferredCell);
           } else {
-            const [firstCell] = newCells;
-            if (this.cell !== firstCell[0]) {
-              this.cell = firstCell;
-            }
-            localStorage.setItem(STORAGE_KEY, firstCell[0]);
+            localStorage.removeItem(STORAGE_KEY);
           }
         }
       },
     },
+    routeCell(newCell) {
+      if (newCell !== this.cell) {
+        this.cell = newCell;
+      }
+    },
     cell(val) {
       if (val) {
         localStorage.setItem(STORAGE_KEY, val);
-      }
-
-      const query = { ...this.$route.query };
-
-      if (val) {
-        query.selectedcell = val;
       } else {
-        delete query.selectedcell;
+        localStorage.removeItem(STORAGE_KEY);
       }
 
-      this.setSelectedCell(val);
-
-      if (this.$route.query.selectedcell !== val) {
-        this.$router.push({ query }).catch(() => {});
-      }
+      this.syncCellSelection(val);
     },
   },
 };
