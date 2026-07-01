@@ -1,8 +1,7 @@
-/* eslint-disable import/prefer-default-export, no-restricted-syntax, no-continue, max-len */
-
 import {
   MYANMAR_BASE_CODES,
   MYANMAR_PERCENTAGE_CODES,
+  getDefaultPercentageDependencies,
 } from './chargeMaster';
 
 function calculateBillingDays(billingPeriod = {}) {
@@ -36,14 +35,17 @@ function isBaseChargeCategory(category = {}) {
 
 function getPercentageAppliesTo(category = {}) {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
+
   if (Array.isArray(appliesTo)) {
-    return appliesTo;
+    return appliesTo.filter(Boolean);
   }
 
   if (typeof appliesTo === 'string') {
     try {
       const parsed = JSON.parse(appliesTo);
-      return Array.isArray(parsed) ? parsed : [];
+      if (Array.isArray(parsed)) {
+        return parsed.filter(Boolean);
+      }
     } catch (error) {
       return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
     }
@@ -89,15 +91,23 @@ function calculateMyanmarBaseAmount({
 }
 
 function getPercentageBaseAmount(category = {}, calculatedCharges = {}, subtotal = 0) {
+  const categoryCode = getCategoryCode(category);
   const appliesTo = getPercentageAppliesTo(category);
-  if (!appliesTo.length) {
+  const dependencies = appliesTo.length
+    ? appliesTo
+    : getDefaultPercentageDependencies(categoryCode);
+
+  if (!dependencies.length) {
     return subtotal;
   }
 
-  return appliesTo.reduce((sum, baseCategory) => sum + (parseFloat(calculatedCharges[baseCategory]) || 0), 0);
+  return dependencies.reduce(
+    (sum, baseCategory) => sum + (parseFloat(calculatedCharges[baseCategory]) || 0),
+    0,
+  );
 }
 
-export function calculateMyanmarBill({
+function calculateMyanmarBill({
   consumptionData = {},
   kvaDemand = 0,
   categories = [],
@@ -105,19 +115,16 @@ export function calculateMyanmarBill({
   ratesUsed = [],
   totalConsumption = 0,
 } = {}) {
-  const calculatedCharges = {};
-  let subtotal = 0;
-
-  const sortedCategories = [...categories].sort(
-    (a, b) => (parseInt(a.calculation_order, 10) || 0) - (parseInt(b.calculation_order, 10) || 0),
-  );
-
-  for (const category of sortedCategories) {
+  const baseResult = categories.reduce((result, category) => {
     const categoryCode = getCategoryCode(category);
-    if (!isBaseChargeCategory(category) || !isMyanmarBaseCharge(categoryCode)) continue;
+    if (!isBaseChargeCategory(category) || !isMyanmarBaseCharge(categoryCode)) {
+      return result;
+    }
 
     const rate = rates[categoryCode];
-    if (!rate) continue;
+    if (!rate) {
+      return result;
+    }
 
     const amount = calculateMyanmarBaseAmount({
       categoryCode,
@@ -127,29 +134,56 @@ export function calculateMyanmarBill({
       billingPeriod: consumptionData.billingPeriod,
     });
 
-    calculatedCharges[categoryCode] = Number.isFinite(amount) ? amount : 0;
-    subtotal += calculatedCharges[categoryCode];
-  }
+    const chargeAmount = Number.isFinite(amount) ? amount : 0;
 
-  for (const category of sortedCategories) {
+    return {
+      calculatedCharges: {
+        ...result.calculatedCharges,
+        [categoryCode]: chargeAmount,
+      },
+      subtotal: result.subtotal + chargeAmount,
+    };
+  }, {
+    calculatedCharges: {},
+    subtotal: 0,
+  });
+
+  const calculatedCharges = categories.reduce((charges, category) => {
     const categoryCode = getCategoryCode(category);
-    if (isBaseChargeCategory(category) || !isMyanmarPercentageCharge(categoryCode)) continue;
+    if (isBaseChargeCategory(category) || !isMyanmarPercentageCharge(categoryCode)) {
+      return charges;
+    }
 
     const rate = rates[categoryCode];
-    if (!rate) continue;
+    if (!rate) {
+      return charges;
+    }
 
-    const percentageBaseAmount = getPercentageBaseAmount(category, calculatedCharges, subtotal);
+    const percentageBaseAmount = getPercentageBaseAmount(
+      category,
+      charges,
+      baseResult.subtotal,
+    );
     const amount = (percentageBaseAmount * getRateValue(rate)) / 100;
 
-    calculatedCharges[categoryCode] = Number.isFinite(amount) ? amount : 0;
-  }
+    return {
+      ...charges,
+      [categoryCode]: Number.isFinite(amount) ? amount : 0,
+    };
+  }, baseResult.calculatedCharges);
 
-  calculatedCharges.totalCalculated = Object.values(calculatedCharges).reduce((sum, amount) => sum + (parseFloat(amount) || 0), 0);
+  calculatedCharges.totalCalculated = Object.values(calculatedCharges).reduce(
+    (sum, amount) => sum + (parseFloat(amount) || 0),
+    0,
+  );
 
   return {
     calculatedCharges,
     ratesUsed,
-    subtotal,
+    subtotal: baseResult.subtotal,
     calculationMode: 'MYANMAR',
   };
 }
+
+export { calculateMyanmarBill };
+export default calculateMyanmarBill;

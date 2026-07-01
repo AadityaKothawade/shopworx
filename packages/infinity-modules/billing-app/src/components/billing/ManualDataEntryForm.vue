@@ -1,4 +1,3 @@
-<!-- eslint-disable max-len -->
 <template>
   <v-card>
     <v-card-title>
@@ -329,7 +328,6 @@
 </template>
 
 <script>
-/* eslint-disable max-len, no-restricted-globals, no-restricted-syntax, no-await-in-loop, no-nested-ternary */
 import { VALIDATION_RULES, INPUT_CONFIG } from '../../config/validationConfig';
 import { RateMasterService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
@@ -707,7 +705,7 @@ export default {
       };
     },
 
-    async loadThailandDemandRates(forceRefresh = false) {
+    async loadThailandDemandRates() {
       if (!this.isThailandMode || !this.billingPeriod || !RateMasterService?.getEffectiveRate) {
         return;
       }
@@ -723,28 +721,28 @@ export default {
         this.billingMode,
       ].join('|');
 
-      if (
-        !forceRefresh
-        && (this.thailandDemandRatesLoadKey === loadKey
-          || this.thailandDemandRatesLoadingKey === loadKey)
-      ) {
+      if (this.thailandDemandRatesLoadKey === loadKey || this.thailandDemandRatesLoadingKey === loadKey) {
         return;
       }
 
       this.thailandDemandRatesLoadingKey = loadKey;
+      const rateCategories = {
+        onPeak: ['THAILAND_ON_PEAK_DEMAND_CHARGE', 'ON_PEAK_DEMAND_CHARGE'],
+        offPeak: ['THAILAND_OFF_PEAK_DEMAND_CHARGE', 'OFF_PEAK_DEMAND_CHARGE'],
+        sunday: ['THAILAND_SUNDAY_DEMAND_CHARGE', 'SUNDAY_DEMAND_CHARGE'],
+      };
 
       try {
         const ratePairs = await Promise.all(
-          this.thailandDemandLines.map(async (line) => {
-            const rateMaster = await RateMasterService.getEffectiveRate(
-              line.categoryCode,
-              billingDate,
-            );
-            if (rateMaster && rateMaster.rate !== undefined && rateMaster.rate !== null) {
-              return [line.key, parseFloat(rateMaster.rate) || 0];
+          Object.entries(rateCategories).map(async ([key, categoryCodes]) => {
+            for (const categoryCode of categoryCodes) {
+              const rateMaster = await RateMasterService.getEffectiveRate(categoryCode, billingDate);
+              if (rateMaster && rateMaster.rate !== undefined && rateMaster.rate !== null) {
+                return [key, parseFloat(rateMaster.rate) || 0];
+              }
             }
 
-            return [line.key, 0];
+            return [key, 0];
           }),
         );
 
@@ -776,36 +774,6 @@ export default {
       } catch (error) {
         console.error('❌ Error loading Thailand demand rates:', error);
       }
-    },
-
-    syncThailandMasterFields() {
-      const currentUnits = this.formData.thailandUnits || {};
-      const currentDemand = this.formData.thailandDemand || {};
-
-      this.formData.thailandUnits = Object.fromEntries(
-        this.thailandUnitLines.map((line) => [
-          line.key,
-          {
-            initialReading: 0,
-            finalReading: 0,
-            difference: 0,
-            units: 0,
-            rate: line.rate || 0,
-            ...(currentUnits[line.key] || {}),
-          },
-        ]),
-      );
-
-      this.formData.thailandDemand = Object.fromEntries(
-        this.thailandDemandLines.map((line) => [
-          line.key,
-          {
-            kw: 0,
-            rate: line.rate || 0,
-            ...(currentDemand[line.key] || {}),
-          },
-        ]),
-      );
     },
 
     getThailandLineUnits(key, line = {}) {

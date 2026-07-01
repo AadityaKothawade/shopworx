@@ -577,7 +577,7 @@ export default {
         is_base_charge: category.is_base_charge,
         calculation_order: category.calculation_order,
         is_active: category.is_active,
-        percentage_applies_to: category.percentage_applies_to || [],
+        percentage_applies_to: this.normalizePercentageAppliesTo(category.percentage_applies_to),
         _id: category._id,
       };
 
@@ -624,7 +624,10 @@ export default {
           console.log('🔧 Updating category with _id:', this.categoryForm._id);
           console.log('🔧 Update data:', this.categoryForm);
 
-          await CostCategoriesService.updateCategory(this.categoryForm._id, this.categoryForm);
+          await CostCategoriesService.updateCategory(
+            this.categoryForm._id,
+            this.getCategoryPayload(),
+          );
           this.$store.dispatch('showSnackbar', {
             message: 'Cost category updated successfully',
             color: 'success',
@@ -632,7 +635,7 @@ export default {
         } else {
           console.log('🔧 Creating new category:', this.categoryForm);
 
-          await CostCategoriesService.createCategory(this.categoryForm);
+          await CostCategoriesService.createCategory(this.getCategoryPayload());
           this.$store.dispatch('showSnackbar', {
             message: 'Cost category created successfully',
             color: 'success',
@@ -679,6 +682,32 @@ export default {
       if (this.categoryForm.is_base_charge) {
         this.categoryForm.percentage_applies_to = [];
       }
+    },
+
+    normalizePercentageAppliesTo(value) {
+      if (Array.isArray(value)) {
+        return value.filter(Boolean);
+      }
+
+      if (typeof value === 'string') {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+        } catch (error) {
+          return value.split(',').map((item) => item.trim()).filter(Boolean);
+        }
+      }
+
+      return [];
+    },
+
+    getCategoryPayload() {
+      return {
+        ...this.categoryForm,
+        percentage_applies_to: this.categoryForm.is_base_charge
+          ? []
+          : this.normalizePercentageAppliesTo(this.categoryForm.percentage_applies_to),
+      };
     },
 
     removeAppliesTo(categoryCode) {

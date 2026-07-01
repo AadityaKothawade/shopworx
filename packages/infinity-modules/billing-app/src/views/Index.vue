@@ -20,10 +20,11 @@
     </portal>
     <v-navigation-drawer
       v-model="model"
-      app
+      fixed
       right
       clipped
       width="290"
+      style="top: 64px; height: calc(100% - 64px);"
     >
       <div class="pt-4 px-2">
         <v-list nav dense>
@@ -52,7 +53,12 @@
       />
     </v-overlay>
     <v-fade-transition mode="out-in">
-      <router-view />
+      <div
+        class="billing-app-content"
+        :style="model ? 'margin-right: 290px;' : ''"
+      >
+        <router-view />
+      </div>
     </v-fade-transition>
   </div>
 </template>
@@ -121,3 +127,18 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.billing-app-content {
+  padding: 16px 20px 24px;
+  min-height: 100%;
+  transition: margin-right 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 600px) {
+  .billing-app-content {
+    padding: 12px;
+    margin-right: 0 !important;
+  }
+}
+</style>

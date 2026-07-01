@@ -122,20 +122,6 @@ const getPercentageAppliesTo = (category = {}) => {
   return [];
 };
 
-const normalizeCostCategory = (category = {}) => ({
-  ...category,
-  percentage_applies_to: getPercentageAppliesTo(category),
-});
-
-const normalizeCostCategories = (categories = []) => (
-  Array.isArray(categories) ? categories.map(normalizeCostCategory) : []
-);
-
-const serializeCostCategory = (categoryData = {}) => ({
-  ...categoryData,
-  percentage_applies_to: JSON.stringify(getPercentageAppliesTo(categoryData)),
-});
-
 const getSessionHeaders = () => {
   const sessionId = SessionService.getSession();
   return sessionId ? { sessionId } : {};
@@ -420,7 +406,7 @@ export class CostCategoriesService {
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const categories = response.results || response.data || response;
 
-      return normalizeCostCategories(categories);
+      return categories;
     } catch (error) {
       console.error('Error fetching cost categories:', error);
       throw error;
@@ -439,8 +425,7 @@ export class CostCategoriesService {
       const categories = response.results || response.data || response;
 
       // Sort by calculation_order
-      return normalizeCostCategories(categories)
-        .sort((a, b) => a.calculation_order - b.calculation_order);
+      return categories.sort((a, b) => a.calculation_order - b.calculation_order);
     } catch (error) {
       console.error('Error fetching active cost categories:', error);
       throw error;
@@ -455,7 +440,7 @@ export class CostCategoriesService {
   static async createCategory(categoryData) {
     try {
       const data = {
-        ...serializeCostCategory(categoryData),
+        ...categoryData,
         created_at: DateUtils.now(),
         updated_at: DateUtils.now(),
       };
@@ -478,7 +463,7 @@ export class CostCategoriesService {
   static async updateCategory(id, updateData) {
     try {
       const data = {
-        ...serializeCostCategory(updateData),
+        ...updateData,
         updated_at: DateUtils.now(),
       };
 
@@ -512,7 +497,7 @@ export class CostCategoriesService {
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const category = response.results || response.data || response;
 
-      return category ? normalizeCostCategory(category) : null;
+      return category || null;
     } catch (error) {
       console.error('Error fetching cost category by ID:', error);
       throw error;
@@ -1219,22 +1204,15 @@ export class RealBillingCalculationService {
       const timeOfUseUnits = tariffData.unitLines || consumptionData.touBreakdown || {};
       const demandBreakdown = tariffData.demandLines || consumptionData.demandBreakdown || {};
       const unitConsumptionByCategory = {
-        THAILAND_ON_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.onPeak?.units) || 0,
         ON_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.onPeak?.units) || 0,
-        THAILAND_OFF_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.offPeak?.units) || 0,
         OFF_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.offPeak?.units) || 0,
-        THAILAND_SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
         SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
         SATURDAY_SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
-        THAILAND_MISC_UNIT_CHARGE: parseFloat(timeOfUseUnits.misc?.units) || 0,
         MISC_UNIT_CHARGE: parseFloat(timeOfUseUnits.misc?.units) || 0,
       };
       const demandByCategory = {
-        THAILAND_ON_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.onPeak?.kw) || parsedKvaDemand,
         ON_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.onPeak?.kw) || parsedKvaDemand,
-        THAILAND_OFF_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.offPeak?.kw) || 0,
         OFF_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.offPeak?.kw) || 0,
-        THAILAND_SUNDAY_DEMAND_CHARGE: parseFloat(demandBreakdown.sunday?.kw) || 0,
         SUNDAY_DEMAND_CHARGE: parseFloat(demandBreakdown.sunday?.kw) || 0,
       };
       const sortedCategories = [...categories].sort(
@@ -1315,13 +1293,14 @@ export class RealBillingCalculationService {
         if (!rate) continue;
 
         let baseAmountForPercentage = 0;
-        const percentageAppliesTo = getPercentageAppliesTo(category);
 
         // Check if category has specific base charges it applies to
-        if (percentageAppliesTo.length) {
+        if (category.percentage_applies_to && Array.isArray(category.percentage_applies_to)) {
           // Calculate percentage based on specific base charges
-          for (const baseCategory of percentageAppliesTo) {
-            baseAmountForPercentage += parseFloat(calculatedCharges[baseCategory]) || 0;
+          for (const baseCategory of category.percentage_applies_to) {
+            if (calculatedCharges[baseCategory]) {
+              baseAmountForPercentage += parseFloat(calculatedCharges[baseCategory]) || 0;
+            }
           }
           console.log(`📊 ${category.category_code} applies to specific charges:`, category.percentage_applies_to, 'Base amount:', baseAmountForPercentage);
         } else {

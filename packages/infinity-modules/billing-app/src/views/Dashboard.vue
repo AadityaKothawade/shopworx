@@ -1,71 +1,8 @@
+<!-- eslint-disable max-len -->
 <template>
   <div>
-    <!-- Welcome Section -->
-    <v-row>
-      <v-col cols="12">
-        <ResponsiveCard
-          title="Welcome to Electricity Billing System"
-          title-icon="mdi-lightning-bolt"
-          subtitle="Manage your electricity billing with ease"
-          :hover="true"
-        >
-          <v-row>
-            <v-col cols="12" md="8">
-              <p class="text-body-1 mb-4">
-                This comprehensive billing system helps you manage electricity rates,
-                calculate bills, and track billing history with integrated ShopWorx data.
-              </p>
-
-              <v-chip-group>
-                <v-chip color="primary" small>
-                  <v-icon left small>mdi-check</v-icon>
-                  Rate Management
-                </v-chip>
-                <v-chip color="success" small>
-                  <v-icon left small>mdi-check</v-icon>
-                  Bill Calculation
-                </v-chip>
-                <v-chip color="info" small>
-                  <v-icon left small>mdi-check</v-icon>
-                  Variance Analysis
-                </v-chip>
-                <v-chip color="warning" small>
-                  <v-icon left small>mdi-check</v-icon>
-                  Export & Reports
-                </v-chip>
-              </v-chip-group>
-            </v-col>
-
-            <v-col cols="12" md="4" class="text-center">
-              <v-avatar size="120" color="primary lighten-4">
-                <v-icon size="60" color="primary">mdi-lightning-bolt</v-icon>
-              </v-avatar>
-            </v-col>
-          </v-row>
-
-          <template #cardActions>
-            <v-btn
-              color="primary"
-              @click="$router.push('/billing-entry')"
-            >
-              <v-icon left>mdi-plus</v-icon>
-              Create New Bill
-            </v-btn>
-            <v-btn
-              color="secondary"
-              text
-              @click="$router.push('/billing-history')"
-            >
-              <v-icon left>mdi-history</v-icon>
-              View History
-            </v-btn>
-          </template>
-        </ResponsiveCard>
-      </v-col>
-    </v-row>
-
     <!-- Billing Type Tabs -->
-    <v-row class="mt-4">
+    <v-row class="mt-2">
       <v-col cols="12">
         <v-tabs v-model="activeTab" background-color="transparent" color="primary">
           <v-tab>
@@ -125,7 +62,7 @@
                   </template>
                   <v-date-picker
                     v-model="dateRange.start"
-                    @input="startDateMenu = false; filterData()"
+                    @input="onStartDateInput"
                   />
                 </v-menu>
               </v-col>
@@ -152,7 +89,7 @@
                   </template>
                   <v-date-picker
                     v-model="dateRange.end"
-                    @input="endDateMenu = false; filterData()"
+                    @input="onEndDateInput"
                   />
                 </v-menu>
               </v-col>
@@ -172,84 +109,92 @@
       </v-col>
     </v-row>
 
-    <v-row class="mt-2">
+    <v-row class="mt-2" style="flex-wrap: nowrap;">
       <!-- Electricity Stats -->
       <template v-if="activeTab === 0">
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="primary" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ filteredRecords.length }}</div>
-                  <div class="text-subtitle-2">Electricity Records</div>
-                  <div class="text-caption" v-if="dateRange.start || dateRange.end">
-                    {{ getPeriodText() }}
-                  </div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="primary" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ filteredRecords.length }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-receipt-text</v-icon>
+                <div class="text-subtitle-2">Electricity Records</div>
+                <div v-if="dateRange.start || dateRange.end" class="text-caption">
+                  {{ getPeriodText() }}
+                </div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-receipt-text</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="success" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatLargeCurrency(filteredTotalAmount) }}</div>
-                  <div class="text-subtitle-2">Total Calculated</div>
-                  <div class="text-caption">{{ $formatNumber(filteredAverageUnitPrice, 2) }} {{ $currencySymbol }}/kWh avg</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="success" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatLargeCurrency(filteredTotalAmount) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-calculator</v-icon>
+                <div class="text-subtitle-2">Total Calculated</div>
+                <div class="text-caption">
+                  {{ $formatNumber(filteredAverageUnitPrice, 2) }} {{ $currencySymbol }}/kWh avg
+                </div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-calculator</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="teal" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatLargeCurrency(filteredTotalManualBill) }}</div>
-                  <div class="text-subtitle-2">Total Actual Bill</div>
-                  <div class="text-caption">{{ $formatNumber(filteredAverageUnitPriceActualBill, 2) }} {{ $currencySymbol }}/kWh avg</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="teal" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatLargeCurrency(filteredTotalManualBill) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-receipt</v-icon>
+                <div class="text-subtitle-2">Total Actual Bill</div>
+                <div class="text-caption">
+                  {{ $formatNumber(filteredAverageUnitPriceActualBill, 2) }} {{ $currencySymbol }}/kWh avg
+                </div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-receipt</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="purple" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredCalculatedKwh) }}</div>
-                  <div class="text-subtitle-2">Calculated kWh</div>
-                  <div class="text-caption" v-if="shouldShowAverage()">{{ getAverageCalculatedKwh() }}</div>
-                  <div class="text-caption" v-else>From system</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="purple" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredCalculatedKwh) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-calculator-variant</v-icon>
+                <div class="text-subtitle-2">Calculated kWh</div>
+                <div v-if="shouldShowAverage()" class="text-caption">
+                  {{ getAverageCalculatedKwh() }}
+                </div>
+                <div v-else class="text-caption">From system</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-calculator-variant</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="orange" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredActualKwhFromBill) }}</div>
-                  <div class="text-subtitle-2">Actual kWh from Bill</div>
-                  <div class="text-caption" v-if="shouldShowAverage()">{{ getAverageActualKwh() }}</div>
-                  <div class="text-caption" v-else>From utility bill</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="orange" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredActualKwhFromBill) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-file-document</v-icon>
+                <div class="text-subtitle-2">Actual kWh from Bill</div>
+                <div v-if="shouldShowAverage()" class="text-caption">
+                  {{ getAverageActualKwh() }}
+                </div>
+                <div v-else class="text-caption">From utility bill</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-file-document</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
@@ -257,81 +202,85 @@
 
       <!-- DG Stats -->
       <template v-if="activeTab === 1">
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="orange" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ filteredDGRecords.length }}</div>
-                  <div class="text-subtitle-2">DG Records</div>
-                  <div class="text-caption" v-if="dateRange.start || dateRange.end">
-                    {{ getPeriodText() }}
-                  </div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="orange" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ filteredDGRecords.length }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-engine</v-icon>
+                <div class="text-subtitle-2">DG Records</div>
+                <div v-if="dateRange.start || dateRange.end" class="text-caption">
+                  {{ getPeriodText() }}
+                </div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-engine</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="deep-orange" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredTotalDGConsumption) }}</div>
-                  <div class="text-subtitle-2">Total DG kWh</div>
-                  <div class="text-caption" v-if="shouldShowAverage()">{{ getDGAverageConsumption() }}</div>
-                  <div class="text-caption" v-else>{{ filteredDGRecords.length }} records</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="deep-orange" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredTotalDGConsumption) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-lightning-bolt</v-icon>
+                <div class="text-subtitle-2">Total DG kWh</div>
+                <div v-if="shouldShowAverage()" class="text-caption">
+                  {{ getDGAverageConsumption() }}
+                </div>
+                <div v-else class="text-caption">{{ filteredDGRecords.length }} records</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-lightning-bolt</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="4" lg="3" xl="2">
-          <v-card color="brown" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredTotalDieselConsumption) }}</div>
-                  <div class="text-subtitle-2">Total Diesel</div>
-                  <div class="text-caption">Litres</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="brown" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredTotalDieselConsumption) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-gas-station</v-icon>
+                <div class="text-subtitle-2">Total Diesel</div>
+                <div class="text-caption">Litres</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-gas-station</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="6" lg="3" xl="2">
-          <v-card color="indigo" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredTotalRunHours) }}</div>
-                  <div class="text-subtitle-2">Total Run Hours</div>
-                  <div class="text-caption" v-if="shouldShowAverage()">{{ getDGAverageRunHours() }}</div>
-                  <div class="text-caption" v-else>{{ filteredDGRecords.length }} records</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="indigo" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredTotalRunHours) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-clock-outline</v-icon>
+                <div class="text-subtitle-2">Total Run Hours</div>
+                <div v-if="shouldShowAverage()" class="text-caption">
+                  {{ getDGAverageRunHours() }}
+                </div>
+                <div v-else class="text-caption">{{ filteredDGRecords.length }} records</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-clock-outline</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
 
-        <v-col cols="12" sm="6" md="6" lg="3" xl="2">
-          <v-card color="teal" dark>
-            <v-card-text>
-              <div class="d-flex align-center">
-                <div class="flex-grow-1">
-                  <div class="text-h4 font-weight-bold">{{ $formatNumber(filteredAverageEfficiency, 1) }}</div>
-                  <div class="text-subtitle-2">Avg Efficiency</div>
-                  <div class="text-caption">kWh/L</div>
+        <v-col class="d-flex" style="flex: 1 1 0; min-width: 0;">
+          <v-card color="teal" dark class="fill-height" style="width:100%">
+            <v-card-text class="d-flex align-center fill-height">
+              <div class="flex-grow-1 stat-card-content">
+                <div class="text-h5 font-weight-bold">
+                  {{ $formatNumber(filteredAverageEfficiency, 1) }}
                 </div>
-                <v-icon size="48" class="ml-4">mdi-speedometer</v-icon>
+                <div class="text-subtitle-2">Avg Efficiency</div>
+                <div class="text-caption">kWh/L</div>
               </div>
+              <v-icon size="36" class="ml-2 stat-card-icon">mdi-speedometer</v-icon>
             </v-card-text>
           </v-card>
         </v-col>
@@ -430,10 +379,11 @@
             <v-btn
               text
               color="primary"
-              @click="$router.push('/billing-history')"
+              small
+              @click="$router.push('/billing-app/billing-history')"
             >
               View All ({{ filteredRecords.length }})
-              <v-icon right>mdi-arrow-right</v-icon>
+              <v-icon right small>mdi-arrow-right</v-icon>
             </v-btn>
           </template>
         </ResponsiveCard>
@@ -511,10 +461,11 @@
             <v-btn
               text
               color="primary"
-              @click="$router.push('/dg-billing-history')"
+              small
+              @click="$router.push('/billing-app/dg-billing-history')"
             >
               View All ({{ filteredDGRecords.length }})
-              <v-icon right>mdi-arrow-right</v-icon>
+              <v-icon right small>mdi-arrow-right</v-icon>
             </v-btn>
           </template>
         </ResponsiveCard>
@@ -527,79 +478,80 @@
           v-if="activeTab === 0"
           title="Electricity Actions"
           title-icon="mdi-lightning-bolt-outline"
+          :no-padding="true"
         >
-          <v-list>
-            <v-list-item @click="$router.push('/billing-entry')">
-              <v-list-item-icon>
+          <v-list class="pa-0">
+            <v-list-item
+              dense
+              link
+              @click="$router.push('/billing-app/billing-entry')"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="primary">mdi-plus-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Create New Bill</v-list-item-title>
-                <v-list-item-subtitle>Start a new billing calculation</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Create New Bill</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Start a new billing calculation</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Create a new electricity bill by selecting a billing period and entering consumption data"
-                  title="New Bill"
-                  example="Select dates, retrieve consumption data, enter kVA demand"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="$router.push('/master-data')">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="$router.push('/billing-app/master-data')"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="secondary">mdi-database-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Manage Rates</v-list-item-title>
-                <v-list-item-subtitle>Configure billing rates</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Manage Rates</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Configure billing rates</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Manage electricity billing rates including kWh charges, kVA charges, and regulatory fees"
-                  title="Rate Management"
-                  :example="`Set VAT rate to 18%, kWh rate to 150 ${$currencySymbol}/kWh`"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="$router.push('/billing-history')">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="$router.push('/billing-app/billing-history')"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="info">mdi-history</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>View History</v-list-item-title>
-                <v-list-item-subtitle>Browse past billing records</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">View History</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Browse past billing records</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="View, search, and export historical billing records with detailed variance analysis"
-                  title="Billing History"
-                  example="Filter by date range, export to CSV, view bill details"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="exportAllData">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="exportAllData"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="success">mdi-download</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Export Data</v-list-item-title>
-                <v-list-item-subtitle>Download billing reports</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Export Data</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Download billing reports</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Export all billing data to CSV format for external analysis or record keeping"
-                  title="Data Export"
-                  example="Download CSV with all billing records and calculations"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
           </v-list>
@@ -610,79 +562,80 @@
           v-if="activeTab === 1"
           title="DG Actions"
           title-icon="mdi-engine-outline"
+          :no-padding="true"
         >
-          <v-list>
-            <v-list-item @click="$router.push('/dg-billing-entry')">
-              <v-list-item-icon>
+          <v-list class="pa-0">
+            <v-list-item
+              dense
+              link
+              @click="$router.push('/billing-app/dg-billing-entry')"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="orange">mdi-plus-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Create DG Bill</v-list-item-title>
-                <v-list-item-subtitle>Start a new DG billing record</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Create DG Bill</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Start a new DG billing record</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Create a new DG billing record by entering consumption data, diesel usage, and running hours"
-                  title="New DG Bill"
-                  example="Enter DG kWh, diesel litres, running hours"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="$router.push('/dg-billing-history')">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="$router.push('/billing-app/dg-billing-history')"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="deep-orange">mdi-history</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>DG History</v-list-item-title>
-                <v-list-item-subtitle>Browse DG billing records</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">DG History</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Browse DG billing records</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="View, search, and export DG billing records with efficiency metrics"
-                  title="DG History"
-                  example="Filter by date range, view efficiency trends"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="exportDGData">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="exportDGData"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="teal">mdi-download</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Export DG Data</v-list-item-title>
-                <v-list-item-subtitle>Download DG reports</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Export DG Data</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Download DG reports</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Export all DG billing data with efficiency metrics to CSV format"
-                  title="DG Export"
-                  example="Download CSV with DG consumption and efficiency data"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
 
             <v-divider />
 
-            <v-list-item @click="showEfficiencyTrends">
-              <v-list-item-icon>
+            <v-list-item
+              dense
+              link
+              @click="showEfficiencyTrends"
+            >
+              <v-list-item-icon class="mr-3">
                 <v-icon color="brown">mdi-speedometer</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Efficiency Trends</v-list-item-title>
-                <v-list-item-subtitle>Monitor DG performance</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">Efficiency Trends</v-list-item-title>
+                <v-list-item-subtitle class="text-caption">Monitor DG performance</v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
-                <HelpTooltip
-                  text="Track DG efficiency trends over time to optimize fuel consumption"
-                  title="Efficiency Monitoring"
-                  example="View kWh/L trends, identify performance issues"
-                />
+                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
               </v-list-item-action>
             </v-list-item>
           </v-list>
@@ -897,11 +850,11 @@
 </template>
 
 <script>
+/* eslint-disable max-len */
 import { mapGetters, mapActions } from 'vuex';
 import ResponsiveCard from '../components/common/ResponsiveCard.vue';
 import LoadingState from '../components/common/LoadingState.vue';
-import EmptyState from '../components/common/LoadingState.vue';
-import HelpTooltip from '../components/common/LoadingState.vue';
+import EmptyState from '../components/common/EmptyState.vue';
 
 import { ExportService } from '../services/exportService';
 import { DGExportService } from '../services/dgExportService';
@@ -913,7 +866,6 @@ export default {
     ResponsiveCard,
     LoadingState,
     EmptyState,
-    HelpTooltip,
   },
 
   data() {
@@ -1346,27 +1298,31 @@ export default {
     updateDateRange() {
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayIso = today.toISOString().split('T')[0];
+      const getPastDateIso = (days) => new Date(
+        today.getTime() - days * 24 * 60 * 60 * 1000,
+      ).toISOString().split('T')[0];
 
       switch (this.selectedPeriod) {
         case 'last7':
-          this.dateRange.start = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          this.dateRange.end = today.toISOString().split('T')[0];
+          this.dateRange.start = getPastDateIso(7);
+          this.dateRange.end = todayIso;
           break;
         case 'last30':
-          this.dateRange.start = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          this.dateRange.end = today.toISOString().split('T')[0];
+          this.dateRange.start = getPastDateIso(30);
+          this.dateRange.end = todayIso;
           break;
         case 'last90':
-          this.dateRange.start = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          this.dateRange.end = today.toISOString().split('T')[0];
+          this.dateRange.start = getPastDateIso(90);
+          this.dateRange.end = todayIso;
           break;
         case 'last180':
-          this.dateRange.start = new Date(today.getTime() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          this.dateRange.end = today.toISOString().split('T')[0];
+          this.dateRange.start = getPastDateIso(180);
+          this.dateRange.end = todayIso;
           break;
         case 'thisYear':
-          this.dateRange.start = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-          this.dateRange.end = today.toISOString().split('T')[0];
+          [this.dateRange.start] = new Date(now.getFullYear(), 0, 1).toISOString().split('T');
+          this.dateRange.end = todayIso;
           break;
         case 'all':
           this.dateRange.start = null;
@@ -1374,6 +1330,8 @@ export default {
           break;
         case 'custom':
           // Keep existing dates or set to null
+          break;
+        default:
           break;
       }
 
@@ -1392,6 +1350,16 @@ export default {
       // Force reactivity by updating a reactive property
       // This ensures computed properties recalculate when dates change
       this.$forceUpdate();
+    },
+
+    onStartDateInput() {
+      this.startDateMenu = false;
+      this.filterData();
+    },
+
+    onEndDateInput() {
+      this.endDateMenu = false;
+      this.filterData();
     },
 
     filterRecordsByDate(records) {
@@ -1505,7 +1473,7 @@ export default {
       const goodVariance = this.filteredRecords.filter((record) => {
         const variance = Math.abs(record.variance || 0);
         const calculated = record.calculatedCharges?.totalCalculated || 1;
-        return (variance / calculated * 100) <= 5;
+        return ((variance / calculated) * 100) <= 5;
       }).length;
       const percentage = Math.round((goodVariance / this.filteredRecords.length) * 100);
       return `${percentage}% good variance`;
@@ -1513,7 +1481,7 @@ export default {
 
     getVarianceColor(variance, calculatedAmount) {
       if (!calculatedAmount || calculatedAmount === 0) return 'grey';
-      const percentage = Math.abs((variance || 0) / calculatedAmount * 100);
+      const percentage = Math.abs(((variance || 0) / calculatedAmount) * 100);
       if (percentage < 1) return 'success';
       if (percentage <= 5) return 'warning';
       return 'error';
@@ -1525,7 +1493,7 @@ export default {
 
     getStatusText(variance, calculatedAmount) {
       if (!calculatedAmount || calculatedAmount === 0) return 'Unknown';
-      const percentage = Math.abs((variance || 0) / calculatedAmount * 100);
+      const percentage = Math.abs(((variance || 0) / calculatedAmount) * 100);
       if (percentage < 1) return 'Excellent';
       if (percentage <= 5) return 'Good';
       return 'Review';
@@ -1540,10 +1508,16 @@ export default {
     },
 
     showMessage({ type, message }) {
+      const colorMap = {
+        error: 'error',
+        warning: 'warning',
+        info: 'info',
+      };
+
       this.snackbar = {
         show: true,
         message,
-        color: type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'info' ? 'info' : 'success',
+        color: colorMap[type] || 'success',
         timeout: type === 'error' ? 8000 : 5000,
       };
     },
@@ -1557,3 +1531,21 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.stat-card-content {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stat-card-content .text-h5 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-card-icon {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+</style>

@@ -150,6 +150,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    noPadding: {
+      type: Boolean,
+      default: false,
+    },
 
     // Behavior props
     collapsible: {
@@ -217,6 +221,7 @@ export default {
     contentClasses() {
       return {
         'pt-0': !!(this.title || this.$slots.title || this.subtitle || this.$slots.subtitle),
+        'pa-0': this.noPadding,
       };
     },
 
