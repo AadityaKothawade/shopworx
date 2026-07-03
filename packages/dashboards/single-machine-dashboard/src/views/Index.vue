@@ -19,6 +19,14 @@
 import { mapActions, mapMutations, mapState } from 'vuex';
 import ConfigDrawer from '../components/ConfigDrawer.vue';
 
+const getRouteMachine = (machine) => {
+  if (Array.isArray(machine)) {
+    return machine[0] || null;
+  }
+
+  return machine || null;
+};
+
 export default {
   name: 'Index',
   components: {
@@ -37,7 +45,7 @@ export default {
 
     await this.GET_CONFIG();
 
-    const machineName = this.$route.query.machine || null;
+    const machineName = getRouteMachine(this.$route.query.machine);
 
     await this.GET_MACHINE_MASTER_DATA();
 
@@ -49,7 +57,22 @@ export default {
     await this.GET_DASHBOARD_DATA();
   },
   computed: {
-    ...mapState('singleMachineDashboard', ['loading', 'config']),
+    ...mapState('singleMachineDashboard', ['loading', 'config', 'machineName']),
+  },
+  watch: {
+    machineName(machineName) {
+      this.syncMachineQuery(machineName);
+    },
+    '$route.query.machine': async function routeMachineWatcher(machine) {
+      const machineName = getRouteMachine(machine);
+
+      if (!machineName || machineName === this.machineName) {
+        return;
+      }
+
+      this.SET_SELECTED_MACHINE(machineName);
+      await this.REFRESH_SELECTED_MACHINE_DATA();
+    },
   },
 
   beforeMount() {
@@ -68,9 +91,30 @@ export default {
       'GET_CONFIG',
       'GET_DASHBOARD_DATA',
       'GET_MACHINE_MASTER_DATA',
+      'REFRESH_SELECTED_MACHINE_DATA',
       'SET_DEFAULT_SELECTION',
       'HANDLE_ASM_EVENT',
     ]),
+
+    syncMachineQuery(machineName) {
+      const routeMachine = getRouteMachine(this.$route.query.machine);
+
+      if (machineName === routeMachine) {
+        return;
+      }
+
+      const query = {
+        ...this.$route.query,
+      };
+
+      if (machineName) {
+        query.machine = machineName;
+      } else {
+        delete query.machine;
+      }
+
+      this.$router.replace({ query }).catch(() => {});
+    },
 
     parseAsmPayload(rawData) {
       try {
