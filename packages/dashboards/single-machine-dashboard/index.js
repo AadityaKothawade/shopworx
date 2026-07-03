@@ -1,6 +1,5 @@
 import routes from './src/single-machine-dashboard-routes';
 import store from './src/single-machine-dashboard-store';
-import './src/plugins/highcharts';
 
 function loadLocaleMessages(i18nInstance) {
   const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
