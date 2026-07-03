@@ -2,9 +2,7 @@ import {
   getPlanScheduledEndTimestamp,
   getPlanScheduledStartTimestamp,
   isTerminalPlanStatus,
-  normalizePlanStatus,
   pickLatestPlanningPlan,
-  pickNextScheduledPlan,
 } from '../utils/planning.util';
 
 const getRecordsArray = (records) => (
@@ -23,9 +21,6 @@ const getPlanningRecords = async (dispatch, query) => {
 
   return records;
 };
-
-const filterNotStartedPlans = (records) => getRecordsArray(records)
-  .filter((plan) => normalizePlanStatus(plan?.status) === 'notstarted');
 
 const filterNonTerminalPlans = (records) => getRecordsArray(records)
   .filter((plan) => !isTerminalPlanStatus(plan?.status));
@@ -131,39 +126,6 @@ const buildWindowedScheduledPlansQuery = ({
   });
 
   return query;
-};
-
-export const getNextScheduledPlan = async ({
-  dispatch,
-  machineName,
-  currentTime,
-  shiftStart,
-  shiftEnd,
-}) => {
-  if (!machineName || shiftStart == null || shiftEnd == null) {
-    return null;
-  }
-
-  const records = await getPlanningRecords(
-    dispatch,
-    buildPlanningWindowQuery({
-      machineName,
-      shiftStart,
-      shiftEnd,
-    }),
-  );
-
-  const notStartedPlans = filterPlansByMachine(
-    filterNotStartedPlans(records),
-    machineName,
-  );
-
-  if (notStartedPlans.length) {
-    const nextPlan = pickNextScheduledPlan(notStartedPlans, currentTime || Date.now());
-    return nextPlan;
-  }
-
-  return null;
 };
 
 export const getScheduledPlansForWindow = async ({

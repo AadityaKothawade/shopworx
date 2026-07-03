@@ -15,7 +15,9 @@ import {
   getPlanStartTimestamp,
   hasPlanTimelineStart,
   isTerminalPlanStatus,
+  normalizeNextPlanData,
   normalizePlanData,
+  pickNextScheduledPlan,
 } from '../utils/planning.util';
 import { getPlanningEtaTimestamp } from '../utils/production.util';
 
@@ -382,6 +384,7 @@ export default {
       const shiftEnd = shiftStart ? shiftStart + DAY_IN_MS : null;
       let terminalPlans = [];
       let scheduledPlans = [];
+      let nextScheduledPlan = null;
 
       if (machineName && shiftStart) {
         const planningWindow = await getPlanningPlansForWindow({
@@ -393,13 +396,20 @@ export default {
         });
 
         terminalPlans = planningWindow.terminalPlans;
-        scheduledPlans = planningWindow.scheduledPlans
+        const normalizedScheduledPlans = planningWindow.scheduledPlans
           .map((plan) => normalizePlanData(plan))
-          .filter((plan) => {
-            const result = hasPlanTimelineStart(plan);
+          .filter(Boolean);
+        const nextPlanCandidates = normalizedScheduledPlans
+          .filter((plan) => plan?.planid !== inProgressPlanId)
+          .filter((plan) => !isTerminalPlanStatus(plan?.status));
 
-            return result;
-          });
+        scheduledPlans = normalizedScheduledPlans.filter((plan) => (
+          hasPlanTimelineStart(plan)
+        ));
+        nextScheduledPlan = normalizeNextPlanData(pickNextScheduledPlan(
+          nextPlanCandidates,
+          dashboardState.currentTime || Date.now(),
+        ));
 
         const fallbackNextPlans = asArray(dashboardState.nextplandata)
           .map((plan) => normalizePlanData(plan))
@@ -408,6 +418,10 @@ export default {
 
         if (!scheduledPlans.length && fallbackNextPlans.length) {
           scheduledPlans = fallbackNextPlans;
+          nextScheduledPlan = nextScheduledPlan || normalizeNextPlanData(pickNextScheduledPlan(
+            fallbackNextPlans,
+            dashboardState.currentTime || Date.now(),
+          ));
         }
       }
 
@@ -427,6 +441,7 @@ export default {
       );
 
       commit('SET_PLANNED_EVENT', timeline);
+      commit('singleMachineDashboard/SET_NEXTPLAN_DATA', nextScheduledPlan, { root: true });
 
       return true;
     },
