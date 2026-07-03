@@ -125,7 +125,7 @@ export default {
           const start = Number(item.downtimestart || 0);
           const downtimeEnd = Number(item.downtimeend || 0);
           const end = downtimeEnd || now;
-          const reasonValue = item.reasonname || 'Down';
+          const reasonValue = item.department || 'Down';
 
           return {
             start,
