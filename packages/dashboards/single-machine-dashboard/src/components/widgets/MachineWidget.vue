@@ -54,7 +54,7 @@ export default {
   },
 
   computed: {
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'label',
       'machineName',
       'summaryData',
@@ -260,27 +260,27 @@ export default {
   text-align: center;
 }
 
-#indorama-machine-dashboard .machine-widget-card .mw-title--up {
+#single-machine-dashboard .machine-widget-card .mw-title--up {
   background-color: #006B31 !important;
   color: white !important;
 }
 
-#indorama-machine-dashboard .machine-widget-card .mw-title--down {
+#single-machine-dashboard .machine-widget-card .mw-title--down {
   background-color: #bf0025 !important;
   color:white !important;
 }
 
-#indorama-machine-dashboard .machine-widget-card .mw-title--noplan {
+#single-machine-dashboard .machine-widget-card .mw-title--noplan {
   background-color: #c5c5c5 !important;
   color: rgb(27, 27, 27) !important;
 }
 
-#indorama-machine-dashboard .machine-widget-card .mw-title--mould-change {
+#single-machine-dashboard .machine-widget-card .mw-title--mould-change {
   background-color: #bf0025 !important;
   color: white !important;
 }
 
-#indorama-machine-dashboard .machine-widget-card .mw-title--default {
+#single-machine-dashboard .machine-widget-card .mw-title--default {
   background-color: #1A2E50 !important;
   color: white !important;
 }

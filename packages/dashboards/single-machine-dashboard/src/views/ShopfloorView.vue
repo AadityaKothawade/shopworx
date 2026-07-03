@@ -1,5 +1,5 @@
 <template>
-  <div id="indorama-machine-dashboard" class="dashboard-root">
+  <div id="single-machine-dashboard" class="dashboard-root">
     <portal to="dashboard-title">
       {{ title }}
     </portal>
@@ -104,9 +104,9 @@ export default {
   },
 
   computed: {
-    ...mapGetters('indoramaMachineDashboard', ['title']),
+    ...mapGetters('singleMachineDashboard', ['title']),
     ...mapGetters('helper', ['primaryLogo', 'isTV']),
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'currentTime',
       'currentShift',
       'machineName',
@@ -161,7 +161,7 @@ export default {
   },
 
   methods: {
-    ...mapActions('indoramaMachineDashboard', [
+    ...mapActions('singleMachineDashboard', [
       'CHECK_SHIFT_CHANGE_AND_RELOAD',
       'GET_MACHINE_STATUS',
       'GET_PRODUCTIONSTATUS_DATA',
@@ -172,7 +172,7 @@ export default {
 
 <style>
 /* ── Dark theme (default) ─────────────────────────────────── */
-#indorama-machine-dashboard {
+#single-machine-dashboard {
   --sw-bg:      #0D1B2A;
   --sw-surface: #0F2236;
   --sw-header:  #1A2E50;
@@ -189,7 +189,7 @@ export default {
 }
 
 /* ── Light theme ──────────────────────────────────────────── */
-.theme--light #indorama-machine-dashboard {
+.theme--light #single-machine-dashboard {
   --sw-bg:      #F0F4F8;
   --sw-surface: #FFFFFF;
   --sw-header:  #E2EAF4;
@@ -250,43 +250,43 @@ export default {
   overflow: hidden;
 }
 
-#indorama-machine-dashboard .accent {
+#single-machine-dashboard .accent {
   background-color: var(--sw-surface) !important;
   border-color: var(--sw-border) !important;
 }
 
-#indorama-machine-dashboard .secondary {
+#single-machine-dashboard .secondary {
   background-color: var(--sw-toolbar) !important;
 }
 
-#indorama-machine-dashboard .primary {
+#single-machine-dashboard .primary {
   background-color: var(--sw-header) !important;
 }
 
-#indorama-machine-dashboard .success {
+#single-machine-dashboard .success {
   background-color: #006B31 !important;
 }
 
-#indorama-machine-dashboard .error {
+#single-machine-dashboard .error {
   background-color: #8B1A1A !important;
 }
 
-#indorama-machine-dashboard .info {
+#single-machine-dashboard .info {
   background-color: #1A3A6B !important;
 }
 
-#indorama-machine-dashboard .warning {
+#single-machine-dashboard .warning {
   background-color: #7A4D00 !important;
 }
 
-#indorama-machine-dashboard .v-card {
+#single-machine-dashboard .v-card {
   border: 1px solid var(--sw-border) !important;
   border-radius: 10px !important;
   box-shadow: 0 3px 14px var(--sw-shadow) !important;
   background-color: var(--sw-surface) !important;
 }
 
-#indorama-machine-dashboard .v-card__title {
+#single-machine-dashboard .v-card__title {
   background-color: var(--sw-header) !important;
   border-bottom: 2px solid var(--sw-green) !important;
   color: var(--sw-text) !important;
@@ -295,12 +295,12 @@ export default {
   padding-left: 14px !important;
 }
 
-#indorama-machine-dashboard .product-widget-card .v-card__title {
+#single-machine-dashboard .product-widget-card .v-card__title {
   flex-wrap: nowrap !important;
   overflow: hidden;
   word-break: normal !important;
 }
-#indorama-machine-dashboard .v-card__title::before {
+#single-machine-dashboard .v-card__title::before {
   content: '';
   position: absolute;
   left: 0;
@@ -312,17 +312,17 @@ export default {
 }
 
 /* card text/body inherits text color */
-#indorama-machine-dashboard .v-card__text {
+#single-machine-dashboard .v-card__text {
   color: var(--sw-text) !important;
 }
 
-#indorama-machine-dashboard .v-window,
-#indorama-machine-dashboard .v-window__container,
-#indorama-machine-dashboard .v-window-item {
+#single-machine-dashboard .v-window,
+#single-machine-dashboard .v-window__container,
+#single-machine-dashboard .v-window-item {
   background: transparent !important;
 }
 
-#indorama-machine-dashboard .vue-grid-item {
+#single-machine-dashboard .vue-grid-item {
   background: transparent !important;
 }
 
@@ -332,31 +332,31 @@ export default {
   border: 1px solid var(--sw-border) !important;
 }
 
-#indorama-machine-dashboard .v-select__selection,
-#indorama-machine-dashboard .v-label,
-#indorama-machine-dashboard .v-input__slot input {
+#single-machine-dashboard .v-select__selection,
+#single-machine-dashboard .v-label,
+#single-machine-dashboard .v-input__slot input {
   color: var(--sw-text) !important;
 }
 
-#indorama-machine-dashboard .v-icon {
+#single-machine-dashboard .v-icon {
   color: var(--sw-muted) !important;
 }
 
-#indorama-machine-dashboard .highcharts-background {
+#single-machine-dashboard .highcharts-background {
   fill: var(--sw-surface) !important;
 }
 
 /* Highcharts text colors for light mode */
-#indorama-machine-dashboard .highcharts-axis-labels text,
-#indorama-machine-dashboard .highcharts-axis-title,
-#indorama-machine-dashboard .highcharts-legend-item text,
-#indorama-machine-dashboard .highcharts-title,
-#indorama-machine-dashboard .highcharts-subtitle {
+#single-machine-dashboard .highcharts-axis-labels text,
+#single-machine-dashboard .highcharts-axis-title,
+#single-machine-dashboard .highcharts-legend-item text,
+#single-machine-dashboard .highcharts-title,
+#single-machine-dashboard .highcharts-subtitle {
   fill: var(--sw-text) !important;
   color: var(--sw-text) !important;
 }
 
-#indorama-machine-dashboard .highcharts-grid-line {
+#single-machine-dashboard .highcharts-grid-line {
   display: none !important;
 }
 

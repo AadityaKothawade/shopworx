@@ -72,7 +72,7 @@ export default {
     ]),
     previewDashboard() {
       const doc = window.document;
-      const docEl = doc.querySelector('#indorama-machine-dashboard');
+      const docEl = doc.querySelector('#single-machine-dashboard');
       if (!docEl) return;
 
       docEl.onfullscreenchange = (event) => {

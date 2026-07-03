@@ -36,11 +36,11 @@ export default {
   props: { widgetData: { type: Object, required: true } },
   data: () => ({ chartHeight: 100, resizeObserver: null }),
   computed: {
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'label',
       'machineName',
     ]),
-    ...mapState('indoramaMachineDashboard/paretoMtd', [
+    ...mapState('singleMachineDashboard/paretoMtd', [
       'downtimeparetodata',
       'scrapparetodata',
     ]),

@@ -38,7 +38,7 @@ export default {
     chartHeight: 100,
   }),
   computed: {
-    ...mapState('indoramaMachineDashboard', ['energydata', 'label']),
+    ...mapState('singleMachineDashboard', ['energydata', 'label']),
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
       return `primary py-1 ${size} font-weight-medium`;

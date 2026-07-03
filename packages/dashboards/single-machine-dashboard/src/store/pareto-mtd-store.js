@@ -48,7 +48,7 @@ export default {
       rootState,
     }) {
       const activeSite = getActiveSiteId(rootState);
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
 
@@ -77,7 +77,7 @@ export default {
       rootState,
     }) {
       const activeSite = getActiveSiteId(rootState);
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
 

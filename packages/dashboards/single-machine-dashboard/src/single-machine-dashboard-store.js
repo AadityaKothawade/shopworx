@@ -49,7 +49,7 @@ import {
   getTotalResinWeight,
 } from './utils/production.util';
 
-const SELECTED_MACHINE_STORAGE_KEY = 'indoramaMachineDashboard.selectedMachine';
+const SELECTED_MACHINE_STORAGE_KEY = 'singleMachineDashboard.selectedMachine';
 
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
 
@@ -1040,7 +1040,7 @@ export default {
     },
 
     async GET_LABEL({ commit }) {
-      commit('SET_LABEL', dashboardLabels.indoramaMachineDashboard);
+      commit('SET_LABEL', dashboardLabels.singleMachineDashboard);
     },
 
     async GET_SHIFTS({ commit, dispatch }) {

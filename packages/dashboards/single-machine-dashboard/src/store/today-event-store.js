@@ -338,7 +338,7 @@ export default {
 
   actions: {
     async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, rootState }) {
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const today = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const machineName = dashboardState.machinedata?.machinename
         || dashboardState.machineName;
@@ -367,7 +367,7 @@ export default {
       rootState,
       rootGetters,
     }) {
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const productionstatus = dashboardState.productionStatus?.productionstatus
         || dashboardState.productionstatus
         || null;
@@ -377,8 +377,8 @@ export default {
       const inProgressPlanId = dashboardState.inProgressData?.planid
         || productionstatus?.planid
         || null;
-      const shiftStart = rootGetters['indoramaMachineDashboard/businessDayStartTimestamp']
-        || rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
+      const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
+        || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
       const shiftEnd = shiftStart ? shiftStart + DAY_IN_MS : null;
       let terminalPlans = [];
       let scheduledPlans = [];
@@ -420,9 +420,9 @@ export default {
         },
         {
           businessDayStartTimestamp:
-            rootGetters['indoramaMachineDashboard/businessDayStartTimestamp'],
+            rootGetters['singleMachineDashboard/businessDayStartTimestamp'],
           shiftStartTimestamp:
-            rootGetters['indoramaMachineDashboard/shiftStartTimestamp'],
+            rootGetters['singleMachineDashboard/shiftStartTimestamp'],
         },
       );
 
@@ -436,7 +436,7 @@ export default {
       rootState,
       rootGetters,
     }) {
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const today = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const machineName = dashboardState.machinedata?.machinename
         || dashboardState.machineName;
@@ -445,8 +445,8 @@ export default {
         return [];
       }
 
-      const shiftStart = rootGetters['indoramaMachineDashboard/businessDayStartTimestamp']
-        || rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
+      const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
+        || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
 
       if (!shiftStart) {
         return [];
@@ -465,7 +465,7 @@ export default {
       rootState,
       rootGetters,
     }) {
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const today = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const machineName = dashboardState.machinedata?.machinename
         || dashboardState.machineName;
@@ -474,8 +474,8 @@ export default {
         return null;
       }
 
-      const shiftStart = rootGetters['indoramaMachineDashboard/businessDayStartTimestamp']
-        || rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
+      const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
+        || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
 
       if (!shiftStart) {
         return null;
@@ -494,9 +494,9 @@ export default {
       rootGetters,
       rootState,
     }, machineName) {
-      const shiftStart = rootGetters['indoramaMachineDashboard/businessDayStartTimestamp']
-        || rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
-      const currentDate = rootState.indoramaMachineDashboard?.currentDate || null;
+      const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
+        || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
+      const currentDate = rootState.singleMachineDashboard?.currentDate || null;
 
       if (!machineName || !shiftStart) {
         return [];

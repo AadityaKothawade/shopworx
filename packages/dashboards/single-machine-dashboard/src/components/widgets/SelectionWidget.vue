@@ -81,7 +81,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('indoramaMachineDashboard', ['isLineDashboard', 'machineName', 'machineData']),
+    ...mapState('singleMachineDashboard', ['isLineDashboard', 'machineName', 'machineData']),
     machineOptions() {
       const optionsByValue = new Map();
 
@@ -129,8 +129,8 @@ export default {
     },
   },
   methods: {
-    ...mapMutations('indoramaMachineDashboard', ['SET_SELECTED_MACHINE']),
-    ...mapActions('indoramaMachineDashboard', ['REFRESH_SELECTED_MACHINE_DATA']),
+    ...mapMutations('singleMachineDashboard', ['SET_SELECTED_MACHINE']),
+    ...mapActions('singleMachineDashboard', ['REFRESH_SELECTED_MACHINE_DATA']),
     filterMachineOption(item, queryText, itemText) {
       const query = cleanText(queryText).toLowerCase();
       if (!query) return true;

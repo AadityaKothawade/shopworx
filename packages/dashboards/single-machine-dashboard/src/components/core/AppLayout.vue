@@ -46,8 +46,8 @@ export default {
   },
   data: () => ({ resizeObserver: null }),
   computed: {
-    ...mapState('indoramaMachineDashboard', ['currentScreen', 'rowHeight']),
-    ...mapGetters('indoramaMachineDashboard', ['noOfScreens', 'layouts', 'slideShow']),
+    ...mapState('singleMachineDashboard', ['currentScreen', 'rowHeight']),
+    ...mapGetters('singleMachineDashboard', ['noOfScreens', 'layouts', 'slideShow']),
     currentSlide: {
       get() {
         return this.currentScreen;
@@ -91,7 +91,7 @@ export default {
     }
   },
   methods: {
-    ...mapMutations('indoramaMachineDashboard', ['SET_CURRENT_SCREEN', 'SET_ROW_HEIGHT']),
+    ...mapMutations('singleMachineDashboard', ['SET_CURRENT_SCREEN', 'SET_ROW_HEIGHT']),
 
     recalcRowHeight() {
       if (!this.layouts.length) return;

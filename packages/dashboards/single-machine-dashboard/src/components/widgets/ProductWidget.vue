@@ -76,12 +76,12 @@ export default {
   components: { GaugeChart },
   props: { widgetData: { type: Object, required: true } },
   computed: {
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'label',
       'inProgressData',
       'nextplandata',
     ]),
-    ...mapState('indoramaMachineDashboard/productionStatus', ['productionstatus']),
+    ...mapState('singleMachineDashboard/productionStatus', ['productionstatus']),
     isProductionStatusWidget() {
       return this.widgetData.widgetName === 'PRODUCTION STATUS - Shift';
     },

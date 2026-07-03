@@ -1,5 +1,5 @@
-import routes from './src/indorama-machine-dashboard-routes';
-import store from './src/indorama-machine-dashboard-store';
+import routes from './src/single-machine-dashboard-routes';
+import store from './src/single-machine-dashboard-store';
 import './src/plugins/highcharts';
 
 function loadLocaleMessages(i18nInstance) {
@@ -18,7 +18,7 @@ export default {
     const routerData = options.router.options.routes.find((r) => r.path === '/d');
     routerData.children = routes;
     options.router.addRoutes([routerData]);
-    options.store.registerModule('indoramaMachineDashboard', store);
+    options.store.registerModule('singleMachineDashboard', store);
     loadLocaleMessages(options.i18n);
   },
 };

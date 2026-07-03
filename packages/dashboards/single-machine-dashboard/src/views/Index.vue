@@ -49,7 +49,7 @@ export default {
     await this.GET_DASHBOARD_DATA();
   },
   computed: {
-    ...mapState('indoramaMachineDashboard', ['loading', 'config']),
+    ...mapState('singleMachineDashboard', ['loading', 'config']),
   },
 
   beforeMount() {
@@ -63,8 +63,8 @@ export default {
   },
   methods: {
     ...mapMutations('helper', ['setShowHeaderButtons', 'setShowHomeButton']),
-    ...mapMutations('indoramaMachineDashboard', ['SET_SELECTED_MACHINE']),
-    ...mapActions('indoramaMachineDashboard', [
+    ...mapMutations('singleMachineDashboard', ['SET_SELECTED_MACHINE']),
+    ...mapActions('singleMachineDashboard', [
       'GET_CONFIG',
       'GET_DASHBOARD_DATA',
       'GET_MACHINE_MASTER_DATA',

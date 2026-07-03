@@ -133,7 +133,7 @@ export default {
       rootState,
       rootGetters,
     }) {
-      const dashboardState = rootState.indoramaMachineDashboard || {};
+      const dashboardState = rootState.singleMachineDashboard || {};
       const cycleTimeConfig = getCycleTimeConfig(dashboardState.config);
       const stations = getProductionStations(dashboardState.config);
       const cycleMachineName = getCycleMachineName({
@@ -148,7 +148,7 @@ export default {
       }
 
       const { planid } = dashboardState.inProgressData;
-      const startdate = rootGetters['indoramaMachineDashboard/shiftStartTimestamp'];
+      const startdate = rootGetters['singleMachineDashboard/shiftStartTimestamp'];
       const date = Number(moment(startdate).format('YYYYMMDD'));
       const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`

@@ -1,6 +1,6 @@
-# Indorama Dashboard Data Sources
+# single Dashboard Data Sources
 
-This note maps each widget in `indorama-machine-dashboard` to the store data it consumes and the upstream element/report source that fills that state.
+This note maps each widget in `single-machine-dashboard` to the store data it consumes and the upstream element/report source that fills that state.
 
 ## Widget Map
 
@@ -8,7 +8,7 @@ This note maps each widget in `indorama-machine-dashboard` to the store data it 
 | --- | --- | --- |
 | `MACHINE OEE - Shift` | `summaryData`, `machineData`, `label` | `report/executeReport` -> `shiftliveshopfloor`, plus `element/getRecords` -> `machinestatus`, plus `HourService.getNonWorkingTime()` for available time |
 | `CYCLE TIME - Shift` | `currentDataArray`, `inProgressData`, `label`, `config` | `element/getRecordsByTags` -> `cycletime`, with `stdcycletime` coming from `planning` where `status=="inProgress"` |
-| `ENERGY kWh/kg` | `energydata`, `label` | Consumed by the widget, but the fetch/setter is not defined in `src/indorama-machine-dashboard-store.js` |
+| `ENERGY kWh/kg` | `energydata`, `label` | Consumed by the widget, but the fetch/setter is not defined in `src/single-machine-dashboard-store.js` |
 | `PRODUCTION STATUS - Shift` | `productionstatus`, `label` | `report/executeReport` -> `shiftliveshopfloor`, with `planning` lookups for the in-progress plan; planning is the source of truth for `stdcycletime`, `netweight`, `plannedquantity`, and cavity values used in production status; live `cycletime` ASM `shift`/`plan` events update quantity, target, ETA, efficiency, and resin |
 | `DOWNTIME PARETO - MTD` | `downtimeparetodata`, `label` | `report/executeReport` -> `shiftwisemachinedowntime` |
 | `SCRAP PARETO - MTD` | `scrapparetodata`, `label` | `report/executeReport` -> `planrejectionpareto`, using the selected machine's active `planid` as `planFilter` |
@@ -17,7 +17,7 @@ This note maps each widget in `indorama-machine-dashboard` to the store data it 
 
 ## Store Actions
 
-The main data-loading actions live in `src/indorama-machine-dashboard-store.js`:
+The main data-loading actions live in `src/single-machine-dashboard-store.js`:
 
 - `GET_MACHINE_DATA` loads the selected machine from the `shiftliveshopfloor` report, then resolves the selected machine's active plan and next plan.
 - `GET_CYCLETIME_DATA` loads the `cycletime` tag via `element/getRecordsByTags` for the selected machine and active plan.
@@ -103,7 +103,7 @@ The dashboard also listens to ASM SSE updates in `src/views/Index.vue`:
 - Event names: `shift`, `hourly`, `plan`
 - Parsed payloads are sent to `HANDLE_ASM_EVENT`
 
-`HANDLE_ASM_EVENT` routes by `elementName` in `src/indorama-machine-dashboard-store.js`:
+`HANDLE_ASM_EVENT` routes by `elementName` in `src/single-machine-dashboard-store.js`:
 
 - `cycletime` + `type == shift || type == plan` -> `HANDLE_ASM_PRODUCTION`
 - `downtime` -> `HANDLE_ASM_DOWNTIME`
@@ -130,7 +130,7 @@ For production status, ASM `cycletime` events map these fields:
 
 `productionstatus` is not a raw API response. The dashboard builds it as a composed store object.
 
-Main builder flow in `src/indorama-machine-dashboard-store.js`:
+Main builder flow in `src/single-machine-dashboard-store.js`:
 
 - `mapShopfloorMachine(...)` builds a base `production` object from the selected machine returned by `shiftliveshopfloor`
 - `mergeProductionStatusWithPlan(...)` merges that base object with the current `planning` record

@@ -41,14 +41,14 @@ export default {
     chartHeight: 100,
   }),
   computed: {
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'currentTime',
       'inProgressData',
       'label',
       'config',
     ]),
-    ...mapState('indoramaMachineDashboard/cycleTimeShift', ['currentDataArray']),
-    ...mapState('indoramaMachineDashboard/productionStatus', ['productionstatus']),
+    ...mapState('singleMachineDashboard/cycleTimeShift', ['currentDataArray']),
+    ...mapState('singleMachineDashboard/productionStatus', ['productionstatus']),
     cycleTimeConfig() { return this.config?.dashboard?.cycleTime || {}; },
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';

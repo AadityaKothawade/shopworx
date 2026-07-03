@@ -81,7 +81,7 @@ export default {
   }),
 
   computed: {
-    ...mapState('indoramaMachineDashboard', [
+    ...mapState('singleMachineDashboard', [
       'config',
       'dayStart',
       'currentDate',
@@ -90,8 +90,8 @@ export default {
       'summaryData',
       'nextplandata',
     ]),
-    ...mapState('indoramaMachineDashboard/todayEvent', ['todayDowntimeData', 'plannedEvent']),
-    ...mapGetters('indoramaMachineDashboard', ['businessDayStartTimestamp']),
+    ...mapState('singleMachineDashboard/todayEvent', ['todayDowntimeData', 'plannedEvent']),
+    ...mapGetters('singleMachineDashboard', ['businessDayStartTimestamp']),
 
     titleClass() {
       const size = this.$vuetify.breakpoint.lgAndUp ? 'title' : 'body-2';
