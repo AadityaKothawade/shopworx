@@ -1,168 +1,337 @@
-# single Dashboard Data Sources
+# Single Machine Dashboard Data Sources
 
-This note maps each widget in `single-machine-dashboard` to the store data it consumes and the upstream element/report source that fills that state.
+This file explains where the dashboard data comes from, how it moves through the
+store, and which widget reads which state.
+
+## Quick Flow
+
+1. `views/Index.vue` starts the dashboard.
+2. The selected machine comes from the URL query first, then localStorage, then
+   the first machine in the master list.
+   - URL query: `?machine=<machine name>`
+   - localStorage key: `singleMachineDashboard.selectedMachine`
+3. `single-machine-dashboard-store.js` loads the common data:
+   config, labels, shifts, server/business time, machine status, selected
+   machine data, production status, current plan, next plan, and scrap totals.
+4. Sub-stores load feature-specific data:
+   - `cycle-time-shift-store.js`
+   - `pareto-mtd-store.js`
+   - `today-event-store.js`
+   - `production-status-store.js`
+5. Widgets read store state. Most widgets do not call APIs directly.
+6. `/sse/asm` live events patch the same store state between normal refreshes.
+
+## Main Store Shape
+
+Main module: `src/single-machine-dashboard-store.js`
+
+| State | Meaning | Filled by |
+| --- | --- | --- |
+| `machineData` | machine master list for the selector | `element/getRecords` on `machine` |
+| `machineName` | selected machine or selected line name | URL query, localStorage, selector, or first machine fallback |
+| `machines` | live shopfloor machine list for the current date/shift | `report/executeReport` on `shiftliveshopfloor` |
+| `machinedata` | selected machine detail view model | selected record from `shiftliveshopfloor` |
+| `summaryData` | machine OEE summary view model | derived from selected `shiftliveshopfloor` machine |
+| `inProgressData` | verified current planning record | `element/getRecords` on `planning` |
+| `nextplandata` | next scheduled planning record | `element/getRecords` on `planning` |
+| `machineStatus` | no-plan/status override list | `element/getRecords` on `machinestatus` |
+| `currentTime` | frontend server-time clock | `HourService.getCurrentTime()` plus local 1-second timer |
+| `currentShift`, `currentDate` | active business shift/date | `calendar/getBusinessTime` |
+| `dayStart` | timeline start time string | first business hour or active shift start |
+| `energydata` | energy chart input | state exists, but this package does not currently load it |
+
+## Sub-Stores
+
+| Module | State | Source |
+| --- | --- | --- |
+| `productionStatus` | `productionstatus` | composed dashboard object; see Production Status below |
+| `cycleTimeShift` | `currentDataArray` | `element/getRecordsByTags` on `cycletime` |
+| `paretoMtd` | `downtimeparetodata` | `shiftwisemachinedowntime` report |
+| `paretoMtd` | `scrapparetodata` | `dailyrejectionbyreason` report |
+| `todayEvent` | `todayDowntimeData` | `element/getRecords` on `downtime` |
+| `todayEvent` | `plannedEvent` | timeline built from `planning` records plus current/next plan state |
 
 ## Widget Map
 
-| Widget | Store state used | Upstream source |
+| Widget | Component | Store state used | Upstream source |
+| --- | --- | --- | --- |
+| `Selection` | `SelectionWidget.vue` | `machineData`, `machineName`, `isLineDashboard` | machine master list from `machine` element |
+| `Time` | toolbar time widget | `currentTime`, `currentShift` | server time and business time |
+| `MACHINE OEE - Shift` | `MachineWidget.vue` | `summaryData`, `machineName`, `label` | derived from selected `shiftliveshopfloor` machine plus `machinestatus` |
+| `CYCLE TIME - Shift` | `LinechartWidget.vue` | `cycleTimeShift.currentDataArray`, `inProgressData`, `productionstatus`, `config`, `label` | `cycletime` element by selected machine and active `planid`; standard cycle time comes from planning |
+| `ENERGY kWh/kg` | `BarchartWidget.vue` | `energydata`, `label` | no loader is currently present in this package |
+| `PRODUCTION STATUS - Shift` | `ProductWidget.vue` | `inProgressData`, `productionstatus`, `label` | composed from `shiftliveshopfloor`, current `planning`, scrap report, and ASM events |
+| `DOWNTIME PARETO - MTD` | `ParetoWidget.vue` | `paretoMtd.downtimeparetodata`, `machineName`, `label` | `shiftwisemachinedowntime` report, filtered in the widget utils |
+| `SCRAP PARETO - MTD` | `ParetoWidget.vue` | `paretoMtd.scrapparetodata`, `machineName`, `label` | `dailyrejectionbyreason` report, filtered in the widget utils |
+| `NEXT PLAN` | `ProductWidget.vue` | `nextplandata`, `label` | `planning` records with non-terminal future/scheduled status |
+| `TODAY'S EVENTS` | `EventWidget.vue` | `todayEvent.todayDowntimeData`, `todayEvent.plannedEvent`, `dayStart`, `currentTime`, `machinedata`, `summaryData`, `config` | downtime rows from `downtime`; plan timeline from `planning` |
+
+## Load And Refresh
+
+### Initial Page Load
+
+`GET_DASHBOARD_DATA` runs the main startup flow:
+
+1. `GET_CONFIG`
+2. `GET_LABEL`
+3. `GET_SHIFTS`
+4. `GET_BUSINESS_TIME`
+5. `GET_MACHINE_STATUS`
+6. `GET_MACHINE_DATA`
+7. cycle time, pareto, production status, current scrap, today downtime
+8. planned event timeline
+
+`GET_MACHINE_DATA` is the most important step. It loads the live shopfloor
+machines, picks the selected machine, builds `machinedata` and `summaryData`,
+loads the in-progress plan, loads the next plan, and updates the event timeline.
+
+### Dashboard Interval
+
+`views/ShopfloorView.vue` runs every `10000` ms:
+
+1. `CHECK_SHIFT_CHANGE_AND_RELOAD`
+2. if the shift did not change:
+   - `GET_MACHINE_STATUS`
+   - `GET_PRODUCTIONSTATUS_DATA`
+
+The `dashboard-config.json` still contains `pollinginMs: 60000`, but the active
+view interval is currently `10000` ms.
+
+### Machine Change
+
+When the selected machine changes:
+
+1. `SET_SELECTED_MACHINE` stores it in Vuex and localStorage.
+2. `Index.vue` syncs it into the URL query as `?machine=<machine>`.
+3. `REFRESH_SELECTED_MACHINE_DATA` reloads:
+   - machine status
+   - selected machine data
+   - cycle time
+   - production status
+   - current-date scrap
+   - today downtime
+   - planned event timeline
+
+### Shift Change
+
+`CHECK_SHIFT_CHANGE_AND_RELOAD` fetches server time and business time. If shift
+or business date changed, it reruns `GET_DASHBOARD_DATA`.
+
+### Local Clock
+
+`updateServerTime` updates `currentTime` every second using the last server time
+offset. This is not a backend poll.
+
+## Production Status
+
+`productionstatus` is a dashboard view model, not a raw backend response.
+
+It is stored in:
+
+```text
+singleMachineDashboard/productionStatus.productionstatus
+```
+
+It is built by helpers in `single-machine-dashboard-store.js`:
+
+| Helper | Role |
+| --- | --- |
+| `mapShopfloorMachine` | turns one `shiftliveshopfloor` machine into machine, summary, production, and in-progress-plan objects |
+| `mergeProductionStatusWithPlan` | combines live production data with the verified planning record |
+| `patchProductionStatus` | keeps the object shape consistent when fields are partially updated |
+| `markAsmProductionStatus` | marks data updated from ASM SSE |
+| `markPlanningProductionStatus` | marks data updated from planning |
+
+Important fields:
+
+| Field | Meaning |
+| --- | --- |
+| `machinename`, `machinestatus` | selected machine identity and status |
+| `planid`, `partname` | active plan and part |
+| `actualquantity` | shift produced quantity |
+| `planWiseActual` | active-plan produced quantity |
+| `plannedquantity` | plan quantity from planning |
+| `stdproduction`, `timeTarget` | shift target quantity |
+| `netweight`, `resinweight` | planning net weight and calculated resin |
+| `activecavity`, `cavityTotal`, `cavitystatus` | cavity data from planning/live events |
+| `eta`, `remainingDuration`, `etaRead` | ETA inputs and display value |
+| `scrap` | current-date scrap total from `dailyrejectionbyreason` |
+| `productionefficiency` | production efficiency for the gauge |
+| `source`, `sourceMachine`, `sourceShift`, `sourceUpdatedAt` | last meaningful update source |
+
+Source priority in practice:
+
+1. `shiftliveshopfloor` gives the live machine and production base.
+2. `planning` verifies the active plan and supplies planned quantity,
+   standard cycle time, net weight, and cavity values.
+3. ASM SSE events patch live quantities, downtime status, rejection values,
+   ETA inputs, and efficiency values.
+4. `dailyrejectionbyreason` patches the current scrap total.
+
+## Planning Data
+
+Planning helper: `src/service/planning.service.js`
+
+Planning is used for three things:
+
+| Use | Action/helper | Result |
 | --- | --- | --- |
-| `MACHINE OEE - Shift` | `summaryData`, `machineData`, `label` | `report/executeReport` -> `shiftliveshopfloor`, plus `element/getRecords` -> `machinestatus`, plus `HourService.getNonWorkingTime()` for available time |
-| `CYCLE TIME - Shift` | `currentDataArray`, `inProgressData`, `label`, `config` | `element/getRecordsByTags` -> `cycletime`, with `stdcycletime` coming from `planning` where `status=="inProgress"` |
-| `ENERGY kWh/kg` | `energydata`, `label` | Consumed by the widget, but the fetch/setter is not defined in `src/single-machine-dashboard-store.js` |
-| `PRODUCTION STATUS - Shift` | `productionstatus`, `label` | `report/executeReport` -> `shiftliveshopfloor`, with `planning` lookups for the in-progress plan; planning is the source of truth for `stdcycletime`, `netweight`, `plannedquantity`, and cavity values used in production status; live `cycletime` ASM `shift`/`plan` events update quantity, target, ETA, efficiency, and resin |
-| `DOWNTIME PARETO - MTD` | `downtimeparetodata`, `label` | `report/executeReport` -> `shiftwisemachinedowntime` |
-| `SCRAP PARETO - MTD` | `scrapparetodata`, `label` | `report/executeReport` -> `planrejectionpareto`, using the selected machine's active `planid` as `planFilter` |
-| `NEXT PLAN` | `nextplandata`, `label` | `element/getRecords` -> `planning` with `status=="notStarted"` |
-| `TODAY'S EVENTS` | `todayDowntimeData`, `plannedEvent`, `dayStart`, `currentDate`, `currentTime`, `config` | `element/getRecords` -> `downtime` for today's downtime rows; `element/getRecords` -> `planning` for completed records used in the planned timeline; the event timeline base timestamp comes from `businesshours[0].starttime` combined with the business date from `calendar/getBusinessTime`; `plannedEvent` is built in the store and rendered by the widget |
+| current plan | `GET_INPROGRESS_PLAN_DATA` + `getInProgressPlan` | fills `inProgressData` and enriches `productionstatus` |
+| next plan | `GET_NEXTPLAN_DATA` + `getNextScheduledPlan` | fills `nextplandata` |
+| event timeline | `GET_PLANNED_EVENT_DATA` + `getPlanningPlansForWindow` | fills `todayEvent.plannedEvent` |
 
-## Store Actions
+The event timeline uses a 24-hour business-day window:
 
-The main data-loading actions live in `src/single-machine-dashboard-store.js`:
+```text
+businessDayStartTimestamp -> businessDayStartTimestamp + 24 hours
+```
 
-- `GET_MACHINE_DATA` loads the selected machine from the `shiftliveshopfloor` report, then resolves the selected machine's active plan and next plan.
-- `GET_CYCLETIME_DATA` loads the `cycletime` tag via `element/getRecordsByTags` for the selected machine and active plan.
-- `GET_DOWNTIME_DATA` loads the monthly downtime report from `shiftwisemachinedowntime`.
-- `GET_TODAY_DOWNTIME_DATA` loads today's downtime rows from the `downtime` element.
-- `GET_SCRAP_DATA` loads plan-level scrap pareto data from `planrejectionpareto` using the active `planid`.
-- `GET_NEXTPLAN_DATA` loads the next plan from the `planning` element with `status=="notStarted"`.
-- `GET_INPROGRESS_PLAN_DATA` loads the active plan from the `planning` element with `status=="inProgress"` and is the source of truth for `stdcycletime`, `netweight`, `plannedquantity`, and active cavity used by production status.
-- `GET_PLANNED_EVENT_DATA` loads completed and aborted planning records and builds the `plannedEvent` timeline.
+Plan colors in the timeline:
 
-## Refresh Frequency
+| Plan type | Color |
+| --- | --- |
+| completed | `#007bff` |
+| aborted | `#bf0025` |
+| current | `#038F33` |
+| next/scheduled | `#ffc107` |
 
-The dashboard does not refresh every data source at the same rate. The current cadence in code is:
+## Cycle Time Data
 
-### Initial load only
+Module: `src/store/cycle-time-shift-store.js`
 
-These run during `GET_DASHBOARD_DATA` when the dashboard page opens:
+Source:
 
-- `GET_SHIFTS` -> `element/getRecords` on `businesshours`
-- `GET_SERVER_TIME` -> `HourService.getCurrentTime()`
-- `GET_BUSINESS_TIME` -> `calendar/getBusinessTime`
-- `GET_MACHINE_STATUS` -> `element/getRecords` on `machinestatus`
-- `GET_MACHINE_DATA` -> `report/executeReport` on `shiftliveshopfloor`
-- `GET_CYCLETIME_DATA` -> `element/getRecordsByTags` on `cycletime`
-- `GET_DOWNTIME_DATA` -> `report/executeReport` on `shiftwisemachinedowntime`
-- `GET_SCRAP_DATA` -> `report/executeReport` on `dailyrejectionbyreason`
-- `GET_PRODUCTIONSTATUS_DATA` -> derived from `shiftliveshopfloor` plus planning lookups
-- `GET_CURRENT_DATE_SCRAP_TOTAL` -> `report/executeReport` on `dailyrejectionbyreason`
-- `GET_TODAY_DOWNTIME_DATA` -> `element/getRecords` on `downtime`
-- `GET_PLANNED_EVENT_DATA` -> planning queries for timeline bars
+```text
+element/getRecordsByTags
+elementName: cycletime
+tags: [dashboard.cycleTime.tag]
+```
 
-### Every 30 seconds
+Query filters:
 
-`src/views/ShopfloorView.vue` runs a `setInterval(..., 30000)` and calls:
+| Filter | Value |
+| --- | --- |
+| `machinename` | selected machine, or station machine for line dashboard |
+| `planid` | `inProgressData.planid` |
+| `date` | current shift date |
+| `purge` | optional, from `dashboard.cycleTime.purged` |
 
-- `GET_MACHINE_STATUS` -> `element/getRecords` on `machinestatus`
-- `GET_PRODUCTIONSTATUS_DATA` -> recalculates from the selected machine in `shiftliveshopfloor` state and related planning state
+The returned records are sampled before display. The default display field is
+`cycletimeinms`, divided by `1000` to show seconds.
 
-Note:
+The line chart plot line uses `inProgressData.stdcycletime`. If that value
+temporarily becomes `0`, the widget keeps the last valid plot line value.
 
-- The config getter still exposes `pollinginMs: 60000`, but the active polling used in the view is currently `30000` ms.
+## Pareto Data
 
-### When selected machine changes
+Module: `src/store/pareto-mtd-store.js`
 
-`REFRESH_SELECTED_MACHINE_DATA` runs when the selected machine is refreshed/switched and calls:
+Both pareto reports use month-to-date data from the first day of the month
+through yesterday. The current day is excluded from the MTD report range.
 
-- `GET_MACHINE_STATUS`
-- `GET_MACHINE_DATA`
-- `GET_CYCLETIME_DATA`
-- `GET_PRODUCTIONSTATUS_DATA`
-- `GET_CURRENT_DATE_SCRAP_TOTAL`
-- `GET_TODAY_DOWNTIME_DATA`
-- `GET_PLANNED_EVENT_DATA`
+| Pareto | Report | Display filtering |
+| --- | --- | --- |
+| downtime | `shiftwisemachinedowntime` | `buildParetoData` filters by selected `machineName` |
+| scrap | `dailyrejectionbyreason` | `buildParetoData` filters by selected `machineName` |
 
-### Live event driven
+## Today's Events
 
-`src/views/Index.vue` opens SSE on `/sse/asm`. These are not fixed-interval API polls; they update whenever ASM pushes events:
+Module: `src/store/today-event-store.js`
 
-- `shift`
-- `hourly`
-- `plan`
+The event widget draws two timeline rows:
 
-Those events flow into:
+| Row | Store state | Meaning |
+| --- | --- | --- |
+| planned row | `plannedEvent` | completed, aborted, current, and next planning segments |
+| actual row | `todayDowntimeData` | downtime segments, running gaps, no-plan gaps, and future empty time |
 
-- `HANDLE_ASM_PRODUCTION`
-- `HANDLE_ASM_DOWNTIME`
-- `HANDLE_ASM_REJECTION`
+Downtime query:
 
-And may trigger follow-up reads such as:
+```text
+element/getRecords
+elementName: downtime
+query: date == currentDate && machinename == selected machine
+sortquery: downtimestart == 1
+```
 
-- `GET_INPROGRESS_PLAN_DATA` -> `planning`
-- `GET_CURRENT_DATE_SCRAP_TOTAL` -> `dailyrejectionbyreason`
+Actual row gap logic in `EventWidget.vue`:
 
-### Every 1 second, but not an API call
+| Condition | Gap label |
+| --- | --- |
+| machine is not `NOPLAN` | `Running` |
+| machine is `NOPLAN` and a planning segment covers the gap | `PLANNING` |
+| machine is `NOPLAN` and no planning segment covers the gap | `No Plan` |
+| time after current time | empty future segment |
 
-`updateServerTime` uses `setTimeout(..., 1000)` to advance `currentTime` locally in the store. This does not call the backend every second; it only updates frontend state based on the last fetched server time.
+Reason colors come from `dashboard.departmentcolors`.
 
 ## ASM Live Events
 
-The dashboard also listens to ASM SSE updates in `src/views/Index.vue`:
+`views/Index.vue` opens:
 
-- SSE endpoint: `/sse/asm`
-- Event names: `shift`, `hourly`, `plan`
-- Parsed payloads are sent to `HANDLE_ASM_EVENT`
+```text
+/sse/asm
+```
 
-`HANDLE_ASM_EVENT` routes by `elementName` in `src/single-machine-dashboard-store.js`:
+Subscribed event names:
 
-- `cycletime` + `type == shift || type == plan` -> `HANDLE_ASM_PRODUCTION`
-- `downtime` -> `HANDLE_ASM_DOWNTIME`
-- `rejection` -> `HANDLE_ASM_REJECTION`
+```text
+shift
+hourly
+plan
+```
 
-These handlers update the same state slices used by the widgets:
+Events are parsed and sent to `HANDLE_ASM_EVENT`.
 
-- `HANDLE_ASM_PRODUCTION` updates `machineData`, `summaryData`, `productionstatus`, and preserves the planning-derived `inProgressData`
-- `HANDLE_ASM_DOWNTIME` updates `machineData`, `summaryData`, and `productionstatus`
-- `HANDLE_ASM_REJECTION` updates the production-related state used by the product and pareto views
+Routing rules:
 
-For production status, ASM `cycletime` events map these fields:
+| Payload | Handler |
+| --- | --- |
+| `elementName` is `cycletime`, `cycle time`, or `production` and event type is `shift` or `plan` | `HANDLE_ASM_PRODUCTION` |
+| `elementName` is `downtime` | `HANDLE_ASM_DOWNTIME` |
+| `elementName` is `rejection` | `HANDLE_ASM_REJECTION` |
 
-- `qty` / `produced` / `producedqty` -> `actualquantity` and `planWiseActual`
-- `plannedquantity` -> `plannedquantity`
-- `targetQty` / `targetqty` -> `stdproduction` and `timeTarget`
-- `remainingDuration` -> ETA date/time when present
-- `performance` -> production efficiency gauge
-- `availability`, `quality`, `oee`, and `runtime` -> machine summary values
-- planning `netweight` with actual quantity -> `resinweight`, calculated as `(actualquantity * netweight) / 1000`
-- `activecavity` plus `cavity` -> `cavitystatus`, displayed as active cavity / total cavity
+Events are ignored unless they match the current shift, current date, and
+selected machine.
 
-## Production Status Object
+Common live fields:
 
-`productionstatus` is not a raw API response. The dashboard builds it as a composed store object.
+| ASM field | Dashboard effect |
+| --- | --- |
+| `qty`, `produced`, `producedqty`, `actualquantity` | produced quantity |
+| `rqty`, `rejected`, `rejectedqty`, `rejectionqty` | rejected quantity |
+| `runtime`, `actm_sum` | runtime and target calculation |
+| `sctm`, `cycletimeinms` | target calculation |
+| `activecavity`, `cavity`, `cavityTotal` | cavity status |
+| `remainingDuration`, `eta` | ETA display |
+| `performance`, `quality` | efficiency and quality values |
+| downtime `status` | machine status changes to `DOWN` or `UP` |
 
-Main builder flow in `src/single-machine-dashboard-store.js`:
+## Source Reference
 
-- `mapShopfloorMachine(...)` builds a base `production` object from the selected machine returned by `shiftliveshopfloor`
-- `mergeProductionStatusWithPlan(...)` merges that base object with the current `planning` record
-- `patchProductionStatus(...)` is the final shape helper used to create/update the stored `productionstatus`
-- `markAsmProductionStatus(...)` and `markPlanningProductionStatus(...)` add metadata about which source last updated the object
-
-The stored `productionstatus` object can include:
-
-- machine identity: `machinename`, `machinestatus`, `planid`, `partname`, `color`
-- quantities: `planWiseActual`, `actualquantity`, `produced`, `rejected`, `rejectedqty`, `plannedquantity`
-- performance values: `performance`, `quality`, `productionefficiency`
-- target values: `stdproduction`, `timeTarget`
-- part/planning values: `netweight`, `activecavity`, `cavityTotal`, `cavitystatus`
-- ETA values: `eta`, `remainingDuration`, `etaRead`
-- derived totals: `resinweight`, `scrap`, `workingTime`
-- source tracking: `source`, `sourceMachine`, `sourceShift`, `sourceUpdatedAt`
-
-Where the fields come from:
-
-- `shiftliveshopfloor` supplies the base machine + production payload
-- `planning` supplies the verified plan values used for `plannedquantity`, `stdcycletime`-based target, `netweight`, and cavity fields
-- ASM SSE `cycletime` / `production` / `rejection` events can overwrite live values like actual quantity, rejected quantity, ETA inputs, and efficiency-related fields
-- current-date scrap is patched later from `dailyrejectionbyreason`
-
-In practice this means `productionstatus` should be treated as a dashboard view model, not as a 1:1 backend contract.
+| Source name | Type | Used for |
+| --- | --- | --- |
+| `machine` | element | selector machine list |
+| `machinestatus` | element | no-plan/status override |
+| `businesshours` | element | shift start and business-day start |
+| `planning` | element | current plan, next plan, planning timeline |
+| `cycletime` | element tags | cycle-time chart |
+| `downtime` | element | today's downtime timeline |
+| `shiftliveshopfloor` | report | live machine list and selected machine production base |
+| `shiftwisemachinedowntime` | report | downtime pareto MTD |
+| `dailyrejectionbyreason` | report | scrap pareto MTD and current-date scrap |
+| `HourService.getCurrentTime()` | API service | server time |
+| `HourService.getNonWorkingTime()` | API service | available shift runtime |
+| `calendar/getBusinessTime` | root Vuex action | current business date and shift |
+| `/sse/asm` | SSE | live production, downtime, and rejection patches |
 
 ## Notes
 
-- `MACHINE OEE - Shift` and `PRODUCTION STATUS - Shift` are both derived from the same selected machine payload, but they render different slices of the mapped state.
-- `PRODUCTION STATUS - Shift` displays actual/plan from `planWiseActual` and `plannedquantity`, shift actual/target from `actualquantity` and `stdproduction`, ETA from `etaRead`, total resin from `resinweight`, active/total cavity from `cavitystatus`, and efficiency from explicit ASM `performance` when present.
-- `etaRead` is shown as a date/time string. It uses `currentTime + remainingDuration` when `remainingDuration` is available, otherwise it falls back to a calculated ETA based on `(plannedquantity - actualquantity) * stdcycletime / activecavity`.
-- The `TODAY'S EVENTS` planned bar now comes from planning records, while the downtime timeline uses the today downtime rows directly.
-- The `TODAY'S EVENTS` timeline start is based on the first `businesshours` record (`sortindex==1`) plus the business date from `calendar/getBusinessTime`.
-- `stdcycletime` now comes from planning only. If planning briefly returns `0`, the line chart keeps the last valid non-zero value instead of falling back to machine or ASM data.
-- `energydata` is still a consumed state value, but this module does not currently show where it is populated.
+- `machineName` should be treated as the selected dashboard key. For TV links,
+  prefer sharing the URL with `?machine=<machine name>`.
+- `productionstatus` is intentionally composed from multiple sources. Do not
+  assume it matches one backend payload exactly.
+- Energy state is still rendered by `BarchartWidget.vue`, but this package does
+  not currently include a data-loading action for it.
+- For line dashboards, some queries resolve station-specific machine names from
+  the configured production stations.

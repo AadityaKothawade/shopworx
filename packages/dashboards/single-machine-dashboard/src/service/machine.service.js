@@ -15,6 +15,14 @@ export const getMachineStatusRecords = (dispatch) => dispatch(
   { root: true },
 );
 
+const parseShiftLiveShopfloorReport = (reportData) => {
+  try {
+    return JSON.parse(reportData);
+  } catch (error) {
+    throw new Error('shiftliveshopfloor');
+  }
+};
+
 export const getShiftLiveShopfloorMachines = async (dispatch, payload) => {
   const reportData = await dispatch(
     'report/executeReport',
@@ -29,7 +37,7 @@ export const getShiftLiveShopfloorMachines = async (dispatch, payload) => {
     throw new Error('shiftliveshopfloor');
   }
 
-  const { machines = [] } = JSON.parse(reportData);
+  const { machines = [] } = parseShiftLiveShopfloorReport(reportData);
 
   if (!machines.length) {
     throw new Error('machines');
