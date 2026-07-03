@@ -5,46 +5,28 @@ import dgBillingStore from './src/store/modules/dgBilling';
 import rateMasterStore from './src/store/modules/rateMaster';
 import configMixin from './src/mixins/configMixin';
 import appConfig from './src/config/appConfig';
-import { refreshApiServices } from './src/services';
-import bundledRuntimeConfig from './public/config.json';
+import { refreshApiServices, BusinessHoursService } from './src/services';
 
-const loadRuntimeConfig = async () => {
-  if (typeof window === 'undefined') {
+const loadBusinessHoursTimezone = async () => {
+  if (!BusinessHoursService?.applyTimezoneConfig) {
     return;
   }
 
-  const configUrls = [
-    new URL('config.json', window.location.href).toString(),
-    new URL('/config.json', window.location.origin).toString(),
-  ];
-  const uniqueConfigUrls = [...new Set(configUrls)];
-  const configs = await Promise.all(uniqueConfigUrls.map(async (configUrl) => {
-    try {
-      const response = await fetch(configUrl, { cache: 'no-store' });
-
-      return response.ok
-        ? { configUrl, runtimeConfig: await response.json() }
-        : null;
-    } catch (error) {
-      console.warn('[BillingApp] Failed loading runtime config:', configUrl, error);
-      return null;
+  try {
+    const timezone = await BusinessHoursService.applyTimezoneConfig();
+    if (timezone) {
+      console.log('[BillingApp] Business hours timezone loaded:', timezone);
     }
-  }));
-  const config = configs.find(Boolean);
-
-  if (config) {
-    appConfig.setRuntimeConfig(config.runtimeConfig);
-    refreshApiServices();
-    console.log('[BillingApp] Runtime config loaded from:', config.configUrl);
+  } catch (error) {
+    console.warn('[BillingApp] Failed loading business hours timezone:', error);
   }
 };
 
 export default {
   install(Vue, options) {
     appConfig.setParentStore(options.store);
-    appConfig.setRuntimeConfig(bundledRuntimeConfig);
     refreshApiServices();
-    loadRuntimeConfig();
+    loadBusinessHoursTimezone();
     Vue.mixin(configMixin);
     const routerData = options.router.options.routes.find((r) => r.path === '/');
     routerData.children = routes;

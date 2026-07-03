@@ -8,44 +8,6 @@ Vue.config.productionTip = false;
 Vue.mixin(configMixin);
 
 async function bootstrap() {
-  try {
-    const configUrls = [];
-
-    if (typeof window !== 'undefined') {
-      configUrls.push(new URL('config.json', window.location.href).toString());
-      configUrls.push(new URL('/config.json', window.location.origin).toString());
-    }
-
-    const uniqueConfigUrls = [...new Set(configUrls)];
-    const configResults = await Promise.all(
-      uniqueConfigUrls.map(async (configUrl) => {
-        const response = await fetch(configUrl, { cache: 'no-store' });
-
-        if (!response.ok) {
-          return null;
-        }
-
-        return {
-          configUrl,
-          runtimeConfig: await response.json(),
-        };
-      }),
-    );
-    const loadedConfig = configResults.find(Boolean);
-
-    if (loadedConfig) {
-      appConfig.setRuntimeConfig(loadedConfig.runtimeConfig);
-      console.log('Runtime config loaded from:', loadedConfig.configUrl);
-      console.log('Runtime config loaded:', loadedConfig.runtimeConfig);
-    }
-
-    if (!loadedConfig) {
-      console.warn('Runtime config not found, using built-in defaults.');
-    }
-  } catch (error) {
-    console.warn('Failed to load runtime config:', error);
-  }
-
   console.log('Runtime app config:');
   console.log('enableRealApi:', appConfig.isRealApiEnabled());
   console.log('enableMockData:', appConfig.isMockDataEnabled());
@@ -60,7 +22,7 @@ async function bootstrap() {
     { default: router },
     { default: store },
     { default: vuetify },
-    { BillingAppConfigService },
+    { BillingAppConfigService, BusinessHoursService },
   ] = await Promise.all([
     import('./App.vue'),
     import('./router'),
@@ -70,6 +32,17 @@ async function bootstrap() {
   ]);
 
   appConfig.setParentStore(store);
+
+  if (BusinessHoursService?.applyTimezoneConfig) {
+    try {
+      const timezone = await BusinessHoursService.applyTimezoneConfig();
+      if (timezone) {
+        console.log('Business hours timezone loaded before app mount:', timezone);
+      }
+    } catch (error) {
+      console.warn('Failed to load business hours timezone before app mount:', error);
+    }
+  }
 
   if (BillingAppConfigService?.getActiveConfig) {
     try {

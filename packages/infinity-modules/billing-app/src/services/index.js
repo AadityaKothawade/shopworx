@@ -14,6 +14,7 @@ import {
 // Import real API services
 import {
   CostCategoriesService as RealCostCategoriesService,
+  RealBusinessHoursService,
   RealBillingAppConfigService,
   RealRateMasterService,
   RealBillingRecordsService,
@@ -41,6 +42,7 @@ class UnifiedApiService {
       this.shopWorxService = RealShopWorxService;
       this.billingCalculationService = RealBillingCalculationService;
       this.costCategoriesService = RealCostCategoriesService;
+      this.businessHoursService = RealBusinessHoursService;
       this.billingAppConfigService = RealBillingAppConfigService;
       console.log('RateMasterService set to:', this.rateMasterService.name);
     } else {
@@ -50,6 +52,7 @@ class UnifiedApiService {
       this.shopWorxService = MockShopWorxService;
       this.billingCalculationService = MockBillingCalculationService;
       this.costCategoriesService = null; // Not available in mock mode
+      this.businessHoursService = null; // Not available in mock mode
       this.billingAppConfigService = null; // Not available in mock mode
       console.log('RateMasterService set to:', this.rateMasterService.name);
     }
@@ -82,6 +85,7 @@ class UnifiedApiService {
     this.shopWorxService = RealShopWorxService;
     this.billingCalculationService = RealBillingCalculationService;
     this.costCategoriesService = RealCostCategoriesService;
+    this.businessHoursService = RealBusinessHoursService;
     this.billingAppConfigService = RealBillingAppConfigService;
     console.log('Switched to Real API mode');
   }
@@ -96,6 +100,7 @@ class UnifiedApiService {
     this.shopWorxService = MockShopWorxService;
     this.billingCalculationService = MockBillingCalculationService;
     this.costCategoriesService = null;
+    this.businessHoursService = null;
     this.billingAppConfigService = null;
     console.log('Switched to Mock API mode');
   }
@@ -149,6 +154,7 @@ export const BillingRecordsService = serviceProxy(() => apiService.billingRecord
 export const ShopWorxService = serviceProxy(() => apiService.shopWorxService);
 export const BillingCalculationService = serviceProxy(() => apiService.billingCalculationService);
 export const CostCategoriesService = serviceProxy(() => apiService.costCategoriesService);
+export const BusinessHoursService = serviceProxy(() => apiService.businessHoursService);
 export const BillingAppConfigService = serviceProxy(() => apiService.billingAppConfigService);
 
 export const refreshApiServices = () => {
@@ -173,6 +179,7 @@ export {
   RealShopWorxService,
   RealBillingCalculationService,
   RealCostCategoriesService,
+  RealBusinessHoursService,
   RealBillingAppConfigService,
 };
 
@@ -184,6 +191,7 @@ export default {
   ShopWorxService,
   BillingCalculationService,
   CostCategoriesService,
+  BusinessHoursService,
   BillingAppConfigService,
 
   // Utility functions

@@ -19,6 +19,9 @@ class AppConfig {
     this.locale = {
       code: 'en-US',
       timezone: null,
+      intlTimeZone: null,
+      timezoneOffsetMinutes: null,
+      timezoneSource: null,
       dateFormat: 'DD/MM/YYYY',
       numberFormat: 'en-US',
     };
@@ -73,6 +76,9 @@ class AppConfig {
 
     if (runtimeConfig.locale) {
       this.locale = { ...this.locale, ...runtimeConfig.locale };
+      if (runtimeConfig.locale.timezone) {
+        this.setTimezone(runtimeConfig.locale.timezone, 'runtime');
+      }
     }
 
     if (runtimeConfig.region) {
@@ -193,6 +199,67 @@ class AppConfig {
    */
   getTimezone() {
     return this.locale.timezone;
+  }
+
+  getIntlTimeZone() {
+    return this.locale.intlTimeZone;
+  }
+
+  getTimezoneOffsetMinutes() {
+    return typeof this.locale.timezoneOffsetMinutes === 'number'
+      ? this.locale.timezoneOffsetMinutes
+      : null;
+  }
+
+  normalizeTimezone(timezone) {
+    if (!timezone || typeof timezone !== 'string') {
+      return null;
+    }
+
+    const trimmedTimezone = timezone.trim();
+    const gmtOffsetMatch = trimmedTimezone.match(/^GMT([+-])(\d{2}):?(\d{2})$/i);
+
+    if (gmtOffsetMatch) {
+      const [, sign, hours, minutes] = gmtOffsetMatch;
+      const offsetMinutes = (parseInt(hours, 10) * 60 + parseInt(minutes, 10))
+        * (sign === '-' ? -1 : 1);
+
+      return {
+        raw: trimmedTimezone,
+        intlTimeZone: offsetMinutes === 0 ? 'UTC' : null,
+        offsetMinutes,
+      };
+    }
+
+    try {
+      new Intl.DateTimeFormat(this.locale.code || 'en-US', { timeZone: trimmedTimezone }).format(new Date());
+      return {
+        raw: trimmedTimezone,
+        intlTimeZone: trimmedTimezone,
+        offsetMinutes: null,
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  setTimezone(timezone, source = 'businesshours') {
+    const normalizedTimezone = this.normalizeTimezone(timezone);
+
+    if (!normalizedTimezone) {
+      console.warn('[BillingApp] Ignoring invalid timezone:', timezone);
+      return false;
+    }
+
+    this.locale = {
+      ...this.locale,
+      timezone: normalizedTimezone.raw,
+      intlTimeZone: normalizedTimezone.intlTimeZone,
+      timezoneOffsetMinutes: normalizedTimezone.offsetMinutes,
+      timezoneSource: source,
+    };
+
+    return true;
   }
 
   /**
@@ -403,9 +470,9 @@ class AppConfig {
       month: 'short',
       day: 'numeric',
     };
-    if (this.locale.timezone) {
-      defaultOptions.timeZone = this.locale.timezone;
-      console.log('formatDate: using timezone', this.locale.timezone);
+    const intlTimeZone = this.getIntlTimeZone();
+    if (intlTimeZone) {
+      defaultOptions.timeZone = intlTimeZone;
     }
 
     return dateObj.toLocaleDateString(this.locale.code, { ...defaultOptions, ...options });
@@ -430,8 +497,9 @@ class AppConfig {
       hour: '2-digit',
       minute: '2-digit',
     };
-    if (this.locale.timezone) {
-      defaultOptions.timeZone = this.locale.timezone;
+    const intlTimeZone = this.getIntlTimeZone();
+    if (intlTimeZone) {
+      defaultOptions.timeZone = intlTimeZone;
     }
 
     return dateObj.toLocaleString(this.locale.code, { ...defaultOptions, ...options });

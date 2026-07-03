@@ -101,6 +101,7 @@ const API_CONFIG = {
     BILLING_RATES: '/server/elements/billing_rates/records',
     COST_CATEGORIES: '/server/elements/cost_categories/records',
     BILLING_APP_CONFIG: '/server/elements/billing_app_config/records',
+    BUSINESS_HOURS: '/server/elements/businesshours/records',
     BILLING_RECORDS: '/server/elements/billing_records/records',
     CONSUMPTION_READINGS: '/server/elements/consumption_readings/records',
     CONSUMPTION_SUMMARY: '/server/elements/consumption_summary/records',
@@ -350,6 +351,28 @@ class HttpClient {
  * Date Utility for UTC timestamp handling
  */
 class DateUtils {
+  static getConfiguredTimezoneOffsetMinutes() {
+    const offsetMinutes = typeof appConfig.getTimezoneOffsetMinutes === 'function'
+      ? appConfig.getTimezoneOffsetMinutes()
+      : null;
+
+    return typeof offsetMinutes === 'number' ? offsetMinutes : null;
+  }
+
+  static getDateParts(date) {
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [year, month, day] = date.split('-').map((value) => parseInt(value, 10));
+      return { year, month, day };
+    }
+
+    const parsedDate = new Date(date);
+    return {
+      year: parsedDate.getFullYear(),
+      month: parsedDate.getMonth() + 1,
+      day: parsedDate.getDate(),
+    };
+  }
+
   /**
    * Converts Date to UTC timestamp (milliseconds)
    * IMPORTANT: This method matches the backend's date storage format
@@ -358,6 +381,12 @@ class DateUtils {
    * @returns {number} UTC timestamp in milliseconds (matching backend format)
    */
   static toUTCTimestamp(date) {
+    const offsetMinutes = this.getConfiguredTimezoneOffsetMinutes();
+    if (offsetMinutes !== null) {
+      const { year, month, day } = this.getDateParts(date);
+      return Date.UTC(year, month - 1, day, 0, 0, 0, 0) - (offsetMinutes * 60 * 1000);
+    }
+
     // If the date is a string like "2024-01-01", create local midnight and get timestamp
     if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       // Create date in local timezone at midnight, then get UTC timestamp
@@ -410,6 +439,12 @@ class DateUtils {
    * @returns {number} UTC timestamp in milliseconds (end of day, matching backend format)
    */
   static toUTCTimestampEndOfDay(date) {
+    const offsetMinutes = this.getConfiguredTimezoneOffsetMinutes();
+    if (offsetMinutes !== null) {
+      const { year, month, day } = this.getDateParts(date);
+      return Date.UTC(year, month - 1, day, 23, 59, 59, 999) - (offsetMinutes * 60 * 1000);
+    }
+
     // If the date is a string like "2024-01-01", create local end of day and get timestamp
     if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       // Create date in local timezone at end of day, then get UTC timestamp
@@ -572,6 +607,39 @@ export class CostCategoriesService {
       console.error('Error deleting cost category:', error);
       throw error;
     }
+  }
+}
+
+/**
+ * Business Hours API Service
+ * Reads site-level schedule metadata such as timezone.
+ */
+export class RealBusinessHoursService {
+  static async getTimezone() {
+    const url = new URL(`${getApiBaseUrl()}${API_CONFIG.ENDPOINTS.BUSINESS_HOURS}`);
+
+    Object.entries(getPlatformParams()).forEach(([key, value]) => {
+      url.searchParams.append(key, value);
+    });
+    url.searchParams.append('sortquery', 'sortindex==1');
+
+    const response = await HttpClient.request(url.toString());
+    const records = response.results || response.data || response;
+    const businessHoursRecords = Array.isArray(records) ? records : [];
+    const timezoneRecord = businessHoursRecords.find((record) => record?.tz) || null;
+
+    return timezoneRecord?.tz || null;
+  }
+
+  static async applyTimezoneConfig() {
+    const timezone = await this.getTimezone();
+
+    if (!timezone) {
+      return null;
+    }
+
+    appConfig.setTimezone(timezone, 'businesshours');
+    return timezone;
   }
 }
 
@@ -2528,6 +2596,7 @@ export default {
   RealBillingRecordsService,
   RealBillingCalculationService,
   RealShopWorxService,
+  RealBusinessHoursService,
   HttpClient,
   DGBillingRecord,
   DGBillingRecordsService,
