@@ -1,3 +1,4 @@
+<!-- eslint-disable max-len -->
 <template>
   <v-card>
     <v-card-title>
@@ -110,8 +111,6 @@
                                 <tr v-for="line in thailandUnitLines" :key="line.key">
                                   <td class="unit-label-cell">
                                     <div class="font-weight-medium">{{ line.label }}</div>
-                                    <div class="caption text--secondary">@ B {{ formatThailandRate(line.rate) }} / KWH
-                                    </div>
                                   </td>
 
                                   <td>
@@ -270,9 +269,7 @@
                         <strong>Average Daily Consumption:</strong> {{ averageDailyConsumption }} kWh/day
                       </div>
                       <div>
-                        <strong>Data Source:</strong> {{ consumptionData.dataSource === 'automatic' ? 'Plant Energy
-                        Monitoring
-                        System' : 'Manual Entry' }}
+                        <strong>Data Source:</strong> {{ consumptionDataSourceLabel }}
                       </div>
                     </v-alert>
                   </v-col>
@@ -322,9 +319,10 @@
 </template>
 
 <script>
+/* eslint-disable max-len */
 import appConfig from '../../config/appConfig';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
-import { resolveBillingMode, isThailandBillingMode } from '../../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 
 export default {
   name: 'BillingPeriodSelector',
@@ -353,7 +351,7 @@ export default {
       startDateMenu: false,
       endDateMenu: false,
       dataEntryMode: 'automatic',
-      _editModeInitializing: false,
+      editModeInitializing: false,
       billingPeriod: {
         startDate: null,
         endDate: null,
@@ -380,7 +378,7 @@ export default {
       ],
       readingRules: [
         (v) => ((v !== null && v !== undefined && v !== '') || 'Reading is required'),
-        (v) => !isNaN(parseFloat(v)) || 'Reading must be a valid number',
+        (v) => !Number.isNaN(parseFloat(v)) || 'Reading must be a valid number',
         (v) => parseFloat(v) >= 0 || 'Reading must be non-negative',
       ],
     };
@@ -398,7 +396,7 @@ export default {
     },
 
     isThailandMode() {
-      return !this.isDGMode && isThailandBillingMode(this.billingMode);
+      return !this.isDGMode && isTimeOfUseBillingMode(this.billingMode);
     },
 
     bypassFutureDateValidation() {
@@ -424,6 +422,12 @@ export default {
     averageDailyConsumption() {
       if (!this.consumptionData || this.billingDurationDays === 0) return 0;
       return Math.round(this.consumptionData.totalConsumption / this.billingDurationDays);
+    },
+
+    consumptionDataSourceLabel() {
+      return this.consumptionData?.dataSource === 'automatic'
+        ? 'Plant Energy Monitoring System'
+        : 'Manual Entry';
     },
 
     calculatedConsumption() {
@@ -458,18 +462,22 @@ export default {
   },
 
   watch: {
-    'billingPeriod.startDate': function () {
-      if (!this._editModeInitializing) {
-        this.consumptionData = null;
-        this.error = null;
-      }
+    'billingPeriod.startDate': {
+      handler() {
+        if (!this.editModeInitializing) {
+          this.consumptionData = null;
+          this.error = null;
+        }
+      },
     },
 
-    'billingPeriod.endDate': function () {
-      if (!this._editModeInitializing) {
-        this.consumptionData = null;
-        this.error = null;
-      }
+    'billingPeriod.endDate': {
+      handler() {
+        if (!this.editModeInitializing) {
+          this.consumptionData = null;
+          this.error = null;
+        }
+      },
     },
   },
 
@@ -479,7 +487,7 @@ export default {
     }
 
     if (this.editMode && this.initialData) {
-      this._editModeInitializing = true;
+      this.editModeInitializing = true;
       this.billingPeriod = {
         startDate: this.initialData.billingPeriod?.startDate || null,
         endDate: this.initialData.billingPeriod?.endDate || null,
@@ -514,7 +522,7 @@ export default {
         };
 
         this.$nextTick(() => {
-          this._editModeInitializing = false;
+          this.editModeInitializing = false;
 
           this.$emit('consumption-data-retrieved', {
             billingPeriod: this.billingPeriod,
@@ -530,7 +538,7 @@ export default {
         });
       } else {
         this.$nextTick(() => {
-          this._editModeInitializing = false;
+          this.editModeInitializing = false;
         });
       }
     }
@@ -685,11 +693,15 @@ export default {
             ? Math.max(finalReading - initialReading, 0)
             : NaN;
 
-          const unitsValue = !Number.isNaN(explicitUnits)
-            ? Math.max(explicitUnits, 0)
-            : (!Number.isNaN(explicitDifference)
-              ? Math.max(explicitDifference, 0)
-              : (!Number.isNaN(calculatedDifference) ? calculatedDifference : 0));
+          let unitsValue = 0;
+
+          if (!Number.isNaN(explicitUnits)) {
+            unitsValue = Math.max(explicitUnits, 0);
+          } else if (!Number.isNaN(explicitDifference)) {
+            unitsValue = Math.max(explicitDifference, 0);
+          } else if (!Number.isNaN(calculatedDifference)) {
+            unitsValue = calculatedDifference;
+          }
 
           const difference = !Number.isNaN(calculatedDifference) && calculatedDifference > 0
             ? calculatedDifference
@@ -936,27 +948,11 @@ export default {
 
     async checkForOverlappingRecords(startDate, endDate) {
       try {
-        let existingRecords = [];
+        await this.loadExistingRecords();
 
-        if (this.isDGMode) {
-          existingRecords = this.$store.getters['dgBilling/allDGBillingRecords'] || [];
-        } else {
-          existingRecords = this.$store.getters['billing/allBillingRecords'] || [];
-        }
-
-        if (existingRecords.length === 0) {
-          try {
-            await this.loadExistingRecords();
-
-            if (this.isDGMode) {
-              existingRecords = this.$store.getters['dgBilling/allDGBillingRecords'] || [];
-            } else {
-              existingRecords = this.$store.getters['billing/allBillingRecords'] || [];
-            }
-          } catch (reloadError) {
-            console.error('Failed to reload records for overlap check:', reloadError);
-          }
-        }
+        const existingRecords = this.isDGMode
+          ? this.$store.getters['dgBilling/allDGBillingRecords'] || []
+          : this.$store.getters['billing/allBillingRecords'] || [];
 
         const normalizeDate = (date) => {
           const d = new Date(date);
@@ -982,7 +978,7 @@ export default {
           const recordStart = normalizeDate(record.billingPeriod.startDate);
           const recordEnd = normalizeDate(record.billingPeriod.endDate);
 
-          return newStart < recordEnd && recordStart < newEnd;
+          return newStart <= recordEnd && recordStart <= newEnd;
         });
 
         return {

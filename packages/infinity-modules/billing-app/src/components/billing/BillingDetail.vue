@@ -1,3 +1,4 @@
+<!-- eslint-disable max-len -->
 <template>
   <div v-if="billingRecord">
     <!-- Header -->
@@ -357,12 +358,13 @@
 </template>
 
 <script>
+/* eslint-disable max-len */
 import { mapGetters, mapActions } from 'vuex';
 import { ExportService } from '../../services/exportService';
 import BillBreakdownDisplay from './BillBreakdownDisplay.vue';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import BillComparisonComponent from './BillComparisonComponent.vue';
-import { resolveBillingMode, isThailandBillingMode } from '../../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import { calculateThailandTotalCalculated } from '../../utils/thailandBilling';
 
 export default {
@@ -447,7 +449,7 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     variancePercentage() {
@@ -783,7 +785,7 @@ export default {
 
     getVarianceStatus(variance, calculatedAmount) {
       if (!calculatedAmount) return 'Unknown';
-      const percentage = Math.abs(variance / calculatedAmount * 100);
+      const percentage = Math.abs((variance / calculatedAmount) * 100);
       if (percentage < 1) return 'Excellent Match';
       if (percentage <= 5) return 'Good Match';
       return 'Requires Review';
@@ -820,16 +822,19 @@ export default {
     calculateSubtotal(calculatedCharges) {
       if (!calculatedCharges) return 0;
       // Calculate subtotal from all base charges (non-percentage charges)
-      let subtotal = 0;
-      for (const [key, value] of Object.entries(calculatedCharges)) {
-        if (key !== 'totalCalculated' && typeof value === 'number') {
-          // Skip percentage-based charges like VAT, REA, EWURA for subtotal
-          if (!key.includes('VAT') && !key.includes('REA') && !key.includes('EWURA')) {
-            subtotal += value;
-          }
+      return Object.entries(calculatedCharges).reduce((subtotal, [key, value]) => {
+        const isCalculatedTotal = key === 'totalCalculated';
+        const isNumber = typeof value === 'number';
+        const isPercentageCharge = key.includes('VAT')
+          || key.includes('REA')
+          || key.includes('EWURA');
+
+        if (isCalculatedTotal || !isNumber || isPercentageCharge) {
+          return subtotal;
         }
-      }
-      return subtotal;
+
+        return subtotal + value;
+      }, 0);
     },
   },
 };

@@ -15,7 +15,9 @@
             class="mb-4"
           >
             <div class="text-subtitle-2">{{ editMode ? 'Ready to Update' : 'Ready to Save' }}</div>
-            <div>Review the billing information below and click "{{ editMode ? 'Update Billing Record' : 'Save Billing Record' }}" to persist the data.</div>
+            <div>Review the billing information below and click
+              "{{ editMode ? 'Update Billing Record' : 'Save Billing Record' }}"
+              to persist the data.</div>
           </v-alert>
 
           <!-- Bill Summary for Confirmation -->
@@ -45,7 +47,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Total Consumption</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedTotalConsumption }} kWh</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedTotalConsumption }} kWh
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -64,7 +68,10 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>kVA Demand Charges</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedKvaDemandCharges }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedKvaDemandCharges }}
+                          {{ $currencySymbol }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -78,7 +85,10 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Calculated Amount</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedCalculatedAmount }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedCalculatedAmount }}
+                          {{ $currencySymbol }}
+                          </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -88,7 +98,10 @@
                       </v-list-item-icon>
                       <v-list-item-content v-if="shouldUseBillingUnitCost">
                         <v-list-item-title>Unit Cost for Billing</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedUnitCostForBilling }}
+                          {{  $currencySymbol }}/kWh
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -108,7 +121,10 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Actual Amount</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedActualAmount }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedActualAmount }}
+                          {{ $currencySymbol }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -119,7 +135,9 @@
                       <v-list-item-content>
                         <v-list-item-title>Variance</v-list-item-title>
                         <v-list-item-subtitle :class="varianceTextColor">
-                          {{ formattedVariance }} {{ $currencySymbol }} ({{ variancePercentage }}%)
+                          {{ formattedVariance }}
+                          {{ $currencySymbol }}
+                          ({{ variancePercentage }}%)
                         </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
@@ -134,7 +152,9 @@
             <v-col cols="12">
               <v-card outlined :color="validationStatusColor">
                 <v-card-title class="subtitle-2">
-                  <v-icon left :color="validationStatusIconColor">{{ validationStatusIcon }}</v-icon>
+                  <v-icon left :color="validationStatusIconColor">
+                    {{ validationStatusIcon }}
+                  </v-icon>
                   Data Validation Status
                 </v-card-title>
 
@@ -195,7 +215,9 @@
                     <v-list-item>
                       <v-list-item-content>
                         <v-list-item-title>Created By</v-list-item-title>
-                        <v-list-item-subtitle>{{ currentBillData?.createdBy || 'operator' }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ currentBillData?.createdBy || 'operator' }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                     <v-list-item>
@@ -293,7 +315,7 @@
 
 <script>
 import { mapActions } from 'vuex';
-import { resolveBillingMode, isThailandBillingMode } from '../../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import {
   calculateThailandBillingRate,
   calculateThailandTotalCalculated,
@@ -405,7 +427,7 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     formattedUnitCostForBilling() {
@@ -464,7 +486,9 @@ export default {
       const billData = this.currentBillData;
 
       // Billing period validation
-      if (billData?.billingPeriod && billData.billingPeriod.startDate && billData.billingPeriod.endDate) {
+      if (billData?.billingPeriod
+      && billData.billingPeriod.startDate
+      && billData.billingPeriod.endDate) {
         results.push({
           field: 'Billing Period',
           isValid: true,
@@ -577,35 +601,85 @@ export default {
 
     buildPersistedRecordData(source = this.currentBillData) {
       const billData = source || {};
+      const manualData = this.editMode ? (this.manualData || {}) : {};
+      const thailandDemand = manualData.thailandDemand
+        || billData.thailandDemand
+        || billData.consumptionData?.demandBreakdown
+        || {};
+      const thailandUnits = manualData.thailandUnits
+        || billData.thailandUnits
+        || billData.consumptionData?.touBreakdown
+        || {};
+      const isThailandMode = this.shouldUseBillingUnitCost;
+      const kvaDemandSource = isThailandMode
+        ? this.getThailandMaxDemand(thailandDemand)
+        : (manualData.kvaDemand ?? billData.kvaDemand);
+      const kvaDemandChargesSource = isThailandMode
+        ? this.getThailandDemandChargeTotal(thailandDemand)
+        : (manualData.kvaDemandCharges ?? billData.kvaDemandCharges);
+      const actualBillAmountSource = manualData.actualBillAmount
+        ?? billData.actualBillAmount;
+      const actualKwhFromBillSource = manualData.actualKwhFromBill
+        ?? billData.actualKwhFromBill;
+      const totalConsumptionSource = isThailandMode
+        ? (actualKwhFromBillSource ?? billData.consumptionData?.totalConsumption)
+        : billData.consumptionData?.totalConsumption;
+      const kvaDemand = parseFloat(kvaDemandSource);
+      const kvaDemandCharges = parseFloat(kvaDemandChargesSource);
+      const actualBillAmount = parseFloat(actualBillAmountSource);
+      const actualKwhFromBill = parseFloat(actualKwhFromBillSource);
+      const totalConsumption = parseFloat(totalConsumptionSource);
+      const persistedKvaDemandCharges = Number.isNaN(kvaDemandCharges)
+        ? 0
+        : kvaDemandCharges;
 
       return {
         ...billData,
         billingPeriod: billData.billingPeriod,
         consumptionData: {
-          totalConsumption: billData.consumptionData?.totalConsumption || 0,
+          totalConsumption: Number.isNaN(totalConsumption) ? 0 : totalConsumption,
           initialReading: billData.consumptionData?.initialReading,
           finalReading: billData.consumptionData?.finalReading,
           billingPeriod: billData.consumptionData?.billingPeriod || billData.billingPeriod,
-          touBreakdown: billData.consumptionData?.touBreakdown || billData.thailandUnits || {},
-          demandBreakdown: billData.consumptionData?.demandBreakdown || billData.thailandDemand || {},
+          touBreakdown: thailandUnits,
+          demandBreakdown: thailandDemand,
         },
-        kvaDemand: billData.kvaDemand || 0,
-        kvaDemandCharges: this.usesCalculatedDemandCharge ? 0 : (billData.kvaDemandCharges || 0),
+        kvaDemand: Number.isNaN(kvaDemand) ? 0 : kvaDemand,
+        kvaDemandCharges: this.usesCalculatedDemandCharge && !isThailandMode
+          ? 0
+          : persistedKvaDemandCharges,
         calculatedCharges: billData.calculatedCharges || {},
-        actualBillAmount: billData.actualBillAmount || 0,
-        actualKwhFromBill: billData.actualKwhFromBill || 0,
-        thailandUnits: billData.thailandUnits || billData.consumptionData?.touBreakdown || {},
-        thailandDemand: billData.thailandDemand || billData.consumptionData?.demandBreakdown || {},
-        oilSurchargeRate: billData.oilSurchargeRate || 0,
-        serviceCharge: billData.serviceCharge || billData.calculatedCharges?.SERVICE_CHARGE || billData.calculatedCharges?.serviceCharges || 0,
+        actualBillAmount: Number.isNaN(actualBillAmount) ? 0 : actualBillAmount,
+        actualKwhFromBill: Number.isNaN(actualKwhFromBill) ? 0 : actualKwhFromBill,
+        thailandUnits,
+        thailandDemand,
+        oilSurchargeRate: manualData.oilSurchargeRate ?? billData.oilSurchargeRate ?? 0,
+        serviceCharge: billData.serviceCharge
+        || billData.calculatedCharges?.SERVICE_CHARGE
+        || billData.calculatedCharges?.serviceCharges || 0,
         unitCostForBilling: this.shouldUseBillingUnitCost ? (billData.unitCostForBilling || 0) : 0,
         calculationMode: billData.calculationMode,
         variance: this.calculateDisplayedVariance(),
         ratesUsed: billData.ratesUsed || [],
-        notes: billData.notes || '',
+        notes: manualData.notes ?? billData.notes ?? '',
         createdBy: billData.createdBy || this.originalRecord?.createdBy || 'operator',
         updatedAt: billData.updatedAt || new Date(),
       };
+    },
+
+    getThailandMaxDemand(demand = {}) {
+      return Object.values(demand || {}).reduce((max, line) => {
+        const kw = parseFloat(line?.kw) || 0;
+        return Math.max(max, kw);
+      }, 0);
+    },
+
+    getThailandDemandChargeTotal(demand = {}) {
+      return Object.values(demand || {}).reduce((sum, line) => {
+        const kw = Math.max(parseFloat(line?.kw) || 0, 0);
+        const rate = parseFloat(line?.rate) || 0;
+        return sum + (kw * rate);
+      }, 0);
     },
 
     calculateDisplayedVariance() {
@@ -637,7 +711,8 @@ export default {
         if (this.editMode) {
           // Update existing record
           const recordId = this.originalRecord._id || this.originalRecord.id;
-          const recordData = this.buildPersistedRecordData(this.updatedRecord || this.currentBillData);
+          const recordData = this.buildPersistedRecordData(this.updatedRecord
+          || this.currentBillData);
           savedRecord = await this.updateBillingRecord({
             id: recordId,
             recordData,
@@ -657,7 +732,9 @@ export default {
           const isManualMode = recordData.consumptionData.initialReading !== null
                               && recordData.consumptionData.finalReading !== null;
 
-          if (isManualMode && recordData.consumptionData.finalReading < recordData.consumptionData.initialReading) {
+          if (isManualMode
+          && recordData.consumptionData.finalReading
+          < recordData.consumptionData.initialReading) {
             throw new Error('Final reading must be greater than or equal to initial reading');
           }
 

@@ -59,7 +59,10 @@
           </v-col>
 
           <!-- kVA Demand Charges Input -->
-          <v-col cols="12" md="6" v-if="!isDGMode && !isThailandMode && !usesCalculatedDemandCharge">
+          <v-col
+          cols="12"
+          md="6"
+          v-if="!isDGMode && !isThailandMode && !usesCalculatedDemandCharge">
             <v-text-field
               v-model.number="formData.kvaDemandCharges"
               label="kVA Demand Charges"
@@ -214,11 +217,15 @@
           <v-row>
             <v-col cols="12">
               <v-alert type="info" dense outlined class="mb-4">
-                Oil surcharge is pulled automatically from master data and applied using the formula
+                Oil surcharge is pulled automatically from master
+                data and applied using the formula
                 <strong>total consumption units × rate</strong>.
-                Billing unit cost is calculated automatically from the final subtotal and total consumption units, so you do not need to enter it manually.
+                Billing unit cost is calculated automatically
+                from the final subtotal and total consumption units,
+                so you do not need to enter it manually.
                 <span v-if="formattedOilSurchargeRate">
-                  Current oil surcharge rate: <strong>{{ formattedOilSurchargeRate }} {{ $currencySymbol }}/kWh</strong>
+                  Current oil surcharge rate:
+                  <strong>{{ formattedOilSurchargeRate }} {{ $currencySymbol }}/kWh</strong>
                 </span>
               </v-alert>
             </v-col>
@@ -246,7 +253,11 @@
         </v-row>
 
         <!-- Form Summary -->
-        <v-row v-if="valid && ((isDGMode && (formData.dieselConsumption > 0 || formData.runningHours > 0)) || (!isDGMode && (formData.kvaDemand >= 0 || formData.actualBillAmount > 0)))">
+        <v-row
+        v-if="valid && ((isDGMode && (formData.dieselConsumption > 0
+        || formData.runningHours > 0))
+        || (!isDGMode && (formData.kvaDemand >= 0
+        || formData.actualBillAmount > 0)))">
           <v-col cols="12">
             <v-card outlined class="mt-2">
               <v-card-title class="subtitle-1">
@@ -265,12 +276,15 @@
 
                     <v-col cols="12" md="6" v-if="formData.actualBillAmount > 0">
                       <div class="text-subtitle-2">Actual Bill Amount</div>
-                      <div class="text-h6 success--text">{{ formattedActualAmount }} {{$currencySymbol}}</div>
+                      <div class="text-h6 success--text">
+                        {{ formattedActualAmount }} {{$currencySymbol}}</div>
                     </v-col>
 
-                    <v-col cols="12" md="6" v-if="!usesCalculatedDemandCharge && formData.kvaDemandCharges > 0">
+                    <v-col cols="12" md="6"
+                    v-if="!usesCalculatedDemandCharge && formData.kvaDemandCharges > 0">
                       <div class="text-subtitle-2">kVA Demand Charges</div>
-                      <div class="text-h6 info--text">{{ formattedKvaDemandCharges }} {{$currencySymbol}}</div>
+                      <div class="text-h6 info--text">
+                        {{ formattedKvaDemandCharges }} {{$currencySymbol}}</div>
                     </v-col>
 
                     <v-col cols="12" md="6" v-if="formData.actualKwhFromBill > 0">
@@ -283,7 +297,9 @@
                   <template v-if="isDGMode">
                     <v-col cols="12" md="6" v-if="formData.dieselConsumption > 0">
                       <div class="text-subtitle-2">Diesel Consumption</div>
-                      <div class="text-h6 primary--text">{{ formattedDieselConsumption }} Litres</div>
+                      <div class="text-h6 primary--text">
+                        {{ formattedDieselConsumption }} Litres
+                      </div>
                     </v-col>
 
                     <v-col cols="12" md="6" v-if="formData.runningHours > 0">
@@ -336,7 +352,7 @@ import {
   buildThailandUnitLines,
   getActiveChargeCodes,
 } from '../../utils/chargeMaster';
-import { resolveBillingMode, isThailandBillingMode } from '../../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 
 export default {
   name: 'ManualDataEntryForm',
@@ -400,11 +416,11 @@ export default {
       actualBillAmountRules: VALIDATION_RULES.actualBillAmount(),
       actualKwhRules: [
         (v) => v >= 0 || 'Actual kWh must be 0 or greater',
-        (v) => !isNaN(parseFloat(v)) || 'Must be a valid number',
+        (v) => !Number.isNaN(parseFloat(v)) || 'Must be a valid number',
       ],
       nonNegativeRules: [
         (v) => v === '' || v === null || v === undefined || parseFloat(v) >= 0 || 'Must be 0 or greater',
-        (v) => v === '' || v === null || v === undefined || !isNaN(parseFloat(v)) || 'Must be a valid number',
+        (v) => v === '' || v === null || v === undefined || !Number.isNaN(parseFloat(v)) || 'Must be a valid number',
       ],
       dieselConsumptionRules: VALIDATION_RULES.dieselConsumption(),
       runningHoursRules: VALIDATION_RULES.runningHours(),
@@ -432,7 +448,7 @@ export default {
     },
 
     isThailandMode() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     usesCalculatedDemandCharge() {
@@ -473,19 +489,23 @@ export default {
     },
 
     thailandTotalUnits() {
-      return Object.entries(this.formData.thailandUnits || {}).reduce((sum, [key, line]) => sum + this.getThailandLineUnits(key, line), 0);
+      return Object.entries(this.formData.thailandUnits || {})
+        .reduce((sum, [key, line]) => sum + this.getThailandLineUnits(key, line), 0);
     },
 
     thailandMaxDemand() {
-      return Object.values(this.formData.thailandDemand || {}).reduce((max, line) => Math.max(max, parseFloat(line.kw) || 0), 0);
+      return Object.values(this.formData.thailandDemand || {})
+        .reduce((max, line) => Math.max(max, parseFloat(line.kw) || 0), 0);
     },
 
     thailandDemandChargeTotal() {
-      return Object.entries(this.formData.thailandDemand || {}).reduce((sum, [key, line]) => sum + this.getThailandDemandCharge(key, line), 0);
+      return Object.entries(this.formData.thailandDemand || {})
+        .reduce((sum, [key, line]) => sum + this.getThailandDemandCharge(key, line), 0);
     },
 
     thailandUnitChargeTotal() {
-      return (this.formData.thailandUnits ? Object.entries(this.formData.thailandUnits) : []).reduce((sum, [key, line]) => {
+      return (this.formData.thailandUnits ? Object
+        .entries(this.formData.thailandUnits) : []).reduce((sum, [key, line]) => {
         const lineUnits = this.getThailandLineUnits(key, line);
         const lineRate = this.getThailandLineRate(key, line);
         return sum + (lineUnits * lineRate);
@@ -714,14 +734,16 @@ export default {
         return;
       }
 
-      const billingDate = this.billingPeriod.endDate ? new Date(this.billingPeriod.endDate) : new Date();
+      const billingDate = this.billingPeriod.endDate
+        ? new Date(this.billingPeriod.endDate) : new Date();
       const loadKey = [
         this.billingPeriod.startDate || '',
         this.billingPeriod.endDate || '',
         this.billingMode,
       ].join('|');
 
-      if (this.thailandDemandRatesLoadKey === loadKey || this.thailandDemandRatesLoadingKey === loadKey) {
+      if (this.thailandDemandRatesLoadKey === loadKey
+      || this.thailandDemandRatesLoadingKey === loadKey) {
         return;
       }
 
@@ -733,30 +755,89 @@ export default {
       };
 
       try {
-        const ratePairs = await Promise.all(
-          Object.entries(rateCategories).map(async ([key, categoryCodes]) => {
-            for (const categoryCode of categoryCodes) {
-              const rateMaster = await RateMasterService.getEffectiveRate(categoryCode, billingDate);
-              if (rateMaster && rateMaster.rate !== undefined && rateMaster.rate !== null) {
-                return [key, parseFloat(rateMaster.rate) || 0];
-              }
-            }
+        let allRates = null;
+        const getAllRates = async () => {
+          if (!allRates) {
+            allRates = await RateMasterService.getAllRates();
+          }
 
-            return [key, 0];
-          }),
+          return allRates;
+        };
+
+        const findFallbackRate = async (categoryCodes) => {
+          const rates = await getAllRates();
+          const billingTime = billingDate.getTime();
+          const categoryCodeSet = new Set(categoryCodes);
+          const matchingRates = rates
+            .filter((rate) => {
+              const costCategory = rate.costCategory || rate.cost_category;
+              const isActive = rate.isActive !== false && rate.is_active !== false;
+              return isActive && categoryCodeSet.has(costCategory);
+            })
+            .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
+              - new Date(a.effectiveFrom || a.effective_from));
+
+          const effectiveRate = matchingRates.find((rate) => {
+            const effectiveFrom = new Date(rate.effectiveFrom || rate.effective_from);
+            const effectiveTo = new Date(rate.effectiveTo || rate.effective_to);
+            return effectiveFrom.getTime() <= billingTime
+              && effectiveTo.getTime() >= billingTime;
+          });
+          const fallbackRates = effectiveRate
+            ? [effectiveRate, ...matchingRates]
+            : matchingRates;
+
+          return fallbackRates.find((rate) => (
+            (parseFloat(rate.rate) || 0) > 0
+          )) || fallbackRates[0] || null;
+        };
+
+        const getEffectiveRateForCategories = async (categoryCodes) => {
+          const rateMasters = await Promise.all(
+            categoryCodes.map((categoryCode) => RateMasterService.getEffectiveRate(
+              categoryCode,
+              billingDate,
+            )),
+          );
+
+          const rateCandidates = rateMasters.filter((rateMaster) => rateMaster
+            && rateMaster.rate !== undefined
+            && rateMaster.rate !== null);
+          const effectiveRate = rateCandidates.find((rateMaster) => (
+            (parseFloat(rateMaster.rate) || 0) > 0
+          )) || rateCandidates[0];
+          const rateMaster = effectiveRate || await findFallbackRate(categoryCodes);
+          return rateMaster ? parseFloat(rateMaster.rate) || 0 : 0;
+        };
+
+        const ratePairs = await Promise.all(
+          Object.entries(rateCategories).map(async ([key, categoryCodes]) => [
+            key,
+            await getEffectiveRateForCategories(categoryCodes),
+          ]),
         );
 
         const rateMap = Object.fromEntries(ratePairs);
         const currentDemand = this.formData.thailandDemand || this.createThailandDemand();
-        let oilSurchargeRate = 0;
+        const oilSurchargeRateMasters = await Promise.all(
+          ['THAILAND_OIL_SURCHARGE', 'OIL_SURCHARGE']
+            .map((categoryCode) => RateMasterService.getEffectiveRate(
+              categoryCode,
+              billingDate,
+            )),
+        );
 
-        for (const categoryCode of ['THAILAND_OIL_SURCHARGE', 'OIL_SURCHARGE']) {
-          const rateMaster = await RateMasterService.getEffectiveRate(categoryCode, billingDate);
-          if (rateMaster && rateMaster.rate !== undefined && rateMaster.rate !== null) {
-            oilSurchargeRate = parseFloat(rateMaster.rate) || 0;
-            break;
-          }
-        }
+        const oilSurchargeRateCandidates = oilSurchargeRateMasters.filter((rateMaster) => rateMaster
+          && rateMaster.rate !== undefined
+          && rateMaster.rate !== null);
+        const oilSurchargeRateMaster = oilSurchargeRateCandidates.find((rateMaster) => (
+          (parseFloat(rateMaster.rate) || 0) > 0
+        )) || oilSurchargeRateCandidates[0];
+        const fallbackOilSurchargeRateMaster = oilSurchargeRateMaster
+          || await findFallbackRate(['THAILAND_OIL_SURCHARGE', 'OIL_SURCHARGE']);
+        const oilSurchargeRate = fallbackOilSurchargeRateMaster
+          ? parseFloat(fallbackOilSurchargeRateMaster.rate) || 0
+          : 0;
 
         this.formData.thailandDemand = Object.fromEntries(
           Object.entries(currentDemand).map(([key, line]) => [
@@ -881,11 +962,16 @@ export default {
           const calculatedDifference = hasFinalReading && hasInitialReading
             ? Math.max(finalReading - initialReading, 0)
             : NaN;
-          const unitsValue = !Number.isNaN(explicitUnits)
-            ? Math.max(explicitUnits, 0)
-            : (!Number.isNaN(explicitDifference)
-              ? Math.max(explicitDifference, 0)
-              : (!Number.isNaN(calculatedDifference) ? calculatedDifference : 0));
+          let unitsValue;
+          if (!Number.isNaN(explicitUnits)) {
+            unitsValue = Math.max(explicitUnits, 0);
+          } else if (!Number.isNaN(explicitDifference)) {
+            unitsValue = Math.max(explicitDifference, 0);
+          } else if (!Number.isNaN(calculatedDifference)) {
+            unitsValue = calculatedDifference;
+          } else {
+            unitsValue = 0;
+          }
           const difference = !Number.isNaN(calculatedDifference) && calculatedDifference > 0
             ? calculatedDifference
             : unitsValue;
@@ -905,7 +991,8 @@ export default {
 
     hasSavedThailandTariffData() {
       const savedDemand = this.initialData?.thailandDemand || {};
-      const hasDemandRate = Object.values(savedDemand).some((line) => (parseFloat(line?.rate) || 0) > 0);
+      const hasDemandRate = Object.values(savedDemand)
+        .some((line) => (parseFloat(line?.rate) || 0) > 0);
       const hasOilSurchargeRate = this.initialData?.oilSurchargeRate !== undefined
         && this.initialData?.oilSurchargeRate !== null
         && this.initialData?.oilSurchargeRate !== '';
@@ -926,6 +1013,18 @@ export default {
           }];
         }),
       );
+    },
+
+    getSubmissionKvaDemandCharges() {
+      if (this.isThailandMode) {
+        return this.thailandDemandChargeTotal;
+      }
+
+      if (this.usesCalculatedDemandCharge) {
+        return 0;
+      }
+
+      return parseFloat(this.formData.kvaDemandCharges) || 0;
     },
 
     resetElectricityFormData(overrides = {}) {
@@ -974,12 +1073,14 @@ export default {
             });
           } else {
             // Electricity mode - emit electricity specific data
+            const kvaDemand = this.isThailandMode
+              ? this.thailandMaxDemand
+              : this.formData.kvaDemand;
+
             this.$emit('data-updated', {
-              kvaDemand: this.formData.kvaDemand,
+              kvaDemand,
               actualBillAmount: this.formData.actualBillAmount,
-              kvaDemandCharges: this.isThailandMode
-                ? this.thailandDemandChargeTotal
-                : (this.usesCalculatedDemandCharge ? 0 : this.formData.kvaDemandCharges),
+              kvaDemandCharges: this.getSubmissionKvaDemandCharges(),
               actualKwhFromBill: this.formData.actualKwhFromBill,
               thailandUnits: normalizedThailandUnits,
               thailandDemand: normalizedThailandDemand,
@@ -1007,7 +1108,7 @@ export default {
         const dieselConsumption = parseFloat(this.formData.dieselConsumption);
         const runningHours = parseFloat(this.formData.runningHours);
 
-        if (isNaN(dieselConsumption) || dieselConsumption <= 0) {
+        if (Number.isNaN(dieselConsumption) || dieselConsumption <= 0) {
           this.$emit('show-message', {
             type: 'error',
             message: 'Invalid diesel consumption value',
@@ -1015,7 +1116,7 @@ export default {
           return;
         }
 
-        if (isNaN(runningHours) || runningHours <= 0) {
+        if (Number.isNaN(runningHours) || runningHours <= 0) {
           this.$emit('show-message', {
             type: 'error',
             message: 'Invalid running hours value',
@@ -1033,7 +1134,7 @@ export default {
         const kvaDemand = parseFloat(this.formData.kvaDemand);
         const actualBillAmount = parseFloat(this.formData.actualBillAmount);
 
-        if (isNaN(kvaDemand) || kvaDemand < 0) {
+        if (Number.isNaN(kvaDemand) || kvaDemand < 0) {
           this.$emit('show-message', {
             type: 'error',
             message: 'Invalid kVA demand value',
@@ -1041,7 +1142,7 @@ export default {
           return;
         }
 
-        if (isNaN(actualBillAmount) || actualBillAmount < 0) {
+        if (Number.isNaN(actualBillAmount) || actualBillAmount < 0) {
           this.$emit('show-message', {
             type: 'error',
             message: 'Invalid actual bill amount',
@@ -1051,7 +1152,7 @@ export default {
 
         const actualKwhFromBill = parseFloat(this.formData.actualKwhFromBill);
 
-        if (isNaN(actualKwhFromBill) || actualKwhFromBill < 0) {
+        if (Number.isNaN(actualKwhFromBill) || actualKwhFromBill < 0) {
           this.$emit('show-message', {
             type: 'error',
             message: 'Invalid actual kWh from bill value',
@@ -1062,9 +1163,7 @@ export default {
         submissionData = {
           kvaDemand,
           actualBillAmount,
-          kvaDemandCharges: this.isThailandMode
-            ? this.thailandDemandChargeTotal
-            : (this.usesCalculatedDemandCharge ? 0 : (parseFloat(this.formData.kvaDemandCharges) || 0)),
+          kvaDemandCharges: this.getSubmissionKvaDemandCharges(),
           actualKwhFromBill,
           thailandUnits: this.normalizeThailandUnits(this.formData.thailandUnits),
           thailandDemand: this.normalizeThailandDemand(this.formData.thailandDemand),

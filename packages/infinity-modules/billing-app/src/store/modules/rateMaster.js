@@ -87,10 +87,15 @@ const actions = {
     }
   },
 
-  async deleteRate({ commit }, rateId) {
+  async deleteRate({ commit }, rate) {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
+      const rateId = rate && typeof rate === 'object' ? rate._id || rate.id : rate;
+      if (!rateId) {
+        throw new Error('Rate ID is missing');
+      }
+
       await RateMasterService.deleteRate(rateId);
       commit('REMOVE_RATE', rateId);
     } catch (error) {

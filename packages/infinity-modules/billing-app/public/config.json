@@ -1,14 +1,4 @@
 {
-  "api": {
-    "enableRealApi": true,
-    "enableMockData": false,
-    "baseUrl": "",
-    "platformCustomerId": 13,
-    "platformUserId": 13
-  },
-  "site": {
-    "name": "rayong"
-  },
   "currency": {
     "code": "THB",
     "symbol": "THB",
@@ -16,19 +6,12 @@
   },
   "locale": {
     "code": "en-US",
-    "timezone": "Asia/Bangkok",
     "dateFormat": "DD/MM/YYYY",
     "numberFormat": "en-US"
   },
-  "region": {
-    "countryCode": "TH",
-    "countryName": "Thailand"
-  },
-  "features": {
-    "enableMockData": false,
-    "debugMode": true
-  },
+
   "billing": {
-    "mode": "myanmar"
+    "timeOfUse": true,
+    "splitDemandByTouPeriod": true
   }
 }

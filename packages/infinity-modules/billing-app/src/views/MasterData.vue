@@ -18,6 +18,10 @@
                 <v-icon left>mdi-tag-multiple</v-icon>
                 Cost Categories
               </v-tab>
+              <v-tab>
+                <v-icon left>mdi-cog-outline</v-icon>
+                App Config
+              </v-tab>
             </v-tabs>
 
             <v-tabs-items v-model="activeTab">
@@ -26,6 +30,9 @@
               </v-tab-item>
               <v-tab-item>
                 <cost-category-list />
+              </v-tab-item>
+              <v-tab-item>
+                <app-config-management />
               </v-tab-item>
             </v-tabs-items>
           </v-card-text>
@@ -37,11 +44,13 @@
 
 <script>
 import CostCategoryList from '../components/categories/CostCategoryList.vue';
+import AppConfigManagement from '../components/config/AppConfigManagement.vue';
 
 export default {
   name: 'MasterData',
   components: {
     CostCategoryList,
+    AppConfigManagement,
   },
   data() {
     return {

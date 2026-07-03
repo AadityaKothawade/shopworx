@@ -17,22 +17,29 @@ async function bootstrap() {
     }
 
     const uniqueConfigUrls = [...new Set(configUrls)];
-    let runtimeConfigLoaded = false;
+    const configResults = await Promise.all(
+      uniqueConfigUrls.map(async (configUrl) => {
+        const response = await fetch(configUrl, { cache: 'no-store' });
 
-    for (const configUrl of uniqueConfigUrls) {
-      const response = await fetch(configUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          return null;
+        }
 
-      if (response.ok) {
-        const runtimeConfig = await response.json();
-        appConfig.setRuntimeConfig(runtimeConfig);
-        console.log('Runtime config loaded from:', configUrl);
-        console.log('Runtime config loaded:', runtimeConfig);
-        runtimeConfigLoaded = true;
-        break;
-      }
+        return {
+          configUrl,
+          runtimeConfig: await response.json(),
+        };
+      }),
+    );
+    const loadedConfig = configResults.find(Boolean);
+
+    if (loadedConfig) {
+      appConfig.setRuntimeConfig(loadedConfig.runtimeConfig);
+      console.log('Runtime config loaded from:', loadedConfig.configUrl);
+      console.log('Runtime config loaded:', loadedConfig.runtimeConfig);
     }
 
-    if (!runtimeConfigLoaded) {
+    if (!loadedConfig) {
       console.warn('Runtime config not found, using built-in defaults.');
     }
   } catch (error) {
@@ -53,12 +60,28 @@ async function bootstrap() {
     { default: router },
     { default: store },
     { default: vuetify },
+    { BillingAppConfigService },
   ] = await Promise.all([
     import('./App.vue'),
     import('./router'),
     import('./store'),
     import('./plugins/vuetify'),
+    import('./services'),
   ]);
+
+  appConfig.setParentStore(store);
+
+  if (BillingAppConfigService?.getActiveConfig) {
+    try {
+      const billingConfig = await BillingAppConfigService.getActiveConfig();
+      if (billingConfig) {
+        appConfig.setBillingAppConfig(billingConfig);
+        console.log('Billing app config loaded before app mount:', billingConfig);
+      }
+    } catch (error) {
+      console.warn('Failed to load billing app config before app mount:', error);
+    }
+  }
 
   new Vue({
     router,

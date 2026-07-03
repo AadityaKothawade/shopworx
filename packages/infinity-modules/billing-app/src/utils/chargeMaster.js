@@ -179,7 +179,8 @@ export function getChargeCategoryCode(record = {}) {
 }
 
 export function getChargeCategoryOrder(record = {}) {
-  const rawOrder = record.order ?? record.calculation_order ?? record.sort_order ?? Number.MAX_SAFE_INTEGER;
+  const rawOrder = record
+    .order ?? record.calculation_order ?? record.sort_order ?? Number.MAX_SAFE_INTEGER;
   const parsed = Number(rawOrder);
   return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
 }

@@ -18,7 +18,7 @@ class AppConfig {
     // Localization Configuration
     this.locale = {
       code: 'en-US',
-      timezone: 'Africa/Dar_es_Salaam',
+      timezone: null,
       dateFormat: 'DD/MM/YYYY',
       numberFormat: 'en-US',
     };
@@ -44,7 +44,7 @@ class AppConfig {
     this.api = {
       baseUrl: '',
       timeout: 30000,
-      enableRealApi: false,
+      enableRealApi: true,
       enableMockData: false,
       platformCustomerId: null,
       platformUserId: null,
@@ -59,6 +59,8 @@ class AppConfig {
 
     this.billing = {
       mode: 'auto',
+      timeOfUse: false,
+      splitDemandByTouPeriod: false,
     };
   }
 
@@ -108,6 +110,33 @@ class AppConfig {
   getParentUserDetails() {
     const state = this.parentStore && this.parentStore.state;
     return state && state.user && state.user.me ? state.user.me : null;
+  }
+
+  getParentSiteName() {
+    const store = this.parentStore;
+    if (!store) {
+      return '';
+    }
+
+    const siteNameFromGetter = store.getters && store.getters['user/siteName'];
+    if (siteNameFromGetter) {
+      return siteNameFromGetter;
+    }
+
+    const state = store.state || {};
+    const userState = state.user || {};
+    const { activeSite } = userState;
+    const userDetails = this.getParentUserDetails();
+    const userSites = userDetails && Array.isArray(userDetails.site)
+      ? userDetails.site
+      : [];
+    const matchingSite = userSites.find((site) => site.id === activeSite);
+
+    if (!matchingSite) {
+      return '';
+    }
+
+    return matchingSite.name || matchingSite.siteName || matchingSite.site_name || '';
   }
 
   /**
@@ -191,7 +220,8 @@ class AppConfig {
   }
 
   getSiteName() {
-    return this.site.name;
+    console.log('getSiteName called, parent site name:', this.getParentSiteName(), 'site name:', this.site.name);
+    return this.getParentSiteName() || this.site.name;
   }
 
   /**
@@ -224,6 +254,28 @@ class AppConfig {
 
   getBillingMode() {
     return this.billing.mode || 'auto';
+  }
+
+  getBillingCapabilities() {
+    return {
+      timeOfUse: this.billing.timeOfUse === true,
+      splitDemandByTouPeriod: this.billing.splitDemandByTouPeriod === true,
+    };
+  }
+
+  setBillingAppConfig(config = {}) {
+    this.currency = {
+      ...this.currency,
+      code: config.currencyCode || this.currency.code,
+      symbol: config.currencySymbol || this.currency.symbol,
+      decimalPlaces: parseInt(config.currencyDecimalPlaces, 10) || this.currency.decimalPlaces,
+    };
+
+    this.billing = {
+      ...this.billing,
+      timeOfUse: config.timeOfUse === true,
+      splitDemandByTouPeriod: config.splitDemandByTouPeriod === true,
+    };
   }
 
   getApi() {
@@ -344,14 +396,17 @@ class AppConfig {
     if (!date) return '';
 
     const dateObj = new Date(date);
-    if (isNaN(dateObj.getTime())) return 'Invalid Date';
+    if (Number.isNaN(dateObj.getTime())) return 'Invalid Date';
 
     const defaultOptions = {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-      timeZone: this.locale.timezone,
     };
+    if (this.locale.timezone) {
+      defaultOptions.timeZone = this.locale.timezone;
+      console.log('formatDate: using timezone', this.locale.timezone);
+    }
 
     return dateObj.toLocaleDateString(this.locale.code, { ...defaultOptions, ...options });
   }
@@ -366,7 +421,7 @@ class AppConfig {
     if (!date) return '';
 
     const dateObj = new Date(date);
-    if (isNaN(dateObj.getTime())) return 'Invalid Date';
+    if (Number.isNaN(dateObj.getTime())) return 'Invalid Date';
 
     const defaultOptions = {
       year: 'numeric',
@@ -374,8 +429,10 @@ class AppConfig {
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: this.locale.timezone,
     };
+    if (this.locale.timezone) {
+      defaultOptions.timeZone = this.locale.timezone;
+    }
 
     return dateObj.toLocaleString(this.locale.code, { ...defaultOptions, ...options });
   }

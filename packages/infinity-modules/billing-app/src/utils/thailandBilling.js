@@ -97,68 +97,127 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
     sunday: 'SUNDAY_DEMAND_CHARGE',
   };
 
-  let totalUnitCharges = 0;
-  let totalUnits = 0;
-
-  for (const [key, line] of Object.entries(unitLines)) {
+  const unitResult = Object.entries(unitLines).reduce((result, [key, line]) => {
     const units = parseFloat(line?.units) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = units * rate;
     const category = unitCategoryMap[key] || `THAILAND_${key.toUpperCase()}_UNIT_CHARGE`;
 
-    calculatedCharges[category] = amount;
-    totalUnitCharges += amount;
-    totalUnits += units;
-    ratesUsed.push(createInlineRate(`thailand-unit-${key}`, category, rate, periodStart, periodEnd, `${lineLabels[key] || key} unit charge`));
-  }
+    return {
+      totalUnitCharges: result.totalUnitCharges + amount,
+      totalUnits: result.totalUnits + units,
+      charges: {
+        ...result.charges,
+        [category]: amount,
+      },
+      rates: [
+        ...result.rates,
+        createInlineRate(
+          `thailand-unit-${key}`,
+          category,
+          rate,
+          periodStart,
+          periodEnd,
+          `${lineLabels[key] || key} unit charge`,
+        ),
+      ],
+    };
+  }, {
+    totalUnitCharges: 0,
+    totalUnits: 0,
+    charges: {},
+    rates: [],
+  });
 
-  calculatedCharges.THAILAND_TOTAL_UNIT_CHARGES = totalUnitCharges;
+  Object.assign(calculatedCharges, unitResult.charges);
+  ratesUsed.push(...unitResult.rates);
 
-  let totalDemandCharges = 0;
+  calculatedCharges.THAILAND_TOTAL_UNIT_CHARGES = unitResult.totalUnitCharges;
 
-  for (const [key, line] of Object.entries(demandLines)) {
+  const demandResult = Object.entries(demandLines).reduce((result, [key, line]) => {
     const kw = parseFloat(line?.kw) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = kw * rate;
     const category = demandCategoryMap[key] || `THAILAND_${key.toUpperCase()}_DEMAND_CHARGE`;
 
-    calculatedCharges[category] = amount;
-    totalDemandCharges += amount;
-    ratesUsed.push(createInlineRate(`thailand-demand-${key}`, category, rate, periodStart, periodEnd, `${lineLabels[key] || key} demand charge`));
-  }
+    return {
+      totalDemandCharges: result.totalDemandCharges + amount,
+      charges: {
+        ...result.charges,
+        [category]: amount,
+      },
+      rates: [
+        ...result.rates,
+        createInlineRate(
+          `thailand-demand-${key}`,
+          category,
+          rate,
+          periodStart,
+          periodEnd,
+          `${lineLabels[key] || key} demand charge`,
+        ),
+      ],
+    };
+  }, {
+    totalDemandCharges: 0,
+    charges: {},
+    rates: [],
+  });
 
-  calculatedCharges.THAILAND_TOTAL_DEMAND_CHARGES = totalDemandCharges;
-  calculatedCharges.THAILAND_OIL_SURCHARGE = totalUnits * oilSurchargeRate;
+  Object.assign(calculatedCharges, demandResult.charges);
+  ratesUsed.push(...demandResult.rates);
+
+  calculatedCharges.THAILAND_TOTAL_DEMAND_CHARGES = demandResult.totalDemandCharges;
+  calculatedCharges.THAILAND_OIL_SURCHARGE = unitResult.totalUnits * oilSurchargeRate;
   calculatedCharges.SERVICE_CHARGE = serviceCharge;
 
-  const grossCalculated = totalUnitCharges + totalDemandCharges + calculatedCharges.THAILAND_OIL_SURCHARGE + serviceCharge;
+  const grossCalculated = unitResult.totalUnitCharges
+    + demandResult.totalDemandCharges
+    + calculatedCharges.THAILAND_OIL_SURCHARGE
+    + serviceCharge;
   const unitCostForBilling = calculateThailandBillingRate({
     subtotal: grossCalculated,
     calculatedCharges: {
       THAILAND_GROSS_CALCULATED: grossCalculated,
-      THAILAND_TOTAL_UNITS: totalUnits,
+      THAILAND_TOTAL_UNITS: unitResult.totalUnits,
     },
     consumptionData: {
-      totalConsumption: totalUnits,
+      totalConsumption: unitResult.totalUnits,
     },
   });
-  const billingAdjustedAmount = unitCostForBilling > 0 ? totalUnits * unitCostForBilling : grossCalculated;
+  const billingAdjustedAmount = unitCostForBilling > 0
+    ? unitResult.totalUnits * unitCostForBilling
+    : grossCalculated;
 
-  calculatedCharges.THAILAND_TOTAL_UNITS = totalUnits;
+  calculatedCharges.THAILAND_TOTAL_UNITS = unitResult.totalUnits;
   calculatedCharges.THAILAND_GROSS_CALCULATED = grossCalculated;
   calculatedCharges.THAILAND_BILLING_UNIT_COST = unitCostForBilling;
   calculatedCharges.totalCalculated = billingAdjustedAmount;
 
-  ratesUsed.push(createInlineRate('thailand-oil-surcharge', 'THAILAND_OIL_SURCHARGE', oilSurchargeRate, periodStart, periodEnd, 'Oil surcharge'));
+  ratesUsed.push(createInlineRate(
+    'thailand-oil-surcharge',
+    'THAILAND_OIL_SURCHARGE',
+    oilSurchargeRate,
+    periodStart,
+    periodEnd,
+    'Oil surcharge',
+  ));
 
   if (unitCostForBilling > 0) {
-    ratesUsed.push(createInlineRate('thailand-billing-unit-cost', 'THAILAND_BILLING_UNIT_COST', unitCostForBilling, periodStart, periodEnd, 'Billing unit cost'));
+    ratesUsed.push(createInlineRate(
+      'thailand-billing-unit-cost',
+      'THAILAND_BILLING_UNIT_COST',
+      unitCostForBilling,
+      periodStart,
+      periodEnd,
+      'Billing unit cost',
+    ));
   }
 
   return {
     calculatedCharges,
     ratesUsed,
-    calculationMode: 'THAILAND_TOU',
+    calculationMode: 'TIME_OF_USE',
     kvaDemand,
     subtotal: grossCalculated,
   };

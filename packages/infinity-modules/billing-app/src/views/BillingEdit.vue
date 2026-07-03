@@ -1,3 +1,4 @@
+<!-- eslint-disable max-len -->
 <template>
   <div>
     <!-- Header -->
@@ -218,6 +219,7 @@
 </template>
 
 <script>
+/* eslint-disable max-len */
 import { mapState, mapActions, mapGetters } from 'vuex';
 import BillingPeriodSelector from '../components/billing/BillingPeriodSelector.vue';
 import ManualDataEntryForm from '../components/billing/ManualDataEntryForm.vue';
@@ -225,7 +227,7 @@ import BillBreakdownDisplay from '../components/billing/BillBreakdownDisplay.vue
 import BillComparisonComponent from '../components/billing/BillComparisonComponent.vue';
 import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
-import { resolveBillingMode, isThailandBillingMode } from '../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
 import { calculateThailandBillingRate, calculateThailandTotalCalculated, getThailandSubtotalBasis } from '../utils/thailandBilling';
 
 export default {
@@ -339,7 +341,7 @@ export default {
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
         serviceCharge: this.calculatedBill.calculatedCharges?.SERVICE_CHARGE || this.originalRecord.serviceCharge || 0,
         unitCostForBilling,
-        calculationMode: this.isTimeOfUseMode ? 'THAILAND_TOU' : this.billingMode,
+        calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : this.billingMode,
         variance,
         ratesUsed: this.calculatedBill.ratesUsed || [],
         notes: this.manualData.notes || '',
@@ -369,7 +371,7 @@ export default {
         thailandDemand: this.manualData.thailandDemand || this.consumptionData?.demandBreakdown || {},
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
         serviceCharge: this.calculatedBill.calculatedCharges?.SERVICE_CHARGE || this.originalRecord?.serviceCharge || 0,
-        calculationMode: this.isTimeOfUseMode ? 'THAILAND_TOU' : this.billingMode,
+        calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : this.billingMode,
         unitCostForBilling: this.calculateUnitCostForBilling(this.calculatedBill),
         variance: (this.manualData.actualBillAmount || 0) - this.displayedCalculatedAmount,
         ratesUsed: this.calculatedBill.ratesUsed || [],
@@ -377,7 +379,7 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return this.isTimeOfUseMode || this.calculatedBill?.calculationMode === 'THAILAND_TOU';
+      return this.isTimeOfUseMode || this.calculatedBill?.calculationMode === 'TIME_OF_USE';
     },
 
     stepNumber() {
@@ -395,7 +397,7 @@ export default {
     },
 
     isTimeOfUseMode() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     usesCalculatedDemandCharge() {
@@ -588,10 +590,10 @@ export default {
       const actualKwhFromBill = parseFloat(data.actualKwhFromBill);
 
       return {
-        kvaDemand: isNaN(kvaDemand) ? 0 : kvaDemand,
-        actualBillAmount: isNaN(actualBillAmount) ? 0 : actualBillAmount,
-        kvaDemandCharges: isNaN(kvaDemandCharges) ? 0 : kvaDemandCharges,
-        actualKwhFromBill: isNaN(actualKwhFromBill) ? 0 : actualKwhFromBill,
+        kvaDemand: Number.isNaN(kvaDemand) ? 0 : kvaDemand,
+        actualBillAmount: Number.isNaN(actualBillAmount) ? 0 : actualBillAmount,
+        kvaDemandCharges: Number.isNaN(kvaDemandCharges) ? 0 : kvaDemandCharges,
+        actualKwhFromBill: Number.isNaN(actualKwhFromBill) ? 0 : actualKwhFromBill,
         thailandUnits: data.thailandUnits !== undefined ? data.thailandUnits : this.manualData.thailandUnits,
         thailandDemand: data.thailandDemand !== undefined ? data.thailandDemand : this.manualData.thailandDemand,
         oilSurchargeRate: parseFloat(data.oilSurchargeRate) || 0,
@@ -642,13 +644,18 @@ export default {
         const calculatedDifference = !Number.isNaN(finalReading) && !Number.isNaN(initialReading)
           ? Math.max(finalReading - initialReading, 0)
           : NaN;
+        let normalizedUnits = 0;
+
+        if (!Number.isNaN(explicitUnits)) {
+          normalizedUnits = Math.max(explicitUnits, 0);
+        } else if (!Number.isNaN(explicitDifference)) {
+          normalizedUnits = Math.max(explicitDifference, 0);
+        } else if (!Number.isNaN(calculatedDifference)) {
+          normalizedUnits = calculatedDifference;
+        }
 
         normalized[key] = {
-          units: !Number.isNaN(explicitUnits)
-            ? Math.max(explicitUnits, 0)
-            : (!Number.isNaN(explicitDifference)
-              ? Math.max(explicitDifference, 0)
-              : (!Number.isNaN(calculatedDifference) ? calculatedDifference : 0)),
+          units: normalizedUnits,
           rate: parseFloat(line.rate) || 0,
         };
 
@@ -786,7 +793,7 @@ export default {
 
         this.calculatedBill = {
           ...result,
-          calculationMode: this.isTimeOfUseMode ? 'THAILAND_TOU' : (result.calculationMode || this.billingMode),
+          calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : (result.calculationMode || this.billingMode),
           unitCostForBilling: this.calculateUnitCostForBilling(result),
         };
         this.needsRecalculation = false;

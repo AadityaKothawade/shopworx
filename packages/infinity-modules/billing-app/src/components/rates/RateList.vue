@@ -447,7 +447,7 @@ export default {
 
     async deleteRateConfirmed() {
       try {
-        await this.deleteRate(this.selectedRate.id);
+        await this.deleteRate(this.selectedRate);
         this.deleteDialog = false;
         this.selectedRate = null;
         this.$store.dispatch('showSnackbar', {

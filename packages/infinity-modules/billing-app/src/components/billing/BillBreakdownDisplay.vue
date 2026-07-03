@@ -255,7 +255,7 @@
 
 <script>
 import costCategoryMixin from '../../mixins/costCategoryMixin';
-import { resolveBillingMode, isThailandBillingMode } from '../../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import {
   calculateThailandBillingRate,
   calculateThailandTotalCalculated,
@@ -333,7 +333,7 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     billingUnitCostValue() {
@@ -465,6 +465,25 @@ export default {
 
       const fallbackRate = parseFloat(rate?.rate);
       return Number.isNaN(fallbackRate) ? 0 : fallbackRate;
+    },
+
+    getThailandUnitRateValue({
+      line = {},
+      rate = null,
+      units = 0,
+      calculatedCharge = 0,
+    } = {}) {
+      if (calculatedCharge > 0 && units > 0) {
+        return calculatedCharge / units;
+      }
+
+      const fallbackRate = parseFloat(rate?.rate);
+      if (!Number.isNaN(fallbackRate)) {
+        return fallbackRate;
+      }
+
+      const lineRate = parseFloat(line?.rate);
+      return Number.isNaN(lineRate) ? 0 : lineRate;
     },
 
     getThailandDemandKwValue({
@@ -615,10 +634,18 @@ export default {
           const lineKey = thailandUnitLineKey;
           // eslint-disable-next-line max-len
           const line = this.billData.consumptionData?.touBreakdown?.[lineKey] || this.billData.thailandUnits?.[lineKey] || {};
-          const lineRateValue = parseFloat(line.rate) || parseFloat(rate?.rate) || 0;
           const calculatedCharge = parseFloat(this.billData.calculatedCharges?.[category]) || 0;
+          const unitsValue = parseFloat(line.units)
+            || parseFloat(line.difference)
+            || 0;
+          const lineRateValue = this.getThailandUnitRateValue({
+            line,
+            rate,
+            units: unitsValue,
+            calculatedCharge,
+          });
           // eslint-disable-next-line max-len
-          const units = (parseFloat(line.units) || (lineRateValue > 0 ? (calculatedCharge / lineRateValue) : 0)).toLocaleString('en-US', {
+          const units = (unitsValue || (lineRateValue > 0 ? (calculatedCharge / lineRateValue) : 0)).toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });

@@ -15,9 +15,44 @@ import {
   DGConsumptionData,
 } from '../types';
 import appConfig from '../config/appConfig';
-import { resolveBillingMode, isThailandBillingMode, isMyanmarBillingMode } from '../utils/billingMode';
+import { resolveBillingMode, isTimeOfUseBillingMode, isMyanmarBillingMode } from '../utils/billingMode';
 import { calculateThailandTouBill } from '../utils/thailandBilling';
 import { calculateMyanmarBill } from '../utils/myanmarBilling';
+import { THAILAND_DEMAND_CODES, THAILAND_UNIT_CODES } from '../utils/chargeMaster';
+
+const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
+  ...THAILAND_UNIT_CODES,
+  ...THAILAND_DEMAND_CODES,
+  'OIL_SURCHARGE',
+  'THAILAND_OIL_SURCHARGE',
+  'BILLING_UNIT_COST',
+  'THAILAND_BILLING_UNIT_COST',
+]);
+
+const STANDARD_BASE_CHARGE_CODES = [
+  'KWH_FIXED_CHARGE',
+  'KVA_DEMAND_CHARGE',
+  'KVA_PER_UNIT_CHARGE',
+  'SERVICE_CHARGE',
+];
+
+const STANDARD_PERCENTAGE_CHARGE_CODES = [
+  'ADMINISTRATION_FEES',
+  'COMMERCIAL_TAX',
+  'VAT',
+  'REA',
+  'EWURA',
+];
+
+const STANDARD_CHARGE_CODES = [
+  ...STANDARD_BASE_CHARGE_CODES,
+  ...STANDARD_PERCENTAGE_CHARGE_CODES,
+];
+
+const STANDARD_PERCENTAGE_DEPENDENCIES = {
+  ADMINISTRATION_FEES: ['KWH_FIXED_CHARGE', 'KVA_DEMAND_CHARGE', 'KVA_PER_UNIT_CHARGE', 'SERVICE_CHARGE'],
+  COMMERCIAL_TAX: ['ADMINISTRATION_FEES'],
+};
 
 // API Configuration
 const getApiBaseUrl = () => {
@@ -65,6 +100,7 @@ const API_CONFIG = {
   ENDPOINTS: {
     BILLING_RATES: '/server/elements/billing_rates/records',
     COST_CATEGORIES: '/server/elements/cost_categories/records',
+    BILLING_APP_CONFIG: '/server/elements/billing_app_config/records',
     BILLING_RECORDS: '/server/elements/billing_records/records',
     CONSUMPTION_READINGS: '/server/elements/consumption_readings/records',
     CONSUMPTION_SUMMARY: '/server/elements/consumption_summary/records',
@@ -121,6 +157,19 @@ const getPercentageAppliesTo = (category = {}) => {
 
   return [];
 };
+
+const buildFallbackStandardCategory = (categoryCode, index) => ({
+  category_code: categoryCode,
+  category_name: categoryCode
+    .toLowerCase()
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' '),
+  is_base_charge: STANDARD_BASE_CHARGE_CODES.includes(categoryCode),
+  calculation_order: 100 + index,
+  is_active: true,
+  percentage_applies_to: STANDARD_PERCENTAGE_DEPENDENCIES[categoryCode] || [],
+});
 
 const getSessionHeaders = () => {
   const sessionId = SessionService.getSession();
@@ -527,6 +576,74 @@ export class CostCategoriesService {
 }
 
 /**
+ * Billing App Configuration API Service
+ * Handles editable billing app configuration stored in master data
+ */
+export class RealBillingAppConfigService {
+  static transformFromAPI(record = {}) {
+    return {
+      _id: record._id,
+      id: record.id || record._id,
+      configKey: record.config_key || 'default',
+      currencyCode: record.currency_code || appConfig.getCurrencyCode(),
+      currencySymbol: record.currency_symbol || appConfig.getCurrencySymbol(),
+      currencyDecimalPlaces: parseInt(record.currency_decimal_places, 10) || 2,
+      timeOfUse: record.time_of_use === true,
+      splitDemandByTouPeriod: record.split_demand_by_tou_period === true,
+      isActive: record.is_active !== false,
+      createdAt: record.created_at ? DateUtils.fromUTCTimestamp(record.created_at) : null,
+      updatedAt: record.updated_at ? DateUtils.fromUTCTimestamp(record.updated_at) : null,
+    };
+  }
+
+  static transformToAPI(config = {}) {
+    return {
+      config_key: config.configKey || 'default',
+      currency_code: config.currencyCode || appConfig.getCurrencyCode(),
+      currency_symbol: config.currencySymbol || appConfig.getCurrencySymbol(),
+      currency_decimal_places: parseInt(config.currencyDecimalPlaces, 10) || 2,
+      time_of_use: config.timeOfUse === true,
+      split_demand_by_tou_period: config.splitDemandByTouPeriod === true,
+      is_active: config.isActive !== false,
+    };
+  }
+
+  static async getActiveConfig() {
+    const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
+      is_active: true,
+    });
+    const records = response.results || response.data || response;
+    const configRecords = Array.isArray(records) ? records : [];
+    const config = configRecords.find((record) => record.config_key === 'default')
+      || configRecords[0]
+      || null;
+
+    return config ? this.transformFromAPI(config) : null;
+  }
+
+  static async saveConfig(config) {
+    const data = {
+      ...this.transformToAPI(config),
+      updated_at: DateUtils.now(),
+    };
+
+    if (config._id || config.id) {
+      const objectId = config._id || config.id;
+      const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG}/${objectId}`;
+      await HttpClient.put(endpoint, data);
+      return this.getActiveConfig();
+    }
+
+    const response = await HttpClient.post(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
+      ...data,
+      created_at: DateUtils.now(),
+    });
+    const createdConfig = response.results || response.data || response;
+    return this.transformFromAPI(createdConfig);
+  }
+}
+
+/**
  * Rate Master API Service
  * Handles CRUD operations for billing rates with real API
  */
@@ -544,6 +661,7 @@ export class RealRateMasterService {
       return rates.map((rate) => new RateMaster({
         ...rate,
         _id: rate._id, // Preserve MongoDB ObjectId for updates
+        id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
         effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
@@ -574,6 +692,7 @@ export class RealRateMasterService {
       return rates.map((rate) => new RateMaster({
         ...rate,
         _id: rate._id, // Preserve MongoDB ObjectId for updates
+        id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
         effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
@@ -615,6 +734,7 @@ export class RealRateMasterService {
       return new RateMaster({
         ...rate,
         _id: rate._id, // Preserve MongoDB ObjectId for updates
+        id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
         effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
@@ -655,6 +775,7 @@ export class RealRateMasterService {
       return new RateMaster({
         ...createdRate,
         _id: createdRate._id, // Preserve MongoDB ObjectId for updates
+        id: createdRate.id || createdRate._id,
         costCategory: createdRate.cost_category, // Map backend field to frontend field
         rateType: createdRate.rate_type, // Map backend field to frontend field
         effectiveFrom: DateUtils.fromUTCTimestamp(createdRate.effective_from),
@@ -733,6 +854,7 @@ export class RealRateMasterService {
       return new RateMaster({
         ...rate,
         _id: rate._id, // Preserve MongoDB ObjectId for updates
+        id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
         effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
@@ -755,6 +877,10 @@ export class RealRateMasterService {
    */
   static async deleteRate(id) {
     try {
+      if (!id) {
+        throw new Error('Rate ID is required for delete');
+      }
+
       const data = {
         is_active: false,
         updated_at: DateUtils.now(),
@@ -809,8 +935,8 @@ export class RealBillingRecordsService {
   static async getRecordsByDateRange(startDate, endDate) {
     try {
       const query = {
-        billing_period_start: { $gte: DateUtils.toUTCTimestamp(startDate) },
-        billing_period_end: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
+        billing_period_start: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
+        billing_period_end: { $gte: DateUtils.toUTCTimestamp(startDate) },
       };
 
       const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
@@ -982,7 +1108,7 @@ export class RealBillingRecordsService {
     transformedRecord.serviceCharge = parseFloat(apiRecord.service_charge) || 0;
     transformedRecord.unitCostForBilling = parseFloat(apiRecord.unit_cost_for_billing) || 0;
     transformedRecord.calculationMode = apiRecord.calculation_mode
-      || (Object.keys(normalizedConsumptionData.touBreakdown || {}).length > 0 ? 'THAILAND_TOU' : undefined);
+      || (Object.keys(normalizedConsumptionData.touBreakdown || {}).length > 0 ? 'TIME_OF_USE' : undefined);
     transformedRecord.notes = apiRecord.notes || '';
     transformedRecord.updatedAt = apiRecord.updated_at ? DateUtils.fromUTCTimestamp(apiRecord.updated_at) : null;
 
@@ -1050,10 +1176,15 @@ export class RealBillingRecordsService {
    * @returns {Object} API format data
    */
   static transformToAPI(recordData) {
+    const toDoubleValue = (value) => {
+      const parsedValue = parseFloat(value);
+      return Number.isNaN(parsedValue) ? 0 : parsedValue;
+    };
+
     return {
       billing_period_start: DateUtils.toUTCTimestamp(recordData.billingPeriod.startDate),
       billing_period_end: DateUtils.toUTCTimestampEndOfDay(recordData.billingPeriod.endDate),
-      total_consumption: recordData.consumptionData.totalConsumption,
+      total_consumption: toDoubleValue(recordData.consumptionData.totalConsumption),
       initial_reading: recordData.consumptionData.initialReading || 0,
       final_reading: recordData.consumptionData.finalReading || 0,
       tou_breakdown: recordData.consumptionData.touBreakdown || recordData.thailandUnits || {},
@@ -1062,7 +1193,7 @@ export class RealBillingRecordsService {
       kva_demand_charges: recordData.kvaDemandCharges || 0,
       charge_breakdown: recordData.calculatedCharges,
       actual_bill_amount: recordData.actualBillAmount,
-      actual_kwh_from_bill: recordData.actualKwhFromBill || 0,
+      actual_kwh_from_bill: toDoubleValue(recordData.actualKwhFromBill),
       oil_surcharge_rate: recordData.oilSurchargeRate || 0,
       service_charge: recordData.serviceCharge || recordData.calculatedCharges?.SERVICE_CHARGE || recordData.calculatedCharges?.serviceCharges || 0,
       unit_cost_for_billing: recordData.unitCostForBilling || 0,
@@ -1117,8 +1248,7 @@ export class RealBillingCalculationService {
         },
         configMode: options.configMode,
       });
-      const isThailandMode = isThailandBillingMode(resolvedBillingMode)
-        || String(options.siteCode || '').toUpperCase() === 'THAILAND'
+      const isThailandMode = isTimeOfUseBillingMode(resolvedBillingMode)
         || options.tariffMode === 'TIME_OF_USE';
       const thailandUnitLines = options.tariffData?.unitLines || consumptionData.touBreakdown || {};
       const thailandTotalConsumption = Object.values(thailandUnitLines).reduce((sum, line) => sum + (parseFloat(line?.units) || 0), 0);
@@ -1146,13 +1276,45 @@ export class RealBillingCalculationService {
 
       // Get active cost categories to determine calculation order
       const categories = await CostCategoriesService.getActiveCategories();
+      let calculationCategories = isThailandMode
+        ? categories
+        : categories.filter((category) => (
+          !TIME_OF_USE_ONLY_CHARGE_CODES.has(category.category_code)
+        ));
       console.log('📊 Active categories:', categories);
 
       // Get effective rates for all categories
       const rates = {};
       const ratesUsed = [];
 
-      for (const category of categories) {
+      if (!isThailandMode) {
+        const existingCategoryCodes = new Set(
+          calculationCategories.map((category) => category.category_code),
+        );
+
+        for (const categoryCode of STANDARD_CHARGE_CODES) {
+          if (existingCategoryCodes.has(categoryCode)) {
+            continue;
+          }
+
+          const fallbackRate = await RealRateMasterService.getEffectiveRate(categoryCode, billingDate);
+          if (fallbackRate) {
+            rates[categoryCode] = fallbackRate;
+            ratesUsed.push(fallbackRate);
+            calculationCategories = [
+              ...calculationCategories,
+              buildFallbackStandardCategory(categoryCode, calculationCategories.length),
+            ];
+            existingCategoryCodes.add(categoryCode);
+          }
+        }
+      }
+
+      for (const category of calculationCategories) {
+        if (rates[category.category_code]) {
+          continue;
+        }
+
         const rate = await RealRateMasterService.getEffectiveRate(category.category_code, billingDate);
         if (rate) {
           rates[category.category_code] = rate;
@@ -1170,6 +1332,12 @@ export class RealBillingCalculationService {
           if (fallbackServiceRate) {
             rates.SERVICE_CHARGE = fallbackServiceRate;
             ratesUsed.push(fallbackServiceRate);
+            if (!calculationCategories.some((category) => category.category_code === CostCategory.SERVICE_CHARGE)) {
+              calculationCategories = [
+                ...calculationCategories,
+                buildFallbackStandardCategory(CostCategory.SERVICE_CHARGE, calculationCategories.length),
+              ];
+            }
             console.warn('⚠️ Using fallback service charge rate because no date-effective rate was found:', fallbackServiceRate);
           }
         } catch (fallbackError) {
@@ -1179,10 +1347,65 @@ export class RealBillingCalculationService {
 
       console.log('💰 Rates found:', rates);
 
+      if (
+        !isThailandMode
+        && !rates.KWH_FIXED_CHARGE
+        && !rates.KVA_DEMAND_CHARGE
+        && !rates.KVA_PER_UNIT_CHARGE
+      ) {
+        throw new Error(
+          'Standard billing needs an active effective rate for KWH_FIXED_CHARGE or KVA_DEMAND_CHARGE/KVA_PER_UNIT_CHARGE. Only fixed/service rates were found.',
+        );
+      }
+
       if (isThailandMode) {
+        const getEffectiveRateValue = (...categoryCodes) => {
+          const rate = categoryCodes.map((categoryCode) => rates[categoryCode]).find(Boolean);
+          const value = parseFloat(rate?.rate);
+          return Number.isNaN(value) ? null : value;
+        };
+        const applyLineRates = (lines = {}, rateCodesByKey = {}) => Object.fromEntries(
+          Object.entries(lines).map(([key, line]) => {
+            const rateValue = getEffectiveRateValue(...(rateCodesByKey[key] || []));
+
+            return [
+              key,
+              {
+                ...line,
+                rate: rateValue ?? (parseFloat(line?.rate) || 0),
+              },
+            ];
+          }),
+        );
+        const unitLines = applyLineRates(
+          options.tariffData?.unitLines || consumptionData.touBreakdown || {},
+          {
+            onPeak: ['THAILAND_ON_PEAK_UNIT_CHARGE', 'ON_PEAK_UNIT_CHARGE'],
+            offPeak: ['THAILAND_OFF_PEAK_UNIT_CHARGE', 'OFF_PEAK_UNIT_CHARGE'],
+            sunday: ['THAILAND_SUNDAY_UNIT_CHARGE', 'SUNDAY_UNIT_CHARGE'],
+            misc: ['THAILAND_MISC_UNIT_CHARGE', 'MISC_UNIT_CHARGE'],
+          },
+        );
+        const demandLines = applyLineRates(
+          options.tariffData?.demandLines || consumptionData.demandBreakdown || {},
+          {
+            onPeak: ['THAILAND_ON_PEAK_DEMAND_CHARGE', 'ON_PEAK_DEMAND_CHARGE'],
+            offPeak: ['THAILAND_OFF_PEAK_DEMAND_CHARGE', 'OFF_PEAK_DEMAND_CHARGE'],
+            sunday: ['THAILAND_SUNDAY_DEMAND_CHARGE', 'SUNDAY_DEMAND_CHARGE'],
+          },
+        );
+        const oilSurchargeRate = getEffectiveRateValue(
+          'THAILAND_OIL_SURCHARGE',
+          'OIL_SURCHARGE',
+        );
+        const serviceCharge = getEffectiveRateValue('SERVICE_CHARGE');
+
         return calculateThailandTouBill(consumptionData, parsedKvaDemand, {
           ...options.tariffData,
-          serviceCharge: parseFloat(options.tariffData?.serviceCharge) || parseFloat(rates.SERVICE_CHARGE?.rate) || 0,
+          unitLines,
+          demandLines,
+          oilSurchargeRate: oilSurchargeRate ?? (parseFloat(options.tariffData?.oilSurchargeRate) || 0),
+          serviceCharge: serviceCharge ?? (parseFloat(options.tariffData?.serviceCharge) || 0),
         });
       }
 
@@ -1215,7 +1438,7 @@ export class RealBillingCalculationService {
         OFF_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.offPeak?.kw) || 0,
         SUNDAY_DEMAND_CHARGE: parseFloat(demandBreakdown.sunday?.kw) || 0,
       };
-      const sortedCategories = [...categories].sort(
+      const sortedCategories = [...calculationCategories].sort(
         (a, b) => (parseInt(a.calculation_order, 10) || 0) - (parseInt(b.calculation_order, 10) || 0),
       );
 
@@ -1286,23 +1509,24 @@ export class RealBillingCalculationService {
       console.log('🔢 Base charges calculated:', calculatedCharges, 'Base amount:', baseAmount);
 
       // Second pass: Calculate percentage-based charges
-      for (const category of categories) {
+      for (const category of calculationCategories) {
         if (category.is_base_charge) continue;
 
         const rate = rates[category.category_code];
         if (!rate) continue;
 
         let baseAmountForPercentage = 0;
+        const percentageAppliesTo = getPercentageAppliesTo(category);
 
         // Check if category has specific base charges it applies to
-        if (category.percentage_applies_to && Array.isArray(category.percentage_applies_to)) {
+        if (percentageAppliesTo.length) {
           // Calculate percentage based on specific base charges
-          for (const baseCategory of category.percentage_applies_to) {
+          for (const baseCategory of percentageAppliesTo) {
             if (calculatedCharges[baseCategory]) {
               baseAmountForPercentage += parseFloat(calculatedCharges[baseCategory]) || 0;
             }
           }
-          console.log(`📊 ${category.category_code} applies to specific charges:`, category.percentage_applies_to, 'Base amount:', baseAmountForPercentage);
+          console.log(`📊 ${category.category_code} applies to specific charges:`, percentageAppliesTo, 'Base amount:', baseAmountForPercentage);
         } else {
           // Fallback to total base amount (existing behavior)
           baseAmountForPercentage = baseAmount;

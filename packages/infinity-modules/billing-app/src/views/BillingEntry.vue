@@ -86,7 +86,13 @@
       </v-col>
 
       <!-- Bill Comparison -->
-      <v-col cols="12" v-if="calculatedBill && manualData.actualBillAmount > 0 && calculatedBill.calculatedCharges && calculatedBill.calculatedCharges.totalCalculated">
+      <v-col
+        cols="12"
+        v-if="calculatedBill
+          && manualData.actualBillAmount > 0
+          && calculatedBill.calculatedCharges
+          && calculatedBill.calculatedCharges.totalCalculated"
+      >
         <BillComparisonComponent
           :calculated-amount="comparisonCalculatedAmount"
           :actual-amount="manualData.actualBillAmount || 0"
@@ -170,8 +176,11 @@ import BillBreakdownDisplay from '../components/billing/BillBreakdownDisplay.vue
 import BillComparisonComponent from '../components/billing/BillComparisonComponent.vue';
 import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
-import { resolveBillingMode, isThailandBillingMode } from '../utils/billingMode';
-import { calculateThailandBillingRate, calculateThailandTotalCalculated } from '../utils/thailandBilling';
+import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
+import {
+  calculateThailandBillingRate,
+  calculateThailandTotalCalculated,
+} from '../utils/thailandBilling';
 
 export default {
   name: 'BillingEntry',
@@ -218,7 +227,8 @@ export default {
         case 1:
           return this.consumptionData !== null && this.billingPeriod !== null;
         case 2:
-          return this.manualData.kvaDemand >= 0 && this.manualData.actualBillAmount > 0;
+          return this.manualData.kvaDemand >= 0
+            && this.manualData.actualBillAmount > 0;
         case 3:
           return this.calculatedBill !== null;
         case 4:
@@ -238,18 +248,25 @@ export default {
     },
 
     isTimeOfUseMode() {
-      return isThailandBillingMode(this.billingMode);
+      return isTimeOfUseBillingMode(this.billingMode);
     },
 
     shouldUseUnitCostForBilling() {
-      return this.isTimeOfUseMode || this.calculatedBill?.calculationMode === 'THAILAND_TOU';
+      return this.isTimeOfUseMode
+        || this.calculatedBill?.calculationMode === 'TIME_OF_USE';
     },
 
     comparisonCalculatedAmount() {
       if (!this.calculatedBill) return 0;
-      const consumption = this.manualData.actualKwhFromBill || this.calculatedBill?.consumptionData?.totalConsumption || 0;
+      const consumption = this.manualData.actualKwhFromBill
+        || this.calculatedBill?.consumptionData?.totalConsumption
+        || 0;
+      const unitCostForBilling = this.shouldUseUnitCostForBilling
+        ? (this.calculatedBill.unitCostForBilling || this.calculateUnitCostForBilling())
+        : 0;
+
       return this.calculateDisplayedTotal(
-        this.shouldUseUnitCostForBilling ? (this.calculatedBill.unitCostForBilling || this.calculateUnitCostForBilling()) : 0,
+        unitCostForBilling,
         consumption,
         this.calculatedBill.calculatedCharges?.totalCalculated || 0,
       );
@@ -279,16 +296,26 @@ export default {
 
     onManualDataSubmitted(data) {
       const submittedThailandUnits = data.thailandUnits || {};
-      const hasSubmittedThailandUnits = Object.values(submittedThailandUnits).some((line) => (parseFloat(line?.units) || parseFloat(line?.difference) || 0) > 0);
+      const hasSubmittedThailandUnits = Object
+        .values(submittedThailandUnits)
+        .some((line) => (
+          parseFloat(line?.units) || parseFloat(line?.difference) || 0
+        ) > 0);
+      const fallbackThailandUnits = this.manualData.thailandUnits
+        || this.consumptionData?.thailandUnits
+        || this.consumptionData?.touBreakdown
+        || null;
 
       this.manualData = {
         ...this.manualData,
         ...data,
         thailandUnits: hasSubmittedThailandUnits
           ? submittedThailandUnits
-          : (this.manualData.thailandUnits || this.consumptionData?.thailandUnits || this.consumptionData?.touBreakdown || null),
+          : fallbackThailandUnits,
         thailandDemand: data.thailandDemand || this.manualData.thailandDemand || null,
-        oilSurchargeRate: parseFloat(data.oilSurchargeRate) || this.manualData.oilSurchargeRate || 0,
+        oilSurchargeRate: parseFloat(data.oilSurchargeRate)
+          || this.manualData.oilSurchargeRate
+          || 0,
       };
 
       this.showMessage({
@@ -321,21 +348,29 @@ export default {
         const result = await this.calculateBillAction(calculationData);
         const calculatedConsumptionData = this.buildConsumptionDataForSave();
         const unitCostForBilling = this.calculateUnitCostForBilling();
+        const totalConsumption = this.manualData.actualKwhFromBill
+          || calculatedConsumptionData?.totalConsumption
+          || 0;
+        const totalCalculated = this.calculateDisplayedTotal(
+          unitCostForBilling,
+          totalConsumption,
+          result.calculatedCharges.totalCalculated,
+        );
 
         this.calculatedBill = {
           ...result,
-          calculationMode: this.isTimeOfUseMode ? 'THAILAND_TOU' : result.calculationMode,
+          calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : result.calculationMode,
           consumptionData: calculatedConsumptionData,
-          thailandUnits: this.manualData.thailandUnits || calculatedConsumptionData?.touBreakdown || {},
-          thailandDemand: this.manualData.thailandDemand || calculatedConsumptionData?.demandBreakdown || {},
+          thailandUnits: this.manualData.thailandUnits
+            || calculatedConsumptionData?.touBreakdown
+            || {},
+          thailandDemand: this.manualData.thailandDemand
+            || calculatedConsumptionData?.demandBreakdown
+            || {},
           oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
           unitCostForBilling,
           actualBillAmount: this.manualData.actualBillAmount,
-          variance: this.manualData.actualBillAmount - this.calculateDisplayedTotal(
-            unitCostForBilling,
-            this.manualData.actualKwhFromBill || calculatedConsumptionData?.totalConsumption || 0,
-            result.calculatedCharges.totalCalculated,
-          ),
+          variance: this.manualData.actualBillAmount - totalCalculated,
         };
 
         this.showMessage({
@@ -353,7 +388,7 @@ export default {
       }
     },
 
-    onVarianceAccepted(varianceData) {
+    onVarianceAccepted() {
       this.showMessage({
         type: 'info',
         message: 'Variance accepted. You can now save the billing record.',
@@ -374,33 +409,50 @@ export default {
 
     nextStep() {
       if (this.canProceedToNextStep) {
-        this.currentStep++;
+        this.currentStep += 1;
 
         // Prepare final bill data when moving to step 4
         if (this.currentStep === 4) {
-          const thailandUnits = this.manualData.thailandUnits || this.consumptionData?.thailandUnits || null;
-          const thailandDemand = this.manualData.thailandDemand || this.consumptionData?.thailandDemand || null;
+          const thailandUnits = this.manualData.thailandUnits
+            || this.consumptionData?.thailandUnits
+            || null;
+          const thailandDemand = this.manualData.thailandDemand
+            || this.consumptionData?.thailandDemand
+            || null;
           const unitCostForBilling = this.calculateUnitCostForBilling();
+          const calculatedCharges = this.calculatedBill.calculatedCharges || {};
+          const actualKwhFromBill = this.isTimeOfUseMode
+            ? (this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption)
+            : this.manualData.actualKwhFromBill;
+          const totalConsumption = this.manualData.actualKwhFromBill
+            || this.consumptionData?.totalConsumption
+            || 0;
+          const totalCalculated = this.calculateDisplayedTotal(
+            unitCostForBilling,
+            totalConsumption,
+            calculatedCharges.totalCalculated,
+          );
+          const serviceCharge = calculatedCharges.SERVICE_CHARGE
+            || calculatedCharges.serviceCharges
+            || 0;
 
           this.finalBillData = {
             billingPeriod: this.billingPeriod,
             consumptionData: this.buildConsumptionDataForSave(),
             kvaDemand: this.manualData.kvaDemand,
-            calculatedCharges: this.calculatedBill.calculatedCharges,
+            calculatedCharges,
             actualBillAmount: this.manualData.actualBillAmount,
-            kvaDemandCharges: this.usesCalculatedDemandCharge ? 0 : this.manualData.kvaDemandCharges,
-            actualKwhFromBill: this.isTimeOfUseMode
-              ? (this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption)
-              : this.manualData.actualKwhFromBill,
+            kvaDemandCharges: this.usesCalculatedDemandCharge
+              ? 0
+              : this.manualData.kvaDemandCharges,
+            actualKwhFromBill,
             thailandUnits,
             thailandDemand,
             oilSurchargeRate: this.manualData.oilSurchargeRate,
-            serviceCharge: this.calculatedBill.calculatedCharges?.SERVICE_CHARGE || this.calculatedBill.calculatedCharges?.serviceCharges || 0,
+            serviceCharge,
             unitCostForBilling,
-            calculationMode: this.isTimeOfUseMode ? 'THAILAND_TOU' : this.billingMode,
-            variance: this.manualData.actualBillAmount - this.calculateDisplayedTotal(unitCostForBilling, this.isTimeOfUseMode
-              ? (this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption || 0)
-              : (this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption || 0), this.calculatedBill.calculatedCharges.totalCalculated),
+            calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : this.billingMode,
+            variance: this.manualData.actualBillAmount - totalCalculated,
             ratesUsed: this.calculatedBill.ratesUsed,
             notes: this.manualData.notes || '',
             createdBy: 'operator',
@@ -411,7 +463,7 @@ export default {
 
     previousStep() {
       if (this.currentStep > 1) {
-        this.currentStep--;
+        this.currentStep -= 1;
       }
     },
 
@@ -450,9 +502,16 @@ export default {
       this.snackbar = {
         show: true,
         message,
-        color: type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'info' ? 'info' : 'success',
+        color: this.getSnackbarColor(type),
         timeout: type === 'error' ? 8000 : 5000,
       };
+    },
+
+    getSnackbarColor(type) {
+      if (type === 'error') return 'error';
+      if (type === 'warning') return 'warning';
+      if (type === 'info') return 'info';
+      return 'success';
     },
 
     buildTariffData() {
@@ -460,8 +519,12 @@ export default {
         return null;
       }
 
-      const thailandUnits = this.manualData.thailandUnits || this.consumptionData?.thailandUnits || {};
-      const thailandDemand = this.manualData.thailandDemand || this.consumptionData?.thailandDemand || {};
+      const thailandUnits = this.manualData.thailandUnits
+        || this.consumptionData?.thailandUnits
+        || {};
+      const thailandDemand = this.manualData.thailandDemand
+        || this.consumptionData?.thailandDemand
+        || {};
 
       return {
         unitLines: thailandUnits,
@@ -502,12 +565,19 @@ export default {
         return this.consumptionData;
       }
 
-      const thailandUnits = this.manualData.thailandUnits || this.consumptionData?.thailandUnits || {};
-      const thailandDemand = this.manualData.thailandDemand || this.consumptionData?.thailandDemand || {};
+      const thailandUnits = this.manualData.thailandUnits
+        || this.consumptionData?.thailandUnits
+        || {};
+      const thailandDemand = this.manualData.thailandDemand
+        || this.consumptionData?.thailandDemand
+        || {};
+      const totalConsumption = this.manualData.actualKwhFromBill
+        || this.consumptionData?.totalConsumption
+        || 0;
 
       return {
         ...this.consumptionData,
-        totalConsumption: this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption || 0,
+        totalConsumption,
         touBreakdown: thailandUnits,
         demandBreakdown: thailandDemand,
       };
