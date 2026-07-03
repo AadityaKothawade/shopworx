@@ -841,7 +841,6 @@ export default {
         ),
         state,
       );
-      console.log('ASM PRODUCTION', data.type, data.qty);
       if (isShiftEvent) {
         commit('SET_MACHINE_DATA', mappedMachine.machine);
         commit('SET_SUMMARY_DATA', mappedMachine.summary);

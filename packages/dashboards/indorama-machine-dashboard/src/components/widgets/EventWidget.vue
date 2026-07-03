@@ -143,21 +143,6 @@ export default {
         const downtimeStart = Math.max(record.start, timelineStart);
         const downtimeEnd = Math.min(record.end, eventEnd);
 
-        // console.log('Downtime clipping debug:', {
-        //   originalStart: record.start,
-        //   originalStartDate: new Date(record.start),
-        //   originalEnd: record.end,
-        //   originalEndDate: new Date(record.end),
-        //   clippedStart: downtimeStart,
-        //   clippedStartDate: new Date(downtimeStart),
-        //   clippedEnd: downtimeEnd,
-        //   clippedEndDate: new Date(downtimeEnd),
-        //   shiftStart: timelineStart,
-        //   shiftStartDate: new Date(timelineStart),
-        //   eventEnd,
-        //   eventEndDate: new Date(eventEnd),
-        // });
-
         if (downtimeEnd <= timelineStart || downtimeStart >= eventEnd) {
           return;
         }

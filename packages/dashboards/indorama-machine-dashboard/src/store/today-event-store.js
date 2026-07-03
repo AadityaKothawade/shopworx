@@ -383,19 +383,6 @@ export default {
       let terminalPlans = [];
       let scheduledPlans = [];
 
-      console.log('[TIMELINE DEBUG] GET_PLANNED_EVENT_DATA START', {
-        machineName,
-        stateMachineName: dashboardState.machineName,
-        machinedataMachineName: dashboardState.machinedata?.machinename,
-        productionStatusMachineName: productionstatus?.machinename,
-        nextplandataBefore: dashboardState.nextplandata,
-        inProgressData: dashboardState.inProgressData,
-        productionstatus,
-        shiftStartTimestamp: rootGetters['indoramaMachineDashboard/shiftStartTimestamp'],
-        businessDayStartTimestamp:
-          rootGetters['indoramaMachineDashboard/businessDayStartTimestamp'],
-      });
-
       if (machineName && shiftStart) {
         const planningWindow = await getPlanningPlansForWindow({
           dispatch,
@@ -411,24 +398,8 @@ export default {
           .filter((plan) => {
             const result = hasPlanTimelineStart(plan);
 
-            console.log('[TIMELINE DEBUG] scheduled plan filter', {
-              planid: plan?.planid,
-              status: plan?.status,
-              scheduledstart: plan?.scheduledstart,
-              scheduledend: plan?.scheduledend,
-              actualstart: plan?.actualstart,
-              actualend: plan?.actualend,
-              result,
-              plan,
-            });
-
             return result;
           });
-
-        console.log('[TIMELINE DEBUG] terminalPlans from service', {
-          terminalPlans,
-          count: Array.isArray(terminalPlans) ? terminalPlans.length : 'not-array',
-        });
 
         const fallbackNextPlans = asArray(dashboardState.nextplandata)
           .map((plan) => normalizePlanData(plan))
@@ -438,11 +409,6 @@ export default {
         if (!scheduledPlans.length && fallbackNextPlans.length) {
           scheduledPlans = fallbackNextPlans;
         }
-
-        console.log('[TIMELINE DEBUG] scheduledPlans after fallback', {
-          scheduledPlans,
-          fallbackNextPlans,
-        });
       }
 
       const timeline = buildPlanningEventTimeline(
@@ -459,12 +425,6 @@ export default {
             rootGetters['indoramaMachineDashboard/shiftStartTimestamp'],
         },
       );
-
-      console.log('[TIMELINE DEBUG] buildPlanningEventTimeline output', {
-        terminalPlans,
-        scheduledPlans,
-        timeline,
-      });
 
       commit('SET_PLANNED_EVENT', timeline);
 
