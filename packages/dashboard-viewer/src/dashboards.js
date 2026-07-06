@@ -30,7 +30,7 @@ import LineDashboard from '../../dashboards/line-dashboard';
 import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashboard';
 import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
 import cellwiseProductionDashboard from '../../dashboards/cellwise-production-dashboard';
-import IndoramaMachineDashboard from '../../dashboards/indorama-machine-dashboard';
+import SingleMachineDashboard from '../../dashboards/single-machine-dashboard';
 
 import store from './store';
 import router from './router';
@@ -42,7 +42,7 @@ Vue.use(LiveShopfloor, {
   i18n,
 });
 
-Vue.use(IndoramaMachineDashboard, {
+Vue.use(SingleMachineDashboard, {
   router,
   store,
   i18n,

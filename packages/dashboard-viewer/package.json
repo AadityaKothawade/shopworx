@@ -24,7 +24,7 @@
     "@shopworx/flow-dashboard": "^4.6.17",
     "@shopworx/line-dashboard": "^4.6.17",
     "@shopworx/live-shopfloor": "^4.6.17",
-    "@shopworx/indorama-machine-dashboard": "^4.6.17",
+    "@shopworx/single-machine-dashboard": "^4.6.17",
     "@shopworx/machine-status-dashboard": "^4.6.17",
     "@shopworx/maintenance-dashboard": "^4.6.17",
     "@shopworx/multisite-dashboard": "^4.6.17",
