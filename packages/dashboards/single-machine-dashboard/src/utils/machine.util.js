@@ -20,28 +20,6 @@ export const getShopfloorProduction = (machine) => (
   machine && machine.production && machine.production.length ? machine.production[0] : {}
 );
 
-export const attachPartMatrixToMachine = (machine, partMatrix = null) => {
-  if (!partMatrix) {
-    return machine;
-  }
-
-  const production = Array.isArray(machine.production) ? machine.production : [];
-
-  return {
-    ...machine,
-    partMatrix,
-    production: production.length
-      ? [
-        {
-          ...production[0],
-          partMatrix,
-        },
-        ...production.slice(1),
-      ]
-      : production,
-  };
-};
-
 export const getActiveSiteId = (rootState = {}) => {
   const userState = rootState.user || {};
   return userState.activeSite || userState.me?.activeSiteId || null;

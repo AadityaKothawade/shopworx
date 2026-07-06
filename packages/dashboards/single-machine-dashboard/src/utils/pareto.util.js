@@ -79,13 +79,13 @@ export const buildParetoData = (records = [], options = {}) => {
 };
 
 export const getDowntimeParetoConfig = () => ({
-  categoryFields: ['department', 'reason', 'downreason'],
-  valueFields: ['totaldowntimeinmins', 'downtimeinmin', 'downtimeinmins'],
+  categoryFields: ['department', 'category'],
+  valueFields: ['totaldowntimeinmins'],
   valueMultiplier: 1 / 60,
 });
 
 export const getScrapParetoConfig = () => ({
-  categoryFields: ['rejreason', 'reason', 'rejectionreason', 'scrapreason'],
-  valueFields: ['rejectionqty', 'rejected', 'totalrejection'],
+  categoryFields: ['reason'],
+  valueFields: ['rejected'],
   valueMultiplier: 1,
 });
