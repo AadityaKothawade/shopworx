@@ -35,8 +35,6 @@ export default {
         enableRealApi: appConfig.isRealApiEnabled(),
         enableMockData: appConfig.isMockDataEnabled(),
         apiBaseUrl: appConfig.getApiBaseUrl(),
-        platformCustomerId: appConfig.getPlatformCustomerId(),
-        platformUserId: appConfig.getPlatformUserId(),
       };
     },
 
@@ -52,11 +50,9 @@ export default {
   methods: {
     async testDirectAPI() {
       const baseUrl = appConfig.getApiBaseUrl() || 'http://localhost:3000';
-      const customerId = appConfig.getPlatformCustomerId();
-      const userId = appConfig.getPlatformUserId();
 
       try {
-        const url = `${baseUrl}/server/elements/billing_rates/records?customerid=${customerId}&userid=${userId}`;
+        const url = `${baseUrl}/server/elements/billing_rates/records`;
 
         console.log('Making API call to:', url);
 

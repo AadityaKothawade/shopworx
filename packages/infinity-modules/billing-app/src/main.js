@@ -12,8 +12,6 @@ async function bootstrap() {
   console.log('enableRealApi:', appConfig.isRealApiEnabled());
   console.log('enableMockData:', appConfig.isMockDataEnabled());
   console.log('apiBaseUrl:', appConfig.getApiBaseUrl());
-  console.log('platformCustomerId:', appConfig.getPlatformCustomerId());
-  console.log('platformUserId:', appConfig.getPlatformUserId());
   console.log('currency:', appConfig.getCurrency());
   console.log('locale:', appConfig.getLocale());
 

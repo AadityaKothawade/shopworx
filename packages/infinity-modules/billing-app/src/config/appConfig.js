@@ -49,8 +49,6 @@ class AppConfig {
       timeout: 30000,
       enableRealApi: true,
       enableMockData: false,
-      platformCustomerId: null,
-      platformUserId: null,
     };
 
     // Feature Flags
@@ -351,16 +349,6 @@ class AppConfig {
 
   getApiBaseUrl() {
     return this.api.baseUrl;
-  }
-
-  getPlatformCustomerId() {
-    const me = this.getParentUserDetails();
-    return (me && me.customer && me.customer.id) || this.api.platformCustomerId;
-  }
-
-  getPlatformUserId() {
-    const me = this.getParentUserDetails();
-    return (me && me.user && me.user.id) || this.api.platformUserId;
   }
 
   isRealApiEnabled() {

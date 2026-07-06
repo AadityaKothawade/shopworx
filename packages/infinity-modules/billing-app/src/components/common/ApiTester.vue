@@ -199,8 +199,6 @@ export default {
     console.log('ApiTester runtime config:');
     console.log('enableRealApi:', appConfig.isRealApiEnabled());
     console.log('apiBaseUrl:', appConfig.getApiBaseUrl());
-    console.log('platformCustomerId:', appConfig.getPlatformCustomerId());
-    console.log('platformUserId:', appConfig.getPlatformUserId());
   },
 
   methods: {

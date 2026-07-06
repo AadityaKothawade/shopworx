@@ -116,22 +116,6 @@ const API_CONFIG = {
   RETRY_DELAY: 1000, // 1 second
 };
 
-const getPlatformParams = () => {
-  const customerId = appConfig.getPlatformCustomerId();
-  const userId = appConfig.getPlatformUserId();
-  const params = {};
-
-  if (customerId || customerId === 0) {
-    params.customerid = String(customerId);
-  }
-
-  if (userId || userId === 0) {
-    params.userid = String(userId);
-  }
-
-  return params;
-};
-
 const getSiteName = () => appConfig.getSiteName() || 'tanzania';
 
 const withBillingRecordDefaults = (data) => ({
@@ -235,11 +219,6 @@ class HttpClient {
   static async get(endpoint, query = {}) {
     const url = new URL(`${getApiBaseUrl()}${endpoint}`);
 
-    // Add platform-specific parameters (customer, userid)
-    Object.entries(getPlatformParams()).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
-    });
-
     // Add query parameters in the format: key>=value&&key<=value
     if (Object.keys(query).length > 0) {
       const queryParts = [];
@@ -288,11 +267,6 @@ class HttpClient {
   static async post(endpoint, data) {
     const url = new URL(`${getApiBaseUrl()}${endpoint}`);
 
-    // Add platform-specific parameters (customer, userid)
-    Object.entries(getPlatformParams()).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
-    });
-
     return this.request(url.toString(), {
       method: 'POST',
       body: JSON.stringify(withBillingRecordDefaults(data)),
@@ -308,11 +282,6 @@ class HttpClient {
   static async put(endpoint, data) {
     const url = new URL(`${getApiBaseUrl()}${endpoint}`);
 
-    // Add platform-specific parameters (customer, userid)
-    Object.entries(getPlatformParams()).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
-    });
-
     return this.request(url.toString(), {
       method: 'PUT',
       body: JSON.stringify(withBillingRecordDefaults(data)),
@@ -326,11 +295,6 @@ class HttpClient {
    */
   static async delete(endpoint) {
     const url = new URL(`${getApiBaseUrl()}${endpoint}`);
-
-    // Add platform-specific parameters (customer, userid)
-    Object.entries(getPlatformParams()).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
-    });
 
     return this.request(url.toString(), {
       method: 'DELETE',
@@ -618,9 +582,6 @@ export class RealBusinessHoursService {
   static async getTimezone() {
     const url = new URL(`${getApiBaseUrl()}${API_CONFIG.ENDPOINTS.BUSINESS_HOURS}`);
 
-    Object.entries(getPlatformParams()).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
-    });
     url.searchParams.append('sortquery', 'sortindex==1');
 
     const response = await HttpClient.request(url.toString());
@@ -1905,16 +1866,11 @@ export class RealShopWorxService {
         requestBody,
         meterType,
         dateRange: `${startDate.toISOString()} to ${endDate.toISOString()}`,
-        platformParams: getPlatformParams(),
       });
 
       // Use a custom request for this specific endpoint since it needs special parameter handling
       const url = new URL(`${API_CONFIG.BASE_URL}/server/executereport/plantenergyconsumption`);
 
-      // Add the specific parameters for this endpoint (fix duplicate parameters issue)
-      Object.entries(getPlatformParams()).forEach(([key, value]) => {
-        url.searchParams.append(key, value);
-      });
       url.searchParams.append('all', 'false');
 
       console.log('🌐 Final API URL:', url.toString());
