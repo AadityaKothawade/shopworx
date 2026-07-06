@@ -13,8 +13,7 @@
 import { mapActions, mapGetters, mapState } from 'vuex';
 import StackChart from '../StackChart.vue';
 import {
-  buildDowntimeDepartmentList,
-  buildDowntimeDepartmentOrder,
+  buildDowntimeDepartmentDisplayOrder,
   getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
@@ -157,18 +156,12 @@ export default {
 
             const categories = Array.from(categoriesSet).sort();
             const series = [];
-            const visibleCategories = buildDowntimeDepartmentList({
-              categoryMap: deptMap,
-              config: this.config,
-              downtimeReasons: this.downtimeReasons,
-            }).filter((catName) => {
-              const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
-              return Object.values(departmentValues).some((amount) => Number(amount) > 0);
-            });
-            const departmentOrder = buildDowntimeDepartmentOrder(
+            const visibleCategories = buildDowntimeDepartmentDisplayOrder(
               actualArray,
               safeReasons,
+              6,
             );
+            const departmentOrder = visibleCategories;
 
             visibleCategories.forEach((catName) => {
               const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};

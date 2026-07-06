@@ -13,8 +13,7 @@
 import { mapActions, mapGetters, mapState } from 'vuex';
 import MachineWiseChart from '../MachineWiseChart.vue';
 import {
-  buildDowntimeDepartmentList,
-  buildDowntimeDepartmentOrder,
+  buildDowntimeDepartmentDisplayOrder,
   getDowntimeCategoryFromRow,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
@@ -249,7 +248,6 @@ export default {
         }, {});
 
         const machineMap = {};
-        const departmentMap = {};
         const safeReasons = Array.isArray(this.downtimeReasons) ? this.downtimeReasons : [];
         const activeTheme = this.$vuetify.theme.dark ? 'dark' : 'light';
 
@@ -271,29 +269,14 @@ export default {
           if (!machineMap[mName][cat]) machineMap[mName][cat] = {};
           machineMap[mName][cat][dayKey] = (Number(machineMap[mName][cat][dayKey])
            || 0) + (Number(dTime) || 0);
-          departmentMap[cat] = true;
         });
 
-        const machineMapValues = Object.values(machineMap);
-        const departmentList = buildDowntimeDepartmentList({
-          categoryMap: departmentMap,
-          config: this.config,
-          downtimeReasons: this.downtimeReasons,
-        });
-
-        let visibleDepartments = departmentList.filter((catName) => machineMapValues
-          .some((machineCategoryMap) => {
-            const departmentValues = getDowntimeDepartmentValue(machineCategoryMap, catName) || {};
-            return Object.values(departmentValues).some((amount) => Number(amount) > 0);
-          }));
-
-        if (visibleDepartments.length === 0) {
-          visibleDepartments = ['other'];
-        }
-        const departmentOrder = buildDowntimeDepartmentOrder(
+        const visibleDepartments = buildDowntimeDepartmentDisplayOrder(
           actualArray,
           safeReasons,
+          6,
         );
+        const departmentOrder = visibleDepartments;
 
         const chartOptions = Object.keys(machineMap).sort().map((mName) => {
           const series = visibleDepartments.map((cat) => {

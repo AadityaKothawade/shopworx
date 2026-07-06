@@ -208,6 +208,35 @@ export const buildDowntimeDepartmentOrder = (rows = [], downtimeReasons = []) =>
   return orderedDepartments;
 };
 
+export const buildDowntimeDepartmentDisplayOrder = (rows = [], downtimeReasons = [], limit = 6) => {
+  const safeReasons = Array.isArray(downtimeReasons) ? downtimeReasons : [];
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const orderMap = {};
+
+  const addCategory = (category) => {
+    const normalizedCategory = normalizeDepartmentCategory(category);
+    if (!normalizedCategory || normalizedCategory === '-' || normalizedCategory === 'other') return;
+
+    if (!orderMap[normalizedCategory]) {
+      orderMap[normalizedCategory] = formatDepartmentCategory(normalizedCategory);
+    }
+  };
+
+  safeReasons.forEach((reason) => {
+    if (reason.department && reason.department !== '-') addCategory(reason.department);
+    else if (reason.category && reason.category !== '-') addCategory(reason.category);
+  });
+
+  safeRows.forEach((row) => {
+    addCategory(getDowntimeCategoryFromRow(row, safeReasons, 'other'));
+  });
+
+  const orderedDepartments = Object.values(orderMap).slice(0, limit);
+  orderedDepartments.push('Other');
+
+  return orderedDepartments;
+};
+
 const mergeDepartmentValue = (total, value) => {
   if (typeof value === 'number') return (Number(total) || 0) + value;
   if (!value || typeof value !== 'object') return total;
@@ -256,32 +285,42 @@ export const summarizeDowntimeByDepartment = (rows = [], downtimeReasons = [], l
   safeRows.forEach((row) => {
     const category = getDowntimeCategoryFromRow(row, safeReasons, 'other');
     const value = getDowntimeRowValue(row);
-    if (normalizeDepartmentCategory(category) === 'other') {
+    const normalizedCategory = normalizeDepartmentCategory(category);
+    if (normalizedCategory === 'other') {
       otherTotal += (Number(value) || 0);
       return;
     }
 
-    totals[category] = (Number(totals[category]) || 0) + (Number(value) || 0);
+    totals[normalizedCategory] = (Number(totals[normalizedCategory]) || 0) + (Number(value) || 0);
   });
 
-  const sortedDepartments = Object.entries(totals)
-    .map(([name, total]) => ({ name, total: Number(total) || 0 }))
-    .sort((left, right) => {
-      if (right.total !== left.total) return right.total - left.total;
-      return normalizeDepartmentCategory(left.name)
-        .localeCompare(normalizeDepartmentCategory(right.name), undefined, { sensitivity: 'base' });
-    });
+  const visibleDepartments = buildDowntimeDepartmentDisplayOrder(safeRows, safeReasons, limit)
+    .filter((department) => normalizeDepartmentCategory(department) !== 'other');
+  const visibleDepartmentSet = new Set(
+    visibleDepartments.map((department) => normalizeDepartmentCategory(department)),
+  );
 
-  const topDepartments = sortedDepartments.slice(0, limit);
-  const remainingTotal = sortedDepartments.slice(limit)
-    .reduce((sum, item) => sum + item.total, 0);
-  const totalOther = otherTotal + remainingTotal;
+  const summary = visibleDepartments.map((department) => {
+    const normalizedDepartment = normalizeDepartmentCategory(department);
+    return {
+      name: department,
+      total: Number(totals[normalizedDepartment]) || 0,
+    };
+  });
 
-  if (totalOther > 0) {
-    topDepartments.push({ name: 'Other', total: totalOther, isOther: true });
-  }
+  const remainingTotal = Object.entries(totals).reduce((sum, [name, total]) => (
+    visibleDepartmentSet.has(normalizeDepartmentCategory(name))
+      ? sum
+      : sum + (Number(total) || 0)
+  ), 0);
 
-  return topDepartments;
+  summary.push({
+    name: 'Other',
+    total: otherTotal + remainingTotal,
+    isOther: true,
+  });
+
+  return summary;
 };
 
 export const getDowntimeDepartmentValue = (categoryMap = {}, category) => {

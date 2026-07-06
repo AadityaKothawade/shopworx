@@ -14,7 +14,6 @@ import { mapActions, mapState } from 'vuex';
 import PieChart from '../PieChart.vue';
 import {
   getDowntimeCategoryColor,
-  buildDowntimeDepartmentOrder,
   summarizeDowntimeByDepartment,
 } from '../../utils/downtime-colors';
 
@@ -164,10 +163,7 @@ export default {
               safeReasons,
               6,
             );
-            const departmentOrder = buildDowntimeDepartmentOrder(
-              actualArray,
-              safeReasons,
-            );
+            const departmentOrder = departments.map((dept) => dept.name);
             const totalDowntime = departments.reduce((sum, item) => (
               sum + (Number(item.total) || 0)
             ), 0);
