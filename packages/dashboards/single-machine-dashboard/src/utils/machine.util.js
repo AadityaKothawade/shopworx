@@ -44,46 +44,7 @@ export const attachPartMatrixToMachine = (machine, partMatrix = null) => {
 
 export const getActiveSiteId = (rootState = {}) => {
   const userState = rootState.user || {};
-  const authUser = rootState.auth?.user || {};
-
-  if (!userState && !authUser) {
-    return null;
-  }
-
-  if (userState.activeSite) {
-    return userState.activeSite;
-  }
-
-  if (userState.activeSiteId) {
-    return userState.activeSiteId;
-  }
-
-  if (userState.me) {
-    if (userState.me.activeSiteId) {
-      return userState.me.activeSiteId;
-    }
-
-    const defaultSite = (userState.me.site || []).find((site) => site.defaultFlag);
-
-    if (defaultSite) {
-      return defaultSite.id;
-    }
-
-    if (userState.me.site && userState.me.site.length) {
-      return userState.me.site[0].id;
-    }
-  }
-
-  if (authUser.site_id) {
-    return authUser.site_id;
-  }
-
-  try {
-    const swxUser = JSON.parse(localStorage.getItem('user') || '{}');
-    return swxUser?.site_id || swxUser?.site?.id || swxUser?.customer?.site_id || null;
-  } catch (error) {
-    return null;
-  }
+  return userState.activeSite || userState.me?.activeSiteId || null;
 };
 
 export const getObjectOrEmpty = (value) => (
@@ -199,7 +160,7 @@ export const applyNoPlanStatus = (machine, machineStatus = []) => {
   const status = (machineStatus || []).find((item) => (
     item.machinename === machine.machinename
   ));
-
+  console.log('applyNoPlanStatus', machine.machinename, status);
   if (!status) {
     return machine;
   }
