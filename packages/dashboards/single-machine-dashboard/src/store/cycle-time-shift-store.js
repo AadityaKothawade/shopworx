@@ -59,6 +59,8 @@ const getCycleTimeConfig = (config) => {
     purged: Object.prototype.hasOwnProperty.call(cycleTime, 'purged')
       ? cycleTime.purged
       : null,
+    pageNumber: cycleTime.pageNumber,
+    pageSize: cycleTime.pageSize,
     sampling: {
       mode: sampling.mode || FALLBACK_CYCLE_TIME.sampling.mode,
       skipRecords: sampling.skipRecords || FALLBACK_CYCLE_TIME.sampling.skipRecords,
@@ -153,7 +155,7 @@ export default {
       const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
-      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1`;
+      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;
 
       const data = await dispatch(
         'element/getRecordsByTags',

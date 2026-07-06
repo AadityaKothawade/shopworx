@@ -20,6 +20,8 @@
       "plotLineLabel": "Std Cycle Time",
       "seriesName": "Cycle Time",
       "purged": false,
+      "pageNumber": 1,
+      "pageSize": 100,
       "sampling": {
         "mode": "byCycleTime"
       }
