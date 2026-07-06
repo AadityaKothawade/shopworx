@@ -36,7 +36,6 @@ import {
 } from './utils/machine.util';
 import {
   computeMachineStats,
-  findMatchingPartMatrix,
   getCavityStatus,
   getCurrentDateScrapTotal,
   getEfficiencyValue,
@@ -1148,26 +1147,6 @@ export default {
       }
 
       return now - shiftStartTimestamp;
-    },
-
-    async GET_PART_MATRIX_DATA({ dispatch }, plan = {}) {
-      const partname = plan?.partname;
-
-      if (!partname || partname === '-') {
-        return null;
-      }
-
-      const records = await dispatch(
-        'element/getRecords',
-        {
-          elementName: 'partmatrix',
-          query: `?query=partname==%22${encodeURIComponent(partname)}%22&pagenumber=1&pagesize=100`,
-        },
-        { root: true },
-      );
-
-      const partMatrixRecords = Array.isArray(records) ? records : records?.results || [];
-      return findMatchingPartMatrix(partMatrixRecords, plan);
     },
 
     async GET_MACHINE_DATA({

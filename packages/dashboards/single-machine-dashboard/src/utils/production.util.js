@@ -120,29 +120,6 @@ export const getCurrentDateScrapTotal = (records = [], currentDate, machineName,
   return totalRejected > 0 ? totalRejected : 0;
 };
 
-const normalizePartMatrixValue = (value) => `${value ?? ''}`
-  .trim()
-  .toLowerCase()
-  .replace(/[\s_-]/g, '');
-
-export const findMatchingPartMatrix = (records = [], plan = {}) => {
-  const normalizedMachineName = normalizePartMatrixValue(plan.machinename);
-  const normalizedMoldName = normalizePartMatrixValue(
-    plan.moldname || plan.toolname || plan.equipmentname,
-  );
-
-  return (records || []).find((record) => (
-    normalizePartMatrixValue(record.partname) === normalizePartMatrixValue(plan.partname)
-    && (
-      !normalizedMachineName
-      || normalizePartMatrixValue(record.machinename) === normalizedMachineName
-    )
-    && (!normalizedMoldName || normalizePartMatrixValue(
-      record.moldname || record.toolname || record.equipmentname,
-    ) === normalizedMoldName)
-  )) || (records || [])[0] || null;
-};
-
 export const getCavityStatus = (activeCavity, cavityTotal) => {
   if (!activeCavity && !cavityTotal) {
     return '-';
