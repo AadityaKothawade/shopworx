@@ -8,7 +8,7 @@
     class="flex"
     elevation="10"
   >
-    <v-card-title
+<v-card-title
       color="primary"
       :style="`
         padding: calc(${scale} * 0.4rem);
@@ -16,9 +16,17 @@
       `"
       class="font-weight-medium titlecolor--text d-flex justify-space-between"
     >
-      <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        {{ title }}
-      </span>
+      <div :style="`font-size: calc(${scale} * 0.7rem);
+       display: flex; align-items: center; gap: 8px;`">
+        <span
+          v-if="title && title.includes('Live')"
+          :class="['live-title', { 'live-title--empty': noData }]"
+        >
+          {{ title }}
+        </span>
+        <span v-else>{{ title }}</span>
+      </div>
+
       <span class="subtitlecolor--text" :style="`font-size: calc(${scale} * 0.7rem);`">
         {{ daterange }}
       </span>
@@ -148,7 +156,7 @@ export default {
             reserveSpace: true,
             y: padding,
             style: {
-              color: textColor, fontSize: `${lablesize}px`, fontWeight: '600', fontFamily: 'inherit',
+              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'inherit',
             },
           },
         },
@@ -157,7 +165,7 @@ export default {
           gridLineColor: gridColor,
           labels: {
             style: {
-              color: textColor, fontSize: `${lablesize}px`, fontWeight: '600', fontFamily: 'inherit',
+              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'inherit',
             },
           },
         },
@@ -193,3 +201,17 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.live-title {
+  display: inline-block;
+  font-family: inherit;
+  color: #00E676;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.live-title--empty {
+  color: #FF5252;
+  text-shadow: 0 0 8px #FF5252;
+}
+</style>

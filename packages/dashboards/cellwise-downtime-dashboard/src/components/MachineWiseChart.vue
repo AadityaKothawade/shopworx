@@ -12,15 +12,24 @@
       color="primary"
       :style="`
         padding: calc(${scale} * 0.4rem);
-        line-height: calc(${scale} * 0.75rem);
-        font-size: calc(${scale} * 0.7rem);
+        line-height: calc(${scale} * 0.75rem)
       `"
       class="font-weight-medium titlecolor--text d-flex justify-space-between"
     >
-      <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        {{ title }}
+      <div :style="`font-size: calc(${scale} * 0.7rem);
+       display: flex; align-items: center; gap: 8px;`">
+        <span
+          v-if="title && title.includes('Live')"
+          :class="['live-title', { 'live-title--empty': noData }]"
+        >
+          {{ title }}
+        </span>
+        <span v-else>{{ title }}</span>
+      </div>
+
+      <span class="subtitlecolor--text" :style="`font-size: calc(${scale} * 0.7rem);`">
+        {{ daterange }}
       </span>
-      <span class="subtitlecolor--text">{{ daterange }}</span>
     </v-card-title>
     <v-card-text style="height: 92%; padding: 0; padding-left: 8px; line-height: normal;">
       <WidgetLoading v-if="loading" />
@@ -274,6 +283,19 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.live-title {
+  display: inline-block;
+  color: #00E676;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.live-title--empty {
+  color: #FF5252;
+  text-shadow: 0 0 8px #FF5252;
+}
+</style>
 <style lang="scss" scoped>
 .w-full {
   width: 100%;
