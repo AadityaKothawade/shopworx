@@ -198,7 +198,7 @@ const BILLING_ELEMENTS = [
       },
       {
         tagName: 'effective_from',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Int',
         tagDescription: 'Effective From',
         required: true,
         hide: false,
@@ -206,7 +206,7 @@ const BILLING_ELEMENTS = [
       },
       {
         tagName: 'effective_to',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Int',
         tagDescription: 'Effective To',
         required: true,
         hide: false,

@@ -8,16 +8,22 @@ import appConfig from './appConfig';
 // Environment-based configuration
 const isDevelopment = process.env.NODE_ENV === 'development';
 
+function getDefaultBaseUrl() {
+  if (typeof window === 'undefined') {
+    return isDevelopment ? 'http://localhost:8081' : '';
+  }
+
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:8081';
+  }
+
+  return `${window.location.protocol}//${window.location.host}`;
+}
+
 // API Base Configuration
 export const API_CONFIG = {
   // Base URL - runtime config first, then existing fallback behavior
-  BASE_URL: appConfig.getApiBaseUrl() || (
-    typeof window !== 'undefined'
-      ? (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:8081'
-        : `${window.location.protocol}//${window.location.host}`)
-      : (isDevelopment ? 'http://localhost:8081' : '')
-  ),
+  BASE_URL: appConfig.getApiBaseUrl() || getDefaultBaseUrl(),
 
   // API Endpoints following the platform pattern
   ENDPOINTS: {
@@ -106,12 +112,27 @@ export const QUERY_BUILDERS = {
    * @returns {Object} MongoDB query object
    */
   effectiveRate(category, date) {
-    const timestamp = new Date(date).getTime();
+    let year;
+    let month;
+    let day;
+
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      [year, month, day] = date.split('-').map((value) => parseInt(value, 10));
+    } else {
+      const parsedDate = new Date(date);
+      year = parsedDate.getFullYear();
+      month = parsedDate.getMonth() + 1;
+      day = parsedDate.getDate();
+    }
+
+    const yearPart = year * 10000;
+    const monthPart = month * 100;
+    const effectiveDate = yearPart + monthPart + day;
     return {
       cost_category: category,
       is_active: true,
-      effective_from: { $lte: timestamp },
-      effective_to: { $gte: timestamp },
+      effective_from: { $lte: effectiveDate },
+      effective_to: { $gte: effectiveDate },
     };
   },
 

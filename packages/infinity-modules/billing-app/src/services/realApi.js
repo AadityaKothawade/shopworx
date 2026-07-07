@@ -380,6 +380,49 @@ class DateUtils {
   }
 
   /**
+   * Converts a date to compact YYYYMMDD format for rate effective dates.
+   * @param {Date|string|number} date - Date to convert
+   * @returns {number} Date as YYYYMMDD
+   */
+  static toYYYYMMDD(date) {
+    if (typeof date === 'number' && date >= 10000101 && date <= 99991231) {
+      return date;
+    }
+
+    if (typeof date === 'string' && /^\d{8}$/.test(date)) {
+      return parseInt(date, 10);
+    }
+
+    const { year, month, day } = this.getDateParts(date);
+    const yearPart = year * 10000;
+    const monthPart = month * 100;
+    return yearPart + monthPart + day;
+  }
+
+  /**
+   * Converts compact YYYYMMDD values from API to a Date object.
+   * Falls back to timestamp parsing for older records.
+   * @param {number|string|Date} value - API date value
+   * @returns {Date} Date object
+   */
+  static fromYYYYMMDD(value) {
+    if (value instanceof Date) {
+      return value;
+    }
+
+    const rawValue = typeof value === 'string' ? value.trim() : value;
+    if (/^\d{8}$/.test(String(rawValue))) {
+      const compactDate = parseInt(rawValue, 10);
+      const year = Math.floor(compactDate / 10000);
+      const month = Math.floor((compactDate % 10000) / 100);
+      const day = compactDate % 100;
+      return new Date(year, month - 1, day);
+    }
+
+    return DateUtils.fromUTCTimestamp(value);
+  }
+
+  /**
    * Converts Date to ISO string for API
    * @param {Date|string} date - Date to convert
    * @returns {string} ISO date string
@@ -693,8 +736,8 @@ export class RealRateMasterService {
         id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
-        effectiveTo: DateUtils.fromUTCTimestamp(rate.effective_to),
+        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
+        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
         createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
         updatedAt: rate.updated_at ? DateUtils.fromUTCTimestamp(rate.updated_at) : null,
         createdBy: rate.created_by,
@@ -724,8 +767,8 @@ export class RealRateMasterService {
         id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
-        effectiveTo: DateUtils.fromUTCTimestamp(rate.effective_to),
+        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
+        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
         createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
         createdBy: rate.created_by,
         isActive: rate.is_active,
@@ -744,12 +787,12 @@ export class RealRateMasterService {
    */
   static async getEffectiveRate(costCategory, date) {
     try {
-      const timestamp = DateUtils.toUTCTimestamp(date);
+      const effectiveDate = DateUtils.toYYYYMMDD(date);
       const query = {
         cost_category: costCategory,
         is_active: true,
-        effective_from: { $lte: timestamp },
-        effective_to: { $gte: timestamp },
+        effective_from: { $lte: effectiveDate },
+        effective_to: { $gte: effectiveDate },
       };
 
       const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RATES, query);
@@ -766,8 +809,8 @@ export class RealRateMasterService {
         id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
-        effectiveTo: DateUtils.fromUTCTimestamp(rate.effective_to),
+        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
+        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
         createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
         createdBy: rate.created_by,
         isActive: rate.is_active,
@@ -789,8 +832,8 @@ export class RealRateMasterService {
         cost_category: rateData.costCategory,
         rate: rateData.rate,
         rate_type: rateData.rateType,
-        effective_from: DateUtils.toUTCTimestamp(rateData.effectiveFrom),
-        effective_to: DateUtils.toUTCTimestamp(rateData.effectiveTo),
+        effective_from: DateUtils.toYYYYMMDD(rateData.effectiveFrom),
+        effective_to: DateUtils.toYYYYMMDD(rateData.effectiveTo),
         created_by: rateData.createdBy,
         created_at: DateUtils.now(),
         updated_at: DateUtils.now(),
@@ -807,8 +850,8 @@ export class RealRateMasterService {
         id: createdRate.id || createdRate._id,
         costCategory: createdRate.cost_category, // Map backend field to frontend field
         rateType: createdRate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromUTCTimestamp(createdRate.effective_from),
-        effectiveTo: DateUtils.fromUTCTimestamp(createdRate.effective_to),
+        effectiveFrom: DateUtils.fromYYYYMMDD(createdRate.effective_from),
+        effectiveTo: DateUtils.fromYYYYMMDD(createdRate.effective_to),
         createdAt: DateUtils.fromUTCTimestamp(createdRate.created_at),
         createdBy: createdRate.created_by,
         isActive: createdRate.is_active,
@@ -841,10 +884,10 @@ export class RealRateMasterService {
         data.rate_type = updateData.rateType;
       }
       if (updateData.effectiveFrom) {
-        data.effective_from = DateUtils.toUTCTimestamp(updateData.effectiveFrom);
+        data.effective_from = DateUtils.toYYYYMMDD(updateData.effectiveFrom);
       }
       if (updateData.effectiveTo) {
-        data.effective_to = DateUtils.toUTCTimestamp(updateData.effectiveTo);
+        data.effective_to = DateUtils.toYYYYMMDD(updateData.effectiveTo);
       }
       if (updateData.createdBy && updateData.createdBy !== 'current_user') {
         data.created_by = updateData.createdBy;
@@ -886,8 +929,8 @@ export class RealRateMasterService {
         id: rate.id || rate._id,
         costCategory: rate.cost_category, // Map backend field to frontend field
         rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromUTCTimestamp(rate.effective_from),
-        effectiveTo: DateUtils.fromUTCTimestamp(rate.effective_to),
+        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
+        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
         createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
         updatedAt: rate.updated_at ? DateUtils.fromUTCTimestamp(rate.updated_at) : null,
         createdBy: rate.created_by,
