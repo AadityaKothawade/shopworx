@@ -59,11 +59,10 @@
           </template>
           <template #body.append>
             <tr class="font-weight-bold grey lighten-4">
-              <td class="text-center">Total</td>
+              <td>Total</td>
               <td></td>
-              <td class="text-center">
-                {{ totalTonnage }}
-              </td>
+              <td></td>
+              <td>{{ totalTonnage }}</td>
               <td></td>
               <td></td>
             </tr>
@@ -103,15 +102,16 @@ export default {
     return {
       itemsPerPage: 10,
       tableHeaders: [
-        { text: 'Part', value: 'partname', align: 'center' },
-        { text: 'Quantity', value: 'quantity', align: 'center' },
+        { text: 'Part', value: 'partname', class: 'text-center' },
+        { text: 'Color', value: 'color', class: 'text-center' },
+        { text: 'Quantity', value: 'quantity', class: 'text-center' },
         {
           text: 'Production in Tonnage',
           value: 'productionintonnage',
-          align: 'center',
+          class: 'text-center',
         },
-        { text: 'Month', value: 'monthyear', align: 'center' },
-        { text: 'Machine', value: 'machinename', align: 'center' },
+        { text: 'Month', value: 'monthyear', class: 'text-center' },
+        { text: 'Machine', value: 'machinename', class: 'text-center' },
       ],
     };
   },
@@ -145,10 +145,10 @@ export default {
       this.fetchMonthlyPlans();
     },
     downloadTemplate() {
-      const csv = 'partname,quantity,monthyear,machinename\n'
-        + 'BACIA 21ltr,5000,2026-08,BM-1-JMV-60\n'
-        + 'Sfg-Termica Jumbo-75-Outer Body,3000,2026-08,\n'
-        + 'BACIA 125 LITROS,2000,2026-09,IM-1-CLF-1200\n';
+      const csv = 'partname,color,quantity,monthyear,machinename\n'
+        + 'BACIA 21ltr,White MB,5000,2026-08,BM-1-JMV-60\n'
+        + 'Sfg-Termica Jumbo-75-Outer Body,Red MB,3000,2026-08,\n'
+        + 'BACIA 125 LITROS,Blue MB,2000,2026-09,IM-1-CLF-1200\n';
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

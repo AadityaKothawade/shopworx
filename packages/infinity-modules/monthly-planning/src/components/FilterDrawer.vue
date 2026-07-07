@@ -7,8 +7,13 @@
     v-model="model"
   >
     <div class="mt-4 mx-3">
-      <div class="subtitle-2 font-weight-bold mb-4">
-        Filters
+      <div class="d-flex align-center justify-space-between mb-4">
+        <span class="subtitle-2 font-weight-bold">
+          Filters
+        </span>
+        <v-btn icon small @click="setDrawer(false)">
+          <v-icon small>mdi-close</v-icon>
+        </v-btn>
       </div>
 
       <!-- Machine Filter -->
@@ -44,6 +49,17 @@
         @change="setFilterMonth"
       />
 
+      <!-- Color Filter -->
+      <v-select
+        :value="filterColor"
+        :items="colorOptions"
+        label="Color"
+        dense
+        outlined
+        class="mb-3"
+        @change="setFilterColor"
+      />
+
       <!-- Reset Filters -->
       <v-btn
         block
@@ -71,11 +87,13 @@ export default {
       'filterMachine',
       'filterPart',
       'filterMonth',
+      'filterColor',
     ]),
     ...mapGetters('monthlyPlanning', [
       'machineOptions',
       'partOptions',
       'monthOptions',
+      'colorOptions',
     ]),
     model: {
       get() {
@@ -92,11 +110,13 @@ export default {
       'setFilterMachine',
       'setFilterPart',
       'setFilterMonth',
+      'setFilterColor',
     ]),
     resetFilters() {
       this.setFilterMachine('All');
       this.setFilterPart('All');
       this.setFilterMonth('All');
+      this.setFilterColor('All');
     },
   },
 };

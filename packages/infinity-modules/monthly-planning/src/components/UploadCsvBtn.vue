@@ -82,6 +82,7 @@ export default {
               || 0;
             records.push({
               partname: row.partname,
+              color: row.color || '',
               quantity: qty,
               netweight: row.netweight || '',
               productionintonnage: tonnage,

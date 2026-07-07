@@ -8,9 +8,11 @@ export default ({
     monthlyPlans: [],
     parts: [],
     machines: [],
+    colors: [],
     filterMachine: 'All',
     filterPart: 'All',
     filterMonth: 'All',
+    filterColor: 'All',
   },
   mutations: {
     setLoading: set('loading'),
@@ -19,9 +21,11 @@ export default ({
     setMonthlyPlans: set('monthlyPlans'),
     setParts: set('parts'),
     setMachines: set('machines'),
+    setColors: set('colors'),
     setFilterMachine: set('filterMachine'),
     setFilterPart: set('filterPart'),
     setFilterMonth: set('filterMonth'),
+    setFilterColor: set('filterColor'),
   },
   actions: {
     fetchParts: async ({ commit, dispatch }) => {
@@ -118,6 +122,13 @@ export default ({
             required: false,
             elementId,
           },
+          {
+            tagName: 'color',
+            tagDescription: 'Color',
+            dataType: 'string',
+            required: true,
+            elementId,
+          },
         ];
         const tagsCreated = await dispatch(
           'element/createElementTags',
@@ -175,6 +186,9 @@ export default ({
       if (state.filterMonth && state.filterMonth !== 'All') {
         plans = plans.filter((p) => p.monthyear === state.filterMonth);
       }
+      if (state.filterColor && state.filterColor !== 'All') {
+        plans = plans.filter((p) => p.color === state.filterColor);
+      }
       return plans;
     },
     machineOptions: (state) => {
@@ -194,6 +208,12 @@ export default ({
         .map((p) => p.monthyear)
         .filter((m) => m);
       return ['All', ...new Set(months)];
+    },
+    colorOptions: (state) => {
+      const colors = state.monthlyPlans
+        .map((p) => p.color)
+        .filter((c) => c);
+      return ['All', ...new Set(colors)];
     },
   },
 });

@@ -39,6 +39,15 @@
             outlined
             class="mb-2"
           />
+          <v-autocomplete
+            v-model="form.color"
+            :items="colorList"
+            :rules="[rules.required]"
+            label="Color *"
+            dense
+            outlined
+            class="mb-2"
+          />
           <v-text-field
             v-model="form.quantity"
             :rules="[rules.required, rules.positive]"
@@ -133,6 +142,7 @@ export default {
       tonnage: '0.000',
       form: {
         part: null,
+        color: null,
         quantity: null,
         weight: null,
         monthYear: null,
@@ -151,6 +161,13 @@ export default {
     },
     machineList() {
       return this.machines || [];
+    },
+    colorList() {
+      if (!this.partList.length) return [];
+      const colors = this.partList
+        .map((p) => p.color || p.colorname)
+        .filter((c) => c != null && c !== '');
+      return [...new Set(colors)];
     },
     weightList() {
       if (!this.partList.length) return [];
@@ -174,6 +191,7 @@ export default {
     'form.part': function formPartWatcher(partName) {
       if (!partName) {
         this.form.weight = null;
+        this.form.color = null;
         return;
       }
       const selected = this.partList.find(
@@ -183,6 +201,7 @@ export default {
         const wt = selected.netweight || selected.weight
           || selected.netwt || '';
         this.form.weight = wt ? String(wt) : null;
+        this.form.color = selected.color || selected.colorname || null;
       }
     },
     'form.quantity': function formQtyWatcher() {
@@ -212,6 +231,7 @@ export default {
           || 0;
         const record = {
           partname: this.form.part,
+          color: this.form.color,
           quantity: Number(this.form.quantity),
           netweight: this.form.weight || '',
           productionintonnage: this.tonnage,
@@ -231,6 +251,7 @@ export default {
     resetForm() {
       this.form = {
         part: null,
+        color: null,
         quantity: null,
         weight: null,
         monthYear: null,
