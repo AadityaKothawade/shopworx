@@ -2,8 +2,10 @@
  * Export Service for Billing Data
  * Handles CSV and PDF export functionality
  */
+/* eslint-disable max-classes-per-file */
 
 import appConfig from '../config/appConfig';
+import { getChargeLabel } from '../utils/chargeMaster';
 
 export class ExportService {
   /**
@@ -44,7 +46,9 @@ export class ExportService {
     ];
 
     // Add dynamic charge headers
-    const chargeHeaders = allCategories.map((category) => `${this.formatCostCategory(category)} (${currencySymbol})`);
+    const chargeHeaders = allCategories.map(
+      (category) => `${this.formatCostCategory(category)} (${currencySymbol})`,
+    );
 
     const endHeaders = [
       `Total Calculated (${currencySymbol})`,
@@ -145,7 +149,10 @@ export class ExportService {
     const totalCalculated = records.reduce((sum, r) => sum + this.getCalculatedTotal(r), 0);
     const totalActual = records.reduce((sum, r) => sum + r.actualBillAmount, 0);
     const totalVariance = totalActual - totalCalculated;
-    const totalConsumption = records.reduce((sum, r) => sum + r.consumptionData.totalConsumption, 0);
+    const totalConsumption = records.reduce(
+      (sum, r) => sum + r.consumptionData.totalConsumption,
+      0,
+    );
     const totalActualKwh = records.reduce((sum, r) => sum + (r.actualKwhFromBill || 0), 0);
     const averageConsumption = totalConsumption / totalRecords;
     const averageActualKwh = totalActualKwh / totalRecords;
@@ -164,7 +171,12 @@ export class ExportService {
       ['', ''],
       ['OVERVIEW', ''],
       ['Total Records', totalRecords],
-      ['Date Range', `${this.formatDateForCSV(records[0].billingPeriod.startDate)} to ${this.formatDateForCSV(records[records.length - 1].billingPeriod.endDate)}`],
+      [
+        'Date Range',
+        `${this.formatDateForCSV(records[0].billingPeriod.startDate)} to ${
+          this.formatDateForCSV(records[records.length - 1].billingPeriod.endDate)
+        }`,
+      ],
       ['', ''],
       ['FINANCIAL SUMMARY', ''],
       [`Total Calculated Amount (${currencySymbol})`, totalCalculated.toLocaleString()],
@@ -202,7 +214,10 @@ export class ExportService {
     records.forEach((record) => {
       if (record.calculatedCharges) {
         Object.keys(record.calculatedCharges).forEach((category) => {
-          if (category !== 'totalCalculated' && typeof record.calculatedCharges[category] === 'number') {
+          if (
+            category !== 'totalCalculated'
+            && typeof record.calculatedCharges[category] === 'number'
+          ) {
             categories.add(category);
           }
         });
@@ -244,7 +259,10 @@ export class ExportService {
       ['Final Reading (kWh)', record.consumptionData.finalReading],
       ['Total Calculated Consumption (kWh)', record.consumptionData.totalConsumption],
       ['Actual kWh from Bill', record.actualKwhFromBill || 0],
-      ['Average Daily Consumption (kWh)', (record.consumptionData.totalConsumption / duration).toFixed(2)],
+      [
+        'Average Daily Consumption (kWh)',
+        (record.consumptionData.totalConsumption / duration).toFixed(2),
+      ],
       ['kVA Demand', record.kvaDemand],
       ['', ''],
       [`CALCULATED CHARGES (${currencySymbol})`, ''],
@@ -360,7 +378,7 @@ export class ExportService {
     const calculatedTotal = this.getCalculatedTotal(record);
     if (!calculatedTotal) return 0;
     const variance = Math.abs(record.variance || 0);
-    return (variance / calculatedTotal * 100);
+    return ((variance / calculatedTotal) * 100);
   }
 
   /**
@@ -376,15 +394,12 @@ export class ExportService {
       return record.calculatedCharges.totalCalculated;
     }
 
-    // Dynamic format - sum all numeric values except totalCalculated
-    let total = 0;
-    for (const [key, value] of Object.entries(record.calculatedCharges)) {
+    return Object.entries(record.calculatedCharges).reduce((total, [key, value]) => {
       if (key !== 'totalCalculated' && typeof value === 'number') {
-        total += value;
+        return total + value;
       }
-    }
-
-    return total;
+      return total;
+    }, 0);
   }
 
   /**
@@ -410,6 +425,11 @@ export class ExportService {
    */
   static formatCostCategory(category) {
     if (!category) return 'Unknown Category';
+
+    const label = getChargeLabel(category);
+    if (label && label !== category) {
+      return label;
+    }
 
     // Convert snake_case or UPPER_CASE to Title Case
     return category
@@ -528,7 +548,10 @@ export class ExportService {
 
     // Calculate summary statistics for DG billing
     const totalRecords = records.length;
-    const totalDGConsumption = records.reduce((sum, r) => sum + r.dgConsumptionData.totalConsumption, 0);
+    const totalDGConsumption = records.reduce(
+      (sum, r) => sum + r.dgConsumptionData.totalConsumption,
+      0,
+    );
     const totalDieselConsumption = records.reduce((sum, r) => sum + r.dieselConsumption, 0);
     const totalRunningHours = records.reduce((sum, r) => sum + r.runningHours, 0);
 
@@ -538,9 +561,12 @@ export class ExportService {
     const avgRunningHours = totalRunningHours / totalRecords;
 
     // Calculate overall efficiency metrics
-    const overallKwhPerLitre = totalDieselConsumption > 0 ? totalDGConsumption / totalDieselConsumption : 0;
-    // const overallRunHourPerLitre = totalDieselConsumption > 0 ? totalRunningHours / totalDieselConsumption : 0
-    const overallLitresPerHour = totalRunningHours > 0 ? totalDieselConsumption / totalRunningHours : 0;
+    const overallKwhPerLitre = totalDieselConsumption > 0
+      ? totalDGConsumption / totalDieselConsumption
+      : 0;
+    const overallLitresPerHour = totalRunningHours > 0
+      ? totalDieselConsumption / totalRunningHours
+      : 0;
 
     // Efficiency analysis
     const highEfficiency = records.filter((r) => r.efficiencyMetrics.kwhPerLitre >= 3.0).length;
@@ -551,8 +577,12 @@ export class ExportService {
     const lowEfficiency = records.filter((r) => r.efficiencyMetrics.kwhPerLitre < 2.0).length;
 
     // Calculate date range
-    const sortedRecords = [...records].sort((a, b) => new Date(a.billingPeriod.startDate) - new Date(b.billingPeriod.startDate));
-    const dateRange = `${this.formatDateForCSV(sortedRecords[0].billingPeriod.startDate)} to ${this.formatDateForCSV(sortedRecords[sortedRecords.length - 1].billingPeriod.endDate)}`;
+    const sortedRecords = [...records].sort(
+      (a, b) => new Date(a.billingPeriod.startDate) - new Date(b.billingPeriod.startDate),
+    );
+    const dateRange = `${this.formatDateForCSV(sortedRecords[0].billingPeriod.startDate)} to ${
+      this.formatDateForCSV(sortedRecords[sortedRecords.length - 1].billingPeriod.endDate)
+    }`;
 
     const summaryData = [
       ['DG Billing Records Summary', ''],
@@ -580,9 +610,18 @@ export class ExportService {
       ['Low Efficiency Records (<2.0 kWh/L)', lowEfficiency],
       ['', ''],
       ['PERFORMANCE INDICATORS', ''],
-      ['Average Daily DG Consumption (kWh/day)', (totalDGConsumption / this.calculateTotalDays(records)).toFixed(2)],
-      ['Average Daily Fuel Consumption (L/day)', (totalDieselConsumption / this.calculateTotalDays(records)).toFixed(2)],
-      ['Average Daily Running Hours (hrs/day)', (totalRunningHours / this.calculateTotalDays(records)).toFixed(2)],
+      [
+        'Average Daily DG Consumption (kWh/day)',
+        (totalDGConsumption / this.calculateTotalDays(records)).toFixed(2),
+      ],
+      [
+        'Average Daily Fuel Consumption (L/day)',
+        (totalDieselConsumption / this.calculateTotalDays(records)).toFixed(2),
+      ],
+      [
+        'Average Daily Running Hours (hrs/day)',
+        (totalRunningHours / this.calculateTotalDays(records)).toFixed(2),
+      ],
     ];
 
     const csvContent = summaryData
@@ -633,7 +672,10 @@ export class ExportService {
       ['Fuel Efficiency Status', this.getDGEfficiencyStatus(record.efficiencyMetrics.kwhPerLitre)],
       ['', ''],
       ['PERFORMANCE ANALYSIS', ''],
-      ['Power Generation Rate (kWh/hr)', (record.dgConsumptionData.totalConsumption / record.runningHours).toFixed(2)],
+      [
+        'Power Generation Rate (kWh/hr)',
+        (record.dgConsumptionData.totalConsumption / record.runningHours).toFixed(2),
+      ],
       ['Fuel Consumption Rate (L/hr)', (record.dieselConsumption / record.runningHours).toFixed(2)],
       ['Load Factor (%)', this.calculateDGLoadFactor(record).toFixed(2)],
     ];
@@ -666,7 +708,10 @@ export class ExportService {
    * @returns {number} Total days
    */
   static calculateTotalDays(records) {
-    return records.reduce((total, record) => total + this.calculateBillingDuration(record.billingPeriod), 0);
+    return records.reduce(
+      (total, record) => total + this.calculateBillingDuration(record.billingPeriod),
+      0,
+    );
   }
 
   /**
@@ -756,12 +801,16 @@ export class SearchService {
     // Consumption range filters
     if (searchCriteria.minConsumption !== null && searchCriteria.minConsumption !== undefined) {
       const minConsumption = parseFloat(searchCriteria.minConsumption);
-      filtered = filtered.filter((record) => record.consumptionData.totalConsumption >= minConsumption);
+      filtered = filtered.filter(
+        (record) => record.consumptionData.totalConsumption >= minConsumption,
+      );
     }
 
     if (searchCriteria.maxConsumption !== null && searchCriteria.maxConsumption !== undefined) {
       const maxConsumption = parseFloat(searchCriteria.maxConsumption);
-      filtered = filtered.filter((record) => record.consumptionData.totalConsumption <= maxConsumption);
+      filtered = filtered.filter(
+        (record) => record.consumptionData.totalConsumption <= maxConsumption,
+      );
     }
 
     // Variance status filter
@@ -785,7 +834,9 @@ export class SearchService {
     // Created by filter
     if (searchCriteria.createdBy) {
       const createdBy = searchCriteria.createdBy.toLowerCase();
-      filtered = filtered.filter((record) => record.createdBy && record.createdBy.toLowerCase().includes(createdBy));
+      filtered = filtered.filter(
+        (record) => record.createdBy && record.createdBy.toLowerCase().includes(createdBy),
+      );
     }
 
     // Sort results
@@ -937,21 +988,31 @@ export class SearchService {
     // DG consumption range filters
     if (searchCriteria.minDGConsumption !== null && searchCriteria.minDGConsumption !== undefined) {
       const minConsumption = parseFloat(searchCriteria.minDGConsumption);
-      filtered = filtered.filter((record) => record.dgConsumptionData.totalConsumption >= minConsumption);
+      filtered = filtered.filter(
+        (record) => record.dgConsumptionData.totalConsumption >= minConsumption,
+      );
     }
 
     if (searchCriteria.maxDGConsumption !== null && searchCriteria.maxDGConsumption !== undefined) {
       const maxConsumption = parseFloat(searchCriteria.maxDGConsumption);
-      filtered = filtered.filter((record) => record.dgConsumptionData.totalConsumption <= maxConsumption);
+      filtered = filtered.filter(
+        (record) => record.dgConsumptionData.totalConsumption <= maxConsumption,
+      );
     }
 
     // Diesel consumption range filters
-    if (searchCriteria.minDieselConsumption !== null && searchCriteria.minDieselConsumption !== undefined) {
+    if (
+      searchCriteria.minDieselConsumption !== null
+      && searchCriteria.minDieselConsumption !== undefined
+    ) {
       const minDiesel = parseFloat(searchCriteria.minDieselConsumption);
       filtered = filtered.filter((record) => record.dieselConsumption >= minDiesel);
     }
 
-    if (searchCriteria.maxDieselConsumption !== null && searchCriteria.maxDieselConsumption !== undefined) {
+    if (
+      searchCriteria.maxDieselConsumption !== null
+      && searchCriteria.maxDieselConsumption !== undefined
+    ) {
       const maxDiesel = parseFloat(searchCriteria.maxDieselConsumption);
       filtered = filtered.filter((record) => record.dieselConsumption <= maxDiesel);
     }
@@ -999,7 +1060,9 @@ export class SearchService {
     // Created by filter
     if (searchCriteria.createdBy) {
       const createdBy = searchCriteria.createdBy.toLowerCase();
-      filtered = filtered.filter((record) => record.createdBy && record.createdBy.toLowerCase().includes(createdBy));
+      filtered = filtered.filter(
+        (record) => record.createdBy && record.createdBy.toLowerCase().includes(createdBy),
+      );
     }
 
     // Sort results

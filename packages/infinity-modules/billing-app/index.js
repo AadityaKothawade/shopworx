@@ -7,6 +7,17 @@ import configMixin from './src/mixins/configMixin';
 import appConfig from './src/config/appConfig';
 import { refreshApiServices, BusinessHoursService } from './src/services';
 
+function loadLocaleMessages(i18nInstance) {
+  const locales = require.context('./src/locales', true, /[A-Za-z0-9-_,\s]+\.json$/i);
+  locales.keys().forEach((key) => {
+    const matched = key.match(/([A-Za-z0-9-_]+)\./i);
+    if (matched && matched.length > 1) {
+      const locale = matched[1];
+      i18nInstance.mergeLocaleMessage(locale, locales(key));
+    }
+  });
+}
+
 const loadBusinessHoursTimezone = async () => {
   if (!BusinessHoursService?.applyTimezoneConfig) {
     return;
@@ -49,5 +60,6 @@ export default {
         },
       });
     }
+    loadLocaleMessages(options.i18n);
   },
 };

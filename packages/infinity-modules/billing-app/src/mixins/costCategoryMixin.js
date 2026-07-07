@@ -5,6 +5,7 @@
 
 import { CostCategoriesService } from '../services';
 import { CostCategory } from '../types';
+import { CHARGE_LABELS, getChargeLabel } from '../utils/chargeMaster';
 
 let cachedCostCategories = null;
 let cachedCostCategoriesError = null;
@@ -33,22 +34,10 @@ export default {
         }));
       }
       // Fallback to hardcoded categories
-      return [
-        { text: 'kWh Fixed Charge', value: CostCategory.KWH_FIXED_CHARGE },
-        { text: 'On Peak Unit Charge', value: CostCategory.ON_PEAK_UNIT_CHARGE },
-        { text: 'Off Peak Unit Charge', value: CostCategory.OFF_PEAK_UNIT_CHARGE },
-        { text: 'Sunday Unit Charge', value: CostCategory.SUNDAY_UNIT_CHARGE },
-        { text: 'Misc Unit Charge', value: CostCategory.MISC_UNIT_CHARGE },
-        { text: 'On Peak Demand Charge', value: CostCategory.ON_PEAK_DEMAND_CHARGE },
-        { text: 'Off Peak Demand Charge', value: CostCategory.OFF_PEAK_DEMAND_CHARGE },
-        { text: 'Sunday Demand Charge', value: CostCategory.SUNDAY_DEMAND_CHARGE },
-        { text: 'Oil Surcharge', value: CostCategory.OIL_SURCHARGE },
-        { text: 'kVA Per Unit Charge', value: CostCategory.KVA_PER_UNIT_CHARGE },
-        { text: 'Service Charge', value: CostCategory.SERVICE_CHARGE },
-        { text: 'VAT', value: CostCategory.VAT },
-        { text: 'REA', value: CostCategory.REA },
-        { text: 'EWURA', value: CostCategory.EWURA },
-      ];
+      return Object.values(CostCategory).map((category) => ({
+        text: this.formatCostCategory(category),
+        value: category,
+      }));
     },
   },
 
@@ -120,6 +109,15 @@ export default {
     formatCostCategoryName(name) {
       if (!name) return 'Unknown Category';
 
+      const localeKey = `billing.charges.${name}`;
+      if (this.$te && this.$te(localeKey)) {
+        return this.$t(localeKey);
+      }
+
+      if (CHARGE_LABELS[name]) {
+        return CHARGE_LABELS[name];
+      }
+
       // Convert snake_case or UPPER_CASE to Title Case
       return name
         .toLowerCase()
@@ -133,22 +131,10 @@ export default {
      * @returns {string} Formatted category name
      */
     formatCostCategory(category) {
-      const categoryMap = {
-        [CostCategory.KWH_FIXED_CHARGE]: 'kWh Fixed Charge',
-        [CostCategory.ON_PEAK_UNIT_CHARGE]: 'On Peak Unit Charge',
-        [CostCategory.OFF_PEAK_UNIT_CHARGE]: 'Off Peak Unit Charge',
-        [CostCategory.SUNDAY_UNIT_CHARGE]: 'Sunday Unit Charge',
-        [CostCategory.MISC_UNIT_CHARGE]: 'Misc Unit Charge',
-        [CostCategory.ON_PEAK_DEMAND_CHARGE]: 'On Peak Demand Charge',
-        [CostCategory.OFF_PEAK_DEMAND_CHARGE]: 'Off Peak Demand Charge',
-        [CostCategory.SUNDAY_DEMAND_CHARGE]: 'Sunday Demand Charge',
-        [CostCategory.OIL_SURCHARGE]: 'Oil Surcharge',
-        [CostCategory.KVA_PER_UNIT_CHARGE]: 'kVA Per Unit Charge',
-        [CostCategory.SERVICE_CHARGE]: 'Service Charge',
-        [CostCategory.VAT]: 'VAT',
-        [CostCategory.REA]: 'REA',
-        [CostCategory.EWURA]: 'EWURA',
-      };
+      const localeKey = `billing.charges.${category}`;
+      if (this.$te && this.$te(localeKey)) {
+        return this.$t(localeKey);
+      }
 
       // Try to find in dynamic categories first
       const dynamicCategory = this.costCategories.find(
@@ -159,7 +145,7 @@ export default {
       }
 
       // Fall back to hardcoded mapping
-      return categoryMap[category] || category;
+      return getChargeLabel(category) || category;
     },
 
     /**

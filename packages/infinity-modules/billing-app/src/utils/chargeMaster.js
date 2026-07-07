@@ -129,6 +129,28 @@ export const CHARGE_FIELD_CONFIG = {
   },
 };
 
+export const CHARGE_LABELS = Object.freeze({
+  ...Object.fromEntries(
+    Object.entries(CHARGE_FIELD_CONFIG).map(([key, config]) => [key, config.label]),
+  ),
+  totalCalculated: 'Total Calculated',
+  kwhCharges: 'kWh Charges',
+  kvaCharges: 'kVA Charges',
+  serviceCharges: 'Service Charges',
+  vatAmount: 'VAT Amount',
+  reaAmount: 'REA Amount',
+  ewuraAmount: 'EWURA Amount',
+  THAILAND_TOTAL_UNITS: 'Thailand Total Units',
+  THAILAND_BILLING_UNIT_COST: 'Thailand Billing Unit Cost',
+  THAILAND_TOTAL_UNIT_CHARGES: 'Thailand Total Unit Charges',
+  THAILAND_TOTAL_DEMAND_CHARGES: 'Thailand Total Demand Charges',
+  THAILAND_GROSS_CALCULATED: 'Thailand Gross Calculated',
+  THAILAND_OIL_SURCHARGE: 'Oil Surcharge',
+  VAT: 'VAT',
+  REA: 'REA',
+  EWURA: 'EWURA',
+});
+
 export const THAILAND_UNIT_CODES = [
   'THAILAND_ON_PEAK_UNIT_CHARGE',
   'ON_PEAK_UNIT_CHARGE',
@@ -221,7 +243,7 @@ export function getChargeDefinition(code = '') {
 }
 
 export function getChargeLabel(code = '') {
-  return getChargeDefinition(code)?.label || code;
+  return CHARGE_LABELS[code] || getChargeDefinition(code)?.label || code;
 }
 
 export function buildThailandUnitLines(records = []) {

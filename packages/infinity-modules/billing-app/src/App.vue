@@ -25,7 +25,7 @@
       <v-list nav dense>
         <v-list-item
           v-for="item in navigationItems"
-          :key="item.title"
+          :key="item.titleKey"
           :to="item.to"
           router
           exact
@@ -34,7 +34,7 @@
             <v-icon>{{ item.icon }}</v-icon>
           </v-list-item-icon>
           <v-list-item-content>
-            <v-list-item-title>{{ item.title }}</v-list-item-title>
+            <v-list-item-title>{{ $t(item.titleKey) }}</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -47,7 +47,7 @@
             @click="toggleMiniVariant"
           >
             <v-icon left>mdi-arrow-collapse-left</v-icon>
-            Collapse
+            {{ $t('billing.actions.collapse') }}
           </v-btn>
         </div>
       </template>
@@ -76,7 +76,7 @@
       <!-- App Title -->
       <v-toolbar-title class="text-h5 font-weight-bold">
         <v-icon left large>mdi-lightning-bolt</v-icon>
-        Billing Management System
+        {{ $t('billing.app.title') }}
       </v-toolbar-title>
 
       <v-spacer />
@@ -139,7 +139,7 @@
                 <v-icon>mdi-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Settings</v-list-item-title>
+                <v-list-item-title>{{ $t('billing.settings.settings') }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
 
@@ -148,7 +148,7 @@
                 <v-icon>mdi-help-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Help</v-list-item-title>
+                <v-list-item-title>{{ $t('billing.help.title') }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
           </v-list>
@@ -181,10 +181,10 @@
     >
       <div class="flex-grow-1">
         <div class="text-body-2">
-          <strong>Billing Management System</strong> v{{ appVersion }}
+          <strong>{{ $t('billing.app.version', { version: appVersion }) }}</strong>
         </div>
         <div class="text-caption grey--text">
-          © {{ currentYear }} ShopWorx Integration.
+          {{ $t('billing.app.copyright', { year: currentYear }) }}
         </div>
       </div>
     </v-footer>
@@ -205,7 +205,7 @@
           v-bind="attrs"
           @click="snackbar.show = false"
         >
-          Close
+          {{ $t('billing.actions.close') }}
         </v-btn>
       </template>
     </v-snackbar>
@@ -218,7 +218,7 @@
       <v-card>
         <v-card-title>
           <v-icon left>mdi-cog</v-icon>
-          Application Settings
+          {{ $t('billing.settings.title') }}
         </v-card-title>
 
         <v-card-text>
@@ -226,7 +226,7 @@
             <v-col cols="12">
               <v-switch
                 v-model="settings.darkMode"
-                label="Dark Mode"
+                :label="$t('billing.settings.darkMode')"
                 @change="toggleDarkMode"
               />
             </v-col>
@@ -234,7 +234,7 @@
             <v-col cols="12">
               <v-switch
                 v-model="settings.compactMode"
-                label="Compact Mode"
+                :label="$t('billing.settings.compactMode')"
                 @change="toggleCompactMode"
               />
             </v-col>
@@ -243,7 +243,7 @@
               <v-select
                 v-model="settings.itemsPerPage"
                 :items="itemsPerPageOptions"
-                label="Items per page"
+                :label="$t('billing.settings.itemsPerPage')"
                 @change="updateItemsPerPage"
               />
             </v-col>
@@ -256,7 +256,7 @@
             text
             @click="settingsDialog = false"
           >
-            Close
+            {{ $t('billing.actions.close') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -270,48 +270,70 @@
       <v-card>
         <v-card-title>
           <v-icon left>mdi-help-circle</v-icon>
-          Help & Support
+          {{ $t('billing.help.title') }}
         </v-card-title>
 
         <v-card-text>
           <v-expansion-panels>
             <v-expansion-panel>
-              <v-expansion-panel-header>Getting Started</v-expansion-panel-header>
+              <v-expansion-panel-header>
+                {{ $t('billing.help.gettingStarted') }}
+              </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <p>Welcome to the Billing Management System! This application helps you:</p>
+                <p>{{ $t('billing.help.welcome') }}</p>
                 <ul>
-                  <li>Manage electricity billing rates</li>
-                  <li>Calculate electricity bills based on consumption data</li>
-                  <li>Track DG (Diesel Generator) billing and efficiency metrics</li>
-                  <li>Compare calculated vs actual amounts</li>
-                  <li>Track billing history and variance analysis</li>
+                  <li>{{ $t('billing.help.manageRates') }}</li>
+                  <li>{{ $t('billing.help.calculateBills') }}</li>
+                  <li>{{ $t('billing.help.trackDgBilling') }}</li>
+                  <li>{{ $t('billing.help.compareAmounts') }}</li>
+                  <li>{{ $t('billing.help.trackHistory') }}</li>
                 </ul>
               </v-expansion-panel-content>
             </v-expansion-panel>
 
             <v-expansion-panel>
-              <v-expansion-panel-header>Navigation</v-expansion-panel-header>
+              <v-expansion-panel-header>
+                {{ $t('billing.help.navigation') }}
+              </v-expansion-panel-header>
               <v-expansion-panel-content>
-                <p>Use the navigation menu to access different sections:</p>
+                <p>{{ $t('billing.help.navigationIntro') }}</p>
                 <ul>
-                  <li><strong>Dashboard:</strong> Overview of recent activity</li>
-                  <li><strong>Master Data:</strong> Manage billing rates</li>
-                  <li><strong>Electricity Billing Entry:</strong> Create new electricity bills</li>
-                  <li><strong>Electricity Billing History:</strong> View past electricity records</li>
-                  <li><strong>DG Billing Entry:</strong> Create new DG billing records</li>
-                  <li><strong>DG Billing History:</strong> View past DG records and efficiency metrics</li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.dashboard') }}:</strong>
+                    {{ $t('billing.help.dashboardDescription') }}
+                  </li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.masterData') }}:</strong>
+                    {{ $t('billing.help.masterDataDescription') }}
+                  </li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.electricityBillingEntry') }}:</strong>
+                    {{ $t('billing.help.electricityBillingEntryDescription') }}
+                  </li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.electricityBillingHistory') }}:</strong>
+                    {{ $t('billing.help.electricityBillingHistoryDescription') }}
+                  </li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.dgBillingEntry') }}:</strong>
+                    {{ $t('billing.help.dgBillingEntryDescription') }}
+                  </li>
+                  <li>
+                    <strong>{{ $t('billing.navigation.dgBillingHistory') }}:</strong>
+                    {{ $t('billing.help.dgBillingHistoryDescription') }}
+                  </li>
                 </ul>
               </v-expansion-panel-content>
             </v-expansion-panel>
 
             <v-expansion-panel>
-              <v-expansion-panel-header>Support</v-expansion-panel-header>
+              <v-expansion-panel-header>{{ $t('billing.help.support') }}</v-expansion-panel-header>
               <v-expansion-panel-content>
-                <p>For technical support, please contact:</p>
+                <p>{{ $t('billing.help.supportIntro') }}</p>
                 <ul>
-                  <li>Email: support@shopworx.com</li>
-                  <li>Phone: +255 123 456 789</li>
-                  <li>Documentation: Available in the system</li>
+                  <li>{{ $t('billing.help.supportEmail') }}</li>
+                  <li>{{ $t('billing.help.supportPhone') }}</li>
+                  <li>{{ $t('billing.help.documentation') }}</li>
                 </ul>
               </v-expansion-panel-content>
             </v-expansion-panel>
@@ -324,7 +346,7 @@
             text
             @click="helpDialog = false"
           >
-            Close
+            {{ $t('billing.actions.close') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -346,11 +368,6 @@ export default {
       settingsDialog: false,
       helpDialog: false,
       appVersion: '1.0.0',
-      currentUser: {
-        name: 'Billing Operator',
-        email: 'operator@shopworx.com',
-        role: 'Billing Administrator',
-      },
       settings: {
         darkMode: false,
         compactMode: false,
@@ -366,32 +383,32 @@ export default {
       },
       navigationItems: [
         {
-          title: 'Dashboard',
+          titleKey: 'billing.navigation.dashboard',
           icon: 'mdi-view-dashboard',
           to: '/',
         },
         {
-          title: 'Master Data',
+          titleKey: 'billing.navigation.masterData',
           icon: 'mdi-database',
           to: '/master-data',
         },
         {
-          title: 'Electricity Billing Entry',
+          titleKey: 'billing.navigation.electricityBillingEntry',
           icon: 'mdi-calculator',
           to: '/billing-entry',
         },
         {
-          title: 'Electricity Billing History',
+          titleKey: 'billing.navigation.electricityBillingHistory',
           icon: 'mdi-history',
           to: '/billing-history',
         },
         {
-          title: 'DG Billing Entry',
+          titleKey: 'billing.navigation.dgBillingEntry',
           icon: 'mdi-engine',
           to: '/dg-billing-entry',
         },
         {
-          title: 'DG Billing History',
+          titleKey: 'billing.navigation.dgBillingHistory',
           icon: 'mdi-engine-outline',
           to: '/dg-billing-history',
         },
@@ -414,36 +431,71 @@ export default {
       return new Date().getFullYear();
     },
 
+    currentUser() {
+      return {
+        name: this.$t('billing.app.operator'),
+        email: 'operator@shopworx.com',
+        role: this.$t('billing.app.administrator'),
+      };
+    },
+
     breadcrumbs() {
       const route = this.$route;
       const breadcrumbs = [];
+      const dashboard = this.$t('billing.navigation.dashboard');
 
       // Generate breadcrumbs based on current route
       if (route.path === '/') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/', disabled: true });
       } else if (route.path === '/master-data') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'Master Data', to: '/master-data', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.masterData'),
+          to: '/master-data',
+          disabled: true,
+        });
       } else if (route.path === '/billing-entry') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'Electricity Billing Entry', to: '/billing-entry', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.electricityBillingEntry'),
+          to: '/billing-entry',
+          disabled: true,
+        });
       } else if (route.path === '/billing-history') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'Electricity Billing History', to: '/billing-history', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.electricityBillingHistory'),
+          to: '/billing-history',
+          disabled: true,
+        });
       } else if (route.path.startsWith('/billing-history/')) {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'Electricity Billing History', to: '/billing-history' });
-        breadcrumbs.push({ text: 'Record Details', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.electricityBillingHistory'),
+          to: '/billing-history',
+        });
+        breadcrumbs.push({ text: this.$t('billing.navigation.recordDetails'), disabled: true });
       } else if (route.path === '/dg-billing-entry') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'DG Billing Entry', to: '/dg-billing-entry', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.dgBillingEntry'),
+          to: '/dg-billing-entry',
+          disabled: true,
+        });
       } else if (route.path === '/dg-billing-history') {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'DG Billing History', to: '/dg-billing-history', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.dgBillingHistory'),
+          to: '/dg-billing-history',
+          disabled: true,
+        });
       } else if (route.path.startsWith('/dg-billing-history/')) {
-        breadcrumbs.push({ text: 'Dashboard', to: '/' });
-        breadcrumbs.push({ text: 'DG Billing History', to: '/dg-billing-history' });
-        breadcrumbs.push({ text: 'DG Record Details', disabled: true });
+        breadcrumbs.push({ text: dashboard, to: '/' });
+        breadcrumbs.push({
+          text: this.$t('billing.navigation.dgBillingHistory'),
+          to: '/dg-billing-history',
+        });
+        breadcrumbs.push({ text: this.$t('billing.navigation.dgRecordDetails'), disabled: true });
       }
 
       return breadcrumbs;
@@ -477,13 +529,13 @@ export default {
 
         this.showMessage({
           type: 'success',
-          message: 'Data refreshed successfully',
+          message: this.$t('billing.messages.dataRefreshed'),
         });
       } catch (error) {
         console.error('Error refreshing data:', error);
         this.showMessage({
           type: 'error',
-          message: 'Failed to refresh data',
+          message: this.$t('billing.messages.refreshFailed'),
         });
       } finally {
         this.refreshing = false;
@@ -527,10 +579,17 @@ export default {
       this.snackbar = {
         show: true,
         message,
-        color: type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'info' ? 'info' : 'success',
+        color: this.getSnackbarColor(type),
         timeout: type === 'error' ? 8000 : 5000,
         multiLine,
       };
+    },
+
+    getSnackbarColor(type) {
+      if (type === 'error') return 'error';
+      if (type === 'warning') return 'warning';
+      if (type === 'info') return 'info';
+      return 'success';
     },
   },
 };

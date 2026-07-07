@@ -7,11 +7,11 @@
         <v-tabs v-model="activeTab" background-color="transparent" color="primary">
           <v-tab>
             <v-icon left>mdi-lightning-bolt</v-icon>
-            Electricity Billing
+            {{ $t('billing.dashboard.electricityBilling') }}
           </v-tab>
           <v-tab>
             <v-icon left>mdi-engine</v-icon>
-            DG Billing
+            {{ $t('billing.dashboard.dgBilling') }}
           </v-tab>
         </v-tabs>
       </v-col>
@@ -28,7 +28,7 @@
                 <v-select
                   v-model="selectedPeriod"
                   :items="periodOptions"
-                  label="Time Period"
+                  :label="$t('billing.dashboard.timePeriod')"
                   dense
                   outlined
                   hide-details
@@ -50,7 +50,7 @@
                   <template #activator="{ on, attrs }">
                     <v-text-field
                       v-model="formattedStartDate"
-                      label="From Date"
+                      :label="$t('billing.dashboard.fromDate')"
                       prepend-inner-icon="mdi-calendar"
                       dense
                       outlined
@@ -77,7 +77,7 @@
                   <template #activator="{ on, attrs }">
                     <v-text-field
                       v-model="formattedEndDate"
-                      label="To Date"
+                      :label="$t('billing.dashboard.toDate')"
                       prepend-inner-icon="mdi-calendar"
                       dense
                       outlined
@@ -98,7 +98,7 @@
                   icon
                   color="primary"
                   @click="resetDateRange"
-                  title="Reset to All Time"
+                  :title="$t('billing.dashboard.resetToAllTime')"
                 >
                   <v-icon>mdi-refresh</v-icon>
                 </v-btn>
@@ -119,7 +119,9 @@
                 <div class="text-h5 font-weight-bold">
                   {{ filteredRecords.length }}
                 </div>
-                <div class="text-subtitle-2">Electricity Records</div>
+                <div class="text-subtitle-2">
+                  {{ $t('billing.dashboard.electricityRecords') }}
+                </div>
                 <div v-if="dateRange.start || dateRange.end" class="text-caption">
                   {{ getPeriodText() }}
                 </div>
@@ -136,9 +138,12 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatLargeCurrency(filteredTotalAmount) }}
                 </div>
-                <div class="text-subtitle-2">Total Calculated</div>
+                <div class="text-subtitle-2">
+                  {{ $t('billing.dashboard.totalCalculated') }}
+                </div>
                 <div class="text-caption">
-                  {{ $formatNumber(filteredAverageUnitPrice, 2) }} {{ $currencySymbol }}/kWh avg
+                  {{ $formatNumber(filteredAverageUnitPrice, 2) }}
+                  {{ $currencySymbol }}/kWh {{ $t('billing.dashboard.avg') }}
                 </div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-calculator</v-icon>
@@ -153,9 +158,12 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatLargeCurrency(filteredTotalManualBill) }}
                 </div>
-                <div class="text-subtitle-2">Total Actual Bill</div>
+                <div class="text-subtitle-2">
+                  {{ $t('billing.dashboard.totalActualBill') }}
+                </div>
                 <div class="text-caption">
-                  {{ $formatNumber(filteredAverageUnitPriceActualBill, 2) }} {{ $currencySymbol }}/kWh avg
+                  {{ $formatNumber(filteredAverageUnitPriceActualBill, 2) }}
+                  {{ $currencySymbol }}/kWh {{ $t('billing.dashboard.avg') }}
                 </div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-receipt</v-icon>
@@ -170,11 +178,13 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredCalculatedKwh) }}
                 </div>
-                <div class="text-subtitle-2">Calculated kWh</div>
+                <div class="text-subtitle-2">
+                  {{ $t('billing.dashboard.calculatedKwh') }}
+                </div>
                 <div v-if="shouldShowAverage()" class="text-caption">
                   {{ getAverageCalculatedKwh() }}
                 </div>
-                <div v-else class="text-caption">From system</div>
+                <div v-else class="text-caption">{{ $t('billing.dashboard.fromSystem') }}</div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-calculator-variant</v-icon>
             </v-card-text>
@@ -188,11 +198,15 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredActualKwhFromBill) }}
                 </div>
-                <div class="text-subtitle-2">Actual kWh from Bill</div>
+                <div class="text-subtitle-2">
+                  {{ $t('billing.dashboard.actualKwhFromBill') }}
+                </div>
                 <div v-if="shouldShowAverage()" class="text-caption">
                   {{ getAverageActualKwh() }}
                 </div>
-                <div v-else class="text-caption">From utility bill</div>
+                <div v-else class="text-caption">
+                  {{ $t('billing.dashboard.fromUtilityBill') }}
+                </div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-file-document</v-icon>
             </v-card-text>
@@ -209,7 +223,7 @@
                 <div class="text-h5 font-weight-bold">
                   {{ filteredDGRecords.length }}
                 </div>
-                <div class="text-subtitle-2">DG Records</div>
+                <div class="text-subtitle-2">{{ $t('billing.dashboard.dgRecords') }}</div>
                 <div v-if="dateRange.start || dateRange.end" class="text-caption">
                   {{ getPeriodText() }}
                 </div>
@@ -226,11 +240,13 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredTotalDGConsumption) }}
                 </div>
-                <div class="text-subtitle-2">Total DG kWh</div>
+                <div class="text-subtitle-2">{{ $t('billing.dashboard.totalDgKwh') }}</div>
                 <div v-if="shouldShowAverage()" class="text-caption">
                   {{ getDGAverageConsumption() }}
                 </div>
-                <div v-else class="text-caption">{{ filteredDGRecords.length }} records</div>
+                <div v-else class="text-caption">
+                  {{ filteredDGRecords.length }} {{ $t('billing.dashboard.records') }}
+                </div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-lightning-bolt</v-icon>
             </v-card-text>
@@ -244,8 +260,8 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredTotalDieselConsumption) }}
                 </div>
-                <div class="text-subtitle-2">Total Diesel</div>
-                <div class="text-caption">Litres</div>
+                <div class="text-subtitle-2">{{ $t('billing.dashboard.totalDiesel') }}</div>
+                <div class="text-caption">{{ $t('billing.dashboard.litres') }}</div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-gas-station</v-icon>
             </v-card-text>
@@ -259,11 +275,13 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredTotalRunHours) }}
                 </div>
-                <div class="text-subtitle-2">Total Run Hours</div>
+                <div class="text-subtitle-2">{{ $t('billing.dashboard.totalRunHours') }}</div>
                 <div v-if="shouldShowAverage()" class="text-caption">
                   {{ getDGAverageRunHours() }}
                 </div>
-                <div v-else class="text-caption">{{ filteredDGRecords.length }} records</div>
+                <div v-else class="text-caption">
+                  {{ filteredDGRecords.length }} {{ $t('billing.dashboard.records') }}
+                </div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-clock-outline</v-icon>
             </v-card-text>
@@ -277,7 +295,7 @@
                 <div class="text-h5 font-weight-bold">
                   {{ $formatNumber(filteredAverageEfficiency, 1) }}
                 </div>
-                <div class="text-subtitle-2">Avg Efficiency</div>
+                <div class="text-subtitle-2">{{ $t('billing.dashboard.avgEfficiency') }}</div>
                 <div class="text-caption">kWh/L</div>
               </div>
               <v-icon size="36" class="ml-2 stat-card-icon">mdi-speedometer</v-icon>
@@ -294,7 +312,7 @@
         <!-- Electricity Records -->
         <ResponsiveCard
           v-if="activeTab === 0"
-          title="Recent Electricity Records"
+          :title="$t('billing.dashboard.recentElectricityRecords')"
           title-icon="mdi-history"
           :show-refresh="true"
           :refreshing="loading"
@@ -308,12 +326,12 @@
 
           <EmptyState
             v-else-if="!recentRecords.length"
-            title="No Recent Records"
-            message="No billing records found"
+            :title="$t('billing.dashboard.noRecentRecords')"
+            :message="$t('billing.dashboard.noBillingRecords')"
             icon="mdi-receipt-text-outline"
             icon-size="48"
             :show-create="true"
-            primary-action-text="Create Bill"
+            :primary-action-text="$t('billing.dashboard.createBill')"
             @primary-action="$router.push('/billing-entry')"
           />
 
@@ -321,13 +339,13 @@
             <template #default>
               <thead>
                 <tr>
-                  <th>Period</th>
-                  <th class="text-right">Calculated</th>
-                  <th class="text-right">Actual Bill</th>
-                  <th class="text-right">Consumption</th>
-                  <th class="text-right">Actual kWh</th>
-                  <th class="text-right">Variance</th>
-                  <th>Status</th>
+                  <th>{{ $t('billing.dashboard.period') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.calculated') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.actualBill') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.consumption') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.actualKwh') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.variance') }}</th>
+                  <th>{{ $t('billing.dashboard.status') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -382,7 +400,7 @@
               small
               @click="$router.push('/billing-app/billing-history')"
             >
-              View All ({{ filteredRecords.length }})
+              {{ $t('billing.dashboard.viewAll', { count: filteredRecords.length }) }}
               <v-icon right small>mdi-arrow-right</v-icon>
             </v-btn>
           </template>
@@ -391,7 +409,7 @@
         <!-- DG Records -->
         <ResponsiveCard
           v-if="activeTab === 1"
-          title="Recent DG Records"
+          :title="$t('billing.dashboard.recentDgRecords')"
           title-icon="mdi-engine"
           :show-refresh="true"
           :refreshing="dgLoading"
@@ -405,12 +423,12 @@
 
           <EmptyState
             v-else-if="!recentDGRecords.length"
-            title="No Recent DG Records"
-            message="No DG billing records found"
+            :title="$t('billing.dashboard.noRecentDgRecords')"
+            :message="$t('billing.dashboard.noDgBillingRecords')"
             icon="mdi-engine-outline"
             icon-size="48"
             :show-create="true"
-            primary-action-text="Create DG Bill"
+            :primary-action-text="$t('billing.dashboard.createDgBill')"
             @primary-action="$router.push('/dg-billing-entry')"
           />
 
@@ -418,11 +436,11 @@
             <template #default>
               <thead>
                 <tr>
-                  <th>Period</th>
+                  <th>{{ $t('billing.dashboard.period') }}</th>
                   <th class="text-right">DG kWh</th>
-                  <th class="text-right">Diesel (L)</th>
-                  <th class="text-right">Run Hours</th>
-                  <th class="text-right">Efficiency</th>
+                  <th class="text-right">{{ $t('billing.dashboard.dieselL') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.runHours') }}</th>
+                  <th class="text-right">{{ $t('billing.dashboard.efficiency') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -437,11 +455,11 @@
                   </td>
                   <td class="text-right">
                     <div class="text-subtitle-2">{{ $formatNumber(record.dieselConsumption || 0) }}</div>
-                    <div class="text-caption grey--text">Litres</div>
+                    <div class="text-caption grey--text">{{ $t('billing.dashboard.litres') }}</div>
                   </td>
                   <td class="text-right">
                     <div class="text-subtitle-2">{{ $formatNumber(record.runningHours || 0, 1) }}</div>
-                    <div class="text-caption grey--text">Hours</div>
+                    <div class="text-caption grey--text">{{ $t('billing.dashboard.hours') }}</div>
                   </td>
                   <td class="text-right">
                     <v-chip
@@ -464,7 +482,7 @@
               small
               @click="$router.push('/billing-app/dg-billing-history')"
             >
-              View All ({{ filteredDGRecords.length }})
+              {{ $t('billing.dashboard.viewAll', { count: filteredDGRecords.length }) }}
               <v-icon right small>mdi-arrow-right</v-icon>
             </v-btn>
           </template>
@@ -476,7 +494,7 @@
         <!-- Electricity Quick Actions -->
         <ResponsiveCard
           v-if="activeTab === 0"
-          title="Electricity Actions"
+          :title="$t('billing.dashboard.electricityActions')"
           title-icon="mdi-lightning-bolt-outline"
           :no-padding="true"
         >
@@ -490,8 +508,12 @@
                 <v-icon color="primary">mdi-plus-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Create New Bill</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Start a new billing calculation</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.createNewBill') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.startNewBillingCalculation') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -509,8 +531,12 @@
                 <v-icon color="secondary">mdi-database-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Manage Rates</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Configure billing rates</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.manageRates') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.configureBillingRates') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -528,8 +554,12 @@
                 <v-icon color="info">mdi-history</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">View History</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Browse past billing records</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.viewHistory') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.browsePastBillingRecords') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -547,8 +577,12 @@
                 <v-icon color="success">mdi-download</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Export Data</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Download billing reports</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.exportData') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.downloadBillingReports') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -560,7 +594,7 @@
         <!-- DG Quick Actions -->
         <ResponsiveCard
           v-if="activeTab === 1"
-          title="DG Actions"
+          :title="$t('billing.dashboard.dgActions')"
           title-icon="mdi-engine-outline"
           :no-padding="true"
         >
@@ -574,8 +608,12 @@
                 <v-icon color="orange">mdi-plus-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Create DG Bill</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Start a new DG billing record</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.createDgBill') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.startNewDgBillingRecord') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -593,8 +631,12 @@
                 <v-icon color="deep-orange">mdi-history</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">DG History</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Browse DG billing records</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.dgHistory') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.browseDgBillingRecords') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -612,8 +654,12 @@
                 <v-icon color="teal">mdi-download</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Export DG Data</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Download DG reports</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.exportDgData') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.downloadDgReports') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -631,8 +677,12 @@
                 <v-icon color="brown">mdi-speedometer</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">Efficiency Trends</v-list-item-title>
-                <v-list-item-subtitle class="text-caption">Monitor DG performance</v-list-item-subtitle>
+                <v-list-item-title class="text-body-2 font-weight-medium">
+                  {{ $t('billing.dashboard.efficiencyTrends') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t('billing.dashboard.monitorDgPerformance') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
               <v-list-item-action>
                 <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
@@ -643,7 +693,7 @@
 
         <!-- System Status -->
         <ResponsiveCard
-          title="System Status"
+          :title="$t('billing.dashboard.systemStatus')"
           title-icon="mdi-monitor-dashboard"
           class="mt-4"
         >
@@ -655,9 +705,11 @@
                 </v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>ShopWorx Integration</v-list-item-title>
+                <v-list-item-title>{{ $t('billing.dashboard.shopworxIntegration') }}</v-list-item-title>
                 <v-list-item-subtitle>
-                  {{ shopWorxStatus ? 'Connected' : 'Disconnected' }}
+                  {{ shopWorxStatus
+                    ? $t('billing.dashboard.connected')
+                    : $t('billing.dashboard.disconnected') }}
                 </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
@@ -667,8 +719,10 @@
                 <v-icon color="success">mdi-check-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Data Storage</v-list-item-title>
-                <v-list-item-subtitle>Local Storage Active</v-list-item-subtitle>
+                <v-list-item-title>{{ $t('billing.dashboard.dataStorage') }}</v-list-item-title>
+                <v-list-item-subtitle>
+                  {{ $t('billing.dashboard.localStorageActive') }}
+                </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
 
@@ -677,8 +731,10 @@
                 <v-icon color="success">mdi-check-circle</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
-                <v-list-item-title>Rate Configuration</v-list-item-title>
-                <v-list-item-subtitle>{{ activeRates }} Active Rates</v-list-item-subtitle>
+                <v-list-item-title>{{ $t('billing.dashboard.rateConfiguration') }}</v-list-item-title>
+                <v-list-item-subtitle>
+                  {{ $t('billing.dashboard.activeRates', { count: activeRates }) }}
+                </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>
@@ -890,15 +946,6 @@ export default {
       },
       startDateMenu: false,
       endDateMenu: false,
-      periodOptions: [
-        { text: 'Last 7 Days', value: 'last7' },
-        { text: 'Last 30 Days', value: 'last30' },
-        { text: 'Last 3 Months', value: 'last90' },
-        { text: 'Last 6 Months', value: 'last180' },
-        { text: 'This Year', value: 'thisYear' },
-        { text: 'All Time', value: 'all' },
-        { text: 'Custom Range', value: 'custom' },
-      ],
     };
   },
 
@@ -915,6 +962,18 @@ export default {
 
     dgBillingRecords() {
       return this.allDGBillingRecords || [];
+    },
+
+    periodOptions() {
+      return [
+        { text: this.$t('billing.dashboard.last7Days'), value: 'last7' },
+        { text: this.$t('billing.dashboard.last30Days'), value: 'last30' },
+        { text: this.$t('billing.dashboard.last3Months'), value: 'last90' },
+        { text: this.$t('billing.dashboard.last6Months'), value: 'last180' },
+        { text: this.$t('billing.dashboard.thisYear'), value: 'thisYear' },
+        { text: this.$t('billing.dashboard.allTime'), value: 'all' },
+        { text: this.$t('billing.dashboard.customRange'), value: 'custom' },
+      ];
     },
 
     // Filtered records based on date range

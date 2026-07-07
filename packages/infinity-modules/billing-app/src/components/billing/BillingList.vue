@@ -4,7 +4,7 @@
     <v-card class="mb-4">
       <v-card-title>
         <v-icon left>mdi-history</v-icon>
-        Billing History
+        {{ $t('billing.history.title') }}
         <v-spacer />
         <v-btn
           color="primary"
@@ -12,7 +12,7 @@
           :loading="loading"
         >
           <v-icon left>mdi-refresh</v-icon>
-          Refresh
+          {{ $t('billing.actions.refresh') }}
         </v-btn>
       </v-card-title>
 
@@ -31,7 +31,7 @@
               <template #activator="{ on, attrs }">
                 <v-text-field
                   v-model="formattedStartDate"
-                  label="Start Date"
+                  :label="$t('billing.history.startDate')"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
@@ -59,7 +59,7 @@
               <template #activator="{ on, attrs }">
                 <v-text-field
                   v-model="formattedEndDate"
-                  label="End Date"
+                  :label="$t('billing.history.endDate')"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
@@ -79,7 +79,7 @@
             <v-select
               v-model="filters.varianceStatus"
               :items="varianceStatusOptions"
-              label="Variance Status"
+              :label="$t('billing.history.varianceStatus')"
               prepend-icon="mdi-compare"
               clearable
             />
@@ -88,7 +88,7 @@
           <v-col cols="12" md="2">
             <v-text-field
               v-model="filters.minAmount"
-              label="Min Amount"
+              :label="$t('billing.history.minAmount')"
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
@@ -98,7 +98,7 @@
           <v-col cols="12" md="2">
             <v-text-field
               v-model="filters.maxAmount"
-              label="Max Amount"
+              :label="$t('billing.history.maxAmount')"
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
@@ -111,12 +111,12 @@
           <v-col cols="12" md="8">
             <v-text-field
               v-model="searchText"
-              label="Search records..."
+              :label="$t('billing.history.searchRecords')"
               prepend-icon="mdi-magnify"
               clearable
               outlined
               dense
-              placeholder="Search by ID, amount, consumption, or creator"
+              :placeholder="$t('billing.history.searchPlaceholder')"
               @input="performSearch"
             />
           </v-col>
@@ -127,7 +127,7 @@
               :disabled="filteredBillingRecords.length === 0"
             >
               <v-icon left>mdi-download</v-icon>
-              Export All
+              {{ $t('billing.actions.exportAll') }}
             </v-btn>
             <v-btn
               color="info"
@@ -136,7 +136,7 @@
               :disabled="filteredBillingRecords.length === 0"
             >
               <v-icon left>mdi-chart-line</v-icon>
-              Summary
+              {{ $t('billing.actions.summary') }}
             </v-btn>
           </v-col>
         </v-row>
@@ -148,14 +148,14 @@
               text
               @click="clearFilters"
             >
-              Clear Filters
+              {{ $t('billing.actions.clearFilters') }}
             </v-btn>
             <v-btn
               color="primary"
               class="ml-2"
               @click="applyFilters"
             >
-              Apply Filters
+              {{ $t('billing.actions.applyFilters') }}
             </v-btn>
           </v-col>
         </v-row>
@@ -179,14 +179,19 @@
       <template #item.billingPeriod="{ item }">
         <div>
           <div class="text-subtitle-2">{{ formatBillingPeriod(item.billingPeriod) }}</div>
-          <div class="text-caption grey--text">{{ getBillingDuration(item.billingPeriod) }} days</div>
+          <div class="text-caption grey--text">
+            {{ getBillingDuration(item.billingPeriod) }}
+            {{ $t('billing.history.days') }}
+          </div>
         </div>
       </template>
 
       <!-- Total Consumption Column -->
       <template #item.totalConsumption="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2">{{ formatNumber(item.consumptionData.totalConsumption) }}</div>
+          <div class="text-subtitle-2">
+            {{ formatNumber(item.consumptionData.totalConsumption) }}
+          </div>
           <div class="text-caption grey--text">kWh</div>
         </div>
       </template>
@@ -210,7 +215,9 @@
       <!-- Calculated Amount Column -->
       <template #item.calculatedAmount="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2 primary--text">{{ formatCurrency(getCalculatedTotal(item)) }}</div>
+          <div class="text-subtitle-2 primary--text">
+            {{ formatCurrency(getCalculatedTotal(item)) }}
+          </div>
           <div class="text-caption grey--text">{{$currencySymbol}}</div>
         </div>
       </template>
@@ -218,7 +225,9 @@
       <!-- Actual Amount Column -->
       <template #item.actualAmount="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2 secondary--text">{{ formatCurrency(item.actualBillAmount) }}</div>
+          <div class="text-subtitle-2 secondary--text">
+            {{ formatCurrency(item.actualBillAmount) }}
+          </div>
           <div class="text-caption grey--text">{{$currencySymbol}}</div>
         </div>
       </template>
@@ -226,7 +235,9 @@
       <!-- Per Unit Charge Column -->
       <template #item.perUnitCharge="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2 info--text">{{ formatNumber(getPerUnitCharge(item), 2) }}</div>
+          <div class="text-subtitle-2 info--text">
+            {{ formatNumber(getPerUnitCharge(item), 2) }}
+          </div>
           <div class="text-caption grey--text">{{$currencySymbol}}/kWh</div>
         </div>
       </template>
@@ -264,7 +275,7 @@
           @click="viewBill(item)"
         >
           <v-icon left small>mdi-eye</v-icon>
-          View
+          {{ $t('billing.actions.view') }}
         </v-btn>
         <v-btn
           small
@@ -273,7 +284,7 @@
           @click="editBill(item)"
         >
           <v-icon left small>mdi-pencil</v-icon>
-          Edit
+          {{ $t('billing.actions.edit') }}
         </v-btn>
         <v-btn
           small
@@ -282,7 +293,7 @@
           @click="exportBill(item)"
         >
           <v-icon left small>mdi-download</v-icon>
-          Export
+          {{ $t('billing.actions.export') }}
         </v-btn>
       </template>
 
@@ -290,9 +301,11 @@
       <template #no-data>
         <div class="text-center pa-4">
           <v-icon size="64" color="grey">mdi-database-off</v-icon>
-          <div class="text-h6 grey--text mt-2">No billing records found</div>
+          <div class="text-h6 grey--text mt-2">{{ $t('billing.history.noRecords') }}</div>
           <div class="text-body-2 grey--text">
-            {{ hasActiveFilters ? 'Try adjusting your filters' : 'Create your first billing record' }}
+            {{ hasActiveFilters
+              ? $t('billing.history.adjustFilters')
+              : $t('billing.history.createFirstRecord') }}
           </div>
           <v-btn
             v-if="!hasActiveFilters"
@@ -301,7 +314,7 @@
             @click="$router.push('/billing-entry')"
           >
             <v-icon left>mdi-plus</v-icon>
-            Create New Bill
+            {{ $t('billing.actions.createNewBill') }}
           </v-btn>
         </div>
       </template>
@@ -311,7 +324,7 @@
     <v-card class="mt-4" v-if="filteredBillingRecords.length > 0">
       <v-card-title class="subtitle-1">
         <v-icon left>mdi-chart-box</v-icon>
-        Summary Statistics
+        {{ $t('billing.history.summaryStatistics') }}
       </v-card-title>
 
       <v-card-text>
@@ -320,7 +333,7 @@
             <v-card outlined>
               <v-card-text class="text-center">
                 <div class="text-h4 primary--text">{{ filteredBillingRecords.length }}</div>
-                <div class="text-subtitle-2">Total Records</div>
+                <div class="text-subtitle-2">{{ $t('billing.history.totalRecords') }}</div>
               </v-card-text>
             </v-card>
           </v-col>
@@ -329,7 +342,7 @@
             <v-card outlined>
               <v-card-text class="text-center">
                 <div class="text-h4 success--text">{{ formatCurrency(totalCalculatedAmount) }}</div>
-                <div class="text-subtitle-2">Total Calculated</div>
+                <div class="text-subtitle-2">{{ $t('billing.history.totalCalculated') }}</div>
               </v-card-text>
             </v-card>
           </v-col>
@@ -338,7 +351,7 @@
             <v-card outlined>
               <v-card-text class="text-center">
                 <div class="text-h4 secondary--text">{{ formatCurrency(totalActualAmount) }}</div>
-                <div class="text-subtitle-2">Total Actual</div>
+                <div class="text-subtitle-2">{{ $t('billing.history.totalActual') }}</div>
               </v-card-text>
             </v-card>
           </v-col>
@@ -346,8 +359,10 @@
           <v-col cols="12" md="3">
             <v-card outlined>
               <v-card-text class="text-center">
-                <div class="text-h4" :class="totalVarianceColor">{{ formatCurrency(Math.abs(totalVariance)) }}</div>
-                <div class="text-subtitle-2">Total Variance</div>
+                <div class="text-h4" :class="totalVarianceColor">
+                  {{ formatCurrency(Math.abs(totalVariance)) }}
+                </div>
+                <div class="text-subtitle-2">{{ $t('billing.history.totalVariance') }}</div>
               </v-card-text>
             </v-card>
           </v-col>
@@ -385,40 +400,6 @@ export default {
         minAmount: null,
         maxAmount: null,
       },
-      varianceStatusOptions: [
-        { text: 'All', value: null },
-        { text: 'Perfect Match (<1%)', value: 'perfect' },
-        { text: 'Acceptable (1-5%)', value: 'acceptable' },
-        { text: 'Significant (>5%)', value: 'significant' },
-      ],
-      headers: [
-        { text: 'Billing Period', value: 'billingPeriod', sortable: false },
-        {
-          text: 'Consumption', value: 'totalConsumption', sortable: true, align: 'right',
-        },
-        {
-          text: 'Actual kWh from Bill', value: 'actualKwhFromBill', sortable: true, align: 'right',
-        },
-        {
-          text: 'kVA Demand', value: 'kvaDemand', sortable: true, align: 'right',
-        },
-        {
-          text: 'Calculated Amount', value: 'calculatedAmount', sortable: true, align: 'right',
-        },
-        {
-          text: 'Actual Amount', value: 'actualAmount', sortable: true, align: 'right',
-        },
-        {
-          text: 'Per Unit Charge', value: 'perUnitCharge', sortable: true, align: 'right',
-        },
-        {
-          text: 'Variance', value: 'variance', sortable: true, align: 'right',
-        },
-        { text: 'Created', value: 'createdAt', sortable: true },
-        {
-          text: 'Actions', value: 'actions', sortable: false, align: 'center',
-        },
-      ],
     };
   },
 
@@ -427,6 +408,74 @@ export default {
 
     billingRecords() {
       return this.allBillingRecords || [];
+    },
+
+    varianceStatusOptions() {
+      return [
+        { text: this.$t('billing.variance.all'), value: null },
+        { text: this.$t('billing.variance.perfect'), value: 'perfect' },
+        { text: this.$t('billing.variance.acceptable'), value: 'acceptable' },
+        { text: this.$t('billing.variance.significant'), value: 'significant' },
+      ];
+    },
+
+    headers() {
+      return [
+        {
+          text: this.$t('billing.history.billingPeriod'),
+          value: 'billingPeriod',
+          sortable: false,
+        },
+        {
+          text: this.$t('billing.history.consumption'),
+          value: 'totalConsumption',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.actualKwhFromBill'),
+          value: 'actualKwhFromBill',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.kvaDemand'),
+          value: 'kvaDemand',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.calculatedAmount'),
+          value: 'calculatedAmount',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.actualAmount'),
+          value: 'actualAmount',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.perUnitCharge'),
+          value: 'perUnitCharge',
+          sortable: true,
+          align: 'right',
+        },
+        {
+          text: this.$t('billing.history.variance'),
+          value: 'variance',
+          sortable: true,
+          align: 'right',
+        },
+        { text: this.$t('billing.history.created'), value: 'createdAt', sortable: true },
+        {
+          text: this.$t('billing.history.actions'),
+          value: 'actions',
+          sortable: false,
+          align: 'center',
+        },
+      ];
     },
 
     filteredBillingRecords() {
@@ -459,7 +508,10 @@ export default {
 
     // Summary statistics
     totalCalculatedAmount() {
-      return this.filteredBillingRecords.reduce((sum, record) => sum + this.getCalculatedTotal(record), 0);
+      return this.filteredBillingRecords.reduce(
+        (sum, record) => sum + this.getCalculatedTotal(record),
+        0,
+      );
     },
 
     totalActualAmount() {
@@ -522,13 +574,13 @@ export default {
         ExportService.exportRecordToCSV(bill);
         this.$emit('show-message', {
           type: 'success',
-          message: `Bill ${bill.id} exported successfully`,
+          message: this.$t('billing.messages.billExported', { id: bill.id }),
         });
       } catch (error) {
         console.error('Error exporting bill:', error);
         this.$emit('show-message', {
           type: 'error',
-          message: 'Failed to export bill',
+          message: this.$t('billing.messages.billExportFailed'),
         });
       }
     },
@@ -539,7 +591,7 @@ export default {
         if (recordsToExport.length === 0) {
           this.$emit('show-message', {
             type: 'warning',
-            message: 'No records to export',
+            message: this.$t('billing.messages.noRecordsToExport'),
           });
           return;
         }
@@ -549,13 +601,15 @@ export default {
 
         this.$emit('show-message', {
           type: 'success',
-          message: `${recordsToExport.length} records exported successfully`,
+          message: this.$t('billing.messages.recordsExported', {
+            count: recordsToExport.length,
+          }),
         });
       } catch (error) {
         console.error('Error exporting records:', error);
         this.$emit('show-message', {
           type: 'error',
-          message: 'Failed to export records',
+          message: this.$t('billing.messages.recordsExportFailed'),
         });
       }
     },
@@ -566,7 +620,7 @@ export default {
         if (recordsToExport.length === 0) {
           this.$emit('show-message', {
             type: 'warning',
-            message: 'No records to export',
+            message: this.$t('billing.messages.noRecordsToExport'),
           });
           return;
         }
@@ -576,13 +630,13 @@ export default {
 
         this.$emit('show-message', {
           type: 'success',
-          message: 'Summary exported successfully',
+          message: this.$t('billing.messages.summaryExported'),
         });
       } catch (error) {
         console.error('Error exporting summary:', error);
         this.$emit('show-message', {
           type: 'error',
-          message: 'Failed to export summary',
+          message: this.$t('billing.messages.summaryExportFailed'),
         });
       }
     },
@@ -634,7 +688,7 @@ export default {
     // Variance methods
     getVariancePercentageValue(variance, calculatedAmount) {
       if (!calculatedAmount) return 0;
-      return Math.abs(variance / calculatedAmount * 100);
+      return Math.abs((variance / calculatedAmount) * 100);
     },
 
     getVariancePercentage(variance, calculatedAmount) {
@@ -678,15 +732,12 @@ export default {
                + (record.calculatedCharges.ewuraAmount || 0);
       }
 
-      // Dynamic format - sum all numeric values except totalCalculated
-      let total = 0;
-      for (const [key, value] of Object.entries(record.calculatedCharges)) {
+      return Object.entries(record.calculatedCharges).reduce((total, [key, value]) => {
         if (key !== 'totalCalculated' && typeof value === 'number') {
-          total += value;
+          return total + value;
         }
-      }
-
-      return total;
+        return total;
+      }, 0);
     },
 
     // Calculate per unit charge (actual bill amount / total consumption)
