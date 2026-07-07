@@ -55,6 +55,7 @@
                     :is-d-g-mode="true"
                     @dg-consumption-data-retrieved="onDGConsumptionDataRetrieved"
                     @consumption-data-retrieved="onDGConsumptionDataRetrieved"
+                    @consumption-data-cleared="onDGConsumptionDataCleared"
                     @show-message="showMessage"
                   />
                 </v-col>
@@ -202,9 +203,18 @@
                   <v-card-subtitle>DG Consumption Data</v-card-subtitle>
                   <v-card-text>
                     <div v-if="dgConsumptionData">
-                      <div><strong>Initial Reading:</strong> {{ dgConsumptionData.initialReading }} kWh</div>
-                      <div><strong>Final Reading:</strong> {{ dgConsumptionData.finalReading }} kWh</div>
-                      <div><strong>Total Consumption:</strong> {{ dgConsumptionData.totalConsumption }} kWh</div>
+                      <div>
+                        <strong>Initial Reading:</strong>
+                        {{ dgConsumptionData.initialReading }} kWh
+                      </div>
+                      <div>
+                        <strong>Final Reading:</strong>
+                        {{ dgConsumptionData.finalReading }} kWh
+                      </div>
+                      <div>
+                        <strong>Total Consumption:</strong>
+                        {{ dgConsumptionData.totalConsumption }} kWh
+                      </div>
                     </div>
                     <div v-else class="grey--text">
                       No DG consumption data available
@@ -219,9 +229,18 @@
                 <v-card outlined>
                   <v-card-subtitle>Manual Data</v-card-subtitle>
                   <v-card-text>
-                    <div><strong>Diesel Consumption:</strong> {{ manualData.dieselConsumption }} L</div>
-                    <div><strong>Running Hours:</strong> {{ manualData.runningHours }} hrs</div>
-                    <div v-if="manualData.notes"><strong>Notes:</strong> {{ manualData.notes }}</div>
+                    <div>
+                      <strong>Diesel Consumption:</strong>
+                      {{ manualData.dieselConsumption }} L
+                    </div>
+                    <div>
+                      <strong>Running Hours:</strong>
+                      {{ manualData.runningHours }} hrs
+                    </div>
+                    <div v-if="manualData.notes">
+                      <strong>Notes:</strong>
+                      {{ manualData.notes }}
+                    </div>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -231,8 +250,14 @@
                   <v-card-subtitle>Efficiency Metrics</v-card-subtitle>
                   <v-card-text>
                     <div v-if="efficiencyMetrics && manualData.dieselConsumption > 0">
-                      <div><strong>kWh per Litre:</strong> {{ efficiencyMetrics.kwhPerLitre.toFixed(2) }}</div>
-                      <div><strong>Litres per Hour:</strong> {{ efficiencyMetrics.litresPerHour.toFixed(2) }}</div>
+                      <div>
+                        <strong>kWh per Litre:</strong>
+                        {{ efficiencyMetrics.kwhPerLitre.toFixed(2) }}
+                      </div>
+                      <div>
+                        <strong>Litres per Hour:</strong>
+                        {{ efficiencyMetrics.litresPerHour.toFixed(2) }}
+                      </div>
                     </div>
                     <div v-else class="grey--text">
                       Cannot calculate efficiency (diesel consumption is zero)
@@ -287,9 +312,10 @@
         </v-btn>
 
         <v-btn
-          v-if="currentStep < 4 && canProceedToNextStep"
+          v-if="currentStep < 4"
           color="primary"
           class="ml-2"
+          :disabled="!canProceedToNextStep"
           @click="nextStep"
         >
           Next
@@ -416,7 +442,9 @@ export default {
         case 1:
           return this.dgConsumptionData !== null;
         case 2:
-          return this.manualDataFormValid && this.manualData.dieselConsumption > 0 && this.manualData.runningHours > 0;
+          return this.manualDataFormValid
+            && this.manualData.dieselConsumption > 0
+            && this.manualData.runningHours > 0;
         case 3:
           return this.efficiencyMetrics !== null;
         case 4:
@@ -439,7 +467,9 @@ export default {
       const errors = [];
 
       // Validate diesel consumption
-      const dieselValidation = DGBillingUtils.validateDieselConsumption(this.manualData.dieselConsumption);
+      const dieselValidation = DGBillingUtils.validateDieselConsumption(
+        this.manualData.dieselConsumption,
+      );
       if (!dieselValidation.isValid) {
         errors.push(...dieselValidation.errors);
       }
@@ -500,6 +530,12 @@ export default {
       });
     },
 
+    onDGConsumptionDataCleared() {
+      this.dgConsumptionData = null;
+      this.efficiencyMetrics = null;
+      this.showNoDGDataMessage = false;
+    },
+
     onManualDataChange() {
       // Trigger efficiency recalculation when manual data changes
       this.$nextTick(() => {
@@ -516,7 +552,10 @@ export default {
     async handleSaveDGBillingRecord() {
       if (!this.canSaveRecord) {
         const missingFields = [];
-        if (!this.dgConsumptionData?.billingPeriod?.startDate || !this.dgConsumptionData?.billingPeriod?.endDate) {
+        const missingBillingPeriod = !this.dgConsumptionData?.billingPeriod?.startDate
+          || !this.dgConsumptionData?.billingPeriod?.endDate;
+
+        if (missingBillingPeriod) {
           missingFields.push('billing period');
         }
         if (!this.manualData.dieselConsumption || this.manualData.dieselConsumption <= 0) {
@@ -557,15 +596,16 @@ export default {
           },
           notes: this.manualData.notes || '', // Ensure notes are always included
           createdBy: 'operator',
-          createdAt: this.editingRecordId ? undefined : new Date().toISOString(), // Don't update createdAt for existing records
-          updatedAt: new Date().toISOString(), // Always update the updatedAt timestamp
+          createdAt: this.editingRecordId ? undefined : new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
 
         const savedRecord = await this.saveDGBillingRecord(recordData);
 
         this.showMessage({
           type: 'success',
-          message: `DG billing record saved successfully! Record ID: ${savedRecord.id || savedRecord._id}`,
+          message: 'DG billing record saved successfully! '
+            + `Record ID: ${savedRecord.id || savedRecord._id}`,
         });
 
         // Redirect to DG billing history after a delay
@@ -605,13 +645,16 @@ export default {
 
     nextStep() {
       if (this.canProceedToNextStep) {
-        this.currentStep++;
+        this.currentStep += 1;
       }
     },
 
     previousStep() {
       if (this.currentStep > 1) {
-        this.currentStep--;
+        if (this.currentStep === 2) {
+          this.onDGConsumptionDataCleared();
+        }
+        this.currentStep -= 1;
       }
     },
 
@@ -644,10 +687,19 @@ export default {
     },
 
     showMessage({ type, message }) {
+      let color = 'success';
+      if (type === 'error') {
+        color = 'error';
+      } else if (type === 'warning') {
+        color = 'warning';
+      } else if (type === 'info') {
+        color = 'info';
+      }
+
       this.snackbar = {
         show: true,
         message,
-        color: type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'info' ? 'info' : 'success',
+        color,
         timeout: type === 'error' ? 8000 : 5000,
       };
     },

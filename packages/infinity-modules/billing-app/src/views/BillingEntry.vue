@@ -41,6 +41,7 @@
         <BillingPeriodSelector
           ref="periodSelector"
           @consumption-data-retrieved="onConsumptionDataRetrieved"
+          @consumption-data-cleared="onConsumptionDataCleared"
           @show-message="showMessage"
         />
       </v-col>
@@ -125,9 +126,10 @@
         </v-btn>
 
         <v-btn
-          v-if="currentStep < 4 && canProceedToNextStep"
+          v-if="currentStep < 4"
           color="primary"
           class="ml-2"
+          :disabled="!canProceedToNextStep"
           @click="nextStep"
         >
           Next
@@ -293,6 +295,15 @@ export default {
       });
     },
 
+    onConsumptionDataCleared() {
+      this.consumptionData = null;
+      this.billingPeriod = null;
+      this.calculatedBill = null;
+      this.finalBillData = null;
+      this.manualData.thailandUnits = null;
+      this.manualData.thailandDemand = null;
+    },
+
     onManualDataSubmitted(data) {
       const submittedThailandUnits = data.thailandUnits || {};
       const hasSubmittedThailandUnits = Object
@@ -455,7 +466,18 @@ export default {
 
     previousStep() {
       if (this.currentStep > 1) {
+        if (this.currentStep === 2) {
+          this.invalidateConsumptionConfirmation();
+        }
         this.currentStep -= 1;
+      }
+    },
+
+    invalidateConsumptionConfirmation() {
+      if (this.$refs.periodSelector?.clearConfirmedConsumptionData) {
+        this.$refs.periodSelector.clearConfirmedConsumptionData();
+      } else {
+        this.onConsumptionDataCleared();
       }
     },
 

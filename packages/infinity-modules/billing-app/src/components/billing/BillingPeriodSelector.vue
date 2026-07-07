@@ -186,7 +186,7 @@
                     </v-col>
                   </template>
 
-                  <v-col cols="12">
+                  <v-col cols="12" class="text-right">
                     <v-btn color="primary"
                       :disabled="!valid || !billingPeriod.startDate || !billingPeriod.endDate || calculatedConsumption <= 0"
                       @click="confirmManualConsumptionData">
@@ -465,7 +465,7 @@ export default {
     'billingPeriod.startDate': {
       handler() {
         if (!this.editModeInitializing) {
-          this.consumptionData = null;
+          this.clearConfirmedConsumptionData();
           this.error = null;
         }
       },
@@ -474,8 +474,17 @@ export default {
     'billingPeriod.endDate': {
       handler() {
         if (!this.editModeInitializing) {
-          this.consumptionData = null;
+          this.clearConfirmedConsumptionData();
           this.error = null;
+        }
+      },
+    },
+
+    manualConsumptionData: {
+      deep: true,
+      handler() {
+        if (!this.editModeInitializing) {
+          this.clearConfirmedConsumptionData();
         }
       },
     },
@@ -578,6 +587,15 @@ export default {
     },
 
     calculateConsumption() { },
+
+    clearConfirmedConsumptionData() {
+      if (!this.consumptionData) {
+        return;
+      }
+
+      this.consumptionData = null;
+      this.$emit('consumption-data-cleared');
+    },
 
     createThailandUnits() {
       return {

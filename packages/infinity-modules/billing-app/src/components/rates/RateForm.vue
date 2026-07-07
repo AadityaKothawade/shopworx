@@ -67,17 +67,17 @@
           <v-row>
             <v-col cols="12" md="6">
               <v-text-field
-                v-model.number="form.rate"
+                :value="rateInput"
                 :label="getRateLabel()"
-                type="number"
-                step="0.01"
-                min="0"
+                type="text"
+                inputmode="decimal"
                 :rules="rateRules"
                 :prefix="ratePrefix"
                 :suffix="rateSuffix"
                 outlined
                 :hint="getRateHint()"
                 persistent-hint
+                @input="handleRateInput"
               ></v-text-field>
             </v-col>
             <v-col cols="12" md="6">
@@ -318,6 +318,7 @@ export default {
       effectiveFromMenu: false,
       effectiveToMenu: false,
       overlapWarning: null,
+      rateInput: '',
       form: {
         costCategory: '',
         rate: null,
@@ -391,10 +392,10 @@ export default {
     rateRules() {
       return [
         (v) => (v !== null && v !== '') || 'Rate is required',
-        (v) => !Number.isNaN(Number(v)) || 'Rate must be a valid number',
-        (v) => v >= 0 || 'Rate must be non-negative',
+        (v) => !Number.isNaN(this.parseFormattedNumber(v)) || 'Rate must be a valid number',
+        (v) => this.parseFormattedNumber(v) >= 0 || 'Rate must be non-negative',
         (v) => {
-          if (this.form.rateType === 'PERCENTAGE' && v > 100) {
+          if (this.form.rateType === 'PERCENTAGE' && this.parseFormattedNumber(v) > 100) {
             return 'Percentage rate cannot exceed 100%';
           }
           return true;
@@ -499,6 +500,7 @@ export default {
             effectiveFrom: new Date(rate.effectiveFrom).toISOString().substr(0, 10),
             effectiveTo: new Date(rate.effectiveTo).toISOString().substr(0, 10),
           };
+          this.rateInput = this.formatNumberInput(rate.rate);
         } else {
           this.$store.dispatch('showSnackbar', {
             message: 'Rate not found',
@@ -564,6 +566,38 @@ export default {
       return rateType === 'PERCENTAGE' ? 'mdi-percent' : 'mdi-calendar-clock';
     },
 
+    parseFormattedNumber(value) {
+      if (value === null || value === undefined || value === '') {
+        return NaN;
+      }
+      return Number(String(value).replace(/,/g, ''));
+    },
+
+    formatNumberInput(value) {
+      if (value === null || value === undefined || value === '') {
+        return '';
+      }
+
+      const normalizedValue = String(value).replace(/,/g, '');
+      const [integerPart, decimalPart] = normalizedValue.split('.');
+      const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+      if (decimalPart !== undefined) {
+        return `${formattedInteger}.${decimalPart}`;
+      }
+      return formattedInteger;
+    },
+
+    handleRateInput(value) {
+      const rawValue = String(value || '').replace(/,/g, '');
+      const sanitizedValue = rawValue
+        .replace(/[^\d.]/g, '')
+        .replace(/(\..*)\./g, '$1');
+
+      this.rateInput = this.formatNumberInput(sanitizedValue);
+      this.form.rate = sanitizedValue === '' ? null : this.parseFormattedNumber(sanitizedValue);
+    },
+
     save() {
       if (this.$refs.form.validate()) {
         this.confirmDialog = true;
@@ -576,7 +610,7 @@ export default {
         const rateData = {
           ...this.form,
           createdBy: this.form.createdBy || this.currentUserName,
-          rate: parseFloat(this.form.rate),
+          rate: this.parseFormattedNumber(this.rateInput),
         };
 
         if (this.isEditMode) {
