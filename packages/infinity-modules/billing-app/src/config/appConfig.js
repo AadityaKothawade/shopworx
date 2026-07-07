@@ -116,6 +116,17 @@ class AppConfig {
     return state && state.user && state.user.me ? state.user.me : null;
   }
 
+  getParentUserName() {
+    const userDetails = this.getParentUserDetails();
+    const user = userDetails && userDetails.user ? userDetails.user : {};
+    const fullName = [
+      user.firstname,
+      user.lastname,
+    ].filter(Boolean).join(' ').trim();
+
+    return fullName || user.emailId || '';
+  }
+
   getParentSiteName() {
     const store = this.parentStore;
     if (!store) {

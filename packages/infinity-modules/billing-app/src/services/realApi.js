@@ -846,7 +846,7 @@ export class RealRateMasterService {
       if (updateData.effectiveTo) {
         data.effective_to = DateUtils.toUTCTimestamp(updateData.effectiveTo);
       }
-      if (updateData.createdBy) {
+      if (updateData.createdBy && updateData.createdBy !== 'current_user') {
         data.created_by = updateData.createdBy;
       }
       if (updateData.isActive !== undefined) {

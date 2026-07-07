@@ -299,6 +299,7 @@
 import { mapActions, mapGetters } from 'vuex';
 import { ValidationUtils } from '../../types';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'RateForm',
@@ -324,7 +325,7 @@ export default {
         effectiveFrom: '',
         effectiveTo: '',
         isActive: true,
-        createdBy: 'current_user', // This should come from authentication
+        createdBy: appConfig.getParentUserName(),
         createdAt: null,
       },
     };
@@ -369,6 +370,10 @@ export default {
       return this.form.isActive
         ? 'This rate is active and can be used in calculations'
         : 'This rate is inactive and will not be used';
+    },
+
+    currentUserName() {
+      return appConfig.getParentUserName();
     },
 
     costCategoryRules() {
@@ -464,6 +469,7 @@ export default {
     if (this.isEditMode) {
       await this.loadExistingRate();
     } else {
+      this.form.createdBy = this.currentUserName;
       // Set default effective dates for new rates
       const today = new Date();
       const nextYear = new Date(
@@ -483,8 +489,13 @@ export default {
       try {
         const rate = await this.getRateById(this.id);
         if (rate) {
+          const createdBy = rate.createdBy === 'current_user'
+            ? this.currentUserName
+            : rate.createdBy;
+
           this.form = {
             ...rate,
+            createdBy,
             effectiveFrom: new Date(rate.effectiveFrom).toISOString().substr(0, 10),
             effectiveTo: new Date(rate.effectiveTo).toISOString().substr(0, 10),
           };
@@ -564,6 +575,7 @@ export default {
       try {
         const rateData = {
           ...this.form,
+          createdBy: this.form.createdBy || this.currentUserName,
           rate: parseFloat(this.form.rate),
         };
 

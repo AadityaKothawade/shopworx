@@ -96,7 +96,6 @@
         <BillComparisonComponent
           :calculated-amount="comparisonCalculatedAmount"
           :actual-amount="manualData.actualBillAmount || 0"
-          @variance-accepted="onVarianceAccepted"
           @show-message="showMessage"
         />
       </v-col>
@@ -386,13 +385,6 @@ export default {
       } finally {
         this.calculating = false;
       }
-    },
-
-    onVarianceAccepted() {
-      this.showMessage({
-        type: 'info',
-        message: 'Variance accepted. You can now save the billing record.',
-      });
     },
 
     onRecordSaved(savedRecord) {

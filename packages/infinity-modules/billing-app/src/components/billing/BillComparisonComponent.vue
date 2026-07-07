@@ -18,7 +18,9 @@
               <v-row align="center">
                 <v-col cols="12" md="3" class="text-center">
                   <div class="text-subtitle-2">Calculated Amount</div>
-                  <div class="text-h5 primary--text">{{ formattedCalculatedAmount }} {{ $currencySymbol }}</div>
+                  <div class="text-h5 primary--text">
+                    {{ formattedCalculatedAmount }} {{ $currencySymbol }}
+                  </div>
                 </v-col>
 
                 <v-col cols="12" md="2" class="text-center">
@@ -32,7 +34,9 @@
 
                 <v-col cols="12" md="3" class="text-center">
                   <div class="text-subtitle-2">Actual Amount</div>
-                  <div class="text-h5 secondary--text">{{ formattedActualAmount }} {{ $currencySymbol }}</div>
+                  <div class="text-h5 secondary--text">
+                    {{ formattedActualAmount }} {{ $currencySymbol }}
+                  </div>
                 </v-col>
 
                 <v-col cols="12" md="4" class="text-center">
@@ -82,7 +86,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Calculated Amount</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedCalculatedAmount }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedCalculatedAmount }} {{ $currencySymbol }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -92,7 +98,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Actual Bill Amount</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedActualAmount }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedActualAmount }} {{ $currencySymbol }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -106,7 +114,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Absolute Variance</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedVariance }} {{ $currencySymbol }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedVariance }} {{ $currencySymbol }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -116,7 +126,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Percentage Variance</v-list-item-title>
-                        <v-list-item-subtitle>{{ variancePercentage }}% {{ varianceDirection }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ variancePercentage }}% {{ varianceDirection }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -183,27 +195,7 @@
       <v-row class="mt-4">
         <v-col cols="12" class="text-center">
           <v-btn
-            v-if="showAcceptButton"
-            color="success"
-            @click="acceptVariance"
-          >
-            <v-icon left>mdi-check</v-icon>
-            Accept Variance
-          </v-btn>
-
-          <v-btn
-            v-if="showInvestigateButton"
-            color="warning"
-            class="ml-2"
-            @click="investigateVariance"
-          >
-            <v-icon left>mdi-magnify</v-icon>
-            Investigate Variance
-          </v-btn>
-
-          <v-btn
             color="info"
-            class="ml-2"
             @click="exportComparison"
           >
             <v-icon left>mdi-download</v-icon>
@@ -224,23 +216,15 @@ export default {
       type: Number,
       required: true,
       default: 0,
-      validator: (value) => !isNaN(value) && isFinite(value),
+      validator: (value) => !Number.isNaN(value) && Number.isFinite(value),
     },
     actualAmount: {
       type: Number,
       required: true,
       default: 0,
-      validator: (value) => !isNaN(value) && isFinite(value),
+      validator: (value) => !Number.isNaN(value) && Number.isFinite(value),
     },
     showVarianceReasons: {
-      type: Boolean,
-      default: true,
-    },
-    showAcceptButton: {
-      type: Boolean,
-      default: true,
-    },
-    showInvestigateButton: {
       type: Boolean,
       default: true,
     },
@@ -265,7 +249,7 @@ export default {
 
     variancePercentageValue() {
       if (this.normalizedCalculatedAmount === 0) return 0;
-      return Math.abs(this.variance / this.normalizedCalculatedAmount * 100);
+      return Math.abs((this.variance / this.normalizedCalculatedAmount) * 100);
     },
 
     variancePercentage() {
@@ -355,12 +339,15 @@ export default {
 
     varianceStatusMessage() {
       if (this.variancePercentageValue < 1) {
-        return 'The calculated and actual amounts are very close. This indicates accurate billing calculations.';
+        return 'The calculated and actual amounts are very close. '
+          + 'This indicates accurate billing calculations.';
       }
       if (this.variancePercentageValue < 5) {
-        return 'There is a small variance between calculated and actual amounts. This is within acceptable limits but may warrant review.';
+        return 'There is a small variance between calculated and actual amounts. '
+          + 'This is within acceptable limits but may warrant review.';
       }
-      return 'There is a significant variance between calculated and actual amounts. This requires investigation to identify the cause.';
+      return 'There is a significant variance between calculated and actual amounts. '
+        + 'This requires investigation to identify the cause.';
     },
 
     possibleVarianceReasons() {
@@ -374,7 +361,8 @@ export default {
             icon: 'mdi-plus-circle',
             color: 'error',
             title: 'Additional Charges',
-            description: 'The actual bill may include additional charges not captured in our calculation',
+            description: 'The actual bill may include additional charges '
+              + 'not captured in our calculation',
           },
           {
             id: 2,
@@ -423,35 +411,6 @@ export default {
   },
 
   methods: {
-    acceptVariance() {
-      this.$emit('variance-accepted', {
-        calculatedAmount: this.normalizedCalculatedAmount,
-        actualAmount: this.normalizedActualAmount,
-        variance: this.variance,
-        variancePercentage: this.variancePercentageValue,
-      });
-
-      this.$emit('show-message', {
-        type: 'success',
-        message: 'Variance has been accepted and recorded',
-      });
-    },
-
-    investigateVariance() {
-      this.$emit('variance-investigation-requested', {
-        calculatedAmount: this.normalizedCalculatedAmount,
-        actualAmount: this.normalizedActualAmount,
-        variance: this.variance,
-        variancePercentage: this.variancePercentageValue,
-        possibleReasons: this.possibleVarianceReasons,
-      });
-
-      this.$emit('show-message', {
-        type: 'info',
-        message: 'Variance investigation has been initiated',
-      });
-    },
-
     exportComparison() {
       const comparisonData = {
         calculatedAmount: this.normalizedCalculatedAmount,
