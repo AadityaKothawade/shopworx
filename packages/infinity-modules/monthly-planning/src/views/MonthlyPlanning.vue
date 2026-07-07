@@ -1,0 +1,171 @@
+<template>
+  <div style="height:100%">
+    <portal to="app-header">
+      <span>{{ $t('monthlyPlan.title') }}</span>
+    </portal>
+
+    <v-container fluid>
+      <!-- Toolbar with buttons -->
+      <div class="d-flex justify-end mb-3">
+        <v-btn
+          small
+          outlined
+          color="primary"
+          class="text-none mr-2"
+          @click="downloadTemplate"
+        >
+          <v-icon left small>mdi-download</v-icon>
+          Download CSV template
+        </v-btn>
+        <upload-csv-btn @uploaded="onPlanSaved" />
+        <monthly-plan-form-btn @saved="onPlanSaved" />
+        <v-btn
+          small
+          outlined
+          color="primary"
+          class="text-none"
+          @click="toggleDrawer"
+        >
+          <v-icon left small>mdi-filter-variant</v-icon>
+          Filters
+        </v-btn>
+      </div>
+      <v-card outlined>
+        <v-card-text v-if="loading" class="text-center pa-8">
+          <v-progress-circular indeterminate color="primary" />
+          <div class="mt-2 caption">
+            {{ $t('monthlyPlan.loading') }}
+          </div>
+        </v-card-text>
+        <v-data-table
+          v-else-if="filteredPlans.length"
+          :headers="tableHeaders"
+          :items="filteredPlans"
+          :items-per-page="itemsPerPage"
+          :footer-props="{
+            'items-per-page-options': [10, 20, 50],
+          }"
+          dense
+          class="elevation-0"
+        >
+          <template #item.productionintonnage="{ item }">
+            {{ item.productionintonnage || '-' }}
+          </template>
+          <template #item.monthyear="{ item }">
+            {{ formatMonth(item.monthyear) }}
+          </template>
+          <template #item.machinename="{ item }">
+            {{ item.machinename || '-' }}
+          </template>
+          <template #body.append>
+            <tr class="font-weight-bold grey lighten-4">
+              <td class="text-center">Total</td>
+              <td></td>
+              <td class="text-center">
+                {{ totalTonnage }}
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+          </template>
+        </v-data-table>
+        <v-card-text v-else class="text-center pa-8">
+          <v-icon size="48" color="grey lighten-1">
+            mdi-calendar-blank
+          </v-icon>
+          <div class="mt-2 body-2 grey--text">
+            {{ $t('monthlyPlan.noRecords') }}
+          </div>
+        </v-card-text>
+      </v-card>
+    </v-container>
+
+    <!-- Filter Drawer -->
+    <filter-drawer />
+  </div>
+</template>
+
+<script>
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations,
+} from 'vuex';
+import MonthlyPlanFormBtn from '../components/MonthlyPlanFormBtn.vue';
+import UploadCsvBtn from '../components/UploadCsvBtn.vue';
+import FilterDrawer from '../components/FilterDrawer.vue';
+
+export default {
+  name: 'MonthlyPlanning',
+  components: { MonthlyPlanFormBtn, UploadCsvBtn, FilterDrawer },
+  data() {
+    return {
+      itemsPerPage: 10,
+      tableHeaders: [
+        { text: 'Part', value: 'partname', align: 'center' },
+        { text: 'Quantity', value: 'quantity', align: 'center' },
+        {
+          text: 'Production in Tonnage',
+          value: 'productionintonnage',
+          align: 'center',
+        },
+        { text: 'Month', value: 'monthyear', align: 'center' },
+        { text: 'Machine', value: 'machinename', align: 'center' },
+      ],
+    };
+  },
+  computed: {
+    ...mapState('monthlyPlanning', ['loading']),
+    ...mapGetters('monthlyPlanning', ['filteredPlans']),
+    totalTonnage() {
+      const sum = this.filteredPlans.reduce(
+        (acc, p) => acc + (parseFloat(p.productionintonnage) || 0),
+        0,
+      );
+      return sum.toFixed(3);
+    },
+  },
+  created() {
+    this.fetchMonthlyPlans();
+    this.fetchParts();
+    this.fetchMachines();
+  },
+  methods: {
+    ...mapActions('monthlyPlanning', [
+      'fetchMonthlyPlans',
+      'fetchParts',
+      'fetchMachines',
+    ]),
+    ...mapMutations('monthlyPlanning', ['setDrawer']),
+    toggleDrawer() {
+      this.setDrawer(true);
+    },
+    onPlanSaved() {
+      this.fetchMonthlyPlans();
+    },
+    downloadTemplate() {
+      const csv = 'partname,quantity,monthyear,machinename\n'
+        + 'BACIA 21ltr,5000,2026-08,BM-1-JMV-60\n'
+        + 'Sfg-Termica Jumbo-75-Outer Body,3000,2026-08,\n'
+        + 'BACIA 125 LITROS,2000,2026-09,IM-1-CLF-1200\n';
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'monthly-plan-template.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    formatMonth(val) {
+      if (!val) return '-';
+      const [year, month] = val.split('-');
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ];
+      return `${months[parseInt(month, 10) - 1]} ${year}`;
+    },
+  },
+};
+</script>
