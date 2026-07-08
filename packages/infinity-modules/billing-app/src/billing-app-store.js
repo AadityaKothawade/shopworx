@@ -246,7 +246,7 @@ const BILLING_ELEMENTS = [
     tags: [
       {
         tagName: 'billing_period_start',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Double',
         tagDescription: 'Billing Period Start',
         required: true,
         hide: false,
@@ -254,7 +254,7 @@ const BILLING_ELEMENTS = [
       },
       {
         tagName: 'billing_period_end',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Double',
         tagDescription: 'Billing Period End',
         required: true,
         hide: false,
@@ -366,7 +366,7 @@ const BILLING_ELEMENTS = [
     tags: [
       {
         tagName: 'billing_period_start',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Double',
         tagDescription: 'Billing Period Start',
         required: true,
         hide: false,
@@ -374,7 +374,7 @@ const BILLING_ELEMENTS = [
       },
       {
         tagName: 'billing_period_end',
-        emgTagType: 'Timestamp',
+        emgTagType: 'Double',
         tagDescription: 'Billing Period End',
         required: true,
         hide: false,
