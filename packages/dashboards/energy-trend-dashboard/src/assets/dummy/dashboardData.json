@@ -1,0 +1,241 @@
+{
+  "reportData": {
+    "cols": [
+      {
+        "name": "reporttype",
+        "type": "number",
+        "description": "Type"
+      },
+      {
+        "name": "dg",
+        "type": "number",
+        "description": "DG Kwh"
+      },
+      {
+        "name": "lt",
+        "type": "number",
+        "description": "lt Kwh"
+      },
+      {
+        "name": "ht",
+        "type": "number",
+        "description": "HT Kwh"
+      },
+      {
+        "name": "tranformerloss",
+        "type": "number",
+        "description": "Tranformer Loss"
+      },
+      {
+        "name": "solar",
+        "type": "number",
+        "description": "Solar Kwh"
+      }
+    ],
+    "reportData": {
+      "daily": {
+        "reporttype": "daily",
+        "dg": 0.0,
+        "lt": 4399.11,
+        "ht": 4440.5,
+        "tranformerloss": 41.39,
+        "solar": 0
+      },
+      "mtd": {
+        "reporttype": "Month",
+        "dg": 11071.49,
+        "lt": 451149.82,
+        "ht": 457171.5,
+        "tranformerloss": 6021.68,
+        "solar": 0,
+        "kwhRate": 157.0,
+        "kvaRate": 13200.0,
+        "kvaDemand": 950,
+        "serviceCharges": 16769.0,
+        "vatRate": 18.0,
+        "reaRate": 3.0,
+        "ewuraRate": 1.0,
+        "runhour": 0.7,
+        "dgEfficiency": 2.41
+      },
+      "ytd": [
+        {
+          "month": 10,
+          "year": 2025,
+          "lt": 295007.0,
+          "dg": 24057.0,
+          "ht": 300025.0,
+          "solar": 0,
+          "tranformerloss": 5018.0,
+          "dieselLitres": 8010,
+          "billAmount": 70917982.68
+        },
+        {
+          "month": 3,
+          "year": 2025,
+          "lt": 268223.0,
+          "dg": 0.0,
+          "ht": 272957.0,
+          "solar": 0,
+          "tranformerloss": 4734.0,
+          "dieselLitres": 0,
+          "billAmount": 67601441.96000001
+        },
+        {
+          "month": 2,
+          "year": 2025,
+          "lt": 11739.0,
+          "dg": 0.0,
+          "ht": 12368.0,
+          "solar": 0,
+          "tranformerloss": 629.0,
+          "dieselLitres": 0,
+          "billAmount": 17688224.9
+        },
+        {
+          "month": 12,
+          "year": 2025,
+          "lt": 525570.04,
+          "dg": 35579.71,
+          "ht": 533773.39,
+          "solar": 0,
+          "tranformerloss": 8203.35,
+          "dieselLitres": 10988,
+          "billAmount": 120743550.06
+        },
+        {
+          "month": 11,
+          "year": 2025,
+          "lt": 447572.0,
+          "dg": 27310.0,
+          "ht": 453009.0,
+          "solar": 0,
+          "tranformerloss": 5437.0,
+          "dieselLitres": 8220,
+          "billAmount": 101927562.04
+        },
+        {
+          "month": 9,
+          "year": 2025,
+          "lt": 270507.0,
+          "dg": 8169.0,
+          "ht": 275332.0,
+          "solar": 0,
+          "tranformerloss": 4825.0,
+          "dieselLitres": 3426,
+          "billAmount": 62758133.46
+        },
+        {
+          "month": 8,
+          "year": 2025,
+          "lt": 318340.0,
+          "dg": 6280.0,
+          "ht": 324056.0,
+          "solar": 0,
+          "tranformerloss": 5716.0,
+          "dieselLitres": 2765,
+          "billAmount": 75021656.42
+        },
+        {
+          "month": 5,
+          "year": 2025,
+          "lt": 176963.0,
+          "dg": 6731.0,
+          "ht": 180032.0,
+          "solar": 0,
+          "tranformerloss": 3069.0,
+          "dieselLitres": 0,
+          "billAmount": 49802587.46
+        },
+        {
+          "month": 4,
+          "year": 2025,
+          "lt": 302602.0,
+          "dg": 0.0,
+          "ht": 308102.0,
+          "solar": 0,
+          "tranformerloss": 5500.0,
+          "dieselLitres": 0,
+          "billAmount": 74333115.26
+        },
+        {
+          "month": 7,
+          "year": 2025,
+          "lt": 237090.0,
+          "dg": 6460.0,
+          "ht": 241372.0,
+          "solar": 0,
+          "tranformerloss": 4282.0,
+          "dieselLitres": 2389,
+          "billAmount": 56253435.06
+        },
+        {
+          "month": 6,
+          "year": 2025,
+          "lt": 200262.0,
+          "dg": 18914.0,
+          "ht": 203917.0,
+          "solar": 0,
+          "tranformerloss": 3655.0,
+          "dieselLitres": 6600,
+          "billAmount": 52412832.36
+        },
+        {
+          "month": 5,
+          "year": 2026,
+          "lt": 451149.82,
+          "dg": 11071.49,
+          "ht": 457171.5,
+          "solar": 0,
+          "tranformerloss": 6021.68,
+          "dieselLitres": 100,
+          "billAmount": 102885887.28999999
+        },
+        {
+          "month": 3,
+          "year": 2026,
+          "lt": 418699.26,
+          "dg": 15099.27,
+          "ht": 424340.75,
+          "solar": 0,
+          "tranformerloss": 5641.49,
+          "dieselLitres": 5640,
+          "billAmount": 103833613.18
+        },
+        {
+          "month": 4,
+          "year": 2026,
+          "lt": 568366.05,
+          "dg": 20996.35,
+          "ht": 575944.25,
+          "solar": 0,
+          "tranformerloss": 7578.2,
+          "dieselLitres": 4690,
+          "billAmount": 131886473.74
+        },
+        {
+          "month": 1,
+          "year": 2026,
+          "lt": 519647.24,
+          "dg": 38570.49,
+          "ht": 528180.71,
+          "solar": 0,
+          "tranformerloss": 8533.47,
+          "dieselLitres": 11473,
+          "billAmount": 119122902.06
+        },
+        {
+          "month": 2,
+          "year": 2026,
+          "lt": 497228.64,
+          "dg": 20980.85,
+          "ht": 504018.76,
+          "solar": 0,
+          "tranformerloss": 6790.12,
+          "dieselLitres": 6410,
+          "billAmount": 115190129.58
+        }
+      ]
+    }
+  }
+}

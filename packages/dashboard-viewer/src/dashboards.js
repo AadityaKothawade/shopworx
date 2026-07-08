@@ -31,6 +31,7 @@ import cellwiseDowntimeDashboard from '../../dashboards/cellwise-downtime-dashbo
 import cellwiseQualityDashboard from '../../dashboards/cellwise-quality-dashboard';
 import cellwiseProductionDashboard from '../../dashboards/cellwise-production-dashboard';
 import SingleMachineDashboard from '../../dashboards/single-machine-dashboard';
+import EnergyTrendDashboard from '../../dashboards/energy-trend-dashboard';
 
 import store from './store';
 import router from './router';
@@ -223,6 +224,12 @@ Vue.use(cellwiseProductionDashboard, {
 });
 
 Vue.use(emsDashboard, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(EnergyTrendDashboard, {
   router,
   store,
   i18n,
