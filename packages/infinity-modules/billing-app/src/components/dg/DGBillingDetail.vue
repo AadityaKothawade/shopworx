@@ -1,3 +1,4 @@
+<!-- eslint-disable max-len -->
 <template>
   <div v-if="dgBillingRecord">
     <!-- Header -->
@@ -702,7 +703,7 @@ export default {
           </div>
           <div class="info-row">
             <span class="info-label">Duration:</span>
-            <span class="info-value">${this.billingDurationDays} days</span>
+            <span class="info-value">${this.billingDuration} days</span>
           </div>
         </div>
 
@@ -783,13 +784,6 @@ export default {
     : ''}
         </div>
       `;
-    },
-
-    getEfficiencyRating(kwhPerLitre) {
-      if (kwhPerLitre >= 4.0) return 'Excellent';
-      if (kwhPerLitre >= 3.0) return 'Good';
-      if (kwhPerLitre >= 2.0) return 'Fair';
-      return 'Poor';
     },
 
     goBack() {

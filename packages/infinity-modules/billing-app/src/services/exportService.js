@@ -204,6 +204,42 @@ export class ExportService {
   }
 
   /**
+   * Exports bill comparison data to CSV
+   * @param {Object} comparisonData - Comparison values to export
+   * @param {string} filename - Optional filename
+   * @returns {void}
+   */
+  static exportComparisonToCSV(comparisonData, filename = 'bill_comparison.csv') {
+    if (!comparisonData) {
+      throw new Error('No comparison data to export');
+    }
+
+    const currencySymbol = this.getCurrencySymbol();
+    const exportDate = comparisonData.exportDate
+      ? this.formatDateTimeForCSV(comparisonData.exportDate)
+      : this.formatDateTimeForCSV(new Date());
+    const variancePercentage = Number(comparisonData.variancePercentage || 0).toFixed(2);
+
+    const comparisonRows = [
+      ['Bill Comparison', ''],
+      ['Generated On', exportDate],
+      ['', ''],
+      [`Calculated Amount (${currencySymbol})`, comparisonData.calculatedAmount],
+      [`Actual Amount (${currencySymbol})`, comparisonData.actualAmount],
+      [`Variance (${currencySymbol})`, comparisonData.variance],
+      ['Variance (%)', variancePercentage],
+      ['Variance Direction', comparisonData.varianceDirection],
+      ['Variance Status', comparisonData.status],
+    ];
+
+    const csvContent = comparisonRows
+      .map((row) => row.map((field) => `"${field}"`).join(','))
+      .join('\n');
+
+    this.downloadFile(csvContent, filename, 'text/csv');
+  }
+
+  /**
    * Gets all unique cost categories from billing records
    * @param {Array} records - Array of billing records
    * @returns {Array} Array of unique cost categories

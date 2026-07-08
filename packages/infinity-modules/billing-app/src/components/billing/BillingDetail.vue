@@ -658,6 +658,21 @@ export default {
         return '<div class="error">No billing record data available for printing.</div>';
       }
 
+      const currencySymbol = this.$currencySymbol || '';
+      const calculatedCharges = record.calculatedCharges || {};
+      const totalCalculated = this.displayedCalculatedAmount
+        || parseFloat(calculatedCharges.totalCalculated)
+        || 0;
+      const chargeRows = Object.entries(calculatedCharges)
+        .filter(([category, value]) => category !== 'totalCalculated' && typeof value === 'number')
+        .map(([category, value]) => `
+          <div class="info-row">
+            <span class="info-label">${this.formatCostCategory(category)}:</span>
+            <span class="info-value">${this.formatCurrency(value)} ${currencySymbol}</span>
+          </div>
+        `)
+        .join('');
+
       return `
         <div class="header">
           <h1>Electricity Billing Record</h1>
@@ -712,18 +727,10 @@ export default {
         <div class="section">
           <div class="section-title">Calculated Charges</div>
           <div class="charges-breakdown">
-            <div 
-              v-for="(value, category) in record.calculatedCharges" 
-              :key="category"
-              v-if="category !== 'totalCalculated' && typeof value === 'number'"
-              class="info-row"
-            >
-              <span class="info-label">{{ formatCostCategory(category) }}:</span>
-              <span class="info-value">{{ $formatCurrency(value) }}</span>
-            </div>
+            ${chargeRows || '<div class="info-row"><span class="info-value">No charge breakdown available</span></div>'}
             <div class="info-row" style="border-top: 2px solid #333; padding-top: 8px; margin-top: 8px;">
               <span class="info-label"><strong>Total Calculated:</strong></span>
-              <span class="info-value"><strong>{{ $formatCurrency(record.calculatedCharges.totalCalculated) }}</strong></span>
+              <span class="info-value"><strong>${this.formatCurrency(totalCalculated)} ${currencySymbol}</strong></span>
             </div>
           </div>
         </div>
@@ -732,20 +739,20 @@ export default {
           <div class="section-title">Bill Comparison</div>
           <div class="info-row">
             <span class="info-label">Actual Bill Amount:</span>
-            <span class="info-value">${this.formatCurrency(record.actualBillAmount)} {{$currencySymbol}}</span>
+            <span class="info-value">${this.formatCurrency(record.actualBillAmount)} ${currencySymbol}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Calculated Amount:</span>
-            <span class="info-value">${this.formatCurrency(record.calculatedCharges.totalCalculated)} {{$currencySymbol}}</span>
+            <span class="info-value">${this.formatCurrency(totalCalculated)} ${currencySymbol}</span>
           </div>
           <div class="variance-info">
             <div class="info-row">
               <span class="info-label">Variance:</span>
-              <span class="info-value">${this.formatCurrency(Math.abs(record.variance))} {{$currencySymbol}} (${this.variancePercentage}%)</span>
+              <span class="info-value">${this.formatCurrency(Math.abs(record.variance))} ${currencySymbol} (${this.variancePercentage}%)</span>
             </div>
             <div class="info-row">
               <span class="info-label">Status:</span>
-              <span class="info-value">${this.getVarianceStatus(record.variance, record.calculatedCharges.totalCalculated)}</span>
+              <span class="info-value">${this.getVarianceStatus(record.variance, totalCalculated)}</span>
             </div>
           </div>
         </div>

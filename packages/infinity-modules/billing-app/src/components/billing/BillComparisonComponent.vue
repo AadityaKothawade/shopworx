@@ -208,6 +208,8 @@
 </template>
 
 <script>
+import { ExportService } from '../../services/exportService';
+
 export default {
   name: 'BillComparisonComponent',
 
@@ -422,12 +424,23 @@ export default {
         exportDate: new Date().toISOString(),
       };
 
-      this.$emit('export-comparison', comparisonData);
+      try {
+        const filename = `bill_comparison_${new Date().toISOString().split('T')[0]}.csv`;
 
-      this.$emit('show-message', {
-        type: 'success',
-        message: 'Comparison data has been exported',
-      });
+        ExportService.exportComparisonToCSV(comparisonData, filename);
+        this.$emit('export-comparison', comparisonData);
+
+        this.$emit('show-message', {
+          type: 'success',
+          message: 'Comparison data has been exported',
+        });
+      } catch (error) {
+        console.error('Error exporting comparison:', error);
+        this.$emit('show-message', {
+          type: 'error',
+          message: 'Failed to export comparison data',
+        });
+      }
     },
   },
 };
