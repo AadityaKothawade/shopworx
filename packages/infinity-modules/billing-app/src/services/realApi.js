@@ -1007,8 +1007,8 @@ export class RealBillingRecordsService {
   static async getRecordsByDateRange(startDate, endDate) {
     try {
       const query = {
-        billing_period_start: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
-        billing_period_end: { $gte: DateUtils.toUTCTimestamp(startDate) },
+        billing_period_start: { $lte: DateUtils.toYYYYMMDD(endDate) },
+        billing_period_end: { $gte: DateUtils.toYYYYMMDD(startDate) },
       };
 
       const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
@@ -1149,8 +1149,8 @@ export class RealBillingRecordsService {
       touBreakdown: typeof apiRecord.tou_breakdown === 'string' ? JSON.parse(apiRecord.tou_breakdown || '{}') : (apiRecord.tou_breakdown || {}),
       demandBreakdown: typeof apiRecord.demand_breakdown === 'string' ? JSON.parse(apiRecord.demand_breakdown || '{}') : (apiRecord.demand_breakdown || {}),
       billingPeriod: {
-        startDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_start),
-        endDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_end),
+        startDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_start),
+        endDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_end),
       },
     };
 
@@ -1158,8 +1158,8 @@ export class RealBillingRecordsService {
       id: apiRecord.id,
       _id: apiRecord._id, // Preserve MongoDB ObjectId for updates
       billingPeriod: {
-        startDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_start),
-        endDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_end),
+        startDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_start),
+        endDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_end),
       },
       consumptionData: normalizedConsumptionData,
       kvaDemand: parseFloat(apiRecord.kva_demand) || 0,
@@ -1254,8 +1254,8 @@ export class RealBillingRecordsService {
     };
 
     return {
-      billing_period_start: DateUtils.toUTCTimestamp(recordData.billingPeriod.startDate),
-      billing_period_end: DateUtils.toUTCTimestampEndOfDay(recordData.billingPeriod.endDate),
+      billing_period_start: DateUtils.toYYYYMMDD(recordData.billingPeriod.startDate),
+      billing_period_end: DateUtils.toYYYYMMDD(recordData.billingPeriod.endDate),
       total_consumption: toDoubleValue(recordData.consumptionData.totalConsumption),
       initial_reading: recordData.consumptionData.initialReading || 0,
       final_reading: recordData.consumptionData.finalReading || 0,
@@ -2339,8 +2339,8 @@ export class DGBillingRecordsService {
   static async getRecordsByDateRange(startDate, endDate) {
     try {
       const query = {
-        billing_period_start: { $gte: DateUtils.toUTCTimestamp(startDate) },
-        billing_period_end: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
+        billing_period_start: { $gte: DateUtils.toYYYYMMDD(startDate) },
+        billing_period_end: { $lte: DateUtils.toYYYYMMDD(endDate) },
       };
 
       const response = await HttpClient.get(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, query);
@@ -2516,8 +2516,8 @@ export class DGBillingRecordsService {
       initialReading: parseFloat(apiRecord.dg_initial_reading) || 0,
       finalReading: parseFloat(apiRecord.dg_final_reading) || 0,
       billingPeriod: {
-        startDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_start),
-        endDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_end),
+        startDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_start),
+        endDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_end),
       },
       meterReadings: [],
     };
@@ -2526,8 +2526,8 @@ export class DGBillingRecordsService {
       id: apiRecord.id,
       _id: apiRecord._id,
       billingPeriod: {
-        startDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_start),
-        endDate: DateUtils.fromUTCTimestamp(apiRecord.billing_period_end),
+        startDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_start),
+        endDate: DateUtils.fromYYYYMMDD(apiRecord.billing_period_end),
       },
       dgConsumptionData: normalizedDGConsumptionData,
       dieselConsumption: parseFloat(apiRecord.diesel_consumption) || 0,
@@ -2549,8 +2549,8 @@ export class DGBillingRecordsService {
    */
   static transformToAPI(recordData) {
     return {
-      billing_period_start: DateUtils.toUTCTimestamp(recordData.billingPeriod.startDate),
-      billing_period_end: DateUtils.toUTCTimestampEndOfDay(recordData.billingPeriod.endDate),
+      billing_period_start: DateUtils.toYYYYMMDD(recordData.billingPeriod.startDate),
+      billing_period_end: DateUtils.toYYYYMMDD(recordData.billingPeriod.endDate),
       dg_total_consumption: recordData.dgConsumptionData.totalConsumption,
       dg_initial_reading: recordData.dgConsumptionData.initialReading || 0,
       dg_final_reading: recordData.dgConsumptionData.finalReading || 0,
