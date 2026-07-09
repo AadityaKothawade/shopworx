@@ -545,26 +545,35 @@ class EnergyApiService {
       'July', 'August', 'September', 'October', 'November', 'December',
     ];
 
-    return ytdArray.map((monthData) => ({
-      month: monthData.month,
-      monthName: monthData.monthName || monthNames[monthData.month - 1] || `Month ${monthData.month}`,
-      year: monthData.year || new Date().getFullYear(),
-      meterReadings: {
-        ht: monthData.ht || 0,
-        lt: monthData.lt || 0,
-        transformerLoss: monthData.tranformerloss || 0, // Note: API uses 'tranformerloss' (typo)
-      },
-      sources: {
-        lt: monthData.lt || 0,
-        dg: monthData.dg || 0,
-        solar: monthData.solar || 0,
-      },
-      // NEW COMPARISON FIELDS:
-      billAmount: monthData.billAmount || 0,
-      currency: monthData.currency || currency || '',
-      dieselLitres: monthData.dieselLitres || 0,
-      dieselCost: monthData.dieselCost || 0,
-    })).sort((a, b) => {
+    return ytdArray.map((monthData) => {
+      const fallbackConsumption = monthData.actualBillKwh || 0;
+      const lt = monthData.lt || fallbackConsumption;
+      const ht = monthData.ht || lt;
+      const year = monthData.year && monthData.year >= 2000
+        ? monthData.year
+        : new Date().getFullYear();
+
+      return {
+        month: monthData.month,
+        monthName: monthData.monthName || monthNames[monthData.month - 1] || `Month ${monthData.month}`,
+        year,
+        meterReadings: {
+          ht,
+          lt,
+          transformerLoss: monthData.tranformerloss || Math.max(0, ht - lt),
+        },
+        sources: {
+          lt,
+          dg: monthData.dg || 0,
+          solar: monthData.solar || 0,
+        },
+        // NEW COMPARISON FIELDS:
+        billAmount: monthData.billAmount || 0,
+        currency: monthData.currency || currency || '',
+        dieselLitres: monthData.dieselLitres || 0,
+        dieselCost: monthData.dieselCost || 0,
+      };
+    }).sort((a, b) => {
       const dateA = new Date(a.year, a.month - 1);
       const dateB = new Date(b.year, b.month - 1);
       return dateA - dateB;
