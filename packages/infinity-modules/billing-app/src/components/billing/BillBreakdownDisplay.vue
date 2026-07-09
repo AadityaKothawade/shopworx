@@ -136,10 +136,7 @@
                 </template>
 
                 <!-- eslint-disable-next-line max-len -->
-                <v-row
-                  v-if="shouldUseBillingUnitCost && formattedUnitCostForBilling !== '0.00'"
-                  class="mb-3"
-                >
+                <v-row v-if="shouldUseBillingUnitCost && billingUnitCostValue > 0" class="mb-3">
                   <v-col cols="8">
                     <div class="text-subtitle-1"><strong>Unit Cost for Billing</strong></div>
                     <div v-if="shouldUseBillingUnitCost" class="text-caption grey--text">
@@ -350,21 +347,17 @@ export default {
     },
 
     formattedTotalCalculated() {
-      return this.calculatedTotalAmount.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      return this.$formatCurrency(this.calculatedTotalAmount, { showSymbol: false });
     },
 
     formattedActualAmount() {
-      return this.billData.actualBillAmount?.toLocaleString() || '0';
+      return this.$formatCurrency(parseFloat(this.billData.actualBillAmount) || 0, {
+        showSymbol: false,
+      });
     },
 
     formattedUnitCostForBilling() {
-      return this.billingUnitCostValue.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      return this.$formatCurrency(this.billingUnitCostValue, { showSymbol: false });
     },
 
     formattedSubtotal() {
@@ -384,7 +377,7 @@ export default {
         0,
       );
 
-      return subtotal.toLocaleString();
+      return this.$formatCurrency(subtotal, { showSymbol: false });
     },
 
     hasRegulatoryCharges() {
@@ -410,7 +403,7 @@ export default {
     },
 
     formattedVariance() {
-      return Math.abs(this.variance).toLocaleString();
+      return this.$formatCurrency(Math.abs(this.variance), { showSymbol: false });
     },
 
     variancePercentage() {
@@ -720,12 +713,12 @@ export default {
 
         if (this.isRegulatoryCharge(category)) {
           const baseAmount = this.getPercentageBaseAmount(category);
-          return `${baseAmount.toLocaleString()} ${this.$currencySymbol} × ${rate?.rate || '0'}%`;
+          return `${this.$formatCurrency(baseAmount)} × ${rate?.rate || '0'}%`;
         }
 
         if (rate?.rateType === 'PERCENTAGE') {
           const baseAmount = this.getPercentageBaseAmount(category) || this.getSubtotalAmount();
-          return `${baseAmount.toLocaleString()} ${this.$currencySymbol} × ${rate.rate}%`;
+          return `${this.$formatCurrency(baseAmount)} × ${rate.rate}%`;
         }
 
         if (rate?.rateType === 'DAILY') {

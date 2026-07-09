@@ -156,6 +156,14 @@ const buildFallbackStandardCategory = (categoryCode, index) => ({
   percentage_applies_to: STANDARD_PERCENTAGE_DEPENDENCIES[categoryCode] || [],
 });
 
+const getRateCategoryCode = (rate = {}) => (
+  rate.cost_category
+  || rate.costCategory
+  || rate.category_code
+  || rate.categoryCode
+  || ''
+);
+
 const getSessionHeaders = () => {
   const sessionId = SessionService.getSession();
   return sessionId ? { sessionId } : {};
@@ -481,6 +489,24 @@ class DateUtils {
   }
 }
 
+const mapRateMaster = (rate = {}) => new RateMaster({
+  ...rate,
+  _id: rate._id,
+  id: rate.id || rate._id,
+  costCategory: getRateCategoryCode(rate),
+  rateType: rate.rate_type || rate.rateType,
+  effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from || rate.effectiveFrom),
+  effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to || rate.effectiveTo),
+  createdAt: rate.created_at
+    ? DateUtils.fromUTCTimestamp(rate.created_at)
+    : rate.createdAt,
+  updatedAt: rate.updated_at
+    ? DateUtils.fromUTCTimestamp(rate.updated_at)
+    : rate.updatedAt,
+  createdBy: rate.created_by || rate.createdBy,
+  isActive: rate.is_active !== undefined ? rate.is_active : rate.isActive,
+});
+
 /**
  * Cost Categories API Service
  * Manages dynamic cost categories
@@ -730,19 +756,7 @@ export class RealRateMasterService {
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rates = response.results || response.data || response;
 
-      return rates.map((rate) => new RateMaster({
-        ...rate,
-        _id: rate._id, // Preserve MongoDB ObjectId for updates
-        id: rate.id || rate._id,
-        costCategory: rate.cost_category, // Map backend field to frontend field
-        rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
-        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
-        createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
-        updatedAt: rate.updated_at ? DateUtils.fromUTCTimestamp(rate.updated_at) : null,
-        createdBy: rate.created_by,
-        isActive: rate.is_active,
-      }));
+      return rates.map(mapRateMaster);
     } catch (error) {
       console.error('Error fetching rates:', error);
       throw error;
@@ -761,18 +775,7 @@ export class RealRateMasterService {
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rates = response.results || response.data || response;
 
-      return rates.map((rate) => new RateMaster({
-        ...rate,
-        _id: rate._id, // Preserve MongoDB ObjectId for updates
-        id: rate.id || rate._id,
-        costCategory: rate.cost_category, // Map backend field to frontend field
-        rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
-        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
-        createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
-        createdBy: rate.created_by,
-        isActive: rate.is_active,
-      }));
+      return rates.map(mapRateMaster);
     } catch (error) {
       console.error('Error fetching rates by category:', error);
       throw error;
@@ -803,18 +806,7 @@ export class RealRateMasterService {
 
       // Return the first matching rate (should be only one due to business rules)
       const rate = rates[0];
-      return new RateMaster({
-        ...rate,
-        _id: rate._id, // Preserve MongoDB ObjectId for updates
-        id: rate.id || rate._id,
-        costCategory: rate.cost_category, // Map backend field to frontend field
-        rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
-        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
-        createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
-        createdBy: rate.created_by,
-        isActive: rate.is_active,
-      });
+      return mapRateMaster(rate);
     } catch (error) {
       console.error('Error fetching effective rate:', error);
       throw error;
@@ -844,18 +836,7 @@ export class RealRateMasterService {
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const createdRate = response.results || response.data || response;
 
-      return new RateMaster({
-        ...createdRate,
-        _id: createdRate._id, // Preserve MongoDB ObjectId for updates
-        id: createdRate.id || createdRate._id,
-        costCategory: createdRate.cost_category, // Map backend field to frontend field
-        rateType: createdRate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromYYYYMMDD(createdRate.effective_from),
-        effectiveTo: DateUtils.fromYYYYMMDD(createdRate.effective_to),
-        createdAt: DateUtils.fromUTCTimestamp(createdRate.created_at),
-        createdBy: createdRate.created_by,
-        isActive: createdRate.is_active,
-      });
+      return mapRateMaster(createdRate);
     } catch (error) {
       console.error('Error creating rate:', error);
       throw error;
@@ -923,19 +904,7 @@ export class RealRateMasterService {
 
       if (!rate) return null;
 
-      return new RateMaster({
-        ...rate,
-        _id: rate._id, // Preserve MongoDB ObjectId for updates
-        id: rate.id || rate._id,
-        costCategory: rate.cost_category, // Map backend field to frontend field
-        rateType: rate.rate_type, // Map backend field to frontend field
-        effectiveFrom: DateUtils.fromYYYYMMDD(rate.effective_from),
-        effectiveTo: DateUtils.fromYYYYMMDD(rate.effective_to),
-        createdAt: DateUtils.fromUTCTimestamp(rate.created_at),
-        updatedAt: rate.updated_at ? DateUtils.fromUTCTimestamp(rate.updated_at) : null,
-        createdBy: rate.created_by,
-        isActive: rate.is_active,
-      });
+      return mapRateMaster(rate);
     } catch (error) {
       console.error('Error fetching rate by ID:', error);
       throw error;
@@ -1394,12 +1363,54 @@ export class RealBillingCalculationService {
         }
       }
 
+      const getFallbackActiveRate = async (categoryCode) => {
+        let categoryRates = await RealRateMasterService.getRatesByCategory(categoryCode);
+        if (!categoryRates.length) {
+          const allRates = await RealRateMasterService.getAllRates();
+          categoryRates = allRates.filter((rate) => rate.costCategory === categoryCode);
+        }
+
+        return categoryRates
+          .filter((rate) => rate && rate.isActive !== false)
+          .sort((a, b) => new Date(b.effectiveFrom) - new Date(a.effectiveFrom))[0] || null;
+      };
+
+      const requiredStandardBaseRateCodes = [
+        'KWH_FIXED_CHARGE',
+        'KVA_DEMAND_CHARGE',
+        'KVA_PER_UNIT_CHARGE',
+      ];
+
+      if (!isThailandMode) {
+        for (const categoryCode of STANDARD_CHARGE_CODES) {
+          if (rates[categoryCode]) {
+            continue;
+          }
+
+          try {
+            const fallbackRate = await getFallbackActiveRate(categoryCode);
+            if (!fallbackRate) {
+              continue;
+            }
+
+            rates[categoryCode] = fallbackRate;
+            ratesUsed.push(fallbackRate);
+            if (!calculationCategories.some((category) => category.category_code === categoryCode)) {
+              calculationCategories = [
+                ...calculationCategories,
+                buildFallbackStandardCategory(categoryCode, calculationCategories.length),
+              ];
+            }
+            console.warn(`⚠️ Using fallback active ${categoryCode} rate because no date-effective rate was found:`, fallbackRate);
+          } catch (fallbackError) {
+            console.warn(`⚠️ Failed to load fallback ${categoryCode} rate:`, fallbackError);
+          }
+        }
+      }
+
       if (!rates.SERVICE_CHARGE) {
         try {
-          const serviceChargeRates = await RealRateMasterService.getRatesByCategory(CostCategory.SERVICE_CHARGE);
-          const fallbackServiceRate = serviceChargeRates
-            .filter((rate) => rate && rate.isActive !== false)
-            .sort((a, b) => new Date(b.effectiveFrom) - new Date(a.effectiveFrom))[0] || null;
+          const fallbackServiceRate = await getFallbackActiveRate(CostCategory.SERVICE_CHARGE);
 
           if (fallbackServiceRate) {
             rates.SERVICE_CHARGE = fallbackServiceRate;
@@ -1421,9 +1432,7 @@ export class RealBillingCalculationService {
 
       if (
         !isThailandMode
-        && !rates.KWH_FIXED_CHARGE
-        && !rates.KVA_DEMAND_CHARGE
-        && !rates.KVA_PER_UNIT_CHARGE
+        && requiredStandardBaseRateCodes.every((categoryCode) => !rates[categoryCode])
       ) {
         throw new Error(
           'Standard billing needs an active effective rate for KWH_FIXED_CHARGE or KVA_DEMAND_CHARGE/KVA_PER_UNIT_CHARGE. Only fixed/service rates were found.',

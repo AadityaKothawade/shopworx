@@ -234,19 +234,19 @@ export default {
 
   computed: {
     normalizedCalculatedAmount() {
-      return Number((this.calculatedAmount || 0).toFixed(2));
+      return parseFloat(this.calculatedAmount) || 0;
     },
 
     normalizedActualAmount() {
-      return Number((this.actualAmount || 0).toFixed(2));
+      return parseFloat(this.actualAmount) || 0;
     },
 
     variance() {
-      return Number((this.normalizedActualAmount - this.normalizedCalculatedAmount).toFixed(2));
+      return this.normalizedActualAmount - this.normalizedCalculatedAmount;
     },
 
     absoluteVariance() {
-      return Number(Math.abs(this.variance).toFixed(2));
+      return Math.abs(this.variance);
     },
 
     variancePercentageValue() {
@@ -264,24 +264,15 @@ export default {
 
     // Formatting
     formattedCalculatedAmount() {
-      return this.normalizedCalculatedAmount.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      return this.$formatCurrency(this.normalizedCalculatedAmount, { showSymbol: false });
     },
 
     formattedActualAmount() {
-      return this.normalizedActualAmount.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      return this.$formatCurrency(this.normalizedActualAmount, { showSymbol: false });
     },
 
     formattedVariance() {
-      return this.absoluteVariance.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      return this.$formatCurrency(this.absoluteVariance, { showSymbol: false });
     },
 
     // Visual Indicators

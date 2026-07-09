@@ -1,3 +1,19 @@
+import appConfig from '../config/appConfig';
+
+function getCurrencyDecimalPlaces() {
+  const decimalPlaces = parseInt(appConfig.getCurrencyDecimalPlaces(), 10);
+  return Number.isNaN(decimalPlaces) ? 2 : decimalPlaces;
+}
+
+function roundCurrencyValue(value) {
+  const numericValue = parseFloat(value);
+  if (Number.isNaN(numericValue)) {
+    return 0;
+  }
+
+  return Number(numericValue.toFixed(getCurrencyDecimalPlaces()));
+}
+
 export function getThailandSubtotalBasis(billData = {}) {
   const explicitSubtotal = parseFloat(billData?.subtotal);
   if (!Number.isNaN(explicitSubtotal) && explicitSubtotal > 0) {
@@ -40,7 +56,7 @@ export function calculateThailandBillingRate(billData = {}) {
     return 0;
   }
 
-  return Number((subtotal / units).toFixed(2));
+  return roundCurrencyValue(subtotal / units);
 }
 
 export function calculateThailandTotalCalculated(billData = {}) {
@@ -51,7 +67,7 @@ export function calculateThailandTotalCalculated(billData = {}) {
     return 0;
   }
 
-  return Number((units * rate).toFixed(2));
+  return roundCurrencyValue(units * rate);
 }
 
 function createInlineRate(id, costCategory, rate, effectiveFrom, effectiveTo, description = '') {
