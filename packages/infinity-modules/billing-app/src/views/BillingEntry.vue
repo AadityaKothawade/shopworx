@@ -104,7 +104,7 @@
 
     <!-- Step 4: Review and Save -->
     <v-row class="mt-4" v-show="currentStep === 4">
-      <v-col cols="12">
+      <v-col v-if="finalBillData" cols="12">
         <BillSaveComponent
           :bill-data="finalBillData"
           @record-saved="onRecordSaved"
@@ -564,8 +564,8 @@ export default {
         return calculateThailandTotalCalculated(this.calculatedBill);
       }
 
-      const rate = Number(parseFloat(unitCostForBilling || 0).toFixed(2));
-      const units = Number(parseFloat(consumption || 0).toFixed(2));
+      const rate = parseFloat(unitCostForBilling) || 0;
+      const units = parseFloat(consumption) || 0;
 
       if (rate > 0 && units > 0) {
         return rate * units;

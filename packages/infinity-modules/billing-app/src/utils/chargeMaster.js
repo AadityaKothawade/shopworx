@@ -197,7 +197,7 @@ export const MYANMAR_PERCENTAGE_CODES = [
 ];
 
 export function getChargeCategoryCode(record = {}) {
-  return record.category_code || record.code || '';
+  return record.category_code || record.categoryCode || record.code || '';
 }
 
 export function getChargeCategoryOrder(record = {}) {

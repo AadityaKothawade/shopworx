@@ -62,7 +62,7 @@
           <v-col
           cols="12"
           md="6"
-          v-if="!isDGMode && !isThailandMode && !usesCalculatedDemandCharge">
+          v-if="showManualKvaDemandCharges">
             <v-text-field
               v-model.number="formData.kvaDemandCharges"
               label="kVA Demand Charges"
@@ -281,7 +281,7 @@
                     </v-col>
 
                     <v-col cols="12" md="6"
-                    v-if="!usesCalculatedDemandCharge && formData.kvaDemandCharges > 0">
+                    v-if="showManualKvaDemandCharges && formData.kvaDemandCharges > 0">
                       <div class="text-subtitle-2">kVA Demand Charges</div>
                       <div class="text-h6 info--text">
                         {{ formattedKvaDemandCharges }} {{$currencySymbol}}</div>
@@ -353,6 +353,11 @@ import {
   getActiveChargeCodes,
 } from '../../utils/chargeMaster';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
+
+const MANUAL_KVA_DEMAND_CHARGE_CODES = [
+  'KVA_DEMAND_CHARGES',
+  'MANUAL_KVA_DEMAND_CHARGES',
+];
 
 export default {
   name: 'ManualDataEntryForm',
@@ -451,9 +456,13 @@ export default {
       return isTimeOfUseBillingMode(this.billingMode);
     },
 
-    usesCalculatedDemandCharge() {
+    showManualKvaDemandCharges() {
       const activeChargeCodes = getActiveChargeCodes(this.costCategories);
-      return activeChargeCodes.includes('KVA_DEMAND_CHARGE') || activeChargeCodes.includes('KVA_PER_UNIT_CHARGE');
+      return !this.isDGMode
+        && !this.isThailandMode
+        && activeChargeCodes.some((chargeCode) => (
+          MANUAL_KVA_DEMAND_CHARGE_CODES.includes(chargeCode)
+        ));
     },
 
     thailandUnitLines() {
@@ -531,9 +540,7 @@ export default {
     },
 
     formattedKvaDemandCharges() {
-      const value = this.usesCalculatedDemandCharge
-        ? (parseFloat(this.formData.kvaDemandCharges) || 0)
-        : (parseFloat(this.formData.kvaDemandCharges) || 0);
+      const value = parseFloat(this.formData.kvaDemandCharges) || 0;
 
       return value > 0
         ? value.toLocaleString('en-US', {
@@ -1020,7 +1027,7 @@ export default {
         return this.thailandDemandChargeTotal;
       }
 
-      if (this.usesCalculatedDemandCharge) {
+      if (!this.showManualKvaDemandCharges) {
         return 0;
       }
 

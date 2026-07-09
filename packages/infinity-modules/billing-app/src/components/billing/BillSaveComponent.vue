@@ -395,7 +395,9 @@ export default {
 
     formattedKvaDemandCharges() {
       const billData = this.currentBillData;
-      return billData?.kvaDemandCharges?.toLocaleString() || '0';
+      return this.$formatCurrency(parseFloat(billData?.kvaDemandCharges) || 0, {
+        showSymbol: false,
+      });
     },
 
     formattedCalculatedAmount() {
@@ -403,7 +405,7 @@ export default {
       const totalCalculated = this.shouldUseBillingUnitCost
         ? calculateThailandTotalCalculated(billData)
         : (parseFloat(billData?.calculatedCharges?.totalCalculated) || 0);
-      return totalCalculated.toLocaleString() || '0';
+      return this.$formatCurrency(totalCalculated, { showSymbol: false });
     },
 
     usesCalculatedDemandCharge() {
@@ -443,13 +445,15 @@ export default {
 
     formattedActualAmount() {
       const billData = this.currentBillData;
-      return billData?.actualBillAmount?.toLocaleString() || '0';
+      return this.$formatCurrency(parseFloat(billData?.actualBillAmount) || 0, {
+        showSymbol: false,
+      });
     },
 
     formattedVariance() {
       const billData = this.currentBillData;
       const variance = Math.abs(billData?.variance || 0);
-      return variance.toLocaleString();
+      return this.$formatCurrency(variance, { showSymbol: false });
     },
 
     formattedSaveTime() {
