@@ -4,6 +4,7 @@
     <LoadingState
       v-if="loading && !dgBillingRecords.length"
       type="card"
+      :loading="true"
       message="Loading DG billing records..."
       sub-message="Please wait while we fetch your DG billing history"
     />
@@ -69,8 +70,8 @@
 <script>
 import { mapGetters, mapActions } from 'vuex';
 import LoadingState from '../components/common/LoadingState.vue';
-import ErrorState from '../components/common/LoadingState.vue';
-import EmptyState from '../components/common/LoadingState.vue';
+import ErrorState from '../components/common/ErrorState.vue';
+import EmptyState from '../components/common/EmptyState.vue';
 
 export default {
   name: 'DGBillingHistory',
@@ -156,11 +157,21 @@ export default {
       });
     },
 
+    getSnackbarColor(type) {
+      const colorByType = {
+        error: 'error',
+        warning: 'warning',
+        info: 'info',
+      };
+
+      return colorByType[type] || 'success';
+    },
+
     showMessage({ type, message }) {
       this.snackbar = {
         show: true,
         message,
-        color: type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'info' ? 'info' : 'success',
+        color: this.getSnackbarColor(type),
         timeout: type === 'error' ? 8000 : 5000,
       };
     },
