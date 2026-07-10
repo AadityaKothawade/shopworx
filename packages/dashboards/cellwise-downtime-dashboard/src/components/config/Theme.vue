@@ -20,6 +20,13 @@ export default {
     },
     themeInput: {
       get() {
+        const queryTheme = this.$route.query.theme;
+        if (queryTheme === 'dark') {
+          return 'Dark';
+        }
+        if (queryTheme === 'light') {
+          return 'Light';
+        }
         return this.theme && this.theme.isDark ? 'Dark' : 'Light';
       },
       set(val) {
