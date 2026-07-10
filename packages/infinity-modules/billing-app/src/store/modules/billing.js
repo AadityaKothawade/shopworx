@@ -1,7 +1,11 @@
 // Import real services directly for consistency
-import { RealBillingRecordsService, RealShopWorxService, RealBillingCalculationService } from '../../services/realApi';
+import {
+  RealBillingRecordsService,
+  RealShopWorxService,
+  RealBillingCalculationService,
+} from '../../services/realApi';
 
-const state = {
+const initialState = {
   billingRecords: [],
   currentBill: null,
   consumptionData: null,
@@ -34,7 +38,9 @@ const mutations = {
     }
   },
   REMOVE_BILLING_RECORD(state, recordId) {
-    const index = state.billingRecords.findIndex((record) => record.id === recordId || record._id === recordId);
+    const index = state.billingRecords.findIndex((record) => (
+      record.id === recordId || record._id === recordId
+    ));
     if (index !== -1) {
       state.billingRecords.splice(index, 1);
     }
@@ -212,14 +218,18 @@ const getters = {
   consumptionData: (state) => state.consumptionData,
   loading: (state) => state.loading,
   error: (state) => state.error,
-  getBillingRecordById: (state) => (id) => state.billingRecords.find((record) => record.id === id || record._id === id),
+  getBillingRecordById: (state) => (id) => state.billingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
   isEditMode: (state) => state.currentBill && (state.currentBill.id || state.currentBill._id),
-  getBillingRecordForEdit: (state) => (id) => state.billingRecords.find((record) => record.id === id || record._id === id),
+  getBillingRecordForEdit: (state) => (id) => state.billingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
 };
 
 export default {
   namespaced: true,
-  state,
+  state: initialState,
   mutations,
   actions,
   getters,

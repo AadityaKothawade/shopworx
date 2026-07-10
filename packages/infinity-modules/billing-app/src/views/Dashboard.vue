@@ -308,7 +308,7 @@
     <!-- Recent Activity & Quick Actions -->
     <v-row class="mt-4">
       <!-- Recent Billing Records -->
-      <v-col cols="12" md="8">
+      <v-col cols="12" :md="activeTab === 1 ? 8 : 12">
         <!-- Electricity Records -->
         <ResponsiveCard
           v-if="activeTab === 0"
@@ -490,110 +490,9 @@
       </v-col>
 
       <!-- Quick Actions -->
-      <v-col cols="12" md="4">
-        <!-- Electricity Quick Actions -->
-        <ResponsiveCard
-          v-if="activeTab === 0"
-          :title="$t('billing.dashboard.electricityActions')"
-          title-icon="mdi-lightning-bolt-outline"
-          :no-padding="true"
-        >
-          <v-list class="pa-0">
-            <v-list-item
-              dense
-              link
-              @click="$router.push('/billing-app/billing-entry')"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon color="primary">mdi-plus-circle</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">
-                  {{ $t('billing.dashboard.createNewBill') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption">
-                  {{ $t('billing.dashboard.startNewBillingCalculation') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
-              </v-list-item-action>
-            </v-list-item>
-
-            <v-divider />
-
-            <v-list-item
-              dense
-              link
-              @click="$router.push('/billing-app/master-data')"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon color="secondary">mdi-database-cog</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">
-                  {{ $t('billing.dashboard.manageRates') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption">
-                  {{ $t('billing.dashboard.configureBillingRates') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
-              </v-list-item-action>
-            </v-list-item>
-
-            <v-divider />
-
-            <v-list-item
-              dense
-              link
-              @click="$router.push('/billing-app/billing-history')"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon color="info">mdi-history</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">
-                  {{ $t('billing.dashboard.viewHistory') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption">
-                  {{ $t('billing.dashboard.browsePastBillingRecords') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
-              </v-list-item-action>
-            </v-list-item>
-
-            <v-divider />
-
-            <v-list-item
-              dense
-              link
-              @click="exportAllData"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon color="success">mdi-download</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title class="text-body-2 font-weight-medium">
-                  {{ $t('billing.dashboard.exportData') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption">
-                  {{ $t('billing.dashboard.downloadBillingReports') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-icon small color="grey lighten-1">mdi-chevron-right</v-icon>
-              </v-list-item-action>
-            </v-list-item>
-          </v-list>
-        </ResponsiveCard>
-
+      <v-col v-if="activeTab === 1" cols="12" md="4">
         <!-- DG Quick Actions -->
         <ResponsiveCard
-          v-if="activeTab === 1"
           :title="$t('billing.dashboard.dgActions')"
           title-icon="mdi-engine-outline"
           :no-padding="true"
@@ -689,56 +588,6 @@
               </v-list-item-action>
             </v-list-item>
           </v-list>
-        </ResponsiveCard>
-
-        <!-- System Status -->
-        <ResponsiveCard
-          :title="$t('billing.dashboard.systemStatus')"
-          title-icon="mdi-monitor-dashboard"
-          class="mt-4"
-        >
-          <v-list dense>
-            <v-list-item>
-              <v-list-item-icon>
-                <v-icon :color="shopWorxStatus ? 'success' : 'error'">
-                  {{ shopWorxStatus ? 'mdi-check-circle' : 'mdi-alert-circle' }}
-                </v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>{{ $t('billing.dashboard.shopworxIntegration') }}</v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ shopWorxStatus
-                    ? $t('billing.dashboard.connected')
-                    : $t('billing.dashboard.disconnected') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-            </v-list-item>
-
-            <v-list-item>
-              <v-list-item-icon>
-                <v-icon color="success">mdi-check-circle</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>{{ $t('billing.dashboard.dataStorage') }}</v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ $t('billing.dashboard.localStorageActive') }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-            </v-list-item>
-
-            <v-list-item>
-              <v-list-item-icon>
-                <v-icon color="success">mdi-check-circle</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>{{ $t('billing.dashboard.rateConfiguration') }}</v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ $t('billing.dashboard.activeRates', { count: activeRates }) }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-            </v-list-item>
-          </v-list>
-
         </ResponsiveCard>
       </v-col>
     </v-row>
@@ -912,7 +761,6 @@ import ResponsiveCard from '../components/common/ResponsiveCard.vue';
 import LoadingState from '../components/common/LoadingState.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 
-import { ExportService } from '../services/exportService';
 import { DGExportService } from '../services/dgExportService';
 
 export default {
@@ -927,7 +775,6 @@ export default {
   data() {
     return {
       activeTab: 0, // 0 = Electricity, 1 = DG
-      shopWorxStatus: true, // Mock status
       snackbar: {
         show: false,
         message: '',
@@ -1087,11 +934,6 @@ export default {
       return totalEfficiency / this.dgBillingRecords.length;
     },
 
-    activeRates() {
-      // This would come from rate master store
-      return 6; // Mock value
-    },
-
     // Date formatting (using configuration)
     formattedStartDate() {
       return this.dateRange.start ? this.$formatDate(this.dateRange.start) : '';
@@ -1135,32 +977,6 @@ export default {
         this.showMessage({
           type: 'error',
           message: 'Failed to refresh DG dashboard data',
-        });
-      }
-    },
-
-    async exportAllData() {
-      try {
-        if (this.billingRecords.length === 0) {
-          this.showMessage({
-            type: 'warning',
-            message: 'No data to export',
-          });
-          return;
-        }
-
-        const filename = `billing_export_${new Date().toISOString().split('T')[0]}.csv`;
-        ExportService.exportToCSV(this.billingRecords, filename);
-
-        this.showMessage({
-          type: 'success',
-          message: `Exported ${this.billingRecords.length} records successfully`,
-        });
-      } catch (error) {
-        console.error('Error exporting data:', error);
-        this.showMessage({
-          type: 'error',
-          message: 'Failed to export data',
         });
       }
     },

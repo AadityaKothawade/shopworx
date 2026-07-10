@@ -269,32 +269,61 @@
 
       <!-- Actions Column -->
       <template #item.actions="{ item }">
-        <v-btn
-          small
-          color="primary"
-          @click="viewBill(item)"
-        >
-          <v-icon left small>mdi-eye</v-icon>
-          {{ $t('billing.actions.view') }}
-        </v-btn>
-        <v-btn
-          small
-          color="warning"
-          class="ml-1"
-          @click="editBill(item)"
-        >
-          <v-icon left small>mdi-pencil</v-icon>
-          {{ $t('billing.actions.edit') }}
-        </v-btn>
-        <v-btn
-          small
-          color="info"
-          class="ml-1"
-          @click="exportBill(item)"
-        >
-          <v-icon left small>mdi-download</v-icon>
-          {{ $t('billing.actions.export') }}
-        </v-btn>
+        <div class="table-action-group">
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="primary"
+                class="table-action-btn"
+                :aria-label="$t('billing.actions.view')"
+                v-bind="attrs"
+                v-on="on"
+                @click="viewBill(item)"
+              >
+                <v-icon small>mdi-eye</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('billing.actions.view') }}</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="warning"
+                class="table-action-btn"
+                :aria-label="$t('billing.actions.edit')"
+                v-bind="attrs"
+                v-on="on"
+                @click="editBill(item)"
+              >
+                <v-icon small>mdi-pencil</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('billing.actions.edit') }}</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="info"
+                class="table-action-btn"
+                :aria-label="$t('billing.actions.export')"
+                v-bind="attrs"
+                v-on="on"
+                @click="exportBill(item)"
+              >
+                <v-icon small>mdi-download</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('billing.actions.export') }}</span>
+          </v-tooltip>
+        </div>
       </template>
 
       <!-- No Data -->
@@ -474,6 +503,7 @@ export default {
           value: 'actions',
           sortable: false,
           align: 'center',
+          width: '132px',
         },
       ];
     },
@@ -752,3 +782,18 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.table-action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  white-space: nowrap;
+}
+
+.table-action-btn {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+</style>

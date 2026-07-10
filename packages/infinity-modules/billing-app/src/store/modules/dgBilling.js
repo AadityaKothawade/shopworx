@@ -9,7 +9,11 @@ const validateDGBillingRecord = (recordData) => {
     throw new Error('Record data is required');
   }
 
-  if (!recordData.billingPeriod || !recordData.billingPeriod.startDate || !recordData.billingPeriod.endDate) {
+  if (
+    !recordData.billingPeriod
+    || !recordData.billingPeriod.startDate
+    || !recordData.billingPeriod.endDate
+  ) {
     errors.push('Billing period with start and end dates is required');
   }
 
@@ -22,11 +26,19 @@ const validateDGBillingRecord = (recordData) => {
   }
 
   if (recordData.dieselConsumption > VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX) {
-    errors.push(`Diesel consumption seems unusually high (max ${VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX.toLocaleString()} L)`);
+    errors.push(
+      `Diesel consumption seems unusually high (max ${
+        VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX.toLocaleString()
+      } L)`,
+    );
   }
 
   if (recordData.runningHours > VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX) {
-    errors.push(`Running hours cannot exceed ${VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX.toLocaleString()} hours per year`);
+    errors.push(
+      `Running hours cannot exceed ${
+        VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX.toLocaleString()
+      } hours per year`,
+    );
   }
 
   if (errors.length > 0) {
@@ -77,7 +89,7 @@ const getErrorMessage = (error, defaultMessage) => {
   return defaultMessage;
 };
 
-const state = {
+const initialState = {
   dgBillingRecords: [],
   currentDGBill: null,
   dgConsumptionData: null,
@@ -99,13 +111,17 @@ const mutations = {
     state.dgBillingRecords.push(record);
   },
   UPDATE_DG_BILLING_RECORD(state, updatedRecord) {
-    const index = state.dgBillingRecords.findIndex((record) => record.id === updatedRecord.id || record._id === updatedRecord._id);
+    const index = state.dgBillingRecords.findIndex((record) => (
+      record.id === updatedRecord.id || record._id === updatedRecord._id
+    ));
     if (index !== -1) {
       state.dgBillingRecords.splice(index, 1, updatedRecord);
     }
   },
   REMOVE_DG_BILLING_RECORD(state, recordId) {
-    const index = state.dgBillingRecords.findIndex((record) => record.id === recordId || record._id === recordId);
+    const index = state.dgBillingRecords.findIndex((record) => (
+      record.id === recordId || record._id === recordId
+    ));
     if (index !== -1) {
       state.dgBillingRecords.splice(index, 1);
     }
@@ -156,7 +172,7 @@ const actions = {
       const start = new Date(startDate);
       const end = new Date(endDate);
 
-      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
         throw new Error('Invalid date format provided');
       }
 
@@ -312,27 +328,37 @@ const getters = {
   loading: (state) => state.loading,
   error: (state) => state.error,
 
-  getDGBillingRecordById: (state) => (id) => state.dgBillingRecords.find((record) => record.id === id || record._id === id),
+  getDGBillingRecordById: (state) => (id) => state.dgBillingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
 
   isEditMode: (state) => state.currentDGBill && (state.currentDGBill.id || state.currentDGBill._id),
 
-  getDGBillingRecordForEdit: (state) => (id) => state.dgBillingRecords.find((record) => record.id === id || record._id === id),
+  getDGBillingRecordForEdit: (state) => (id) => state.dgBillingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
 
   // Filter DG billing records by date range
-  getDGBillingRecordsByDateRange: (state) => (startDate, endDate) => state.dgBillingRecords.filter((record) => {
-    const recordStart = new Date(record.billingPeriod.startDate);
-    const recordEnd = new Date(record.billingPeriod.endDate);
-    const filterStart = new Date(startDate);
-    const filterEnd = new Date(endDate);
+  getDGBillingRecordsByDateRange: (state) => (startDate, endDate) => (
+    state.dgBillingRecords.filter((record) => {
+      const recordStart = new Date(record.billingPeriod.startDate);
+      const recordEnd = new Date(record.billingPeriod.endDate);
+      const filterStart = new Date(startDate);
+      const filterEnd = new Date(endDate);
 
-    return recordStart >= filterStart && recordEnd <= filterEnd;
-  }),
+      return recordStart >= filterStart && recordEnd <= filterEnd;
+    })
+  ),
 
   // Filter DG billing records by efficiency metrics
-  getDGBillingRecordsByEfficiency: (state) => (minKwhPerLitre = 0, maxKwhPerLitre = Infinity) => state.dgBillingRecords.filter((record) => {
-    const efficiency = record.efficiencyMetrics?.kwhPerLitre || 0;
-    return efficiency >= minKwhPerLitre && efficiency <= maxKwhPerLitre;
-  }),
+  getDGBillingRecordsByEfficiency: (
+    state,
+  ) => (minKwhPerLitre = 0, maxKwhPerLitre = Infinity) => (
+    state.dgBillingRecords.filter((record) => {
+      const efficiency = record.efficiencyMetrics?.kwhPerLitre || 0;
+      return efficiency >= minKwhPerLitre && efficiency <= maxKwhPerLitre;
+    })
+  ),
 
   // Get DG billing records sorted by date (newest first)
   getDGBillingRecordsSortedByDate: (state) => [...state.dgBillingRecords].sort((a, b) => {
@@ -397,7 +423,7 @@ const getters = {
 
 export default {
   namespaced: true,
-  state,
+  state: initialState,
   mutations,
   actions,
   getters,
