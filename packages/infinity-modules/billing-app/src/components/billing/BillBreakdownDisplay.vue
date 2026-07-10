@@ -170,36 +170,70 @@
               <!-- Actual vs Calculated Comparison -->
               <v-row v-if="billData.actualBillAmount > 0">
                 <v-col cols="12">
-                  <v-card outlined :color="varianceColor" class="mt-3">
-                    <v-card-title class="subtitle-2">
-                      <v-icon left>mdi-compare</v-icon>
+                  <v-card
+                    outlined
+                    class="mt-3 comparison-card"
+                    :class="`comparison-card--${varianceColor}`"
+                  >
+                    <v-card-title class="subtitle-2 pb-2">
+                      <v-icon left small>mdi-compare</v-icon>
                       Actual vs Calculated Comparison
+                      <v-spacer />
+                      <v-chip
+                        small
+                        :color="varianceColor"
+                        text-color="white"
+                        class="font-weight-medium"
+                      >
+                        <v-icon left x-small>{{ varianceIcon }}</v-icon>
+                        {{ variancePercentage }}% {{ varianceDirection }}
+                      </v-chip>
                     </v-card-title>
 
-                    <v-card-text>
-                      <v-row>
+                    <v-divider />
+
+                    <v-card-text class="pt-3">
+                      <v-row align="center">
                         <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Calculated Amount</div>
-                          <div class="text-h6">
-                            {{ formattedTotalCalculated }} {{ $currencySymbol }}
+                          <div class="text-caption text-uppercase
+                            grey--text font-weight-medium mb-1">
+                            Calculated Amount
+                          </div>
+                          <div class="text-h6 font-weight-bold">
+                            {{ formattedTotalCalculated }}
+                            <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
                           </div>
                         </v-col>
 
                         <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Actual Amount</div>
-                          <div class="text-h6">
-                            {{ formattedActualAmount }} {{ $currencySymbol }}
+                          <div class="text-caption text-uppercase
+                            grey--text font-weight-medium mb-1">
+                            Actual Amount
+                          </div>
+                          <div class="text-h6 font-weight-bold">
+                            {{ formattedActualAmount }}
+                            <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
                           </div>
                         </v-col>
 
                         <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Variance</div>
-                          <div class="text-h6" :class="varianceTextColor">
-                            <v-icon left :color="varianceIconColor">{{ varianceIcon }}</v-icon>
-                            {{ formattedVariance }} {{ $currencySymbol }}
+                          <div class="text-caption text-uppercase
+                            grey--text font-weight-medium mb-1">
+                            Variance
                           </div>
-                          <div class="text-caption">
-                            {{ variancePercentage }}% {{ varianceDirection }}
+                          <div
+                            class="text-h6 font-weight-bold d-flex align-center"
+                            :class="varianceTextColor"
+                          >
+                            <v-icon
+                              left
+                              small
+                              :color="varianceIconColor"
+                            >
+                              {{ varianceIcon }}
+                            </v-icon>
+                            {{ formattedVariance }}
+                            <span class="text-body-2 ml-1">{{ $currencySymbol }}</span>
                           </div>
                         </v-col>
                       </v-row>
@@ -824,5 +858,23 @@ export default {
 
 .v-card--outlined {
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Comparison card: white background with colored left border accent */
+.comparison-card {
+  border-left-width: 4px !important;
+  background-color: #ffffff !important;
+}
+
+.comparison-card--success {
+  border-left-color: #4caf50 !important;
+}
+
+.comparison-card--warning {
+  border-left-color: #ff9800 !important;
+}
+
+.comparison-card--error {
+  border-left-color: #f44336 !important;
 }
 </style>

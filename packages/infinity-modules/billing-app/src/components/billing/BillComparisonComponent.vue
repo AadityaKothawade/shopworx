@@ -11,21 +11,25 @@
         <v-col cols="12">
           <v-card
             outlined
-            :color="comparisonCardColor"
-            class="mb-4"
+            class="mb-4 comparison-overview-card"
+            :class="`comparison-overview-card--${comparisonCardColor}`"
           >
             <v-card-text>
               <v-row align="center">
                 <v-col cols="12" md="3" class="text-center">
-                  <div class="text-subtitle-2">Calculated Amount</div>
-                  <div class="text-h5 primary--text">
-                    {{ formattedCalculatedAmount }} {{ $currencySymbol }}
+                  <div class="text-caption text-uppercase
+                    grey--text font-weight-medium mb-1">
+                    Calculated Amount
+                  </div>
+                  <div class="text-h6 font-weight-bold">
+                    {{ formattedCalculatedAmount }}
+                    <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
                   </div>
                 </v-col>
 
                 <v-col cols="12" md="2" class="text-center">
                   <v-icon
-                    size="48"
+                    size="36"
                     :color="comparisonIconColor"
                   >
                     {{ comparisonIcon }}
@@ -33,21 +37,43 @@
                 </v-col>
 
                 <v-col cols="12" md="3" class="text-center">
-                  <div class="text-subtitle-2">Actual Amount</div>
-                  <div class="text-h5 secondary--text">
-                    {{ formattedActualAmount }} {{ $currencySymbol }}
+                  <div class="text-caption text-uppercase
+                    grey--text font-weight-medium mb-1">
+                    Actual Amount
+                  </div>
+                  <div class="text-h6 font-weight-bold">
+                    {{ formattedActualAmount }}
+                    <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
                   </div>
                 </v-col>
 
                 <v-col cols="12" md="4" class="text-center">
-                  <div class="text-subtitle-2">Variance</div>
-                  <div class="text-h4" :class="varianceTextClass">
-                    <v-icon left :color="varianceIconColor">{{ varianceDirectionIcon }}</v-icon>
-                    {{ formattedVariance }} {{ $currencySymbol }}
+                  <div class="text-caption text-uppercase
+                    grey--text font-weight-medium mb-1">
+                    Variance
                   </div>
-                  <div class="text-caption">
+                  <div
+                    class="text-h6 font-weight-bold d-flex align-center justify-center"
+                    :class="varianceTextClass"
+                  >
+                    <v-icon
+                      left
+                      small
+                      :color="varianceIconColor"
+                    >
+                      {{ varianceDirectionIcon }}
+                    </v-icon>
+                    {{ formattedVariance }}
+                    <span class="text-body-2 ml-1 grey--text">{{ $currencySymbol }}</span>
+                  </div>
+                  <v-chip
+                    x-small
+                    :color="comparisonCardColor"
+                    text-color="white"
+                    class="mt-1 font-weight-medium"
+                  >
                     {{ variancePercentage }}% {{ varianceDirection }}
-                  </div>
+                  </v-chip>
                 </v-col>
               </v-row>
             </v-card-text>
@@ -69,11 +95,12 @@
               <v-alert
                 :type="varianceAlertType"
                 :icon="varianceAlertIcon"
-                outlined
+                text
+                dense
                 class="mb-4"
               >
                 <div class="text-subtitle-2">{{ varianceStatusTitle }}</div>
-                <div>{{ varianceStatusMessage }}</div>
+                <div class="text-body-2">{{ varianceStatusMessage }}</div>
               </v-alert>
 
               <!-- Detailed Variance Information -->
@@ -110,7 +137,9 @@
                   <v-list dense>
                     <v-list-item>
                       <v-list-item-icon>
-                        <v-icon :color="varianceIconColor">{{ varianceDirectionIcon }}</v-icon>
+                        <v-icon :color="varianceIconColor">
+                          {{ varianceDirectionIcon }}
+                        </v-icon>
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Absolute Variance</v-list-item-title>
@@ -143,6 +172,7 @@
                     :value="variancePercentageValue"
                     :color="varianceProgressColor"
                     height="20"
+                    rounded
                     class="mb-2"
                   >
                     <template #default="{ value }">
@@ -159,7 +189,10 @@
               </v-row>
 
               <!-- Possible Reasons for Variance -->
-              <v-row class="mt-4" v-if="showVarianceReasons">
+              <v-row
+                v-if="showVarianceReasons"
+                class="mt-4"
+              >
                 <v-col cols="12">
                   <v-expansion-panels>
                     <v-expansion-panel>
@@ -171,13 +204,18 @@
                       </v-expansion-panel-header>
                       <v-expansion-panel-content>
                         <v-list dense>
-                          <v-list-item v-for="reason in possibleVarianceReasons" :key="reason.id">
+                          <v-list-item
+                            v-for="reason in possibleVarianceReasons"
+                            :key="reason.id"
+                          >
                             <v-list-item-icon>
                               <v-icon :color="reason.color">{{ reason.icon }}</v-icon>
                             </v-list-item-icon>
                             <v-list-item-content>
                               <v-list-item-title>{{ reason.title }}</v-list-item-title>
-                              <v-list-item-subtitle>{{ reason.description }}</v-list-item-subtitle>
+                              <v-list-item-subtitle>
+                                {{ reason.description }}
+                              </v-list-item-subtitle>
                             </v-list-item-content>
                           </v-list-item>
                         </v-list>
@@ -196,9 +234,11 @@
         <v-col cols="12" class="text-center">
           <v-btn
             color="info"
+            outlined
+            small
             @click="exportComparison"
           >
-            <v-icon left>mdi-download</v-icon>
+            <v-icon left small>mdi-download</v-icon>
             Export Comparison
           </v-btn>
         </v-col>
@@ -442,7 +482,21 @@ export default {
   border-radius: 10px;
 }
 
-.v-card--outlined {
-  border: 2px solid !important;
+/* Comparison overview card: white bg with colored left border */
+.comparison-overview-card {
+  border-left-width: 4px !important;
+  background-color: #ffffff !important;
+}
+
+.comparison-overview-card--success {
+  border-left-color: #4caf50 !important;
+}
+
+.comparison-overview-card--warning {
+  border-left-color: #ff9800 !important;
+}
+
+.comparison-overview-card--error {
+  border-left-color: #f44336 !important;
 }
 </style>

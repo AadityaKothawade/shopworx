@@ -612,11 +612,54 @@ export default {
               border-radius: 5px;
             }
             .variance-info {
-              background-color: #e3f2fd;
-              padding: 10px;
+              background-color: #ffffff;
+              padding: 12px 16px;
               border-left: 4px solid #2196f3;
               margin-top: 10px;
+              border: 1px solid #e0e0e0;
+              border-radius: 4px;
             }
+            .variance-info.variance-success {
+              border-left-color: #4caf50;
+            }
+            .variance-info.variance-warning {
+              border-left-color: #ff9800;
+            }
+            .variance-info.variance-error {
+              border-left-color: #f44336;
+            }
+            .variance-label {
+              font-size: 11px;
+              text-transform: uppercase;
+              color: #757575;
+              font-weight: 600;
+              letter-spacing: 0.5px;
+              margin-bottom: 2px;
+            }
+            .variance-grid {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 16px;
+              margin-bottom: 12px;
+            }
+            .variance-amount {
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .variance-amount.positive { color: #f44336; }
+            .variance-amount.negative { color: #ff9800; }
+            .variance-amount.neutral  { color: #4caf50; }
+            .variance-status-chip {
+              display: inline-block;
+              padding: 2px 10px;
+              border-radius: 12px;
+              font-size: 11px;
+              font-weight: 600;
+              color: #ffffff;
+            }
+            .chip-success { background-color: #4caf50; }
+            .chip-warning { background-color: #ff9800; }
+            .chip-error   { background-color: #f44336; }
             .notes {
               background-color: #fff3cd;
               padding: 10px;
@@ -727,32 +770,57 @@ export default {
         <div class="section">
           <div class="section-title">Calculated Charges</div>
           <div class="charges-breakdown">
-            ${chargeRows || '<div class="info-row"><span class="info-value">No charge breakdown available</span></div>'}
-            <div class="info-row" style="border-top: 2px solid #333; padding-top: 8px; margin-top: 8px;">
+            ${chargeRows || `
+              <div class="info-row">
+                <span class="info-value">No charge breakdown available</span>
+              </div>`}
+            <div class="info-row" style="
+              border-top: 2px solid #333;
+              padding-top: 8px;
+              margin-top: 8px;">
               <span class="info-label"><strong>Total Calculated:</strong></span>
-              <span class="info-value"><strong>${this.formatCurrency(totalCalculated)} ${currencySymbol}</strong></span>
+              <span class="info-value">
+                <strong>
+                  ${this.formatCurrency(totalCalculated)} ${currencySymbol}
+                </strong>
+              </span>
             </div>
           </div>
         </div>
 
         <div class="section">
           <div class="section-title">Bill Comparison</div>
-          <div class="info-row">
-            <span class="info-label">Actual Bill Amount:</span>
-            <span class="info-value">${this.formatCurrency(record.actualBillAmount)} ${currencySymbol}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">Calculated Amount:</span>
-            <span class="info-value">${this.formatCurrency(totalCalculated)} ${currencySymbol}</span>
-          </div>
-          <div class="variance-info">
-            <div class="info-row">
-              <span class="info-label">Variance:</span>
-              <span class="info-value">${this.formatCurrency(Math.abs(record.variance))} ${currencySymbol} (${this.variancePercentage}%)</span>
+          <div class="variance-info ${this.getVarianceClass(
+    record.variance, totalCalculated,
+  )}">
+            <div class="variance-grid">
+              <div>
+                <div class="variance-label">Calculated Amount</div>
+                <div class="variance-amount">
+                  ${this.formatCurrency(totalCalculated)} ${currencySymbol}
+                </div>
+              </div>
+              <div>
+                <div class="variance-label">Actual Amount</div>
+                <div class="variance-amount">
+                  ${this.formatCurrency(record.actualBillAmount)} ${currencySymbol}
+                </div>
+              </div>
+              <div>
+                <div class="variance-label">Variance</div>
+                <div class="variance-amount ${this.getVarianceAmountClass(record.variance)}">
+                  ${this.formatCurrency(Math.abs(record.variance))} ${currencySymbol}
+                </div>
+              </div>
             </div>
-            <div class="info-row">
-              <span class="info-label">Status:</span>
-              <span class="info-value">${this.getVarianceStatus(record.variance, totalCalculated)}</span>
+            <div>
+              <span class="variance-label">Status: </span>
+              <span class="variance-status-chip ${
+  this.getVarianceChipClass(record.variance, totalCalculated)
+}">
+                ${this.getVarianceStatus(record.variance, totalCalculated)}
+                (${this.variancePercentage}%)
+              </span>
             </div>
           </div>
         </div>
@@ -796,6 +864,28 @@ export default {
       if (percentage < 1) return 'Excellent Match';
       if (percentage <= 5) return 'Good Match';
       return 'Requires Review';
+    },
+
+    getVarianceClass(variance, calculatedAmount) {
+      if (!calculatedAmount) return '';
+      const percentage = Math.abs((variance / calculatedAmount) * 100);
+      if (percentage < 1) return 'variance-success';
+      if (percentage <= 5) return 'variance-warning';
+      return 'variance-error';
+    },
+
+    getVarianceChipClass(variance, calculatedAmount) {
+      if (!calculatedAmount) return 'chip-success';
+      const percentage = Math.abs((variance / calculatedAmount) * 100);
+      if (percentage < 1) return 'chip-success';
+      if (percentage <= 5) return 'chip-warning';
+      return 'chip-error';
+    },
+
+    getVarianceAmountClass(variance) {
+      if (variance > 0) return 'positive';
+      if (variance < 0) return 'negative';
+      return 'neutral';
     },
 
     goBack() {
