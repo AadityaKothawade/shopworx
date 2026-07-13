@@ -135,7 +135,7 @@
 
         <div class="text-right flex-shrink-0 d-flex justify-end pt-1" style="width: 40%;">
           <v-progress-circular
-            size="135"
+            size="155"
             :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
             rotate="-90"
             width="12"
