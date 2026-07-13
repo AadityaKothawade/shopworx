@@ -179,6 +179,7 @@ export default {
           { elementName: 'criticalpart', query },
           { root: true },
         );
+        console.log('[store] criticalparts records', records);
         return records;
       } catch (e) {
         return false;

@@ -36,6 +36,8 @@ export default {
     return {
       loading: false,
       criticalpart: null,
+      fetchDataSerial: 0,
+      fetchCriticalPartSerial: 0,
     };
   },
   computed: {
@@ -61,7 +63,14 @@ export default {
             this.$refs.chart.selectedPart = '';
           }
           await this.fetchCriticalPart();
-          this.fetchData();
+          await this.fetchData();
+        }
+      },
+    },
+    yestedayworstpart: {
+      handler(newVal, oldVal) {
+        if (!this.dataFromJSON && newVal !== oldVal) {
+          this.fetchData(false, false);
         }
       },
     },
@@ -85,6 +94,8 @@ export default {
     ...mapMutations('cellwiseQualityDashboard', ['setPlanParts']),
 
     async fetchData(part = false, loading = true) {
+      this.fetchDataSerial += 1;
+      const requestSerial = this.fetchDataSerial;
       if (loading) this.loading = true;
       if (part) {
         await this.setCriticalPart(part);
@@ -92,7 +103,9 @@ export default {
       }
 
       if (!this.currentDate) {
-        this.loading = false;
+        if (requestSerial === this.fetchDataSerial) {
+          this.loading = false;
+        }
         return;
       }
 
@@ -115,11 +128,14 @@ export default {
       };
 
       const res = await this.getReports({ reportName: 'hourlyrejectionbyreason', payload });
+      if (requestSerial !== this.fetchDataSerial) return;
       const data = (typeof res === 'string' ? JSON.parse(res) : res)?.reportData || res;
 
       // PASS THE 'part' ARGUMENT HERE
       this.setOptions(data, part);
-      this.loading = false;
+      if (requestSerial === this.fetchDataSerial) {
+        this.loading = false;
+      }
     },
 
     async setCriticalPart(part) {
@@ -140,13 +156,18 @@ export default {
     },
 
     async fetchCriticalPart() {
+      this.fetchCriticalPartSerial += 1;
+      const requestSerial = this.fetchCriticalPartSerial;
       const query = `?query=widget==${this.widgetnumber}%26%26cell=="${this.cellname}"`
         + '&sortquery=modifiedtimestamp==-1&pagenumber=1&pagesize=1';
       try {
         const res = await this.getCriticalPart(query);
+        if (requestSerial !== this.fetchCriticalPartSerial) return;
         this.criticalpart = (Array.isArray(res) && res.length) ? res[0] : null;
       } catch (e) {
-        this.criticalpart = null;
+        if (requestSerial === this.fetchCriticalPartSerial) {
+          this.criticalpart = null;
+        }
       }
     },
 
