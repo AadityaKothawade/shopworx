@@ -2,7 +2,7 @@
   <v-card
     flat
     outlined
-    class="d-flex flex-column"
+    class="machine-detail-card d-flex flex-column"
     style="height: 100%;"
     rounded="lg"
     v-if="machine"
@@ -44,7 +44,10 @@
 
       <div class="d-flex justify-space-between mt-2 flex-grow-1" style="min-height: 0;">
 
-        <div style="width: 60%; overflow-y: auto; overflow-x: hidden;" class="pr-2 clean-scrollbar">
+        <div
+          style="width: 60%; overflow-y: auto; overflow-x: hidden;"
+          class="machine-metrics pr-2 clean-scrollbar"
+        >
           <div v-if="machineStat === 'UP'">
             <v-row no-gutters>
               <v-col v-if="availabilityText" cols="6" class="py-0">
@@ -133,9 +136,13 @@
           </div>
         </div>
 
-        <div class="text-right flex-shrink-0 d-flex justify-end pt-1" style="width: 40%;">
+        <div
+          class="machine-oee text-right flex-shrink-0 d-flex justify-end pt-1"
+          style="width: 40%;"
+        >
           <v-progress-circular
             size="155"
+            class="machine-oee-circle"
             :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
             rotate="-90"
             width="12"
@@ -490,6 +497,106 @@ export default {
 </script>
 
 <style scoped lang="scss">
+  .machine-detail-card {
+    container-type: inline-size;
+    overflow: hidden;
+  }
+
+  .machine-metrics {
+    min-width: 0;
+  }
+
+  .machine-metrics .col {
+    min-width: 0;
+  }
+
+  .machine-metrics .col > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .machine-oee {
+    min-width: 0;
+  }
+
+  .machine-oee-circle {
+    max-width: 100%;
+  }
+
+  @container (max-width: 360px) {
+    .machine-detail-card .headline {
+      font-size: 1.05rem !important;
+      line-height: 1.15 !important;
+      padding-top: 8px !important;
+    }
+
+    .machine-detail-card .title {
+      font-size: 0.78rem !important;
+      line-height: 1.1 !important;
+    }
+
+    .machine-detail-card .display-1 {
+      font-size: 1.15rem !important;
+      line-height: 1.05 !important;
+    }
+
+    .machine-metrics .col > div:first-child {
+      font-size: 0.62rem;
+      line-height: 1.05;
+    }
+
+    .machine-metrics .mt-1 {
+      margin-top: 0 !important;
+    }
+
+    .machine-oee-circle {
+      height: 92px !important;
+      width: 92px !important;
+    }
+
+    .last-update-text {
+      font-size: 0.62rem !important;
+    }
+
+    .power-icon {
+      font-size: 16px;
+      margin-right: 4px !important;
+    }
+  }
+
+  @container (max-width: 240px) {
+    .machine-detail-card .headline {
+      font-size: 0.85rem !important;
+      padding-top: 6px !important;
+    }
+
+    .machine-detail-card .title {
+      font-size: 0.62rem !important;
+    }
+
+    .machine-detail-card .display-1 {
+      font-size: 0.86rem !important;
+    }
+
+    .machine-metrics .col > div:first-child {
+      font-size: 0.52rem;
+    }
+
+    .machine-oee-circle {
+      height: 70px !important;
+      width: 70px !important;
+    }
+
+    .last-update-text {
+      font-size: 0.52rem !important;
+    }
+
+    .power-icon {
+      font-size: 13px;
+    }
+  }
+
   .last-update-text {
   font-size: 0.85rem !important; /* Forces readable size */
   white-space: nowrap;          /* Prevents the text from wrapping and getting cut off */
