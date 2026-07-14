@@ -1,7 +1,7 @@
 <template>
   <div>
     <portal to="dashboard-title">
-      {{ $t(`shopfloorDashboard.title${selectedView}`) }}
+      {{ $t(shopfloorTitleKey) }}
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
@@ -228,6 +228,9 @@ export default {
     },
     showFooter() {
       return this.footer?.display;
+    },
+    shopfloorTitleKey() {
+      return `shopfloorDashboard.title${this.selectedView || 'shift'}`;
     },
     isPreviewLayout() {
       return this.isTV || this.isFullscreen;
