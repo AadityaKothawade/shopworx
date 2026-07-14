@@ -137,7 +137,8 @@
               </div>
             </div>
             <div class="mt-2 text-caption">
-              <strong>Tip:</strong> Enter the actual diesel consumption in litres to see efficiency calculations.
+              <strong>Tip:</strong>
+              Enter the actual diesel consumption in litres to see efficiency calculations.
             </div>
           </v-alert>
         </v-col>
@@ -275,11 +276,11 @@ export default {
         (this.dgConsumption < 0)
         || (this.dieselConsumption < 0)
         || (this.runningHours < 0)
-        || (isNaN(this.dgConsumption))
-        || (isNaN(this.dieselConsumption))
-        || (isNaN(this.runningHours))
-        || (!isFinite(this.kwhPerLitre) && this.dieselConsumption > 0)
-        || (!isFinite(this.litresPerHour) && this.runningHours > 0)
+        || (Number.isNaN(this.dgConsumption))
+        || (Number.isNaN(this.dieselConsumption))
+        || (Number.isNaN(this.runningHours))
+        || (!Number.isFinite(this.kwhPerLitre) && this.dieselConsumption > 0)
+        || (!Number.isFinite(this.litresPerHour) && this.runningHours > 0)
       );
     },
 
@@ -396,7 +397,7 @@ export default {
       handler(newValue) {
         try {
           // Validate the calculated value
-          if (isNaN(newValue) || !isFinite(newValue)) {
+          if (Number.isNaN(newValue) || !Number.isFinite(newValue)) {
             console.warn('Invalid kWh per litre calculation:', newValue);
             return;
           }
@@ -416,7 +417,7 @@ export default {
       handler(newValue) {
         try {
           // Validate the calculated value
-          if (isNaN(newValue) || !isFinite(newValue)) {
+          if (Number.isNaN(newValue) || !Number.isFinite(newValue)) {
             console.warn('Invalid litres per hour calculation:', newValue);
             return;
           }

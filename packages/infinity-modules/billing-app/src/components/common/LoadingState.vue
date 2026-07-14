@@ -34,7 +34,9 @@
       />
       <div v-if="message" class="text-center mt-2">
         <div class="text-subtitle-2">{{ message }}</div>
-        <div v-if="progress" class="text-caption grey--text">{{ Math.round(progress) }}% complete</div>
+        <div v-if="progress" class="text-caption grey--text">
+          {{ Math.round(progress) }}% complete
+        </div>
       </div>
     </div>
 
@@ -49,7 +51,9 @@
             :color="color"
           />
           <div v-if="loading && message" class="text-h6 mt-4">{{ message }}</div>
-          <div v-if="loading && subMessage" class="text-body-2 grey--text mt-2">{{ subMessage }}</div>
+          <div v-if="loading && subMessage" class="text-body-2 grey--text mt-2">
+            {{ subMessage }}
+          </div>
           <slot v-if="!loading" />
         </v-card-text>
       </v-card>
@@ -65,7 +69,9 @@
         />
         <div v-if="message" class="text-center mt-4">
           <div class="text-h6 white--text">{{ message }}</div>
-          <div v-if="subMessage" class="text-body-2 grey--text lighten-2 mt-2">{{ subMessage }}</div>
+          <div v-if="subMessage" class="text-body-2 grey--text lighten-2 mt-2">
+            {{ subMessage }}
+          </div>
         </div>
       </v-overlay>
       <slot />

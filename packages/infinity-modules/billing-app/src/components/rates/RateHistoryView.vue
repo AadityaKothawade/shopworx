@@ -220,7 +220,7 @@
 
 <script>
 import { mapGetters } from 'vuex';
-import { CostCategory, ValidationUtils } from '../../types';
+import { ValidationUtils } from '../../types';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 
 export default {
@@ -306,7 +306,10 @@ export default {
 
         return ValidationUtils.doDateRangesOverlap(
           { startDate: new Date(rate.effectiveFrom), endDate: new Date(rate.effectiveTo) },
-          { startDate: new Date(otherRate.effectiveFrom), endDate: new Date(otherRate.effectiveTo) },
+          {
+            startDate: new Date(otherRate.effectiveFrom),
+            endDate: new Date(otherRate.effectiveTo),
+          },
         );
       });
     },
@@ -318,7 +321,10 @@ export default {
 
         return ValidationUtils.doDateRangesOverlap(
           { startDate: new Date(rate.effectiveFrom), endDate: new Date(rate.effectiveTo) },
-          { startDate: new Date(otherRate.effectiveFrom), endDate: new Date(otherRate.effectiveTo) },
+          {
+            startDate: new Date(otherRate.effectiveFrom),
+            endDate: new Date(otherRate.effectiveTo),
+          },
         );
       });
     },

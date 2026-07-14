@@ -15,7 +15,11 @@
             class="mb-4"
           >
             <div class="text-subtitle-2">{{ editMode ? 'Ready to Update' : 'Ready to Save' }}</div>
-            <div>Review the DG billing information below and click "{{ editMode ? 'Update DG Record' : 'Save DG Record' }}" to persist the data.</div>
+            <div>
+              Review the DG billing information below and click "{{
+                editMode ? 'Update DG Record' : 'Save DG Record'
+              }}" to persist the data.
+            </div>
           </v-alert>
 
           <!-- DG Record Summary for Confirmation -->
@@ -45,7 +49,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>DG Power Generation</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedDGConsumption }} kWh</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedDGConsumption }} kWh
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -55,7 +61,9 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title>Diesel Consumption</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedDieselConsumption }} L</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ formattedDieselConsumption }} L
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
@@ -103,7 +111,9 @@
             <v-col cols="12">
               <v-card outlined :color="validationStatusColor">
                 <v-card-title class="subtitle-2">
-                  <v-icon left :color="validationStatusIconColor">{{ validationStatusIcon }}</v-icon>
+                  <v-icon left :color="validationStatusIconColor">
+                    {{ validationStatusIcon }}
+                  </v-icon>
                   DG Data Validation Status
                 </v-card-title>
 
@@ -164,7 +174,9 @@
                     <v-list-item>
                       <v-list-item-content>
                         <v-list-item-title>Created By</v-list-item-title>
-                        <v-list-item-subtitle>{{ currentDGData?.createdBy || 'operator' }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>
+                          {{ currentDGData?.createdBy || 'operator' }}
+                        </v-list-item-subtitle>
                       </v-list-item-content>
                     </v-list-item>
                     <v-list-item>
@@ -516,9 +528,13 @@ export default {
           // Additional validation before saving - only for manual mode
           // In automatic mode, initialReading and finalReading are null, so skip this validation
           const isManualMode = recordData.dgConsumptionData.initialReading !== null
-                              && recordData.dgConsumptionData.finalReading !== null;
+            && recordData.dgConsumptionData.finalReading !== null;
 
-          if (isManualMode && recordData.dgConsumptionData.finalReading < recordData.dgConsumptionData.initialReading) {
+          if (
+            isManualMode
+            && recordData.dgConsumptionData.finalReading
+              < recordData.dgConsumptionData.initialReading
+          ) {
             throw new Error('Final reading must be greater than or equal to initial reading');
           }
 

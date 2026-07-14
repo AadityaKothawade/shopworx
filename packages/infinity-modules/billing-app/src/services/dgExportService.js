@@ -66,9 +66,15 @@ export class DGExportService {
 
           const duration = this.calculateBillingDuration(record.billingPeriod);
           const totalConsumption = record.dgConsumptionData?.totalConsumption || 0;
-          const avgDailyGeneration = duration > 0 ? (totalConsumption / duration).toFixed(2) : '0.00';
-          const avgHoursPerDay = duration > 0 ? ((record.runningHours || 0) / duration).toFixed(2) : '0.00';
-          const efficiencyRating = this.getEfficiencyRating(record.efficiencyMetrics?.kwhPerLitre || 0);
+          const avgDailyGeneration = duration > 0
+            ? (totalConsumption / duration).toFixed(2)
+            : '0.00';
+          const avgHoursPerDay = duration > 0
+            ? ((record.runningHours || 0) / duration).toFixed(2)
+            : '0.00';
+          const efficiencyRating = this.getEfficiencyRating(
+            record.efficiencyMetrics?.kwhPerLitre || 0,
+          );
 
           return [
             record._id || record.id || `record_${index}`,
@@ -141,25 +147,46 @@ export class DGExportService {
 
     // Calculate summary statistics
     const totalRecords = records.length;
-    const totalDGConsumption = records.reduce((sum, r) => sum + (r.dgConsumptionData?.totalConsumption || 0), 0);
-    const totalDieselConsumption = records.reduce((sum, r) => sum + (r.dieselConsumption || 0), 0);
-    const totalRunningHours = records.reduce((sum, r) => sum + (r.runningHours || 0), 0);
+    const totalDGConsumption = records.reduce(
+      (sum, r) => sum + (r.dgConsumptionData?.totalConsumption || 0),
+      0,
+    );
+    const totalDieselConsumption = records.reduce(
+      (sum, r) => sum + (r.dieselConsumption || 0),
+      0,
+    );
+    const totalRunningHours = records.reduce(
+      (sum, r) => sum + (r.runningHours || 0),
+      0,
+    );
 
     // Calculate average efficiencies
     const validEfficiencyRecords = records.filter((r) => r.efficiencyMetrics?.kwhPerLitre > 0);
     const avgKwhPerLitre = validEfficiencyRecords.length > 0
-      ? validEfficiencyRecords.reduce((sum, r) => sum + r.efficiencyMetrics.kwhPerLitre, 0) / validEfficiencyRecords.length
+      ? validEfficiencyRecords.reduce(
+        (sum, r) => sum + r.efficiencyMetrics.kwhPerLitre,
+        0,
+      ) / validEfficiencyRecords.length
       : 0;
     const avgLitresPerHour = validEfficiencyRecords.length > 0
-      ? validEfficiencyRecords.reduce((sum, r) => sum + (r.efficiencyMetrics.litresPerHour || 0), 0) / validEfficiencyRecords.length
+      ? validEfficiencyRecords.reduce(
+        (sum, r) => sum + (r.efficiencyMetrics.litresPerHour || 0),
+        0,
+      ) / validEfficiencyRecords.length
       : 0;
 
     // Overall efficiency if we have totals
-    const overallKwhPerLitre = totalDieselConsumption > 0 ? totalDGConsumption / totalDieselConsumption : 0;
-    const overallLitresPerHour = totalRunningHours > 0 ? totalDieselConsumption / totalRunningHours : 0;
+    const overallKwhPerLitre = totalDieselConsumption > 0
+      ? totalDGConsumption / totalDieselConsumption
+      : 0;
+    const overallLitresPerHour = totalRunningHours > 0
+      ? totalDieselConsumption / totalRunningHours
+      : 0;
 
     // Efficiency distribution
-    const excellentCount = records.filter((r) => (r.efficiencyMetrics?.kwhPerLitre || 0) >= 3.5).length;
+    const excellentCount = records.filter(
+      (r) => (r.efficiencyMetrics?.kwhPerLitre || 0) >= 3.5,
+    ).length;
     const goodCount = records.filter((r) => {
       const eff = r.efficiencyMetrics?.kwhPerLitre || 0;
       return eff >= 3.0 && eff < 3.5;
@@ -168,7 +195,9 @@ export class DGExportService {
       const eff = r.efficiencyMetrics?.kwhPerLitre || 0;
       return eff >= 2.5 && eff < 3.0;
     }).length;
-    const poorCount = records.filter((r) => (r.efficiencyMetrics?.kwhPerLitre || 0) < 2.5).length;
+    const poorCount = records.filter(
+      (r) => (r.efficiencyMetrics?.kwhPerLitre || 0) < 2.5,
+    ).length;
 
     const summaryData = [
       ['DG Billing Records Summary', ''],
@@ -176,7 +205,12 @@ export class DGExportService {
       ['', ''],
       ['OVERVIEW', ''],
       ['Total Records', totalRecords],
-      ['Date Range', `${this.formatDateForCSV(records[0].billingPeriod.startDate)} to ${this.formatDateForCSV(records[records.length - 1].billingPeriod.endDate)}`],
+      [
+        'Date Range',
+        `${this.formatDateForCSV(records[0].billingPeriod.startDate)} to ${
+          this.formatDateForCSV(records[records.length - 1].billingPeriod.endDate)
+        }`,
+      ],
       ['', ''],
       ['POWER GENERATION SUMMARY', ''],
       ['Total DG Generation (kWh)', totalDGConsumption.toLocaleString()],
@@ -221,9 +255,15 @@ export class DGExportService {
    */
   static generateDetailedDGRecordCSV(record) {
     const duration = this.calculateBillingDuration(record.billingPeriod);
-    const avgDailyGeneration = duration > 0 ? (record.dgConsumptionData.totalConsumption / duration).toFixed(2) : '0.00';
-    const avgHoursPerDay = duration > 0 ? (record.runningHours / duration).toFixed(2) : '0.00';
-    const efficiencyRating = this.getEfficiencyRating(record.efficiencyMetrics?.kwhPerLitre || 0);
+    const avgDailyGeneration = duration > 0
+      ? (record.dgConsumptionData.totalConsumption / duration).toFixed(2)
+      : '0.00';
+    const avgHoursPerDay = duration > 0
+      ? (record.runningHours / duration).toFixed(2)
+      : '0.00';
+    const efficiencyRating = this.getEfficiencyRating(
+      record.efficiencyMetrics?.kwhPerLitre || 0,
+    );
 
     const detailData = [
       ['DG Billing Record Detail', ''],
@@ -254,8 +294,14 @@ export class DGExportService {
       ['', ''],
       ['PERFORMANCE ANALYSIS', ''],
       ['Industry Standard Range', '3.0 - 3.5 kWh/L'],
-      ['Performance vs Standard', this.getPerformanceVsStandard(record.efficiencyMetrics?.kwhPerLitre || 0)],
-      ['Efficiency Analysis', this.getEfficiencyAnalysis(record.efficiencyMetrics?.kwhPerLitre || 0)],
+      [
+        'Performance vs Standard',
+        this.getPerformanceVsStandard(record.efficiencyMetrics?.kwhPerLitre || 0),
+      ],
+      [
+        'Efficiency Analysis',
+        this.getEfficiencyAnalysis(record.efficiencyMetrics?.kwhPerLitre || 0),
+      ],
     ];
 
     return detailData
@@ -357,11 +403,16 @@ export class DGExportService {
 
   static getEfficiencyAnalysis(kwhPerLitre) {
     if (kwhPerLitre >= 3.5) {
-      return 'Excellent efficiency above industry standards. Optimal fuel utilization and well-maintained equipment.';
-    } if (kwhPerLitre >= 3.0) {
-      return 'Good efficiency within industry standards. Performing well with room for minor optimization.';
-    } if (kwhPerLitre >= 2.5) {
-      return 'Fair efficiency below optimal range. Consider maintenance checks or load optimization.';
+      return 'Excellent efficiency above industry standards. '
+        + 'Optimal fuel utilization and well-maintained equipment.';
+    }
+    if (kwhPerLitre >= 3.0) {
+      return 'Good efficiency within industry standards. '
+        + 'Performing well with room for minor optimization.';
+    }
+    if (kwhPerLitre >= 2.5) {
+      return 'Fair efficiency below optimal range. '
+        + 'Consider maintenance checks or load optimization.';
     }
     return 'Poor efficiency significantly below standards. Immediate attention required.';
   }
@@ -371,14 +422,14 @@ export class DGExportService {
  * DG Search Service for DG Billing Records
  * Provides advanced search and filtering capabilities for DG records
  */
-export class DGSearchService {
+export const DGSearchService = {
   /**
    * Performs advanced search on DG billing records
    * @param {Array} records - Array of DG billing records
    * @param {Object} searchCriteria - Search criteria
    * @returns {Array} Filtered records
    */
-  static searchDGRecords(records, searchCriteria) {
+  searchDGRecords(records, searchCriteria) {
     if (!records || records.length === 0) {
       return [];
     }
@@ -394,8 +445,10 @@ export class DGSearchService {
           || (record.createdBy && record.createdBy.toLowerCase().includes(searchText))
           || (record.dieselConsumption && record.dieselConsumption.toString().includes(searchText))
           || (record.runningHours && record.runningHours.toString().includes(searchText))
-          || (record.dgConsumptionData?.totalConsumption && record.dgConsumptionData.totalConsumption.toString().includes(searchText))
-          || (record.efficiencyMetrics?.kwhPerLitre && record.efficiencyMetrics.kwhPerLitre.toString().includes(searchText))
+          || (record.dgConsumptionData?.totalConsumption
+            && record.dgConsumptionData.totalConsumption.toString().includes(searchText))
+          || (record.efficiencyMetrics?.kwhPerLitre
+            && record.efficiencyMetrics.kwhPerLitre.toString().includes(searchText))
       ));
     }
 
@@ -419,18 +472,27 @@ export class DGSearchService {
     // Efficiency range filters
     if (searchCriteria.minEfficiency !== null && searchCriteria.minEfficiency !== undefined) {
       const minEfficiency = parseFloat(searchCriteria.minEfficiency);
-      filtered = filtered.filter((record) => (record.efficiencyMetrics?.kwhPerLitre || 0) >= minEfficiency);
+      filtered = filtered.filter((record) => (
+        (record.efficiencyMetrics?.kwhPerLitre || 0) >= minEfficiency
+      ));
     }
 
     if (searchCriteria.maxEfficiency !== null && searchCriteria.maxEfficiency !== undefined) {
       const maxEfficiency = parseFloat(searchCriteria.maxEfficiency);
-      filtered = filtered.filter((record) => (record.efficiencyMetrics?.kwhPerLitre || 0) <= maxEfficiency);
+      filtered = filtered.filter((record) => (
+        (record.efficiencyMetrics?.kwhPerLitre || 0) <= maxEfficiency
+      ));
     }
 
     // Diesel consumption filters
-    if (searchCriteria.minDieselConsumption !== null && searchCriteria.minDieselConsumption !== undefined) {
+    if (
+      searchCriteria.minDieselConsumption !== null
+      && searchCriteria.minDieselConsumption !== undefined
+    ) {
       const minDiesel = parseFloat(searchCriteria.minDieselConsumption);
-      filtered = filtered.filter((record) => (record.dieselConsumption || 0) >= minDiesel);
+      filtered = filtered.filter((record) => (
+        (record.dieselConsumption || 0) >= minDiesel
+      ));
     }
 
     // Running hours filters
@@ -456,16 +518,22 @@ export class DGSearchService {
     // Created by filter
     if (searchCriteria.createdBy) {
       const createdBy = searchCriteria.createdBy.toLowerCase();
-      filtered = filtered.filter((record) => record.createdBy && record.createdBy.toLowerCase().includes(createdBy));
+      filtered = filtered.filter((record) => (
+        record.createdBy && record.createdBy.toLowerCase().includes(createdBy)
+      ));
     }
 
     // Sort results
     if (searchCriteria.sortBy) {
-      filtered = this.sortDGRecords(filtered, searchCriteria.sortBy, searchCriteria.sortDesc);
+      filtered = DGSearchService.sortDGRecords(
+        filtered,
+        searchCriteria.sortBy,
+        searchCriteria.sortDesc,
+      );
     }
 
     return filtered;
-  }
+  },
 
   /**
    * Sorts DG records by specified field
@@ -474,10 +542,10 @@ export class DGSearchService {
    * @param {boolean} sortDesc - Sort in descending order
    * @returns {Array} Sorted records
    */
-  static sortDGRecords(records, sortBy, sortDesc = false) {
+  sortDGRecords(records, sortBy, sortDesc = false) {
     const sorted = [...records].sort((a, b) => {
-      let aVal; let
-        bVal;
+      let aVal;
+      let bVal;
 
       switch (sortBy) {
         case 'billingPeriod':
@@ -519,7 +587,7 @@ export class DGSearchService {
     });
 
     return sorted;
-  }
+  },
 
   /**
    * Gets search suggestions based on existing DG records
@@ -527,7 +595,7 @@ export class DGSearchService {
    * @param {string} field - Field to get suggestions for
    * @returns {Array} Array of suggestions
    */
-  static getDGSearchSuggestions(records, field) {
+  getDGSearchSuggestions(records, field) {
     if (!records || records.length === 0) {
       return [];
     }
@@ -562,8 +630,8 @@ export class DGSearchService {
     });
 
     return Array.from(suggestions).sort();
-  }
-}
+  },
+};
 
 export default {
   DGExportService,

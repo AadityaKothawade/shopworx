@@ -39,7 +39,9 @@ export class RateValidationService {
       overlappingRates.forEach((rate) => {
         errors.push({
           type: 'OVERLAP_ERROR',
-          message: `Rate period overlaps with existing rate (ID: ${rate.id}) from ${this.formatDate(rate.effectiveFrom)} to ${this.formatDate(rate.effectiveTo)}`,
+          message: `Rate period overlaps with existing rate (ID: ${rate.id}) `
+            + `from ${this.formatDate(rate.effectiveFrom)} `
+            + `to ${this.formatDate(rate.effectiveTo)}`,
           overlappingRate: rate,
         });
       });
@@ -105,7 +107,7 @@ export class RateValidationService {
     if (rateData.rate !== null && rateData.rate !== undefined) {
       const rate = parseFloat(rateData.rate);
 
-      if (isNaN(rate)) {
+      if (Number.isNaN(rate)) {
         errors.push({
           type: 'INVALID_VALUE',
           field: 'rate',
@@ -131,7 +133,7 @@ export class RateValidationService {
       const fromDate = new Date(rateData.effectiveFrom);
       const toDate = new Date(rateData.effectiveTo);
 
-      if (isNaN(fromDate.getTime())) {
+      if (Number.isNaN(fromDate.getTime())) {
         errors.push({
           type: 'INVALID_DATE',
           field: 'effectiveFrom',
@@ -139,7 +141,7 @@ export class RateValidationService {
         });
       }
 
-      if (isNaN(toDate.getTime())) {
+      if (Number.isNaN(toDate.getTime())) {
         errors.push({
           type: 'INVALID_DATE',
           field: 'effectiveTo',
@@ -147,7 +149,11 @@ export class RateValidationService {
         });
       }
 
-      if (!isNaN(fromDate.getTime()) && !isNaN(toDate.getTime()) && fromDate >= toDate) {
+      if (
+        !Number.isNaN(fromDate.getTime())
+        && !Number.isNaN(toDate.getTime())
+        && fromDate >= toDate
+      ) {
         errors.push({
           type: 'INVALID_DATE_RANGE',
           field: 'effectiveTo',
@@ -202,7 +208,7 @@ export class RateValidationService {
     let currentDate = new Date(startDate);
     const analysisEndDate = new Date(endDate);
 
-    for (const rate of categoryRates) {
+    categoryRates.forEach((rate) => {
       const rateStart = new Date(rate.effectiveFrom);
       const rateEnd = new Date(rate.effectiveTo);
 
@@ -220,9 +226,9 @@ export class RateValidationService {
 
       // If we've covered the entire analysis period, break
       if (currentDate > analysisEndDate) {
-        break;
+        currentDate = new Date(analysisEndDate.getTime() + 1);
       }
-    }
+    });
 
     // Check if there's a gap after the last rate
     if (currentDate <= analysisEndDate) {
@@ -257,11 +263,8 @@ export class RateValidationService {
     };
 
     // Find overlaps
-    for (let i = 0; i < categoryRates.length; i++) {
-      for (let j = i + 1; j < categoryRates.length; j++) {
-        const rate1 = categoryRates[i];
-        const rate2 = categoryRates[j];
-
+    categoryRates.forEach((rate1, i) => {
+      categoryRates.slice(i + 1).forEach((rate2) => {
         if (ValidationUtils.doDateRangesOverlap(
           { startDate: new Date(rate1.effectiveFrom), endDate: new Date(rate1.effectiveTo) },
           { startDate: new Date(rate2.effectiveFrom), endDate: new Date(rate2.effectiveTo) },
@@ -279,13 +282,12 @@ export class RateValidationService {
             )),
           });
         }
-      }
-    }
+      });
+    });
 
     // Calculate rate changes
-    for (let i = 1; i < categoryRates.length; i++) {
-      const previousRate = categoryRates[i - 1];
-      const currentRate = categoryRates[i];
+    categoryRates.slice(1).forEach((currentRate, index) => {
+      const previousRate = categoryRates[index];
 
       const change = currentRate.rate - previousRate.rate;
       const percentChange = (change / previousRate.rate) * 100;
@@ -297,7 +299,7 @@ export class RateValidationService {
         percentChange,
         changeDate: new Date(currentRate.effectiveFrom),
       });
-    }
+    });
 
     return analysis;
   }

@@ -83,7 +83,8 @@
                 <v-col class="grow">
                   <div class="font-weight-medium">Overlapping Rate Periods Detected</div>
                   <div class="text-body-2">
-                    {{ analysis.overlaps.length }} overlapping period(s) found that may cause billing inconsistencies.
+                    {{ analysis.overlaps.length }} overlapping period(s)
+                    found that may cause billing inconsistencies.
                   </div>
                 </v-col>
                 <v-col class="shrink">
@@ -144,7 +145,9 @@
                               text-color="white"
                               x-small
                             >
-                              {{ change.percentChange > 0 ? '+' : '' }}{{ change.percentChange.toFixed(1) }}%
+                              {{ change.percentChange > 0 ? '+' : '' }}{{
+                                change.percentChange.toFixed(1)
+                              }}%
                             </v-chip>
                           </div>
                         </div>
@@ -170,7 +173,8 @@
               <v-alert type="error" outlined>
                 <div class="font-weight-medium mb-2">Rate Coverage Gaps Detected</div>
                 <div class="text-body-2 mb-3">
-                  The following periods have no rate coverage for {{ formatCostCategory(selectedCategory) }}:
+                  The following periods have no rate coverage for
+                  {{ formatCostCategory(selectedCategory) }}:
                 </div>
                 <v-list dense>
                   <v-list-item
@@ -238,14 +242,17 @@
                 <v-list-item-subtitle>
                   <div>
                     Rate 1: {{ formatRate(overlap.rate1.rate, overlap.rate1.rateType) }}
-                    ({{ formatDate(overlap.rate1.effectiveFrom) }} - {{ formatDate(overlap.rate1.effectiveTo) }})
+                    ({{ formatDate(overlap.rate1.effectiveFrom) }} -
+                    {{ formatDate(overlap.rate1.effectiveTo) }})
                   </div>
                   <div>
                     Rate 2: {{ formatRate(overlap.rate2.rate, overlap.rate2.rateType) }}
-                    ({{ formatDate(overlap.rate2.effectiveFrom) }} - {{ formatDate(overlap.rate2.effectiveTo) }})
+                    ({{ formatDate(overlap.rate2.effectiveFrom) }} -
+                    {{ formatDate(overlap.rate2.effectiveTo) }})
                   </div>
                   <div class="error--text">
-                    Overlap Period: {{ formatDate(overlap.overlapStart) }} - {{ formatDate(overlap.overlapEnd) }}
+                    Overlap Period: {{ formatDate(overlap.overlapStart) }} -
+                    {{ formatDate(overlap.overlapEnd) }}
                   </div>
                 </v-list-item-subtitle>
               </v-list-item-content>

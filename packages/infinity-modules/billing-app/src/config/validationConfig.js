@@ -116,14 +116,22 @@ export const VALIDATION_MESSAGES = {
 export const VALIDATION_RULES = {
   // Required field validation
   required: (fieldName) => [
-    (v) => v !== null && v !== undefined && v !== '' || VALIDATION_MESSAGES.REQUIRED(fieldName),
+    (v) => (
+      v !== null
+      && v !== undefined
+      && v !== ''
+    ) || VALIDATION_MESSAGES.REQUIRED(fieldName),
   ],
 
   // Number validation with min/max
   number: (fieldName, min = null, max = null, allowZero = true) => {
     const rules = [
-      (v) => v !== null && v !== undefined && v !== '' || VALIDATION_MESSAGES.REQUIRED(fieldName),
-      (v) => !isNaN(parseFloat(v)) || VALIDATION_MESSAGES.INVALID_NUMBER(fieldName),
+      (v) => (
+        v !== null
+        && v !== undefined
+        && v !== ''
+      ) || VALIDATION_MESSAGES.REQUIRED(fieldName),
+      (v) => !Number.isNaN(parseFloat(v)) || VALIDATION_MESSAGES.INVALID_NUMBER(fieldName),
     ];
 
     if (!allowZero) {
@@ -147,7 +155,9 @@ export const VALIDATION_RULES = {
     VALIDATION_LIMITS.ELECTRICITY.KVA_DEMAND.MIN,
     VALIDATION_LIMITS.ELECTRICITY.KVA_DEMAND.MAX,
   ).concat([
-    (v) => parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.KVA_DEMAND.MAX || VALIDATION_MESSAGES.KVA_DEMAND_HIGH,
+    (v) => (
+      parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.KVA_DEMAND.MAX
+    ) || VALIDATION_MESSAGES.KVA_DEMAND_HIGH,
   ]),
 
   actualBillAmount: () => VALIDATION_RULES.number(
@@ -155,7 +165,9 @@ export const VALIDATION_RULES = {
     VALIDATION_LIMITS.ELECTRICITY.BILL_AMOUNT.MIN,
     VALIDATION_LIMITS.ELECTRICITY.BILL_AMOUNT.MAX,
   ).concat([
-    (v) => parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.BILL_AMOUNT.MAX || VALIDATION_MESSAGES.BILL_AMOUNT_HIGH,
+    (v) => (
+      parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.BILL_AMOUNT.MAX
+    ) || VALIDATION_MESSAGES.BILL_AMOUNT_HIGH,
   ]),
 
   kwhConsumption: () => VALIDATION_RULES.number(
@@ -163,7 +175,9 @@ export const VALIDATION_RULES = {
     VALIDATION_LIMITS.ELECTRICITY.KWH_CONSUMPTION.MIN,
     VALIDATION_LIMITS.ELECTRICITY.KWH_CONSUMPTION.MAX,
   ).concat([
-    (v) => parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.KWH_CONSUMPTION.MAX || VALIDATION_MESSAGES.KWH_HIGH,
+    (v) => (
+      parseFloat(v) <= VALIDATION_LIMITS.ELECTRICITY.KWH_CONSUMPTION.MAX
+    ) || VALIDATION_MESSAGES.KWH_HIGH,
   ]),
 
   // DG-specific validation rules
@@ -173,7 +187,9 @@ export const VALIDATION_RULES = {
     VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX,
     false, // Must be greater than 0
   ).concat([
-    (v) => parseFloat(v) <= VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX || VALIDATION_MESSAGES.DIESEL_HIGH,
+    (v) => (
+      parseFloat(v) <= VALIDATION_LIMITS.DG.DIESEL_CONSUMPTION.MAX
+    ) || VALIDATION_MESSAGES.DIESEL_HIGH,
   ]),
 
   runningHours: () => VALIDATION_RULES.number(
@@ -182,12 +198,17 @@ export const VALIDATION_RULES = {
     VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX,
     false, // Must be greater than 0
   ).concat([
-    (v) => parseFloat(v) <= VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX || VALIDATION_MESSAGES.RUNNING_HOURS_HIGH,
+    (v) => (
+      parseFloat(v) <= VALIDATION_LIMITS.DG.RUNNING_HOURS.MAX
+    ) || VALIDATION_MESSAGES.RUNNING_HOURS_HIGH,
   ]),
 
   // General validation rules
   notes: () => [
-    (v) => !v || v.length <= VALIDATION_LIMITS.GENERAL.NOTES.MAX_LENGTH || VALIDATION_MESSAGES.NOTES_TOO_LONG,
+    (v) => (
+      !v
+      || v.length <= VALIDATION_LIMITS.GENERAL.NOTES.MAX_LENGTH
+    ) || VALIDATION_MESSAGES.NOTES_TOO_LONG,
   ],
 
   percentage: (fieldName) => VALIDATION_RULES.number(
