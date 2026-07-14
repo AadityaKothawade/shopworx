@@ -27,7 +27,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 
 export default {
   name: 'UploadCsvBtn',
@@ -38,6 +38,9 @@ export default {
       snackColor: 'success',
       snackIcon: 'mdi-check-circle',
     };
+  },
+  computed: {
+    ...mapState('monthlyPlanning', ['parts']),
   },
   methods: {
     ...mapActions('monthlyPlanning', ['submitMonthlyPlan']),
@@ -62,6 +65,7 @@ export default {
       }
       const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
       const records = [];
+      const invalidParts = [];
       for (let i = 1; i < lines.length; i += 1) {
         const values = lines[i].split(',').map((v) => v.trim());
         if (values.length < headers.length) {
@@ -75,23 +79,49 @@ export default {
             // skip incomplete row
           } else {
             const qty = Number(row.quantity) || 0;
-            const wt = parseFloat(row.netweight || '0') || 0;
-            const tonnage = qty && wt ? ((qty * wt) / 1000000).toFixed(3) : '0.000';
-            const assetId = this.$store.state.helper.selectedAssetId
-              || this.$store.state.helper.assetId
-              || 0;
-            records.push({
-              partname: row.partname,
-              color: row.color || '',
-              quantity: qty,
-              netweight: row.netweight || '',
-              productionintonnage: tonnage,
-              monthyear: row.monthyear,
-              machinename: row.machinename || '',
-              assetid: assetId,
-            });
+            // Validate partname against part master
+            const matchedPart = this.parts && this.parts.length
+              ? this.parts.find((p) => p.partname === row.partname)
+              : null;
+            if (!matchedPart) {
+              invalidParts.push(row.partname);
+            } else {
+              let wt = parseFloat(row.netweight || '0') || 0;
+              if (!wt) {
+                wt = parseFloat(
+                  matchedPart.netweight || matchedPart.weight
+                    || matchedPart.netwt || '0',
+                ) || 0;
+              }
+              const tonnage = qty && wt
+                ? parseFloat(((qty * wt) / 1000).toFixed(3))
+                : 0;
+              const assetId = this.$store.state.helper.selectedAssetId
+                || this.$store.state.helper.assetId
+                || 0;
+              records.push({
+                partname: row.partname,
+                color: row.color || matchedPart.color
+                  || matchedPart.colorname || '',
+                quantity: qty,
+                netweight: row.netweight || String(wt) || '',
+                productionintonnage: tonnage,
+                monthyear: row.monthyear
+                  ? parseInt(`${row.monthyear.replace(/-/g, '').substring(0, 6)}01`, 10)
+                  : 0,
+                machinename: row.machinename || '',
+                assetid: assetId,
+              });
+            }
           }
         }
+      }
+      if (invalidParts.length) {
+        this.showSnack(
+          `Invalid parts not in master: ${invalidParts.join(', ')}`,
+          'error',
+        );
+        return;
       }
       if (!records.length) {
         this.showSnack('No valid records found in CSV', 'error');

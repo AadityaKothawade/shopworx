@@ -13,6 +13,7 @@ export default ({
     filterPart: 'All',
     filterMonth: 'All',
     filterColor: 'All',
+    selectedMonthYear: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -26,8 +27,20 @@ export default ({
     setFilterPart: set('filterPart'),
     setFilterMonth: set('filterMonth'),
     setFilterColor: set('filterColor'),
+    setSelectedMonthYear: set('selectedMonthYear'),
   },
   actions: {
+    initElement: async ({ dispatch }) => {
+      const elementExists = await dispatch(
+        'element/getElement',
+        'monthlyplan',
+        { root: true },
+      );
+      if (!elementExists) {
+        await dispatch('createMonthlyPlanElement');
+      }
+    },
+
     fetchParts: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -85,6 +98,10 @@ export default ({
             tagDescription: 'Part Name',
             dataType: 'string',
             required: true,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 1,
             elementId,
           },
           {
@@ -92,27 +109,43 @@ export default ({
             tagDescription: 'Planned Quantity',
             dataType: 'int',
             required: true,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 2,
             elementId,
           },
           {
             tagName: 'netweight',
             tagDescription: 'Net Weight',
             dataType: 'string',
-            required: true,
+            required: false,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 3,
             elementId,
           },
           {
             tagName: 'productionintonnage',
             tagDescription: 'Production in Tonnage',
-            dataType: 'string',
+            dataType: 'float',
             required: false,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 4,
             elementId,
           },
           {
             tagName: 'monthyear',
             tagDescription: 'Month-Year',
-            dataType: 'string',
+            dataType: 'int',
             required: true,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 5,
             elementId,
           },
           {
@@ -120,13 +153,21 @@ export default ({
             tagDescription: 'Machine Name',
             dataType: 'string',
             required: false,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 6,
             elementId,
           },
           {
             tagName: 'color',
             tagDescription: 'Color',
             dataType: 'string',
-            required: true,
+            required: false,
+            emissionRequired: false,
+            hide: false,
+            assetId: 0,
+            sequence: 7,
             elementId,
           },
         ];
@@ -160,15 +201,28 @@ export default ({
       return created;
     },
 
-    fetchMonthlyPlans: async ({ commit, dispatch }) => {
+    fetchMonthlyPlans: async ({ commit, state, dispatch }) => {
       commit('setLoading', true);
+      let monthYear = state.selectedMonthYear;
+      if (!monthYear) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        monthYear = parseInt(`${y}${m}01`, 10);
+        commit('setSelectedMonthYear', monthYear);
+      }
       const records = await dispatch(
         'element/getRecords',
-        { elementName: 'monthlyplan' },
+        {
+          elementName: 'monthlyplan',
+          query: `?query=monthyear==${monthYear}`,
+        },
         { root: true },
       );
       if (records && records.length) {
         commit('setMonthlyPlans', records);
+      } else {
+        commit('setMonthlyPlans', []);
       }
       commit('setLoading', false);
     },

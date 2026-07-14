@@ -2,11 +2,55 @@
   <div style="height:100%">
     <portal to="app-header">
       <span>{{ $t('monthlyPlan.title') }}</span>
+      <v-btn icon small class="ml-4 mb-1">
+        <v-icon v-text="'$info'"></v-icon>
+      </v-btn>
+      <v-btn
+        icon
+        small
+        class="ml-2 mb-1"
+        @click="showSettings = true"
+      >
+        <v-icon v-text="'$settings'"></v-icon>
+      </v-btn>
+      <v-btn
+        icon
+        small
+        class="ml-2 mb-1"
+        @click="fetchMonthlyPlans"
+      >
+        <v-icon>mdi-refresh</v-icon>
+      </v-btn>
     </portal>
 
     <v-container fluid>
       <!-- Toolbar with buttons -->
-      <div class="d-flex justify-end mb-3">
+      <div class="d-flex align-center justify-end mb-3">
+        <v-menu
+          v-model="monthPickerMenu"
+          :close-on-content-click="false"
+          offset-y
+          min-width="290px"
+        >
+          <template #activator="{ on, attrs }">
+            <v-btn
+              small
+              outlined
+              color="primary"
+              class="text-none mr-2"
+              v-bind="attrs"
+              v-on="on"
+            >
+              <v-icon left small>mdi-calendar</v-icon>
+              {{ displayMonth }}
+            </v-btn>
+          </template>
+          <v-date-picker
+            :value="pickerMonth"
+            type="month"
+            @input="onMonthChange"
+          />
+        </v-menu>
         <v-btn
           small
           outlined
@@ -81,6 +125,52 @@
 
     <!-- Filter Drawer -->
     <filter-drawer />
+
+    <!-- Settings Dialog -->
+    <v-dialog v-model="showSettings" max-width="500">
+      <v-card>
+        <v-card-title class="subtitle-1 font-weight-bold">
+          Settings
+          <v-spacer />
+          <v-btn icon @click="showSettings = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="pt-4">
+          <v-select
+            v-model="settings.defaultRowsPerPage"
+            :items="[10, 20, 50]"
+            label="Default Rows Per Page"
+            dense
+            outlined
+            class="mb-3"
+          />
+          <v-switch
+            v-model="settings.showTonnageTotal"
+            label="Show Tonnage Total in Footer"
+            dense
+            class="mb-3"
+          />
+          <v-switch
+            v-model="settings.autoCalculateTonnage"
+            label="Auto Calculate Tonnage"
+            dense
+          />
+        </v-card-text>
+        <v-divider />
+        <v-card-actions class="pa-3">
+          <v-spacer />
+          <v-btn
+            color="primary"
+            class="text-none"
+            @click="saveSettings"
+          >
+            Save
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -100,6 +190,13 @@ export default {
   components: { MonthlyPlanFormBtn, UploadCsvBtn, FilterDrawer },
   data() {
     return {
+      showSettings: false,
+      monthPickerMenu: false,
+      settings: {
+        defaultRowsPerPage: 10,
+        showTonnageTotal: true,
+        autoCalculateTonnage: true,
+      },
       itemsPerPage: 10,
       tableHeaders: [
         { text: 'Part', value: 'partname', class: 'text-center' },
@@ -116,8 +213,26 @@ export default {
     };
   },
   computed: {
-    ...mapState('monthlyPlanning', ['loading']),
+    ...mapState('monthlyPlanning', ['loading', 'selectedMonthYear']),
     ...mapGetters('monthlyPlanning', ['filteredPlans']),
+    displayMonth() {
+      const v = this.selectedMonthYear;
+      if (!v) return 'Select Month';
+      const s = String(v);
+      const year = s.substring(0, 4);
+      const month = s.substring(4, 6);
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ];
+      return `${months[parseInt(month, 10) - 1]} ${year}`;
+    },
+    pickerMonth() {
+      const v = this.selectedMonthYear;
+      if (!v) return null;
+      const s = String(v);
+      return `${s.substring(0, 4)}-${s.substring(4, 6)}`;
+    },
     totalTonnage() {
       const sum = this.filteredPlans.reduce(
         (acc, p) => acc + (parseFloat(p.productionintonnage) || 0),
@@ -127,19 +242,31 @@ export default {
     },
   },
   created() {
+    this.initElement();
     this.fetchMonthlyPlans();
     this.fetchParts();
     this.fetchMachines();
   },
   methods: {
     ...mapActions('monthlyPlanning', [
+      'initElement',
       'fetchMonthlyPlans',
       'fetchParts',
       'fetchMachines',
     ]),
-    ...mapMutations('monthlyPlanning', ['setDrawer']),
+    ...mapMutations('monthlyPlanning', ['setDrawer', 'setSelectedMonthYear']),
     toggleDrawer() {
       this.setDrawer(true);
+    },
+    onMonthChange(val) {
+      this.monthPickerMenu = false;
+      const monthYear = parseInt(`${val.replace('-', '')}01`, 10);
+      this.setSelectedMonthYear(monthYear);
+      this.fetchMonthlyPlans();
+    },
+    saveSettings() {
+      this.itemsPerPage = this.settings.defaultRowsPerPage;
+      this.showSettings = false;
     },
     onPlanSaved() {
       this.fetchMonthlyPlans();
@@ -159,7 +286,17 @@ export default {
     },
     formatMonth(val) {
       if (!val) return '-';
-      const [year, month] = val.split('-');
+      const s = String(val);
+      let year;
+      let month;
+      if (s.includes('-')) {
+        [year, month] = s.split('-');
+      } else if (s.length >= 6) {
+        year = s.substring(0, 4);
+        month = s.substring(4, 6);
+      } else {
+        return s;
+      }
       const months = [
         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',

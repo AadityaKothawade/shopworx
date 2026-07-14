@@ -49,7 +49,7 @@
             outlined
             readonly
             class="mb-2"
-            hint="Quantity x Net Weight (grams) / 1,000,000"
+            hint="Quantity x Net Weight (Kg) / 1000 = Tonnage"
             persistent-hint
           />
 
@@ -196,12 +196,12 @@ export default {
     ...mapActions('monthlyPlanning', ['submitMonthlyPlan']),
     updateTonnage() {
       const qty = Number(this.form.quantity) || 0;
-      const weightGrams = parseFloat(this.form.weight) || 0;
-      if (!qty || !weightGrams) {
+      const weightKg = parseFloat(this.form.weight) || 0;
+      if (!qty || !weightKg) {
         this.tonnage = '0.000';
         return;
       }
-      const result = (qty * weightGrams) / 1000000;
+      const result = (qty * weightKg) / 1000;
       this.tonnage = result.toFixed(3);
     },
     async submitPlan() {
@@ -215,8 +215,10 @@ export default {
           partname: this.form.part,
           quantity: Number(this.form.quantity),
           netweight: this.form.weight,
-          productionintonnage: this.tonnage,
-          monthyear: this.form.monthYear,
+          productionintonnage: parseFloat(this.tonnage) || 0,
+          monthyear: this.form.monthYear
+            ? parseInt(this.form.monthYear.replace('-', '') + '01', 10)
+            : 0,
           machinename: this.form.machine || '',
           assetid: assetId,
         };
