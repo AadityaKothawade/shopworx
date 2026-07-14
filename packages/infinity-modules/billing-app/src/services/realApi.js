@@ -69,8 +69,8 @@ const getApiBaseUrl = () => {
 
     // Development mode detection (localhost or 127.0.0.1)
     if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
-      // Use proxy in development
-      return 'http://localhost:8081';
+      // Use the current dev server origin so requests follow whichever port is active.
+      return window.location.origin;
     }
 
     // Production mode - use current server without port (Apache2 proxy)
