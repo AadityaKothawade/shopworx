@@ -383,7 +383,10 @@ import {
 } from 'vuex';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import { formatDate } from '@shopworx/services/util/date.service';
-import planningConfigMixin, { fetchPartMatrixRecords } from '../../mixins/planning-config';
+import planningConfigMixin, {
+  buildPlanMachineDetails,
+  fetchPartMatrixRecords,
+} from '../../mixins/planning-config';
 
 export default {
   name: 'AddPlan',
@@ -418,7 +421,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanning', ['parts', 'partMatrix', 'customerList']),
+    ...mapState('assemblyPlanning', ['machines', 'parts', 'partMatrix', 'customerList']),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
     saving() {
@@ -709,22 +712,10 @@ export default {
           this.plan.moldname = firstMatrix.moldname || '';
           this.plan.toolname = firstMatrix.toolname || '';
           this.plan.activecavity = 1;
-          this.plan.machinedetails = [];
-          this.selectedMatrix.forEach((part) => {
-            const {
-              machinename,
-              stdcycletime,
-              linename,
-              delaytime,
-              cavity,
-            } = part;
-            this.plan.machinedetails.push({
-              machinename,
-              stdcycletime,
-              linename,
-              delaytime,
-              activecavity: cavity,
-            });
+          this.plan.machinedetails = buildPlanMachineDetails({
+            selectedMatrix: this.selectedMatrix,
+            machines: this.machines,
+            lineName: this.plan.linename,
           });
         }
         return;

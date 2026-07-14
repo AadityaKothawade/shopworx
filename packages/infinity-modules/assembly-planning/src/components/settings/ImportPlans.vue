@@ -70,7 +70,10 @@ import {
 } from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import ReviewPlans from './validate-import/ReviewPlans.vue';
-import planningConfigMixin from '../../mixins/planning-config';
+import planningConfigMixin, {
+  buildPlanMachineDetails,
+  fetchMachineRecords,
+} from '../../mixins/planning-config';
 
 export default {
   name: 'ImportPlans',
@@ -168,6 +171,7 @@ export default {
     };
   },
   computed: {
+    ...mapState('assemblyPlanning', ['machines']),
     ...mapState('user', ['licenses']),
     ...mapGetters('assemblyPlanning', ['partMatrixTags']),
     isCnc() {
@@ -441,6 +445,9 @@ export default {
     },
     async validatePartMatrix() {
       const res = [];
+      const machines = this.isLinePartMoldCustomerMode
+        ? await fetchMachineRecords(this.$store)
+        : this.machines;
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
         if (partMatrixList && partMatrixList.length) {
@@ -466,24 +473,32 @@ export default {
           if (selectedMatrix && selectedMatrix.length) {
             const planDetails = {
               activecavity: 1,
-              machinedetails: [],
+              machinedetails: this.isLinePartMoldCustomerMode
+                ? buildPlanMachineDetails({
+                  selectedMatrix,
+                  machines,
+                  lineName: selectedMatrix[0].linename,
+                })
+                : [],
             };
-            selectedMatrix.forEach((part) => {
-              const {
-                machinename,
-                stdcycletime,
-                linename,
-                delaytime,
-                cavity,
-              } = part;
-              planDetails.machinedetails.push({
-                machinename,
-                stdcycletime,
-                linename,
-                delaytime,
-                activecavity: cavity,
+            if (!this.isLinePartMoldCustomerMode) {
+              selectedMatrix.forEach((part) => {
+                const {
+                  machinename,
+                  stdcycletime,
+                  linename,
+                  delaytime,
+                  cavity,
+                } = part;
+                planDetails.machinedetails.push({
+                  machinename,
+                  stdcycletime,
+                  linename,
+                  delaytime,
+                  activecavity: cavity,
+                });
               });
-            });
+            }
 
             let sortindex = 0;
             if (index === 0) {
