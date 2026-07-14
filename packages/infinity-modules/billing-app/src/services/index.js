@@ -1,17 +1,8 @@
 /**
  * Service Layer Entry Point
- * Provides a unified interface that can switch between mock and real APIs
+ * Provides a unified interface for billing API services
  */
 
-// Import mock services (existing)
-import {
-  RateMasterService as MockRateMasterService,
-  BillingRecordsService as MockBillingRecordsService,
-  ShopWorxService as MockShopWorxService,
-  BillingCalculationService as MockBillingCalculationService,
-} from './api';
-
-// Import real API services
 import {
   CostCategoriesService as RealCostCategoriesService,
   RealBusinessHoursService,
@@ -21,37 +12,17 @@ import {
   RealBillingCalculationService,
   RealShopWorxService,
 } from './realApi';
-import appConfig from '../config/appConfig';
-
-const shouldUseRealApi = () => appConfig.isRealApiEnabled() && !appConfig.isMockDataEnabled();
 
 /**
  * Unified API Service Interface
- * Automatically switches between mock and real implementations
  */
 class UnifiedApiService {
   constructor() {
-    this.configureFromAppConfig();
+    this.switchToRealApi();
   }
 
   configureFromAppConfig() {
-    if (shouldUseRealApi()) {
-      this.rateMasterService = RealRateMasterService;
-      this.billingRecordsService = RealBillingRecordsService;
-      this.shopWorxService = RealShopWorxService;
-      this.billingCalculationService = RealBillingCalculationService;
-      this.costCategoriesService = RealCostCategoriesService;
-      this.businessHoursService = RealBusinessHoursService;
-      this.billingAppConfigService = RealBillingAppConfigService;
-    } else {
-      this.rateMasterService = MockRateMasterService;
-      this.billingRecordsService = MockBillingRecordsService;
-      this.shopWorxService = MockShopWorxService;
-      this.billingCalculationService = MockBillingCalculationService;
-      this.costCategoriesService = null; // Not available in mock mode
-      this.businessHoursService = null; // Not available in mock mode
-      this.billingAppConfigService = null; // Not available in mock mode
-    }
+    this.switchToRealApi();
   }
 
   /**
@@ -59,7 +30,7 @@ class UnifiedApiService {
    * @returns {string} Current API mode
    */
   getApiMode() {
-    return this.isRealApiEnabled() ? 'real' : 'mock';
+    return this.isRealApiEnabled() ? 'real' : 'unconfigured';
   }
 
   /**
@@ -83,20 +54,6 @@ class UnifiedApiService {
     this.costCategoriesService = RealCostCategoriesService;
     this.businessHoursService = RealBusinessHoursService;
     this.billingAppConfigService = RealBillingAppConfigService;
-  }
-
-  /**
-   * Switches to mock API mode (runtime switch)
-   * @returns {void}
-   */
-  switchToMockApi() {
-    this.rateMasterService = MockRateMasterService;
-    this.billingRecordsService = MockBillingRecordsService;
-    this.shopWorxService = MockShopWorxService;
-    this.billingCalculationService = MockBillingCalculationService;
-    this.costCategoriesService = null;
-    this.businessHoursService = null;
-    this.billingAppConfigService = null;
   }
 
   /**
@@ -160,10 +117,6 @@ export const ApiService = apiService;
 
 // Export service classes for advanced usage
 export {
-  MockRateMasterService,
-  MockBillingRecordsService,
-  MockShopWorxService,
-  MockBillingCalculationService,
   RealRateMasterService,
   RealBillingRecordsService,
   RealShopWorxService,
@@ -186,7 +139,6 @@ export default {
 
   // Utility functions
   switchToRealApi: () => apiService.switchToRealApi(),
-  switchToMockApi: () => apiService.switchToMockApi(),
   testConnectivity: () => apiService.testConnectivity(),
   getApiMode: () => apiService.getApiMode(),
   isRealApiEnabled: () => apiService.isRealApiEnabled(),

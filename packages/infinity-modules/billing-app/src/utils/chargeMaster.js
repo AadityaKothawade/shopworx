@@ -213,6 +213,9 @@ export const STANDARD_TARIFF_BASE_CODES = [
 export const STANDARD_TARIFF_PERCENTAGE_CODES = [
   'ADMINISTRATION_FEES',
   'COMMERCIAL_TAX',
+  'VAT',
+  'REA',
+  'EWURA',
 ];
 
 export function getChargeCategoryCode(record = {}) {

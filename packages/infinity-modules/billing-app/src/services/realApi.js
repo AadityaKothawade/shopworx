@@ -20,6 +20,9 @@ import { resolveBillingMode, isTimeOfUseBillingMode, isStandardTariffBillingMode
 import { calculateTimeOfUseBill } from '../utils/timeOfUseBilling';
 import { calculateStandardTariffBill } from '../utils/standardTariffBilling';
 import {
+  getDefaultPercentageDependencies,
+  STANDARD_TARIFF_BASE_CODES,
+  STANDARD_TARIFF_PERCENTAGE_CODES,
   TIME_OF_USE_DEMAND_CODES,
   TIME_OF_USE_LEGACY_CODES,
   TIME_OF_USE_UNIT_CODES,
@@ -37,30 +40,10 @@ const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
   TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST,
 ]);
 
-const STANDARD_BASE_CHARGE_CODES = [
-  'KWH_FIXED_CHARGE',
-  'KVA_DEMAND_CHARGE',
-  'KVA_PER_UNIT_CHARGE',
-  'SERVICE_CHARGE',
-];
-
-const STANDARD_PERCENTAGE_CHARGE_CODES = [
-  'ADMINISTRATION_FEES',
-  'COMMERCIAL_TAX',
-  'VAT',
-  'REA',
-  'EWURA',
-];
-
 const STANDARD_CHARGE_CODES = [
-  ...STANDARD_BASE_CHARGE_CODES,
-  ...STANDARD_PERCENTAGE_CHARGE_CODES,
+  ...STANDARD_TARIFF_BASE_CODES,
+  ...STANDARD_TARIFF_PERCENTAGE_CODES,
 ];
-
-const STANDARD_PERCENTAGE_DEPENDENCIES = {
-  ADMINISTRATION_FEES: ['KWH_FIXED_CHARGE', 'KVA_DEMAND_CHARGE', 'KVA_PER_UNIT_CHARGE', 'SERVICE_CHARGE'],
-  COMMERCIAL_TAX: ['ADMINISTRATION_FEES'],
-};
 
 // API Configuration
 const getApiBaseUrl = () => {
@@ -122,10 +105,10 @@ const buildFallbackStandardCategory = (categoryCode, index) => ({
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' '),
-  is_base_charge: STANDARD_BASE_CHARGE_CODES.includes(categoryCode),
+  is_base_charge: STANDARD_TARIFF_BASE_CODES.includes(categoryCode),
   calculation_order: 100 + index,
   is_active: true,
-  percentage_applies_to: STANDARD_PERCENTAGE_DEPENDENCIES[categoryCode] || [],
+  percentage_applies_to: getDefaultPercentageDependencies(categoryCode),
 });
 
 const getRateCategoryCode = (rate = {}) => (

@@ -5,7 +5,20 @@
 
 import { CostCategoriesService } from '../services';
 import { CostCategory } from '../types';
-import { CHARGE_LABELS, getChargeLabel } from '../utils/chargeMaster';
+import { getChargeLabel } from '../utils/chargeMaster';
+
+const CATEGORY_ORDER_COLORS = [
+  'blue',
+  'orange',
+  'green',
+  'purple',
+  'red',
+  'teal',
+  'indigo',
+  'cyan',
+  'deep-purple',
+  'brown',
+];
 
 let cachedCostCategories = null;
 let cachedCostCategoriesError = null;
@@ -23,17 +36,16 @@ export default {
   computed: {
     /**
      * Cost category options formatted for v-select
-     * Falls back to hardcoded values if API fails
+     * Uses Master Data labels first and falls back to legacy charge codes.
      */
     costCategoryOptions() {
       if (this.costCategories.length > 0) {
-        // Use dynamic categories from API
         return this.costCategories.map((category) => ({
-          text: this.formatCostCategoryName(category.category_name || category.name),
+          text: this.getMasterCategoryLabel(category),
           value: category.category_code || category.code,
         }));
       }
-      // Fallback to hardcoded categories
+
       return Object.values(CostCategory).map((category) => ({
         text: this.formatCostCategory(category),
         value: category,
@@ -88,7 +100,7 @@ export default {
         console.error('❌ Error loading cost categories:', error);
         this.costCategoriesError = error.message;
         cachedCostCategoriesError = error.message;
-        // Keep empty array to fall back to hardcoded values
+        // Keep empty array to fall back to legacy charge labels.
         this.costCategories = [];
         cachedCostCategories = this.costCategories;
         throw error;
@@ -98,25 +110,33 @@ export default {
       }
     },
 
-    /**
-     * Formats cost category name for display
-     * @param {string} name - Category name
-     * @returns {string} Formatted name
-     */
-    formatCostCategoryName(name) {
-      if (!name) return 'Unknown Category';
+    getMasterCategoryLabel(category = {}) {
+      const masterLabel = category.category_name || category.name;
+      if (masterLabel) {
+        return masterLabel;
+      }
 
-      const localeKey = `billing.charges.${name}`;
+      return this.formatChargeCodeLabel(category.category_code || category.code);
+    },
+
+    /**
+     * Formats a legacy/internal charge code for display
+     * @param {string} code - Category code
+     * @returns {string} Formatted label
+     */
+    formatChargeCodeLabel(code) {
+      if (!code) return 'Unknown Category';
+
+      const localeKey = `billing.charges.${code}`;
       if (this.$te && this.$te(localeKey)) {
         return this.$t(localeKey);
       }
 
-      if (CHARGE_LABELS[name]) {
-        return CHARGE_LABELS[name];
-      }
+      const fallbackLabel = getChargeLabel(code);
+      if (fallbackLabel && fallbackLabel !== code) return fallbackLabel;
 
       // Convert snake_case or UPPER_CASE to Title Case
-      return name
+      return code
         .toLowerCase()
         .replace(/_/g, ' ')
         .replace(/\b\w/g, (l) => l.toUpperCase());
@@ -128,21 +148,14 @@ export default {
      * @returns {string} Formatted category name
      */
     formatCostCategory(category) {
-      const localeKey = `billing.charges.${category}`;
-      if (this.$te && this.$te(localeKey)) {
-        return this.$t(localeKey);
-      }
-
-      // Try to find in dynamic categories first
       const dynamicCategory = this.costCategories.find(
         (cat) => (cat.category_code || cat.code) === category,
       );
       if (dynamicCategory) {
-        return this.formatCostCategoryName(dynamicCategory.category_name || dynamicCategory.name);
+        return this.getMasterCategoryLabel(dynamicCategory);
       }
 
-      // Fall back to hardcoded mapping
-      return getChargeLabel(category) || category;
+      return this.formatChargeCodeLabel(category);
     },
 
     /**
@@ -151,23 +164,20 @@ export default {
      * @returns {string} Color name
      */
     getCategoryColor(category) {
-      const colorMap = {
-        [CostCategory.KWH_FIXED_CHARGE]: 'blue',
-        [CostCategory.ON_PEAK_UNIT_CHARGE]: 'indigo',
-        [CostCategory.OFF_PEAK_UNIT_CHARGE]: 'cyan',
-        [CostCategory.SUNDAY_UNIT_CHARGE]: 'deep-purple',
-        [CostCategory.MISC_UNIT_CHARGE]: 'brown',
-        [CostCategory.ON_PEAK_DEMAND_CHARGE]: 'green',
-        [CostCategory.OFF_PEAK_DEMAND_CHARGE]: 'teal',
-        [CostCategory.SUNDAY_DEMAND_CHARGE]: 'light-green',
-        [CostCategory.OIL_SURCHARGE]: 'orange',
-        [CostCategory.KVA_PER_UNIT_CHARGE]: 'green',
-        [CostCategory.SERVICE_CHARGE]: 'orange',
-        [CostCategory.VAT]: 'red',
-        [CostCategory.REA]: 'purple',
-        [CostCategory.EWURA]: 'teal',
-      };
-      return colorMap[category] || 'grey';
+      const orderedCategories = [...this.costCategories].sort((a, b) => {
+        const aOrder = Number(a.calculation_order ?? a.order ?? Number.MAX_SAFE_INTEGER);
+        const bOrder = Number(b.calculation_order ?? b.order ?? Number.MAX_SAFE_INTEGER);
+        return aOrder - bOrder;
+      });
+      const categoryIndex = orderedCategories.findIndex(
+        (cat) => (cat.category_code || cat.code) === category,
+      );
+
+      if (categoryIndex < 0) {
+        return 'grey';
+      }
+
+      return CATEGORY_ORDER_COLORS[categoryIndex % CATEGORY_ORDER_COLORS.length];
     },
 
     /**
