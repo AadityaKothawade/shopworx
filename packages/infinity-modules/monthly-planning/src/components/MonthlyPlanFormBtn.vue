@@ -163,8 +163,11 @@ export default {
       return this.machines || [];
     },
     colorList() {
-      if (!this.partList.length) return [];
-      const colors = this.partList
+      if (!this.form.part || !this.partList.length) return [];
+      const matchedParts = this.partList.filter(
+        (p) => p.partname === this.form.part,
+      );
+      const colors = matchedParts
         .map((p) => p.color || p.colorname)
         .filter((c) => c != null && c !== '');
       return [...new Set(colors)];
