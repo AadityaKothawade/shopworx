@@ -70,9 +70,11 @@ import {
 } from 'vuex';
 import CSVParser from '@shopworx/services/util/csv.service';
 import ReviewPlans from './validate-import/ReviewPlans.vue';
+import planningConfigMixin from '../../mixins/planning-config';
 
 export default {
   name: 'ImportPlans',
+  mixins: [planningConfigMixin],
   components: {
     ReviewPlans,
   },
@@ -95,7 +97,7 @@ export default {
       importedColumns: null,
       invalidDataTypes: null,
       invalidPartMatrix: null,
-      allMasterTags: [{
+      legacyMasterTags: [{
         tagName: 'model',
         tagDescription: 'Model',
         required: true,
@@ -131,6 +133,38 @@ export default {
         required: true,
         emgTagType: 'date',
       }],
+      linePartMoldCustomerMasterTags: [{
+        tagName: 'linename',
+        tagDescription: 'Line name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'partname',
+        tagDescription: 'Part name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'equipmentname',
+        tagDescription: 'Equipment',
+        required: true,
+        emgTagType: 'string',
+        aliases: ['Mold', 'Mold name', 'Mold / Tool', 'Tool'],
+      }, {
+        tagName: 'customer',
+        tagDescription: 'Customer',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'plannedquantity',
+        tagDescription: 'Quantity',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'scheduledstart',
+        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        required: true,
+        emgTagType: 'date',
+      }],
     };
   },
   computed: {
@@ -140,10 +174,13 @@ export default {
       return this.licenses.length === 1 && this.licenses[0].assetId === 9;
     },
     masterTags() {
-      if (this.isCnc) {
-        return this.allMasterTags.filter((f) => f.tagName !== 'equipmentname');
+      if (this.isLinePartMoldCustomerMode) {
+        return this.linePartMoldCustomerMasterTags;
       }
-      return this.allMasterTags;
+      if (this.isCnc) {
+        return this.legacyMasterTags.filter((f) => f.tagName !== 'equipmentname');
+      }
+      return this.legacyMasterTags;
     },
   },
   methods: {
@@ -290,7 +327,7 @@ export default {
     mapColumns() {
       this.message = this.$i18n.t('assemblyPlanning.setup.importMaster.mapping');
       this.matchedColumns = this.importedColumns.map((column) => {
-        const matchedTag = this.masterTags.find((tag) => tag.tagDescription === column);
+        const matchedTag = this.findMatchedTag(column);
         let tagName = null;
         if (matchedTag) {
           ({ tagName } = matchedTag);
@@ -302,6 +339,13 @@ export default {
         };
       });
       this.validateColumns();
+    },
+    findMatchedTag(column) {
+      const normalizedColumn = column.trim().toLowerCase();
+      return this.masterTags.find((tag) => {
+        const tagLabels = [tag.tagDescription, ...(tag.aliases || [])];
+        return tagLabels.some((label) => label.toLowerCase() === normalizedColumn);
+      });
     },
     validateColumns() {
       const matchedTagNames = this.matchedColumns.map((col) => col.tagName);
@@ -400,17 +444,26 @@ export default {
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
         if (partMatrixList && partMatrixList.length) {
-          let selectedMatrix = partMatrixList.filter((m) => (
-            m.partname === rec.partname
-            && m.linename === rec.linename
-          ));
+          let selectedMatrix = partMatrixList.filter((m) => {
+            if (this.isLinePartMoldCustomerMode) {
+              return (
+                m.partname === rec.partname
+                && m.linename === rec.linename
+                && m.customer === rec.customer
+                && (
+                  m.equipmentname === rec.equipmentname
+                  || m.moldname === rec.equipmentname
+                  || m.toolname === rec.equipmentname
+                )
+              );
+            }
+            return (
+              m.partname === rec.partname
+              && m.linename === rec.linename
+            );
+          });
           selectedMatrix = selectedMatrix.sort((a, b) => a.sequence - b.sequence);
           if (selectedMatrix && selectedMatrix.length) {
-            // const matrixTags = this.partMatrixTags(selectedMatrix.assetid);
-            // const partMatrix = matrixTags.reduce((acc, cur) => {
-            //   acc[cur.tagName] = selectedMatrix[cur.tagName];
-            //   return acc;
-            // }, {});
             const planDetails = {
               activecavity: 1,
               machinedetails: [],
@@ -443,6 +496,13 @@ export default {
               ...planDetails,
               sortindex,
               assetid: selectedMatrix[0].assetid,
+              model: selectedMatrix[0].model,
+              variant: selectedMatrix[0].variant,
+              customer: selectedMatrix[0].customer,
+              partname: selectedMatrix[0].partname,
+              linename: selectedMatrix[0].linename,
+              moldname: selectedMatrix[0].moldname || '',
+              toolname: selectedMatrix[0].toolname || '',
               starred: false,
               trial: false,
               status: 'notStarted',

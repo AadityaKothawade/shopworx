@@ -35,82 +35,140 @@
           <v-col cols="12" xl="9" class="text-justify">
             <v-card flat class="transparent">
               <v-card-text class="pt-0">
-                <v-row>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanning.model')"
-                      :items="modelList"
-                      item-text="model"
-                      item-value="model"
-                      v-model="selectedModel"
-                      @change="fetchPartByModel"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanning.variant')"
-                      :items="variantList"
-                      :disabled="saving || !selectedModel"
-                      :loading="fetchingMatrix"
-                      item-text="variant"
-                      item-value="variant"
-                      v-model="selectedVariant"
-                      @change="filterCustomer"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanning.customer')"
-                      :items="customers"
-                      item-text="customername"
-                      item-value="customername"
-                      :disabled="saving || !selectedVariant"
-                      v-model="selectedCustomer"
-                      @change="filterLine"
-                    ></v-autocomplete>
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col cols="12" sm="4">
-                    <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanning.line')"
-                      :items="lineList"
-                      item-text="linename"
-                      item-value="linename"
-                      :disabled="saving || !selectedCustomer"
-                      v-model="selectedLine"
-                      @change="filterPart"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col cols="12" sm="8">
-                    <v-text-field
-                      :label="$t('assemblyPlanning.remark')"
-                      outlined
-                      v-model="plan.remark"
-                      required
-                    ></v-text-field>
-                    <!-- <v-autocomplete
-                      clearable
-                      filled
-                      :label="$t('assemblyPlanning.partname')"
-                      :items="partList"
-                      item-text="partname"
-                      item-value="partname"
-                      :disabled="saving || !selectedLine"
-                      v-model="selectedPart"
-                      return-object
-                      @change="setPlanParameters"
-                    ></v-autocomplete> -->
-                  </v-col>
-                </v-row>
+                <template v-if="!isLinePartMoldCustomerMode">
+                  <v-row>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.model')"
+                        :items="modelList"
+                        item-text="model"
+                        item-value="model"
+                        v-model="selectedModel"
+                        @change="fetchPartByModel"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.variant')"
+                        :items="variantList"
+                        :disabled="saving || !selectedModel"
+                        :loading="fetchingMatrix"
+                        item-text="variant"
+                        item-value="variant"
+                        v-model="selectedVariant"
+                        @change="filterCustomer"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.customer')"
+                        :items="customers"
+                        item-text="customername"
+                        item-value="customername"
+                        :disabled="saving || !selectedVariant"
+                        v-model="selectedCustomer"
+                        @change="filterLine"
+                      ></v-autocomplete>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.line')"
+                        :items="lineList"
+                        item-text="linename"
+                        item-value="linename"
+                        :disabled="saving || !selectedCustomer"
+                        v-model="selectedLine"
+                        @change="filterPart"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="8">
+                      <v-text-field
+                        :label="$t('assemblyPlanning.remark')"
+                        outlined
+                        v-model="plan.remark"
+                        required
+                      ></v-text-field>
+                    </v-col>
+                  </v-row>
+                </template>
+                <template v-else>
+                  <v-row>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.line')"
+                        :items="lineList"
+                        item-text="linename"
+                        item-value="linename"
+                        :disabled="saving"
+                        :loading="fetchingMatrix"
+                        v-model="selectedLine"
+                        @change="onLineSelection"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.part')"
+                        :items="partList"
+                        item-text="partname"
+                        item-value="partname"
+                        return-object
+                        :disabled="saving || !selectedLine"
+                        v-model="selectedPart"
+                        @change="onPartSelection"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.equipment')"
+                        :items="equipmentList"
+                        item-text="equipmentname"
+                        item-value="equipmentname"
+                        :disabled="saving || !selectedPart"
+                        v-model="selectedEquipment"
+                        @change="onEquipmentSelection"
+                      ></v-autocomplete>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="12" sm="4">
+                      <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.customer')"
+                        :items="customers"
+                        item-text="customer"
+                        item-value="customer"
+                        :disabled="saving || !selectedEquipment"
+                        v-model="selectedCustomer"
+                        @change="onCustomerSelection"
+                      ></v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="8">
+                      <v-text-field
+                        :label="$t('assemblyPlanning.remark')"
+                        outlined
+                        v-model="plan.remark"
+                        required
+                      ></v-text-field>
+                    </v-col>
+                  </v-row>
+                </template>
                 <div class="title mb-2">
                   {{ $t('assemblyPlanning.operationalParams') }}
                   <v-btn
@@ -318,7 +376,10 @@
                 <v-btn
                   color="primary"
                   class="text-none"
-                  :loading="saving || !selectedPart || !plan.plannedquantity  || !plan.remark"
+                  :loading="saving
+                    || !hasRequiredSelection
+                    || !plan.plannedquantity
+                    || !plan.remark"
                   type="submit"
                 >
                   {{ $t('assemblyPlanning.saveExit') }}
@@ -338,9 +399,11 @@ import {
 } from 'vuex';
 // import { sortArray } from '@shopworx/services/util/sort.service';
 import { formatDate } from '@shopworx/services/util/date.service';
+import planningConfigMixin, { fetchPartMatrixRecords } from '../../mixins/planning-config';
 
 export default {
   name: 'EditPlan',
+  mixins: [planningConfigMixin],
   data() {
     return {
       dialog: false,
@@ -356,11 +419,15 @@ export default {
       // customerList: [],
       lineList: [],
       partList: [],
+      equipmentList: [],
+      customerOptions: [],
       partMatrixList: [],
+      partMatrixListData: [],
       selectedModel: null,
       selectedVariant: null,
       selectedCustomer: null,
       selectedLine: null,
+      selectedEquipment: null,
       selectedPart: null,
       plan: {},
     };
@@ -374,6 +441,19 @@ export default {
     ]),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'partMatrixTags']),
     ...mapGetters('helper', ['locale']),
+    hasRequiredSelection() {
+      if (this.isLinePartMoldCustomerMode) {
+        return !!(
+          this.selectedLine
+          && this.selectedPart
+          && this.selectedEquipment
+          && this.selectedCustomer
+          && this.selectedMatrix
+          && this.selectedMatrix.length
+        );
+      }
+      return !!this.selectedPart;
+    },
     inProgress() {
       return this.selectedPlan[0].status === 'inProgress';
     },
@@ -390,6 +470,9 @@ export default {
       return this.parts;
     },
     customers() {
+      if (this.isLinePartMoldCustomerMode) {
+        return this.customerOptions;
+      }
       return this.customerList;
     },
     estimatedEndDisplay() {
@@ -404,12 +487,33 @@ export default {
       return res;
     },
     selectedMatrix() {
+      if (this.isLinePartMoldCustomerMode) {
+        if (
+          this.selectedPart
+          && this.selectedLine
+          && this.selectedEquipment
+          && this.selectedCustomer
+        ) {
+          const partMatrix = this.partMatrixListData.filter((matrix) => (
+            matrix.partname === this.selectedPart.partname
+            && matrix.linename === this.selectedLine
+            && matrix.equipmentname === this.selectedEquipment
+            && matrix.customer === this.selectedCustomer
+          ));
+          return partMatrix.length
+            ? partMatrix.sort((a, b) => (a.sequence || 0) - (b.sequence || 0))
+            : null;
+        }
+        return null;
+      }
       if (this.selectedPart && this.selectedLine) {
         const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.linename === this.selectedLine
         ));
-        return partMatrix.sort((a, b) => a.sequence - b.sequence);
+        return partMatrix.length
+          ? partMatrix.sort((a, b) => a.sequence - b.sequence)
+          : null;
       }
       return null;
     },
@@ -423,6 +527,12 @@ export default {
   async created() {
     this.clear();
     await this.fetchCustomerList();
+    if (this.isLinePartMoldCustomerMode) {
+      this.fetchingMatrix = true;
+      this.partMatrixListData = await fetchPartMatrixRecords(this.$store);
+      this.setAvailableLines();
+      this.fetchingMatrix = false;
+    }
     this.setPlan();
     if (this.complete || this.abort) {
       this.dialog = true;
@@ -456,11 +566,35 @@ export default {
         trial: false,
         sortindex: 0,
         status: 'notStarted',
+        moldname: '',
+        toolname: '',
         remark: '',
       };
     },
+    getUniqueRecords(records, key) {
+      return [...new Map(
+        records
+          .filter((record) => record && record[key] !== undefined && record[key] !== null && record[key] !== '')
+          .map((record) => [record[key], record]),
+      ).values()];
+    },
+    setAvailableLines() {
+      this.lineList = this.getUniqueRecords(this.partMatrixListData, 'linename');
+    },
     async setPlan() {
       const [plan] = this.selectedPlan;
+      if (this.isLinePartMoldCustomerMode) {
+        this.selectedLine = plan.linename;
+        this.onLineSelection();
+        this.selectedPart = this.partList.find((part) => part.partname === plan.partname) || null;
+        this.onPartSelection();
+        this.selectedEquipment = plan.moldname || plan.toolname || null;
+        this.onEquipmentSelection();
+        this.selectedCustomer = plan.customer;
+        await this.setPlanParameters();
+        await this.setEditParams(plan);
+        return;
+      }
       this.selectedModel = this.modelList
         .find((p) => p.model === plan.model).model;
       this.fetchingMatrix = true;
@@ -491,6 +625,8 @@ export default {
         customer: plan.customer,
         partname: plan.partname,
         linename: plan.linename,
+        moldname: plan.moldname || '',
+        toolname: plan.toolname || '',
         machinedetails: plan.machinedetails,
         activecavity: plan.activecavity,
         plannedquantity: plan.plannedquantity,
@@ -510,16 +646,25 @@ export default {
       // this.customerList = [];
       this.lineList = [];
       this.partList = [];
+      this.equipmentList = [];
+      this.customerOptions = [];
       this.selectedModel = null;
       this.selectedVariant = null;
       this.selectedCustomer = null;
       this.selectedLine = null;
+      this.selectedEquipment = null;
       this.selectedPart = null;
+      if (this.isLinePartMoldCustomerMode) {
+        this.setAvailableLines();
+      }
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
     },
     async fetchPartByModel() {
+      if (this.isLinePartMoldCustomerMode) {
+        return;
+      }
       this.initPlan();
       this.variantList = [];
       // this.customerList = [];
@@ -536,6 +681,9 @@ export default {
       }
     },
     filterCustomer() {
+      if (this.isLinePartMoldCustomerMode) {
+        return;
+      }
       this.initPlan();
       // this.customerList = [];
       this.lineList = [];
@@ -549,6 +697,9 @@ export default {
       // }
     },
     filterLine() {
+      if (this.isLinePartMoldCustomerMode) {
+        return;
+      }
       this.initPlan();
       this.lineList = [];
       this.partList = [];
@@ -561,6 +712,9 @@ export default {
       }
     },
     filterPart() {
+      if (this.isLinePartMoldCustomerMode) {
+        return;
+      }
       this.initPlan();
       this.partList = [];
       this.selectedPart = null;
@@ -572,8 +726,100 @@ export default {
         this.setPlanParameters();
       }
     },
+    onLineSelection() {
+      this.initPlan();
+      this.partList = [];
+      this.equipmentList = [];
+      this.customerOptions = [];
+      this.selectedPart = null;
+      this.selectedEquipment = null;
+      this.selectedCustomer = null;
+      if (this.selectedLine) {
+        this.partList = this.getUniqueRecords(
+          this.partMatrixListData.filter((matrix) => matrix.linename === this.selectedLine),
+          'partname',
+        );
+      }
+    },
+    onPartSelection() {
+      this.initPlan();
+      this.equipmentList = [];
+      this.customerOptions = [];
+      this.selectedEquipment = null;
+      this.selectedCustomer = null;
+      if (this.selectedLine && this.selectedPart) {
+        this.equipmentList = this.getUniqueRecords(
+          this.partMatrixListData.filter((matrix) => (
+            matrix.linename === this.selectedLine
+            && matrix.partname === this.selectedPart.partname
+          )),
+          'equipmentname',
+        );
+      }
+    },
+    onEquipmentSelection() {
+      this.initPlan();
+      this.customerOptions = [];
+      this.selectedCustomer = null;
+      if (this.selectedLine && this.selectedPart && this.selectedEquipment) {
+        this.customerOptions = this.getUniqueRecords(
+          this.partMatrixListData.filter((matrix) => (
+            matrix.linename === this.selectedLine
+            && matrix.partname === this.selectedPart.partname
+            && matrix.equipmentname === this.selectedEquipment
+          )),
+          'customer',
+        );
+      }
+    },
+    onCustomerSelection() {
+      this.initPlan();
+      if (this.selectedCustomer) {
+        this.setPlanParameters();
+      }
+    },
     async setPlanParameters() {
       this.initPlan();
+      if (this.isLinePartMoldCustomerMode) {
+        if (
+          this.selectedPart
+          && this.selectedLine
+          && this.selectedEquipment
+          && this.selectedCustomer
+        ) {
+          const [firstMatrix] = this.selectedMatrix || [];
+          if (!firstMatrix) {
+            return;
+          }
+          this.plan.assetid = firstMatrix.assetid || this.selectedPart.assetid;
+          this.plan.partname = firstMatrix.partname;
+          this.plan.model = firstMatrix.model;
+          this.plan.variant = firstMatrix.variant;
+          this.plan.customer = firstMatrix.customer || this.selectedCustomer;
+          this.plan.linename = firstMatrix.linename || this.selectedLine;
+          this.plan.moldname = firstMatrix.moldname || '';
+          this.plan.toolname = firstMatrix.toolname || '';
+          this.plan.activecavity = 1;
+          this.plan.machinedetails = [];
+          this.selectedMatrix.forEach((part) => {
+            const {
+              machinename,
+              stdcycletime,
+              linename,
+              delaytime,
+              cavity,
+            } = part;
+            this.plan.machinedetails.push({
+              machinename,
+              stdcycletime,
+              linename,
+              delaytime,
+              activecavity: cavity,
+            });
+          });
+        }
+        return;
+      }
       if (this.selectedPart && this.selectedLine) {
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;

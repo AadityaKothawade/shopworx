@@ -46,15 +46,25 @@
                 <td>
                   <plan-id-template :planid="item.planid" :trial="item.trial" />
                 </td>
-                <td>
-                  {{ item.model }}
-                </td>
-                <td>
-                  {{ item.variant }}
-                </td>
-                <td>
-                  {{ item.customer }}
-                </td>
+                <template v-if="isLinePartMoldCustomerMode">
+                  <td>
+                    {{ item.customer }}
+                  </td>
+                  <td>
+                    {{ item.equipmentname }}
+                  </td>
+                </template>
+                <template v-else>
+                  <td>
+                    {{ item.model }}
+                  </td>
+                  <td>
+                    {{ item.variant }}
+                  </td>
+                  <td>
+                    {{ item.customer }}
+                  </td>
+                </template>
                 <td>
                   {{ item.remark }}
                 </td>
@@ -93,9 +103,11 @@ import PlanningNoRecords from './PlanningNoRecords.vue';
 import PlanIdTemplate from './data-table/PlanIdTemplate.vue';
 import PlanActionsTemplate from './data-table/PlanActionsTemplate.vue';
 import PlanStartTemplate from './data-table/PlanStartTemplate.vue';
+import planningConfigMixin from '../mixins/planning-config';
 
 export default {
   name: 'ReorderPlanList',
+  mixins: [planningConfigMixin],
   components: {
     Draggable,
     PlanningLoading,
@@ -105,9 +117,56 @@ export default {
     PlanActionsTemplate,
     PlanStartTemplate,
   },
-  data() {
-    return {
-      headers: [
+  computed: {
+    ...mapState('assemblyPlanning', [
+      'loading',
+      'error',
+    ]),
+    ...mapGetters('assemblyPlanning', ['notStartedPlans']),
+    headers() {
+      if (this.isLinePartMoldCustomerMode) {
+        return [
+          { text: '', value: 'drag' },
+          {
+            text: this.$t('assemblyPlanning.executionOrder'),
+            value: 'sortindex',
+            width: '5%',
+          },
+          { text: this.$t('assemblyPlanning.plan'), value: 'planid' },
+          {
+            text: this.$t('assemblyPlanning.customer'),
+            value: 'customer',
+            width: '10%',
+          },
+          {
+            text: this.$t('assemblyPlanning.equipment'),
+            value: 'equipmentname',
+            width: '12%',
+          },
+          {
+            text: this.$t('assemblyPlanning.remark'),
+            value: 'remark',
+            width: '10%',
+          },
+          {
+            text: this.$t('assemblyPlanning.part'),
+            value: 'partname',
+            width: '25%',
+          },
+          {
+            text: this.$t('assemblyPlanning.plannedQty'),
+            value: 'plannedquantity',
+          },
+          { text: this.$t('assemblyPlanning.planStart'), value: 'scheduledstart' },
+          {
+            text: this.$t('assemblyPlanning.action'),
+            value: 'action',
+            sortable: false,
+            width: '20%',
+          },
+        ];
+      }
+      return [
         { text: '', value: 'drag' },
         {
           text: this.$t('assemblyPlanning.executionOrder'),
@@ -151,15 +210,8 @@ export default {
           sortable: false,
           width: '20%',
         },
-      ],
-    };
-  },
-  computed: {
-    ...mapState('assemblyPlanning', [
-      'loading',
-      'error',
-    ]),
-    ...mapGetters('assemblyPlanning', ['notStartedPlans']),
+      ];
+    },
   },
   methods: {
     ...mapActions('assemblyPlanning', [
