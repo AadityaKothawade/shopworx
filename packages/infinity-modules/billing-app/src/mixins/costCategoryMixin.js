@@ -52,7 +52,6 @@ export default {
     async loadCostCategories(forceRefresh = false) {
       // Skip if CostCategoriesService is not available (mock mode)
       if (!CostCategoriesService) {
-        console.log('🔧 CostCategoriesService not available, using hardcoded categories');
         return;
       }
 
@@ -80,13 +79,11 @@ export default {
       this.costCategoriesError = null;
 
       try {
-        console.log('🔧 Loading cost categories from API...');
         cachedCostCategoriesPromise = CostCategoriesService.getActiveCategories();
         const categories = await cachedCostCategoriesPromise;
         this.costCategories = categories || [];
         cachedCostCategories = this.costCategories;
         cachedCostCategoriesError = null;
-        console.log('✅ Loaded', this.costCategories.length, 'cost categories from API');
       } catch (error) {
         console.error('❌ Error loading cost categories:', error);
         this.costCategoriesError = error.message;

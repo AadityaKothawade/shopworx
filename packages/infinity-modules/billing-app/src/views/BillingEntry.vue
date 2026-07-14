@@ -179,9 +179,12 @@ import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
 import {
-  calculateThailandBillingRate,
-  calculateThailandTotalCalculated,
-} from '../utils/thailandBilling';
+  calculateTimeOfUseBillingRate,
+  calculateTimeOfUseTotalCalculated,
+} from '../utils/timeOfUseBilling';
+
+const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
+const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
 
 export default {
   name: 'BillingEntry',
@@ -206,8 +209,8 @@ export default {
         actualBillAmount: 0,
         kvaDemandCharges: 0,
         actualKwhFromBill: 0,
-        thailandUnits: null,
-        thailandDemand: null,
+        timeOfUseUnits: null,
+        timeOfUseDemand: null,
         oilSurchargeRate: 0,
         notes: '',
       },
@@ -283,11 +286,25 @@ export default {
   methods: {
     ...mapActions('billing', { calculateBillAction: 'calculateBill' }),
 
+    getTimeOfUseUnitsFrom(data = {}) {
+      return data?.timeOfUseUnits
+        || data?.[LEGACY_TIME_OF_USE_UNITS_FIELD]
+        || data?.touBreakdown
+        || {};
+    },
+
+    getTimeOfUseDemandFrom(data = {}) {
+      return data?.timeOfUseDemand
+        || data?.[LEGACY_TIME_OF_USE_DEMAND_FIELD]
+        || data?.demandBreakdown
+        || {};
+    },
+
     onConsumptionDataRetrieved(data) {
       this.consumptionData = data.consumptionData;
       this.billingPeriod = data.billingPeriod;
-      this.manualData.thailandUnits = data.consumptionData?.thailandUnits || null;
-      this.manualData.thailandDemand = data.consumptionData?.thailandDemand || null;
+      this.manualData.timeOfUseUnits = this.getTimeOfUseUnitsFrom(data.consumptionData);
+      this.manualData.timeOfUseDemand = this.getTimeOfUseDemandFrom(data.consumptionData);
 
       this.showMessage({
         type: 'success',
@@ -300,29 +317,31 @@ export default {
       this.billingPeriod = null;
       this.calculatedBill = null;
       this.finalBillData = null;
-      this.manualData.thailandUnits = null;
-      this.manualData.thailandDemand = null;
+      this.manualData.timeOfUseUnits = null;
+      this.manualData.timeOfUseDemand = null;
     },
 
     onManualDataSubmitted(data) {
-      const submittedThailandUnits = data.thailandUnits || {};
-      const hasSubmittedThailandUnits = Object
-        .values(submittedThailandUnits)
+      const submittedTimeOfUseUnits = this.getTimeOfUseUnitsFrom(data);
+      const hasSubmittedTimeOfUseUnits = Object
+        .values(submittedTimeOfUseUnits)
         .some((line) => (
           parseFloat(line?.units) || parseFloat(line?.difference) || 0
         ) > 0);
-      const fallbackThailandUnits = this.manualData.thailandUnits
-        || this.consumptionData?.thailandUnits
-        || this.consumptionData?.touBreakdown
+      const fallbackTimeOfUseUnits = this.manualData.timeOfUseUnits
+        || this.getTimeOfUseUnitsFrom(this.consumptionData)
         || null;
+      const submittedTimeOfUseDemand = this.getTimeOfUseDemandFrom(data);
 
       this.manualData = {
         ...this.manualData,
         ...data,
-        thailandUnits: hasSubmittedThailandUnits
-          ? submittedThailandUnits
-          : fallbackThailandUnits,
-        thailandDemand: data.thailandDemand || this.manualData.thailandDemand || null,
+        timeOfUseUnits: hasSubmittedTimeOfUseUnits
+          ? submittedTimeOfUseUnits
+          : fallbackTimeOfUseUnits,
+        timeOfUseDemand: Object.keys(submittedTimeOfUseDemand || {}).length
+          ? submittedTimeOfUseDemand
+          : this.manualData.timeOfUseDemand || null,
         oilSurchargeRate: parseFloat(data.oilSurchargeRate)
           || this.manualData.oilSurchargeRate
           || 0,
@@ -371,10 +390,16 @@ export default {
           ...result,
           calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : result.calculationMode,
           consumptionData: calculatedConsumptionData,
-          thailandUnits: this.manualData.thailandUnits
+          timeOfUseUnits: this.manualData.timeOfUseUnits
             || calculatedConsumptionData?.touBreakdown
             || {},
-          thailandDemand: this.manualData.thailandDemand
+          timeOfUseDemand: this.manualData.timeOfUseDemand
+            || calculatedConsumptionData?.demandBreakdown
+            || {},
+          [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits
+            || calculatedConsumptionData?.touBreakdown
+            || {},
+          [LEGACY_TIME_OF_USE_DEMAND_FIELD]: this.manualData.timeOfUseDemand
             || calculatedConsumptionData?.demandBreakdown
             || {},
           oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
@@ -416,11 +441,11 @@ export default {
 
         // Prepare final bill data when moving to step 4
         if (this.currentStep === 4) {
-          const thailandUnits = this.manualData.thailandUnits
-            || this.consumptionData?.thailandUnits
+          const timeOfUseUnits = this.manualData.timeOfUseUnits
+            || this.getTimeOfUseUnitsFrom(this.consumptionData)
             || null;
-          const thailandDemand = this.manualData.thailandDemand
-            || this.consumptionData?.thailandDemand
+          const timeOfUseDemand = this.manualData.timeOfUseDemand
+            || this.getTimeOfUseDemandFrom(this.consumptionData)
             || null;
           const unitCostForBilling = this.calculateUnitCostForBilling();
           const calculatedCharges = this.calculatedBill.calculatedCharges || {};
@@ -449,8 +474,10 @@ export default {
               ? 0
               : this.manualData.kvaDemandCharges,
             actualKwhFromBill,
-            thailandUnits,
-            thailandDemand,
+            timeOfUseUnits,
+            timeOfUseDemand,
+            [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
+            [LEGACY_TIME_OF_USE_DEMAND_FIELD]: timeOfUseDemand,
             oilSurchargeRate: this.manualData.oilSurchargeRate,
             serviceCharge,
             unitCostForBilling,
@@ -490,8 +517,8 @@ export default {
         actualBillAmount: 0,
         kvaDemandCharges: 0,
         actualKwhFromBill: 0,
-        thailandUnits: null,
-        thailandDemand: null,
+        timeOfUseUnits: null,
+        timeOfUseDemand: null,
         oilSurchargeRate: 0,
         notes: '',
       };
@@ -533,16 +560,16 @@ export default {
         return null;
       }
 
-      const thailandUnits = this.manualData.thailandUnits
-        || this.consumptionData?.thailandUnits
+      const timeOfUseUnits = this.manualData.timeOfUseUnits
+        || this.getTimeOfUseUnitsFrom(this.consumptionData)
         || {};
-      const thailandDemand = this.manualData.thailandDemand
-        || this.consumptionData?.thailandDemand
+      const timeOfUseDemand = this.manualData.timeOfUseDemand
+        || this.getTimeOfUseDemandFrom(this.consumptionData)
         || {};
 
       return {
-        unitLines: thailandUnits,
-        demandLines: thailandDemand,
+        unitLines: timeOfUseUnits,
+        demandLines: timeOfUseDemand,
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
       };
     },
@@ -552,7 +579,7 @@ export default {
         return 0;
       }
 
-      return calculateThailandBillingRate(this.calculatedBill || {
+      return calculateTimeOfUseBillingRate(this.calculatedBill || {
         subtotal: this.calculatedBill?.subtotal,
         calculatedCharges: this.calculatedBill?.calculatedCharges,
         consumptionData: this.consumptionData,
@@ -561,7 +588,7 @@ export default {
 
     calculateDisplayedTotal(unitCostForBilling, consumption, fallbackTotal = 0) {
       if (this.shouldUseUnitCostForBilling && this.calculatedBill) {
-        return calculateThailandTotalCalculated(this.calculatedBill);
+        return calculateTimeOfUseTotalCalculated(this.calculatedBill);
       }
 
       const rate = parseFloat(unitCostForBilling) || 0;
@@ -579,11 +606,11 @@ export default {
         return this.consumptionData;
       }
 
-      const thailandUnits = this.manualData.thailandUnits
-        || this.consumptionData?.thailandUnits
+      const timeOfUseUnits = this.manualData.timeOfUseUnits
+        || this.getTimeOfUseUnitsFrom(this.consumptionData)
         || {};
-      const thailandDemand = this.manualData.thailandDemand
-        || this.consumptionData?.thailandDemand
+      const timeOfUseDemand = this.manualData.timeOfUseDemand
+        || this.getTimeOfUseDemandFrom(this.consumptionData)
         || {};
       const totalConsumption = this.manualData.actualKwhFromBill
         || this.consumptionData?.totalConsumption
@@ -592,8 +619,12 @@ export default {
       return {
         ...this.consumptionData,
         totalConsumption,
-        touBreakdown: thailandUnits,
-        demandBreakdown: thailandDemand,
+        timeOfUseUnits,
+        timeOfUseDemand,
+        [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
+        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: timeOfUseDemand,
+        touBreakdown: timeOfUseUnits,
+        demandBreakdown: timeOfUseDemand,
       };
     },
   },

@@ -24,10 +24,7 @@ const loadBusinessHoursTimezone = async () => {
   }
 
   try {
-    const timezone = await BusinessHoursService.applyTimezoneConfig();
-    if (timezone) {
-      console.log('[BillingApp] Business hours timezone loaded:', timezone);
-    }
+    await BusinessHoursService.applyTimezoneConfig();
   } catch (error) {
     console.warn('[BillingApp] Failed loading business hours timezone:', error);
   }

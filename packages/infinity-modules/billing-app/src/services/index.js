@@ -36,7 +36,6 @@ class UnifiedApiService {
 
   configureFromAppConfig() {
     if (shouldUseRealApi()) {
-      console.log('UnifiedApiService: Initializing REAL API services');
       this.rateMasterService = RealRateMasterService;
       this.billingRecordsService = RealBillingRecordsService;
       this.shopWorxService = RealShopWorxService;
@@ -44,9 +43,7 @@ class UnifiedApiService {
       this.costCategoriesService = RealCostCategoriesService;
       this.businessHoursService = RealBusinessHoursService;
       this.billingAppConfigService = RealBillingAppConfigService;
-      console.log('RateMasterService set to:', this.rateMasterService.name);
     } else {
-      console.log('UnifiedApiService: Initializing MOCK API services');
       this.rateMasterService = MockRateMasterService;
       this.billingRecordsService = MockBillingRecordsService;
       this.shopWorxService = MockShopWorxService;
@@ -54,7 +51,6 @@ class UnifiedApiService {
       this.costCategoriesService = null; // Not available in mock mode
       this.businessHoursService = null; // Not available in mock mode
       this.billingAppConfigService = null; // Not available in mock mode
-      console.log('RateMasterService set to:', this.rateMasterService.name);
     }
   }
 
@@ -87,7 +83,6 @@ class UnifiedApiService {
     this.costCategoriesService = RealCostCategoriesService;
     this.businessHoursService = RealBusinessHoursService;
     this.billingAppConfigService = RealBillingAppConfigService;
-    console.log('Switched to Real API mode');
   }
 
   /**
@@ -102,7 +97,6 @@ class UnifiedApiService {
     this.costCategoriesService = null;
     this.businessHoursService = null;
     this.billingAppConfigService = null;
-    console.log('Switched to Mock API mode');
   }
 
   /**
@@ -160,10 +154,6 @@ export const BillingAppConfigService = serviceProxy(() => apiService.billingAppC
 export const refreshApiServices = () => {
   apiService.configureFromAppConfig();
 };
-
-// Debug: Log which service is being exported
-console.log('ShopWorxService export:', ShopWorxService?.name || 'undefined');
-console.log('ShopWorxService.getConsumptionData:', typeof ShopWorxService?.getConsumptionData);
 
 // Export unified service
 export const ApiService = apiService;

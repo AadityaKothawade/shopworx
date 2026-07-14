@@ -2,6 +2,7 @@
  * API Service Layer for Electricity Billing System
  * Automatically switches between Mock and Real API based on environment variables
  */
+/* eslint-disable max-classes-per-file */
 
 import {
   RateMaster,
@@ -13,11 +14,8 @@ import {
 } from '../types';
 import appConfig from '../config/appConfig';
 
-// Check if we should use real API
 const USE_REAL_API = appConfig.isRealApiEnabled();
 const USE_MOCK_DATA = appConfig.isMockDataEnabled();
-
-console.log(`🔧 API Service Loading - Real API: ${USE_REAL_API}, Mock Data: ${USE_MOCK_DATA}`);
 
 // Local storage keys
 const STORAGE_KEYS = {
@@ -200,7 +198,9 @@ class MockRateMasterService {
   static async createRate(rateData) {
     // Generate new ID
     const existingRates = this.getAllRates();
-    const newId = (Math.max(...existingRates.map((r) => parseInt(r.id) || 0), 0) + 1).toString();
+    const newId = (
+      Math.max(...existingRates.map((r) => parseInt(r.id, 10) || 0), 0) + 1
+    ).toString();
 
     // Create rate object
     const newRate = new RateMaster({
@@ -297,8 +297,10 @@ class MockBillingRecordsService {
    */
   static getRecordsByDateRange(startDate, endDate) {
     const records = this.getAllRecords();
-    return records.filter((record) => ValidationUtils.isDateInRange(record.billingPeriod.startDate, startDate, endDate)
-             || ValidationUtils.isDateInRange(record.billingPeriod.endDate, startDate, endDate));
+    return records.filter((record) => (
+      ValidationUtils.isDateInRange(record.billingPeriod.startDate, startDate, endDate)
+      || ValidationUtils.isDateInRange(record.billingPeriod.endDate, startDate, endDate)
+    ));
   }
 
   /**
@@ -309,7 +311,9 @@ class MockBillingRecordsService {
   static async createRecord(recordData) {
     // Generate new ID
     const records = this.getAllRecords();
-    const newId = (Math.max(...records.map((r) => parseInt(r.id) || 0), 0) + 1).toString();
+    const newId = (
+      Math.max(...records.map((r) => parseInt(r.id, 10) || 0), 0) + 1
+    ).toString();
 
     // Create record object
     const newRecord = new BillingRecord({
@@ -366,8 +370,6 @@ class MockShopWorxService {
    * @returns {Promise<ConsumptionData>} Mock consumption data
    */
   static async getConsumptionData(startDate, endDate) {
-    console.log('🚨 OLD MockShopWorxService.getConsumptionData() called - THIS SHOULD NOT HAPPEN!');
-    console.log('📅 Date range:', startDate, 'to', endDate);
     return new Promise((resolve) => {
       // Simulate API delay
       setTimeout(() => {
@@ -461,45 +463,39 @@ class MockBillingCalculationService {
    * @returns {Promise<Object>} Calculated bill breakdown
    */
   static async calculateBill(consumptionData, kvaDemand, billingDate = new Date()) {
-    try {
-      // Get effective rates for billing date
-      const rates = await this.getEffectiveRates(billingDate);
+    // Get effective rates for billing date
+    const rates = await this.getEffectiveRates(billingDate);
 
-      // Calculate individual components
-      const kwhCharges = this.calculateKwhCharges(consumptionData.totalConsumption, rates.kwhRate);
-      const kvaCharges = this.calculateKvaCharges(kvaDemand, rates.kvaRate);
-      const serviceCharges = rates.serviceRate ? rates.serviceRate.rate : 0;
+    // Calculate individual components
+    const kwhCharges = this.calculateKwhCharges(consumptionData.totalConsumption, rates.kwhRate);
+    const kvaCharges = this.calculateKvaCharges(kvaDemand, rates.kvaRate);
+    const serviceCharges = rates.serviceRate ? rates.serviceRate.rate : 0;
 
-      // Calculate base amount for regulatory charges
-      const baseAmount = kwhCharges + kvaCharges + serviceCharges;
+    // Calculate base amount for regulatory charges
+    const baseAmount = kwhCharges + kvaCharges + serviceCharges;
 
-      // Calculate regulatory charges
-      const vatAmount = this.calculatePercentageCharge(baseAmount, rates.vatRate);
-      const reaAmount = this.calculatePercentageCharge(baseAmount, rates.reaRate);
-      const ewuraAmount = this.calculatePercentageCharge(baseAmount, rates.ewuraRate);
+    // Calculate regulatory charges
+    const vatAmount = this.calculatePercentageCharge(baseAmount, rates.vatRate);
+    const reaAmount = this.calculatePercentageCharge(baseAmount, rates.reaRate);
+    const ewuraAmount = this.calculatePercentageCharge(baseAmount, rates.ewuraRate);
 
-      // Calculate total
-      const totalCalculated = baseAmount + vatAmount + reaAmount + ewuraAmount;
+    // Calculate total
+    const totalCalculated = baseAmount + vatAmount + reaAmount + ewuraAmount;
 
-      const calculatedCharges = {
-        kwhCharges,
-        kvaCharges,
-        serviceCharges,
-        vatAmount,
-        reaAmount,
-        ewuraAmount,
-        totalCalculated,
-      };
+    const calculatedCharges = {
+      kwhCharges,
+      kvaCharges,
+      serviceCharges,
+      vatAmount,
+      reaAmount,
+      ewuraAmount,
+      totalCalculated,
+    };
 
-      const result = {
-        calculatedCharges,
-        ratesUsed: Object.values(rates).filter((rate) => rate && rate.id),
-      };
-
-      return result;
-    } catch (error) {
-      throw error;
-    }
+    return {
+      calculatedCharges,
+      ratesUsed: Object.values(rates).filter((rate) => rate && rate.id),
+    };
   }
 
   /**
@@ -576,9 +572,7 @@ export const BillingCalculationService = USE_REAL_API && !USE_MOCK_DATA
   ? null // Will be loaded dynamically from realApi.js
   : MockBillingCalculationService;
 
-// Initialize mock services if using mock mode
 if (!USE_REAL_API || USE_MOCK_DATA) {
-  console.log('🗄️ Initializing Mock Services');
   MockRateMasterService.initialize();
 }
 

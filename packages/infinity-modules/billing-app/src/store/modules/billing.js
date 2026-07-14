@@ -4,6 +4,7 @@ import {
   RealShopWorxService,
   RealBillingCalculationService,
 } from '../../services/realApi';
+import { TIME_OF_USE_LEGACY_CODES } from '../../utils/chargeMaster';
 
 const initialState = {
   billingRecords: [],
@@ -58,10 +59,8 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('📊 Fetching billing records from API...');
       // Use RealBillingRecordsService for consistency
       const records = await RealBillingRecordsService.getAllRecords();
-      console.log('✅ Billing records fetched:', records?.length || 0, 'records');
 
       // Ensure we always have an array
       const recordsArray = Array.isArray(records) ? records : [];
@@ -83,11 +82,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('📊 Fetching consumption data from API...');
       // Use RealShopWorxService for consistency
       const data = await RealShopWorxService.getConsumptionData(startDate, endDate);
       commit('SET_CONSUMPTION_DATA', data);
-      console.log('✅ Consumption data fetched successfully');
       return data;
     } catch (error) {
       console.error('❌ Error fetching consumption data:', error);
@@ -121,7 +118,9 @@ const actions = {
         variance: 0,
         ratesUsed: billResult.ratesUsed || [],
         calculationMode: billResult.calculationMode,
-        unitCostForBilling: billResult.calculatedCharges?.THAILAND_BILLING_UNIT_COST || 0,
+        unitCostForBilling: (
+          billResult.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST] || 0
+        ),
         createdBy: 'operator', // This should come from user context
         createdAt: new Date(),
       };
@@ -140,11 +139,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('💾 Saving billing record via API...');
       // Use RealBillingRecordsService for consistency
       const newRecord = await RealBillingRecordsService.createRecord(recordData);
       commit('ADD_BILLING_RECORD', newRecord);
-      console.log('✅ Billing record saved successfully');
       return newRecord;
     } catch (error) {
       console.error('❌ Error saving billing record:', error);
@@ -159,11 +156,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('🗑️ Soft deleting billing record:', recordId);
       // Use RealBillingRecordsService for soft delete operations (sets is_active: false)
       await RealBillingRecordsService.deleteRecord(recordId);
       commit('REMOVE_BILLING_RECORD', recordId);
-      console.log('✅ Billing record soft deleted successfully');
       return true;
     } catch (error) {
       console.error('❌ Error soft deleting billing record:', error);

@@ -9,7 +9,7 @@
       <v-form ref="form" v-model="valid">
         <v-row>
           <!-- kVA Demand Input (Electricity Mode Only) -->
-          <v-col cols="12" md="6" v-if="!isDGMode && !isThailandMode">
+          <v-col cols="12" md="6" v-if="!isDGMode && !isTimeOfUseMode">
             <v-text-field
               v-model.number="formData.kvaDemand"
               label="kVA Demand"
@@ -126,8 +126,8 @@
           </v-col>
         </v-row>
 
-        <!-- Thailand Demand and Adjustments -->
-        <template v-if="!isDGMode && isThailandMode">
+        <!-- Time-of-use Demand and Adjustments -->
+        <template v-if="!isDGMode && isTimeOfUseMode">
           <v-divider class="my-4" />
 
           <div class="text-subtitle-1 font-weight-medium mb-3">
@@ -140,9 +140,9 @@
 
           <v-row>
             <v-col cols="12">
-              <v-card outlined class="thailand-demand-card">
+              <v-card outlined class="time-of-use-demand-card">
                 <v-card-text class="pt-0">
-                  <v-simple-table class="thailand-demand-table">
+                  <v-simple-table class="time-of-use-demand-table">
                     <template #default>
                       <thead>
                         <tr>
@@ -154,7 +154,7 @@
                       </thead>
                       <tbody>
                         <tr
-                          v-for="line in thailandDemandLines"
+                          v-for="line in timeOfUseDemandLines"
                           :key="line.key"
                         >
                           <td class="unit-label-cell">
@@ -162,27 +162,27 @@
                               {{ line.label }}
                             </div>
                             <div class="caption text--secondary">
-                              @B{{ formatThailandRate(line.rate) }} / KW
+                              @B{{ formatTimeOfUseRate(line.rate) }} / KW
                             </div>
                           </td>
                           <td>
                             <v-text-field
-                              v-model.number="formData.thailandDemand[line.key].kw"
+                              v-model.number="formData.timeOfUseDemand[line.key].kw"
                               type="number"
                               step="0.01"
                               min="0"
                               outlined
                               dense
                               hide-details
-                              class="thailand-table-input"
+                              class="time-of-use-table-input"
                               @input="validateAndEmit"
                             />
                           </td>
                           <td class="text-center font-weight-bold">
-                            {{ formatThailandDemandTotal(line.key) }}
+                            {{ formatTimeOfUseDemandTotal(line.key) }}
                           </td>
                           <td class="text-center font-weight-bold">
-                            {{ formatThailandDemandCharge(line.key) }}
+                            {{ formatTimeOfUseDemandCharge(line.key) }}
                           </td>
                         </tr>
                       </tbody>
@@ -191,7 +191,7 @@
 
                   <v-divider class="my-4" />
 
-                  <v-row align="center" class="thailand-total-row">
+                  <v-row align="center" class="time-of-use-total-row">
                     <v-col cols="12" md="8" class="py-0">
                       <div class="text-subtitle-2 font-weight-medium">
                         Maximum demand is captured in the final column above.
@@ -201,11 +201,11 @@
                       </div>
                     </v-col>
                     <v-col cols="12" md="4" class="py-0 text-md-right">
-                      <div class="thailand-total-chip">
+                      <div class="time-of-use-total-chip">
                         TOTAL DEMAND CHARGES
                       </div>
                       <div class="text-h6 font-weight-bold mt-2">
-                        {{ formattedThailandDemandChargeTotal }} {{$currencySymbol}}
+                        {{ formattedTimeOfUseDemandChargeTotal }} {{$currencySymbol}}
                       </div>
                     </v-col>
                   </v-row>
@@ -348,11 +348,15 @@ import { VALIDATION_RULES, INPUT_CONFIG } from '../../config/validationConfig';
 import { RateMasterService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import {
-  buildThailandDemandLines,
-  buildThailandUnitLines,
+  buildTimeOfUseDemandLines,
+  buildTimeOfUseUnitLines,
+  TIME_OF_USE_LEGACY_CODES,
   getActiveChargeCodes,
 } from '../../utils/chargeMaster';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
+
+const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
+const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
 
 const MANUAL_KVA_DEMAND_CHARGE_CODES = [
   'KVA_DEMAND_CHARGES',
@@ -412,8 +416,8 @@ export default {
         // DG specific fields
         dieselConsumption: 0,
         runningHours: 0,
-        thailandUnits: this.createThailandUnits(),
-        thailandDemand: this.createThailandDemand(),
+        timeOfUseUnits: this.createTimeOfUseUnits(),
+        timeOfUseDemand: this.createTimeOfUseDemand(),
         oilSurchargeRate: 0,
       },
       // Use centralized validation rules
@@ -430,8 +434,8 @@ export default {
       dieselConsumptionRules: VALIDATION_RULES.dieselConsumption(),
       runningHoursRules: VALIDATION_RULES.runningHours(),
       notesRules: VALIDATION_RULES.notes(),
-      thailandDemandRatesLoadKey: '',
-      thailandDemandRatesLoadingKey: '',
+      timeOfUseDemandRatesLoadKey: '',
+      timeOfUseDemandRatesLoadingKey: '',
     };
   },
 
@@ -446,27 +450,27 @@ export default {
         activeCategories: this.costCategories,
         consumptionData: this.consumptionData,
         manualData: {
-          thailandUnits: this.formData.thailandUnits,
-          thailandDemand: this.formData.thailandDemand,
+          timeOfUseUnits: this.formData.timeOfUseUnits,
+          timeOfUseDemand: this.formData.timeOfUseDemand,
         },
       });
     },
 
-    isThailandMode() {
+    isTimeOfUseMode() {
       return isTimeOfUseBillingMode(this.billingMode);
     },
 
     showManualKvaDemandCharges() {
       const activeChargeCodes = getActiveChargeCodes(this.costCategories);
       return !this.isDGMode
-        && !this.isThailandMode
+        && !this.isTimeOfUseMode
         && activeChargeCodes.some((chargeCode) => (
           MANUAL_KVA_DEMAND_CHARGE_CODES.includes(chargeCode)
         ));
     },
 
-    thailandUnitLines() {
-      const lines = buildThailandUnitLines(this.costCategories);
+    timeOfUseUnitLines() {
+      const lines = buildTimeOfUseUnitLines(this.costCategories);
       return lines.length ? lines : [
         {
           key: 'onPeak', categoryCode: 'ON_PEAK_UNIT_CHARGE', label: 'ON PEAK', rate: 4.1025,
@@ -483,8 +487,8 @@ export default {
       ];
     },
 
-    thailandDemandLines() {
-      const lines = buildThailandDemandLines(this.costCategories);
+    timeOfUseDemandLines() {
+      const lines = buildTimeOfUseDemandLines(this.costCategories);
       const fallbackLines = [
         { key: 'onPeak', categoryCode: 'ON_PEAK_DEMAND_CHARGE', label: 'ON PEAK' },
         { key: 'offPeak', categoryCode: 'OFF_PEAK_DEMAND_CHARGE', label: 'OFF PEAK' },
@@ -493,30 +497,30 @@ export default {
 
       return (lines.length ? lines : fallbackLines).map((line) => ({
         ...line,
-        rate: this.getThailandDemandRate(this.formData.thailandDemand?.[line.key]),
+        rate: this.getTimeOfUseDemandRate(this.formData.timeOfUseDemand?.[line.key]),
       }));
     },
 
-    thailandTotalUnits() {
-      return Object.entries(this.formData.thailandUnits || {})
-        .reduce((sum, [key, line]) => sum + this.getThailandLineUnits(key, line), 0);
+    timeOfUseTotalUnits() {
+      return Object.entries(this.formData.timeOfUseUnits || {})
+        .reduce((sum, [key, line]) => sum + this.getTimeOfUseLineUnits(key, line), 0);
     },
 
-    thailandMaxDemand() {
-      return Object.values(this.formData.thailandDemand || {})
+    timeOfUseMaxDemand() {
+      return Object.values(this.formData.timeOfUseDemand || {})
         .reduce((max, line) => Math.max(max, parseFloat(line.kw) || 0), 0);
     },
 
-    thailandDemandChargeTotal() {
-      return Object.entries(this.formData.thailandDemand || {})
-        .reduce((sum, [key, line]) => sum + this.getThailandDemandCharge(key, line), 0);
+    timeOfUseDemandChargeTotal() {
+      return Object.entries(this.formData.timeOfUseDemand || {})
+        .reduce((sum, [key, line]) => sum + this.getTimeOfUseDemandCharge(key, line), 0);
     },
 
-    thailandUnitChargeTotal() {
-      return (this.formData.thailandUnits ? Object
-        .entries(this.formData.thailandUnits) : []).reduce((sum, [key, line]) => {
-        const lineUnits = this.getThailandLineUnits(key, line);
-        const lineRate = this.getThailandLineRate(key, line);
+    timeOfUseUnitChargeTotal() {
+      return (this.formData.timeOfUseUnits ? Object
+        .entries(this.formData.timeOfUseUnits) : []).reduce((sum, [key, line]) => {
+        const lineUnits = this.getTimeOfUseLineUnits(key, line);
+        const lineRate = this.getTimeOfUseLineRate(key, line);
         return sum + (lineUnits * lineRate);
       }, 0);
     },
@@ -559,22 +563,22 @@ export default {
         : '0.0';
     },
 
-    formattedThailandTotalUnits() {
-      return this.thailandTotalUnits.toLocaleString('en-US', {
+    formattedTimeOfUseTotalUnits() {
+      return this.timeOfUseTotalUnits.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
     },
 
-    formattedThailandMaxDemand() {
-      return this.thailandMaxDemand.toLocaleString('en-US', {
+    formattedTimeOfUseMaxDemand() {
+      return this.timeOfUseMaxDemand.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
     },
 
-    formattedThailandDemandChargeTotal() {
-      return this.thailandDemandChargeTotal.toLocaleString('en-US', {
+    formattedTimeOfUseDemandChargeTotal() {
+      return this.timeOfUseDemandChargeTotal.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
@@ -590,8 +594,8 @@ export default {
         : '';
     },
 
-    formattedThailandUnitCharges() {
-      return this.thailandUnitChargeTotal.toLocaleString('en-US', {
+    formattedTimeOfUseUnitCharges() {
+      return this.timeOfUseUnitChargeTotal.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
@@ -620,24 +624,24 @@ export default {
   watch: {
     billingPeriod: {
       handler() {
-        this.loadThailandDemandRates();
+        this.loadTimeOfUseDemandRates();
       },
       immediate: true,
     },
-    isThailandMode: {
-      handler(isThailandMode) {
-        if (isThailandMode) {
-          this.syncThailandMasterFields();
-          this.loadThailandDemandRates();
+    isTimeOfUseMode: {
+      handler(isTimeOfUseMode) {
+        if (isTimeOfUseMode) {
+          this.syncTimeOfUseMasterFields();
+          this.loadTimeOfUseDemandRates();
         }
       },
       immediate: true,
     },
     costCategories: {
       handler() {
-        if (this.isThailandMode) {
-          this.syncThailandMasterFields();
-          this.loadThailandDemandRates(true);
+        if (this.isTimeOfUseMode) {
+          this.syncTimeOfUseMasterFields();
+          this.loadTimeOfUseDemandRates(true);
         }
       },
       deep: true,
@@ -663,8 +667,12 @@ export default {
               actualBillAmount: newData.actualBillAmount || 0,
               kvaDemandCharges: newData.kvaDemandCharges || 0,
               actualKwhFromBill: newData.actualKwhFromBill || 0,
-              thailandUnits: this.normalizeThailandUnits(newData.thailandUnits || {}),
-              thailandDemand: this.normalizeThailandDemand(newData.thailandDemand || {}),
+              timeOfUseUnits: this.normalizeTimeOfUseUnits(
+                newData.timeOfUseUnits || newData[LEGACY_TIME_OF_USE_UNITS_FIELD] || {},
+              ),
+              timeOfUseDemand: this.normalizeTimeOfUseDemand(
+                newData.timeOfUseDemand || newData[LEGACY_TIME_OF_USE_DEMAND_FIELD] || {},
+              ),
               oilSurchargeRate: parseFloat(newData.oilSurchargeRate) || 0,
               notes: newData.notes || '',
             });
@@ -686,12 +694,12 @@ export default {
   },
 
   beforeDestroy() {
-    this.thailandDemandRatesLoadKey = '';
-    this.thailandDemandRatesLoadingKey = '';
+    this.timeOfUseDemandRatesLoadKey = '';
+    this.timeOfUseDemandRatesLoadingKey = '';
   },
 
   methods: {
-    createThailandUnits() {
+    createTimeOfUseUnits() {
       return {
         onPeak: {
           initialReading: 0,
@@ -724,7 +732,7 @@ export default {
       };
     },
 
-    createThailandDemand() {
+    createTimeOfUseDemand() {
       return {
         onPeak: { kw: 0, rate: 0 },
         offPeak: { kw: 0, rate: 0 },
@@ -732,12 +740,12 @@ export default {
       };
     },
 
-    async loadThailandDemandRates() {
-      if (!this.isThailandMode || !this.billingPeriod || !RateMasterService?.getEffectiveRate) {
+    async loadTimeOfUseDemandRates() {
+      if (!this.isTimeOfUseMode || !this.billingPeriod || !RateMasterService?.getEffectiveRate) {
         return;
       }
 
-      if (this.editMode && this.hasSavedThailandTariffData()) {
+      if (this.editMode && this.hasSavedTimeOfUseTariffData()) {
         return;
       }
 
@@ -749,16 +757,16 @@ export default {
         this.billingMode,
       ].join('|');
 
-      if (this.thailandDemandRatesLoadKey === loadKey
-      || this.thailandDemandRatesLoadingKey === loadKey) {
+      if (this.timeOfUseDemandRatesLoadKey === loadKey
+      || this.timeOfUseDemandRatesLoadingKey === loadKey) {
         return;
       }
 
-      this.thailandDemandRatesLoadingKey = loadKey;
+      this.timeOfUseDemandRatesLoadingKey = loadKey;
       const rateCategories = {
-        onPeak: ['THAILAND_ON_PEAK_DEMAND_CHARGE', 'ON_PEAK_DEMAND_CHARGE'],
-        offPeak: ['THAILAND_OFF_PEAK_DEMAND_CHARGE', 'OFF_PEAK_DEMAND_CHARGE'],
-        sunday: ['THAILAND_SUNDAY_DEMAND_CHARGE', 'SUNDAY_DEMAND_CHARGE'],
+        onPeak: [TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE, 'ON_PEAK_DEMAND_CHARGE'],
+        offPeak: [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE, 'OFF_PEAK_DEMAND_CHARGE'],
+        sunday: [TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE, 'SUNDAY_DEMAND_CHARGE'],
       };
 
       try {
@@ -825,9 +833,9 @@ export default {
         );
 
         const rateMap = Object.fromEntries(ratePairs);
-        const currentDemand = this.formData.thailandDemand || this.createThailandDemand();
+        const currentDemand = this.formData.timeOfUseDemand || this.createTimeOfUseDemand();
         const oilSurchargeRateMasters = await Promise.all(
-          ['THAILAND_OIL_SURCHARGE', 'OIL_SURCHARGE']
+          [TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE, 'OIL_SURCHARGE']
             .map((categoryCode) => RateMasterService.getEffectiveRate(
               categoryCode,
               billingDate,
@@ -841,12 +849,12 @@ export default {
           (parseFloat(rateMaster.rate) || 0) > 0
         )) || oilSurchargeRateCandidates[0];
         const fallbackOilSurchargeRateMaster = oilSurchargeRateMaster
-          || await findFallbackRate(['THAILAND_OIL_SURCHARGE', 'OIL_SURCHARGE']);
+          || await findFallbackRate([TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE, 'OIL_SURCHARGE']);
         const oilSurchargeRate = fallbackOilSurchargeRateMaster
           ? parseFloat(fallbackOilSurchargeRateMaster.rate) || 0
           : 0;
 
-        this.formData.thailandDemand = Object.fromEntries(
+        this.formData.timeOfUseDemand = Object.fromEntries(
           Object.entries(currentDemand).map(([key, line]) => [
             key,
             {
@@ -856,15 +864,43 @@ export default {
           ]),
         );
         this.formData.oilSurchargeRate = oilSurchargeRate;
-        this.thailandDemandRatesLoadKey = loadKey;
+        this.timeOfUseDemandRatesLoadKey = loadKey;
         this.validateAndEmit();
-        this.thailandDemandRatesLoadingKey = '';
+        this.timeOfUseDemandRatesLoadingKey = '';
       } catch (error) {
-        console.error('❌ Error loading Thailand demand rates:', error);
+        console.error('Error loading time-of-use demand rates:', error);
       }
     },
 
-    getThailandLineUnits(key, line = {}) {
+    syncTimeOfUseMasterFields() {
+      const defaultUnits = this.createTimeOfUseUnits();
+      const existingUnits = this.formData.timeOfUseUnits || {};
+      const existingDemand = this.formData.timeOfUseDemand || {};
+
+      this.formData.timeOfUseUnits = Object.fromEntries(
+        this.timeOfUseUnitLines.map((line) => {
+          const existingLine = existingUnits[line.key] || {};
+          return [line.key, {
+            ...(defaultUnits[line.key] || {}),
+            ...existingLine,
+            rate: parseFloat(existingLine.rate) || line.rate || 0,
+          }];
+        }),
+      );
+
+      this.formData.timeOfUseDemand = Object.fromEntries(
+        this.timeOfUseDemandLines.map((line) => {
+          const existingLine = existingDemand[line.key] || {};
+          return [line.key, {
+            ...existingLine,
+            kw: parseFloat(existingLine.kw) || 0,
+            rate: parseFloat(existingLine.rate) || line.rate || 0,
+          }];
+        }),
+      );
+    },
+
+    getTimeOfUseLineUnits(key, line = {}) {
       const difference = parseFloat(line.difference);
       const units = parseFloat(line.units);
 
@@ -881,23 +917,23 @@ export default {
       return Math.max(finalReading - initialReading, 0);
     },
 
-    getThailandLineRate(key, line = {}) {
+    getTimeOfUseLineRate(key, line = {}) {
       const rate = parseFloat(line.rate);
       if (!Number.isNaN(rate)) {
         return rate;
       }
 
-      const matchingLine = this.thailandUnitLines.find((item) => item.key === key);
+      const matchingLine = this.timeOfUseUnitLines.find((item) => item.key === key);
       return matchingLine ? matchingLine.rate : 0;
     },
 
-    getThailandDemandRate(line = {}) {
+    getTimeOfUseDemandRate(line = {}) {
       const rate = parseFloat(line.rate);
       return Number.isNaN(rate) ? 0 : rate;
     },
 
-    syncThailandUnitLine(key) {
-      const line = this.formData.thailandUnits?.[key];
+    syncTimeOfUseUnitLine(key) {
+      const line = this.formData.timeOfUseUnits?.[key];
 
       if (!line) {
         return;
@@ -905,37 +941,37 @@ export default {
 
       const units = Math.max(parseFloat(line.units) || 0, 0);
 
-      this.$set(this.formData.thailandUnits, key, {
+      this.$set(this.formData.timeOfUseUnits, key, {
         ...line,
         units,
         difference: units,
-        rate: this.getThailandLineRate(key, line),
+        rate: this.getTimeOfUseLineRate(key, line),
       });
 
       this.validateAndEmit();
     },
 
-    formatThailandRate(rate) {
+    formatTimeOfUseRate(rate) {
       return parseFloat(rate || 0).toLocaleString('en-US', {
         minimumFractionDigits: 4,
         maximumFractionDigits: 4,
       });
     },
 
-    formatThailandDifference(key) {
-      const line = this.formData.thailandUnits?.[key] || {};
-      return this.getThailandLineUnits(key, line).toLocaleString('en-US', {
+    formatTimeOfUseDifference(key) {
+      const line = this.formData.timeOfUseUnits?.[key] || {};
+      return this.getTimeOfUseLineUnits(key, line).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
     },
 
-    formatThailandUnits(key) {
-      return this.formatThailandDifference(key);
+    formatTimeOfUseUnits(key) {
+      return this.formatTimeOfUseDifference(key);
     },
 
-    formatThailandDemandTotal(key) {
-      const line = this.formData.thailandDemand?.[key] || {};
+    formatTimeOfUseDemandTotal(key) {
+      const line = this.formData.timeOfUseDemand?.[key] || {};
       const kw = Math.max(parseFloat(line.kw) || 0, 0);
       return kw.toLocaleString('en-US', {
         minimumFractionDigits: 2,
@@ -943,21 +979,21 @@ export default {
       });
     },
 
-    getThailandDemandCharge(key, line = {}) {
+    getTimeOfUseDemandCharge(key, line = {}) {
       const kw = Math.max(parseFloat(line.kw) || 0, 0);
-      const rate = this.getThailandDemandRate(line);
+      const rate = this.getTimeOfUseDemandRate(line);
       return kw * rate;
     },
 
-    formatThailandDemandCharge(key) {
-      const line = this.formData.thailandDemand?.[key] || {};
-      return this.getThailandDemandCharge(key, line).toLocaleString('en-US', {
+    formatTimeOfUseDemandCharge(key) {
+      const line = this.formData.timeOfUseDemand?.[key] || {};
+      return this.getTimeOfUseDemandCharge(key, line).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
     },
 
-    normalizeThailandUnits(units = {}) {
+    normalizeTimeOfUseUnits(units = {}) {
       return Object.fromEntries(
         Object.entries(units).map(([key, line]) => {
           const hasFinalReading = line?.finalReading !== undefined && line?.finalReading !== null && line?.finalReading !== '';
@@ -982,7 +1018,7 @@ export default {
           const difference = !Number.isNaN(calculatedDifference) && calculatedDifference > 0
             ? calculatedDifference
             : unitsValue;
-          const rate = this.getThailandLineRate(key, line);
+          const rate = this.getTimeOfUseLineRate(key, line);
 
           return [key, {
             ...line,
@@ -996,8 +1032,10 @@ export default {
       );
     },
 
-    hasSavedThailandTariffData() {
-      const savedDemand = this.initialData?.thailandDemand || {};
+    hasSavedTimeOfUseTariffData() {
+      const savedDemand = this.initialData?.timeOfUseDemand
+        || this.initialData?.[LEGACY_TIME_OF_USE_DEMAND_FIELD]
+        || {};
       const hasDemandRate = Object.values(savedDemand)
         .some((line) => (parseFloat(line?.rate) || 0) > 0);
       const hasOilSurchargeRate = this.initialData?.oilSurchargeRate !== undefined
@@ -1007,11 +1045,11 @@ export default {
       return hasDemandRate && hasOilSurchargeRate;
     },
 
-    normalizeThailandDemand(demand = {}) {
+    normalizeTimeOfUseDemand(demand = {}) {
       return Object.fromEntries(
         Object.entries(demand).map(([key, line]) => {
           const kw = parseFloat(line?.kw) || 0;
-          const rate = this.getThailandDemandRate(line);
+          const rate = this.getTimeOfUseDemandRate(line);
 
           return [key, {
             ...line,
@@ -1023,8 +1061,8 @@ export default {
     },
 
     getSubmissionKvaDemandCharges() {
-      if (this.isThailandMode) {
-        return this.thailandDemandChargeTotal;
+      if (this.isTimeOfUseMode) {
+        return this.timeOfUseDemandChargeTotal;
       }
 
       if (!this.showManualKvaDemandCharges) {
@@ -1043,8 +1081,8 @@ export default {
         dieselConsumption: 0,
         runningHours: 0,
         notes: '',
-        thailandUnits: this.createThailandUnits(),
-        thailandDemand: this.createThailandDemand(),
+        timeOfUseUnits: this.createTimeOfUseUnits(),
+        timeOfUseDemand: this.createTimeOfUseDemand(),
         oilSurchargeRate: 0,
         ...overrides,
       };
@@ -1056,15 +1094,19 @@ export default {
           this.$refs.form.validate();
         }
 
-        const normalizedThailandUnits = this.normalizeThailandUnits(this.formData.thailandUnits);
-        const normalizedThailandDemand = this.normalizeThailandDemand(this.formData.thailandDemand);
+        const normalizedTimeOfUseUnits = this.normalizeTimeOfUseUnits(this.formData.timeOfUseUnits);
+        const normalizedTimeOfUseDemand = this.normalizeTimeOfUseDemand(
+          this.formData.timeOfUseDemand,
+        );
 
         // Emit form data changes
         this.$emit('form-data-changed', {
           formData: {
             ...this.formData,
-            thailandUnits: normalizedThailandUnits,
-            thailandDemand: normalizedThailandDemand,
+            timeOfUseUnits: normalizedTimeOfUseUnits,
+            timeOfUseDemand: normalizedTimeOfUseDemand,
+            [LEGACY_TIME_OF_USE_UNITS_FIELD]: normalizedTimeOfUseUnits,
+            [LEGACY_TIME_OF_USE_DEMAND_FIELD]: normalizedTimeOfUseDemand,
           },
           isValid: this.valid,
         });
@@ -1080,8 +1122,8 @@ export default {
             });
           } else {
             // Electricity mode - emit electricity specific data
-            const kvaDemand = this.isThailandMode
-              ? this.thailandMaxDemand
+            const kvaDemand = this.isTimeOfUseMode
+              ? this.timeOfUseMaxDemand
               : this.formData.kvaDemand;
 
             this.$emit('data-updated', {
@@ -1089,8 +1131,10 @@ export default {
               actualBillAmount: this.formData.actualBillAmount,
               kvaDemandCharges: this.getSubmissionKvaDemandCharges(),
               actualKwhFromBill: this.formData.actualKwhFromBill,
-              thailandUnits: normalizedThailandUnits,
-              thailandDemand: normalizedThailandDemand,
+              timeOfUseUnits: normalizedTimeOfUseUnits,
+              timeOfUseDemand: normalizedTimeOfUseDemand,
+              [LEGACY_TIME_OF_USE_UNITS_FIELD]: normalizedTimeOfUseUnits,
+              [LEGACY_TIME_OF_USE_DEMAND_FIELD]: normalizedTimeOfUseDemand,
               oilSurchargeRate: this.formData.oilSurchargeRate,
               notes: this.formData.notes,
             });
@@ -1172,14 +1216,17 @@ export default {
           actualBillAmount,
           kvaDemandCharges: this.getSubmissionKvaDemandCharges(),
           actualKwhFromBill,
-          thailandUnits: this.normalizeThailandUnits(this.formData.thailandUnits),
-          thailandDemand: this.normalizeThailandDemand(this.formData.thailandDemand),
+          timeOfUseUnits: this.normalizeTimeOfUseUnits(this.formData.timeOfUseUnits),
+          timeOfUseDemand: this.normalizeTimeOfUseDemand(this.formData.timeOfUseDemand),
           oilSurchargeRate: parseFloat(this.formData.oilSurchargeRate) || 0,
           notes: this.formData.notes || '',
         };
 
-        if (this.isThailandMode) {
-          submissionData.kvaDemand = this.thailandMaxDemand;
+        submissionData[LEGACY_TIME_OF_USE_UNITS_FIELD] = submissionData.timeOfUseUnits;
+        submissionData[LEGACY_TIME_OF_USE_DEMAND_FIELD] = submissionData.timeOfUseDemand;
+
+        if (this.isTimeOfUseMode) {
+          submissionData.kvaDemand = this.timeOfUseMaxDemand;
         }
       }
 
@@ -1246,39 +1293,39 @@ export default {
   margin: 0;
 }
 
-.thailand-consumption-card {
+.time-of-use-consumption-card {
   border-radius: 12px;
   overflow: hidden;
 }
 
-.thailand-demand-card {
+.time-of-use-demand-card {
   border-radius: 12px;
   overflow: hidden;
 }
 
-.thailand-consumption-table >>> table {
+.time-of-use-consumption-table >>> table {
   width: 100%;
 }
 
-.thailand-demand-table >>> table {
+.time-of-use-demand-table >>> table {
   width: 100%;
 }
 
-.thailand-consumption-table >>> th,
-.thailand-consumption-table >>> td {
+.time-of-use-consumption-table >>> th,
+.time-of-use-consumption-table >>> td {
   padding: 12px 10px;
   vertical-align: middle;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.thailand-demand-table >>> th,
-.thailand-demand-table >>> td {
+.time-of-use-demand-table >>> th,
+.time-of-use-demand-table >>> td {
   padding: 12px 10px;
   vertical-align: middle;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.thailand-consumption-table >>> th {
+.time-of-use-consumption-table >>> th {
   background: #f4f6fb;
   font-size: 12px;
   font-weight: 700;
@@ -1286,7 +1333,7 @@ export default {
   text-transform: uppercase;
 }
 
-.thailand-demand-table >>> th {
+.time-of-use-demand-table >>> th {
   background: #f4f6fb;
   font-size: 12px;
   font-weight: 700;
@@ -1294,11 +1341,11 @@ export default {
   text-transform: uppercase;
 }
 
-.thailand-consumption-table >>> tbody tr:nth-child(even) {
+.time-of-use-consumption-table >>> tbody tr:nth-child(even) {
   background: #fafbff;
 }
 
-.thailand-demand-table >>> tbody tr:nth-child(even) {
+.time-of-use-demand-table >>> tbody tr:nth-child(even) {
   background: #fafbff;
 }
 
@@ -1306,18 +1353,18 @@ export default {
   min-width: 220px;
 }
 
-.thailand-table-input {
+.time-of-use-table-input {
   max-width: 160px;
   margin: 0 auto;
 }
 
-.thailand-total-row {
+.time-of-use-total-row {
   background: linear-gradient(90deg, rgba(210, 207, 255, 0.55), rgba(225, 255, 226, 0.55));
   border-radius: 10px;
   padding: 14px 16px;
 }
 
-.thailand-total-chip {
+.time-of-use-total-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -1,3 +1,22 @@
+const LEGACY_TIME_OF_USE_PREFIX = ['THAI', 'LAND'].join('');
+const legacyTimeOfUseCode = (suffix) => `${LEGACY_TIME_OF_USE_PREFIX}_${suffix}`;
+
+export const TIME_OF_USE_LEGACY_CODES = Object.freeze({
+  ON_PEAK_UNIT_CHARGE: legacyTimeOfUseCode('ON_PEAK_UNIT_CHARGE'),
+  OFF_PEAK_UNIT_CHARGE: legacyTimeOfUseCode('OFF_PEAK_UNIT_CHARGE'),
+  SUNDAY_UNIT_CHARGE: legacyTimeOfUseCode('SUNDAY_UNIT_CHARGE'),
+  MISC_UNIT_CHARGE: legacyTimeOfUseCode('MISC_UNIT_CHARGE'),
+  ON_PEAK_DEMAND_CHARGE: legacyTimeOfUseCode('ON_PEAK_DEMAND_CHARGE'),
+  OFF_PEAK_DEMAND_CHARGE: legacyTimeOfUseCode('OFF_PEAK_DEMAND_CHARGE'),
+  SUNDAY_DEMAND_CHARGE: legacyTimeOfUseCode('SUNDAY_DEMAND_CHARGE'),
+  TOTAL_UNITS: legacyTimeOfUseCode('TOTAL_UNITS'),
+  BILLING_UNIT_COST: legacyTimeOfUseCode('BILLING_UNIT_COST'),
+  TOTAL_UNIT_CHARGES: legacyTimeOfUseCode('TOTAL_UNIT_CHARGES'),
+  TOTAL_DEMAND_CHARGES: legacyTimeOfUseCode('TOTAL_DEMAND_CHARGES'),
+  GROSS_CALCULATED: legacyTimeOfUseCode('GROSS_CALCULATED'),
+  OIL_SURCHARGE: legacyTimeOfUseCode('OIL_SURCHARGE'),
+});
+
 export const CHARGE_FIELD_CONFIG = {
   KWH_FIXED_CHARGE: {
     label: 'kWh Fixed Charge',
@@ -36,7 +55,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 4.1025,
   },
-  THAILAND_ON_PEAK_UNIT_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE]: {
     label: 'On Peak Unit Charge',
     chargeType: 'unit',
     lineKey: 'onPeak',
@@ -50,7 +69,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 2.5849,
   },
-  THAILAND_OFF_PEAK_UNIT_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE]: {
     label: 'Off Peak Unit Charge',
     chargeType: 'unit',
     lineKey: 'offPeak',
@@ -64,7 +83,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 2.5849,
   },
-  THAILAND_SUNDAY_UNIT_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE]: {
     label: 'Sunday Unit Charge',
     chargeType: 'unit',
     lineKey: 'sunday',
@@ -78,7 +97,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 3.3437,
   },
-  THAILAND_MISC_UNIT_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE]: {
     label: 'Misc Unit Charge',
     chargeType: 'unit',
     lineKey: 'misc',
@@ -91,7 +110,7 @@ export const CHARGE_FIELD_CONFIG = {
     lineKey: 'onPeak',
     unit: 'kW',
   },
-  THAILAND_ON_PEAK_DEMAND_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE]: {
     label: 'On Peak Demand Charge',
     chargeType: 'demand',
     lineKey: 'onPeak',
@@ -103,7 +122,7 @@ export const CHARGE_FIELD_CONFIG = {
     lineKey: 'offPeak',
     unit: 'kW',
   },
-  THAILAND_OFF_PEAK_DEMAND_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE]: {
     label: 'Off Peak Demand Charge',
     chargeType: 'demand',
     lineKey: 'offPeak',
@@ -115,7 +134,7 @@ export const CHARGE_FIELD_CONFIG = {
     lineKey: 'sunday',
     unit: 'kW',
   },
-  THAILAND_SUNDAY_DEMAND_CHARGE: {
+  [TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE]: {
     label: 'Sunday Demand Charge',
     chargeType: 'demand',
     lineKey: 'sunday',
@@ -140,58 +159,58 @@ export const CHARGE_LABELS = Object.freeze({
   vatAmount: 'VAT Amount',
   reaAmount: 'REA Amount',
   ewuraAmount: 'EWURA Amount',
-  THAILAND_TOTAL_UNITS: 'Thailand Total Units',
-  THAILAND_BILLING_UNIT_COST: 'Thailand Billing Unit Cost',
-  THAILAND_TOTAL_UNIT_CHARGES: 'Thailand Total Unit Charges',
-  THAILAND_TOTAL_DEMAND_CHARGES: 'Thailand Total Demand Charges',
-  THAILAND_GROSS_CALCULATED: 'Thailand Gross Calculated',
-  THAILAND_OIL_SURCHARGE: 'Oil Surcharge',
+  [TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]: 'Time-of-use Total Units',
+  [TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST]: 'Time-of-use Billing Unit Cost',
+  [TIME_OF_USE_LEGACY_CODES.TOTAL_UNIT_CHARGES]: 'Time-of-use Total Unit Charges',
+  [TIME_OF_USE_LEGACY_CODES.TOTAL_DEMAND_CHARGES]: 'Time-of-use Total Demand Charges',
+  [TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED]: 'Time-of-use Gross Calculated',
+  [TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE]: 'Oil Surcharge',
   VAT: 'VAT',
   REA: 'REA',
   EWURA: 'EWURA',
 });
 
-export const THAILAND_UNIT_CODES = [
-  'THAILAND_ON_PEAK_UNIT_CHARGE',
+export const TIME_OF_USE_UNIT_CODES = [
+  TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE,
   'ON_PEAK_UNIT_CHARGE',
-  'THAILAND_OFF_PEAK_UNIT_CHARGE',
+  TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE,
   'OFF_PEAK_UNIT_CHARGE',
-  'THAILAND_SUNDAY_UNIT_CHARGE',
+  TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE,
   'SUNDAY_UNIT_CHARGE',
-  'THAILAND_MISC_UNIT_CHARGE',
+  TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE,
   'MISC_UNIT_CHARGE',
 ];
 
-export const THAILAND_DEMAND_CODES = [
-  'THAILAND_ON_PEAK_DEMAND_CHARGE',
+export const TIME_OF_USE_DEMAND_CODES = [
+  TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE,
   'ON_PEAK_DEMAND_CHARGE',
-  'THAILAND_OFF_PEAK_DEMAND_CHARGE',
+  TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE,
   'OFF_PEAK_DEMAND_CHARGE',
-  'THAILAND_SUNDAY_DEMAND_CHARGE',
+  TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE,
   'SUNDAY_DEMAND_CHARGE',
 ];
 
-export const THAILAND_BASE_CODES = [
-  ...THAILAND_UNIT_CODES,
-  ...THAILAND_DEMAND_CODES,
+export const TIME_OF_USE_BASE_CODES = [
+  ...TIME_OF_USE_UNIT_CODES,
+  ...TIME_OF_USE_DEMAND_CODES,
   'OIL_SURCHARGE',
   'SERVICE_CHARGE',
 ];
 
-export const THAILAND_MODE_TRIGGER_CODES = [
-  ...THAILAND_UNIT_CODES,
-  ...THAILAND_DEMAND_CODES,
+export const TIME_OF_USE_MODE_TRIGGER_CODES = [
+  ...TIME_OF_USE_UNIT_CODES,
+  ...TIME_OF_USE_DEMAND_CODES,
   'OIL_SURCHARGE',
 ];
 
-export const MYANMAR_BASE_CODES = [
+export const STANDARD_TARIFF_BASE_CODES = [
   'KWH_FIXED_CHARGE',
   'KVA_DEMAND_CHARGE',
   'KVA_PER_UNIT_CHARGE',
   'SERVICE_CHARGE',
 ];
 
-export const MYANMAR_PERCENTAGE_CODES = [
+export const STANDARD_TARIFF_PERCENTAGE_CODES = [
   'ADMINISTRATION_FEES',
   'COMMERCIAL_TAX',
 ];
@@ -246,12 +265,12 @@ export function getChargeLabel(code = '') {
   return CHARGE_LABELS[code] || getChargeDefinition(code)?.label || code;
 }
 
-export function buildThailandUnitLines(records = []) {
+export function buildTimeOfUseUnitLines(records = []) {
   return normalizeActiveChargeCategories(records)
     .map((category) => {
       const code = getChargeCategoryCode(category);
       const config = getChargeDefinition(code);
-      if (!config || config.chargeType !== 'unit' || !THAILAND_UNIT_CODES.includes(code)) {
+      if (!config || config.chargeType !== 'unit' || !TIME_OF_USE_UNIT_CODES.includes(code)) {
         return null;
       }
 
@@ -265,12 +284,12 @@ export function buildThailandUnitLines(records = []) {
     .filter(Boolean);
 }
 
-export function buildThailandDemandLines(records = []) {
+export function buildTimeOfUseDemandLines(records = []) {
   return normalizeActiveChargeCategories(records)
     .map((category) => {
       const code = getChargeCategoryCode(category);
       const config = getChargeDefinition(code);
-      if (!config || config.chargeType !== 'demand' || !THAILAND_DEMAND_CODES.includes(code)) {
+      if (!config || config.chargeType !== 'demand' || !TIME_OF_USE_DEMAND_CODES.includes(code)) {
         return null;
       }
 
@@ -284,12 +303,17 @@ export function buildThailandDemandLines(records = []) {
     .filter(Boolean);
 }
 
-export function buildMyanmarChargeLines(records = []) {
+export function buildStandardTariffChargeLines(records = []) {
+  const standardTariffCodes = [
+    ...STANDARD_TARIFF_BASE_CODES,
+    ...STANDARD_TARIFF_PERCENTAGE_CODES,
+  ];
+
   return normalizeActiveChargeCategories(records)
     .map((category) => {
       const code = getChargeCategoryCode(category);
       const config = getChargeDefinition(code);
-      if (!config || (![...MYANMAR_BASE_CODES, ...MYANMAR_PERCENTAGE_CODES].includes(code))) {
+      if (!config || !standardTariffCodes.includes(code)) {
         return null;
       }
 

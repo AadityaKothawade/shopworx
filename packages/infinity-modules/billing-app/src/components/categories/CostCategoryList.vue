@@ -538,7 +538,6 @@ export default {
      */
     async loadAllCostCategories() {
       if (!CostCategoriesService) {
-        console.log('🔧 CostCategoriesService not available');
         return;
       }
 
@@ -546,11 +545,8 @@ export default {
       this.costCategoriesError = null;
 
       try {
-        console.log('🔧 Loading all cost categories from API...');
         const categories = await CostCategoriesService.getAllCategories();
         this.costCategories = categories || [];
-        console.log('✅ Loaded', this.costCategories.length, 'cost categories from API');
-        console.log('📋 Categories with _id:', this.costCategories.map((c) => ({ code: c.category_code, _id: c._id })));
       } catch (error) {
         console.error('❌ Error loading cost categories:', error);
         this.costCategoriesError = error.message;
@@ -566,9 +562,6 @@ export default {
     },
 
     editCategory(category) {
-      console.log('🔧 Editing category:', category);
-      console.log('🔧 Category _id:', category._id);
-
       this.editingCategory = category;
       this.categoryForm = {
         category_code: category.category_code,
@@ -580,8 +573,6 @@ export default {
         percentage_applies_to: this.normalizePercentageAppliesTo(category.percentage_applies_to),
         _id: category._id,
       };
-
-      console.log('🔧 Category form:', this.categoryForm);
       this.showCreateDialog = true;
       this.detailsDialog = false;
     },
@@ -621,9 +612,6 @@ export default {
       this.saving = true;
       try {
         if (this.editingCategory) {
-          console.log('🔧 Updating category with _id:', this.categoryForm._id);
-          console.log('🔧 Update data:', this.categoryForm);
-
           await CostCategoriesService.updateCategory(
             this.categoryForm._id,
             this.getCategoryPayload(),
@@ -633,8 +621,6 @@ export default {
             color: 'success',
           });
         } else {
-          console.log('🔧 Creating new category:', this.categoryForm);
-
           await CostCategoriesService.createCategory(this.getCategoryPayload());
           this.$store.dispatch('showSnackbar', {
             message: 'Cost category created successfully',

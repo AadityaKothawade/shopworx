@@ -296,7 +296,6 @@ class AppConfig {
   }
 
   getSiteName() {
-    console.log('getSiteName called, parent site name:', this.getParentSiteName(), 'site name:', this.site.name);
     return this.getParentSiteName() || this.site.name;
   }
 

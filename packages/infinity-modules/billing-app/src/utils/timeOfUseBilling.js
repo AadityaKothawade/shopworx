@@ -1,4 +1,5 @@
 import appConfig from '../config/appConfig';
+import { TIME_OF_USE_LEGACY_CODES } from './chargeMaster';
 
 function getCurrencyDecimalPlaces() {
   const decimalPlaces = parseInt(appConfig.getCurrencyDecimalPlaces(), 10);
@@ -14,13 +15,15 @@ function roundCurrencyValue(value) {
   return Number(numericValue.toFixed(getCurrencyDecimalPlaces()));
 }
 
-export function getThailandSubtotalBasis(billData = {}) {
+export function getTimeOfUseSubtotalBasis(billData = {}) {
   const explicitSubtotal = parseFloat(billData?.subtotal);
   if (!Number.isNaN(explicitSubtotal) && explicitSubtotal > 0) {
     return explicitSubtotal;
   }
 
-  const grossCalculated = parseFloat(billData?.calculatedCharges?.THAILAND_GROSS_CALCULATED);
+  const grossCalculated = parseFloat(
+    billData?.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED],
+  );
   if (!Number.isNaN(grossCalculated) && grossCalculated > 0) {
     return grossCalculated;
   }
@@ -33,9 +36,9 @@ export function getThailandSubtotalBasis(billData = {}) {
   return 0;
 }
 
-export function getThailandCalculatedUnits(billData = {}) {
+export function getTimeOfUseCalculatedUnits(billData = {}) {
   const explicitUnits = parseFloat(
-    billData?.calculatedCharges?.THAILAND_TOTAL_UNITS
+    billData?.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]
     ?? billData?.consumptionData?.totalConsumption
     ?? billData?.consumptionData?.total_consumption
     ?? billData?.actualKwhFromBill,
@@ -48,9 +51,9 @@ export function getThailandCalculatedUnits(billData = {}) {
   return 0;
 }
 
-export function calculateThailandBillingRate(billData = {}) {
-  const subtotal = getThailandSubtotalBasis(billData);
-  const units = getThailandCalculatedUnits(billData);
+export function calculateTimeOfUseBillingRate(billData = {}) {
+  const subtotal = getTimeOfUseSubtotalBasis(billData);
+  const units = getTimeOfUseCalculatedUnits(billData);
 
   if (subtotal <= 0 || units <= 0) {
     return 0;
@@ -59,9 +62,9 @@ export function calculateThailandBillingRate(billData = {}) {
   return roundCurrencyValue(subtotal / units);
 }
 
-export function calculateThailandTotalCalculated(billData = {}) {
-  const units = getThailandCalculatedUnits(billData);
-  const rate = calculateThailandBillingRate(billData);
+export function calculateTimeOfUseTotalCalculated(billData = {}) {
+  const units = getTimeOfUseCalculatedUnits(billData);
+  const rate = calculateTimeOfUseBillingRate(billData);
 
   if (units <= 0 || rate <= 0) {
     return 0;
@@ -85,7 +88,7 @@ function createInlineRate(id, costCategory, rate, effectiveFrom, effectiveTo, de
   };
 }
 
-export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, tariffData = {}) {
+export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tariffData = {}) {
   const unitLines = tariffData.unitLines || consumptionData.touBreakdown || {};
   const demandLines = tariffData.demandLines || consumptionData.demandBreakdown || {};
   const oilSurchargeRate = parseFloat(tariffData.oilSurchargeRate) || 0;
@@ -112,12 +115,26 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
     offPeak: 'OFF_PEAK_DEMAND_CHARGE',
     sunday: 'SUNDAY_DEMAND_CHARGE',
   };
+  const fallbackUnitCategoryMap = {
+    onPeak: TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE,
+    offPeak: TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE,
+    sunday: TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE,
+    misc: TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE,
+  };
+  const fallbackDemandCategoryMap = {
+    onPeak: TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE,
+    offPeak: TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE,
+    sunday: TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE,
+  };
 
   const unitResult = Object.entries(unitLines).reduce((result, [key, line]) => {
     const units = parseFloat(line?.units) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = units * rate;
-    const category = unitCategoryMap[key] || `THAILAND_${key.toUpperCase()}_UNIT_CHARGE`;
+    const category = line?.categoryCode
+      || unitCategoryMap[key]
+      || fallbackUnitCategoryMap[key]
+      || `${String(key).toUpperCase()}_UNIT_CHARGE`;
 
     return {
       totalUnitCharges: result.totalUnitCharges + amount,
@@ -129,7 +146,7 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
       rates: [
         ...result.rates,
         createInlineRate(
-          `thailand-unit-${key}`,
+          `time-of-use-unit-${key}`,
           category,
           rate,
           periodStart,
@@ -148,13 +165,18 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
   Object.assign(calculatedCharges, unitResult.charges);
   ratesUsed.push(...unitResult.rates);
 
-  calculatedCharges.THAILAND_TOTAL_UNIT_CHARGES = unitResult.totalUnitCharges;
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_UNIT_CHARGES] = (
+    unitResult.totalUnitCharges
+  );
 
   const demandResult = Object.entries(demandLines).reduce((result, [key, line]) => {
     const kw = parseFloat(line?.kw) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = kw * rate;
-    const category = demandCategoryMap[key] || `THAILAND_${key.toUpperCase()}_DEMAND_CHARGE`;
+    const category = line?.categoryCode
+      || demandCategoryMap[key]
+      || fallbackDemandCategoryMap[key]
+      || `${String(key).toUpperCase()}_DEMAND_CHARGE`;
 
     return {
       totalDemandCharges: result.totalDemandCharges + amount,
@@ -165,7 +187,7 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
       rates: [
         ...result.rates,
         createInlineRate(
-          `thailand-demand-${key}`,
+          `time-of-use-demand-${key}`,
           category,
           rate,
           periodStart,
@@ -183,19 +205,23 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
   Object.assign(calculatedCharges, demandResult.charges);
   ratesUsed.push(...demandResult.rates);
 
-  calculatedCharges.THAILAND_TOTAL_DEMAND_CHARGES = demandResult.totalDemandCharges;
-  calculatedCharges.THAILAND_OIL_SURCHARGE = unitResult.totalUnits * oilSurchargeRate;
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_DEMAND_CHARGES] = (
+    demandResult.totalDemandCharges
+  );
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE] = (
+    unitResult.totalUnits * oilSurchargeRate
+  );
   calculatedCharges.SERVICE_CHARGE = serviceCharge;
 
   const grossCalculated = unitResult.totalUnitCharges
     + demandResult.totalDemandCharges
-    + calculatedCharges.THAILAND_OIL_SURCHARGE
+    + calculatedCharges[TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE]
     + serviceCharge;
-  const unitCostForBilling = calculateThailandBillingRate({
+  const unitCostForBilling = calculateTimeOfUseBillingRate({
     subtotal: grossCalculated,
     calculatedCharges: {
-      THAILAND_GROSS_CALCULATED: grossCalculated,
-      THAILAND_TOTAL_UNITS: unitResult.totalUnits,
+      [TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED]: grossCalculated,
+      [TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]: unitResult.totalUnits,
     },
     consumptionData: {
       totalConsumption: unitResult.totalUnits,
@@ -205,14 +231,14 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
     ? unitResult.totalUnits * unitCostForBilling
     : grossCalculated;
 
-  calculatedCharges.THAILAND_TOTAL_UNITS = unitResult.totalUnits;
-  calculatedCharges.THAILAND_GROSS_CALCULATED = grossCalculated;
-  calculatedCharges.THAILAND_BILLING_UNIT_COST = unitCostForBilling;
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS] = unitResult.totalUnits;
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED] = grossCalculated;
+  calculatedCharges[TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST] = unitCostForBilling;
   calculatedCharges.totalCalculated = billingAdjustedAmount;
 
   ratesUsed.push(createInlineRate(
-    'thailand-oil-surcharge',
-    'THAILAND_OIL_SURCHARGE',
+    'time-of-use-oil-surcharge',
+    TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE,
     oilSurchargeRate,
     periodStart,
     periodEnd,
@@ -221,8 +247,8 @@ export function calculateThailandTouBill(consumptionData = {}, kvaDemand = 0, ta
 
   if (unitCostForBilling > 0) {
     ratesUsed.push(createInlineRate(
-      'thailand-billing-unit-cost',
-      'THAILAND_BILLING_UNIT_COST',
+      'time-of-use-billing-unit-cost',
+      TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST,
       unitCostForBilling,
       periodStart,
       periodEnd,

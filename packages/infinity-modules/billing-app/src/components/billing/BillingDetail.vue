@@ -365,7 +365,7 @@ import BillBreakdownDisplay from './BillBreakdownDisplay.vue';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import BillComparisonComponent from './BillComparisonComponent.vue';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
-import { calculateThailandTotalCalculated } from '../../utils/thailandBilling';
+import { calculateTimeOfUseTotalCalculated } from '../../utils/timeOfUseBilling';
 
 export default {
   name: 'BillingDetail',
@@ -438,7 +438,7 @@ export default {
         return parseFloat(this.billingRecord.calculatedCharges?.totalCalculated) || 0;
       }
 
-      return calculateThailandTotalCalculated(this.billingRecord);
+      return calculateTimeOfUseTotalCalculated(this.billingRecord);
     },
 
     billingMode() {

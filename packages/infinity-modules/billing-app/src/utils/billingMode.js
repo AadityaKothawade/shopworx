@@ -3,9 +3,8 @@ import appConfig from '../config/appConfig';
 export const BILLING_MODE = {
   AUTO: 'AUTO',
   STANDARD: 'STANDARD',
+  STANDARD_TARIFF: 'STANDARD_TARIFF',
   TIME_OF_USE: 'TIME_OF_USE',
-  MYANMAR: 'MYANMAR',
-  THAILAND_TOU: 'THAILAND_TOU',
 };
 
 const EXPLICIT_MODE_MAP = {
@@ -14,9 +13,9 @@ const EXPLICIT_MODE_MAP = {
   time_of_use: BILLING_MODE.TIME_OF_USE,
   timeofuse: BILLING_MODE.TIME_OF_USE,
   onpeak: BILLING_MODE.TIME_OF_USE,
-  myanmar: BILLING_MODE.MYANMAR,
-  thailand: BILLING_MODE.THAILAND_TOU,
-  thailand_tou: BILLING_MODE.THAILAND_TOU,
+  tou: BILLING_MODE.TIME_OF_USE,
+  standard_tariff: BILLING_MODE.STANDARD_TARIFF,
+  dependency_based: BILLING_MODE.STANDARD_TARIFF,
 };
 
 function normalizeConfiguredMode(mode = '') {
@@ -69,14 +68,9 @@ export function resolveBillingMode(context = {}) {
 
 export function isTimeOfUseBillingMode(mode = '') {
   const normalizedMode = String(mode || '').toUpperCase();
-  return normalizedMode === BILLING_MODE.TIME_OF_USE
-    || normalizedMode === BILLING_MODE.THAILAND_TOU;
+  return normalizedMode === BILLING_MODE.TIME_OF_USE;
 }
 
-export function isThailandBillingMode(mode = '') {
-  return isTimeOfUseBillingMode(mode);
-}
-
-export function isMyanmarBillingMode(mode = '') {
-  return String(mode || '').toUpperCase() === BILLING_MODE.MYANMAR;
+export function isStandardTariffBillingMode(mode = '') {
+  return String(mode || '').toUpperCase() === BILLING_MODE.STANDARD_TARIFF;
 }

@@ -1,6 +1,6 @@
 import {
-  MYANMAR_BASE_CODES,
-  MYANMAR_PERCENTAGE_CODES,
+  STANDARD_TARIFF_BASE_CODES,
+  STANDARD_TARIFF_PERCENTAGE_CODES,
   getDefaultPercentageDependencies,
 } from './chargeMaster';
 
@@ -58,15 +58,15 @@ function isDailyRate(rate = {}) {
   return rate.rate_type === 'DAILY' || rate.rateType === 'DAILY';
 }
 
-function isMyanmarBaseCharge(categoryCode = '') {
-  return MYANMAR_BASE_CODES.includes(categoryCode);
+function isStandardTariffBaseCharge(categoryCode = '') {
+  return STANDARD_TARIFF_BASE_CODES.includes(categoryCode);
 }
 
-function isMyanmarPercentageCharge(categoryCode = '') {
-  return MYANMAR_PERCENTAGE_CODES.includes(categoryCode);
+function isStandardTariffPercentageCharge(categoryCode = '') {
+  return STANDARD_TARIFF_PERCENTAGE_CODES.includes(categoryCode);
 }
 
-function calculateMyanmarBaseAmount({
+function calculateStandardTariffBaseAmount({
   categoryCode,
   rate,
   totalConsumption,
@@ -107,7 +107,7 @@ function getPercentageBaseAmount(category = {}, calculatedCharges = {}, subtotal
   );
 }
 
-function calculateMyanmarBill({
+function calculateStandardTariffBill({
   consumptionData = {},
   kvaDemand = 0,
   categories = [],
@@ -117,7 +117,7 @@ function calculateMyanmarBill({
 } = {}) {
   const baseResult = categories.reduce((result, category) => {
     const categoryCode = getCategoryCode(category);
-    if (!isBaseChargeCategory(category) || !isMyanmarBaseCharge(categoryCode)) {
+    if (!isBaseChargeCategory(category) || !isStandardTariffBaseCharge(categoryCode)) {
       return result;
     }
 
@@ -126,7 +126,7 @@ function calculateMyanmarBill({
       return result;
     }
 
-    const amount = calculateMyanmarBaseAmount({
+    const amount = calculateStandardTariffBaseAmount({
       categoryCode,
       rate,
       totalConsumption,
@@ -150,7 +150,7 @@ function calculateMyanmarBill({
 
   const calculatedCharges = categories.reduce((charges, category) => {
     const categoryCode = getCategoryCode(category);
-    if (isBaseChargeCategory(category) || !isMyanmarPercentageCharge(categoryCode)) {
+    if (isBaseChargeCategory(category) || !isStandardTariffPercentageCharge(categoryCode)) {
       return charges;
     }
 
@@ -181,9 +181,9 @@ function calculateMyanmarBill({
     calculatedCharges,
     ratesUsed,
     subtotal: baseResult.subtotal,
-    calculationMode: 'MYANMAR',
+    calculationMode: 'STANDARD_TARIFF',
   };
 }
 
-export { calculateMyanmarBill };
-export default calculateMyanmarBill;
+export { calculateStandardTariffBill };
+export default calculateStandardTariffBill;

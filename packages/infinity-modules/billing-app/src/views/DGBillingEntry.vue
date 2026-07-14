@@ -502,8 +502,6 @@ export default {
     },
 
     onDGConsumptionDataRetrieved(data) {
-      console.log('🔋 DG consumption data received:', data);
-
       // Handle both electricity and DG data formats
       if (data.dgConsumptionData) {
         // DG format

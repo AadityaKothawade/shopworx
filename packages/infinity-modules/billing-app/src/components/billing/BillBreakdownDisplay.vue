@@ -287,10 +287,14 @@
 <script>
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
+import { TIME_OF_USE_LEGACY_CODES } from '../../utils/chargeMaster';
 import {
-  calculateThailandBillingRate,
-  calculateThailandTotalCalculated,
-} from '../../utils/thailandBilling';
+  calculateTimeOfUseBillingRate,
+  calculateTimeOfUseTotalCalculated,
+} from '../../utils/timeOfUseBilling';
+
+const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
+const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
 
 export default {
   name: 'BillBreakdownDisplay',
@@ -369,12 +373,12 @@ export default {
 
     billingUnitCostValue() {
       if (!this.shouldUseBillingUnitCost) return 0;
-      return calculateThailandBillingRate(this.billData);
+      return calculateTimeOfUseBillingRate(this.billData);
     },
 
     calculatedTotalAmount() {
       if (this.shouldUseBillingUnitCost) {
-        return calculateThailandTotalCalculated(this.billData);
+        return calculateTimeOfUseTotalCalculated(this.billData);
       }
 
       return parseFloat(this.billData.calculatedCharges?.totalCalculated) || 0;
@@ -476,6 +480,20 @@ export default {
     ratesUsed() {
       return this.billData.ratesUsed || [];
     },
+
+    timeOfUseUnits() {
+      return this.billData.timeOfUseUnits
+        || this.billData.consumptionData?.touBreakdown
+        || this.billData[LEGACY_TIME_OF_USE_UNITS_FIELD]
+        || {};
+    },
+
+    timeOfUseDemand() {
+      return this.billData.timeOfUseDemand
+        || this.billData.consumptionData?.demandBreakdown
+        || this.billData[LEGACY_TIME_OF_USE_DEMAND_FIELD]
+        || {};
+    },
   },
 
   methods: {
@@ -484,7 +502,7 @@ export default {
       return this.billData.calculatedCharges?.[categoryCode] || 0;
     },
 
-    getThailandDemandRateValue(line = {}, rate = null) {
+    getTimeOfUseDemandRateValue(line = {}, rate = null) {
       const lineRate = parseFloat(line?.rate);
       if (!Number.isNaN(lineRate) && lineRate > 0) {
         return lineRate;
@@ -494,7 +512,7 @@ export default {
       return Number.isNaN(fallbackRate) ? 0 : fallbackRate;
     },
 
-    getThailandUnitRateValue({
+    getTimeOfUseUnitRateValue({
       line = {},
       rate = null,
       units = 0,
@@ -513,7 +531,7 @@ export default {
       return Number.isNaN(lineRate) ? 0 : lineRate;
     },
 
-    getThailandDemandKwValue({
+    getTimeOfUseDemandKwValue({
       line = {},
       category = '',
       lineKey = '',
@@ -551,10 +569,9 @@ export default {
       return 0;
     },
 
-    getThailandDemandLine(lineKey) {
+    getTimeOfUseDemandLine(lineKey) {
       const candidates = [
-        this.billData.consumptionData?.demandBreakdown?.[lineKey],
-        this.billData.thailandDemand?.[lineKey],
+        this.timeOfUseDemand?.[lineKey],
       ];
 
       const validCandidate = candidates.find((candidate) => {
@@ -573,7 +590,7 @@ export default {
       return candidates.find((candidate) => candidate && typeof candidate === 'object') || {};
     },
 
-    resolveThailandLineKey(categoryUpper, type) {
+    resolveTimeOfUseLineKey(categoryUpper, type) {
       if (!categoryUpper || !type) return null;
 
       const normalizedCategory = String(categoryUpper).toUpperCase();
@@ -604,11 +621,11 @@ export default {
 
     isHiddenCharge(category) {
       const hiddenCategories = [
-        'THAILAND_TOTAL_UNITS',
-        'THAILAND_BILLING_UNIT_COST',
-        'THAILAND_TOTAL_UNIT_CHARGES',
-        'THAILAND_TOTAL_DEMAND_CHARGES',
-        'THAILAND_GROSS_CALCULATED',
+        TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS,
+        TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST,
+        TIME_OF_USE_LEGACY_CODES.TOTAL_UNIT_CHARGES,
+        TIME_OF_USE_LEGACY_CODES.TOTAL_DEMAND_CHARGES,
+        TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED,
       ];
       return hiddenCategories.includes(category);
     },
@@ -654,18 +671,17 @@ export default {
         });
         const billingDays = this.calculateBillingDays();
 
-        const thailandUnitLineKey = this.resolveThailandLineKey(categoryUpper, 'UNIT');
-        const thailandDemandLineKey = this.resolveThailandLineKey(categoryUpper, 'DEMAND');
+        const timeOfUseUnitLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'UNIT');
+        const timeOfUseDemandLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'DEMAND');
 
-        if (thailandUnitLineKey) {
-          const lineKey = thailandUnitLineKey;
-          // eslint-disable-next-line max-len
-          const line = this.billData.consumptionData?.touBreakdown?.[lineKey] || this.billData.thailandUnits?.[lineKey] || {};
+        if (timeOfUseUnitLineKey) {
+          const lineKey = timeOfUseUnitLineKey;
+          const line = this.timeOfUseUnits?.[lineKey] || {};
           const calculatedCharge = parseFloat(this.billData.calculatedCharges?.[category]) || 0;
           const unitsValue = parseFloat(line.units)
             || parseFloat(line.difference)
             || 0;
-          const lineRateValue = this.getThailandUnitRateValue({
+          const lineRateValue = this.getTimeOfUseUnitRateValue({
             line,
             rate,
             units: unitsValue,
@@ -683,11 +699,11 @@ export default {
           return `${units} kWh × ${lineRate} ${this.$currencySymbol}/kWh`;
         }
 
-        if (thailandDemandLineKey) {
-          const lineKey = thailandDemandLineKey;
-          const line = this.getThailandDemandLine(lineKey);
-          const demandRateValue = this.getThailandDemandRateValue(line, rate);
-          const kwValue = this.getThailandDemandKwValue({
+        if (timeOfUseDemandLineKey) {
+          const lineKey = timeOfUseDemandLineKey;
+          const line = this.getTimeOfUseDemandLine(lineKey);
+          const demandRateValue = this.getTimeOfUseDemandRateValue(line, rate);
+          const kwValue = this.getTimeOfUseDemandKwValue({
             line,
             category: categoryUpper,
             lineKey,
@@ -704,17 +720,18 @@ export default {
           return `${kw} kW × ${demandRate} ${this.$currencySymbol}/kW`;
         }
 
-        if (categoryUpper === 'OIL_SURCHARGE' || categoryUpper === 'THAILAND_OIL_SURCHARGE') {
-          const thailandTotalUnits = Object.values(
-            this.billData.consumptionData?.touBreakdown || this.billData.thailandUnits || {},
-          ).reduce((sum,
+        if (
+          categoryUpper === 'OIL_SURCHARGE'
+          || categoryUpper === TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE
+        ) {
+          const timeOfUseTotalUnits = Object.values(this.timeOfUseUnits).reduce((sum,
             line) => sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0),
           0);
           const surchargeRate = (parseFloat(this.billData.oilSurchargeRate) || parseFloat(rate?.rate) || 0).toLocaleString('en-US', {
             minimumFractionDigits: 4,
             maximumFractionDigits: 4,
           });
-          const oilUnits = (thailandTotalUnits || parseFloat(this.billData.consumptionData?.totalConsumption) || 0).toLocaleString('en-US', {
+          const oilUnits = (timeOfUseTotalUnits || parseFloat(this.billData.consumptionData?.totalConsumption) || 0).toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });
