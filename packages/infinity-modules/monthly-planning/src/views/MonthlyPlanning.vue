@@ -9,14 +9,6 @@
         icon
         small
         class="ml-2 mb-1"
-        @click="showSettings = true"
-      >
-        <v-icon v-text="'$settings'"></v-icon>
-      </v-btn>
-      <v-btn
-        icon
-        small
-        class="ml-2 mb-1"
         @click="fetchMonthlyPlans"
       >
         <v-icon>mdi-refresh</v-icon>
@@ -125,52 +117,6 @@
 
     <!-- Filter Drawer -->
     <filter-drawer />
-
-    <!-- Settings Dialog -->
-    <v-dialog v-model="showSettings" max-width="500">
-      <v-card>
-        <v-card-title class="subtitle-1 font-weight-bold">
-          Settings
-          <v-spacer />
-          <v-btn icon @click="showSettings = false">
-            <v-icon>mdi-close</v-icon>
-          </v-btn>
-        </v-card-title>
-        <v-divider />
-        <v-card-text class="pt-4">
-          <v-select
-            v-model="settings.defaultRowsPerPage"
-            :items="[10, 20, 50]"
-            label="Default Rows Per Page"
-            dense
-            outlined
-            class="mb-3"
-          />
-          <v-switch
-            v-model="settings.showTonnageTotal"
-            label="Show Tonnage Total in Footer"
-            dense
-            class="mb-3"
-          />
-          <v-switch
-            v-model="settings.autoCalculateTonnage"
-            label="Auto Calculate Tonnage"
-            dense
-          />
-        </v-card-text>
-        <v-divider />
-        <v-card-actions class="pa-3">
-          <v-spacer />
-          <v-btn
-            color="primary"
-            class="text-none"
-            @click="saveSettings"
-          >
-            Save
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </div>
 </template>
 
@@ -190,13 +136,7 @@ export default {
   components: { MonthlyPlanFormBtn, UploadCsvBtn, FilterDrawer },
   data() {
     return {
-      showSettings: false,
       monthPickerMenu: false,
-      settings: {
-        defaultRowsPerPage: 10,
-        showTonnageTotal: true,
-        autoCalculateTonnage: true,
-      },
       itemsPerPage: 10,
       tableHeaders: [
         { text: 'Part', value: 'partname', class: 'text-center' },
@@ -241,11 +181,11 @@ export default {
       return sum.toFixed(3);
     },
   },
-  created() {
-    this.initElement();
-    this.fetchMonthlyPlans();
-    this.fetchParts();
-    this.fetchMachines();
+  async created() {
+    await this.initElement();
+    await this.fetchParts();
+    await this.fetchMachines();
+    await this.fetchMonthlyPlans();
   },
   methods: {
     ...mapActions('monthlyPlanning', [
@@ -263,10 +203,6 @@ export default {
       const monthYear = parseInt(`${val.replace('-', '')}01`, 10);
       this.setSelectedMonthYear(monthYear);
       this.fetchMonthlyPlans();
-    },
-    saveSettings() {
-      this.itemsPerPage = this.settings.defaultRowsPerPage;
-      this.showSettings = false;
     },
     onPlanSaved() {
       this.fetchMonthlyPlans();

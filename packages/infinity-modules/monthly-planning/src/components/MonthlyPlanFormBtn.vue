@@ -197,14 +197,32 @@ export default {
         this.form.color = null;
         return;
       }
-      const selected = this.partList.find(
+      // Only auto-select color if single color for this part
+      const matchedParts = this.partList.filter(
         (p) => p.partname === partName,
       );
-      if (selected) {
+      if (matchedParts.length === 1) {
+        const selected = matchedParts[0];
         const wt = selected.netweight || selected.weight
           || selected.netwt || '';
         this.form.weight = wt ? String(wt) : null;
         this.form.color = selected.color || selected.colorname || null;
+      } else {
+        this.form.weight = null;
+        this.form.color = null;
+      }
+    },
+    'form.color': function formColorWatcher(color) {
+      if (!color || !this.form.part) return;
+      // Match weight by part + color combo
+      const matched = this.partList.find(
+        (p) => p.partname === this.form.part
+          && (p.color === color || p.colorname === color),
+      );
+      if (matched) {
+        const wt = matched.netweight || matched.weight
+          || matched.netwt || '';
+        this.form.weight = wt ? String(wt) : null;
       }
     },
     'form.quantity': function formQtyWatcher() {
@@ -245,12 +263,16 @@ export default {
           machinename: this.form.machine || '',
           assetid: assetId,
         };
-        await this.submitMonthlyPlan([record]);
-        this.resetForm();
-        this.dialog = false;
-        this.$emit('saved');
+        const result = await this.submitMonthlyPlan([record]);
+        if (result && result.success) {
+          this.resetForm();
+          this.dialog = false;
+          this.$emit('saved');
+        } else {
+          this.$emit('error', result ? result.error : 'Failed');
+        }
       } catch (e) {
-        // handle error
+        this.$emit('error', e.message || 'Failed to create plan');
       }
       this.saving = false;
     },

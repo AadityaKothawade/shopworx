@@ -67,7 +67,7 @@ export default {
       const records = [];
       const invalidParts = [];
       for (let i = 1; i < lines.length; i += 1) {
-        const values = lines[i].split(',').map((v) => v.trim());
+        const values = this.parseCsvLine(lines[i]);
         if (values.length < headers.length) {
           // skip invalid row
         } else {
@@ -81,7 +81,11 @@ export default {
             const qty = Number(row.quantity) || 0;
             // Validate partname against part master
             const matchedPart = this.parts && this.parts.length
-              ? this.parts.find((p) => p.partname === row.partname)
+              ? this.parts.find(
+                (p) => p.partname === row.partname
+                  && (!row.color || p.color === row.color
+                    || p.colorname === row.color),
+              ) || this.parts.find((p) => p.partname === row.partname)
               : null;
             if (!matchedPart) {
               invalidParts.push(row.partname);
@@ -144,6 +148,24 @@ export default {
       this.snackIcon = type === 'error'
         ? 'mdi-alert-circle' : 'mdi-check-circle';
       this.snackbar = true;
+    },
+    parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
     },
   },
 };

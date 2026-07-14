@@ -98,7 +98,6 @@ export default ({
             tagDescription: 'Part Name',
             dataType: 'string',
             required: true,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 1,
@@ -114,7 +113,6 @@ export default ({
             tagDescription: 'Planned Quantity',
             dataType: 'int',
             required: true,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 2,
@@ -130,7 +128,6 @@ export default ({
             tagDescription: 'Net Weight',
             dataType: 'string',
             required: false,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 3,
@@ -146,7 +143,6 @@ export default ({
             tagDescription: 'Production in Tonnage',
             dataType: 'float',
             required: false,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 4,
@@ -162,7 +158,6 @@ export default ({
             tagDescription: 'Month-Year',
             dataType: 'int',
             required: true,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 5,
@@ -178,7 +173,6 @@ export default ({
             tagDescription: 'Machine Name',
             dataType: 'string',
             required: false,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 6,
@@ -194,7 +188,6 @@ export default ({
             tagDescription: 'Color',
             dataType: 'string',
             required: false,
-            emissionRequired: false,
             hide: false,
             assetId: 0,
             sequence: 7,
@@ -217,23 +210,33 @@ export default ({
     },
 
     submitMonthlyPlan: async ({ dispatch }, records) => {
-      const elementExists = await dispatch(
-        'element/getElement',
-        'monthlyplan',
-        { root: true },
-      );
-      if (!elementExists) {
-        await dispatch('createMonthlyPlanElement');
+      try {
+        const elementExists = await dispatch(
+          'element/getElement',
+          'monthlyplan',
+          { root: true },
+        );
+        if (!elementExists) {
+          await dispatch('createMonthlyPlanElement');
+        }
+        const created = await dispatch(
+          'element/postBulkRecords',
+          {
+            elementName: 'monthlyplan',
+            payload: records,
+          },
+          { root: true },
+        );
+        if (!created) {
+          throw new Error('Failed to create records');
+        }
+        return { success: true, data: created };
+      } catch (e) {
+        return {
+          success: false,
+          error: e.message || 'Failed to submit plan',
+        };
       }
-      const created = await dispatch(
-        'element/postBulkRecords',
-        {
-          elementName: 'monthlyplan',
-          payload: records,
-        },
-        { root: true },
-      );
-      return created;
     },
 
     fetchMonthlyPlans: async ({ commit, state, dispatch }) => {
