@@ -14,6 +14,8 @@ export default ({
     filterMonth: 'All',
     filterColor: 'All',
     selectedMonthYear: null,
+    actualProductionData: [],
+    selectedPartDetail: null,
   },
   mutations: {
     setLoading: set('loading'),
@@ -28,6 +30,8 @@ export default ({
     setFilterMonth: set('filterMonth'),
     setFilterColor: set('filterColor'),
     setSelectedMonthYear: set('selectedMonthYear'),
+    setActualProductionData: set('actualProductionData'),
+    setSelectedPartDetail: set('selectedPartDetail'),
   },
   actions: {
     initElement: async ({ dispatch }) => {
@@ -264,9 +268,71 @@ export default ({
       }
       commit('setLoading', false);
     },
+
+    fetchActualProduction: async ({
+      commit, state, dispatch, rootState,
+    }) => {
+      try {
+        const monthYear = state.selectedMonthYear;
+        if (!monthYear) return;
+        const s = String(monthYear);
+        const year = parseInt(s.substring(0, 4), 10);
+        const month = parseInt(s.substring(4, 6), 10);
+        const startDate = parseInt(`${s.substring(0, 6)}01`, 10);
+        const lastDay = new Date(year, month, 0).getDate();
+        const endDate = parseInt(
+          `${s.substring(0, 6)}${String(lastDay).padStart(2, '0')}`,
+          10,
+        );
+        const { activeSite } = rootState.user;
+        const payload = {
+          start: startDate,
+          end: endDate,
+          siteid: activeSite,
+        };
+        const reportData = await dispatch(
+          'report/executeReport',
+          { reportName: 'dailymachineproduction_ppclangola', payload },
+          { root: true },
+        );
+        let parsed = [];
+        if (reportData) {
+          console.log('-------------------->', reportData);
+          if (typeof reportData === 'string') {
+            const obj = JSON.parse(reportData);
+            parsed = Array.isArray(obj) ? obj : (obj.reportData || []);
+          } else if (Array.isArray(reportData)) {
+            parsed = reportData;
+          }
+        }
+        commit('setActualProductionData', parsed);
+      } catch (e) {
+        commit('setActualProductionData', []);
+      }
+    },
   },
   getters: {
     planCount: (state) => state.monthlyPlans.length,
+    actualTonnageMap: (state) => {
+      const map = {};
+      if (!state.actualProductionData
+        || !state.actualProductionData.length) return map;
+      state.actualProductionData.forEach((row) => {
+        // Group by partname+color
+        const colorKey = `${row.partname}||${row.color || '-'}`;
+        if (!map[colorKey]) map[colorKey] = 0;
+        map[colorKey] += parseFloat(row.producedweightinkgs) || 0;
+        // Also group by partname only (for plans with NA color)
+        const partKey = `${row.partname}||*`;
+        if (!map[partKey]) map[partKey] = 0;
+        map[partKey] += parseFloat(row.producedweightinkgs) || 0;
+      });
+      // Convert kgs to tonnage: /1000
+      Object.keys(map).forEach((key) => {
+        map[key] = parseFloat((map[key] / 1000).toFixed(3));
+      });
+      return map;
+    },
     filteredPlans: (state) => {
       let plans = state.monthlyPlans;
       if (state.filterMachine && state.filterMachine !== 'All') {

@@ -87,6 +87,18 @@
           <template #item.productionintonnage="{ item }">
             {{ item.productionintonnage || '-' }}
           </template>
+          <template #item.partname="{ item }">
+            <a
+              href="#"
+              class="primary--text"
+              @click.prevent="showPartDetail(item)"
+            >
+              {{ item.partname }}
+            </a>
+          </template>
+          <template #item.actualtonnage="{ item }">
+            {{ item.actualtonnage || '0.000' }}
+          </template>
           <template #item.monthyear="{ item }">
             {{ formatMonth(item.monthyear) }}
           </template>
@@ -107,6 +119,7 @@
               <td></td>
               <td></td>
               <td>{{ totalTonnage }}</td>
+              <td>{{ totalActualTonnage }}</td>
               <td></td>
               <td></td>
               <td></td>
@@ -124,6 +137,51 @@
       </v-card>
 
     </v-container>
+
+    <!-- Part Detail Dialog -->
+    <v-dialog v-model="partDetailDialog" max-width="900" scrollable>
+      <v-card>
+        <v-card-title class="subtitle-1 font-weight-bold">
+          {{ partDetailName }} — Production Detail
+          <v-spacer />
+          <v-btn icon @click="partDetailDialog = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-card-title>
+        <v-divider />
+        <v-card-text style="max-height: 500px;">
+          <v-simple-table dense v-if="partDetailRows.length">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Machine</th>
+                <th>Plan ID</th>
+                <th class="text-right">Produced</th>
+                <th class="text-right">Produced Wt (Kgs)</th>
+                <th class="text-right">Accepted</th>
+                <th class="text-right">Rejected</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in partDetailRows" :key="i">
+                <td>{{ r.date }}</td>
+                <td>{{ r.machinename }}</td>
+                <td>{{ r.planid }}</td>
+                <td class="text-right">{{ r.produced }}</td>
+                <td class="text-right">
+                  {{ r.producedweightinkgs }}
+                </td>
+                <td class="text-right">{{ r.accepted }}</td>
+                <td class="text-right">{{ r.rejected }}</td>
+              </tr>
+            </tbody>
+          </v-simple-table>
+          <div v-else class="text-center pa-4 grey--text">
+            No production data found for this part.
+          </div>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
 
     <!-- Filter Drawer -->
     <filter-drawer />
@@ -147,14 +205,22 @@ export default {
   data() {
     return {
       monthPickerMenu: false,
+      partDetailDialog: false,
+      partDetailRows: [],
+      partDetailName: '',
       itemsPerPage: 10,
       tableHeaders: [
         { text: 'Part', value: 'partname', class: 'text-center' },
         { text: 'Color', value: 'color', class: 'text-center' },
         { text: 'Quantity', value: 'quantity', class: 'text-center' },
         {
-          text: 'Production in Tonnage',
+          text: 'Planned Tonnage',
           value: 'productionintonnage',
+          class: 'text-center',
+        },
+        {
+          text: 'Actual Tonnage',
+          value: 'actualtonnage',
           class: 'text-center',
         },
         { text: 'Month', value: 'monthyear', class: 'text-center' },
@@ -169,8 +235,10 @@ export default {
     };
   },
   computed: {
-    ...mapState('monthlyPlanning', ['loading', 'selectedMonthYear']),
-    ...mapGetters('monthlyPlanning', ['filteredPlans']),
+    ...mapState('monthlyPlanning', [
+      'loading', 'selectedMonthYear', 'actualProductionData',
+    ]),
+    ...mapGetters('monthlyPlanning', ['filteredPlans', 'actualTonnageMap']),
     groupedPlans() {
       const map = {};
       this.filteredPlans.forEach((p) => {
@@ -190,12 +258,16 @@ export default {
         map[key].productionintonnage += parseFloat(p.productionintonnage) || 0;
         map[key]._ids.push(p._id || p.id);
       });
-      return Object.values(map).map((row) => ({
-        ...row,
-        productionintonnage: parseFloat(
-          row.productionintonnage.toFixed(3),
-        ),
-      }));
+      return Object.values(map).map((row) => {
+        const actualKey = `${row.partname}||${row.color}`;
+        return {
+          ...row,
+          productionintonnage: parseFloat(
+            row.productionintonnage.toFixed(3),
+          ),
+          actualtonnage: this.actualTonnageMap[actualKey] || 0,
+        };
+      });
     },
     displayMonth() {
       const v = this.selectedMonthYear;
@@ -228,12 +300,20 @@ export default {
         0,
       );
     },
+    totalActualTonnage() {
+      const sum = this.groupedPlans.reduce(
+        (acc, p) => acc + (parseFloat(p.actualtonnage) || 0),
+        0,
+      );
+      return sum.toFixed(3);
+    },
   },
   async created() {
     await this.initElement();
     await this.fetchParts();
     await this.fetchMachines();
     await this.fetchMonthlyPlans();
+    await this.fetchActualProduction();
   },
   methods: {
     ...mapActions('monthlyPlanning', [
@@ -241,8 +321,13 @@ export default {
       'fetchMonthlyPlans',
       'fetchParts',
       'fetchMachines',
+      'fetchActualProduction',
     ]),
-    ...mapMutations('monthlyPlanning', ['setDrawer', 'setSelectedMonthYear']),
+    ...mapMutations('monthlyPlanning', [
+      'setDrawer',
+      'setSelectedMonthYear',
+      'setSelectedPartDetail',
+    ]),
     toggleDrawer() {
       this.setDrawer(true);
     },
@@ -251,6 +336,7 @@ export default {
       const monthYear = parseInt(`${val.replace('-', '')}01`, 10);
       this.setSelectedMonthYear(monthYear);
       this.fetchMonthlyPlans();
+      this.fetchActualProduction();
     },
     onPlanSaved() {
       this.fetchMonthlyPlans();
@@ -259,19 +345,33 @@ export default {
       // Open edit - reuse the form btn by emitting event
       this.$root.$emit('edit-monthly-plan', item);
     },
+    showPartDetail(item) {
+      const data = this.actualProductionData || [];
+      this.partDetailRows = data.filter(
+        (r) => r.partname === item.partname
+          && (r.color === item.color || (!r.color && item.color === '-')),
+      );
+      this.partDetailName = `${item.partname} - ${item.color}`;
+      this.partDetailDialog = true;
+    },
     async deletePlan(item) {
       // eslint-disable-next-line no-alert
       const confirmed = window.confirm(
         `Delete plan for ${item.partname}?`,
       );
       if (!confirmed) return;
-      const id = item._id || item.id;
-      if (!id) return;
-      await this.$store.dispatch(
+      const ids = item._ids || [];
+      const singleId = item._id || item.id;
+      if (singleId) {
+        ids.push(singleId);
+      }
+      if (!ids.length) return;
+      const promises = ids.map((id) => this.$store.dispatch(
         'element/deleteRecordById',
         { elementName: 'monthlyplan', id },
         { root: true },
-      );
+      ));
+      await Promise.all(promises);
       this.fetchMonthlyPlans();
     },
     downloadTemplate() {

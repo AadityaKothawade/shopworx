@@ -141,6 +141,7 @@ export default {
       monthMenu: false,
       tonnage: '0.000',
       editingId: null,
+      isLoadingEdit: false,
       form: {
         part: null,
         color: null,
@@ -204,6 +205,7 @@ export default {
   },
   watch: {
     'form.part': function formPartWatcher(partName) {
+      if (this.isLoadingEdit) return;
       if (!partName) {
         this.form.weight = null;
         this.form.color = null;
@@ -225,6 +227,7 @@ export default {
       }
     },
     'form.color': function formColorWatcher(color) {
+      if (this.isLoadingEdit) return;
       if (!color || !this.form.part) return;
       // Match weight by part + color combo
       const matched = this.partList.find(
@@ -247,17 +250,42 @@ export default {
   methods: {
     ...mapActions('monthlyPlanning', ['submitMonthlyPlan']),
     loadForEdit(item) {
-      this.editingId = item._id || item.id;
+      this.isLoadingEdit = true;
+      this.editingId = item._id || item.id || (item._ids && item._ids[0]);
       this.form.part = item.partname;
       this.form.color = item.color || null;
       this.form.quantity = item.quantity;
-      this.form.weight = item.netweight || null;
+      // Look up weight from parts master
+      let weight = null;
+      const matched = this.partList.find(
+        (p) => p.partname === item.partname
+          && (p.color === item.color || p.colorname === item.color),
+      );
+      if (matched) {
+        weight = matched.netweight || matched.weight || matched.netwt;
+      }
+      if (!weight) {
+        const fallback = this.partList.find(
+          (p) => p.partname === item.partname,
+        );
+        if (fallback) {
+          weight = fallback.netweight || fallback.weight || fallback.netwt;
+        }
+      }
+      // If still no weight, reverse calc from tonnage and qty
+      if (!weight && item.productionintonnage && item.quantity) {
+        weight = (item.productionintonnage * 1000) / item.quantity;
+      }
+      this.form.weight = weight ? String(weight) : null;
       this.form.monthYear = item.monthyear
         ? `${String(item.monthyear).substring(0, 4)}-${String(item.monthyear).substring(4, 6)}`
         : null;
       this.form.machine = item.machinename || null;
       this.updateTonnage();
       this.dialog = true;
+      this.$nextTick(() => {
+        this.isLoadingEdit = false;
+      });
     },
     updateTonnage() {
       const qty = Number(this.form.quantity) || 0;
@@ -318,6 +346,7 @@ export default {
     },
     resetForm() {
       this.editingId = null;
+      this.isLoadingEdit = false;
       const now = new Date();
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
