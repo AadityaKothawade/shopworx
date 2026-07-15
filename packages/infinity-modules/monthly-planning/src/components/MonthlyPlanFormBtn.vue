@@ -140,12 +140,18 @@ export default {
       saving: false,
       monthMenu: false,
       tonnage: '0.000',
+      editingId: null,
       form: {
         part: null,
         color: null,
         quantity: null,
         weight: null,
-        monthYear: null,
+        monthYear: (() => {
+          const now = new Date();
+          const y = now.getFullYear();
+          const m = String(now.getMonth() + 1).padStart(2, '0');
+          return `${y}-${m}`;
+        })(),
         machine: null,
       },
       rules: {
@@ -189,6 +195,12 @@ export default {
       ];
       return `${months[parseInt(month, 10) - 1]} ${year}`;
     },
+  },
+  created() {
+    this.$root.$on('edit-monthly-plan', this.loadForEdit);
+  },
+  beforeDestroy() {
+    this.$root.$off('edit-monthly-plan', this.loadForEdit);
   },
   watch: {
     'form.part': function formPartWatcher(partName) {
@@ -234,6 +246,19 @@ export default {
   },
   methods: {
     ...mapActions('monthlyPlanning', ['submitMonthlyPlan']),
+    loadForEdit(item) {
+      this.editingId = item._id || item.id;
+      this.form.part = item.partname;
+      this.form.color = item.color || null;
+      this.form.quantity = item.quantity;
+      this.form.weight = item.netweight || null;
+      this.form.monthYear = item.monthyear
+        ? `${String(item.monthyear).substring(0, 4)}-${String(item.monthyear).substring(4, 6)}`
+        : null;
+      this.form.machine = item.machinename || null;
+      this.updateTonnage();
+      this.dialog = true;
+    },
     updateTonnage() {
       const qty = Number(this.form.quantity) || 0;
       const weightKg = parseFloat(this.form.weight) || 0;
@@ -263,7 +288,22 @@ export default {
           machinename: this.form.machine || '',
           assetid: assetId,
         };
-        const result = await this.submitMonthlyPlan([record]);
+        let result;
+        if (this.editingId) {
+          // Update existing record
+          await this.$store.dispatch(
+            'element/updateRecordById',
+            {
+              elementName: 'monthlyplan',
+              id: this.editingId,
+              payload: record,
+            },
+            { root: true },
+          );
+          result = { success: true };
+        } else {
+          result = await this.submitMonthlyPlan([record]);
+        }
         if (result && result.success) {
           this.resetForm();
           this.dialog = false;
@@ -272,17 +312,21 @@ export default {
           this.$emit('error', result ? result.error : 'Failed');
         }
       } catch (e) {
-        this.$emit('error', e.message || 'Failed to create plan');
+        this.$emit('error', e.message || 'Failed to save plan');
       }
       this.saving = false;
     },
     resetForm() {
+      this.editingId = null;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
       this.form = {
         part: null,
         color: null,
         quantity: null,
         weight: null,
-        monthYear: null,
+        monthYear: `${y}-${m}`,
         machine: null,
       };
       this.tonnage = '0.000';

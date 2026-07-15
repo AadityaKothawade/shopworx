@@ -76,7 +76,7 @@
         <v-data-table
           v-else-if="filteredPlans.length"
           :headers="tableHeaders"
-          :items="filteredPlans"
+          :items="groupedPlans"
           :items-per-page="itemsPerPage"
           :footer-props="{
             'items-per-page-options': [10, 20, 50],
@@ -93,12 +93,21 @@
           <template #item.machinename="{ item }">
             {{ item.machinename || '-' }}
           </template>
+          <template #item.actions="{ item }">
+            <v-btn icon x-small class="mr-1" @click="editPlan(item)">
+              <v-icon small>mdi-pencil</v-icon>
+            </v-btn>
+            <v-btn icon x-small color="error" @click="deletePlan(item)">
+              <v-icon small>mdi-delete</v-icon>
+            </v-btn>
+          </template>
           <template #body.append>
             <tr class="font-weight-bold grey lighten-4">
               <td>Total</td>
               <td></td>
               <td></td>
               <td>{{ totalTonnage }}</td>
+              <td></td>
               <td></td>
               <td></td>
             </tr>
@@ -113,6 +122,7 @@
           </div>
         </v-card-text>
       </v-card>
+
     </v-container>
 
     <!-- Filter Drawer -->
@@ -149,12 +159,44 @@ export default {
         },
         { text: 'Month', value: 'monthyear', class: 'text-center' },
         { text: 'Machine', value: 'machinename', class: 'text-center' },
+        {
+          text: 'Actions',
+          value: 'actions',
+          class: 'text-center',
+          sortable: false,
+        },
       ],
     };
   },
   computed: {
     ...mapState('monthlyPlanning', ['loading', 'selectedMonthYear']),
     ...mapGetters('monthlyPlanning', ['filteredPlans']),
+    groupedPlans() {
+      const map = {};
+      this.filteredPlans.forEach((p) => {
+        const key = `${p.partname}||${p.color || '-'}||${p.monthyear}`;
+        if (!map[key]) {
+          map[key] = {
+            partname: p.partname,
+            color: p.color || '-',
+            monthyear: p.monthyear,
+            quantity: 0,
+            productionintonnage: 0,
+            machinename: p.machinename || '-',
+            _ids: [],
+          };
+        }
+        map[key].quantity += Number(p.quantity) || 0;
+        map[key].productionintonnage += parseFloat(p.productionintonnage) || 0;
+        map[key]._ids.push(p._id || p.id);
+      });
+      return Object.values(map).map((row) => ({
+        ...row,
+        productionintonnage: parseFloat(
+          row.productionintonnage.toFixed(3),
+        ),
+      }));
+    },
     displayMonth() {
       const v = this.selectedMonthYear;
       if (!v) return 'Select Month';
@@ -174,11 +216,17 @@ export default {
       return `${s.substring(0, 4)}-${s.substring(4, 6)}`;
     },
     totalTonnage() {
-      const sum = this.filteredPlans.reduce(
+      const sum = this.groupedPlans.reduce(
         (acc, p) => acc + (parseFloat(p.productionintonnage) || 0),
         0,
       );
       return sum.toFixed(3);
+    },
+    grandTotalQty() {
+      return this.groupedPlans.reduce(
+        (acc, p) => acc + (Number(p.quantity) || 0),
+        0,
+      );
     },
   },
   async created() {
@@ -205,6 +253,25 @@ export default {
       this.fetchMonthlyPlans();
     },
     onPlanSaved() {
+      this.fetchMonthlyPlans();
+    },
+    editPlan(item) {
+      // Open edit - reuse the form btn by emitting event
+      this.$root.$emit('edit-monthly-plan', item);
+    },
+    async deletePlan(item) {
+      // eslint-disable-next-line no-alert
+      const confirmed = window.confirm(
+        `Delete plan for ${item.partname}?`,
+      );
+      if (!confirmed) return;
+      const id = item._id || item.id;
+      if (!id) return;
+      await this.$store.dispatch(
+        'element/deleteRecordById',
+        { elementName: 'monthlyplan', id },
+        { root: true },
+      );
       this.fetchMonthlyPlans();
     },
     downloadTemplate() {
