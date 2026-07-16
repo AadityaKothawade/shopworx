@@ -238,22 +238,35 @@ export default ({
         const toCreate = [];
         const updatePromises = [];
         records.forEach((record) => {
-          // Find existing record with same part+color+month+machine
+          // Find existing record with same part+color+month
           const match = existing.find(
             (e) => e.partname === record.partname
               && (e.color || '') === (record.color || '')
-              && e.monthyear === record.monthyear
-              && (e.machinename || '') === (record.machinename || ''),
+              && e.monthyear === record.monthyear,
           );
           if (match) {
-            // Update existing record
+            // Add quantity to existing and recalc tonnage
+            const newQty = (Number(match.quantity) || 0)
+              + (Number(record.quantity) || 0);
+            const wt = parseFloat(record.netweight) || 0;
+            const newTonnage = wt
+              ? parseFloat(((newQty * wt) / 1000).toFixed(3))
+              : (parseFloat(match.productionintonnage) || 0)
+                + (parseFloat(record.productionintonnage) || 0);
             const id = match._id || match.id;
+            const payload = {
+              ...record,
+              quantity: newQty,
+              productionintonnage: newTonnage,
+              machinename: record.machinename
+                || match.machinename || '',
+            };
             updatePromises.push(dispatch(
               'element/updateRecordById',
               {
                 elementName: 'monthlyplan',
                 id,
-                payload: record,
+                payload,
               },
               { root: true },
             ));
