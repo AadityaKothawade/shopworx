@@ -10,7 +10,7 @@
         outlined
         color="primary"
         @click="goToImport"
-        v-if="!isMobile"
+        v-if="!isMobile && isPlanImportEnabled"
         class="text-none ml-2"
       >
         {{ $t('assemblyPlanning.importPlan') }}
@@ -46,9 +46,11 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import AddPlan from '../components/actions/AddPlan.vue';
+import planningConfigMixin from '../mixins/planning-config';
 
 export default {
   name: 'AddProductionPlan',
+  mixins: [planningConfigMixin],
   components: {
     AddPlan,
   },

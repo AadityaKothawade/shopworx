@@ -17,11 +17,7 @@
     <template #event="{ event }">
       <div>
         <strong>{{ event.planid }}</strong>
-        {{ event.model }}
-        {{ event.variant }}
-        {{ event.customer }}
-        {{ event.linename }}
-        {{ event.partname }}
+        {{ eventSummary(event) }}
       </div>
     </template>
   </v-calendar>
@@ -34,9 +30,11 @@ import {
   mapActions,
   mapGetters,
 } from 'vuex';
+import planningConfigMixin from '../../mixins/planning-config';
 
 export default {
   name: 'PlanningCalendar',
+  mixins: [planningConfigMixin],
   data() {
     return {
       events: [],
@@ -95,6 +93,12 @@ export default {
     formatDate(timestamp) {
       const a = new Date(timestamp);
       return `${a.getFullYear()}-${a.getMonth() + 1}-${a.getDate()} ${a.getHours()}:${a.getMinutes()}`;
+    },
+    eventSummary(event) {
+      const fields = this.isLinePartMoldCustomerMode
+        ? [event.customer, event.linename, event.partname, event.equipmentname]
+        : [event.model, event.variant, event.customer, event.linename, event.partname];
+      return fields.filter(Boolean).join(' ');
     },
     async fetchEvents({ start, end }) {
       const min = start.date;
