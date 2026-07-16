@@ -308,7 +308,6 @@ export default ({
         );
         let parsed = [];
         if (reportData) {
-          console.log('-------------------->', reportData);
           if (typeof reportData === 'string') {
             const obj = JSON.parse(reportData);
             parsed = Array.isArray(obj) ? obj : (obj.reportData || []);

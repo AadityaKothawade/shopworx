@@ -201,6 +201,35 @@
       </v-card>
     </v-dialog>
 
+    <!-- Delete Confirmation Dialog -->
+    <v-dialog v-model="deleteDialog" max-width="400">
+      <v-card>
+        <v-card-title class="subtitle-1 font-weight-bold">
+          Confirm Delete
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="pt-4">
+          Are you sure you want to delete the plan for
+          <strong>{{ deleteItemName }}</strong>?
+        </v-card-text>
+        <v-divider />
+        <v-card-actions>
+          <v-spacer />
+          <v-btn text class="text-none" @click="deleteDialog = false">
+            Cancel
+          </v-btn>
+          <v-btn
+            color="error"
+            class="text-none"
+            :loading="deleting"
+            @click="confirmDelete"
+          >
+            Delete
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <!-- Filter Drawer -->
     <filter-drawer />
   </div>
@@ -226,6 +255,10 @@ export default {
       partDetailDialog: false,
       partDetailRows: [],
       partDetailName: '',
+      deleteDialog: false,
+      deleteItem: null,
+      deleteItemName: '',
+      deleting: false,
       itemsPerPage: 10,
       tableHeaders: [
         { text: 'Part', value: 'partname', class: 'text-center' },
@@ -378,24 +411,31 @@ export default {
       this.partDetailName = `${item.partname} - ${item.color}`;
       this.partDetailDialog = true;
     },
-    async deletePlan(item) {
-      // eslint-disable-next-line no-alert
-      const confirmed = window.confirm(
-        `Delete plan for ${item.partname}?`,
-      );
-      if (!confirmed) return;
+    deletePlan(item) {
+      this.deleteItem = item;
+      this.deleteItemName = item.partname;
+      this.deleteDialog = true;
+    },
+    async confirmDelete() {
+      if (!this.deleteItem) return;
+      this.deleting = true;
+      const item = this.deleteItem;
       const ids = item._ids || [];
       const singleId = item._id || item.id;
       if (singleId) {
         ids.push(singleId);
       }
-      if (!ids.length) return;
-      const promises = ids.map((id) => this.$store.dispatch(
-        'element/deleteRecordById',
-        { elementName: 'monthlyplan', id },
-        { root: true },
-      ));
-      await Promise.all(promises);
+      if (ids.length) {
+        const promises = ids.map((id) => this.$store.dispatch(
+          'element/deleteRecordById',
+          { elementName: 'monthlyplan', id },
+          { root: true },
+        ));
+        await Promise.all(promises);
+      }
+      this.deleting = false;
+      this.deleteDialog = false;
+      this.deleteItem = null;
       this.fetchMonthlyPlans();
     },
     downloadTemplate() {
