@@ -41,7 +41,9 @@
       <!-- Month Filter -->
       <v-select
         :value="filterMonth"
-        :items="monthOptions"
+        :items="formattedMonthOptions"
+        item-text="text"
+        item-value="value"
         label="Month"
         dense
         outlined
@@ -95,6 +97,22 @@ export default {
       'monthOptions',
       'colorOptions',
     ]),
+    formattedMonthOptions() {
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ];
+      return this.monthOptions.map((val) => {
+        if (val === 'All') return { text: 'All', value: 'All' };
+        const s = String(val);
+        const year = s.substring(0, 4);
+        const month = parseInt(s.substring(4, 6), 10);
+        return {
+          text: `${months[month - 1]} ${year}`,
+          value: val,
+        };
+      });
+    },
     model: {
       get() {
         return this.drawer;

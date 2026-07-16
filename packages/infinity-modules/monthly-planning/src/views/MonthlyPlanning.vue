@@ -9,7 +9,7 @@
         icon
         small
         class="ml-2 mb-1"
-        @click="fetchMonthlyPlans"
+        @click="refreshData"
       >
         <v-icon>mdi-refresh</v-icon>
       </v-btn>
@@ -55,6 +55,16 @@
         </v-btn>
         <upload-csv-btn @uploaded="onPlanSaved" />
         <monthly-plan-form-btn @saved="onPlanSaved" />
+        <v-btn
+          small
+          outlined
+          color="primary"
+          class="text-none mr-2"
+          @click="downloadTableData"
+        >
+          <v-icon left small>mdi-file-download</v-icon>
+          Download
+        </v-btn>
         <v-btn
           small
           outlined
@@ -144,6 +154,14 @@
         <v-card-title class="subtitle-1 font-weight-bold">
           {{ partDetailName }} — Production Detail
           <v-spacer />
+          <v-btn
+            icon
+            small
+            class="mr-1"
+            @click="downloadPartDetail"
+          >
+            <v-icon>mdi-download</v-icon>
+          </v-btn>
           <v-btn icon @click="partDetailDialog = false">
             <v-icon>mdi-close</v-icon>
           </v-btn>
@@ -341,6 +359,10 @@ export default {
     onPlanSaved() {
       this.fetchMonthlyPlans();
     },
+    refreshData() {
+      this.fetchMonthlyPlans();
+      this.fetchActualProduction();
+    },
     editPlan(item) {
       // Open edit - reuse the form btn by emitting event
       this.$root.$emit('edit-monthly-plan', item);
@@ -384,6 +406,49 @@ export default {
       const link = document.createElement('a');
       link.href = url;
       link.download = 'monthly-plan-template.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    downloadPartDetail() {
+      if (!this.partDetailRows.length) return;
+      const headers = 'Date,Machine,Plan ID,Produced,Produced Wt (Kgs),Accepted,Rejected\n';
+      const rows = this.partDetailRows.map((r) => [
+        r.date,
+        r.machinename,
+        r.planid,
+        r.produced,
+        r.producedweightinkgs,
+        r.accepted,
+        r.rejected,
+      ].join(',')).join('\n');
+      const csv = headers + rows;
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const safeName = this.partDetailName.replace(/[^a-zA-Z0-9-_ ]/g, '');
+      link.download = `${safeName}-production-detail.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    downloadTableData() {
+      if (!this.groupedPlans.length) return;
+      const headers = 'Part,Color,Quantity,Planned Tonnage,Actual Tonnage,Month,Machine\n';
+      const rows = this.groupedPlans.map((r) => [
+        `"${r.partname}"`,
+        `"${r.color}"`,
+        r.quantity,
+        r.productionintonnage,
+        r.actualtonnage || 0,
+        this.formatMonth(r.monthyear),
+        `"${r.machinename || '-'}"`,
+      ].join(',')).join('\n');
+      const csv = headers + rows;
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `monthly-plan-${this.displayMonth.replace(' ', '-')}.csv`;
       link.click();
       URL.revokeObjectURL(url);
     },
