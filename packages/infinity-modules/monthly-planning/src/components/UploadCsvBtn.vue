@@ -131,8 +131,27 @@ export default {
         this.showSnack('No valid records found in CSV', 'error');
         return;
       }
+      // Consolidate duplicates: sum qty for same part+color+month
+      const consolidated = [];
+      const map = {};
+      records.forEach((r) => {
+        const key = `${r.partname}||${r.color}||${r.monthyear}`;
+        if (!map[key]) {
+          map[key] = { ...r };
+          consolidated.push(map[key]);
+        } else {
+          map[key].quantity += r.quantity;
+          const wt = parseFloat(map[key].netweight) || 0;
+          map[key].productionintonnage = wt
+            ? parseFloat(((map[key].quantity * wt) / 1000).toFixed(3))
+            : map[key].productionintonnage + r.productionintonnage;
+          if (r.machinename && !map[key].machinename) {
+            map[key].machinename = r.machinename;
+          }
+        }
+      });
       try {
-        const result = await this.submitMonthlyPlan(records);
+        const result = await this.submitMonthlyPlan(consolidated);
         if (result && result.success) {
           this.showSnack(
             `${records.length} records uploaded successfully`,
