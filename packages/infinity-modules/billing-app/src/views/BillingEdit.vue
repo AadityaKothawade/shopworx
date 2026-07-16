@@ -136,6 +136,7 @@
         <BillBreakdownDisplay
           v-if="calculatedBill"
           :bill-data="billBreakdownData"
+          use-current-rates
         />
 
         <BillComparisonComponent
@@ -230,9 +231,6 @@ import costCategoryMixin from '../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
 import { calculateTimeOfUseBillingRate, calculateTimeOfUseTotalCalculated, getTimeOfUseSubtotalBasis } from '../utils/timeOfUseBilling';
 
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
-
 export default {
   name: 'BillingEdit',
   mixins: [costCategoryMixin],
@@ -295,7 +293,6 @@ export default {
         billingPeriod,
         consumptionData: {
           ...consumptionData,
-          [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits || consumptionData?.touBreakdown || {},
           touBreakdown: this.manualData.timeOfUseUnits || consumptionData?.touBreakdown || {},
           demandBreakdown: this.manualData.timeOfUseDemand || consumptionData?.demandBreakdown || {},
         },
@@ -312,8 +309,6 @@ export default {
         actualKwhFromBill: this.manualData.actualKwhFromBill ?? this.originalRecord.actualKwhFromBill ?? 0,
         timeOfUseUnits: this.manualData.timeOfUseUnits || this.getTimeOfUseUnitsFrom(this.originalRecord) || null,
         timeOfUseDemand: this.manualData.timeOfUseDemand || this.getTimeOfUseDemandFrom(this.originalRecord) || null,
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits || this.getTimeOfUseUnitsFrom(this.originalRecord) || null,
-        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: this.manualData.timeOfUseDemand || this.getTimeOfUseDemandFrom(this.originalRecord) || null,
         oilSurchargeRate: this.manualData.oilSurchargeRate ?? this.originalRecord.oilSurchargeRate ?? 0,
         notes: this.manualData.notes ?? this.originalRecord.notes ?? '',
       };
@@ -343,8 +338,6 @@ export default {
         calculatedCharges,
         timeOfUseUnits: this.manualData.timeOfUseUnits || consumptionData?.touBreakdown || {},
         timeOfUseDemand: this.manualData.timeOfUseDemand || consumptionData?.demandBreakdown || {},
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits || consumptionData?.touBreakdown || {},
-        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: this.manualData.timeOfUseDemand || consumptionData?.demandBreakdown || {},
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
         serviceCharge: this.calculatedBill.calculatedCharges?.SERVICE_CHARGE || this.originalRecord.serviceCharge || 0,
         unitCostForBilling,
@@ -376,8 +369,6 @@ export default {
         calculatedCharges,
         timeOfUseUnits: this.manualData.timeOfUseUnits || this.consumptionData?.touBreakdown || {},
         timeOfUseDemand: this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {},
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits || this.consumptionData?.touBreakdown || {},
-        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {},
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
         serviceCharge: this.calculatedBill.calculatedCharges?.SERVICE_CHARGE || this.originalRecord?.serviceCharge || 0,
         calculationMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : this.billingMode,
@@ -415,9 +406,11 @@ export default {
         || Object.prototype.hasOwnProperty.call(calculatedCharges, 'KVA_PER_UNIT_CHARGE');
     },
 
-    timeOfUseMaxDemand() {
+    timeOfUseTotalDemand() {
       const timeOfUseDemand = this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {};
-      return Object.values(timeOfUseDemand).reduce((max, line) => Math.max(max, parseFloat(line?.kw) || 0), 0);
+      return Object.values(timeOfUseDemand).reduce((sum, line) => (
+        sum + (parseFloat(line?.kw) || 0)
+      ), 0);
     },
 
     timeOfUseDemandChargeTotal() {
@@ -430,7 +423,7 @@ export default {
     },
 
     effectiveKvaDemand() {
-      return this.isTimeOfUseMode ? this.timeOfUseMaxDemand : (parseFloat(this.manualData.kvaDemand) || 0);
+      return this.isTimeOfUseMode ? this.timeOfUseTotalDemand : (parseFloat(this.manualData.kvaDemand) || 0);
     },
 
     effectiveKvaDemandCharges() {
@@ -447,6 +440,17 @@ export default {
     },
 
     totalConsumptionForCalculation() {
+      if (this.isTimeOfUseMode) {
+        const timeOfUseUnits = this.manualData.timeOfUseUnits || this.consumptionData?.touBreakdown || {};
+        const timeOfUseTotal = Object.values(timeOfUseUnits).reduce((sum, line) => (
+          sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0)
+        ), 0);
+
+        if (timeOfUseTotal > 0) {
+          return timeOfUseTotal;
+        }
+      }
+
       const directTotal = parseFloat(this.consumptionData?.totalConsumption || this.consumptionData?.total_consumption);
       if (!Number.isNaN(directTotal) && directTotal > 0) {
         return directTotal;
@@ -513,7 +517,6 @@ export default {
 
     getTimeOfUseUnitsFrom(data = {}) {
       return data?.timeOfUseUnits
-        || data?.[LEGACY_TIME_OF_USE_UNITS_FIELD]
         || data?.consumptionData?.touBreakdown
         || data?.touBreakdown
         || {};
@@ -521,7 +524,6 @@ export default {
 
     getTimeOfUseDemandFrom(data = {}) {
       return data?.timeOfUseDemand
-        || data?.[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || data?.consumptionData?.demandBreakdown
         || data?.demandBreakdown
         || {};
@@ -544,7 +546,6 @@ export default {
         billingPeriod: record.billingPeriod || source.billingPeriod,
         dataSource: source.dataSource || 'manual',
         timeOfUseUnits,
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
         touBreakdown: this.getComparableTimeOfUseUnits(timeOfUseUnits),
         demandBreakdown: this.getComparableTimeOfUseDemand(timeOfUseDemand),
       };
@@ -604,7 +605,6 @@ export default {
         ...nextConsumptionData,
         billingPeriod: nextBillingPeriod,
         timeOfUseUnits,
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
         touBreakdown: timeOfUseUnits,
         demandBreakdown: timeOfUseDemand,
       };
@@ -622,10 +622,8 @@ export default {
         kvaDemandCharges: Number.isNaN(kvaDemandCharges) ? 0 : kvaDemandCharges,
         actualKwhFromBill: Number.isNaN(actualKwhFromBill) ? 0 : actualKwhFromBill,
         timeOfUseUnits: data.timeOfUseUnits
-          || data[LEGACY_TIME_OF_USE_UNITS_FIELD]
           || this.manualData.timeOfUseUnits,
         timeOfUseDemand: data.timeOfUseDemand
-          || data[LEGACY_TIME_OF_USE_DEMAND_FIELD]
           || this.manualData.timeOfUseDemand,
         oilSurchargeRate: parseFloat(data.oilSurchargeRate) || 0,
         notes: data.notes || '',

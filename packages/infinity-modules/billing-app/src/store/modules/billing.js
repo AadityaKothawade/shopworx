@@ -4,7 +4,6 @@ import {
   RealShopWorxService,
   RealBillingCalculationService,
 } from '../../services/realApi';
-import { TIME_OF_USE_LEGACY_CODES } from '../../utils/chargeMaster';
 
 const initialState = {
   billingRecords: [],
@@ -119,7 +118,7 @@ const actions = {
         ratesUsed: billResult.ratesUsed || [],
         calculationMode: billResult.calculationMode,
         unitCostForBilling: (
-          billResult.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST] || 0
+          billResult.calculatedCharges?.BILLING_UNIT_COST || 0
         ),
         createdBy: 'operator', // This should come from user context
         createdAt: new Date(),

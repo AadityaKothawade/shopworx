@@ -344,19 +344,15 @@
 </template>
 
 <script>
+import { mapActions, mapGetters } from 'vuex';
 import { VALIDATION_RULES, INPUT_CONFIG } from '../../config/validationConfig';
-import { RateMasterService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import {
   buildTimeOfUseDemandLines,
   buildTimeOfUseUnitLines,
-  TIME_OF_USE_LEGACY_CODES,
   getActiveChargeCodes,
 } from '../../utils/chargeMaster';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
-
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
 
 const MANUAL_KVA_DEMAND_CHARGE_CODES = [
   'KVA_DEMAND_CHARGES',
@@ -440,6 +436,8 @@ export default {
   },
 
   computed: {
+    ...mapGetters('rateMaster', ['allRates']),
+
     // Get input configurations from centralized config
     inputConfig() {
       return INPUT_CONFIG;
@@ -497,7 +495,7 @@ export default {
 
       return (lines.length ? lines : fallbackLines).map((line) => ({
         ...line,
-        rate: this.getTimeOfUseDemandRate(this.formData.timeOfUseDemand?.[line.key]),
+        rate: this.getCurrentTimeOfUseDemandRate(line),
       }));
     },
 
@@ -619,6 +617,17 @@ export default {
         })
         : '0.0';
     },
+
+    rateStateSignature() {
+      return (this.allRates || []).map((rate) => [
+        rate.id || rate._id || '',
+        rate.costCategory || rate.cost_category || '',
+        rate.rate,
+        rate.effectiveFrom || rate.effective_from || '',
+        rate.effectiveTo || rate.effective_to || '',
+        rate.isActive !== undefined ? rate.isActive : rate.is_active,
+      ].join(':')).join('|');
+    },
   },
 
   watch: {
@@ -646,6 +655,14 @@ export default {
       },
       deep: true,
     },
+    allRates: {
+      handler() {
+        if (this.isTimeOfUseMode) {
+          this.loadTimeOfUseDemandRates(true);
+        }
+      },
+      deep: true,
+    },
     initialData: {
       handler(newData) {
         if (newData && this.editMode) {
@@ -668,10 +685,10 @@ export default {
               kvaDemandCharges: newData.kvaDemandCharges || 0,
               actualKwhFromBill: newData.actualKwhFromBill || 0,
               timeOfUseUnits: this.normalizeTimeOfUseUnits(
-                newData.timeOfUseUnits || newData[LEGACY_TIME_OF_USE_UNITS_FIELD] || {},
+                newData.timeOfUseUnits || {},
               ),
               timeOfUseDemand: this.normalizeTimeOfUseDemand(
-                newData.timeOfUseDemand || newData[LEGACY_TIME_OF_USE_DEMAND_FIELD] || {},
+                newData.timeOfUseDemand || {},
               ),
               oilSurchargeRate: parseFloat(newData.oilSurchargeRate) || 0,
               notes: newData.notes || '',
@@ -699,6 +716,8 @@ export default {
   },
 
   methods: {
+    ...mapActions('rateMaster', ['fetchRates']),
+
     createTimeOfUseUnits() {
       return {
         onPeak: {
@@ -741,118 +760,48 @@ export default {
     },
 
     async loadTimeOfUseDemandRates() {
-      if (!this.isTimeOfUseMode || !this.billingPeriod || !RateMasterService?.getEffectiveRate) {
+      if (!this.isTimeOfUseMode || !this.billingPeriod) {
         return;
       }
 
-      if (this.editMode && this.hasSavedTimeOfUseTariffData()) {
-        return;
-      }
-
-      const billingDate = this.billingPeriod.endDate
-        ? new Date(this.billingPeriod.endDate) : new Date();
-      const loadKey = [
-        this.billingPeriod.startDate || '',
-        this.billingPeriod.endDate || '',
-        this.billingMode,
-      ].join('|');
-
-      if (this.timeOfUseDemandRatesLoadKey === loadKey
-      || this.timeOfUseDemandRatesLoadingKey === loadKey) {
-        return;
-      }
-
-      this.timeOfUseDemandRatesLoadingKey = loadKey;
-      const rateCategories = {
-        onPeak: [TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE, 'ON_PEAK_DEMAND_CHARGE'],
-        offPeak: [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE, 'OFF_PEAK_DEMAND_CHARGE'],
-        sunday: [TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE, 'SUNDAY_DEMAND_CHARGE'],
-      };
+      const billingDate = this.getTimeOfUseRateDate();
+      let loadKey = '';
 
       try {
-        let allRates = null;
-        const getAllRates = async () => {
-          if (!allRates) {
-            allRates = await RateMasterService.getAllRates();
-          }
+        if (!this.allRates || this.allRates.length === 0) {
+          await this.fetchRates();
+        }
 
-          return allRates;
+        loadKey = [
+          this.billingPeriod.startDate || '',
+          this.billingPeriod.endDate || '',
+          this.billingMode,
+          this.rateStateSignature,
+        ].join('|');
+
+        if (this.timeOfUseDemandRatesLoadKey === loadKey
+        || this.timeOfUseDemandRatesLoadingKey === loadKey) {
+          return;
+        }
+
+        this.timeOfUseDemandRatesLoadingKey = loadKey;
+        const rateCategories = {
+          onPeak: ['ON_PEAK_DEMAND_CHARGE'],
+          offPeak: ['OFF_PEAK_DEMAND_CHARGE'],
+          sunday: ['SUNDAY_DEMAND_CHARGE'],
         };
 
-        const findFallbackRate = async (categoryCodes) => {
-          const rates = await getAllRates();
-          const billingTime = billingDate.getTime();
-          const categoryCodeSet = new Set(categoryCodes);
-          const matchingRates = rates
-            .filter((rate) => {
-              const costCategory = rate.costCategory || rate.cost_category;
-              const isActive = rate.isActive !== false && rate.is_active !== false;
-              return isActive && categoryCodeSet.has(costCategory);
-            })
-            .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
-              - new Date(a.effectiveFrom || a.effective_from));
-
-          const effectiveRate = matchingRates.find((rate) => {
-            const effectiveFrom = new Date(rate.effectiveFrom || rate.effective_from);
-            const effectiveTo = new Date(rate.effectiveTo || rate.effective_to);
-            return effectiveFrom.getTime() <= billingTime
-              && effectiveTo.getTime() >= billingTime;
-          });
-          const fallbackRates = effectiveRate
-            ? [effectiveRate, ...matchingRates]
-            : matchingRates;
-
-          return fallbackRates.find((rate) => (
-            (parseFloat(rate.rate) || 0) > 0
-          )) || fallbackRates[0] || null;
-        };
-
-        const getEffectiveRateForCategories = async (categoryCodes) => {
-          const rateMasters = await Promise.all(
-            categoryCodes.map((categoryCode) => RateMasterService.getEffectiveRate(
-              categoryCode,
-              billingDate,
-            )),
-          );
-
-          const rateCandidates = rateMasters.filter((rateMaster) => rateMaster
-            && rateMaster.rate !== undefined
-            && rateMaster.rate !== null);
-          const effectiveRate = rateCandidates.find((rateMaster) => (
-            (parseFloat(rateMaster.rate) || 0) > 0
-          )) || rateCandidates[0];
-          const rateMaster = effectiveRate || await findFallbackRate(categoryCodes);
-          return rateMaster ? parseFloat(rateMaster.rate) || 0 : 0;
-        };
-
-        const ratePairs = await Promise.all(
-          Object.entries(rateCategories).map(async ([key, categoryCodes]) => [
-            key,
-            await getEffectiveRateForCategories(categoryCodes),
-          ]),
-        );
+        const ratePairs = Object.entries(rateCategories).map(([key, categoryCodes]) => [
+          key,
+          this.getEffectiveRateValueFromState(categoryCodes, billingDate),
+        ]);
 
         const rateMap = Object.fromEntries(ratePairs);
         const currentDemand = this.formData.timeOfUseDemand || this.createTimeOfUseDemand();
-        const oilSurchargeRateMasters = await Promise.all(
-          [TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE, 'OIL_SURCHARGE']
-            .map((categoryCode) => RateMasterService.getEffectiveRate(
-              categoryCode,
-              billingDate,
-            )),
+        const oilSurchargeRate = this.getEffectiveRateValueFromState(
+          ['OIL_SURCHARGE'],
+          billingDate,
         );
-
-        const oilSurchargeRateCandidates = oilSurchargeRateMasters.filter((rateMaster) => rateMaster
-          && rateMaster.rate !== undefined
-          && rateMaster.rate !== null);
-        const oilSurchargeRateMaster = oilSurchargeRateCandidates.find((rateMaster) => (
-          (parseFloat(rateMaster.rate) || 0) > 0
-        )) || oilSurchargeRateCandidates[0];
-        const fallbackOilSurchargeRateMaster = oilSurchargeRateMaster
-          || await findFallbackRate([TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE, 'OIL_SURCHARGE']);
-        const oilSurchargeRate = fallbackOilSurchargeRateMaster
-          ? parseFloat(fallbackOilSurchargeRateMaster.rate) || 0
-          : 0;
 
         this.formData.timeOfUseDemand = Object.fromEntries(
           Object.entries(currentDemand).map(([key, line]) => [
@@ -869,7 +818,60 @@ export default {
         this.timeOfUseDemandRatesLoadingKey = '';
       } catch (error) {
         console.error('Error loading time-of-use demand rates:', error);
+      } finally {
+        if (loadKey && this.timeOfUseDemandRatesLoadingKey === loadKey) {
+          this.timeOfUseDemandRatesLoadingKey = '';
+        }
       }
+    },
+
+    getEffectiveRateValueFromState(categoryCodes, billingDate) {
+      const rateMaster = this.getEffectiveRateFromState(categoryCodes, billingDate);
+      return rateMaster ? parseFloat(rateMaster.rate) || 0 : 0;
+    },
+
+    getCurrentTimeOfUseDemandRate(line = {}) {
+      if (!line.categoryCode) {
+        return 0;
+      }
+
+      return this.getEffectiveRateValueFromState(
+        [line.categoryCode],
+        this.getTimeOfUseRateDate(),
+      );
+    },
+
+    getTimeOfUseRateDate() {
+      return this.billingPeriod?.endDate
+        ? new Date(this.billingPeriod.endDate)
+        : new Date();
+    },
+
+    getEffectiveRateFromState(categoryCodes, billingDate) {
+      const billingTime = billingDate.getTime();
+      const categoryCodeSet = new Set(categoryCodes);
+      const matchingRates = (this.allRates || [])
+        .filter((rate) => {
+          const costCategory = rate.costCategory || rate.cost_category;
+          const isActive = rate.isActive !== false && rate.is_active !== false;
+          return isActive && categoryCodeSet.has(costCategory);
+        })
+        .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
+          - new Date(a.effectiveFrom || a.effective_from));
+
+      const effectiveRate = matchingRates.find((rate) => {
+        const effectiveFrom = new Date(rate.effectiveFrom || rate.effective_from);
+        const effectiveTo = new Date(rate.effectiveTo || rate.effective_to);
+        return effectiveFrom.getTime() <= billingTime
+          && effectiveTo.getTime() >= billingTime;
+      });
+      const fallbackRates = effectiveRate
+        ? [effectiveRate, ...matchingRates]
+        : matchingRates;
+
+      return fallbackRates.find((rate) => (
+        (parseFloat(rate.rate) || 0) > 0
+      )) || fallbackRates[0] || null;
     },
 
     syncTimeOfUseMasterFields() {
@@ -894,7 +896,7 @@ export default {
           return [line.key, {
             ...existingLine,
             kw: parseFloat(existingLine.kw) || 0,
-            rate: parseFloat(existingLine.rate) || line.rate || 0,
+            rate: line.rate || 0,
           }];
         }),
       );
@@ -1034,7 +1036,6 @@ export default {
 
     hasSavedTimeOfUseTariffData() {
       const savedDemand = this.initialData?.timeOfUseDemand
-        || this.initialData?.[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || {};
       const hasDemandRate = Object.values(savedDemand)
         .some((line) => (parseFloat(line?.rate) || 0) > 0);
@@ -1105,8 +1106,6 @@ export default {
             ...this.formData,
             timeOfUseUnits: normalizedTimeOfUseUnits,
             timeOfUseDemand: normalizedTimeOfUseDemand,
-            [LEGACY_TIME_OF_USE_UNITS_FIELD]: normalizedTimeOfUseUnits,
-            [LEGACY_TIME_OF_USE_DEMAND_FIELD]: normalizedTimeOfUseDemand,
           },
           isValid: this.valid,
         });
@@ -1133,8 +1132,6 @@ export default {
               actualKwhFromBill: this.formData.actualKwhFromBill,
               timeOfUseUnits: normalizedTimeOfUseUnits,
               timeOfUseDemand: normalizedTimeOfUseDemand,
-              [LEGACY_TIME_OF_USE_UNITS_FIELD]: normalizedTimeOfUseUnits,
-              [LEGACY_TIME_OF_USE_DEMAND_FIELD]: normalizedTimeOfUseDemand,
               oilSurchargeRate: this.formData.oilSurchargeRate,
               notes: this.formData.notes,
             });
@@ -1221,9 +1218,6 @@ export default {
           oilSurchargeRate: parseFloat(this.formData.oilSurchargeRate) || 0,
           notes: this.formData.notes || '',
         };
-
-        submissionData[LEGACY_TIME_OF_USE_UNITS_FIELD] = submissionData.timeOfUseUnits;
-        submissionData[LEGACY_TIME_OF_USE_DEMAND_FIELD] = submissionData.timeOfUseDemand;
 
         if (this.isTimeOfUseMode) {
           submissionData.kvaDemand = this.timeOfUseMaxDemand;

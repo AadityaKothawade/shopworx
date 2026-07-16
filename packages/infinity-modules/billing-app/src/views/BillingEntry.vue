@@ -83,7 +83,10 @@
 
       <!-- Bill Breakdown Display -->
       <v-col cols="12" v-if="calculatedBill">
-        <BillBreakdownDisplay :bill-data="calculatedBill" />
+        <BillBreakdownDisplay
+          :bill-data="calculatedBill"
+          use-current-rates
+        />
       </v-col>
 
       <!-- Bill Comparison -->
@@ -183,9 +186,6 @@ import {
   calculateTimeOfUseTotalCalculated,
 } from '../utils/timeOfUseBilling';
 
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
-
 export default {
   name: 'BillingEntry',
   mixins: [costCategoryMixin],
@@ -281,6 +281,29 @@ export default {
       return Object.prototype.hasOwnProperty.call(calculatedCharges, 'KVA_DEMAND_CHARGE')
         || Object.prototype.hasOwnProperty.call(calculatedCharges, 'KVA_PER_UNIT_CHARGE');
     },
+
+    timeOfUseTotalDemand() {
+      const timeOfUseDemand = this.manualData.timeOfUseDemand
+        || this.getTimeOfUseDemandFrom(this.consumptionData)
+        || {};
+      return Object.values(timeOfUseDemand)
+        .reduce((sum, line) => sum + (parseFloat(line?.kw) || 0), 0);
+    },
+
+    effectiveKvaDemand() {
+      return this.isTimeOfUseMode
+        ? this.timeOfUseTotalDemand
+        : (parseFloat(this.manualData.kvaDemand) || 0);
+    },
+
+    timeOfUseTotalUnits() {
+      const timeOfUseUnits = this.manualData.timeOfUseUnits
+        || this.getTimeOfUseUnitsFrom(this.consumptionData)
+        || {};
+      return Object.values(timeOfUseUnits).reduce((sum, line) => (
+        sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0)
+      ), 0);
+    },
   },
 
   methods: {
@@ -288,14 +311,12 @@ export default {
 
     getTimeOfUseUnitsFrom(data = {}) {
       return data?.timeOfUseUnits
-        || data?.[LEGACY_TIME_OF_USE_UNITS_FIELD]
         || data?.touBreakdown
         || {};
     },
 
     getTimeOfUseDemandFrom(data = {}) {
       return data?.timeOfUseDemand
-        || data?.[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || data?.demandBreakdown
         || {};
     },
@@ -367,7 +388,7 @@ export default {
       try {
         const calculationData = {
           consumptionData: this.consumptionData,
-          kvaDemand: this.manualData.kvaDemand,
+          kvaDemand: this.effectiveKvaDemand,
           billingDate: new Date(this.billingPeriod.endDate),
           billingMode: this.billingMode,
           tariffMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : 'STANDARD',
@@ -377,9 +398,7 @@ export default {
         const result = await this.calculateBillAction(calculationData);
         const calculatedConsumptionData = this.buildConsumptionDataForSave();
         const unitCostForBilling = this.calculateUnitCostForBilling();
-        const totalConsumption = this.manualData.actualKwhFromBill
-          || calculatedConsumptionData?.totalConsumption
-          || 0;
+        const totalConsumption = calculatedConsumptionData?.totalConsumption || 0;
         const totalCalculated = this.calculateDisplayedTotal(
           unitCostForBilling,
           totalConsumption,
@@ -394,12 +413,6 @@ export default {
             || calculatedConsumptionData?.touBreakdown
             || {},
           timeOfUseDemand: this.manualData.timeOfUseDemand
-            || calculatedConsumptionData?.demandBreakdown
-            || {},
-          [LEGACY_TIME_OF_USE_UNITS_FIELD]: this.manualData.timeOfUseUnits
-            || calculatedConsumptionData?.touBreakdown
-            || {},
-          [LEGACY_TIME_OF_USE_DEMAND_FIELD]: this.manualData.timeOfUseDemand
             || calculatedConsumptionData?.demandBreakdown
             || {},
           oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
@@ -449,12 +462,8 @@ export default {
             || null;
           const unitCostForBilling = this.calculateUnitCostForBilling();
           const calculatedCharges = this.calculatedBill.calculatedCharges || {};
-          const actualKwhFromBill = this.isTimeOfUseMode
-            ? (this.manualData.actualKwhFromBill || this.consumptionData?.totalConsumption)
-            : this.manualData.actualKwhFromBill;
-          const totalConsumption = this.manualData.actualKwhFromBill
-            || this.consumptionData?.totalConsumption
-            || 0;
+          const { actualKwhFromBill } = this.manualData;
+          const totalConsumption = this.buildConsumptionDataForSave()?.totalConsumption || 0;
           const totalCalculated = this.calculateDisplayedTotal(
             unitCostForBilling,
             totalConsumption,
@@ -467,7 +476,7 @@ export default {
           this.finalBillData = {
             billingPeriod: this.billingPeriod,
             consumptionData: this.buildConsumptionDataForSave(),
-            kvaDemand: this.manualData.kvaDemand,
+            kvaDemand: this.effectiveKvaDemand,
             calculatedCharges,
             actualBillAmount: this.manualData.actualBillAmount,
             kvaDemandCharges: this.usesCalculatedDemandCharge
@@ -476,8 +485,6 @@ export default {
             actualKwhFromBill,
             timeOfUseUnits,
             timeOfUseDemand,
-            [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
-            [LEGACY_TIME_OF_USE_DEMAND_FIELD]: timeOfUseDemand,
             oilSurchargeRate: this.manualData.oilSurchargeRate,
             serviceCharge,
             unitCostForBilling,
@@ -612,7 +619,7 @@ export default {
       const timeOfUseDemand = this.manualData.timeOfUseDemand
         || this.getTimeOfUseDemandFrom(this.consumptionData)
         || {};
-      const totalConsumption = this.manualData.actualKwhFromBill
+      const totalConsumption = this.timeOfUseTotalUnits
         || this.consumptionData?.totalConsumption
         || 0;
 
@@ -621,8 +628,6 @@ export default {
         totalConsumption,
         timeOfUseUnits,
         timeOfUseDemand,
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
-        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: timeOfUseDemand,
         touBreakdown: timeOfUseUnits,
         demandBreakdown: timeOfUseDemand,
       };

@@ -100,8 +100,8 @@
                               <thead>
                                 <tr>
                                   <th class="text-left">Unit Consumption</th>
-                                  <th class="text-center">Final</th>
                                   <th class="text-center">Initial</th>
+                                  <th class="text-center">Final</th>
                                   <th class="text-center">Difference</th>
                                   <th class="text-center">Units</th>
                                 </tr>
@@ -115,14 +115,14 @@
 
                                   <td>
                                     <v-text-field
-                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].finalReading"
+                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].initialReading"
                                       type="number" step="0.01" min="0" outlined dense hide-details
                                       class="time-of-use-table-input" @input="syncTimeOfUseUnitLine(line.key)" />
                                   </td>
 
                                   <td>
                                     <v-text-field
-                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].initialReading"
+                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].finalReading"
                                       type="number" step="0.01" min="0" outlined dense hide-details
                                       class="time-of-use-table-input" @input="syncTimeOfUseUnitLine(line.key)" />
                                   </td>
@@ -324,8 +324,6 @@ import appConfig from '../../config/appConfig';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-
 export default {
   name: 'BillingPeriodSelector',
   mixins: [costCategoryMixin],
@@ -510,7 +508,6 @@ export default {
 
         const timeOfUseUnits = this.normalizeTimeOfUseUnits(
           this.initialData.consumptionData.timeOfUseUnits
-          || this.initialData.consumptionData[LEGACY_TIME_OF_USE_UNITS_FIELD]
           || this.initialData.consumptionData.touBreakdown
           || {},
         );
@@ -524,14 +521,17 @@ export default {
           timeOfUseUnits,
         };
 
+        const totalConsumption = this.isTimeOfUseMode && timeOfUseTotalConsumption > 0
+          ? timeOfUseTotalConsumption
+          : this.initialData.consumptionData.totalConsumption || timeOfUseTotalConsumption;
+
         this.consumptionData = {
           initialReading: this.initialData.consumptionData.initialReading,
           finalReading: this.initialData.consumptionData.finalReading,
-          totalConsumption: this.initialData.consumptionData.totalConsumption || timeOfUseTotalConsumption,
+          totalConsumption,
           billingPeriod: this.initialData.billingPeriod,
           dataSource: this.initialData.consumptionData.dataSource || 'manual',
           timeOfUseUnits,
-          [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
           touBreakdown: timeOfUseUnits,
           demandBreakdown: this.initialData.consumptionData.demandBreakdown || {},
         };
@@ -928,7 +928,6 @@ export default {
             this.manualConsumptionData.timeOfUseUnits,
           );
           this.consumptionData.timeOfUseUnits = timeOfUseUnits;
-          this.consumptionData[LEGACY_TIME_OF_USE_UNITS_FIELD] = timeOfUseUnits;
           this.consumptionData.touBreakdown = timeOfUseUnits;
           this.consumptionData.totalConsumption = this.timeOfUseTotalUnits;
           this.consumptionData.initialReading = null;

@@ -321,9 +321,6 @@ import {
   calculateTimeOfUseTotalCalculated,
 } from '../../utils/timeOfUseBilling';
 
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
-
 export default {
   name: 'BillSaveComponent',
 
@@ -437,13 +434,13 @@ export default {
 
     formattedUnitCostForBilling() {
       if (!this.shouldUseBillingUnitCost) {
-        return '0.0000';
+        return this.$formatCurrency(0, { showSymbol: false });
       }
 
-      return calculateTimeOfUseBillingRate(this.currentBillData).toLocaleString('en-US', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
-      });
+      return this.$formatCurrency(
+        calculateTimeOfUseBillingRate(this.currentBillData),
+        { showSymbol: false },
+      );
     },
 
     formattedActualAmount() {
@@ -610,20 +607,16 @@ export default {
       const billData = source || {};
       const manualData = this.editMode ? (this.manualData || {}) : {};
       const timeOfUseDemand = manualData.timeOfUseDemand
-        || manualData[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || billData.timeOfUseDemand
-        || billData[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || billData.consumptionData?.demandBreakdown
         || {};
       const timeOfUseUnits = manualData.timeOfUseUnits
-        || manualData[LEGACY_TIME_OF_USE_UNITS_FIELD]
         || billData.timeOfUseUnits
-        || billData[LEGACY_TIME_OF_USE_UNITS_FIELD]
         || billData.consumptionData?.touBreakdown
         || {};
       const isTimeOfUseMode = this.shouldUseBillingUnitCost;
       const kvaDemandSource = isTimeOfUseMode
-        ? this.getTimeOfUseMaxDemand(timeOfUseDemand)
+        ? this.getTimeOfUseTotalDemand(timeOfUseDemand)
         : (manualData.kvaDemand ?? billData.kvaDemand);
       const kvaDemandChargesSource = isTimeOfUseMode
         ? this.getTimeOfUseDemandChargeTotal(timeOfUseDemand)
@@ -633,7 +626,7 @@ export default {
       const actualKwhFromBillSource = manualData.actualKwhFromBill
         ?? billData.actualKwhFromBill;
       const totalConsumptionSource = isTimeOfUseMode
-        ? (actualKwhFromBillSource ?? billData.consumptionData?.totalConsumption)
+        ? this.getTimeOfUseTotalUnits(timeOfUseUnits) || billData.consumptionData?.totalConsumption
         : billData.consumptionData?.totalConsumption;
       const kvaDemand = parseFloat(kvaDemandSource);
       const kvaDemandCharges = parseFloat(kvaDemandChargesSource);
@@ -643,9 +636,27 @@ export default {
       const persistedKvaDemandCharges = Number.isNaN(kvaDemandCharges)
         ? 0
         : kvaDemandCharges;
+      const calculatedCharges = billData.calculatedCharges || {};
+      const unitCostForBilling = Number.isNaN(parseFloat(billData.unitCostForBilling))
+        ? 0
+        : parseFloat(billData.unitCostForBilling);
+      const actualBillAmountValue = Number.isNaN(actualBillAmount) ? 0 : actualBillAmount;
+      const variance = typeof billData.variance === 'number'
+        ? billData.variance
+        : actualBillAmountValue - (parseFloat(calculatedCharges.totalCalculated) || 0);
+      const oilSurchargeRate = manualData.oilSurchargeRate ?? billData.oilSurchargeRate ?? 0;
+      const serviceCharge = billData.serviceCharge
+        || billData.calculatedCharges?.SERVICE_CHARGE
+        || billData.calculatedCharges?.serviceCharges || 0;
 
       return {
-        ...billData,
+        id: billData.id,
+        _id: billData._id,
+        assetid: billData.assetid
+          ?? billData.assetId
+          ?? this.originalRecord?.assetid
+          ?? this.originalRecord?.assetId
+          ?? 0,
         billingPeriod: billData.billingPeriod,
         consumptionData: {
           totalConsumption: Number.isNaN(totalConsumption) ? 0 : totalConsumption,
@@ -659,20 +670,16 @@ export default {
         kvaDemandCharges: this.usesCalculatedDemandCharge && !isTimeOfUseMode
           ? 0
           : persistedKvaDemandCharges,
-        calculatedCharges: billData.calculatedCharges || {},
-        actualBillAmount: Number.isNaN(actualBillAmount) ? 0 : actualBillAmount,
+        calculatedCharges,
+        actualBillAmount: actualBillAmountValue,
         actualKwhFromBill: Number.isNaN(actualKwhFromBill) ? 0 : actualKwhFromBill,
         timeOfUseUnits,
         timeOfUseDemand,
-        [LEGACY_TIME_OF_USE_UNITS_FIELD]: timeOfUseUnits,
-        [LEGACY_TIME_OF_USE_DEMAND_FIELD]: timeOfUseDemand,
-        oilSurchargeRate: manualData.oilSurchargeRate ?? billData.oilSurchargeRate ?? 0,
-        serviceCharge: billData.serviceCharge
-        || billData.calculatedCharges?.SERVICE_CHARGE
-        || billData.calculatedCharges?.serviceCharges || 0,
-        unitCostForBilling: this.shouldUseBillingUnitCost ? (billData.unitCostForBilling || 0) : 0,
+        oilSurchargeRate,
+        serviceCharge,
+        unitCostForBilling,
         calculationMode: billData.calculationMode,
-        variance: this.calculateDisplayedVariance(),
+        variance,
         ratesUsed: billData.ratesUsed || [],
         notes: manualData.notes ?? billData.notes ?? '',
         createdBy: billData.createdBy || this.originalRecord?.createdBy || 'operator',
@@ -680,11 +687,16 @@ export default {
       };
     },
 
-    getTimeOfUseMaxDemand(demand = {}) {
-      return Object.values(demand || {}).reduce((max, line) => {
-        const kw = parseFloat(line?.kw) || 0;
-        return Math.max(max, kw);
-      }, 0);
+    getTimeOfUseTotalDemand(demand = {}) {
+      return Object.values(demand || {}).reduce((sum, line) => (
+        sum + (parseFloat(line?.kw) || 0)
+      ), 0);
+    },
+
+    getTimeOfUseTotalUnits(units = {}) {
+      return Object.values(units || {}).reduce((sum, line) => (
+        sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0)
+      ), 0);
     },
 
     getTimeOfUseDemandChargeTotal(demand = {}) {

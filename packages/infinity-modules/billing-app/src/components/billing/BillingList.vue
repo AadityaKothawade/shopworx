@@ -207,8 +207,8 @@
       <!-- kVA Demand Column -->
       <template #item.kvaDemand="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2">{{ formatNumber(item.kvaDemand) }}</div>
-          <div class="text-caption grey--text">kVA</div>
+          <div class="text-subtitle-2">{{ formatNumber(getDisplayDemand(item)) }}</div>
+          <div class="text-caption grey--text">{{ getDemandUnit(item) }}</div>
         </div>
       </template>
 
@@ -468,7 +468,7 @@ export default {
           align: 'right',
         },
         {
-          text: this.$t('billing.history.kvaDemand'),
+          text: 'Demand',
           value: 'kvaDemand',
           sortable: true,
           align: 'right',
@@ -740,6 +740,32 @@ export default {
 
     getVarianceIcon(variance) {
       return variance >= 0 ? 'mdi-arrow-up' : 'mdi-arrow-down';
+    },
+
+    getDemandBreakdown(record = {}) {
+      return record.timeOfUseDemand
+        || record.consumptionData?.demandBreakdown
+        || {};
+    },
+
+    isTimeOfUseDemandRecord(record = {}) {
+      return Object.values(this.getDemandBreakdown(record)).some((line) => (
+        (parseFloat(line?.kw) || 0) > 0
+      ));
+    },
+
+    getDisplayDemand(record = {}) {
+      if (!this.isTimeOfUseDemandRecord(record)) {
+        return parseFloat(record.kvaDemand) || 0;
+      }
+
+      return Object.values(this.getDemandBreakdown(record)).reduce((sum, line) => (
+        sum + (parseFloat(line?.kw) || 0)
+      ), 0);
+    },
+
+    getDemandUnit(record = {}) {
+      return this.isTimeOfUseDemandRecord(record) ? 'kW' : 'kVA';
     },
 
     // Helper method to get calculated total from either old or new format

@@ -2,6 +2,7 @@ import {
   STANDARD_TARIFF_BASE_CODES,
   STANDARD_TARIFF_PERCENTAGE_CODES,
   getDefaultPercentageDependencies,
+  getChargeDefinition,
 } from './chargeMaster';
 
 function calculateBillingDays(billingPeriod = {}) {
@@ -22,6 +23,36 @@ function getRateValue(rate = {}) {
 
 function getCategoryCode(category = {}) {
   return category.category_code || category.categoryCode || category.code || '';
+}
+
+function getCategoryChargeType(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = category.charge_type
+    || category.chargeType
+    || getChargeDefinition(categoryCode)?.chargeType
+    || '';
+
+  if (chargeType) {
+    return String(chargeType).toLowerCase();
+  }
+
+  if (STANDARD_TARIFF_PERCENTAGE_CODES.includes(categoryCode)) {
+    return 'percentage';
+  }
+
+  if (categoryCode === 'KWH_FIXED_CHARGE') {
+    return 'unit';
+  }
+
+  if (categoryCode === 'KVA_PER_UNIT_CHARGE' || categoryCode === 'KVA_DEMAND_CHARGE') {
+    return 'demand';
+  }
+
+  if (categoryCode === 'SERVICE_CHARGE') {
+    return 'fixed';
+  }
+
+  return '';
 }
 
 function isBaseChargeCategory(category = {}) {
@@ -66,28 +97,48 @@ function isStandardTariffPercentageCharge(categoryCode = '') {
   return STANDARD_TARIFF_PERCENTAGE_CODES.includes(categoryCode);
 }
 
+function isStandardTariffBaseCategory(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = getCategoryChargeType(category);
+
+  if (chargeType === 'percentage') {
+    return false;
+  }
+
+  return isBaseChargeCategory(category)
+    || isStandardTariffBaseCharge(categoryCode)
+    || ['unit', 'demand', 'fixed'].includes(chargeType);
+}
+
+function isStandardTariffPercentageCategory(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = getCategoryChargeType(category);
+
+  return chargeType === 'percentage'
+    || (!isBaseChargeCategory(category) && isStandardTariffPercentageCharge(categoryCode));
+}
+
 function calculateStandardTariffBaseAmount({
-  categoryCode,
+  category,
   rate,
   totalConsumption,
   kvaDemand,
   billingPeriod,
 }) {
-  if (categoryCode === 'KWH_FIXED_CHARGE') {
-    return totalConsumption * getRateValue(rate);
-  }
+  const chargeType = getCategoryChargeType(category);
 
-  if (categoryCode === 'KVA_PER_UNIT_CHARGE' || categoryCode === 'KVA_DEMAND_CHARGE') {
-    return kvaDemand * getRateValue(rate);
+  switch (chargeType) {
+    case 'unit':
+      return totalConsumption * getRateValue(rate);
+    case 'demand':
+      return kvaDemand * getRateValue(rate);
+    case 'fixed':
+      return isDailyRate(rate)
+        ? getRateValue(rate) * calculateBillingDays(billingPeriod)
+        : getRateValue(rate);
+    default:
+      return getRateValue(rate);
   }
-
-  if (categoryCode === 'SERVICE_CHARGE') {
-    return isDailyRate(rate)
-      ? getRateValue(rate) * calculateBillingDays(billingPeriod)
-      : getRateValue(rate);
-  }
-
-  return getRateValue(rate);
 }
 
 function getPercentageBaseAmount(category = {}, calculatedCharges = {}, subtotal = 0) {
@@ -117,7 +168,7 @@ function calculateStandardTariffBill({
 } = {}) {
   const baseResult = categories.reduce((result, category) => {
     const categoryCode = getCategoryCode(category);
-    if (!isBaseChargeCategory(category) || !isStandardTariffBaseCharge(categoryCode)) {
+    if (!isStandardTariffBaseCategory(category)) {
       return result;
     }
 
@@ -127,7 +178,7 @@ function calculateStandardTariffBill({
     }
 
     const amount = calculateStandardTariffBaseAmount({
-      categoryCode,
+      category,
       rate,
       totalConsumption,
       kvaDemand,
@@ -150,7 +201,7 @@ function calculateStandardTariffBill({
 
   const calculatedCharges = categories.reduce((charges, category) => {
     const categoryCode = getCategoryCode(category);
-    if (isBaseChargeCategory(category) || !isStandardTariffPercentageCharge(categoryCode)) {
+    if (!isStandardTariffPercentageCategory(category)) {
       return charges;
     }
 

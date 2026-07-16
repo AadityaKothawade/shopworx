@@ -1,22 +1,3 @@
-const LEGACY_TIME_OF_USE_PREFIX = ['THAI', 'LAND'].join('');
-const legacyTimeOfUseCode = (suffix) => `${LEGACY_TIME_OF_USE_PREFIX}_${suffix}`;
-
-export const TIME_OF_USE_LEGACY_CODES = Object.freeze({
-  ON_PEAK_UNIT_CHARGE: legacyTimeOfUseCode('ON_PEAK_UNIT_CHARGE'),
-  OFF_PEAK_UNIT_CHARGE: legacyTimeOfUseCode('OFF_PEAK_UNIT_CHARGE'),
-  SUNDAY_UNIT_CHARGE: legacyTimeOfUseCode('SUNDAY_UNIT_CHARGE'),
-  MISC_UNIT_CHARGE: legacyTimeOfUseCode('MISC_UNIT_CHARGE'),
-  ON_PEAK_DEMAND_CHARGE: legacyTimeOfUseCode('ON_PEAK_DEMAND_CHARGE'),
-  OFF_PEAK_DEMAND_CHARGE: legacyTimeOfUseCode('OFF_PEAK_DEMAND_CHARGE'),
-  SUNDAY_DEMAND_CHARGE: legacyTimeOfUseCode('SUNDAY_DEMAND_CHARGE'),
-  TOTAL_UNITS: legacyTimeOfUseCode('TOTAL_UNITS'),
-  BILLING_UNIT_COST: legacyTimeOfUseCode('BILLING_UNIT_COST'),
-  TOTAL_UNIT_CHARGES: legacyTimeOfUseCode('TOTAL_UNIT_CHARGES'),
-  TOTAL_DEMAND_CHARGES: legacyTimeOfUseCode('TOTAL_DEMAND_CHARGES'),
-  GROSS_CALCULATED: legacyTimeOfUseCode('GROSS_CALCULATED'),
-  OIL_SURCHARGE: legacyTimeOfUseCode('OIL_SURCHARGE'),
-});
-
 export const CHARGE_FIELD_CONFIG = {
   KWH_FIXED_CHARGE: {
     label: 'kWh Fixed Charge',
@@ -55,21 +36,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 4.1025,
   },
-  [TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE]: {
-    label: 'On Peak Unit Charge',
-    chargeType: 'unit',
-    lineKey: 'onPeak',
-    unit: 'kWh',
-    defaultRate: 4.1025,
-  },
   OFF_PEAK_UNIT_CHARGE: {
-    label: 'Off Peak Unit Charge',
-    chargeType: 'unit',
-    lineKey: 'offPeak',
-    unit: 'kWh',
-    defaultRate: 2.5849,
-  },
-  [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE]: {
     label: 'Off Peak Unit Charge',
     chargeType: 'unit',
     lineKey: 'offPeak',
@@ -83,21 +50,7 @@ export const CHARGE_FIELD_CONFIG = {
     unit: 'kWh',
     defaultRate: 2.5849,
   },
-  [TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE]: {
-    label: 'Sunday Unit Charge',
-    chargeType: 'unit',
-    lineKey: 'sunday',
-    unit: 'kWh',
-    defaultRate: 2.5849,
-  },
   MISC_UNIT_CHARGE: {
-    label: 'Misc Unit Charge',
-    chargeType: 'unit',
-    lineKey: 'misc',
-    unit: 'kWh',
-    defaultRate: 3.3437,
-  },
-  [TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE]: {
     label: 'Misc Unit Charge',
     chargeType: 'unit',
     lineKey: 'misc',
@@ -110,31 +63,13 @@ export const CHARGE_FIELD_CONFIG = {
     lineKey: 'onPeak',
     unit: 'kW',
   },
-  [TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE]: {
-    label: 'On Peak Demand Charge',
-    chargeType: 'demand',
-    lineKey: 'onPeak',
-    unit: 'kW',
-  },
   OFF_PEAK_DEMAND_CHARGE: {
     label: 'Off Peak Demand Charge',
     chargeType: 'demand',
     lineKey: 'offPeak',
     unit: 'kW',
   },
-  [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE]: {
-    label: 'Off Peak Demand Charge',
-    chargeType: 'demand',
-    lineKey: 'offPeak',
-    unit: 'kW',
-  },
   SUNDAY_DEMAND_CHARGE: {
-    label: 'Sunday Demand Charge',
-    chargeType: 'demand',
-    lineKey: 'sunday',
-    unit: 'kW',
-  },
-  [TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE]: {
     label: 'Sunday Demand Charge',
     chargeType: 'demand',
     lineKey: 'sunday',
@@ -152,6 +87,11 @@ export const CHARGE_LABELS = Object.freeze({
   ...Object.fromEntries(
     Object.entries(CHARGE_FIELD_CONFIG).map(([key, config]) => [key, config.label]),
   ),
+  TOTAL_UNITS: 'Time-of-use Total Units',
+  BILLING_UNIT_COST: 'Time-of-use Billing Unit Cost',
+  TOTAL_UNIT_CHARGES: 'Time-of-use Total Unit Charges',
+  TOTAL_DEMAND_CHARGES: 'Time-of-use Total Demand Charges',
+  GROSS_CALCULATED: 'Time-of-use Gross Calculated',
   totalCalculated: 'Total Calculated',
   kwhCharges: 'kWh Charges',
   kvaCharges: 'kVA Charges',
@@ -159,34 +99,21 @@ export const CHARGE_LABELS = Object.freeze({
   vatAmount: 'VAT Amount',
   reaAmount: 'REA Amount',
   ewuraAmount: 'EWURA Amount',
-  [TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]: 'Time-of-use Total Units',
-  [TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST]: 'Time-of-use Billing Unit Cost',
-  [TIME_OF_USE_LEGACY_CODES.TOTAL_UNIT_CHARGES]: 'Time-of-use Total Unit Charges',
-  [TIME_OF_USE_LEGACY_CODES.TOTAL_DEMAND_CHARGES]: 'Time-of-use Total Demand Charges',
-  [TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED]: 'Time-of-use Gross Calculated',
-  [TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE]: 'Oil Surcharge',
   VAT: 'VAT',
   REA: 'REA',
   EWURA: 'EWURA',
 });
 
 export const TIME_OF_USE_UNIT_CODES = [
-  TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE,
   'ON_PEAK_UNIT_CHARGE',
-  TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE,
   'OFF_PEAK_UNIT_CHARGE',
-  TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE,
   'SUNDAY_UNIT_CHARGE',
-  TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE,
   'MISC_UNIT_CHARGE',
 ];
 
 export const TIME_OF_USE_DEMAND_CODES = [
-  TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE,
   'ON_PEAK_DEMAND_CHARGE',
-  TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE,
   'OFF_PEAK_DEMAND_CHARGE',
-  TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE,
   'SUNDAY_DEMAND_CHARGE',
 ];
 
@@ -265,7 +192,12 @@ export function getChargeDefinition(code = '') {
 }
 
 export function getChargeLabel(code = '') {
-  return CHARGE_LABELS[code] || getChargeDefinition(code)?.label || code;
+  const normalizedCode = String(code || '').toUpperCase();
+  const matchingCode = Object.keys(CHARGE_LABELS).find((chargeCode) => (
+    normalizedCode === chargeCode || normalizedCode.endsWith(`_${chargeCode}`)
+  ));
+
+  return CHARGE_LABELS[matchingCode] || getChargeDefinition(code)?.label || code;
 }
 
 export function buildTimeOfUseUnitLines(records = []) {

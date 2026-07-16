@@ -111,12 +111,18 @@ export default {
     },
 
     getMasterCategoryLabel(category = {}) {
+      const categoryCode = category.category_code || category.code;
+      const genericLabel = getChargeLabel(categoryCode);
+      if (genericLabel && genericLabel !== categoryCode) {
+        return genericLabel;
+      }
+
       const masterLabel = category.category_name || category.name;
       if (masterLabel) {
         return masterLabel;
       }
 
-      return this.formatChargeCodeLabel(category.category_code || category.code);
+      return this.formatChargeCodeLabel(categoryCode);
     },
 
     /**

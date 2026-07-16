@@ -1,5 +1,4 @@
 import appConfig from '../config/appConfig';
-import { TIME_OF_USE_LEGACY_CODES } from './chargeMaster';
 
 function getCurrencyDecimalPlaces() {
   const decimalPlaces = parseInt(appConfig.getCurrencyDecimalPlaces(), 10);
@@ -15,6 +14,29 @@ function roundCurrencyValue(value) {
   return Number(numericValue.toFixed(getCurrencyDecimalPlaces()));
 }
 
+function roundRateValue(value) {
+  const numericValue = parseFloat(value);
+  if (Number.isNaN(numericValue)) {
+    return 0;
+  }
+
+  return Number(numericValue.toFixed(getCurrencyDecimalPlaces()));
+}
+
+function getCalculatedChargeBySuffix(charges = {}, suffix = '') {
+  const normalizedSuffix = String(suffix || '').toUpperCase();
+  const matchingEntry = Object.entries(charges || {}).find(([key]) => {
+    const normalizedKey = String(key || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+
+    return normalizedKey === normalizedSuffix || normalizedKey.endsWith(`_${normalizedSuffix}`);
+  });
+
+  return matchingEntry ? matchingEntry[1] : undefined;
+}
+
 export function getTimeOfUseSubtotalBasis(billData = {}) {
   const explicitSubtotal = parseFloat(billData?.subtotal);
   if (!Number.isNaN(explicitSubtotal) && explicitSubtotal > 0) {
@@ -22,7 +44,7 @@ export function getTimeOfUseSubtotalBasis(billData = {}) {
   }
 
   const grossCalculated = parseFloat(
-    billData?.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED],
+    getCalculatedChargeBySuffix(billData?.calculatedCharges, 'GROSS_CALCULATED'),
   );
   if (!Number.isNaN(grossCalculated) && grossCalculated > 0) {
     return grossCalculated;
@@ -38,7 +60,7 @@ export function getTimeOfUseSubtotalBasis(billData = {}) {
 
 export function getTimeOfUseCalculatedUnits(billData = {}) {
   const explicitUnits = parseFloat(
-    billData?.calculatedCharges?.[TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]
+    getCalculatedChargeBySuffix(billData?.calculatedCharges, 'TOTAL_UNITS')
     ?? billData?.consumptionData?.totalConsumption
     ?? billData?.consumptionData?.total_consumption
     ?? billData?.actualKwhFromBill,
@@ -59,7 +81,7 @@ export function calculateTimeOfUseBillingRate(billData = {}) {
     return 0;
   }
 
-  return roundCurrencyValue(subtotal / units);
+  return roundRateValue(subtotal / units);
 }
 
 export function calculateTimeOfUseTotalCalculated(billData = {}) {
@@ -115,25 +137,12 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
     offPeak: 'OFF_PEAK_DEMAND_CHARGE',
     sunday: 'SUNDAY_DEMAND_CHARGE',
   };
-  const fallbackUnitCategoryMap = {
-    onPeak: TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE,
-    offPeak: TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE,
-    sunday: TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE,
-    misc: TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE,
-  };
-  const fallbackDemandCategoryMap = {
-    onPeak: TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE,
-    offPeak: TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE,
-    sunday: TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE,
-  };
-
   const unitResult = Object.entries(unitLines).reduce((result, [key, line]) => {
     const units = parseFloat(line?.units) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = units * rate;
     const category = line?.categoryCode
       || unitCategoryMap[key]
-      || fallbackUnitCategoryMap[key]
       || `${String(key).toUpperCase()}_UNIT_CHARGE`;
 
     return {
@@ -165,7 +174,7 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
   Object.assign(calculatedCharges, unitResult.charges);
   ratesUsed.push(...unitResult.rates);
 
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_UNIT_CHARGES] = (
+  calculatedCharges.TOTAL_UNIT_CHARGES = (
     unitResult.totalUnitCharges
   );
 
@@ -175,7 +184,6 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
     const amount = kw * rate;
     const category = line?.categoryCode
       || demandCategoryMap[key]
-      || fallbackDemandCategoryMap[key]
       || `${String(key).toUpperCase()}_DEMAND_CHARGE`;
 
     return {
@@ -205,40 +213,40 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
   Object.assign(calculatedCharges, demandResult.charges);
   ratesUsed.push(...demandResult.rates);
 
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_DEMAND_CHARGES] = (
+  calculatedCharges.TOTAL_DEMAND_CHARGES = (
     demandResult.totalDemandCharges
   );
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE] = (
+  calculatedCharges.OIL_SURCHARGE = (
     unitResult.totalUnits * oilSurchargeRate
   );
   calculatedCharges.SERVICE_CHARGE = serviceCharge;
 
   const grossCalculated = unitResult.totalUnitCharges
     + demandResult.totalDemandCharges
-    + calculatedCharges[TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE]
+    + calculatedCharges.OIL_SURCHARGE
     + serviceCharge;
   const unitCostForBilling = calculateTimeOfUseBillingRate({
     subtotal: grossCalculated,
     calculatedCharges: {
-      [TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED]: grossCalculated,
-      [TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS]: unitResult.totalUnits,
+      GROSS_CALCULATED: grossCalculated,
+      TOTAL_UNITS: unitResult.totalUnits,
     },
     consumptionData: {
       totalConsumption: unitResult.totalUnits,
     },
   });
   const billingAdjustedAmount = unitCostForBilling > 0
-    ? unitResult.totalUnits * unitCostForBilling
-    : grossCalculated;
+    ? roundCurrencyValue(unitResult.totalUnits * unitCostForBilling)
+    : roundCurrencyValue(grossCalculated);
 
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.TOTAL_UNITS] = unitResult.totalUnits;
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.GROSS_CALCULATED] = grossCalculated;
-  calculatedCharges[TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST] = unitCostForBilling;
+  calculatedCharges.TOTAL_UNITS = unitResult.totalUnits;
+  calculatedCharges.GROSS_CALCULATED = grossCalculated;
+  calculatedCharges.BILLING_UNIT_COST = unitCostForBilling;
   calculatedCharges.totalCalculated = billingAdjustedAmount;
 
   ratesUsed.push(createInlineRate(
     'time-of-use-oil-surcharge',
-    TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE,
+    'OIL_SURCHARGE',
     oilSurchargeRate,
     periodStart,
     periodEnd,
@@ -248,7 +256,7 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
   if (unitCostForBilling > 0) {
     ratesUsed.push(createInlineRate(
       'time-of-use-billing-unit-cost',
-      TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST,
+      'BILLING_UNIT_COST',
       unitCostForBilling,
       periodStart,
       periodEnd,

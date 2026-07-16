@@ -24,20 +24,16 @@ import {
   STANDARD_TARIFF_BASE_CODES,
   STANDARD_TARIFF_PERCENTAGE_CODES,
   TIME_OF_USE_DEMAND_CODES,
-  TIME_OF_USE_LEGACY_CODES,
   TIME_OF_USE_UNIT_CODES,
 } from '../utils/chargeMaster';
-
-const LEGACY_TIME_OF_USE_UNITS_FIELD = ['thai', 'landUnits'].join('');
-const LEGACY_TIME_OF_USE_DEMAND_FIELD = ['thai', 'landDemand'].join('');
 
 const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
   ...TIME_OF_USE_UNIT_CODES,
   ...TIME_OF_USE_DEMAND_CODES,
   'OIL_SURCHARGE',
-  TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE,
+  '',
   'BILLING_UNIT_COST',
-  TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST,
+  '',
 ]);
 
 const STANDARD_CHARGE_CODES = [
@@ -78,6 +74,39 @@ const API_CONFIG = {
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000, // 1 second
 };
+
+const BILLING_RECORD_API_FIELDS = new Set([
+  'assetid',
+  'asset_id',
+  'billing_period_start',
+  'billing_period_end',
+  'total_consumption',
+  'initial_reading',
+  'final_reading',
+  'tou_breakdown',
+  'demand_breakdown',
+  'kva_demand',
+  'kva_demand_charges',
+  'charge_breakdown',
+  'actual_bill_amount',
+  'actual_kwh_from_bill',
+  'oil_surcharge_rate',
+  'service_charge',
+  'unit_cost_for_billing',
+  'calculation_mode',
+  'variance',
+  'rates_used',
+  'notes',
+  'created_by',
+  'created_at',
+  'updated_at',
+  'is_active',
+]);
+
+const sanitizeApiPayload = (payload = {}, allowedFields = new Set()) => Object.fromEntries(
+  Object.entries(payload)
+    .filter(([key]) => allowedFields.has(key)),
+);
 
 const getPercentageAppliesTo = (category = {}) => {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
@@ -974,7 +1003,10 @@ export class RealBillingRecordsService {
    */
   static async createRecord(recordData) {
     try {
-      const data = this.transformToAPI(recordData);
+      const data = sanitizeApiPayload(
+        this.transformToAPI(recordData),
+        BILLING_RECORD_API_FIELDS,
+      );
       const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.BILLING_RECORDS, data);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
@@ -995,10 +1027,13 @@ export class RealBillingRecordsService {
    */
   static async updateRecord(id, updateData) {
     try {
-      const data = {
-        ...this.transformToAPI(updateData),
-        updated_at: DateUtils.now(),
-      };
+      const data = sanitizeApiPayload(
+        {
+          ...this.transformToAPI(updateData),
+          updated_at: DateUtils.now(),
+        },
+        BILLING_RECORD_API_FIELDS,
+      );
 
       // Use _id for the endpoint if available, otherwise use id
       const objectId = updateData._id || id;
@@ -1111,10 +1146,10 @@ export class RealBillingRecordsService {
     });
 
     transformedRecord.kvaDemandCharges = parseFloat(apiRecord.kva_demand_charges) || 0;
+    transformedRecord.assetid = apiRecord.assetid ?? apiRecord.assetId ?? 0;
+    transformedRecord.assetId = transformedRecord.assetid;
     transformedRecord.timeOfUseUnits = normalizedConsumptionData.touBreakdown;
     transformedRecord.timeOfUseDemand = normalizedConsumptionData.demandBreakdown;
-    transformedRecord[LEGACY_TIME_OF_USE_UNITS_FIELD] = normalizedConsumptionData.touBreakdown;
-    transformedRecord[LEGACY_TIME_OF_USE_DEMAND_FIELD] = normalizedConsumptionData.demandBreakdown;
     transformedRecord.oilSurchargeRate = parseFloat(apiRecord.oil_surcharge_rate) || 0;
     transformedRecord.serviceCharge = parseFloat(apiRecord.service_charge) || 0;
     transformedRecord.unitCostForBilling = parseFloat(apiRecord.unit_cost_for_billing) || 0;
@@ -1183,6 +1218,7 @@ export class RealBillingRecordsService {
     };
 
     return {
+      assetid: recordData.assetid ?? recordData.assetId ?? 0,
       billing_period_start: DateUtils.toYYYYMMDD(recordData.billingPeriod.startDate),
       billing_period_end: DateUtils.toYYYYMMDD(recordData.billingPeriod.endDate),
       total_consumption: toDoubleValue(recordData.consumptionData.totalConsumption),
@@ -1190,11 +1226,9 @@ export class RealBillingRecordsService {
       final_reading: recordData.consumptionData.finalReading || 0,
       tou_breakdown: recordData.consumptionData.touBreakdown
         || recordData.timeOfUseUnits
-        || recordData[LEGACY_TIME_OF_USE_UNITS_FIELD]
         || {},
       demand_breakdown: recordData.consumptionData.demandBreakdown
         || recordData.timeOfUseDemand
-        || recordData[LEGACY_TIME_OF_USE_DEMAND_FIELD]
         || {},
       kva_demand: recordData.kvaDemand,
       kva_demand_charges: recordData.kvaDemandCharges || 0,
@@ -1411,22 +1445,21 @@ export class RealBillingCalculationService {
         const unitLines = applyLineRates(
           options.tariffData?.unitLines || consumptionData.touBreakdown || {},
           {
-            onPeak: [TIME_OF_USE_LEGACY_CODES.ON_PEAK_UNIT_CHARGE, 'ON_PEAK_UNIT_CHARGE'],
-            offPeak: [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_UNIT_CHARGE, 'OFF_PEAK_UNIT_CHARGE'],
-            sunday: [TIME_OF_USE_LEGACY_CODES.SUNDAY_UNIT_CHARGE, 'SUNDAY_UNIT_CHARGE'],
-            misc: [TIME_OF_USE_LEGACY_CODES.MISC_UNIT_CHARGE, 'MISC_UNIT_CHARGE'],
+            onPeak: ['ON_PEAK_UNIT_CHARGE'],
+            offPeak: ['OFF_PEAK_UNIT_CHARGE'],
+            sunday: ['SUNDAY_UNIT_CHARGE'],
+            misc: ['MISC_UNIT_CHARGE'],
           },
         );
         const demandLines = applyLineRates(
           options.tariffData?.demandLines || consumptionData.demandBreakdown || {},
           {
-            onPeak: [TIME_OF_USE_LEGACY_CODES.ON_PEAK_DEMAND_CHARGE, 'ON_PEAK_DEMAND_CHARGE'],
-            offPeak: [TIME_OF_USE_LEGACY_CODES.OFF_PEAK_DEMAND_CHARGE, 'OFF_PEAK_DEMAND_CHARGE'],
-            sunday: [TIME_OF_USE_LEGACY_CODES.SUNDAY_DEMAND_CHARGE, 'SUNDAY_DEMAND_CHARGE'],
+            onPeak: ['ON_PEAK_DEMAND_CHARGE'],
+            offPeak: ['OFF_PEAK_DEMAND_CHARGE'],
+            sunday: ['SUNDAY_DEMAND_CHARGE'],
           },
         );
         const oilSurchargeRate = getEffectiveRateValue(
-          TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE,
           'OIL_SURCHARGE',
         );
         const serviceCharge = getEffectiveRateValue('SERVICE_CHARGE');
@@ -1444,7 +1477,7 @@ export class RealBillingCalculationService {
         return calculateStandardTariffBill({
           consumptionData,
           kvaDemand: parsedKvaDemand,
-          categories,
+          categories: calculationCategories,
           rates,
           ratesUsed,
           totalConsumption: effectiveTotalConsumption,
@@ -1487,9 +1520,9 @@ export class RealBillingCalculationService {
           amount = unitConsumptionByCategory[category.category_code] * parseFloat(rate.rate);
         } else if (Object.prototype.hasOwnProperty.call(demandByCategory, category.category_code)) {
           amount = demandByCategory[category.category_code] * parseFloat(rate.rate);
-        } else if (category.category_code === 'OIL_SURCHARGE' || category.category_code === TIME_OF_USE_LEGACY_CODES.OIL_SURCHARGE) {
+        } else if (category.category_code === 'OIL_SURCHARGE') {
           amount = effectiveTotalConsumption * parseFloat(rate.rate);
-        } else if (category.category_code === 'BILLING_UNIT_COST' || category.category_code === TIME_OF_USE_LEGACY_CODES.BILLING_UNIT_COST) {
+        } else if (category.category_code === 'BILLING_UNIT_COST') {
           amount = effectiveTotalConsumption * parseFloat(rate.rate);
         } else if (category.category_code === 'KWH_FIXED_CHARGE') {
           // kWh consumption based charge
