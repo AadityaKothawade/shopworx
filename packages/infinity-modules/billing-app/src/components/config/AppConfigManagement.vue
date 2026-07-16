@@ -32,16 +32,6 @@
           <v-row>
             <v-col cols="12" md="3">
               <v-text-field
-                v-model.trim="form.configKey"
-                label="Config Key"
-                outlined
-                dense
-                disabled
-              />
-            </v-col>
-
-            <v-col cols="12" md="3">
-              <v-text-field
                 v-model.trim="form.currencyCode"
                 label="Currency Code"
                 outlined
@@ -88,15 +78,7 @@
                 label="Split Demand By TOU Period"
                 color="primary"
                 inset
-              />
-            </v-col>
-
-            <v-col cols="12" md="4">
-              <v-switch
-                v-model="form.isActive"
-                label="Active"
-                color="success"
-                inset
+                :disabled="!form.timeOfUse"
               />
             </v-col>
           </v-row>

@@ -56,12 +56,13 @@
                 <!-- Automatic Data Retrieval -->
                 <v-row v-if="dataEntryMode === 'automatic'">
                   <v-col cols="12">
-                    <v-alert type="info" outlined class="mb-4">
+                    <v-alert type="info" text dense class="mb-4">
                       <div class="subtitle-2">Automatic Data Retrieval</div>
                       <div>
-                        System will automatically fetch {{ isDGMode ? 'DG' : 'electricity' }} consumption data from the
-                        plant
-                        energy monitoring system for the selected period.
+                        System will automatically fetch
+                        {{ isDGMode ? 'DG' : 'electricity' }}
+                        consumption data from the plant energy monitoring
+                        system for the selected period.
                       </div>
                     </v-alert>
 
@@ -77,12 +78,12 @@
                 <!-- Manual Data Entry -->
                 <v-row v-if="dataEntryMode === 'manual'">
                   <v-col cols="12">
-                    <v-alert type="warning" outlined class="mb-4">
+                    <v-alert type="warning" text dense class="mb-4">
                       <div class="subtitle-2">Manual Data Entry</div>
                       <div>
-                        Enter {{ isDGMode ? 'DG' : 'electricity' }} meter readings manually. Ensure readings are
-                        accurate as
-                        they will be used for billing calculations.
+                        Enter {{ isDGMode ? 'DG' : 'electricity' }}
+                        meter readings manually. Ensure readings are accurate
+                        as they will be used for billing calculations.
                       </div>
                     </v-alert>
                   </v-col>
@@ -90,10 +91,6 @@
                   <template v-if="isTimeOfUseMode">
                     <v-col cols="12">
                       <v-card outlined class="time-of-use-consumption-card">
-                        <v-card-title class="subtitle-2 py-3">
-                          Total Power Consumption
-                        </v-card-title>
-
                         <v-card-text class="pt-0">
                           <v-simple-table class="time-of-use-consumption-table">
                             <template #default>
@@ -102,7 +99,6 @@
                                   <th class="text-left">Unit Consumption</th>
                                   <th class="text-center">Initial</th>
                                   <th class="text-center">Final</th>
-                                  <th class="text-center">Difference</th>
                                   <th class="text-center">Units</th>
                                 </tr>
                               </thead>
@@ -128,10 +124,6 @@
                                   </td>
 
                                   <td class="text-center font-weight-bold">
-                                    {{ formatTimeOfUseDifference(line.key) }}
-                                  </td>
-
-                                  <td class="text-center font-weight-bold">
                                     {{ formatTimeOfUseUnits(line.key) }}
                                   </td>
                                 </tr>
@@ -152,10 +144,16 @@
                             </v-col>
 
                             <v-col cols="12" md="4" class="py-0 text-md-right">
-                              <div class="time-of-use-total-chip">
+                              <v-chip
+                                color="primary"
+                                small
+                                label
+                                outlined
+                                class="font-weight-bold mb-2"
+                              >
                                 TOTAL CONSUMPTION
-                              </div>
-                              <div class="text-h6 font-weight-bold mt-2">
+                              </v-chip>
+                              <div class="text-h6 font-weight-bold mt-1">
                                 {{ formattedTimeOfUseTotalUnits }} kWh
                               </div>
                             </v-col>
@@ -246,27 +244,29 @@
                   </v-col>
 
                   <v-col cols="12">
-                    <v-alert type="info" outlined dense>
-                      <v-icon left>mdi-information</v-icon>
-                      Individual meter readings are not required in automatic mode. The system provides total
-                      consumption
-                      directly from the plant energy monitoring system.
+                    <v-alert type="info" text dense>
+                      <v-icon left small>mdi-information</v-icon>
+                      Individual meter readings are not required in automatic
+                      mode. The system provides total consumption directly
+                      from the plant energy monitoring system.
                     </v-alert>
                   </v-col>
                 </v-row>
 
                 <v-row>
                   <v-col cols="12">
-                    <v-alert type="info" outlined class="mb-0">
+                    <v-alert type="info" text dense class="mb-0">
                       <div class="subtitle-2">Billing Period Summary</div>
                       <div>
-                        <strong>Period:</strong> {{ formattedStartDate }} to {{ formattedEndDate }}
+                        <strong>Period:</strong>
+                        {{ formattedStartDate }} to {{ formattedEndDate }}
                       </div>
                       <div>
                         <strong>Duration:</strong> {{ billingDurationDays }} days
                       </div>
                       <div>
-                        <strong>Average Daily Consumption:</strong> {{ averageDailyConsumption }} kWh/day
+                        <strong>Average Daily Consumption:</strong>
+                        {{ averageDailyConsumption }} kWh/day
                       </div>
                       <div>
                         <strong>Data Source:</strong> {{ consumptionDataSourceLabel }}
@@ -1228,27 +1228,27 @@ export default {
   overflow: hidden;
 }
 
-.time-of-use-consumption-table>>>table {
+.time-of-use-consumption-table >>> table {
   width: 100%;
 }
 
-.time-of-use-consumption-table>>>th,
-.time-of-use-consumption-table>>>td {
+.time-of-use-consumption-table >>> th,
+.time-of-use-consumption-table >>> td {
   padding: 12px 10px;
   vertical-align: middle;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
 }
 
-.time-of-use-consumption-table>>>th {
-  background: #f4f6fb;
+.time-of-use-consumption-table >>> th {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.time-of-use-consumption-table>>>tbody tr:nth-child(even) {
-  background: #fafbff;
+/* Remove hardcoded white zebra stripe — let Vuetify theme handle row background */
+.time-of-use-consumption-table >>> tbody tr:nth-child(even) {
+  background: transparent;
 }
 
 .unit-label-cell {
@@ -1260,20 +1260,24 @@ export default {
   margin: 0 auto;
 }
 
+/* Theme-aware total row using currentColor opacity instead of hardcoded rgba */
 .time-of-use-total-row {
-  background: linear-gradient(90deg, rgba(210, 207, 255, 0.55), rgba(225, 255, 226, 0.55));
   border-radius: 10px;
   padding: 14px 16px;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(128, 128, 128, 0.15);
 }
 
+/* Theme-aware chip using primary color with opacity */
 .time-of-use-total-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 6px 14px;
   border-radius: 4px;
-  background: #d6d2ff;
   font-weight: 700;
   letter-spacing: 0.04em;
+  background: rgba(var(--v-primary-base), 0.15);
+  color: var(--v-primary-base);
 }
 </style>

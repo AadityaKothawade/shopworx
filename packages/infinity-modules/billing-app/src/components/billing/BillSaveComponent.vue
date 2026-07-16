@@ -320,6 +320,7 @@ import {
   calculateTimeOfUseBillingRate,
   calculateTimeOfUseTotalCalculated,
 } from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillSaveComponent',
@@ -603,22 +604,29 @@ export default {
   methods: {
     ...mapActions('billing', ['saveBillingRecord', 'updateBillingRecord']),
 
+    shouldSplitDemandByTouPeriod() {
+      return appConfig.getBillingCapabilities().splitDemandByTouPeriod === true;
+    },
+
     buildPersistedRecordData(source = this.currentBillData) {
       const billData = source || {};
       const manualData = this.editMode ? (this.manualData || {}) : {};
-      const timeOfUseDemand = manualData.timeOfUseDemand
-        || billData.timeOfUseDemand
-        || billData.consumptionData?.demandBreakdown
-        || {};
+      const isTimeOfUseMode = this.shouldUseBillingUnitCost;
+      const shouldPersistSplitDemand = isTimeOfUseMode && this.shouldSplitDemandByTouPeriod();
+      const timeOfUseDemand = shouldPersistSplitDemand
+        ? (manualData.timeOfUseDemand
+          || billData.timeOfUseDemand
+          || billData.consumptionData?.demandBreakdown
+          || {})
+        : {};
       const timeOfUseUnits = manualData.timeOfUseUnits
         || billData.timeOfUseUnits
         || billData.consumptionData?.touBreakdown
         || {};
-      const isTimeOfUseMode = this.shouldUseBillingUnitCost;
-      const kvaDemandSource = isTimeOfUseMode
+      const kvaDemandSource = shouldPersistSplitDemand
         ? this.getTimeOfUseTotalDemand(timeOfUseDemand)
         : (manualData.kvaDemand ?? billData.kvaDemand);
-      const kvaDemandChargesSource = isTimeOfUseMode
+      const kvaDemandChargesSource = shouldPersistSplitDemand
         ? this.getTimeOfUseDemandChargeTotal(timeOfUseDemand)
         : (manualData.kvaDemandCharges ?? billData.kvaDemandCharges);
       const actualBillAmountSource = manualData.actualBillAmount

@@ -97,11 +97,6 @@
           && calculatedBill.calculatedCharges
           && calculatedBill.calculatedCharges.totalCalculated"
       >
-        <BillComparisonComponent
-          :calculated-amount="comparisonCalculatedAmount"
-          :actual-amount="manualData.actualBillAmount || 0"
-          @show-message="showMessage"
-        />
       </v-col>
     </v-row>
 
@@ -177,7 +172,6 @@ import { mapActions } from 'vuex';
 import BillingPeriodSelector from '../components/billing/BillingPeriodSelector.vue';
 import ManualDataEntryForm from '../components/billing/ManualDataEntryForm.vue';
 import BillBreakdownDisplay from '../components/billing/BillBreakdownDisplay.vue';
-import BillComparisonComponent from '../components/billing/BillComparisonComponent.vue';
 import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
@@ -185,6 +179,7 @@ import {
   calculateTimeOfUseBillingRate,
   calculateTimeOfUseTotalCalculated,
 } from '../utils/timeOfUseBilling';
+import appConfig from '../config/appConfig';
 
 export default {
   name: 'BillingEntry',
@@ -194,7 +189,6 @@ export default {
     BillingPeriodSelector,
     ManualDataEntryForm,
     BillBreakdownDisplay,
-    BillComparisonComponent,
     BillSaveComponent,
   },
 
@@ -290,8 +284,12 @@ export default {
         .reduce((sum, line) => sum + (parseFloat(line?.kw) || 0), 0);
     },
 
+    shouldSplitDemandByTouPeriod() {
+      return appConfig.getBillingCapabilities().splitDemandByTouPeriod === true;
+    },
+
     effectiveKvaDemand() {
-      return this.isTimeOfUseMode
+      return this.isTimeOfUseMode && this.shouldSplitDemandByTouPeriod
         ? this.timeOfUseTotalDemand
         : (parseFloat(this.manualData.kvaDemand) || 0);
     },
@@ -570,9 +568,7 @@ export default {
       const timeOfUseUnits = this.manualData.timeOfUseUnits
         || this.getTimeOfUseUnitsFrom(this.consumptionData)
         || {};
-      const timeOfUseDemand = this.manualData.timeOfUseDemand
-        || this.getTimeOfUseDemandFrom(this.consumptionData)
-        || {};
+      const timeOfUseDemand = this.getDemandLinesForCalculation();
 
       return {
         unitLines: timeOfUseUnits,
@@ -616,9 +612,11 @@ export default {
       const timeOfUseUnits = this.manualData.timeOfUseUnits
         || this.getTimeOfUseUnitsFrom(this.consumptionData)
         || {};
-      const timeOfUseDemand = this.manualData.timeOfUseDemand
-        || this.getTimeOfUseDemandFrom(this.consumptionData)
-        || {};
+      const timeOfUseDemand = this.shouldSplitDemandByTouPeriod
+        ? (this.manualData.timeOfUseDemand
+          || this.getTimeOfUseDemandFrom(this.consumptionData)
+          || {})
+        : {};
       const totalConsumption = this.timeOfUseTotalUnits
         || this.consumptionData?.totalConsumption
         || 0;
@@ -631,6 +629,19 @@ export default {
         touBreakdown: timeOfUseUnits,
         demandBreakdown: timeOfUseDemand,
       };
+    },
+
+    getDemandLinesForCalculation() {
+      if (this.shouldSplitDemandByTouPeriod) {
+        return this.manualData.timeOfUseDemand
+          || this.getTimeOfUseDemandFrom(this.consumptionData)
+          || {};
+      }
+
+      const kvaDemand = parseFloat(this.manualData.kvaDemand) || 0;
+      return kvaDemand > 0
+        ? { onPeak: { kw: kvaDemand, categoryCode: 'ON_PEAK_DEMAND_CHARGE' } }
+        : {};
     },
   },
 };

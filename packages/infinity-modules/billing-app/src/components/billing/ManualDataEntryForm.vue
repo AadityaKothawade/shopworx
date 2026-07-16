@@ -9,7 +9,7 @@
       <v-form ref="form" v-model="valid">
         <v-row>
           <!-- kVA Demand Input (Electricity Mode Only) -->
-          <v-col cols="12" md="6" v-if="!isDGMode && !isTimeOfUseMode">
+          <v-col cols="12" md="6" v-if="showSingleKvaDemandInput">
             <v-text-field
               v-model.number="formData.kvaDemand"
               label="kVA Demand"
@@ -127,7 +127,7 @@
         </v-row>
 
         <!-- Time-of-use Demand and Adjustments -->
-        <template v-if="!isDGMode && isTimeOfUseMode">
+        <template v-if="showTimeOfUseDemandSplit">
           <v-divider class="my-4" />
 
           <div class="text-subtitle-1 font-weight-medium mb-3">
@@ -148,7 +148,6 @@
                         <tr>
                           <th class="text-left">Demand Charges</th>
                           <th class="text-center">Final</th>
-                          <th class="text-center">Total</th>
                           <th class="text-center">Demand Charges</th>
                         </tr>
                       </thead>
@@ -177,9 +176,6 @@
                               class="time-of-use-table-input"
                               @input="validateAndEmit"
                             />
-                          </td>
-                          <td class="text-center font-weight-bold">
-                            {{ formatTimeOfUseDemandTotal(line.key) }}
                           </td>
                           <td class="text-center font-weight-bold">
                             {{ formatTimeOfUseDemandCharge(line.key) }}
@@ -353,6 +349,7 @@ import {
   getActiveChargeCodes,
 } from '../../utils/chargeMaster';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
+import appConfig from '../../config/appConfig';
 
 const MANUAL_KVA_DEMAND_CHARGE_CODES = [
   'KVA_DEMAND_CHARGES',
@@ -456,6 +453,18 @@ export default {
 
     isTimeOfUseMode() {
       return isTimeOfUseBillingMode(this.billingMode);
+    },
+
+    shouldSplitDemandByTouPeriod() {
+      return appConfig.getBillingCapabilities().splitDemandByTouPeriod === true;
+    },
+
+    showTimeOfUseDemandSplit() {
+      return !this.isDGMode && this.isTimeOfUseMode && this.shouldSplitDemandByTouPeriod;
+    },
+
+    showSingleKvaDemandInput() {
+      return !this.isDGMode && (!this.isTimeOfUseMode || !this.shouldSplitDemandByTouPeriod);
     },
 
     showManualKvaDemandCharges() {

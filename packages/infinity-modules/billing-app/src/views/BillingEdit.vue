@@ -138,15 +138,6 @@
           :bill-data="billBreakdownData"
           use-current-rates
         />
-
-        <BillComparisonComponent
-          v-if="calculatedBill && originalRecord && originalRecord.calculatedCharges"
-          :calculated-amount="displayedCalculatedAmount"
-          :actual-amount="manualData.actualBillAmount"
-          :original-calculated="originalRecord.calculatedCharges.totalCalculated"
-          :original-actual="originalRecord.actualBillAmount"
-        />
-
         <v-card-actions class="justify-end mt-4">
           <v-btn @click="cancelEdit" text>Cancel</v-btn>
           <v-btn @click="previousStep" text>
@@ -225,11 +216,11 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 import BillingPeriodSelector from '../components/billing/BillingPeriodSelector.vue';
 import ManualDataEntryForm from '../components/billing/ManualDataEntryForm.vue';
 import BillBreakdownDisplay from '../components/billing/BillBreakdownDisplay.vue';
-import BillComparisonComponent from '../components/billing/BillComparisonComponent.vue';
 import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../utils/billingMode';
 import { calculateTimeOfUseBillingRate, calculateTimeOfUseTotalCalculated, getTimeOfUseSubtotalBasis } from '../utils/timeOfUseBilling';
+import appConfig from '../config/appConfig';
 
 export default {
   name: 'BillingEdit',
@@ -239,7 +230,6 @@ export default {
     BillingPeriodSelector,
     ManualDataEntryForm,
     BillBreakdownDisplay,
-    BillComparisonComponent,
     BillSaveComponent,
   },
 
@@ -422,12 +412,18 @@ export default {
       }, 0);
     },
 
+    shouldSplitDemandByTouPeriod() {
+      return appConfig.getBillingCapabilities().splitDemandByTouPeriod === true;
+    },
+
     effectiveKvaDemand() {
-      return this.isTimeOfUseMode ? this.timeOfUseTotalDemand : (parseFloat(this.manualData.kvaDemand) || 0);
+      return this.isTimeOfUseMode && this.shouldSplitDemandByTouPeriod
+        ? this.timeOfUseTotalDemand
+        : (parseFloat(this.manualData.kvaDemand) || 0);
     },
 
     effectiveKvaDemandCharges() {
-      if (this.isTimeOfUseMode) {
+      if (this.isTimeOfUseMode && this.shouldSplitDemandByTouPeriod) {
         return this.timeOfUseDemandChargeTotal;
       }
 
@@ -794,7 +790,7 @@ export default {
           billingPeriod: this.consumptionData.billingPeriod,
           hourlyReadings: this.consumptionData.hourlyReadings || [],
           touBreakdown: this.manualData.timeOfUseUnits || this.consumptionData.touBreakdown || {},
-          demandBreakdown: this.manualData.timeOfUseDemand || this.consumptionData.demandBreakdown || {},
+          demandBreakdown: this.getDemandLinesForCalculation(),
         };
 
         const result = await this.calculateBill({
@@ -887,7 +883,7 @@ export default {
 
       return {
         unitLines: this.manualData.timeOfUseUnits || this.consumptionData?.touBreakdown || {},
-        demandLines: this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {},
+        demandLines: this.getDemandLinesForCalculation(),
         oilSurchargeRate: this.manualData.oilSurchargeRate || 0,
       };
     },
@@ -910,7 +906,9 @@ export default {
       }
 
       const timeOfUseUnits = this.manualData.timeOfUseUnits || this.consumptionData?.touBreakdown || {};
-      const timeOfUseDemand = this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {};
+      const timeOfUseDemand = this.shouldSplitDemandByTouPeriod
+        ? (this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {})
+        : {};
 
       return {
         ...this.consumptionData,
@@ -918,6 +916,17 @@ export default {
         touBreakdown: timeOfUseUnits,
         demandBreakdown: timeOfUseDemand,
       };
+    },
+
+    getDemandLinesForCalculation() {
+      if (this.shouldSplitDemandByTouPeriod) {
+        return this.manualData.timeOfUseDemand || this.consumptionData?.demandBreakdown || {};
+      }
+
+      const kvaDemand = parseFloat(this.manualData.kvaDemand) || 0;
+      return kvaDemand > 0
+        ? { onPeak: { kw: kvaDemand, categoryCode: 'ON_PEAK_DEMAND_CHARGE' } }
+        : {};
     },
 
     async onSaveSuccess(updatedRecord) {
