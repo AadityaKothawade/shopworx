@@ -224,7 +224,7 @@ export default ({
       return false;
     },
 
-    submitMonthlyPlan: async ({ dispatch }, records) => {
+    submitMonthlyPlan: async ({ state, dispatch }, records) => {
       try {
         const elementExists = await dispatch(
           'element/getElement',
@@ -234,18 +234,50 @@ export default ({
         if (!elementExists) {
           await dispatch('createMonthlyPlanElement');
         }
-        const created = await dispatch(
-          'element/postBulkRecords',
-          {
-            elementName: 'monthlyplan',
-            payload: records,
-          },
-          { root: true },
-        );
-        if (!created) {
-          throw new Error('Failed to create records');
+        const existing = state.monthlyPlans || [];
+        const toCreate = [];
+        const updatePromises = [];
+        records.forEach((record) => {
+          // Find existing record with same part+color+month+machine
+          const match = existing.find(
+            (e) => e.partname === record.partname
+              && (e.color || '') === (record.color || '')
+              && e.monthyear === record.monthyear
+              && (e.machinename || '') === (record.machinename || ''),
+          );
+          if (match) {
+            // Update existing record
+            const id = match._id || match.id;
+            updatePromises.push(dispatch(
+              'element/updateRecordById',
+              {
+                elementName: 'monthlyplan',
+                id,
+                payload: record,
+              },
+              { root: true },
+            ));
+          } else {
+            toCreate.push(record);
+          }
+        });
+        if (updatePromises.length) {
+          await Promise.all(updatePromises);
         }
-        return { success: true, data: created };
+        if (toCreate.length) {
+          const created = await dispatch(
+            'element/postBulkRecords',
+            {
+              elementName: 'monthlyplan',
+              payload: toCreate,
+            },
+            { root: true },
+          );
+          if (!created) {
+            throw new Error('Failed to create records');
+          }
+        }
+        return { success: true };
       } catch (e) {
         return {
           success: false,

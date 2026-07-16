@@ -132,14 +132,21 @@ export default {
         return;
       }
       try {
-        await this.submitMonthlyPlan(records);
-        this.showSnack(
-          `${records.length} records uploaded successfully`,
-          'success',
-        );
-        this.$emit('uploaded');
+        const result = await this.submitMonthlyPlan(records);
+        if (result && result.success) {
+          this.showSnack(
+            `${records.length} records uploaded successfully`,
+            'success',
+          );
+          this.$emit('uploaded');
+        } else {
+          this.showSnack(
+            result ? result.error : 'Failed to upload records',
+            'error',
+          );
+        }
       } catch (e) {
-        this.showSnack('Failed to upload records', 'error');
+        this.showSnack(e.message || 'Failed to upload records', 'error');
       }
     },
     showSnack(text, type) {
