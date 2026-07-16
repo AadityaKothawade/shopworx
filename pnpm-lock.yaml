@@ -1493,8 +1493,6 @@ importers:
         specifier: 7.20.0
         version: 7.20.0(eslint@7.32.0)
 
-  packages/generic-ai-chatbot: {}
-
   packages/infinity:
     dependencies:
       '@breejs/later':
@@ -1557,9 +1555,6 @@ importers:
       '@shopworx/file-manager':
         specifier: ^4.6.17
         version: link:../infinity-modules/file-manager
-      '@shopworx/generic-ai-chatbot':
-        specifier: ^1.0.0
-        version: link:../generic-ai-chatbot
       '@shopworx/kpi-dashboard':
         specifier: ^4.6.17
         version: link:../infinity-modules/kpi-dashboard
@@ -1590,6 +1585,9 @@ importers:
       '@shopworx/model-management':
         specifier: ^4.6.17
         version: link:../infinity-modules/model-management
+      '@shopworx/monthly-planning':
+        specifier: ^4.6.17
+        version: link:../infinity-modules/monthly-planning
       '@shopworx/ng-code-configuration':
         specifier: ^4.6.17
         version: link:../infinity-modules/ng-code-configuration
@@ -1665,9 +1663,6 @@ importers:
       '@shopworx/setup':
         specifier: ^4.6.17
         version: link:../infinity-modules/setup
-      '@shopworx/shopworxcopilot':
-        specifier: ^1.0.0
-        version: link:../infinity-modules/shopworxcopilot
       '@shopworx/solution':
         specifier: ^4.6.17
         version: link:../infinity-modules/solution
@@ -2784,6 +2779,37 @@ importers:
         specifier: 7.20.0
         version: 7.20.0(eslint@7.32.0)
 
+  packages/infinity-modules/monthly-planning:
+    dependencies:
+      '@shopworx/services':
+        specifier: ^4.6.17
+        version: link:../../services
+      vuex:
+        specifier: ^3.5.1
+        version: 3.6.2(vue@2.7.16)
+    devDependencies:
+      '@vue/cli-plugin-babel':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
+      '@vue/cli-plugin-eslint':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
+      '@vue/cli-service':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
+      '@vue/eslint-config-airbnb':
+        specifier: 5.3.0
+        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      babel-eslint:
+        specifier: 10.1.0
+        version: 10.1.0(eslint@7.32.0)
+      eslint:
+        specifier: 7.32.0
+        version: 7.32.0
+      eslint-plugin-vue:
+        specifier: 7.20.0
+        version: 7.20.0(eslint@7.32.0)
+
   packages/infinity-modules/ng-code-configuration:
     dependencies:
       '@shopworx/services':
@@ -3092,9 +3118,6 @@ importers:
       '@shopworx/services':
         specifier: ^4.6.17
         version: link:../../services
-      axios:
-        specifier: ^0.19.2
-        version: 0.19.2
       socket.io-client:
         specifier: ^2.3.1
         version: 2.5.0
@@ -3114,6 +3137,9 @@ importers:
       '@vue/eslint-config-airbnb':
         specifier: 5.3.0
         version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      axios:
+        specifier: ^0.19.2
+        version: 0.19.2
       babel-eslint:
         specifier: 10.1.0
         version: 10.1.0(eslint@7.32.0)
@@ -3595,37 +3621,6 @@ importers:
         version: 7.20.0(eslint@7.32.0)
 
   packages/infinity-modules/setup:
-    dependencies:
-      '@shopworx/services':
-        specifier: ^4.6.17
-        version: link:../../services
-      vuex:
-        specifier: ^3.5.1
-        version: 3.6.2(vue@2.7.16)
-    devDependencies:
-      '@vue/cli-plugin-babel':
-        specifier: 4.5.19
-        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
-      '@vue/cli-plugin-eslint':
-        specifier: 4.5.19
-        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
-      '@vue/cli-service':
-        specifier: 4.5.19
-        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
-      '@vue/eslint-config-airbnb':
-        specifier: 5.3.0
-        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
-      babel-eslint:
-        specifier: 10.1.0
-        version: 10.1.0(eslint@7.32.0)
-      eslint:
-        specifier: 7.32.0
-        version: 7.32.0
-      eslint-plugin-vue:
-        specifier: 7.20.0
-        version: 7.20.0(eslint@7.32.0)
-
-  packages/infinity-modules/shopworxcopilot:
     dependencies:
       '@shopworx/services':
         specifier: ^4.6.17
