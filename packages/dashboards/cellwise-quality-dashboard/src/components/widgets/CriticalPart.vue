@@ -93,6 +93,26 @@ export default {
     ]),
     ...mapMutations('cellwiseQualityDashboard', ['setPlanParts']),
 
+    normalizePartName(value) {
+      return String(value || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    },
+
+    resolvePartName(target, candidates = []) {
+      const normalizedTarget = this.normalizePartName(target);
+      if (!normalizedTarget) return '';
+
+      const matched = candidates.find((candidate) => (
+        this.normalizePartName(candidate) === normalizedTarget
+      ));
+
+      return matched || '';
+    },
+
     async fetchData(part = false, loading = true) {
       this.fetchDataSerial += 1;
       const requestSerial = this.fetchDataSerial;
@@ -178,27 +198,23 @@ export default {
       if (uniqueParts.length > 0) this.setPlanParts(uniqueParts);
 
       let selectedPart = explicitPart || this.criticalpart?.partname || '';
-      let source = explicitPart ? 'user-selection' : 'db-config';
 
-      if (!selectedPart) {
-        selectedPart = this.yestedayworstpart?.[this.partindex]?.name
+      const resolvedSelectedPart = this.resolvePartName(selectedPart, uniqueParts);
+      if (resolvedSelectedPart) {
+        selectedPart = resolvedSelectedPart;
+      } else {
+        const fallbackSource = this.yestedayworstpart?.[this.partindex]?.name;
+        const fallbackPart = this.resolvePartName(fallbackSource, uniqueParts)
           || uniqueParts[this.partindex]
           || '';
-        source = 'ranked-fallback';
+        selectedPart = fallbackPart;
       }
-
-      console.log('[CriticalPart] resolved part',
-        {
-          widget: this.widgetnumber,
-          source,
-          selectedPart,
-        });
 
       if (this.$refs.chart) {
         this.$refs.chart.selectedPart = selectedPart;
 
         safeData.forEach((row) => {
-          if (row.partname?.trim().toLowerCase() === selectedPart?.trim().toLowerCase()) {
+          if (this.normalizePartName(row.partname) === this.normalizePartName(selectedPart)) {
             const reason = row.reason || 'Unknown';
             reasonMap[reason] = (reasonMap[reason] || 0) + (Number(row.rejected) || 0);
           }

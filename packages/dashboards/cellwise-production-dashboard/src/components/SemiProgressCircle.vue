@@ -86,7 +86,12 @@ export default {
   },
   methods: {
     onResize() {
-      const width = this.$refs.circlewrapper.clientWidth;
+      const wrapper = this.$refs.circlewrapper;
+      if (!wrapper || !wrapper.clientWidth) {
+        return;
+      }
+
+      const width = wrapper.clientWidth;
       const height = width / 2;
       this.$nextTick(() => {
         this.width = width;

@@ -54,12 +54,20 @@ export default {
     return {
       uuid: 'uuid',
       options: {
-        chart: { type: 'line' },
+        chart: {
+          type: 'line',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
+        },
         plotOptions: {
           series: {
             dataLabels: {
               enabled: true,
-              style: { color: '#ffffff' },
+              style: { color: '#ffffff', textOutline: 'none' },
+            },
+            style: {
+              fontFamily: 'Poppins, "Open Sans", sans-serif',
             },
           },
         },
@@ -109,25 +117,37 @@ export default {
       const lablesize = 8 * scale;
       const padding = 15 * scale;
 
-      const currentTheme = this.activeTheme || 'dark';
+      // const currentTheme = this.activeTheme || 'dark';
 
-      const subtitleColor = (this.theme && this.theme.themes && this.theme.themes[currentTheme])
-        ? this.theme.themes[currentTheme].subtitlecolor
-        : '#A1A3A5';
+      // const subtitleColor = (this.theme && this.theme.themes && this.theme.themes[currentTheme])
+      //   ? this.theme.themes[currentTheme].subtitlecolor
+      //   : '#A1A3A5';
 
       const xlabels = {
         reserveSpace: true,
         y: padding,
-        style: { color: subtitleColor, fontSize: lablesize },
+        // style: { color: subtitleColor, fontSize: lablesize },
+        style: {
+          color: '#FFFFFF',
+          fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
+        },
       };
       const ylables = {
-        style: { color: subtitleColor, fontSize: lablesize },
+        // style: { color: subtitleColor, fontSize: lablesize },
+        style: {
+          color: '#FFFFFF',
+          fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
+        },
       };
       this.options.xAxis.labels = xlabels;
       this.options.yAxis.labels = ylables;
       this.options.plotOptions.series.dataLabels.style = {
         fontSize: lablesize,
         color: '#ffffff',
+        textOutline: 'none',
+        fontFamily: 'Poppins, "Open Sans", sans-serif',
       };
     },
     createUUID() {

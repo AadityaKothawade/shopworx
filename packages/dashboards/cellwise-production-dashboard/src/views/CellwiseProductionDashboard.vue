@@ -219,6 +219,7 @@ export default {
       'setConfigJson',
       'setIntervalFetch',
       'setSelectedCell',
+      'setTheme',
     ]),
     ...mapActions('cellwiseProductionDashboard', ['getServerTime', 'getFileData', 'getMachines', 'getBusinessTime', 'allShifts']),
 
