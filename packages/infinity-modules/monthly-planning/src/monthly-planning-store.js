@@ -348,7 +348,7 @@ export default ({
         };
         const reportData = await dispatch(
           'report/executeReport',
-          { reportName: 'dailymachineproduction_ppclangola', payload },
+          { reportName: 'dailymachineproduction', payload },
           { root: true },
         );
         let parsed = [];
