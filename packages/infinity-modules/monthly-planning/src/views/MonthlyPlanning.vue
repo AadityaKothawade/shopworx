@@ -329,6 +329,7 @@ export default {
   async created() {
     await this.initElement();
     await this.fetchParts();
+    await this.fetchColors();
     await this.fetchMachines();
     await this.fetchMonthlyPlans();
     await this.fetchActualProduction();
@@ -338,6 +339,7 @@ export default {
       'initElement',
       'fetchMonthlyPlans',
       'fetchParts',
+      'fetchColors',
       'fetchMachines',
       'fetchActualProduction',
     ]),

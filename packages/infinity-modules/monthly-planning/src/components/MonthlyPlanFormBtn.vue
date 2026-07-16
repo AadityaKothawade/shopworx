@@ -162,7 +162,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('monthlyPlanning', ['parts', 'machines']),
+    ...mapState('monthlyPlanning', ['parts', 'machines', 'colors']),
     partList() {
       return this.parts || [];
     },
@@ -170,14 +170,11 @@ export default {
       return this.machines || [];
     },
     colorList() {
-      if (!this.form.part || !this.partList.length) return [];
-      const matchedParts = this.partList.filter(
-        (p) => p.partname === this.form.part,
-      );
-      const colors = matchedParts
-        .map((p) => p.color || p.colorname)
+      if (!this.colors || !this.colors.length) return [];
+      const colorNames = this.colors
+        .map((c) => c.colorname || c.color || c.name)
         .filter((c) => c != null && c !== '');
-      return [...new Set(colors)];
+      return [...new Set(colorNames)];
     },
     weightList() {
       if (!this.partList.length) return [];
@@ -208,36 +205,18 @@ export default {
       if (this.isLoadingEdit) return;
       if (!partName) {
         this.form.weight = null;
-        this.form.color = null;
         return;
       }
-      // Only auto-select color if single color for this part
-      const matchedParts = this.partList.filter(
-        (p) => p.partname === partName,
-      );
-      if (matchedParts.length === 1) {
-        const selected = matchedParts[0];
-        const wt = selected.netweight || selected.weight
-          || selected.netwt || '';
-        this.form.weight = wt ? String(wt) : null;
-        this.form.color = selected.color || selected.colorname || null;
-      } else {
-        this.form.weight = null;
-        this.form.color = null;
-      }
-    },
-    'form.color': function formColorWatcher(color) {
-      if (this.isLoadingEdit) return;
-      if (!color || !this.form.part) return;
-      // Match weight by part + color combo
+      // Look up weight from part master
       const matched = this.partList.find(
-        (p) => p.partname === this.form.part
-          && (p.color === color || p.colorname === color),
+        (p) => p.partname === partName,
       );
       if (matched) {
         const wt = matched.netweight || matched.weight
           || matched.netwt || '';
         this.form.weight = wt ? String(wt) : null;
+      } else {
+        this.form.weight = null;
       }
     },
     'form.quantity': function formQtyWatcher() {
@@ -255,22 +234,13 @@ export default {
       this.form.part = item.partname;
       this.form.color = item.color || null;
       this.form.quantity = item.quantity;
-      // Look up weight from parts master
+      // Look up weight from parts master by partname only
       let weight = null;
       const matched = this.partList.find(
-        (p) => p.partname === item.partname
-          && (p.color === item.color || p.colorname === item.color),
+        (p) => p.partname === item.partname,
       );
       if (matched) {
         weight = matched.netweight || matched.weight || matched.netwt;
-      }
-      if (!weight) {
-        const fallback = this.partList.find(
-          (p) => p.partname === item.partname,
-        );
-        if (fallback) {
-          weight = fallback.netweight || fallback.weight || fallback.netwt;
-        }
       }
       // If still no weight, reverse calc from tonnage and qty
       if (!weight && item.productionintonnage && item.quantity) {

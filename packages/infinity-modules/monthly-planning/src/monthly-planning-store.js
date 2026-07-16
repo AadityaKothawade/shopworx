@@ -56,6 +56,17 @@ export default ({
       }
     },
 
+    fetchColors: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        { elementName: 'colors' },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setColors', records);
+      }
+    },
+
     fetchMachines: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
