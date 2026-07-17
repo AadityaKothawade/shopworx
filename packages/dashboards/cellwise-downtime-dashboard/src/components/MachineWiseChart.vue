@@ -69,7 +69,11 @@
         </v-window-item>
       </v-window>
     </v-card-text>
-    <v-card-actions class="justify-space-between pa-0" style="height: 2%;">
+    <v-card-actions
+      v-if="!hideSlideControls"
+      class="justify-space-between pa-0"
+      style="height: 2%;"
+    >
       <v-btn
         text
         @click="prev"
@@ -150,8 +154,12 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', ['config', 'theme']),
+    ...mapState('helper', ['isFullscreen']),
     activeTheme() {
       return (this.theme && this.theme.isDark) ? 'dark' : 'light';
+    },
+    hideSlideControls() {
+      return this.isFullscreen;
     },
     slidetime() {
       const seconds = (this.config && this.config.last7DaysWidgetSlideTimeSec) || 10;
@@ -186,6 +194,12 @@ export default {
       this.slideInterval();
     },
   },
+  mounted() {
+    this.slideInterval();
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
+  },
   methods: {
     assignData(result) {
       if (result.length > 0 && result[0].length > 0) {
@@ -197,6 +211,9 @@ export default {
       this.onboarding = 0;
       this.adjustSize(this.scale);
       this.createUUID();
+      this.$nextTick(() => {
+        this.slideInterval();
+      });
     },
     adjustSize(scale) {
       if (this.chartOptions.length > 0) {
@@ -254,6 +271,10 @@ export default {
     },
     slideInterval() {
       clearInterval(this.timeInterval);
+      if (!this.chartOptions || this.chartOptions.length <= 1) {
+        this.timeInterval = null;
+        return;
+      }
       this.timeInterval = setInterval(() => {
         this.next();
       }, this.slidetime);
