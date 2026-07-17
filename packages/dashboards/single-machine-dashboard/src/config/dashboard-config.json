@@ -26,11 +26,6 @@
         "mode": "byCycleTime"
       }
     },
-    "alertData": {
-      "socketip": "http://192.168.1.232:10190",
-      "nameSpace": "/analyzer",
-      "eventName": "analyzer_alarm"
-    },
     "toolbar": {
       "position": "top",
       "widgets": [
