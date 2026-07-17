@@ -20,6 +20,4 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
-turbo-build.log 
-/packages/dashboards/raw-dashboard
 *.turbo
